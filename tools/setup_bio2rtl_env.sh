@@ -37,7 +37,14 @@ fi
 
 VENV_PY="$ROOT/.venv/bin/python"
 "$VENV_PY" -m pip install -U pip
-"$VENV_PY" -m pip install -e . ziglang
+"$VENV_PY" -m pip install -e . "ziglang==0.16.0"
+
+ZIG_VERSION=$("$VENV_PY" -m ziglang version)
+
+if [ "$ZIG_VERSION" != "0.16.0" ]; then
+    echo "ERROR: Expected Zig 0.16.0, got $ZIG_VERSION" >&2
+    exit 1
+fi
 
 if [ ! -f "$BIO_SIM/sw/build.zig" ]; then
     if [ -e "$BIO_SIM" ]; then
