@@ -812,8 +812,8 @@
         "OBUFT": 1,
         "bio2rtl_generated": 1
       },
-      "report_json_sha256": "1d988ee8fc16b156cd10e984e38f5b497d256cfebdd13536079346b542431ce2",
-      "report_html_sha256": "0d716812c10d47c042d3a988df8b9089ac6fe0a963aa4d45e348b21bcf16bb73",
+      "report_json_sha256": "c767fe485de4178fa843f245038663826235ef0e8bf4167967a2702494c918c6",
+      "report_html_sha256": "f099641631ab4b008a5ee9db11ed64efea0f97a50f8bd196758ef0cc132d1e54",
       "standalone_html_payload_equals_json": true,
       "independent_outputs_equal": true,
       "tr1um_circuit_sha256": {
@@ -952,8 +952,8 @@
         "LUT6": 9,
         "bio2rtl_generated": 1
       },
-      "report_json_sha256": "714dafca95cfe48f320d66f898bc765ce8015ec68b2726ef5d2aada702517599",
-      "report_html_sha256": "cb7910c08856390c1816b9e43776374a6db7eac7ff70398e614e6b9f0c4fcbfe",
+      "report_json_sha256": "6883e91a6b58dd861eda507685c4da6de662a6801e81d3a3b824fd9c451fd010",
+      "report_html_sha256": "f573ddb3894c3fb101dbbe7b1449b247a5610fd6c20e9d3ceb7db9d4da10e6b6",
       "standalone_html_payload_equals_json": true,
       "independent_outputs_equal": true,
       "tr1um_circuit_sha256": {
@@ -1053,7 +1053,7 @@
     "baseline_commit": "4e2224fa51029050889c242670b8c9792c299d1f",
     "fpga_target": "ULX3S (Lattice LFE5U-85F-6BG381C)",
     "hardware_completion_criterion": "Owner-reported functional operation of the Clock Divider with Dabao. I2C hardware remains NOT_TESTED.",
-    "archived_arty_evidence": "The arty and arty_xc7_family fields below describe the earlier experiments. XDC, Tcl, wrappers and xc7 synthesis records are retained. Target place-and-route, bitstream and hardware testing are outside the submission.",
+    "archived_arty_evidence": "The arty and arty_xc7_family fields record pad simulation and xc7-family synthesis results. Target place-and-route, bitstream and hardware tests were not run.",
     "report_scope": "ULX3S-only deploy exit 0. All 11 catalog candidates are evaluated; the candidate list is not a list of demonstrated FPGA implementations.",
     "regression_source": "Rust, event signal and area regressions and both ULX3S deployments rerun. Wide, timed, optimized-C and cycle proof results retained from the RC.",
     "retained_proof_archive_sha256": "c0de670ca53c76242af2234d6406e251180d40c08bc7d7caa97f2a2091574b4e",
@@ -1075,6 +1075,16 @@
         "i2c": 18
       },
       "independent_ulx3s_report_reproduction": "PASS"
+    },
+    "bio2spec_report_update": {
+      "fpga_report_scope": "ULX3S deploy, including the product requirements, board reset, routed utilization and timing results",
+      "comparisons": "Per-device design demand or measured use, catalog or target capability, unit, rule, result and sources",
+      "checks": "Candidate verdicts match the previous reports. Requirements sweep covers pin reserve, bus ceiling, voltage and unknown response latency. FPGA resource, protocol address and TR-1um values are checked against their original sources.",
+      "date": "2026-12-09",
+      "selector_source": {
+        "file": "src/deploy/selection.rs",
+        "git_blob": "2928fa3112fa7695d226292790b9ef7908892db4"
+      }
     }
   }
 }

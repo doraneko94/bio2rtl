@@ -8,7 +8,7 @@ id=$(git rev-parse --verify "$rev^{commit}")
 # Historical unredacted logs and local tool binaries are outside this distribution.
 paths=(.github/workflows Makefile Cargo.toml Cargo.lock build.rs src tools tests examples technology LICENSE
        README.md README_ja.md FILE_GUIDE.md FILE_GUIDE_ja.md CHANGELOG.md
-       docs/FPGA_RELEASE.md docs/FPGA_RELEASE_ja.md docs/FPGA_REPRODUCTION.md
+       docs/FPGA_RELEASE.md docs/FPGA_RELEASE_ja.md docs/FPGA_REPRODUCTION.md docs/FPGA_REPRODUCTION_ja.md
        docs/CLI.md docs/SETUP.md docs/TOML.md docs/VERIFICATION.md docs/XSCHEM_OUTPUTS.md
        docs/release-candidate)
 while IFS= read -r path; do

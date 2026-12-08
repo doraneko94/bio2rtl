@@ -93,6 +93,40 @@ pub(super) fn catalog(path: Option<&Path>) -> Result<(Value, String)> {
     Ok((devices, digest))
 }
 
+// Keep the values and their origins together for the JSON report and the HTML table.
+fn comparison(
+    metric: &str,
+    unit: &str,
+    demand: (Value, &str),
+    capability: (Value, &str),
+    rule: &str,
+    result: &str,
+) -> Value {
+    json!({"metric":metric, "unit":unit, "required_or_used":demand.0, "required_or_used_source":demand.1,
+           "capability":capability.0, "capability_source":capability.1, "rule":rule, "result":result})
+}
+
+fn ceiling_check(
+    metric: &str,
+    unit: &str,
+    demand: (u64, &str),
+    capacity: (Option<u64>, &str),
+) -> Value {
+    let result = match capacity.0 {
+        Some(limit) if demand.0 > limit => "CONFLICT",
+        Some(_) => "WITHIN_LIMIT",
+        None => "UNKNOWN",
+    };
+    comparison(
+        metric,
+        unit,
+        (json!(demand.0), demand.1),
+        (json!(capacity.0), capacity.1),
+        "<=",
+        result,
+    )
+}
+
 pub(super) fn select(
     catalog: &Value,
     product: &Product,
@@ -120,27 +154,66 @@ pub(super) fn select(
         if let Some(note) = d["notes"].as_str() {
             reasons.push(note.to_owned());
         }
+        let pin_check = ceiling_check(
+            "Signal pins",
+            "pins",
+            (
+                pins as u64,
+                "product_requirements.minimum_signal_pins_including_requested_reserve",
+            ),
+            (d["max_gpio"].as_u64(), "catalog.max_gpio"),
+        );
         if let Some(n) = d["max_gpio"].as_u64() {
             let msg = format!("{pins} required signal pins, {n} available before multiplexing");
-            if n < pins as u64 {
+            if pin_check["result"] == "CONFLICT" {
                 failures.push(msg);
             } else {
                 reasons.push(msg);
             }
         }
+        let mut comparisons = vec![pin_check];
         if let Some(mv) = product.io_mv {
-            let allowed = d["profile_io_mv"]
-                .as_u64()
-                .map(|v| (v, v))
-                .or_else(|| Some((d["io_mv"][0].as_u64()?, d["io_mv"][1].as_u64()?)));
-            match allowed {
-                Some((lo,hi)) if mv < lo || mv > hi => failures.push(format!("{mv} mV outside {lo}..{hi} mV for this implementation")),
-                Some((lo,hi)) => reasons.push(format!("{mv} mV within supply/profile range {lo}..{hi} mV; threshold and load qualification pending")),
-                None => pending.push(format!("Electrical qualification at {mv} mV")),
-            }
+            let (range, origin) = if let Some(v) = d["profile_io_mv"].as_u64() {
+                (Some((v, v)), "catalog.profile_io_mv")
+            } else {
+                (
+                    d["io_mv"][0].as_u64().zip(d["io_mv"][1].as_u64()),
+                    "catalog.io_mv",
+                )
+            };
+            let result = match range {
+                Some((lo, hi)) if mv < lo || mv > hi => {
+                    failures.push(format!(
+                        "{mv} mV outside {lo}..{hi} mV for this implementation"
+                    ));
+                    "CONFLICT"
+                }
+                Some((lo, hi)) => {
+                    reasons.push(format!("{mv} mV within supply/profile range {lo}..{hi} mV; threshold and load qualification pending"));
+                    "WITHIN_LIMIT"
+                }
+                None => {
+                    pending.push(format!("Electrical qualification at {mv} mV"));
+                    "UNKNOWN"
+                }
+            };
+            comparisons.push(comparison(
+                "I/O supply",
+                "mV",
+                (json!(mv), "product_requirements.value.io_mv"),
+                (json!(range), origin),
+                "in range",
+                result,
+            ));
         }
         if let Some(hz) = product.bus_hz {
-            if d["max_bus_hz"].as_u64().is_some_and(|max| hz > max) {
+            let check = ceiling_check(
+                "Bus rate",
+                "Hz",
+                (hz, "product_requirements.value.bus_hz"),
+                (d["max_bus_hz"].as_u64(), "catalog.max_bus_hz"),
+            );
+            if check["result"] == "CONFLICT" {
                 failures.push(format!(
                     "{hz} Hz exceeds device bus ceiling {}",
                     d["max_bus_hz"]
@@ -150,13 +223,22 @@ pub(super) fn select(
                     "Check {hz} Hz at pads with actual supply, loading and protocol"
                 ));
             }
+            comparisons.push(check);
         }
         if let Some(ns) = product.max_response_ns {
             pending.push(format!(
                 "Prove end-to-end response within {ns} ns including pad and external timing"
             ));
+            comparisons.push(comparison(
+                "End-to-end response",
+                "ns",
+                (json!(ns), "product_requirements.value.max_response_ns"),
+                (Value::Null, "unverified end-to-end latency"),
+                "device latency <= deadline",
+                "UNKNOWN",
+            ));
         }
-        let capacity_conflict = !failures.is_empty();
+        let mut capacity_conflict = !failures.is_empty();
         if fixed {
             match (product.function.as_deref(), d["function"].as_str()) {
                 (Some(want), Some(has)) if want != has => {
@@ -164,14 +246,33 @@ pub(super) fn select(
                 }
                 (Some(_), Some(_)) => {
                     for (key, value) in &product.properties {
-                        match d["properties"][key].as_array() {
-                            Some(options) if !options.contains(value) => failures.push(format!(
-                                "{key} requires {value}; supported {}",
-                                Value::Array(options.clone())
-                            )),
-                            None => pending.push(format!("Unverified {key} = {value}")),
-                            _ => reasons.push(format!("Supported {key} = {value}")),
-                        }
+                        let supported = &d["properties"][key];
+                        let result = match supported.as_array() {
+                            Some(options) if !options.contains(value) => {
+                                failures
+                                    .push(format!("{key} requires {value}; supported {supported}"));
+                                "CONFLICT"
+                            }
+                            None => {
+                                pending.push(format!("Unverified {key} = {value}"));
+                                "UNKNOWN"
+                            }
+                            _ => {
+                                reasons.push(format!("Supported {key} = {value}"));
+                                "MATCH"
+                            }
+                        };
+                        comparisons.push(comparison(
+                            key,
+                            "",
+                            (
+                                value.clone(),
+                                &format!("product_requirements.value.properties.{key}"),
+                            ),
+                            (supported.clone(), &format!("catalog.properties.{key}")),
+                            "in supported set",
+                            result,
+                        ));
                     }
                 }
                 _ => pending.push("Product function or device contract unspecified".into()),
@@ -183,9 +284,78 @@ pub(super) fn select(
             }
         }
         if class == "ASIC process" {
+            for (key, label, unit) in [
+                ("count", "Mapped core cells", "cells"),
+                ("area_um2", "Mapped core area", "µm²"),
+            ] {
+                comparisons.push(comparison(
+                    label,
+                    unit,
+                    (
+                        cells[key].clone(),
+                        &format!("specification.tr1um.value.core.{key}"),
+                    ),
+                    (Value::Null, "no die or area budget supplied"),
+                    "mapped implementation",
+                    "USAGE_ONLY",
+                ));
+            }
             reasons.push(format!("Mapped core: {} cells, {} um2 of standard cells. Die area and fabrication price unconfirmed", cells["count"],cells["area_um2"]));
         }
         if class == "FPGA" {
+            if let Some(utilization) = board
+                .filter(|b| b["place_route"] == "PASS")
+                .and_then(|b| b["route_report"]["utilization"].as_object())
+            {
+                for (resource, counts) in utilization {
+                    if let Some(used) = counts["used"].as_u64() {
+                        let check = ceiling_check(
+                            resource,
+                            "sites",
+                            (used, "boards[].route_report.utilization.<metric>.used"),
+                            (
+                                counts["available"].as_u64(),
+                                "boards[].route_report.utilization.<metric>.available",
+                            ),
+                        );
+                        if check["result"] == "CONFLICT" {
+                            capacity_conflict = true;
+                            failures.push(format!(
+                                "{resource}: routed use {used} exceeds target capacity {}",
+                                counts["available"]
+                            ));
+                        }
+                        comparisons.push(check);
+                    }
+                }
+            }
+            if let Some(domains) = board
+                .filter(|b| b["place_route"] == "PASS")
+                .and_then(|b| b["routed_timing"]["clock_domains_mhz"].as_object())
+            {
+                for (domain, timing) in domains {
+                    let result = match (timing["constraint"].as_f64(), timing["achieved"].as_f64())
+                    {
+                        (Some(required), Some(achieved)) if achieved >= required => "WITHIN_LIMIT",
+                        (Some(_), Some(_)) => "MISSED_BY_THIS_ROUTE",
+                        _ => "UNKNOWN",
+                    };
+                    comparisons.push(comparison(
+                        &format!("Internal clock {domain}"),
+                        "MHz",
+                        (
+                            timing["constraint"].clone(),
+                            "boards[].routed_timing.clock_domains_mhz[domain].constraint",
+                        ),
+                        (
+                            timing["achieved"].clone(),
+                            "boards[].routed_timing.clock_domains_mhz[domain].achieved",
+                        ),
+                        "<=",
+                        result,
+                    ));
+                }
+            }
             reasons.push(format!("Evidence for this board: {stage}"));
         }
         // A measured qualification is specific to executable, project configuration,
@@ -304,6 +474,7 @@ pub(super) fn select(
             });
         d["unverified"] = json!(pending);
         d["conflicts"] = json!(failures);
+        d["comparisons"] = json!(comparisons);
         d["reason"] = json!(
             failures
                 .into_iter()
@@ -322,6 +493,14 @@ fn escape(s: &str) -> String {
         .replace('>', "&gt;")
         .replace('"', "&quot;")
 }
+fn display_value(value: &Value) -> String {
+    match value {
+        Value::Null => "Unknown".into(),
+        Value::String(s) => escape(s),
+        _ => escape(&value.to_string()),
+    }
+}
+
 pub(super) fn html(out: &Path, r: &Value) -> Result<()> {
     let mut rows = String::new();
     for board in list(&r["boards"])? {
@@ -353,13 +532,30 @@ pub(super) fn html(out: &Path, r: &Value) -> Result<()> {
     let mut candidates = String::new();
     for c in list(&r["candidates"])? {
         candidates += &format!(
-            "<li><b>{}</b> · {} · {}. {}. {}</li>",
+            "<li><b>{}</b> · {} · interface {}. {} <details><summary>Decision reasons</summary>{}</details>",
             escape(text(&c["part"])?),
             escape(text(&c["status"])?),
             escape(text(&c["interface_fit"]["class"])?),
             escape(text(&c["interface_fit"]["action"])?),
             escape(text(&c["reason"])?)
         );
+        candidates += "<table><tr><th>Criterion</th><th>Required or used</th><th>Rule</th><th>Candidate value</th><th>Result</th></tr>";
+        for check in list(&c["comparisons"])? {
+            // Zero-use routing resources remain in the complete machine-readable report.
+            if check["unit"] == "sites" && check["required_or_used"] == 0 {
+                continue;
+            }
+            let unit = escape(text(&check["unit"])?);
+            candidates += &format!(
+                "<tr><th>{}</th><td>{} {unit}</td><td>{}</td><td>{} {unit}</td><td>{}</td></tr>",
+                escape(text(&check["metric"])?),
+                display_value(&check["required_or_used"]),
+                escape(text(&check["rule"])?),
+                display_value(&check["capability"]),
+                escape(text(&check["result"])?)
+            );
+        }
+        candidates += "</table></li>";
     }
     let mapping = escape(text(&r["tr1um_equivalence"]["mapping"]["status"])?);
     let official = &r["archived_official"];
@@ -371,8 +567,21 @@ pub(super) fn html(out: &Path, r: &Value) -> Result<()> {
     } else {
         escape(official["status"].as_str().unwrap_or("NOT_PROVED"))
     };
+    let spec = &r["specification"];
+    let p = &r["product_requirements"];
+    let min_pins = p["value"]["min_signal_pins"]
+        .as_u64()
+        .map_or_else(|| "unspecified".to_owned(), |n| n.to_string());
+    let pin_budget = escape(&format!(
+        "BIO signal pins: {} input + {} output + {} bidirectional. Including board reset where selected: {}. Product minimum: {min_pins}. Required pin count (larger of design and product minimum): {}.",
+        spec["input_count"],
+        spec["output_count"],
+        spec["bidirectional_count"],
+        spec["external_signal_pins"]["value"],
+        p["minimum_signal_pins_including_requested_reserve"]
+    ));
     let page = format!(
-        "<!doctype html><html lang=en><meta charset=utf-8><meta name=viewport content='width=device-width,initial-scale=1'><title>bio2rtl deployment</title><style>body{{font:16px system-ui;color:#182d34;max-width:72rem;margin:4vw auto;padding:1rem}}th,td{{padding:.6rem;text-align:left;border-bottom:1px solid #abc}}table{{border-collapse:collapse}}pre{{white-space:pre-wrap;overflow-wrap:anywhere}}li{{margin:.6rem 0}}</style><h1>{}</h1><p>bio2rtl — Prototype on Baochip, Deploy Anywhere</p><p>{} inputs · {} outputs · {} bidirectional pins</p><table><tr><th>FPGA</th><th>Simulation</th><th>Event proof</th><th>Synthesis</th><th>Place &amp; route</th><th>Clock timing</th><th>Bitstream</th><th>Hardware</th></tr>{rows}</table><h2>Reference and mapping</h2><p>Validated machine-code listing. TR-1um mapping {mapping}. Official BIO evidence: {reference}. Post-route netlist equivalence: NOT_TESTED. Pad speed limits: unmeasured.</p><h2>Device candidates</h2><p>A · Existing interface. B · Adaptation required. C · Outside device capability or profile. D · Insufficient evidence.</p><ul>{candidates}</ul><details><summary>Requirements and evidence</summary><pre>{}</pre></details></html>",
+        "<!doctype html><html lang=en><meta charset=utf-8><meta name=viewport content='width=device-width,initial-scale=1'><title>bio2rtl deployment</title><style>body{{font:16px system-ui;color:#182d34;max-width:72rem;margin:4vw auto;padding:1rem}}th,td{{padding:.6rem;text-align:left;border-bottom:1px solid #abc}}table{{border-collapse:collapse}}pre{{white-space:pre-wrap;overflow-wrap:anywhere}}li{{margin:.6rem 0}}</style><h1>{}</h1><p>bio2rtl — Prototype on Baochip, Deploy Anywhere</p><p>{} inputs · {} outputs · {} bidirectional pins</p><table><tr><th>FPGA</th><th>Simulation</th><th>Event proof</th><th>Synthesis</th><th>Place &amp; route</th><th>Clock timing</th><th>Bitstream</th><th>Hardware</th></tr>{rows}</table><h2>Reference and mapping</h2><p>Validated machine-code listing. TR-1um mapping {mapping}. Official BIO evidence: {reference}. Post-route netlist equivalence: NOT_TESTED. Pad speed limits: unmeasured.</p><h2>bio2spec device comparison</h2><p>{pin_budget}</p><p>Signal pins come from the design and board interface. Voltage, bus rate and protocol properties come from the supplied product requirements. Routed site counts and internal clock estimates describe this FPGA implementation. Bus rate is checked against a device bus ceiling. The TR-1um figures are mapped core usage. WITHIN_LIMIT covers one numerical limit. A conflict with the unchanged contract gives INCOMPATIBLE. CONDITIONAL indicates outstanding implementation or qualification work. UNDETERMINED flags missing evidence or an unresolved hardware failure. CONFIRMED requires independent qualification of the exact design and product contract.</p><p>A · Existing interface. B · Adaptation required. C · Outside device capability or profile. D · Insufficient evidence.</p><ul>{candidates}</ul><details><summary>Requirements and evidence</summary><pre>{}</pre></details></html>",
         escape(text(&r["project"])?),
         r["specification"]["input_count"],
         r["specification"]["output_count"],

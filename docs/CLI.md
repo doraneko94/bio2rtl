@@ -1,5 +1,9 @@
 # CLI reference
 
+## FPGA and bio2spec output
+
+Use `bio2rtl deploy INPUT.dis -o NEW_DIRECTORY` to generate portable SystemVerilog, the TR-1um implementation and the bio2spec report. Use `--board ulx3s-85 --run-tools` to build an ECP5 bitstream. Supply product constraints with `--requirements FILE.json` and a device catalog with `--device-db FILE.json`. Each entry in `report.json` under `candidates[].comparisons` gives the criterion, demand or measured usage, device value, units, rule, result and sources. [Worked chip comparisons](../README.md#how-bio2spec-selects-chip-candidates) · [ULX3S build and wiring](FPGA_REPRODUCTION.md)
+
 ## Recommended TR-1um environment
 
 For the TR-1um demo and physical follow-up, the documented standard environment is the ISHI-kai OpenSUSI-TR10 WSL image. See [`SETUP.md`](SETUP.md). `bio2rtl check/build` itself does not require a local PDK checkout.

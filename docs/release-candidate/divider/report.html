@@ -1,4 +1,4 @@
-<!doctype html><html lang=en><meta charset=utf-8><meta name=viewport content='width=device-width,initial-scale=1'><title>bio2rtl deployment</title><style>body{font:16px system-ui;color:#182d34;max-width:72rem;margin:4vw auto;padding:1rem}th,td{padding:.6rem;text-align:left;border-bottom:1px solid #abc}table{border-collapse:collapse}pre{white-space:pre-wrap;overflow-wrap:anywhere}li{margin:.6rem 0}</style><h1>clock_divider_by4</h1><p>bio2rtl — Prototype on Baochip, Deploy Anywhere</p><p>1 inputs · 1 outputs · 0 bidirectional pins</p><table><tr><th>FPGA</th><th>Simulation</th><th>Event proof</th><th>Synthesis</th><th>Place &amp; route</th><th>Clock timing</th><th>Bitstream</th><th>Hardware</th></tr><tr><th>LFE5U-85F-6BG381C</th><td>PASS</td><td>PASS</td><td>PASS</td><td>PASS</td><td>PASS</td><td>PASS</td><td>PASS (REPORTED_FUNCTION_ONLY); exact bitstream NOT_TESTED</td></tr></table><h2>Reference and mapping</h2><p>Validated machine-code listing. TR-1um mapping PASS. Official BIO evidence: PASS (archived projected model, 128 µs steady-state contract); startup FAIL. Post-route netlist equivalence: NOT_TESTED. Pad speed limits: unmeasured.</p><h2>Device candidates</h2><p>A · Existing interface. B · Adaptation required. C · Outside device capability or profile. D · Insufficient evidence.</p><ul><li><b>Baochip-1x</b> · CONDITIONAL · A. Existing digital interface; outstanding product conditions are listed separately. Native executable. Confirm loader, GPIO mapping, startup contract and pin timing on Baochip.. 3 required signal pins, 32 available before multiplexing. Electrical qualification at 3300 mV</li><li><b>ATtiny402</b> · CONDITIONAL · B. Implement firmware or PIO, allocate pins, then verify arithmetic, protocol, reset and worst-case latency. Firmware and peripheral allocation required; confirm package multiplexing, response latency and loaded I/O.. 3 required signal pins, 6 available before multiplexing. 3300 mV within supply/profile range 1800..5500 mV; threshold and load qualification pending</li><li><b>RP2040</b> · CONDITIONAL · B. Implement firmware or PIO, allocate pins, then verify arithmetic, protocol, reset and worst-case latency. PIO state machine or firmware design required; qualify pad voltage, service latency, reset and clock configuration.. 3 required signal pins, 30 available before multiplexing. Electrical qualification at 3300 mV</li><li><b>RP2350A</b> · CONDITIONAL · B. Implement firmware or PIO, allocate pins, then verify arithmetic, protocol, reset and worst-case latency. PIO state machine or firmware design required; qualify pad voltage, service latency, reset and clock configuration.. 3 required signal pins, 30 available before multiplexing. Electrical qualification at 3300 mV</li><li><b>TCA9534</b> · INCOMPATIBLE · C. The device implements a different function. Device implements i2c-gpio-expander; requested binary-divider. 3300 mV within supply/profile range 1650..5500 mV; threshold and load qualification pending</li><li><b>MCP23008</b> · INCOMPATIBLE · C. The device implements a different function. Device implements i2c-gpio-expander; requested binary-divider. 1.7 MHz is a family ceiling subject to supply and datasheet conditions.. 3300 mV within supply/profile range 1800..5500 mV; threshold and load qualification pending</li><li><b>SN74HC393</b> · INCOMPATIBLE · B. Select QB for divide-by-four. Qualify input inversion and phase correction to reproduce the required first edge; observe ripple delay.. active_edge requires &quot;rising&quot;; supported [&quot;falling&quot;]. 3300 mV within supply/profile range 2000..6000 mV; threshold and load qualification pending. Supported divide_by = 4. Select QB for divide-by-four. Qualify input inversion and phase correction to reproduce the required first edge; observe ripple delay.. Unverified initial_sequence = &quot;1001&quot;</li><li><b>xc7a35ticsg324-1L</b> · CONDITIONAL · D. Check the complete interface, startup, electrical and timing conditions on the target. LVCMOS33 evaluation board profile. Other bank supplies or pinouts require a separate build.. 3300 mV within supply/profile range 3300..3300 mV; threshold and load qualification pending. Evidence for this board: NOT_TESTED</li><li><b>xc7a100tcsg324-1</b> · CONDITIONAL · D. Check the complete interface, startup, electrical and timing conditions on the target. LVCMOS33 evaluation board profile. Other bank supplies or pinouts require a separate build.. 3300 mV within supply/profile range 3300..3300 mV; threshold and load qualification pending. Evidence for this board: NOT_TESTED</li><li><b>LFE5U-85F-6BG381C</b> · CONDITIONAL · A. Existing digital interface; outstanding product conditions are listed separately. LVCMOS33 evaluation board profile. Other bank supplies or pinouts require a separate build.. 3300 mV within supply/profile range 3300..3300 mV; threshold and load qualification pending. Evidence for this board: PLACED_ROUTED. Board functional observation: PASS (REPORTED_FUNCTION_ONLY)</li><li><b>TR-1um</b> · CONDITIONAL · D. Check the complete interface, startup, electrical and timing conditions on the target. Custom fabrication option. Standard-cell area excludes pads, routing, die margin and manufacturing cost.. Mapped core: 12 cells, 42862.22 um2 of standard cells. Die area and fabrication price unconfirmed. Electrical qualification at 3300 mV</li></ul><details><summary>Requirements and evidence</summary><pre>{
+<!doctype html><html lang=en><meta charset=utf-8><meta name=viewport content='width=device-width,initial-scale=1'><title>bio2rtl deployment</title><style>body{font:16px system-ui;color:#182d34;max-width:72rem;margin:4vw auto;padding:1rem}th,td{padding:.6rem;text-align:left;border-bottom:1px solid #abc}table{border-collapse:collapse}pre{white-space:pre-wrap;overflow-wrap:anywhere}li{margin:.6rem 0}</style><h1>clock_divider_by4</h1><p>bio2rtl — Prototype on Baochip, Deploy Anywhere</p><p>1 inputs · 1 outputs · 0 bidirectional pins</p><table><tr><th>FPGA</th><th>Simulation</th><th>Event proof</th><th>Synthesis</th><th>Place &amp; route</th><th>Clock timing</th><th>Bitstream</th><th>Hardware</th></tr><tr><th>LFE5U-85F-6BG381C</th><td>PASS</td><td>PASS</td><td>PASS</td><td>PASS</td><td>PASS</td><td>PASS</td><td>PASS (REPORTED_FUNCTION_ONLY); exact bitstream NOT_TESTED</td></tr></table><h2>Reference and mapping</h2><p>Validated machine-code listing. TR-1um mapping PASS. Official BIO evidence: PASS (archived projected model, 128 µs steady-state contract); startup FAIL. Post-route netlist equivalence: NOT_TESTED. Pad speed limits: unmeasured.</p><h2>bio2spec device comparison</h2><p>BIO signal pins: 1 input + 1 output + 0 bidirectional. Including board reset where selected: 3. Product minimum: unspecified. Required pin count (larger of design and product minimum): 3.</p><p>Signal pins come from the design and board interface. Voltage, bus rate and protocol properties come from the supplied product requirements. Routed site counts and internal clock estimates describe this FPGA implementation. Bus rate is checked against a device bus ceiling. The TR-1um figures are mapped core usage. WITHIN_LIMIT covers one numerical limit. A conflict with the unchanged contract gives INCOMPATIBLE. CONDITIONAL indicates outstanding implementation or qualification work. UNDETERMINED flags missing evidence or an unresolved hardware failure. CONFIRMED requires independent qualification of the exact design and product contract.</p><p>A · Existing interface. B · Adaptation required. C · Outside device capability or profile. D · Insufficient evidence.</p><ul><li><b>Baochip-1x</b> · CONDITIONAL · interface A. Existing digital interface; outstanding product conditions are listed separately <details><summary>Decision reasons</summary>Native executable. Confirm loader, GPIO mapping, startup contract and pin timing on Baochip.. 3 required signal pins, 32 available before multiplexing. Electrical qualification at 3300 mV</details><table><tr><th>Criterion</th><th>Required or used</th><th>Rule</th><th>Candidate value</th><th>Result</th></tr><tr><th>Signal pins</th><td>3 pins</td><td>&lt;=</td><td>32 pins</td><td>WITHIN_LIMIT</td></tr><tr><th>I/O supply</th><td>3300 mV</td><td>in range</td><td>Unknown mV</td><td>UNKNOWN</td></tr></table></li><li><b>ATtiny402</b> · CONDITIONAL · interface B. Implement firmware or PIO, allocate pins, then verify arithmetic, protocol, reset and worst-case latency <details><summary>Decision reasons</summary>Firmware and peripheral allocation required; confirm package multiplexing, response latency and loaded I/O.. 3 required signal pins, 6 available before multiplexing. 3300 mV within supply/profile range 1800..5500 mV; threshold and load qualification pending</details><table><tr><th>Criterion</th><th>Required or used</th><th>Rule</th><th>Candidate value</th><th>Result</th></tr><tr><th>Signal pins</th><td>3 pins</td><td>&lt;=</td><td>6 pins</td><td>WITHIN_LIMIT</td></tr><tr><th>I/O supply</th><td>3300 mV</td><td>in range</td><td>[1800,5500] mV</td><td>WITHIN_LIMIT</td></tr></table></li><li><b>RP2040</b> · CONDITIONAL · interface B. Implement firmware or PIO, allocate pins, then verify arithmetic, protocol, reset and worst-case latency <details><summary>Decision reasons</summary>PIO state machine or firmware design required; qualify pad voltage, service latency, reset and clock configuration.. 3 required signal pins, 30 available before multiplexing. Electrical qualification at 3300 mV</details><table><tr><th>Criterion</th><th>Required or used</th><th>Rule</th><th>Candidate value</th><th>Result</th></tr><tr><th>Signal pins</th><td>3 pins</td><td>&lt;=</td><td>30 pins</td><td>WITHIN_LIMIT</td></tr><tr><th>I/O supply</th><td>3300 mV</td><td>in range</td><td>Unknown mV</td><td>UNKNOWN</td></tr></table></li><li><b>RP2350A</b> · CONDITIONAL · interface B. Implement firmware or PIO, allocate pins, then verify arithmetic, protocol, reset and worst-case latency <details><summary>Decision reasons</summary>PIO state machine or firmware design required; qualify pad voltage, service latency, reset and clock configuration.. 3 required signal pins, 30 available before multiplexing. Electrical qualification at 3300 mV</details><table><tr><th>Criterion</th><th>Required or used</th><th>Rule</th><th>Candidate value</th><th>Result</th></tr><tr><th>Signal pins</th><td>3 pins</td><td>&lt;=</td><td>30 pins</td><td>WITHIN_LIMIT</td></tr><tr><th>I/O supply</th><td>3300 mV</td><td>in range</td><td>Unknown mV</td><td>UNKNOWN</td></tr></table></li><li><b>TCA9534</b> · INCOMPATIBLE · interface C. The device implements a different function <details><summary>Decision reasons</summary>Device implements i2c-gpio-expander; requested binary-divider. 3300 mV within supply/profile range 1650..5500 mV; threshold and load qualification pending</details><table><tr><th>Criterion</th><th>Required or used</th><th>Rule</th><th>Candidate value</th><th>Result</th></tr><tr><th>Signal pins</th><td>3 pins</td><td>&lt;=</td><td>Unknown pins</td><td>UNKNOWN</td></tr><tr><th>I/O supply</th><td>3300 mV</td><td>in range</td><td>[1650,5500] mV</td><td>WITHIN_LIMIT</td></tr></table></li><li><b>MCP23008</b> · INCOMPATIBLE · interface C. The device implements a different function <details><summary>Decision reasons</summary>Device implements i2c-gpio-expander; requested binary-divider. 1.7 MHz is a family ceiling subject to supply and datasheet conditions.. 3300 mV within supply/profile range 1800..5500 mV; threshold and load qualification pending</details><table><tr><th>Criterion</th><th>Required or used</th><th>Rule</th><th>Candidate value</th><th>Result</th></tr><tr><th>Signal pins</th><td>3 pins</td><td>&lt;=</td><td>Unknown pins</td><td>UNKNOWN</td></tr><tr><th>I/O supply</th><td>3300 mV</td><td>in range</td><td>[1800,5500] mV</td><td>WITHIN_LIMIT</td></tr></table></li><li><b>SN74HC393</b> · INCOMPATIBLE · interface B. Select QB for divide-by-four. Qualify input inversion and phase correction to reproduce the required first edge; observe ripple delay. <details><summary>Decision reasons</summary>active_edge requires &quot;rising&quot;; supported [&quot;falling&quot;]. 3300 mV within supply/profile range 2000..6000 mV; threshold and load qualification pending. Supported divide_by = 4. Select QB for divide-by-four. Qualify input inversion and phase correction to reproduce the required first edge; observe ripple delay.. Unverified initial_sequence = &quot;1001&quot;</details><table><tr><th>Criterion</th><th>Required or used</th><th>Rule</th><th>Candidate value</th><th>Result</th></tr><tr><th>Signal pins</th><td>3 pins</td><td>&lt;=</td><td>Unknown pins</td><td>UNKNOWN</td></tr><tr><th>I/O supply</th><td>3300 mV</td><td>in range</td><td>[2000,6000] mV</td><td>WITHIN_LIMIT</td></tr><tr><th>active_edge</th><td>rising </td><td>in supported set</td><td>[&quot;falling&quot;] </td><td>CONFLICT</td></tr><tr><th>divide_by</th><td>4 </td><td>in supported set</td><td>[2,4,8,16] </td><td>MATCH</td></tr><tr><th>initial_sequence</th><td>1001 </td><td>in supported set</td><td>Unknown </td><td>UNKNOWN</td></tr></table></li><li><b>xc7a35ticsg324-1L</b> · CONDITIONAL · interface D. Check the complete interface, startup, electrical and timing conditions on the target <details><summary>Decision reasons</summary>LVCMOS33 evaluation board profile. Other bank supplies or pinouts require a separate build.. 3300 mV within supply/profile range 3300..3300 mV; threshold and load qualification pending. Evidence for this board: NOT_TESTED</details><table><tr><th>Criterion</th><th>Required or used</th><th>Rule</th><th>Candidate value</th><th>Result</th></tr><tr><th>Signal pins</th><td>3 pins</td><td>&lt;=</td><td>Unknown pins</td><td>UNKNOWN</td></tr><tr><th>I/O supply</th><td>3300 mV</td><td>in range</td><td>[3300,3300] mV</td><td>WITHIN_LIMIT</td></tr></table></li><li><b>xc7a100tcsg324-1</b> · CONDITIONAL · interface D. Check the complete interface, startup, electrical and timing conditions on the target <details><summary>Decision reasons</summary>LVCMOS33 evaluation board profile. Other bank supplies or pinouts require a separate build.. 3300 mV within supply/profile range 3300..3300 mV; threshold and load qualification pending. Evidence for this board: NOT_TESTED</details><table><tr><th>Criterion</th><th>Required or used</th><th>Rule</th><th>Candidate value</th><th>Result</th></tr><tr><th>Signal pins</th><td>3 pins</td><td>&lt;=</td><td>Unknown pins</td><td>UNKNOWN</td></tr><tr><th>I/O supply</th><td>3300 mV</td><td>in range</td><td>[3300,3300] mV</td><td>WITHIN_LIMIT</td></tr></table></li><li><b>LFE5U-85F-6BG381C</b> · CONDITIONAL · interface A. Existing digital interface; outstanding product conditions are listed separately <details><summary>Decision reasons</summary>LVCMOS33 evaluation board profile. Other bank supplies or pinouts require a separate build.. 3300 mV within supply/profile range 3300..3300 mV; threshold and load qualification pending. Evidence for this board: PLACED_ROUTED. Board functional observation: PASS (REPORTED_FUNCTION_ONLY)</details><table><tr><th>Criterion</th><th>Required or used</th><th>Rule</th><th>Candidate value</th><th>Result</th></tr><tr><th>Signal pins</th><td>3 pins</td><td>&lt;=</td><td>Unknown pins</td><td>UNKNOWN</td></tr><tr><th>I/O supply</th><td>3300 mV</td><td>in range</td><td>[3300,3300] mV</td><td>WITHIN_LIMIT</td></tr><tr><th>DCCA</th><td>1 sites</td><td>&lt;=</td><td>56 sites</td><td>WITHIN_LIMIT</td></tr><tr><th>TRELLIS_COMB</th><td>6 sites</td><td>&lt;=</td><td>83640 sites</td><td>WITHIN_LIMIT</td></tr><tr><th>TRELLIS_FF</th><td>3 sites</td><td>&lt;=</td><td>83640 sites</td><td>WITHIN_LIMIT</td></tr><tr><th>TRELLIS_IO</th><td>3 sites</td><td>&lt;=</td><td>365 sites</td><td>WITHIN_LIMIT</td></tr><tr><th>Internal clock event_clk</th><td>1 MHz</td><td>&lt;=</td><td>568.82818603515625 MHz</td><td>WITHIN_LIMIT</td></tr></table></li><li><b>TR-1um</b> · CONDITIONAL · interface D. Check the complete interface, startup, electrical and timing conditions on the target <details><summary>Decision reasons</summary>Custom fabrication option. Standard-cell area excludes pads, routing, die margin and manufacturing cost.. Mapped core: 12 cells, 42862.22 um2 of standard cells. Die area and fabrication price unconfirmed. Electrical qualification at 3300 mV</details><table><tr><th>Criterion</th><th>Required or used</th><th>Rule</th><th>Candidate value</th><th>Result</th></tr><tr><th>Signal pins</th><td>3 pins</td><td>&lt;=</td><td>Unknown pins</td><td>UNKNOWN</td></tr><tr><th>I/O supply</th><td>3300 mV</td><td>in range</td><td>Unknown mV</td><td>UNKNOWN</td></tr><tr><th>Mapped core cells</th><td>12 cells</td><td>mapped implementation</td><td>Unknown cells</td><td>USAGE_ONLY</td></tr><tr><th>Mapped core area</th><td>42862.22 µm²</td><td>mapped implementation</td><td>Unknown µm²</td><td>USAGE_ONLY</td></tr></table></li></ul><details><summary>Requirements and evidence</summary><pre>{
   &quot;archived_official&quot;: {
     &quot;contract_sha256&quot;: &quot;9acdcc7b646cae9ffa884f8ffbb57676e7f37c031d422dd8aaf228f78b810acf&quot;,
     &quot;firmware_sha256&quot;: &quot;df0f0399b3d4580861a1b88b9827ed78f4092cda5faa9608635904049efc0d79&quot;,
@@ -609,6 +609,28 @@
   &quot;candidates&quot;: [
     {
       &quot;class&quot;: &quot;BIO&quot;,
+      &quot;comparisons&quot;: [
+        {
+          &quot;capability&quot;: 32,
+          &quot;capability_source&quot;: &quot;catalog.max_gpio&quot;,
+          &quot;metric&quot;: &quot;Signal pins&quot;,
+          &quot;required_or_used&quot;: 3,
+          &quot;required_or_used_source&quot;: &quot;product_requirements.minimum_signal_pins_including_requested_reserve&quot;,
+          &quot;result&quot;: &quot;WITHIN_LIMIT&quot;,
+          &quot;rule&quot;: &quot;&lt;=&quot;,
+          &quot;unit&quot;: &quot;pins&quot;
+        },
+        {
+          &quot;capability&quot;: null,
+          &quot;capability_source&quot;: &quot;catalog.io_mv&quot;,
+          &quot;metric&quot;: &quot;I/O supply&quot;,
+          &quot;required_or_used&quot;: 3300,
+          &quot;required_or_used_source&quot;: &quot;product_requirements.value.io_mv&quot;,
+          &quot;result&quot;: &quot;UNKNOWN&quot;,
+          &quot;rule&quot;: &quot;in range&quot;,
+          &quot;unit&quot;: &quot;mV&quot;
+        }
+      ],
       &quot;conflicts&quot;: [],
       &quot;digital_implementation_status&quot;: &quot;UNDETERMINED&quot;,
       &quot;implementation_stage&quot;: &quot;NOT_TESTED&quot;,
@@ -628,6 +650,31 @@
     },
     {
       &quot;class&quot;: &quot;MCU&quot;,
+      &quot;comparisons&quot;: [
+        {
+          &quot;capability&quot;: 6,
+          &quot;capability_source&quot;: &quot;catalog.max_gpio&quot;,
+          &quot;metric&quot;: &quot;Signal pins&quot;,
+          &quot;required_or_used&quot;: 3,
+          &quot;required_or_used_source&quot;: &quot;product_requirements.minimum_signal_pins_including_requested_reserve&quot;,
+          &quot;result&quot;: &quot;WITHIN_LIMIT&quot;,
+          &quot;rule&quot;: &quot;&lt;=&quot;,
+          &quot;unit&quot;: &quot;pins&quot;
+        },
+        {
+          &quot;capability&quot;: [
+            1800,
+            5500
+          ],
+          &quot;capability_source&quot;: &quot;catalog.io_mv&quot;,
+          &quot;metric&quot;: &quot;I/O supply&quot;,
+          &quot;required_or_used&quot;: 3300,
+          &quot;required_or_used_source&quot;: &quot;product_requirements.value.io_mv&quot;,
+          &quot;result&quot;: &quot;WITHIN_LIMIT&quot;,
+          &quot;rule&quot;: &quot;in range&quot;,
+          &quot;unit&quot;: &quot;mV&quot;
+        }
+      ],
       &quot;conflicts&quot;: [],
       &quot;digital_implementation_status&quot;: &quot;UNDETERMINED&quot;,
       &quot;implementation_stage&quot;: &quot;NOT_TESTED&quot;,
@@ -649,6 +696,28 @@
     },
     {
       &quot;class&quot;: &quot;MCU-PIO&quot;,
+      &quot;comparisons&quot;: [
+        {
+          &quot;capability&quot;: 30,
+          &quot;capability_source&quot;: &quot;catalog.max_gpio&quot;,
+          &quot;metric&quot;: &quot;Signal pins&quot;,
+          &quot;required_or_used&quot;: 3,
+          &quot;required_or_used_source&quot;: &quot;product_requirements.minimum_signal_pins_including_requested_reserve&quot;,
+          &quot;result&quot;: &quot;WITHIN_LIMIT&quot;,
+          &quot;rule&quot;: &quot;&lt;=&quot;,
+          &quot;unit&quot;: &quot;pins&quot;
+        },
+        {
+          &quot;capability&quot;: null,
+          &quot;capability_source&quot;: &quot;catalog.io_mv&quot;,
+          &quot;metric&quot;: &quot;I/O supply&quot;,
+          &quot;required_or_used&quot;: 3300,
+          &quot;required_or_used_source&quot;: &quot;product_requirements.value.io_mv&quot;,
+          &quot;result&quot;: &quot;UNKNOWN&quot;,
+          &quot;rule&quot;: &quot;in range&quot;,
+          &quot;unit&quot;: &quot;mV&quot;
+        }
+      ],
       &quot;conflicts&quot;: [],
       &quot;digital_implementation_status&quot;: &quot;UNDETERMINED&quot;,
       &quot;implementation_stage&quot;: &quot;NOT_TESTED&quot;,
@@ -668,6 +737,28 @@
     },
     {
       &quot;class&quot;: &quot;MCU-PIO&quot;,
+      &quot;comparisons&quot;: [
+        {
+          &quot;capability&quot;: 30,
+          &quot;capability_source&quot;: &quot;catalog.max_gpio&quot;,
+          &quot;metric&quot;: &quot;Signal pins&quot;,
+          &quot;required_or_used&quot;: 3,
+          &quot;required_or_used_source&quot;: &quot;product_requirements.minimum_signal_pins_including_requested_reserve&quot;,
+          &quot;result&quot;: &quot;WITHIN_LIMIT&quot;,
+          &quot;rule&quot;: &quot;&lt;=&quot;,
+          &quot;unit&quot;: &quot;pins&quot;
+        },
+        {
+          &quot;capability&quot;: null,
+          &quot;capability_source&quot;: &quot;catalog.io_mv&quot;,
+          &quot;metric&quot;: &quot;I/O supply&quot;,
+          &quot;required_or_used&quot;: 3300,
+          &quot;required_or_used_source&quot;: &quot;product_requirements.value.io_mv&quot;,
+          &quot;result&quot;: &quot;UNKNOWN&quot;,
+          &quot;rule&quot;: &quot;in range&quot;,
+          &quot;unit&quot;: &quot;mV&quot;
+        }
+      ],
       &quot;conflicts&quot;: [],
       &quot;digital_implementation_status&quot;: &quot;UNDETERMINED&quot;,
       &quot;implementation_stage&quot;: &quot;NOT_TESTED&quot;,
@@ -696,6 +787,31 @@
       ],
       &quot;adaptation&quot;: &quot;Readdress master, remap input and configuration registers, emulate ID and drive outputs after power-up.&quot;,
       &quot;class&quot;: &quot;fixed-function&quot;,
+      &quot;comparisons&quot;: [
+        {
+          &quot;capability&quot;: null,
+          &quot;capability_source&quot;: &quot;catalog.max_gpio&quot;,
+          &quot;metric&quot;: &quot;Signal pins&quot;,
+          &quot;required_or_used&quot;: 3,
+          &quot;required_or_used_source&quot;: &quot;product_requirements.minimum_signal_pins_including_requested_reserve&quot;,
+          &quot;result&quot;: &quot;UNKNOWN&quot;,
+          &quot;rule&quot;: &quot;&lt;=&quot;,
+          &quot;unit&quot;: &quot;pins&quot;
+        },
+        {
+          &quot;capability&quot;: [
+            1650,
+            5500
+          ],
+          &quot;capability_source&quot;: &quot;catalog.io_mv&quot;,
+          &quot;metric&quot;: &quot;I/O supply&quot;,
+          &quot;required_or_used&quot;: 3300,
+          &quot;required_or_used_source&quot;: &quot;product_requirements.value.io_mv&quot;,
+          &quot;result&quot;: &quot;WITHIN_LIMIT&quot;,
+          &quot;rule&quot;: &quot;in range&quot;,
+          &quot;unit&quot;: &quot;mV&quot;
+        }
+      ],
       &quot;conflicts&quot;: [
         &quot;Device implements i2c-gpio-expander; requested binary-divider&quot;
       ],
@@ -754,6 +870,31 @@
       ],
       &quot;adaptation&quot;: &quot;Readdress master, remap GPIO/OLAT accesses, emulate ID, adapt reset and single-byte read/write behavior.&quot;,
       &quot;class&quot;: &quot;fixed-function&quot;,
+      &quot;comparisons&quot;: [
+        {
+          &quot;capability&quot;: null,
+          &quot;capability_source&quot;: &quot;catalog.max_gpio&quot;,
+          &quot;metric&quot;: &quot;Signal pins&quot;,
+          &quot;required_or_used&quot;: 3,
+          &quot;required_or_used_source&quot;: &quot;product_requirements.minimum_signal_pins_including_requested_reserve&quot;,
+          &quot;result&quot;: &quot;UNKNOWN&quot;,
+          &quot;rule&quot;: &quot;&lt;=&quot;,
+          &quot;unit&quot;: &quot;pins&quot;
+        },
+        {
+          &quot;capability&quot;: [
+            1800,
+            5500
+          ],
+          &quot;capability_source&quot;: &quot;catalog.io_mv&quot;,
+          &quot;metric&quot;: &quot;I/O supply&quot;,
+          &quot;required_or_used&quot;: 3300,
+          &quot;required_or_used_source&quot;: &quot;product_requirements.value.io_mv&quot;,
+          &quot;result&quot;: &quot;WITHIN_LIMIT&quot;,
+          &quot;rule&quot;: &quot;in range&quot;,
+          &quot;unit&quot;: &quot;mV&quot;
+        }
+      ],
       &quot;conflicts&quot;: [
         &quot;Device implements i2c-gpio-expander; requested binary-divider&quot;
       ],
@@ -809,6 +950,68 @@
       ],
       &quot;adaptation&quot;: &quot;Select QB for divide-by-four. Qualify input inversion and phase correction to reproduce the required first edge; observe ripple delay.&quot;,
       &quot;class&quot;: &quot;fixed-function&quot;,
+      &quot;comparisons&quot;: [
+        {
+          &quot;capability&quot;: null,
+          &quot;capability_source&quot;: &quot;catalog.max_gpio&quot;,
+          &quot;metric&quot;: &quot;Signal pins&quot;,
+          &quot;required_or_used&quot;: 3,
+          &quot;required_or_used_source&quot;: &quot;product_requirements.minimum_signal_pins_including_requested_reserve&quot;,
+          &quot;result&quot;: &quot;UNKNOWN&quot;,
+          &quot;rule&quot;: &quot;&lt;=&quot;,
+          &quot;unit&quot;: &quot;pins&quot;
+        },
+        {
+          &quot;capability&quot;: [
+            2000,
+            6000
+          ],
+          &quot;capability_source&quot;: &quot;catalog.io_mv&quot;,
+          &quot;metric&quot;: &quot;I/O supply&quot;,
+          &quot;required_or_used&quot;: 3300,
+          &quot;required_or_used_source&quot;: &quot;product_requirements.value.io_mv&quot;,
+          &quot;result&quot;: &quot;WITHIN_LIMIT&quot;,
+          &quot;rule&quot;: &quot;in range&quot;,
+          &quot;unit&quot;: &quot;mV&quot;
+        },
+        {
+          &quot;capability&quot;: [
+            &quot;falling&quot;
+          ],
+          &quot;capability_source&quot;: &quot;catalog.properties.active_edge&quot;,
+          &quot;metric&quot;: &quot;active_edge&quot;,
+          &quot;required_or_used&quot;: &quot;rising&quot;,
+          &quot;required_or_used_source&quot;: &quot;product_requirements.value.properties.active_edge&quot;,
+          &quot;result&quot;: &quot;CONFLICT&quot;,
+          &quot;rule&quot;: &quot;in supported set&quot;,
+          &quot;unit&quot;: &quot;&quot;
+        },
+        {
+          &quot;capability&quot;: [
+            2,
+            4,
+            8,
+            16
+          ],
+          &quot;capability_source&quot;: &quot;catalog.properties.divide_by&quot;,
+          &quot;metric&quot;: &quot;divide_by&quot;,
+          &quot;required_or_used&quot;: 4,
+          &quot;required_or_used_source&quot;: &quot;product_requirements.value.properties.divide_by&quot;,
+          &quot;result&quot;: &quot;MATCH&quot;,
+          &quot;rule&quot;: &quot;in supported set&quot;,
+          &quot;unit&quot;: &quot;&quot;
+        },
+        {
+          &quot;capability&quot;: null,
+          &quot;capability_source&quot;: &quot;catalog.properties.initial_sequence&quot;,
+          &quot;metric&quot;: &quot;initial_sequence&quot;,
+          &quot;required_or_used&quot;: &quot;1001&quot;,
+          &quot;required_or_used_source&quot;: &quot;product_requirements.value.properties.initial_sequence&quot;,
+          &quot;result&quot;: &quot;UNKNOWN&quot;,
+          &quot;rule&quot;: &quot;in supported set&quot;,
+          &quot;unit&quot;: &quot;&quot;
+        }
+      ],
       &quot;conflicts&quot;: [
         &quot;active_edge requires \&quot;rising\&quot;; supported [\&quot;falling\&quot;]&quot;
       ],
@@ -845,6 +1048,31 @@
     },
     {
       &quot;class&quot;: &quot;FPGA&quot;,
+      &quot;comparisons&quot;: [
+        {
+          &quot;capability&quot;: null,
+          &quot;capability_source&quot;: &quot;catalog.max_gpio&quot;,
+          &quot;metric&quot;: &quot;Signal pins&quot;,
+          &quot;required_or_used&quot;: 3,
+          &quot;required_or_used_source&quot;: &quot;product_requirements.minimum_signal_pins_including_requested_reserve&quot;,
+          &quot;result&quot;: &quot;UNKNOWN&quot;,
+          &quot;rule&quot;: &quot;&lt;=&quot;,
+          &quot;unit&quot;: &quot;pins&quot;
+        },
+        {
+          &quot;capability&quot;: [
+            3300,
+            3300
+          ],
+          &quot;capability_source&quot;: &quot;catalog.profile_io_mv&quot;,
+          &quot;metric&quot;: &quot;I/O supply&quot;,
+          &quot;required_or_used&quot;: 3300,
+          &quot;required_or_used_source&quot;: &quot;product_requirements.value.io_mv&quot;,
+          &quot;result&quot;: &quot;WITHIN_LIMIT&quot;,
+          &quot;rule&quot;: &quot;in range&quot;,
+          &quot;unit&quot;: &quot;mV&quot;
+        }
+      ],
       &quot;conflicts&quot;: [],
       &quot;digital_implementation_status&quot;: &quot;UNDETERMINED&quot;,
       &quot;implementation_stage&quot;: &quot;NOT_TESTED&quot;,
@@ -862,6 +1090,31 @@
     },
     {
       &quot;class&quot;: &quot;FPGA&quot;,
+      &quot;comparisons&quot;: [
+        {
+          &quot;capability&quot;: null,
+          &quot;capability_source&quot;: &quot;catalog.max_gpio&quot;,
+          &quot;metric&quot;: &quot;Signal pins&quot;,
+          &quot;required_or_used&quot;: 3,
+          &quot;required_or_used_source&quot;: &quot;product_requirements.minimum_signal_pins_including_requested_reserve&quot;,
+          &quot;result&quot;: &quot;UNKNOWN&quot;,
+          &quot;rule&quot;: &quot;&lt;=&quot;,
+          &quot;unit&quot;: &quot;pins&quot;
+        },
+        {
+          &quot;capability&quot;: [
+            3300,
+            3300
+          ],
+          &quot;capability_source&quot;: &quot;catalog.profile_io_mv&quot;,
+          &quot;metric&quot;: &quot;I/O supply&quot;,
+          &quot;required_or_used&quot;: 3300,
+          &quot;required_or_used_source&quot;: &quot;product_requirements.value.io_mv&quot;,
+          &quot;result&quot;: &quot;WITHIN_LIMIT&quot;,
+          &quot;rule&quot;: &quot;in range&quot;,
+          &quot;unit&quot;: &quot;mV&quot;
+        }
+      ],
       &quot;conflicts&quot;: [],
       &quot;digital_implementation_status&quot;: &quot;UNDETERMINED&quot;,
       &quot;implementation_stage&quot;: &quot;NOT_TESTED&quot;,
@@ -879,6 +1132,321 @@
     },
     {
       &quot;class&quot;: &quot;FPGA&quot;,
+      &quot;comparisons&quot;: [
+        {
+          &quot;capability&quot;: null,
+          &quot;capability_source&quot;: &quot;catalog.max_gpio&quot;,
+          &quot;metric&quot;: &quot;Signal pins&quot;,
+          &quot;required_or_used&quot;: 3,
+          &quot;required_or_used_source&quot;: &quot;product_requirements.minimum_signal_pins_including_requested_reserve&quot;,
+          &quot;result&quot;: &quot;UNKNOWN&quot;,
+          &quot;rule&quot;: &quot;&lt;=&quot;,
+          &quot;unit&quot;: &quot;pins&quot;
+        },
+        {
+          &quot;capability&quot;: [
+            3300,
+            3300
+          ],
+          &quot;capability_source&quot;: &quot;catalog.profile_io_mv&quot;,
+          &quot;metric&quot;: &quot;I/O supply&quot;,
+          &quot;required_or_used&quot;: 3300,
+          &quot;required_or_used_source&quot;: &quot;product_requirements.value.io_mv&quot;,
+          &quot;result&quot;: &quot;WITHIN_LIMIT&quot;,
+          &quot;rule&quot;: &quot;in range&quot;,
+          &quot;unit&quot;: &quot;mV&quot;
+        },
+        {
+          &quot;capability&quot;: 78,
+          &quot;capability_source&quot;: &quot;boards[].route_report.utilization.&lt;metric&gt;.available&quot;,
+          &quot;metric&quot;: &quot;ALU54B&quot;,
+          &quot;required_or_used&quot;: 0,
+          &quot;required_or_used_source&quot;: &quot;boards[].route_report.utilization.&lt;metric&gt;.used&quot;,
+          &quot;result&quot;: &quot;WITHIN_LIMIT&quot;,
+          &quot;rule&quot;: &quot;&lt;=&quot;,
+          &quot;unit&quot;: &quot;sites&quot;
+        },
+        {
+          &quot;capability&quot;: 4,
+          &quot;capability_source&quot;: &quot;boards[].route_report.utilization.&lt;metric&gt;.available&quot;,
+          &quot;metric&quot;: &quot;CLKDIVF&quot;,
+          &quot;required_or_used&quot;: 0,
+          &quot;required_or_used_source&quot;: &quot;boards[].route_report.utilization.&lt;metric&gt;.used&quot;,
+          &quot;result&quot;: &quot;WITHIN_LIMIT&quot;,
+          &quot;rule&quot;: &quot;&lt;=&quot;,
+          &quot;unit&quot;: &quot;sites&quot;
+        },
+        {
+          &quot;capability&quot;: 56,
+          &quot;capability_source&quot;: &quot;boards[].route_report.utilization.&lt;metric&gt;.available&quot;,
+          &quot;metric&quot;: &quot;DCCA&quot;,
+          &quot;required_or_used&quot;: 1,
+          &quot;required_or_used_source&quot;: &quot;boards[].route_report.utilization.&lt;metric&gt;.used&quot;,
+          &quot;result&quot;: &quot;WITHIN_LIMIT&quot;,
+          &quot;rule&quot;: &quot;&lt;=&quot;,
+          &quot;unit&quot;: &quot;sites&quot;
+        },
+        {
+          &quot;capability&quot;: 2,
+          &quot;capability_source&quot;: &quot;boards[].route_report.utilization.&lt;metric&gt;.available&quot;,
+          &quot;metric&quot;: &quot;DCSC&quot;,
+          &quot;required_or_used&quot;: 0,
+          &quot;required_or_used_source&quot;: &quot;boards[].route_report.utilization.&lt;metric&gt;.used&quot;,
+          &quot;result&quot;: &quot;WITHIN_LIMIT&quot;,
+          &quot;rule&quot;: &quot;&lt;=&quot;,
+          &quot;unit&quot;: &quot;sites&quot;
+        },
+        {
+          &quot;capability&quot;: 2,
+          &quot;capability_source&quot;: &quot;boards[].route_report.utilization.&lt;metric&gt;.available&quot;,
+          &quot;metric&quot;: &quot;DCUA&quot;,
+          &quot;required_or_used&quot;: 0,
+          &quot;required_or_used_source&quot;: &quot;boards[].route_report.utilization.&lt;metric&gt;.used&quot;,
+          &quot;result&quot;: &quot;WITHIN_LIMIT&quot;,
+          &quot;rule&quot;: &quot;&lt;=&quot;,
+          &quot;unit&quot;: &quot;sites&quot;
+        },
+        {
+          &quot;capability&quot;: 4,
+          &quot;capability_source&quot;: &quot;boards[].route_report.utilization.&lt;metric&gt;.available&quot;,
+          &quot;metric&quot;: &quot;DDRDLL&quot;,
+          &quot;required_or_used&quot;: 0,
+          &quot;required_or_used_source&quot;: &quot;boards[].route_report.utilization.&lt;metric&gt;.used&quot;,
+          &quot;result&quot;: &quot;WITHIN_LIMIT&quot;,
+          &quot;rule&quot;: &quot;&lt;=&quot;,
+          &quot;unit&quot;: &quot;sites&quot;
+        },
+        {
+          &quot;capability&quot;: 8,
+          &quot;capability_source&quot;: &quot;boards[].route_report.utilization.&lt;metric&gt;.available&quot;,
+          &quot;metric&quot;: &quot;DLLDELD&quot;,
+          &quot;required_or_used&quot;: 0,
+          &quot;required_or_used_source&quot;: &quot;boards[].route_report.utilization.&lt;metric&gt;.used&quot;,
+          &quot;result&quot;: &quot;WITHIN_LIMIT&quot;,
+          &quot;rule&quot;: &quot;&lt;=&quot;,
+          &quot;unit&quot;: &quot;sites&quot;
+        },
+        {
+          &quot;capability&quot;: 208,
+          &quot;capability_source&quot;: &quot;boards[].route_report.utilization.&lt;metric&gt;.available&quot;,
+          &quot;metric&quot;: &quot;DP16KD&quot;,
+          &quot;required_or_used&quot;: 0,
+          &quot;required_or_used_source&quot;: &quot;boards[].route_report.utilization.&lt;metric&gt;.used&quot;,
+          &quot;result&quot;: &quot;WITHIN_LIMIT&quot;,
+          &quot;rule&quot;: &quot;&lt;=&quot;,
+          &quot;unit&quot;: &quot;sites&quot;
+        },
+        {
+          &quot;capability&quot;: 14,
+          &quot;capability_source&quot;: &quot;boards[].route_report.utilization.&lt;metric&gt;.available&quot;,
+          &quot;metric&quot;: &quot;DQSBUFM&quot;,
+          &quot;required_or_used&quot;: 0,
+          &quot;required_or_used_source&quot;: &quot;boards[].route_report.utilization.&lt;metric&gt;.used&quot;,
+          &quot;result&quot;: &quot;WITHIN_LIMIT&quot;,
+          &quot;rule&quot;: &quot;&lt;=&quot;,
+          &quot;unit&quot;: &quot;sites&quot;
+        },
+        {
+          &quot;capability&quot;: 1,
+          &quot;capability_source&quot;: &quot;boards[].route_report.utilization.&lt;metric&gt;.available&quot;,
+          &quot;metric&quot;: &quot;DTR&quot;,
+          &quot;required_or_used&quot;: 0,
+          &quot;required_or_used_source&quot;: &quot;boards[].route_report.utilization.&lt;metric&gt;.used&quot;,
+          &quot;result&quot;: &quot;WITHIN_LIMIT&quot;,
+          &quot;rule&quot;: &quot;&lt;=&quot;,
+          &quot;unit&quot;: &quot;sites&quot;
+        },
+        {
+          &quot;capability&quot;: 2,
+          &quot;capability_source&quot;: &quot;boards[].route_report.utilization.&lt;metric&gt;.available&quot;,
+          &quot;metric&quot;: &quot;ECLKBRIDGECS&quot;,
+          &quot;required_or_used&quot;: 0,
+          &quot;required_or_used_source&quot;: &quot;boards[].route_report.utilization.&lt;metric&gt;.used&quot;,
+          &quot;result&quot;: &quot;WITHIN_LIMIT&quot;,
+          &quot;rule&quot;: &quot;&lt;=&quot;,
+          &quot;unit&quot;: &quot;sites&quot;
+        },
+        {
+          &quot;capability&quot;: 10,
+          &quot;capability_source&quot;: &quot;boards[].route_report.utilization.&lt;metric&gt;.available&quot;,
+          &quot;metric&quot;: &quot;ECLKSYNCB&quot;,
+          &quot;required_or_used&quot;: 0,
+          &quot;required_or_used_source&quot;: &quot;boards[].route_report.utilization.&lt;metric&gt;.used&quot;,
+          &quot;result&quot;: &quot;WITHIN_LIMIT&quot;,
+          &quot;rule&quot;: &quot;&lt;=&quot;,
+          &quot;unit&quot;: &quot;sites&quot;
+        },
+        {
+          &quot;capability&quot;: 4,
+          &quot;capability_source&quot;: &quot;boards[].route_report.utilization.&lt;metric&gt;.available&quot;,
+          &quot;metric&quot;: &quot;EHXPLLL&quot;,
+          &quot;required_or_used&quot;: 0,
+          &quot;required_or_used_source&quot;: &quot;boards[].route_report.utilization.&lt;metric&gt;.used&quot;,
+          &quot;result&quot;: &quot;WITHIN_LIMIT&quot;,
+          &quot;rule&quot;: &quot;&lt;=&quot;,
+          &quot;unit&quot;: &quot;sites&quot;
+        },
+        {
+          &quot;capability&quot;: 2,
+          &quot;capability_source&quot;: &quot;boards[].route_report.utilization.&lt;metric&gt;.available&quot;,
+          &quot;metric&quot;: &quot;EXTREFB&quot;,
+          &quot;required_or_used&quot;: 0,
+          &quot;required_or_used_source&quot;: &quot;boards[].route_report.utilization.&lt;metric&gt;.used&quot;,
+          &quot;result&quot;: &quot;WITHIN_LIMIT&quot;,
+          &quot;rule&quot;: &quot;&lt;=&quot;,
+          &quot;unit&quot;: &quot;sites&quot;
+        },
+        {
+          &quot;capability&quot;: 1,
+          &quot;capability_source&quot;: &quot;boards[].route_report.utilization.&lt;metric&gt;.available&quot;,
+          &quot;metric&quot;: &quot;GSR&quot;,
+          &quot;required_or_used&quot;: 0,
+          &quot;required_or_used_source&quot;: &quot;boards[].route_report.utilization.&lt;metric&gt;.used&quot;,
+          &quot;result&quot;: &quot;WITHIN_LIMIT&quot;,
+          &quot;rule&quot;: &quot;&lt;=&quot;,
+          &quot;unit&quot;: &quot;sites&quot;
+        },
+        {
+          &quot;capability&quot;: 224,
+          &quot;capability_source&quot;: &quot;boards[].route_report.utilization.&lt;metric&gt;.available&quot;,
+          &quot;metric&quot;: &quot;IOLOGIC&quot;,
+          &quot;required_or_used&quot;: 0,
+          &quot;required_or_used_source&quot;: &quot;boards[].route_report.utilization.&lt;metric&gt;.used&quot;,
+          &quot;result&quot;: &quot;WITHIN_LIMIT&quot;,
+          &quot;rule&quot;: &quot;&lt;=&quot;,
+          &quot;unit&quot;: &quot;sites&quot;
+        },
+        {
+          &quot;capability&quot;: 1,
+          &quot;capability_source&quot;: &quot;boards[].route_report.utilization.&lt;metric&gt;.available&quot;,
+          &quot;metric&quot;: &quot;JTAGG&quot;,
+          &quot;required_or_used&quot;: 0,
+          &quot;required_or_used_source&quot;: &quot;boards[].route_report.utilization.&lt;metric&gt;.used&quot;,
+          &quot;result&quot;: &quot;WITHIN_LIMIT&quot;,
+          &quot;rule&quot;: &quot;&lt;=&quot;,
+          &quot;unit&quot;: &quot;sites&quot;
+        },
+        {
+          &quot;capability&quot;: 156,
+          &quot;capability_source&quot;: &quot;boards[].route_report.utilization.&lt;metric&gt;.available&quot;,
+          &quot;metric&quot;: &quot;MULT18X18D&quot;,
+          &quot;required_or_used&quot;: 0,
+          &quot;required_or_used_source&quot;: &quot;boards[].route_report.utilization.&lt;metric&gt;.used&quot;,
+          &quot;result&quot;: &quot;WITHIN_LIMIT&quot;,
+          &quot;rule&quot;: &quot;&lt;=&quot;,
+          &quot;unit&quot;: &quot;sites&quot;
+        },
+        {
+          &quot;capability&quot;: 1,
+          &quot;capability_source&quot;: &quot;boards[].route_report.utilization.&lt;metric&gt;.available&quot;,
+          &quot;metric&quot;: &quot;OSCG&quot;,
+          &quot;required_or_used&quot;: 0,
+          &quot;required_or_used_source&quot;: &quot;boards[].route_report.utilization.&lt;metric&gt;.used&quot;,
+          &quot;result&quot;: &quot;WITHIN_LIMIT&quot;,
+          &quot;rule&quot;: &quot;&lt;=&quot;,
+          &quot;unit&quot;: &quot;sites&quot;
+        },
+        {
+          &quot;capability&quot;: 2,
+          &quot;capability_source&quot;: &quot;boards[].route_report.utilization.&lt;metric&gt;.available&quot;,
+          &quot;metric&quot;: &quot;PCSCLKDIV&quot;,
+          &quot;required_or_used&quot;: 0,
+          &quot;required_or_used_source&quot;: &quot;boards[].route_report.utilization.&lt;metric&gt;.used&quot;,
+          &quot;result&quot;: &quot;WITHIN_LIMIT&quot;,
+          &quot;rule&quot;: &quot;&lt;=&quot;,
+          &quot;unit&quot;: &quot;sites&quot;
+        },
+        {
+          &quot;capability&quot;: 1,
+          &quot;capability_source&quot;: &quot;boards[].route_report.utilization.&lt;metric&gt;.available&quot;,
+          &quot;metric&quot;: &quot;SEDGA&quot;,
+          &quot;required_or_used&quot;: 0,
+          &quot;required_or_used_source&quot;: &quot;boards[].route_report.utilization.&lt;metric&gt;.used&quot;,
+          &quot;result&quot;: &quot;WITHIN_LIMIT&quot;,
+          &quot;rule&quot;: &quot;&lt;=&quot;,
+          &quot;unit&quot;: &quot;sites&quot;
+        },
+        {
+          &quot;capability&quot;: 141,
+          &quot;capability_source&quot;: &quot;boards[].route_report.utilization.&lt;metric&gt;.available&quot;,
+          &quot;metric&quot;: &quot;SIOLOGIC&quot;,
+          &quot;required_or_used&quot;: 0,
+          &quot;required_or_used_source&quot;: &quot;boards[].route_report.utilization.&lt;metric&gt;.used&quot;,
+          &quot;result&quot;: &quot;WITHIN_LIMIT&quot;,
+          &quot;rule&quot;: &quot;&lt;=&quot;,
+          &quot;unit&quot;: &quot;sites&quot;
+        },
+        {
+          &quot;capability&quot;: 83640,
+          &quot;capability_source&quot;: &quot;boards[].route_report.utilization.&lt;metric&gt;.available&quot;,
+          &quot;metric&quot;: &quot;TRELLIS_COMB&quot;,
+          &quot;required_or_used&quot;: 6,
+          &quot;required_or_used_source&quot;: &quot;boards[].route_report.utilization.&lt;metric&gt;.used&quot;,
+          &quot;result&quot;: &quot;WITHIN_LIMIT&quot;,
+          &quot;rule&quot;: &quot;&lt;=&quot;,
+          &quot;unit&quot;: &quot;sites&quot;
+        },
+        {
+          &quot;capability&quot;: 8,
+          &quot;capability_source&quot;: &quot;boards[].route_report.utilization.&lt;metric&gt;.available&quot;,
+          &quot;metric&quot;: &quot;TRELLIS_ECLKBUF&quot;,
+          &quot;required_or_used&quot;: 0,
+          &quot;required_or_used_source&quot;: &quot;boards[].route_report.utilization.&lt;metric&gt;.used&quot;,
+          &quot;result&quot;: &quot;WITHIN_LIMIT&quot;,
+          &quot;rule&quot;: &quot;&lt;=&quot;,
+          &quot;unit&quot;: &quot;sites&quot;
+        },
+        {
+          &quot;capability&quot;: 83640,
+          &quot;capability_source&quot;: &quot;boards[].route_report.utilization.&lt;metric&gt;.available&quot;,
+          &quot;metric&quot;: &quot;TRELLIS_FF&quot;,
+          &quot;required_or_used&quot;: 3,
+          &quot;required_or_used_source&quot;: &quot;boards[].route_report.utilization.&lt;metric&gt;.used&quot;,
+          &quot;result&quot;: &quot;WITHIN_LIMIT&quot;,
+          &quot;rule&quot;: &quot;&lt;=&quot;,
+          &quot;unit&quot;: &quot;sites&quot;
+        },
+        {
+          &quot;capability&quot;: 365,
+          &quot;capability_source&quot;: &quot;boards[].route_report.utilization.&lt;metric&gt;.available&quot;,
+          &quot;metric&quot;: &quot;TRELLIS_IO&quot;,
+          &quot;required_or_used&quot;: 3,
+          &quot;required_or_used_source&quot;: &quot;boards[].route_report.utilization.&lt;metric&gt;.used&quot;,
+          &quot;result&quot;: &quot;WITHIN_LIMIT&quot;,
+          &quot;rule&quot;: &quot;&lt;=&quot;,
+          &quot;unit&quot;: &quot;sites&quot;
+        },
+        {
+          &quot;capability&quot;: 10455,
+          &quot;capability_source&quot;: &quot;boards[].route_report.utilization.&lt;metric&gt;.available&quot;,
+          &quot;metric&quot;: &quot;TRELLIS_RAMW&quot;,
+          &quot;required_or_used&quot;: 0,
+          &quot;required_or_used_source&quot;: &quot;boards[].route_report.utilization.&lt;metric&gt;.used&quot;,
+          &quot;result&quot;: &quot;WITHIN_LIMIT&quot;,
+          &quot;rule&quot;: &quot;&lt;=&quot;,
+          &quot;unit&quot;: &quot;sites&quot;
+        },
+        {
+          &quot;capability&quot;: 1,
+          &quot;capability_source&quot;: &quot;boards[].route_report.utilization.&lt;metric&gt;.available&quot;,
+          &quot;metric&quot;: &quot;USRMCLK&quot;,
+          &quot;required_or_used&quot;: 0,
+          &quot;required_or_used_source&quot;: &quot;boards[].route_report.utilization.&lt;metric&gt;.used&quot;,
+          &quot;result&quot;: &quot;WITHIN_LIMIT&quot;,
+          &quot;rule&quot;: &quot;&lt;=&quot;,
+          &quot;unit&quot;: &quot;sites&quot;
+        },
+        {
+          &quot;capability&quot;: 568.82818603515625,
+          &quot;capability_source&quot;: &quot;boards[].routed_timing.clock_domains_mhz[domain].achieved&quot;,
+          &quot;metric&quot;: &quot;Internal clock event_clk&quot;,
+          &quot;required_or_used&quot;: 1,
+          &quot;required_or_used_source&quot;: &quot;boards[].routed_timing.clock_domains_mhz[domain].constraint&quot;,
+          &quot;result&quot;: &quot;WITHIN_LIMIT&quot;,
+          &quot;rule&quot;: &quot;&lt;=&quot;,
+          &quot;unit&quot;: &quot;MHz&quot;
+        }
+      ],
       &quot;conflicts&quot;: [],
       &quot;digital_implementation_status&quot;: &quot;CONFIRMED&quot;,
       &quot;hardware_observation&quot;: {
@@ -901,6 +1469,48 @@
     },
     {
       &quot;class&quot;: &quot;ASIC process&quot;,
+      &quot;comparisons&quot;: [
+        {
+          &quot;capability&quot;: null,
+          &quot;capability_source&quot;: &quot;catalog.max_gpio&quot;,
+          &quot;metric&quot;: &quot;Signal pins&quot;,
+          &quot;required_or_used&quot;: 3,
+          &quot;required_or_used_source&quot;: &quot;product_requirements.minimum_signal_pins_including_requested_reserve&quot;,
+          &quot;result&quot;: &quot;UNKNOWN&quot;,
+          &quot;rule&quot;: &quot;&lt;=&quot;,
+          &quot;unit&quot;: &quot;pins&quot;
+        },
+        {
+          &quot;capability&quot;: null,
+          &quot;capability_source&quot;: &quot;catalog.io_mv&quot;,
+          &quot;metric&quot;: &quot;I/O supply&quot;,
+          &quot;required_or_used&quot;: 3300,
+          &quot;required_or_used_source&quot;: &quot;product_requirements.value.io_mv&quot;,
+          &quot;result&quot;: &quot;UNKNOWN&quot;,
+          &quot;rule&quot;: &quot;in range&quot;,
+          &quot;unit&quot;: &quot;mV&quot;
+        },
+        {
+          &quot;capability&quot;: null,
+          &quot;capability_source&quot;: &quot;no die or area budget supplied&quot;,
+          &quot;metric&quot;: &quot;Mapped core cells&quot;,
+          &quot;required_or_used&quot;: 12,
+          &quot;required_or_used_source&quot;: &quot;specification.tr1um.value.core.count&quot;,
+          &quot;result&quot;: &quot;USAGE_ONLY&quot;,
+          &quot;rule&quot;: &quot;mapped implementation&quot;,
+          &quot;unit&quot;: &quot;cells&quot;
+        },
+        {
+          &quot;capability&quot;: null,
+          &quot;capability_source&quot;: &quot;no die or area budget supplied&quot;,
+          &quot;metric&quot;: &quot;Mapped core area&quot;,
+          &quot;required_or_used&quot;: 42862.22,
+          &quot;required_or_used_source&quot;: &quot;specification.tr1um.value.core.area_um2&quot;,
+          &quot;result&quot;: &quot;USAGE_ONLY&quot;,
+          &quot;rule&quot;: &quot;mapped implementation&quot;,
+          &quot;unit&quot;: &quot;µm²&quot;
+        }
+      ],
       &quot;conflicts&quot;: [],
       &quot;digital_implementation_status&quot;: &quot;UNDETERMINED&quot;,
       &quot;implementation_stage&quot;: &quot;NOT_TESTED&quot;,

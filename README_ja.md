@@ -1,6 +1,6 @@
 # bio2rtl
 
-**Prototype on Baochip, Deploy Anywhere.** bio2rtlはBIO機械語から、メーカー非依存の合成可能なSystemVerilogとTR-1um回路を自動生成します。提出版のFPGA実証ボードはULX3S（Lattice ECP5 85K）です。Clock DividerとI²C GPIO Expanderの両方で配置配線とビットストリーム生成に成功し、分周器は所有者がDabaoを信号源として実機動作を確認しました。エキスパンダの実機はNOT_TESTEDです。[技術文書](docs/FPGA_RELEASE_ja.md)・[両回路の再現手順](docs/FPGA_REPRODUCTION.md)
+**Prototype on Baochip, Deploy Anywhere.** bio2rtlはBIO機械語から、メーカー非依存の合成可能なSystemVerilogとTR-1um回路を自動生成します。提出版のFPGA実証ボードはULX3S（Lattice ECP5 85K）です。Clock DividerとI²C GPIO Expanderの両方で配置配線とビットストリーム生成に成功し、分周器は所有者がDabaoを信号源として実機動作を確認しました。エキスパンダの実機はNOT_TESTEDです。[技術文書](docs/FPGA_RELEASE_ja.md)・[両回路の再現手順](docs/FPGA_REPRODUCTION_ja.md)
 
 English: [README.md](README.md)
 
@@ -8,15 +8,68 @@ English: [README.md](README.md)
 
 bio2rtlは、Baochip BIOの逆アセンブルに含まれる機械語から専用論理回路を生成するコンパイラです。各証明と実機試験が対象とする入力、リセット、時間条件を個別に記録します。
 
-入力はBaochip公式`bio-sim`が生成した`.dis`と`bio2rtl.toml`です。標準のbuildでは、TR-1um standard-cell netlistとXschem coreを生成します。`[physical_support]`を指定した場合は、PORとI/O support回路を接続したfull-chip schematicも生成します。
+入力はBaochipの `bio-sim` が生成した逆アセンブル（`.dis`）内の機械語と、対応する `bio2rtl.toml` です。同じBIOプログラムから次の出力を作れます。
 
-## インストールと回路生成
+| 目的 | コマンド | 主な出力 |
+|---|---|---|
+| FPGAに実装する | `bio2rtl deploy` | 合成可能なSystemVerilog。ULX3S 85Kを指定してFPGAツールを実行するとビットストリームまで生成 |
+| TR-1um回路に変換する | `bio2rtl build` | 標準セルの構造VerilogとXschem回路図。`[physical_support]` を有効にするとPOR・I/Oを含む回路図も生成 |
+| bio2specで要求仕様を抽出し、半導体候補を比較する | `bio2rtl deploy --requirements …` | 設計から得た仕様、外部から指定した製品要求、候補ごとの判定と根拠をJSON・HTMLで出力 |
+
+## インストール
 
 安定版Rustが使える環境で、リポジトリのルートから次を実行します。インストールしたコマンドにはTR-1umのセル情報、サポート回路図、デモ用Cソースが含まれます。生成と検証は、ビルドに使った作業ツリーから独立して実行できます。
 
 ```sh
 cargo install --locked --path . --bin bio2rtl
 export PATH="${CARGO_HOME:-$HOME/.cargo}/bin:$PATH"
+```
+
+## ULX3S用のFPGAビットストリームを生成する
+
+[FPGAツールの導入手順](docs/FPGA_REPRODUCTION_ja.md)に従ってYosys、nextpnr-ecp5、ecppackを用意し、リポジトリ直下で実行します。出力先には新しいディレクトリを指定します。
+
+```bash
+bio2rtl deploy examples/clock_divider_by4/clock_divider_by4.dis \
+  --board ulx3s-85 --run-tools -o build/ulx3s-divider
+```
+
+`build/ulx3s-divider/core.sv` がメーカー非依存の機能RTLです。`ulx3s-85/` にはULX3S用ラッパー `top.sv`、端子制約 `pins.lpf`、配置配線済みの書込みファイル `top.bit` が入ります。ULX3Sでの分周器の実装は3 LUT4・3 FFです。I²C GPIO Expanderもビットストリームを生成済みで、実機検査は未実施です。[両設計の生成・SRAM書込み・Dabaoでの検査](docs/FPGA_REPRODUCTION_ja.md)
+
+## bio2specによる仕様抽出とチップの選定基準
+
+bio2specは `bio2rtl deploy` に組み込まれています。次の例ではFPGAツールを起動せずに、BIO機械語と端子設定から設計仕様を抽出し、外部の製品要求と照合します。
+
+```bash
+bio2rtl deploy examples/clock_divider_by4/clock_divider_by4.dis \
+  --requirements technology/deployment/divider.json \
+  --device-db technology/deployment/devices.json -o build/divider-spec
+```
+
+`build/divider-spec/report.html` をブラウザで開くか、同じディレクトリの `report.json` を読みます。
+
+| JSONの項目 | 分周器の出力例 |
+|---|---|
+| `specification` | TICKはGPIO16の入力、OUTはGPIO18のプッシュプル出力。状態変数・演算・イベントを収録。TR-1umの12セルはこの実装の使用量で、必要最小資源は未確認（`null`）。 |
+| `product_requirements` | 3.3 V、立上がり入力、4分周はこの例で利用者が指定した条件。最低動作周波数は未指定。 |
+| `candidates` | カタログ11候補について、適合判定、必要な変更、根拠、未確認事項を表示。 |
+
+候補ごとの `candidates[].comparisons` に、必要量または実装での使用量、候補側の値、単位、比較方法、判定、双方の数値の出所が入ります。分周器の解析結果は信号2本です。ボードを選ぶと外部リセット1本が加わります。製品側でも最低端子数 `min_signal_pins` を指定すると、設計側の本数と指定値の大きい方を使います。例えば7本を指定すると、GPIOが6本のATtiny402は `INCOMPATIBLE` になります。
+
+| 設計と候補 | 選定に使う数値 | この比較から分かること |
+|---|---|---|
+| 分周器とATtiny402 | 解析した信号2本、ボードのリセット込みなら3本。候補のGPIOは6本 | 本数は足ります。ファームウェア、端子の多重化、最悪応答時間は別途検証が必要です。 |
+| 分周器とSN74HC393 | 製品要求は立ち上がりで4分周。部品は立ち下がりで2・4・8・16分周 | 分周比は一致します。代用するには入力エッジを合わせ、リセット後の出力順序を検証する必要があります。 |
+| 分周器とULX3S 85K | 配置配線でFFサイトを83,640個中3個、組合せ論理サイトを83,640個中6個使用 | この型番に収まることを確認しました。分周動作は実機確認済みで、外部端子の速度限界は未測定です。 |
+| I²CエキスパンダとTCA9534 | 製品要求400,000 Hzに対し部品上限400,000 Hz。要求アドレス0x42に対し部品は0x20〜0x27 | 速度上限は満たしますが、既存ホストが使うアドレスに応答できず、そのままでは不適合です。ホストの変更を検討する場合は、レジスタ・ID・リセット状態の違いも考慮します。 |
+
+選定は各条件を個別に照合し、適合判定を出す方式です。重み付けによる順位付けは行いません。ある項目が範囲内でも、製品要求すべてに合格したことにはなりません。比較に必要な値が不明なら `UNKNOWN`、要求と能力が衝突する項目は `CONFLICT` です。候補全体の `CONFIRMED` には、同じ設計・製品要求について機能、端子タイミング、電気条件、実機の各検証を満たした証跡が必要です。MCUの処理時間をFPGAのFF数から推定することはできません。
+
+[製品要求ファイル](technology/deployment/divider.json)・[分周器レポート](docs/release-candidate/divider/report.html)・[I²Cレポート](docs/release-candidate/i2c/report.html)
+
+## TR-1um出力例
+
+```bash
 bio2rtl check examples/set_after_3_rises/set_after_3_rises.dis
 bio2rtl build examples/set_after_3_rises/set_after_3_rises.dis --build-dir build/counter
 ```
@@ -25,7 +78,7 @@ bio2rtl build examples/set_after_3_rises/set_after_3_rises.dis --build-dir build
 
 SPICE用のモデル一覧は `bio2rtl prepare-local-models build/counter/spice/set_after_3_rises_core.spice` で生成できます。PDKの場所は `PDK_ROOT` と `PDK` で指定します。既定は `~/pdk/TR-1um` です。従来の `prepare_local_models.py` を実行すると、インストール済みの `bio2rtl` または `BIO2RTL_RUST_FRONTEND` で指定した実行ファイルが同じ一覧を生成します。
 
-## Quick demo
+## TR-1umデモをCソースから実行する
 
 TR-1um開発の標準環境には、ISHI会の[`OpenEDA-PDK_SetupScript`](https://github.com/ishi-kai/OpenEDA-PDK_SetupScript)で配布されている**OpenSUSI-TR10用WSLイメージ**を使用します。
 
@@ -43,7 +96,7 @@ wsl -d ubuntu2204_ishi-kai_EDA
 WSL内で実行します。
 
 ```bash
-git clone https://github.com/doraneko94/bio2rtl.git
+git clone --single-branch --branch submission/hackathon-2026 https://github.com/doraneko94/bio2rtl.git
 cd bio2rtl
 ```
 
@@ -77,7 +130,7 @@ bio2rtl check-example-signals
 
 ## 同梱サンプル
 
-| Example | 動作 | v1.2.1の生成結果 |
+| Example | 動作 | TR-1umコアのセル数 |
 |---|---|---:|
 | `set_after_3_rises` | `TICK`の3回目の立上り後に`OUT=1`を保持 | 16 cells |
 | `clock_divider_by4_75pct` | 4周期中3周期をHighにする周期出力 | 11 cells |
@@ -191,7 +244,7 @@ bio2rtl build <path-to-program.dis> -c path/to/bio2rtl.toml
 
 ## 生成物
 
-主な生成物は次のとおりです。
+TR-1um用の `build` コマンドの出力は次のとおりです。
 
 | ファイル | 内容 |
 |---|---|
@@ -271,9 +324,9 @@ bio2rtlは`.dis`から外部I/Oの変化と内部状態の関係を解析し、�
 
 この処理はI²C専用ではありません。同梱例では、edge回数の計数、周期波形、serial pattern、I²C GPIO expanderを同じcompiler flowで処理しています。
 
-## v1.2.1の対応範囲
+## TR-1umバックエンドの検証範囲（v1.2.1）
 
-v1.2.1はBaochip BIOの`.dis`とTR-1umを対象にしています。状態遷移が外部I/O edgeで進む小規模なリアクティブ回路を主な対象としています。
+TR-1umの回帰試験には、外部I/Oのエッジで状態が変化する小規模な回路のBIO逆アセンブル（`.dis`）を使用します。
 
 Generic compilerのwhole-equivalence proofは、到達可能なsemantic stateがおおむね`2^20 = 1,048,576`以下のB20範囲を対象とします。この値は物理FF数の上限ではありません。元プログラムのregister幅や生成回路のFF数が20 bitを超えていても、proofが扱う到達可能semantic stateがB20内なら処理対象になります。
 
@@ -300,7 +353,7 @@ bio2rtl check-example-signals
 
 ## 利用方法の例
 
-BIO上でI/O処理をCプログラムとして開発し、動作が確定した段階でbio2rtlを使って同じ外部動作を専用回路へ変換できます。BIOのプログラムを回路仕様の入力として使うため、専用回路化のために別のRTLを最初から書き直す作業を減らすことを目的としています。
+Baochip上でI/O処理をCで試作し、端子の動作が決まったら、そのBIO機械語からFPGA向けの汎用RTLやTR-1umの専用回路を生成できます。bio2specのレポートでは、既知の要求を満たす半導体候補と、採用前に検証が必要な条件を確認できます。
 
 ## License
 

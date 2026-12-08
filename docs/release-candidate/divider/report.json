@@ -609,6 +609,28 @@
   "candidates": [
     {
       "class": "BIO",
+      "comparisons": [
+        {
+          "capability": 32,
+          "capability_source": "catalog.max_gpio",
+          "metric": "Signal pins",
+          "required_or_used": 3,
+          "required_or_used_source": "product_requirements.minimum_signal_pins_including_requested_reserve",
+          "result": "WITHIN_LIMIT",
+          "rule": "<=",
+          "unit": "pins"
+        },
+        {
+          "capability": null,
+          "capability_source": "catalog.io_mv",
+          "metric": "I/O supply",
+          "required_or_used": 3300,
+          "required_or_used_source": "product_requirements.value.io_mv",
+          "result": "UNKNOWN",
+          "rule": "in range",
+          "unit": "mV"
+        }
+      ],
       "conflicts": [],
       "digital_implementation_status": "UNDETERMINED",
       "implementation_stage": "NOT_TESTED",
@@ -628,6 +650,31 @@
     },
     {
       "class": "MCU",
+      "comparisons": [
+        {
+          "capability": 6,
+          "capability_source": "catalog.max_gpio",
+          "metric": "Signal pins",
+          "required_or_used": 3,
+          "required_or_used_source": "product_requirements.minimum_signal_pins_including_requested_reserve",
+          "result": "WITHIN_LIMIT",
+          "rule": "<=",
+          "unit": "pins"
+        },
+        {
+          "capability": [
+            1800,
+            5500
+          ],
+          "capability_source": "catalog.io_mv",
+          "metric": "I/O supply",
+          "required_or_used": 3300,
+          "required_or_used_source": "product_requirements.value.io_mv",
+          "result": "WITHIN_LIMIT",
+          "rule": "in range",
+          "unit": "mV"
+        }
+      ],
       "conflicts": [],
       "digital_implementation_status": "UNDETERMINED",
       "implementation_stage": "NOT_TESTED",
@@ -649,6 +696,28 @@
     },
     {
       "class": "MCU-PIO",
+      "comparisons": [
+        {
+          "capability": 30,
+          "capability_source": "catalog.max_gpio",
+          "metric": "Signal pins",
+          "required_or_used": 3,
+          "required_or_used_source": "product_requirements.minimum_signal_pins_including_requested_reserve",
+          "result": "WITHIN_LIMIT",
+          "rule": "<=",
+          "unit": "pins"
+        },
+        {
+          "capability": null,
+          "capability_source": "catalog.io_mv",
+          "metric": "I/O supply",
+          "required_or_used": 3300,
+          "required_or_used_source": "product_requirements.value.io_mv",
+          "result": "UNKNOWN",
+          "rule": "in range",
+          "unit": "mV"
+        }
+      ],
       "conflicts": [],
       "digital_implementation_status": "UNDETERMINED",
       "implementation_stage": "NOT_TESTED",
@@ -668,6 +737,28 @@
     },
     {
       "class": "MCU-PIO",
+      "comparisons": [
+        {
+          "capability": 30,
+          "capability_source": "catalog.max_gpio",
+          "metric": "Signal pins",
+          "required_or_used": 3,
+          "required_or_used_source": "product_requirements.minimum_signal_pins_including_requested_reserve",
+          "result": "WITHIN_LIMIT",
+          "rule": "<=",
+          "unit": "pins"
+        },
+        {
+          "capability": null,
+          "capability_source": "catalog.io_mv",
+          "metric": "I/O supply",
+          "required_or_used": 3300,
+          "required_or_used_source": "product_requirements.value.io_mv",
+          "result": "UNKNOWN",
+          "rule": "in range",
+          "unit": "mV"
+        }
+      ],
       "conflicts": [],
       "digital_implementation_status": "UNDETERMINED",
       "implementation_stage": "NOT_TESTED",
@@ -696,6 +787,31 @@
       ],
       "adaptation": "Readdress master, remap input and configuration registers, emulate ID and drive outputs after power-up.",
       "class": "fixed-function",
+      "comparisons": [
+        {
+          "capability": null,
+          "capability_source": "catalog.max_gpio",
+          "metric": "Signal pins",
+          "required_or_used": 3,
+          "required_or_used_source": "product_requirements.minimum_signal_pins_including_requested_reserve",
+          "result": "UNKNOWN",
+          "rule": "<=",
+          "unit": "pins"
+        },
+        {
+          "capability": [
+            1650,
+            5500
+          ],
+          "capability_source": "catalog.io_mv",
+          "metric": "I/O supply",
+          "required_or_used": 3300,
+          "required_or_used_source": "product_requirements.value.io_mv",
+          "result": "WITHIN_LIMIT",
+          "rule": "in range",
+          "unit": "mV"
+        }
+      ],
       "conflicts": [
         "Device implements i2c-gpio-expander; requested binary-divider"
       ],
@@ -754,6 +870,31 @@
       ],
       "adaptation": "Readdress master, remap GPIO/OLAT accesses, emulate ID, adapt reset and single-byte read/write behavior.",
       "class": "fixed-function",
+      "comparisons": [
+        {
+          "capability": null,
+          "capability_source": "catalog.max_gpio",
+          "metric": "Signal pins",
+          "required_or_used": 3,
+          "required_or_used_source": "product_requirements.minimum_signal_pins_including_requested_reserve",
+          "result": "UNKNOWN",
+          "rule": "<=",
+          "unit": "pins"
+        },
+        {
+          "capability": [
+            1800,
+            5500
+          ],
+          "capability_source": "catalog.io_mv",
+          "metric": "I/O supply",
+          "required_or_used": 3300,
+          "required_or_used_source": "product_requirements.value.io_mv",
+          "result": "WITHIN_LIMIT",
+          "rule": "in range",
+          "unit": "mV"
+        }
+      ],
       "conflicts": [
         "Device implements i2c-gpio-expander; requested binary-divider"
       ],
@@ -809,6 +950,68 @@
       ],
       "adaptation": "Select QB for divide-by-four. Qualify input inversion and phase correction to reproduce the required first edge; observe ripple delay.",
       "class": "fixed-function",
+      "comparisons": [
+        {
+          "capability": null,
+          "capability_source": "catalog.max_gpio",
+          "metric": "Signal pins",
+          "required_or_used": 3,
+          "required_or_used_source": "product_requirements.minimum_signal_pins_including_requested_reserve",
+          "result": "UNKNOWN",
+          "rule": "<=",
+          "unit": "pins"
+        },
+        {
+          "capability": [
+            2000,
+            6000
+          ],
+          "capability_source": "catalog.io_mv",
+          "metric": "I/O supply",
+          "required_or_used": 3300,
+          "required_or_used_source": "product_requirements.value.io_mv",
+          "result": "WITHIN_LIMIT",
+          "rule": "in range",
+          "unit": "mV"
+        },
+        {
+          "capability": [
+            "falling"
+          ],
+          "capability_source": "catalog.properties.active_edge",
+          "metric": "active_edge",
+          "required_or_used": "rising",
+          "required_or_used_source": "product_requirements.value.properties.active_edge",
+          "result": "CONFLICT",
+          "rule": "in supported set",
+          "unit": ""
+        },
+        {
+          "capability": [
+            2,
+            4,
+            8,
+            16
+          ],
+          "capability_source": "catalog.properties.divide_by",
+          "metric": "divide_by",
+          "required_or_used": 4,
+          "required_or_used_source": "product_requirements.value.properties.divide_by",
+          "result": "MATCH",
+          "rule": "in supported set",
+          "unit": ""
+        },
+        {
+          "capability": null,
+          "capability_source": "catalog.properties.initial_sequence",
+          "metric": "initial_sequence",
+          "required_or_used": "1001",
+          "required_or_used_source": "product_requirements.value.properties.initial_sequence",
+          "result": "UNKNOWN",
+          "rule": "in supported set",
+          "unit": ""
+        }
+      ],
       "conflicts": [
         "active_edge requires \"rising\"; supported [\"falling\"]"
       ],
@@ -845,6 +1048,31 @@
     },
     {
       "class": "FPGA",
+      "comparisons": [
+        {
+          "capability": null,
+          "capability_source": "catalog.max_gpio",
+          "metric": "Signal pins",
+          "required_or_used": 3,
+          "required_or_used_source": "product_requirements.minimum_signal_pins_including_requested_reserve",
+          "result": "UNKNOWN",
+          "rule": "<=",
+          "unit": "pins"
+        },
+        {
+          "capability": [
+            3300,
+            3300
+          ],
+          "capability_source": "catalog.profile_io_mv",
+          "metric": "I/O supply",
+          "required_or_used": 3300,
+          "required_or_used_source": "product_requirements.value.io_mv",
+          "result": "WITHIN_LIMIT",
+          "rule": "in range",
+          "unit": "mV"
+        }
+      ],
       "conflicts": [],
       "digital_implementation_status": "UNDETERMINED",
       "implementation_stage": "NOT_TESTED",
@@ -862,6 +1090,31 @@
     },
     {
       "class": "FPGA",
+      "comparisons": [
+        {
+          "capability": null,
+          "capability_source": "catalog.max_gpio",
+          "metric": "Signal pins",
+          "required_or_used": 3,
+          "required_or_used_source": "product_requirements.minimum_signal_pins_including_requested_reserve",
+          "result": "UNKNOWN",
+          "rule": "<=",
+          "unit": "pins"
+        },
+        {
+          "capability": [
+            3300,
+            3300
+          ],
+          "capability_source": "catalog.profile_io_mv",
+          "metric": "I/O supply",
+          "required_or_used": 3300,
+          "required_or_used_source": "product_requirements.value.io_mv",
+          "result": "WITHIN_LIMIT",
+          "rule": "in range",
+          "unit": "mV"
+        }
+      ],
       "conflicts": [],
       "digital_implementation_status": "UNDETERMINED",
       "implementation_stage": "NOT_TESTED",
@@ -879,6 +1132,321 @@
     },
     {
       "class": "FPGA",
+      "comparisons": [
+        {
+          "capability": null,
+          "capability_source": "catalog.max_gpio",
+          "metric": "Signal pins",
+          "required_or_used": 3,
+          "required_or_used_source": "product_requirements.minimum_signal_pins_including_requested_reserve",
+          "result": "UNKNOWN",
+          "rule": "<=",
+          "unit": "pins"
+        },
+        {
+          "capability": [
+            3300,
+            3300
+          ],
+          "capability_source": "catalog.profile_io_mv",
+          "metric": "I/O supply",
+          "required_or_used": 3300,
+          "required_or_used_source": "product_requirements.value.io_mv",
+          "result": "WITHIN_LIMIT",
+          "rule": "in range",
+          "unit": "mV"
+        },
+        {
+          "capability": 78,
+          "capability_source": "boards[].route_report.utilization.<metric>.available",
+          "metric": "ALU54B",
+          "required_or_used": 0,
+          "required_or_used_source": "boards[].route_report.utilization.<metric>.used",
+          "result": "WITHIN_LIMIT",
+          "rule": "<=",
+          "unit": "sites"
+        },
+        {
+          "capability": 4,
+          "capability_source": "boards[].route_report.utilization.<metric>.available",
+          "metric": "CLKDIVF",
+          "required_or_used": 0,
+          "required_or_used_source": "boards[].route_report.utilization.<metric>.used",
+          "result": "WITHIN_LIMIT",
+          "rule": "<=",
+          "unit": "sites"
+        },
+        {
+          "capability": 56,
+          "capability_source": "boards[].route_report.utilization.<metric>.available",
+          "metric": "DCCA",
+          "required_or_used": 1,
+          "required_or_used_source": "boards[].route_report.utilization.<metric>.used",
+          "result": "WITHIN_LIMIT",
+          "rule": "<=",
+          "unit": "sites"
+        },
+        {
+          "capability": 2,
+          "capability_source": "boards[].route_report.utilization.<metric>.available",
+          "metric": "DCSC",
+          "required_or_used": 0,
+          "required_or_used_source": "boards[].route_report.utilization.<metric>.used",
+          "result": "WITHIN_LIMIT",
+          "rule": "<=",
+          "unit": "sites"
+        },
+        {
+          "capability": 2,
+          "capability_source": "boards[].route_report.utilization.<metric>.available",
+          "metric": "DCUA",
+          "required_or_used": 0,
+          "required_or_used_source": "boards[].route_report.utilization.<metric>.used",
+          "result": "WITHIN_LIMIT",
+          "rule": "<=",
+          "unit": "sites"
+        },
+        {
+          "capability": 4,
+          "capability_source": "boards[].route_report.utilization.<metric>.available",
+          "metric": "DDRDLL",
+          "required_or_used": 0,
+          "required_or_used_source": "boards[].route_report.utilization.<metric>.used",
+          "result": "WITHIN_LIMIT",
+          "rule": "<=",
+          "unit": "sites"
+        },
+        {
+          "capability": 8,
+          "capability_source": "boards[].route_report.utilization.<metric>.available",
+          "metric": "DLLDELD",
+          "required_or_used": 0,
+          "required_or_used_source": "boards[].route_report.utilization.<metric>.used",
+          "result": "WITHIN_LIMIT",
+          "rule": "<=",
+          "unit": "sites"
+        },
+        {
+          "capability": 208,
+          "capability_source": "boards[].route_report.utilization.<metric>.available",
+          "metric": "DP16KD",
+          "required_or_used": 0,
+          "required_or_used_source": "boards[].route_report.utilization.<metric>.used",
+          "result": "WITHIN_LIMIT",
+          "rule": "<=",
+          "unit": "sites"
+        },
+        {
+          "capability": 14,
+          "capability_source": "boards[].route_report.utilization.<metric>.available",
+          "metric": "DQSBUFM",
+          "required_or_used": 0,
+          "required_or_used_source": "boards[].route_report.utilization.<metric>.used",
+          "result": "WITHIN_LIMIT",
+          "rule": "<=",
+          "unit": "sites"
+        },
+        {
+          "capability": 1,
+          "capability_source": "boards[].route_report.utilization.<metric>.available",
+          "metric": "DTR",
+          "required_or_used": 0,
+          "required_or_used_source": "boards[].route_report.utilization.<metric>.used",
+          "result": "WITHIN_LIMIT",
+          "rule": "<=",
+          "unit": "sites"
+        },
+        {
+          "capability": 2,
+          "capability_source": "boards[].route_report.utilization.<metric>.available",
+          "metric": "ECLKBRIDGECS",
+          "required_or_used": 0,
+          "required_or_used_source": "boards[].route_report.utilization.<metric>.used",
+          "result": "WITHIN_LIMIT",
+          "rule": "<=",
+          "unit": "sites"
+        },
+        {
+          "capability": 10,
+          "capability_source": "boards[].route_report.utilization.<metric>.available",
+          "metric": "ECLKSYNCB",
+          "required_or_used": 0,
+          "required_or_used_source": "boards[].route_report.utilization.<metric>.used",
+          "result": "WITHIN_LIMIT",
+          "rule": "<=",
+          "unit": "sites"
+        },
+        {
+          "capability": 4,
+          "capability_source": "boards[].route_report.utilization.<metric>.available",
+          "metric": "EHXPLLL",
+          "required_or_used": 0,
+          "required_or_used_source": "boards[].route_report.utilization.<metric>.used",
+          "result": "WITHIN_LIMIT",
+          "rule": "<=",
+          "unit": "sites"
+        },
+        {
+          "capability": 2,
+          "capability_source": "boards[].route_report.utilization.<metric>.available",
+          "metric": "EXTREFB",
+          "required_or_used": 0,
+          "required_or_used_source": "boards[].route_report.utilization.<metric>.used",
+          "result": "WITHIN_LIMIT",
+          "rule": "<=",
+          "unit": "sites"
+        },
+        {
+          "capability": 1,
+          "capability_source": "boards[].route_report.utilization.<metric>.available",
+          "metric": "GSR",
+          "required_or_used": 0,
+          "required_or_used_source": "boards[].route_report.utilization.<metric>.used",
+          "result": "WITHIN_LIMIT",
+          "rule": "<=",
+          "unit": "sites"
+        },
+        {
+          "capability": 224,
+          "capability_source": "boards[].route_report.utilization.<metric>.available",
+          "metric": "IOLOGIC",
+          "required_or_used": 0,
+          "required_or_used_source": "boards[].route_report.utilization.<metric>.used",
+          "result": "WITHIN_LIMIT",
+          "rule": "<=",
+          "unit": "sites"
+        },
+        {
+          "capability": 1,
+          "capability_source": "boards[].route_report.utilization.<metric>.available",
+          "metric": "JTAGG",
+          "required_or_used": 0,
+          "required_or_used_source": "boards[].route_report.utilization.<metric>.used",
+          "result": "WITHIN_LIMIT",
+          "rule": "<=",
+          "unit": "sites"
+        },
+        {
+          "capability": 156,
+          "capability_source": "boards[].route_report.utilization.<metric>.available",
+          "metric": "MULT18X18D",
+          "required_or_used": 0,
+          "required_or_used_source": "boards[].route_report.utilization.<metric>.used",
+          "result": "WITHIN_LIMIT",
+          "rule": "<=",
+          "unit": "sites"
+        },
+        {
+          "capability": 1,
+          "capability_source": "boards[].route_report.utilization.<metric>.available",
+          "metric": "OSCG",
+          "required_or_used": 0,
+          "required_or_used_source": "boards[].route_report.utilization.<metric>.used",
+          "result": "WITHIN_LIMIT",
+          "rule": "<=",
+          "unit": "sites"
+        },
+        {
+          "capability": 2,
+          "capability_source": "boards[].route_report.utilization.<metric>.available",
+          "metric": "PCSCLKDIV",
+          "required_or_used": 0,
+          "required_or_used_source": "boards[].route_report.utilization.<metric>.used",
+          "result": "WITHIN_LIMIT",
+          "rule": "<=",
+          "unit": "sites"
+        },
+        {
+          "capability": 1,
+          "capability_source": "boards[].route_report.utilization.<metric>.available",
+          "metric": "SEDGA",
+          "required_or_used": 0,
+          "required_or_used_source": "boards[].route_report.utilization.<metric>.used",
+          "result": "WITHIN_LIMIT",
+          "rule": "<=",
+          "unit": "sites"
+        },
+        {
+          "capability": 141,
+          "capability_source": "boards[].route_report.utilization.<metric>.available",
+          "metric": "SIOLOGIC",
+          "required_or_used": 0,
+          "required_or_used_source": "boards[].route_report.utilization.<metric>.used",
+          "result": "WITHIN_LIMIT",
+          "rule": "<=",
+          "unit": "sites"
+        },
+        {
+          "capability": 83640,
+          "capability_source": "boards[].route_report.utilization.<metric>.available",
+          "metric": "TRELLIS_COMB",
+          "required_or_used": 6,
+          "required_or_used_source": "boards[].route_report.utilization.<metric>.used",
+          "result": "WITHIN_LIMIT",
+          "rule": "<=",
+          "unit": "sites"
+        },
+        {
+          "capability": 8,
+          "capability_source": "boards[].route_report.utilization.<metric>.available",
+          "metric": "TRELLIS_ECLKBUF",
+          "required_or_used": 0,
+          "required_or_used_source": "boards[].route_report.utilization.<metric>.used",
+          "result": "WITHIN_LIMIT",
+          "rule": "<=",
+          "unit": "sites"
+        },
+        {
+          "capability": 83640,
+          "capability_source": "boards[].route_report.utilization.<metric>.available",
+          "metric": "TRELLIS_FF",
+          "required_or_used": 3,
+          "required_or_used_source": "boards[].route_report.utilization.<metric>.used",
+          "result": "WITHIN_LIMIT",
+          "rule": "<=",
+          "unit": "sites"
+        },
+        {
+          "capability": 365,
+          "capability_source": "boards[].route_report.utilization.<metric>.available",
+          "metric": "TRELLIS_IO",
+          "required_or_used": 3,
+          "required_or_used_source": "boards[].route_report.utilization.<metric>.used",
+          "result": "WITHIN_LIMIT",
+          "rule": "<=",
+          "unit": "sites"
+        },
+        {
+          "capability": 10455,
+          "capability_source": "boards[].route_report.utilization.<metric>.available",
+          "metric": "TRELLIS_RAMW",
+          "required_or_used": 0,
+          "required_or_used_source": "boards[].route_report.utilization.<metric>.used",
+          "result": "WITHIN_LIMIT",
+          "rule": "<=",
+          "unit": "sites"
+        },
+        {
+          "capability": 1,
+          "capability_source": "boards[].route_report.utilization.<metric>.available",
+          "metric": "USRMCLK",
+          "required_or_used": 0,
+          "required_or_used_source": "boards[].route_report.utilization.<metric>.used",
+          "result": "WITHIN_LIMIT",
+          "rule": "<=",
+          "unit": "sites"
+        },
+        {
+          "capability": 568.82818603515625,
+          "capability_source": "boards[].routed_timing.clock_domains_mhz[domain].achieved",
+          "metric": "Internal clock event_clk",
+          "required_or_used": 1,
+          "required_or_used_source": "boards[].routed_timing.clock_domains_mhz[domain].constraint",
+          "result": "WITHIN_LIMIT",
+          "rule": "<=",
+          "unit": "MHz"
+        }
+      ],
       "conflicts": [],
       "digital_implementation_status": "CONFIRMED",
       "hardware_observation": {
@@ -901,6 +1469,48 @@
     },
     {
       "class": "ASIC process",
+      "comparisons": [
+        {
+          "capability": null,
+          "capability_source": "catalog.max_gpio",
+          "metric": "Signal pins",
+          "required_or_used": 3,
+          "required_or_used_source": "product_requirements.minimum_signal_pins_including_requested_reserve",
+          "result": "UNKNOWN",
+          "rule": "<=",
+          "unit": "pins"
+        },
+        {
+          "capability": null,
+          "capability_source": "catalog.io_mv",
+          "metric": "I/O supply",
+          "required_or_used": 3300,
+          "required_or_used_source": "product_requirements.value.io_mv",
+          "result": "UNKNOWN",
+          "rule": "in range",
+          "unit": "mV"
+        },
+        {
+          "capability": null,
+          "capability_source": "no die or area budget supplied",
+          "metric": "Mapped core cells",
+          "required_or_used": 12,
+          "required_or_used_source": "specification.tr1um.value.core.count",
+          "result": "USAGE_ONLY",
+          "rule": "mapped implementation",
+          "unit": "cells"
+        },
+        {
+          "capability": null,
+          "capability_source": "no die or area budget supplied",
+          "metric": "Mapped core area",
+          "required_or_used": 42862.22,
+          "required_or_used_source": "specification.tr1um.value.core.area_um2",
+          "result": "USAGE_ONLY",
+          "rule": "mapped implementation",
+          "unit": "µm²"
+        }
+      ],
       "conflicts": [],
       "digital_implementation_status": "UNDETERMINED",
       "implementation_stage": "NOT_TESTED",

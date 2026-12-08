@@ -77,6 +77,18 @@ assert part(reports['fast'],'TCA9534')['interface_fit']['class']=='C'
 assert part(reports['slow'],'TCA9534')['interface_fit']['class']=='D'
 assert part(reports['original'],'unspecified')['interface_fit']['class']=='D'
 assert part(reports['original'],'RP2040')['interface_fit']['class']=='B'
+def criterion(report, device, metric):
+    return next(row for row in part(report,device)['comparisons'] if row['metric']==metric)
+for name,hz,result in [('fast',1000000,'CONFLICT'),('slow',100000,'WITHIN_LIMIT')]:
+    c=criterion(reports[name],'TCA9534','Bus rate')
+    assert (c['required_or_used'],c['capability'],c['unit'],c['result'])==(hz,400000,'Hz',result)
+c=criterion(reports['more_pins'],'ATtiny402','Signal pins')
+assert (c['required_or_used'],c['capability'],c['result'])==(7,6,'CONFLICT')
+c=criterion(reports['low_v'],'LFE5U-85F-6BG381C','I/O supply')
+assert (c['required_or_used'],c['capability'],c['result'])==(1800,[3300,3300],'CONFLICT')
+c=criterion(reports['deadline'],'RP2040','End-to-end response')
+assert (c['required_or_used'],c['capability'],c['result'])==(100,None,'UNKNOWN')
+assert criterion(reports['original'],'unspecified','Signal pins')['result']=='UNKNOWN'
 for n in reports:
     print(n, {p:part(reports[n],p)['status'] for p in ['ATtiny402','TCA9534','LFE5U-85F-6BG381C','unspecified']})
 PY

@@ -11,27 +11,63 @@ class ReportData(HTMLParser):
         super().__init__()
         self.collect = False
         self.chunks = []
+        self.device_tables = []
+        self.in_candidate = False
+        self.row = None
 
     def handle_starttag(self, tag, attrs):
         assert tag not in {"iframe", "script", "link", "img"}
         if tag == "pre":
             self.collect = True
+        elif tag == "li":
+            self.in_candidate = True
+            self.device_tables.append([])
+        elif self.in_candidate and tag == "tr":
+            self.row = []
+            self.device_tables[-1].append(self.row)
+        elif self.row is not None and tag in {"th", "td"}:
+            self.row.append("")
 
     def handle_endtag(self, tag):
         if tag == "pre":
             self.collect = False
+        elif tag == "li":
+            self.in_candidate = False
+        elif tag == "tr":
+            self.row = None
 
     def handle_data(self, data):
         if self.collect:
             self.chunks.append(data)
+        elif self.row:
+            self.row[-1] += data
+
+
+def displayed(value, unit):
+    if value is None:
+        value = "Unknown"
+    elif not isinstance(value, str):
+        value = json.dumps(value, ensure_ascii=False, separators=(",", ":"))
+    return f"{value} {unit}".rstrip()
 
 
 def read_report(directory):
-    with (directory / "report.json").open() as stream:
-        report = json.load(stream)
+    source = (directory / "report.json").read_text()
+    report = json.loads(source)
     parser = ReportData()
     parser.feed((directory / "report.html").read_text())
     assert json.loads("".join(parser.chunks)) == report
+    # Compare the visible decimal digits as emitted by the CLI without re-rounding through float.
+    published = json.loads(source, parse_float=str)
+    for candidate, table in zip(published["candidates"], parser.device_tables, strict=True):
+        expected = [["Criterion", "Required or used", "Rule", "Candidate value", "Result"]]
+        for check in candidate["comparisons"]:
+            unit = check["unit"]
+            if unit == "sites" and check["required_or_used"] == 0:
+                continue
+            expected.append([check["metric"], displayed(check["required_or_used"], unit),
+                             check["rule"], displayed(check["capability"], unit), check["result"]])
+        assert [[cell.strip() for cell in row] for row in table] == expected, candidate["part"]
     return report
 
 
@@ -59,6 +95,27 @@ def verify(deployment, name, baseline):
     assert board["hardware"] == "NOT_TESTED"
     assert board["hardware_observation"]["record"]["result"] == ("PASS" if name == "divider" else "NOT_TESTED")
     assert len(report["candidates"]) == 11
+    by_part = {c["part"]: c for c in report["candidates"]}
+    def metrics(part):
+        return {c["metric"]: c for c in by_part[part]["comparisons"]}
+    design_pins = sum(report["specification"][k] for k in ("input_count", "output_count", "bidirectional_count"))
+    pins = metrics("ATtiny402")["Signal pins"]
+    assert (pins["required_or_used"], pins["capability"], pins["result"]) == (design_pins + 1, 6, "WITHIN_LIMIT")
+    routed = metrics(board["target"])
+    for resource, counts in board["route_report"]["utilization"].items():
+        row = routed[resource]
+        assert (row["required_or_used"], row["capability"], row["result"]) == (counts["used"], counts["available"], "WITHIN_LIMIT")
+    for domain, timing in board["routed_timing"]["clock_domains_mhz"].items():
+        row = routed["Internal clock " + domain]
+        assert (row["required_or_used"], row["capability"]) == (timing["constraint"], timing["achieved"])
+    cells = metrics("TR-1um")["Mapped core cells"]
+    assert cells["required_or_used"] == report["specification"]["tr1um"]["value"]["core"]["count"]
+    assert cells["result"] == "USAGE_ONLY"
+    if name == "i2c":
+        address = metrics("TCA9534")["address_7bit"]
+        assert (address["required_or_used"],address["capability"],address["result"]) == (66,list(range(32,40)),"CONFLICT")
+        assert metrics("TCA9534")["Bus rate"]["result"] == "WITHIN_LIMIT"
+        assert by_part["TCA9534"]["status"] == "INCOMPATIBLE"
     return report
 
 

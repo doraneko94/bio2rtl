@@ -1,20 +1,21 @@
-# Reproduce the ULX3S submission / ULX3S提出版の再現
+# Build and test the two ULX3S designs
 
-Run the shell blocks in Bash on Linux/WSL, starting in a clean checkout or an extracted release source directory. Output directories must be new. Linux/WSLのbashで、取得したソースのルートから順に実行する。出力先には新しいディレクトリを使う。
+[日本語版](FPGA_REPRODUCTION_ja.md)
 
-## 1. Tools / 必要なツール
+This guide starts with the instruction bytes in the bundled Clock Divider and I²C GPIO Expander listings and ends with a bitstream for each design. Both designs were synthesized, placed and routed for the ULX3S 85K (Lattice ECP5 LFE5U-85F-6BG381C). The owner confirmed the divider on hardware using Dabao. The expander hardware test is **NOT_TESTED**.
 
-| Component | Tested source and purpose / 使用目的・取得先 |
+## 1. Install the build tools
+
+Use Bash on Linux or WSL. Start in the root of the `submission/hackathon-2026` checkout or the extracted source archive.
+
+| Tool | Tested version and purpose |
 |---|---|
-| Rust/Cargo | Stable 1.100.1, 2024 edition, locked crates. Compiler, TR-1um mapping and report update use Rust. [rustup](https://rustup.rs/) |
-| Verilator | v5.020 with C++ compiler, Make and Perl. Install this tag from source or use the corresponding distro package. Verilator uses LGPL-3.0 or Artistic-2.0. [Build prerequisites and installation](https://verilator.org/guide/latest/install.html) |
-| Yosys, nextpnr, Trellis | ECP5 synthesis, routing and packing. Pinned YoWASP packages below bundle device data. Upstream Yosys and nextpnr use ISC licenses. See the tool and database notices for their components. [Yosys](https://github.com/YosysHQ/yosys) · [nextpnr](https://github.com/YosysHQ/nextpnr) · [Trellis data](https://github.com/YosysHQ/prjtrellis-db) |
-| Board programmer | openFPGALoader 1.2.0, Apache-2.0. Install separately on the machine with USB access. Windows MSYS2 UCRT64 package: `mingw-w64-ucrt-x86_64-openFPGALoader`. The public source package contains no programmer executable, DLL, cable driver or vendor tools. [Install](https://trabucayre.github.io/openFPGALoader/guide/install.html) |
-| Other validation | Archived official BIO reference `7e9c9615e1c900c7ddae1c4645a87078b217abc3`. Full development proof suites also use their pinned official RTL, native Yosys and C toolchain. [BIO source](https://github.com/baochip/bio-sim) · [CI recipes](https://github.com/doraneko94/bio2rtl/tree/feat/hackathon-2026/.github/workflows) |
+| Rust and Cargo | Stable 1.100.1. Use the committed Cargo.lock to build the Rust compiler. [rustup](https://rustup.rs/) |
+| Verilator | 5.020 with a C++ compiler, Make and Perl for RTL simulation. Verilator is available under LGPL-3.0 or Artistic-2.0. [Installation](https://verilator.org/guide/latest/install.html) |
+| Yosys, nextpnr-ecp5 and ecppack | Synthesis, place-and-route and bitstream packing. The pinned YoWASP packages below include the ECP5 device data. Native executables can also be selected through the same environment variables. Yosys and nextpnr use the ISC license. [Yosys](https://github.com/YosysHQ/yosys) · [nextpnr](https://github.com/YosysHQ/nextpnr) · [Trellis data](https://github.com/YosysHQ/prjtrellis-db) |
+| openFPGALoader | 1.2.0, Apache-2.0. Needed on the machine with USB access for the bench steps. The Windows MSYS2 UCRT64 package is `mingw-w64-ucrt-x86_64-openFPGALoader`. [Installation](https://trabucayre.github.io/openFPGALoader/guide/install.html) |
 
-The Python venv below is for optional external WebAssembly tools. Native executables can be supplied via the same environment variables. The Rust CLI, project files and hardware-record reader do not invoke a Python interpreter. 下のvenvは外部FPGAツール向け。ネイティブ版も指定できる。コンパイラとレポート更新はRustで動作する。The compiler is Apache-2.0. Separately obtain the TR-1um PDK and accept its terms for SPICE models or manufacturing. [License](../LICENSE) · [TR-1um environment](https://github.com/ishi-kai/OpenEDA-PDK_SetupScript)
-
-With Rust and Verilator installed / RustとVerilatorを用意した後に実行する。
+With Rust and Verilator installed, run this in one shell. The Python environment is for the external YoWASP tools. The bio2rtl compiler and report reader run in Rust.
 
 ```bash
 cargo build --release --bin bio2rtl --locked
@@ -24,60 +25,83 @@ source "${TMPDIR:-/tmp}/bio2rtl-fpga-tools/bin/activate"
 pip install 'yowasp-yosys==0.71.0.0.post1285' 'yowasp-nextpnr-ecp5==0.11.1.0.post826' 'yowasp-runtime==1.96' 'wasmtime==47.0.1'
 export YOSYS=yowasp-yosys NEXTPNR_ECP5=yowasp-nextpnr-ecp5 ECPPACK=yowasp-ecppack
 export BIO2RTL_PROOF_YOSYS=yowasp-yosys VERILATOR=verilator
-tools/reproduce_fpga.sh "$PWD/build/submission"
 ```
 
-The two tracked disassemblies contain the executable bytes, so this path does not require recompiling C. The CLI decodes the bytes and writes `program.bin`. To verify an independently assembled file, pass `--firmware program.bin` to `deploy`. The script contains the individual `deploy` invocations. 追跡済みの逆アセンブルから実行可能な命令列を取得する。C再コンパイルは不要。独立したバイナリがある場合は `--firmware` で全バイトを照合できる。[Commands / コマンド](../tools/reproduce_fpga.sh)
+## 2. Generate the circuits and reports
 
-| Under / 出力先 `build/submission` | Files / 内容 |
+Choose a new output directory. The script uses the instruction bytes from each tracked disassembly and its adjacent project TOML. To check an independently assembled binary, supply `--firmware program.bin` to the individual `deploy` command. [Build script](../tools/reproduce_fpga.sh)
+
+```bash
+tools/reproduce_fpga.sh "$PWD/build/submission" ulx3s-85
+```
+
+| Path under `build/submission/` | Contents |
 |---|---|
-| `divider/`, `i2c/` | `program.bin`, `core.sv`, `tr1um/`, `ulx3s-85/{top.sv,pins.lpf,top.bit,stages.tsv,route.json}`, `report.json`, `report.html` |
-| `divider-report/`, `i2c-report/` | Final JSON and offline HTML including board observations / 実機報告を取り込んだJSONとオフラインHTML |
-| `tr1um/` within either design | TR-1um verification and Xschem products / TR-1um検証と回路図 |
+| `divider/`, `i2c/` | Executable `program.bin`, vendor-independent `core.sv`, and deployment reports |
+| `<design>/ulx3s-85/` | Board wrapper `top.sv`, pin constraints `pins.lpf`, bitstream `top.bit`, stage results `stages.tsv` and timing report `route.json` |
+| `<design>/tr1um/` | TR-1um structural Verilog, Xschem schematics and verification results |
+| `divider-report/`, `i2c-report/` | `report.json` and offline `report.html`, including the recorded hardware observations |
 
-For a standalone TR-1um build or a later bench report / TR-1um単独生成と追加実機報告の場合。
+To generate only the TR-1um outputs, use the commands below. SPICE models and fabrication require the separate PDK and its terms. The compiler uses Apache-2.0. [License](../LICENSE) · [TR-1um environment](https://github.com/ishi-kai/OpenEDA-PDK_SetupScript)
 
 ```bash
 target/release/bio2rtl build examples/clock_divider_by4/clock_divider_by4.dis --build-dir build/tr-divider
 target/release/bio2rtl build examples/i2c_gpio_2bit/i2c-gpio-hw.dis --build-dir build/tr-i2c
+```
+
+## 3. Connect Dabao and the ULX3S
+
+Use one design at a time. Power down before changing wiring. On ULX3S revisions 3.0.8 and 3.1.8, J1 pin 1 has a square pad and pin 4 is ground. Check the revision on the reverse of the PCB and the FPGA marking at U1. Power each board from its own USB port and connect ground. Leave the power rails separate. With signal jumpers open, check that both the FPGA I/O bank and the Dabao signal levels are 3.3 V. Use a level shifter if necessary. Probe outputs with a high-impedance input. [ULX3S schematics](https://github.com/emard/ulx3s) · [Dabao pinout](https://baochip.github.io/dabao/pinout/)
+
+| Signal | Dabao physical pin | ULX3S connector and FPGA pin | Connection |
+|---|---|---|---|
+| GND | 33 | J1-4 | Common ground |
+| TICK or SCL | Divider 34 (PB4), I²C 27 (PB11) | J1-6, B11 | Dabao to FPGA |
+| OUT or SDA | Divider output goes to the probe, I²C 26 (PB12) | J1-8, A10 | Divider OUT to channel 2. SDA is bidirectional and open drain. |
+| RESET | External switch | J1-7, A11 | 10 kΩ to GND, momentarily connect to the ULX3S 3.3 V rail to reset. Active high. The divider resets with TICK stopped. The expander requires the board clock. |
+| GPIO0, GPIO1 | Probe | J1-10, A9 and J1-12, B9 | Use weak pulls for input tests. |
+
+### Clock Divider
+
+1. Leave the signal jumpers open and power the ULX3S through its FTDI USB port. Detect the 85K device, record the file hashes and program volatile SRAM. With a Windows programmer launched from WSL, convert the bitstream path with `wslpath -w`.
+
+   ```bash
+   openFPGALoader -b ulx3s --detect
+   sha256sum build/submission/{divider,i2c}/ulx3s-85/top.bit
+   openFPGALoader -b ulx3s -m build/submission/divider/ulx3s-85/top.bit
+   ```
+
+2. Use the Dabao firmware that supplies the test-clock commands. Open `bio-loader --port PORT --console` with the actual run-mode port. Enter `test clock stop`, connect the signal jumpers, assert and release RESET, then enter `test clock start`.
+3. Observe PB4 and OUT together. Count 16 input periods for four output periods. If the measured input is 2 Hz, expect 0.5 Hz output at 50% steady-state duty. Stop the clock and check that OUT holds. Restart, then stop and reset to repeat the test. Finish with `test clock stop`. These numbers are test expectations. The owner reported functional operation without frequency measurements, a waveform or the identity of the flashed file.
+
+### I²C GPIO Expander
+
+Power down both boards, change the wiring and disconnect the Dabao jumpers to the local BIO slave from SCL and SDA. Pull both bus lines up to 3.3 V. For short leads, 4.7 kΩ is a starting value. Check existing pull-ups and measure the rise time. Power up, program the expander into SRAM with the bus jumpers open, connect the bus and apply RESET.
+
+```bash
+openFPGALoader -b ulx3s -m build/submission/i2c/ulx3s-85/top.bit
+```
+
+Use the existing BaoProbe expander test application. Its firmware and the divider test-clock firmware are supplied separately. If loading the application from an existing BaoProbe project, `baoprobe run --no-monitor` from bootloader mode can overwrite the Dabao firmware. Find the run-mode serial port with `baoprobe ports`, then connect with `bio-loader --port PORT --console`. [BaoProbe](https://github.com/J-IMPACT/baoprobe) · [bio-loader](https://github.com/baochip/bio-loader)
+
+| Console test | Expected result |
+|---|---|
+| `id` | Device ID 0x20 |
+| `dir 0`, `out 2`, `out`, `in` | OUT and INPUT both read 0x02 with unloaded outputs. |
+| `test` | Output sequence 0, 1, 2, 3, 0 |
+| `dir 3`, `in` | INPUT reads 0x01 with GPIO0 weakly pulled high and GPIO1 weakly pulled low. |
+
+The Xous master is configured for 400 kHz. Measure SCL and the bus rise times. Capture address 0x42, the repeated START, slave ACK and final master NACK. Write-protected registers and incorrect addresses have separate simulation checks. Hardware status remains **NOT_TESTED**.
+
+## 4. Save or update evidence
+
+Keep each deployment directory, tool versions, stage exit codes, observation JSON and waveforms together. For a new measurement, copy the observation record, enter only the observed values and record the SHA-256 of the file actually programmed. The following examples attach the supplied records. They write new JSON and HTML reports without rebuilding the circuits.
+
+```bash
 target/release/bio2rtl report-hardware build/submission/divider \
   --record tests/deploy/hardware/divider.json -o build/divider-observed
 target/release/bio2rtl report-hardware build/submission/i2c \
   --record tests/deploy/hardware/i2c.json -o build/i2c-observed
 ```
 
-Copy the appropriate record for a new bench run. Fill only actually observed values and retain the hashed reference. Record the programmer's input file SHA-256 on that run before setting `flashed_bitstream_sha256`. The command reads the deployment and writes only two files to a new directory. 実験ごとに記録をコピーし、確認した値と報告元を更新する。書込み時に照合したハッシュを入力すると、そのビット列の実機判定として表示する。
-
-## 2. ULX3S wiring and measurement / 配線と実測
-
-Use one design at a time. Remove power to change wiring. Identify ULX3S J1 by its square pad 1 and ground continuity at pad 4. Check the board version marking on the reverse and the U1 part. Both documented versions 3.0.8 and 3.1.8 use these pads. Check the I/O banks and the Dabao signal high level for 3.3 V before closing signal jumpers. Power the boards separately via USB and join grounds. Match voltages with a level shifter if necessary. Use a high-impedance probe for outputs. 両基板ともUSB給電、電源線は相互に接続しない。無通電で配線し、両基板の電圧を確認してから信号ジャンパを閉じる。出力同士を直結しない。[ULX3S schematics](https://github.com/emard/ulx3s) · [Dabao pins](https://baochip.github.io/dabao/pinout/)
-
-| Signal / 信号 | Dabao physical / 物理端子 | ULX3S J1 | Connection / 接続 |
-|---|---|---|---|
-| GND | 33 | J1-4 | common ground / 共通GND |
-| TICK or SCL | divider 34 PB4; I²C 27 PB11 | J1-6 B11 | Dabao → FPGA |
-| OUT or SDA | OUT to probe only; SDA 26 PB12 | J1-8 A10 | OUT→CH2; SDA bidirectional open drain |
-| RESET | external switch | J1-7 A11 | 10 kΩ to GND, momentary to local 3.3 V. High active. Divider resets without input clocks; expander needs board clock. |
-| GPIO0, GPIO1 | probe / 測定器 | J1-10 A9, J1-12 B9 | use weak pulls for input tests / 入力試験は弱い抵抗で設定 |
-
-First prepare the divider wiring with the signal jumpers open. Power ULX3S through its FTDI USB, verify the detected 85K device, then write SRAM. An openFPGALoader executable installed on Windows can be run from WSL with a `wslpath -w` bitstream argument. 初回はSRAMへ書込み、成功後にDabaoのクロック停止を確認してジャンパを閉じる。
-
-```bash
-openFPGALoader -b ulx3s --detect
-sha256sum build/submission/{divider,i2c}/ulx3s-85/top.bit
-openFPGALoader -b ulx3s -m build/submission/divider/ulx3s-85/top.bit
-```
-
-Use the Dabao test-clock firmware with `bio-loader --port PORT --console` (substitute the run-mode serial port). The custom console implements `test clock stop` and `test clock start`. Stop, assert/release reset, then start. Observe PB4 and OUT together. When input measures 2 Hz, expect 0.5 Hz output and 50% duty in steady state, 16 input periods per four output periods. Stop, confirm output holds, restart, then stop/reset/repeat and save the waveform. The owner's report supplies only the functional outcome. 入力実測が2 Hzなら期待値は0.5 Hz。デューティ比は測定器で複数周期を計測する。停止・保持・再開・リセットを実施した場合は各項目を記録する。
-
-For expander testing, switch off both boards, replace divider wiring and disconnect the local BIO slave SCL/SDA jumpers. Use pull-ups to 3.3 V on SDA and SCL (typically 4.7 kΩ for short leads; check existing pull-ups and rise time). Program the expander after powering on, before connecting bus jumpers. リセット後、既存のBaoProbe検査アプリを実行する。ローカルBIOスレーブを同じバスから切り離す。USBアプリと分周検査用カスタムファームウェアは別途取得・準備する。 [BaoProbe](https://github.com/J-IMPACT/baoprobe) · [bio-loader](https://github.com/baochip/bio-loader)
-
-```bash
-openFPGALoader -b ulx3s -m build/submission/i2c/ulx3s-85/top.bit
-```
-
-On the Dabao host run `baoprobe ports`, then `bio-loader --port PORT --console`. For an existing BaoProbe test project, `baoprobe run --no-monitor` installs its application and firmware from bootloader mode and can overwrite existing Dabao firmware. Expect `id` → 0x20; `dir 0`, `out 2`, `out`, `in` → OUT/INPUT 0x02; `test` → 0,1,2,3,0. With GPIO0 weakly pulled up and GPIO1 down, `dir 3`, `in` → 0x01. Capture address 0x42, repeated START, ACK and final master NACK. The Xous master setting is 400 kHz. Measure SCL and bus rise times on the actual setup. I²C実機は未実施。書込み禁止や異アドレスの検査は、固定コマンドの操作範囲とシミュレーションを区別して記録する。
-
-## 3. Preservation / 証跡の保存
-
-Keep each deployment directory, observation JSON, tool versions, command exit codes and captured waveforms together. To prepare a public source archive from a local Git checkout, use `tools/package_hackathon_source.sh HEAD bio2rtl-submission-source.tar.gz`. The export is scoped to the Rust compiler and FPGA demos. Historical archives referenced by developer regression workflows remain in the development checkout. 完全な開発履歴と提出用ソース一式は保存範囲が異なる。元の証跡アーカイブを含む履歴を公開する場合は、過去のPC固有パスを別途レビューする。
+The archived BIO reference is `7e9c9615e1c900c7ddae1c4645a87078b217abc3`. The development proof suites have their own RTL and tool prerequisites. To export the compiler, demos and public reports from a Git checkout, run `tools/package_hackathon_source.sh HEAD bio2rtl-submission-source.tar.gz`. [Proof workflows](../.github/workflows) · [BIO reference](https://github.com/baochip/bio-sim)

@@ -8,15 +8,68 @@ Repository file guide: [FILE_GUIDE.md](FILE_GUIDE.md) / [日本語](FILE_GUIDE_j
 
 bio2rtl compiles the machine instructions in a Baochip BIO listing to dedicated logic. Each proof and board test has its own input, reset and timing conditions.
 
-The inputs are a `.dis` file produced by Baochip's official `bio-sim` and a `bio2rtl.toml` project file. A normal build produces a TR-1um structural netlist and Xschem core. When `[physical_support]` is enabled, bio2rtl also connects POR and the required I/O support circuits and emits a full-chip schematic.
+The inputs are the instruction bytes in a Baochip `bio-sim` disassembly (`.dis`) and the associated `bio2rtl.toml`. The same BIO program can produce the following outputs.
 
-## Install and run
+| Purpose | Command | Main outputs |
+|---|---|---|
+| Implement on FPGA | `bio2rtl deploy` | Synthesizable SystemVerilog. Selecting the ULX3S 85K and running its FPGA tools also produces a bitstream. |
+| Map to TR-1um | `bio2rtl build` | Standard-cell structural Verilog and Xschem schematics. Enable `[physical_support]` to include POR and I/O circuits. |
+| Extract specifications with bio2spec and compare devices | `bio2rtl deploy --requirements …` | JSON and HTML with design specifications, external product requirements and the reasons for each candidate decision. |
+
+## Install the compiler
 
 From the repository root, install the compiler with stable Rust and put Cargo's installation directory on your `PATH`. The executable contains the TR-1um cell tables, support schematics and example C sources. It can compile a disassembly and verify the generated circuit independently of the build checkout.
 
 ```sh
 cargo install --locked --path . --bin bio2rtl
 export PATH="${CARGO_HOME:-$HOME/.cargo}/bin:$PATH"
+```
+
+## Build an FPGA bitstream for the ULX3S
+
+Set up Yosys, nextpnr-ecp5 and ecppack using the [FPGA tool instructions](docs/FPGA_REPRODUCTION.md). Run the command from the repository root with a new output directory.
+
+```bash
+bio2rtl deploy examples/clock_divider_by4/clock_divider_by4.dis \
+  --board ulx3s-85 --run-tools -o build/ulx3s-divider
+```
+
+`build/ulx3s-divider/core.sv` is the vendor-independent RTL. Under `ulx3s-85/` you will find the board wrapper `top.sv`, pin constraints `pins.lpf` and routed bitstream `top.bit`. The divider uses 3 LUT4s and 3 flip-flops on the ULX3S. The I²C GPIO Expander also has a bitstream. Its hardware test is pending. [Build both designs, program SRAM and test with Dabao](docs/FPGA_REPRODUCTION.md)
+
+## How bio2spec selects chip candidates
+
+bio2spec runs as part of `bio2rtl deploy`. This example extracts the design specification from the BIO machine code and pin configuration and compares it with supplied product requirements. It can run without FPGA tools.
+
+```bash
+bio2rtl deploy examples/clock_divider_by4/clock_divider_by4.dis \
+  --requirements technology/deployment/divider.json \
+  --device-db technology/deployment/devices.json -o build/divider-spec
+```
+
+Open `build/divider-spec/report.html` in a browser or read `report.json` in the same directory.
+
+| JSON field | Clock Divider example |
+|---|---|
+| `specification` | TICK is input GPIO16 and OUT is push-pull output GPIO18. The report includes state variables, operations and events. The TR-1um core uses 12 cells in this implementation. The minimum resource requirement is unknown (`null`). |
+| `product_requirements` | The example requirements file specifies 3.3 V, a rising input edge and division by four. No minimum operating frequency is specified. |
+| `candidates` | Each of the 11 catalog entries has a qualification decision, required adaptations, reasons and outstanding checks. |
+
+For each chip, `candidates[].comparisons` gives the design demand or measured usage, the candidate value, units, comparison rule, outcome and source fields. For the divider, the analysis finds two signal pins. Selecting a board adds one external reset. The selector compares the chip’s GPIO count with the larger of the design pin count and the user’s `min_signal_pins`. Set that minimum to 7 and the ATtiny402 becomes `INCOMPATIBLE` because it has 6 GPIOs.
+
+| Design and candidate | Values used by the selector | Decision for this criterion |
+|---|---|---|
+| Divider on ATtiny402 | 2 analyzed signal pins, or 3 with board reset, versus 6 catalog GPIOs | Fits the pin count. Firmware, pin multiplexing and worst-case response time still require verification. |
+| Divider using SN74HC393 | The product requires division by 4 on rising edges. The counter offers ratios 2, 4, 8 and 16 on falling edges. | The ratio matches. A substitute circuit must adapt the clock edge and verify the output sequence after reset. |
+| Divider on ULX3S 85K | The routed design uses 3 of 83,640 FF sites and 6 of 83,640 combinational sites. | Fits this device in the recorded run. The owner confirmed divider operation. External pin speed limits remain unmeasured. |
+| I²C expander on TCA9534 | Product requires 400,000 Hz; catalog ceiling is 400,000 Hz. Product address is 0x42; the chip supports 0x20–0x27. | Meets the bus ceiling. The address conflicts with the existing host contract, so direct substitution is incompatible. Adapting the host also requires handling register, ID and reset differences. |
+
+The selector checks constraints individually and assigns a compatibility verdict. It does not compute a weighted score. One successful comparison establishes only that criterion. Missing capabilities are `UNKNOWN`; limits exceeded by the requirement are `CONFLICT`. A candidate becomes `CONFIRMED` only with evidence covering function, pin timing, electrical behavior and hardware for the exact design and product contract. The report does not translate an FPGA flip-flop count into MCU execution time.
+
+[Product requirements](technology/deployment/divider.json) · [Divider report](docs/release-candidate/divider/report.html) · [I²C report](docs/release-candidate/i2c/report.html)
+
+## TR-1um example
+
+```bash
 bio2rtl check examples/set_after_3_rises/set_after_3_rises.dis
 bio2rtl build examples/set_after_3_rises/set_after_3_rises.dis --build-dir build/counter
 ```
@@ -25,7 +78,7 @@ The generated Verilog is in `build/counter/set_after_3_rises.structural.v`, the 
 
 Prepare the SPICE model includes for the installed PDK with `bio2rtl prepare-local-models build/counter/spice/set_after_3_rises_core.spice`. The command uses `PDK_ROOT` and `PDK` and defaults to `~/pdk/TR-1um`. The historical `prepare_local_models.py` export forwards to the installed `bio2rtl` command, or to the executable selected by `BIO2RTL_RUST_FRONTEND`.
 
-## Quick demo
+## Run the TR-1um demo from C source
 
 The standard TR-1um development environment is the **OpenSUSI-TR10 WSL image** distributed through the ISHI-kai [`OpenEDA-PDK_SetupScript`](https://github.com/ishi-kai/OpenEDA-PDK_SetupScript) project.
 
@@ -43,7 +96,7 @@ wsl -d ubuntu2204_ishi-kai_EDA
 Run inside WSL:
 
 ```bash
-git clone https://github.com/doraneko94/bio2rtl.git
+git clone --single-branch --branch submission/hackathon-2026 https://github.com/doraneko94/bio2rtl.git
 cd bio2rtl
 ```
 
@@ -77,7 +130,7 @@ bio2rtl check-example-signals
 
 ## Bundled examples
 
-| Example | Behavior | v1.2.1 result |
+| Example | Behavior | TR-1um core size |
 |---|---|---:|
 | `set_after_3_rises` | Hold `OUT=1` after the third `TICK` rising edge | 16 cells |
 | `clock_divider_by4_75pct` | Periodic output that is high for three of four states | 11 cells |
@@ -191,7 +244,7 @@ bio2rtl build <path-to-program.dis> -c path/to/bio2rtl.toml
 
 ## Generated artifacts
 
-Main build outputs:
+Files produced by the TR-1um `build` command:
 
 | File | Content |
 |---|---|
@@ -267,9 +320,9 @@ bio2rtl analyzes the relation between external I/O events and internal state in 
 
 The compiler flow is not tied to I2C. The bundled examples cover edge counting, periodic waveforms, a serial pattern, and an I2C GPIO expander through the same compiler path.
 
-## v1.2.1 scope
+## TR-1um backend verification scope (v1.2.1)
 
-v1.2.1 targets Baochip BIO `.dis` programs and the TR-1um backend. The main target is a small reactive circuit whose state advances on external I/O edges.
+The TR-1um regression uses Baochip BIO `.dis` programs for small circuits whose state advances on external I/O edges.
 
 The generic whole-equivalence proof targets the B20 range, where the reachable semantic state space is approximately `2^20 = 1,048,576` states or less. This is not a 20-flip-flop physical limit. Source register width or the generated storage count may exceed 20 bits when the reachable semantic state space remains within B20.
 
@@ -296,7 +349,7 @@ See [`docs/VERIFICATION.md`](docs/VERIFICATION.md) for the detailed checks.
 
 ## Intended use
 
-A BIO I/O function can be developed and changed as a C program while its behavior is still evolving. Once the external behavior is fixed, bio2rtl can use the BIO program as the input specification for a dedicated TR-1um circuit, reducing the amount of separate RTL that must be written for that function.
+Prototype an I/O function in C on Baochip. Once the pin behavior is established, use its BIO machine code to generate portable FPGA RTL or a dedicated TR-1um circuit. The bio2spec report shows which candidate devices meet the known requirements and which need further testing.
 
 ## License
 

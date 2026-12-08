@@ -1,6 +1,6 @@
 # Baochip Hackathon submission / 提出版の結果と引継ぎ
 
-The two report directories contain the JSON and self-contained HTML from the release runs. To regenerate the complete synthesis, routing, bitstream and TR-1um directories, follow the shared command sheet. Hardware observations can be updated independently. 両レポートは再実行したCLIの出力。回路とビットストリームの再生成、実機報告の追記手順は共通手順書に記載する。[Commands / 手順](../FPGA_REPRODUCTION.md)
+The two report directories contain the JSON and self-contained HTML from the release runs. To regenerate the complete synthesis, routing, bitstream and TR-1um directories, follow the build instructions. Hardware observations can be updated independently. 両レポートは再実行したCLIの出力。回路とビットストリームの再生成、実機報告の追記手順は共通手順書に記載する。[Commands](../FPGA_REPRODUCTION.md) · [再現手順](../FPGA_REPRODUCTION_ja.md)
 
 The regression manifest records verdicts per program, target and load contract, measured cell counts, hashes and scope. Developer evidence from before the RC is in the baseline directory. 検査範囲と実測の有無は各レポートを参照。判定不能・起動反例を過去の記録に保持する。[Baseline / 基準](../baseline/hackathon-qualification.json)
 
@@ -18,8 +18,8 @@ The 568.83 MHz and 184.88 MHz values are routed register-to-register estimates u
 ## Submission handoff / 提出準備への引継ぎ
 
 - Use the two HTML reports for offline viewing and the corresponding JSON for the underlying results. `boards` contains the ULX3S run. `candidates` evaluates 11 semiconductor options, including AMD FPGA parts, against the product requirements. 提出に使う実装結果は `boards`、半導体の選定結果は `candidates` を参照する。
-- The release criterion for the hardware demonstration was the owner's functional confirmation of the ULX3S divider. I²C hardware testing is optional. Arty A7 is outside the submission scope. Its XDC, Tcl, wrapper, pad simulation and xc7-family synthesis records remain available in the development history at `4e2224f`. Target routing, bitstream generation and hardware operation on Arty are untested. Artyの記録は将来の開発用。提出や再現にVivadoは不要。
-- Start from the final local commit on `feat/hackathon-2026` or its source archive and verify the accompanying SHA-256. Follow the command sheet to regenerate `core.sv`, `ulx3s-85/top.bit` and `tr1um/` for each design. 公開前の引継ぎには最終コミット、ソースアーカイブと同名の `.sha256`、この2件のレポートを使用する。[Build and bench commands / 再現・実機手順](../FPGA_REPRODUCTION.md)
+- The release criterion for the hardware demonstration was the owner's functional confirmation of the ULX3S divider. I²C hardware testing is optional. I²C実機検査は未実施。
+- Use the public GitHub branch `submission/hackathon-2026` or the distributed source archive to rebuild both designs. 公開ブランチまたは配布ソースから両設計を再現できます。[Build and bench commands](../FPGA_REPRODUCTION.md) · [再現・実機手順](../FPGA_REPRODUCTION_ja.md)
 
 ## Replay and capture / 再検証
 
