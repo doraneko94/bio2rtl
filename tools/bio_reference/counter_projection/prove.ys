@@ -1,0 +1,8 @@
+read_json core.json
+read_verilog miter.v
+hierarchy -top miter
+flatten
+opt
+sat -verify -set safe 1 -prove different 0
+sat -falsify -set unequal 1 -set selected 1 -set safe 1 -prove unequal 0 -show A,B,safe,selected,different -dump_json admitted.json
+sat -falsify -set unequal 1 -prove different 0 -show A,B,safe,selected,different -dump_json unguarded.json

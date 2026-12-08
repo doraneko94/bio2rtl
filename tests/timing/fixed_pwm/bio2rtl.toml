@@ -1,0 +1,17 @@
+schema = "bio2rtl-project-v1.1"
+name = "fixed_pwm"
+program = "pwm.dis"
+io = [{ name = "PWM", gpio = 18 }]
+[clock]
+mode = "timing-equivalent"
+source = "time_ref"
+[timing]
+bio_clock_hz = 1000000
+gpio_sync_bypass_mask = 0
+quantum_divider_raw = 4194304
+tolerance_ps = 0
+[timing.autonomous_pwm]
+preserve_start_phase = true
+period_cycles = 256
+high_cycles = 64
+first_rise_by_cycles = 256

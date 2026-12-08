@@ -1,0 +1,1582 @@
+<!doctype html><html lang=en><meta charset=utf-8><meta name=viewport content='width=device-width,initial-scale=1'><title>bio2rtl deployment</title><style>body{font:16px system-ui;color:#182d34;max-width:72rem;margin:4vw auto;padding:1rem}th,td{padding:.6rem;text-align:left;border-bottom:1px solid #abc}table{border-collapse:collapse}pre{white-space:pre-wrap;overflow-wrap:anywhere}li{margin:.6rem 0}</style><h1>clock_divider_by4</h1><p>bio2rtl — Prototype on Baochip, Deploy Anywhere</p><p>1 inputs · 1 outputs · 0 bidirectional pins</p><table><tr><th>FPGA</th><th>Simulation</th><th>Event proof</th><th>Synthesis</th><th>Place &amp; route</th><th>Clock timing</th><th>Bitstream</th><th>Hardware</th></tr><tr><th>LFE5U-85F-6BG381C</th><td>PASS</td><td>PASS</td><td>PASS</td><td>PASS</td><td>PASS</td><td>PASS</td><td>PASS (REPORTED_FUNCTION_ONLY); exact bitstream NOT_TESTED</td></tr></table><h2>Reference and mapping</h2><p>Validated machine-code listing. TR-1um mapping PASS. Official BIO evidence: PASS (archived projected model, 128 µs steady-state contract); startup FAIL. Post-route netlist equivalence: NOT_TESTED. Pad speed limits: unmeasured.</p><h2>Device candidates</h2><p>A · Existing interface. B · Adaptation required. C · Outside device capability or profile. D · Insufficient evidence.</p><ul><li><b>Baochip-1x</b> · CONDITIONAL · A. Existing digital interface; outstanding product conditions are listed separately. Native executable. Confirm loader, GPIO mapping, startup contract and pin timing on Baochip.. 3 required signal pins, 32 available before multiplexing. Electrical qualification at 3300 mV</li><li><b>ATtiny402</b> · CONDITIONAL · B. Implement firmware or PIO, allocate pins, then verify arithmetic, protocol, reset and worst-case latency. Firmware and peripheral allocation required; confirm package multiplexing, response latency and loaded I/O.. 3 required signal pins, 6 available before multiplexing. 3300 mV within supply/profile range 1800..5500 mV; threshold and load qualification pending</li><li><b>RP2040</b> · CONDITIONAL · B. Implement firmware or PIO, allocate pins, then verify arithmetic, protocol, reset and worst-case latency. PIO state machine or firmware design required; qualify pad voltage, service latency, reset and clock configuration.. 3 required signal pins, 30 available before multiplexing. Electrical qualification at 3300 mV</li><li><b>RP2350A</b> · CONDITIONAL · B. Implement firmware or PIO, allocate pins, then verify arithmetic, protocol, reset and worst-case latency. PIO state machine or firmware design required; qualify pad voltage, service latency, reset and clock configuration.. 3 required signal pins, 30 available before multiplexing. Electrical qualification at 3300 mV</li><li><b>TCA9534</b> · INCOMPATIBLE · C. The device implements a different function. Device implements i2c-gpio-expander; requested binary-divider. 3300 mV within supply/profile range 1650..5500 mV; threshold and load qualification pending</li><li><b>MCP23008</b> · INCOMPATIBLE · C. The device implements a different function. Device implements i2c-gpio-expander; requested binary-divider. 1.7 MHz is a family ceiling subject to supply and datasheet conditions.. 3300 mV within supply/profile range 1800..5500 mV; threshold and load qualification pending</li><li><b>SN74HC393</b> · INCOMPATIBLE · B. Select QB for divide-by-four. Qualify input inversion and phase correction to reproduce the required first edge; observe ripple delay.. active_edge requires &quot;rising&quot;; supported [&quot;falling&quot;]. 3300 mV within supply/profile range 2000..6000 mV; threshold and load qualification pending. Supported divide_by = 4. Select QB for divide-by-four. Qualify input inversion and phase correction to reproduce the required first edge; observe ripple delay.. Unverified initial_sequence = &quot;1001&quot;</li><li><b>xc7a35ticsg324-1L</b> · CONDITIONAL · D. Check the complete interface, startup, electrical and timing conditions on the target. LVCMOS33 evaluation board profile. Other bank supplies or pinouts require a separate build.. 3300 mV within supply/profile range 3300..3300 mV; threshold and load qualification pending. Evidence for this board: NOT_TESTED</li><li><b>xc7a100tcsg324-1</b> · CONDITIONAL · D. Check the complete interface, startup, electrical and timing conditions on the target. LVCMOS33 evaluation board profile. Other bank supplies or pinouts require a separate build.. 3300 mV within supply/profile range 3300..3300 mV; threshold and load qualification pending. Evidence for this board: NOT_TESTED</li><li><b>LFE5U-85F-6BG381C</b> · CONDITIONAL · A. Existing digital interface; outstanding product conditions are listed separately. LVCMOS33 evaluation board profile. Other bank supplies or pinouts require a separate build.. 3300 mV within supply/profile range 3300..3300 mV; threshold and load qualification pending. Evidence for this board: PLACED_ROUTED. Board functional observation: PASS (REPORTED_FUNCTION_ONLY)</li><li><b>TR-1um</b> · CONDITIONAL · D. Check the complete interface, startup, electrical and timing conditions on the target. Custom fabrication option. Standard-cell area excludes pads, routing, die margin and manufacturing cost.. Mapped core: 12 cells, 42862.22 um2 of standard cells. Die area and fabrication price unconfirmed. Electrical qualification at 3300 mV</li></ul><details><summary>Requirements and evidence</summary><pre>{
+  &quot;archived_official&quot;: {
+    &quot;contract_sha256&quot;: &quot;9acdcc7b646cae9ffa884f8ffbb57676e7f37c031d422dd8aaf228f78b810acf&quot;,
+    &quot;firmware_sha256&quot;: &quot;df0f0399b3d4580861a1b88b9827ed78f4092cda5faa9608635904049efc0d79&quot;,
+    &quot;mapped_sha256&quot;: &quot;fee5c5ac12b1f97752ef211ba852a96932603d7c18f6d43fa830f4a052da597d&quot;,
+    &quot;max_response_half_cycles&quot;: 120,
+    &quot;min_half_cycles&quot;: 120,
+    &quot;origin&quot;: &quot;archived projected official BIO vs TR-1um&quot;,
+    &quot;proof_basis&quot;: &quot;Unbounded on the projected official digital checkpoint model under the stated contract. The bridge guards removal of x31. Independent formal equivalence of every omitted RTL state bit remains unproved.&quot;,
+    &quot;reference&quot;: &quot;baochip/bio-sim 7e9c9615e1c900c7ddae1c4645a87078b217abc3&quot;,
+    &quot;scope&quot;: &quot;Initial Low at least 128 us, one 1 MHz core, fixed two-stage GPIO synchronizer, no later host traffic. Digital input changes on any half-clock edge. Stores the historical startup verdict separately.&quot;,
+    &quot;source&quot;: &quot;docs/baseline/bio-event-dwell.json&quot;,
+    &quot;startup&quot;: &quot;FAIL&quot;,
+    &quot;steady_128us&quot;: &quot;PASS&quot;
+  },
+  &quot;boards&quot;: [
+    {
+      &quot;bitstream&quot;: &quot;PASS&quot;,
+      &quot;bitstream_sha256&quot;: &quot;c524a9ef555e70cb37d80c82000680ebd9602908258c2490dfec3738afb57f9b&quot;,
+      &quot;board&quot;: &quot;ulx3s-85&quot;,
+      &quot;clock_constraint_mhz&quot;: 1,
+      &quot;clock_role&quot;: &quot;External event on dedicated clock-capable pin and global clock buffer.&quot;,
+      &quot;command&quot;: [
+        &quot;bash&quot;,
+        &quot;build.sh&quot;
+      ],
+      &quot;constraint_source&quot;: &quot;https://github.com/ulx3s/ulx3s/blob/master/ulx3s.kicad_pcb&quot;,
+      &quot;directory&quot;: &quot;ulx3s-85&quot;,
+      &quot;exit_code&quot;: 0,
+      &quot;formal&quot;: &quot;PASS&quot;,
+      &quot;formal_scope&quot;: &quot;Portable functional core; simulation covers board wrapper. Post-route netlist equivalence is not tested.&quot;,
+      &quot;functional_rtl&quot;: {
+        &quot;input&quot;: &quot;../core.sv&quot;,
+        &quot;sha256&quot;: &quot;713da07d33e869321cabbce01c7a96eb4aabe3fe19a6188c6fb4daad4095c52b&quot;
+      },
+      &quot;hardware&quot;: &quot;NOT_TESTED&quot;,
+      &quot;hardware_observation&quot;: {
+        &quot;record&quot;: {
+          &quot;board&quot;: &quot;ulx3s-85&quot;,
+          &quot;board_revision&quot;: null,
+          &quot;checks&quot;: {
+            &quot;reset&quot;: &quot;NOT_TESTED&quot;,
+            &quot;resume&quot;: &quot;NOT_TESTED&quot;,
+            &quot;stop&quot;: &quot;NOT_TESTED&quot;
+          },
+          &quot;flashed_bitstream&quot;: null,
+          &quot;flashed_bitstream_sha256&quot;: null,
+          &quot;flashed_git_commit&quot;: null,
+          &quot;measurements&quot;: {
+            &quot;division_ratio&quot;: null,
+            &quot;duty_percent&quot;: null,
+            &quot;input_hz&quot;: null,
+            &quot;instrument&quot;: null,
+            &quot;output_hz&quot;: null,
+            &quot;voltage_v&quot;: null,
+            &quot;waveform&quot;: null
+          },
+          &quot;observed_fpga_part&quot;: null,
+          &quot;project&quot;: &quot;clock_divider_by4&quot;,
+          &quot;reference&quot;: {
+            &quot;bitstream_sha256&quot;: &quot;c524a9ef555e70cb37d80c82000680ebd9602908258c2490dfec3738afb57f9b&quot;,
+            &quot;config_sha256&quot;: &quot;9dd916fdfca3f99f6d6ec5ad4fcb1383ec6def0d3a33e4a716636a399ce2c99a&quot;,
+            &quot;firmware_sha256&quot;: &quot;df0f0399b3d4580861a1b88b9827ed78f4092cda5faa9608635904049efc0d79&quot;,
+            &quot;git_commit&quot;: &quot;f3695cf0b360e4fc4c39977c22fe169e6e60e2de&quot;,
+            &quot;rtl_sha256&quot;: &quot;713da07d33e869321cabbce01c7a96eb4aabe3fe19a6188c6fb4daad4095c52b&quot;
+          },
+          &quot;reference_target&quot;: &quot;LFE5U-85F-6BG381C&quot;,
+          &quot;result&quot;: &quot;PASS&quot;,
+          &quot;schema&quot;: &quot;bio2rtl-hardware-v1&quot;,
+          &quot;signal_source&quot;: &quot;Dabao&quot;,
+          &quot;source&quot;: &quot;Owner report, 2026-12-08: bio2rtl Clock Divider operated normally on ULX3S with Dabao as the signal source.&quot;
+        },
+        &quot;record_sha256&quot;: &quot;7812dbb9405bf7a6024bc6f015dec38d070f71019177f949c052280f61afe6eb&quot;,
+        &quot;reference_bitstream_file&quot;: &quot;ulx3s-85/top.bit&quot;,
+        &quot;scope&quot;: &quot;REPORTED_FUNCTION_ONLY&quot;
+      },
+      &quot;package_pins&quot;: [
+        [
+          &quot;reset&quot;,
+          &quot;A11&quot;
+        ],
+        [
+          &quot;pin16&quot;,
+          &quot;B11&quot;
+        ],
+        [
+          &quot;pin18&quot;,
+          &quot;A10&quot;
+        ]
+      ],
+      &quot;pad_timing&quot;: {
+        &quot;maximum_communication_hz&quot;: null,
+        &quot;measured_frequency_hz&quot;: null,
+        &quot;minimum_high_ns&quot;: null,
+        &quot;minimum_low_ns&quot;: null,
+        &quot;origin&quot;: &quot;unconfirmed&quot;,
+        &quot;pad_to_pad_delay_ns&quot;: null
+      },
+      &quot;physical_part_verified&quot;: false,
+      &quot;place_route&quot;: &quot;PASS&quot;,
+      &quot;route_report&quot;: {
+        &quot;critical_paths&quot;: [
+          {
+            &quot;from&quot;: &quot;posedge event_clk&quot;,
+            &quot;path&quot;: [
+              {
+                &quot;delay&quot;: 0.52499997615814209,
+                &quot;from&quot;: {
+                  &quot;cell&quot;: &quot;reset_TRELLIS_FF_LSR_1&quot;,
+                  &quot;loc&quot;: [
+                    62,
+                    2
+                  ],
+                  &quot;port&quot;: &quot;Q&quot;
+                },
+                &quot;to&quot;: {
+                  &quot;cell&quot;: &quot;reset_TRELLIS_FF_LSR_1&quot;,
+                  &quot;loc&quot;: [
+                    62,
+                    2
+                  ],
+                  &quot;port&quot;: &quot;Q&quot;
+                },
+                &quot;type&quot;: &quot;clk-to-q&quot;
+              },
+              {
+                &quot;delay&quot;: 0.86699998378753662,
+                &quot;from&quot;: {
+                  &quot;cell&quot;: &quot;reset_TRELLIS_FF_LSR_1&quot;,
+                  &quot;loc&quot;: [
+                    62,
+                    2
+                  ],
+                  &quot;port&quot;: &quot;Q&quot;
+                },
+                &quot;net&quot;: &quot;reset_TRELLIS_FF_LSR_1_Q&quot;,
+                &quot;sources&quot;: [
+                  &quot;/share/lattice/cells_map_trellis.v:108.23-108.24&quot;
+                ],
+                &quot;to&quot;: {
+                  &quot;cell&quot;: &quot;pin18_$_TBUF__Y_A_TRELLIS_FF_Q_DI_LUT4_Z&quot;,
+                  &quot;loc&quot;: [
+                    63,
+                    2
+                  ],
+                  &quot;port&quot;: &quot;D&quot;
+                },
+                &quot;type&quot;: &quot;routing&quot;
+              },
+              {
+                &quot;delay&quot;: 0.23600000143051147,
+                &quot;from&quot;: {
+                  &quot;cell&quot;: &quot;pin18_$_TBUF__Y_A_TRELLIS_FF_Q_DI_LUT4_Z&quot;,
+                  &quot;loc&quot;: [
+                    63,
+                    2
+                  ],
+                  &quot;port&quot;: &quot;D&quot;
+                },
+                &quot;to&quot;: {
+                  &quot;cell&quot;: &quot;pin18_$_TBUF__Y_A_TRELLIS_FF_Q_DI_LUT4_Z&quot;,
+                  &quot;loc&quot;: [
+                    63,
+                    2
+                  ],
+                  &quot;port&quot;: &quot;F&quot;
+                },
+                &quot;type&quot;: &quot;logic&quot;
+              },
+              {
+                &quot;delay&quot;: 0.12999999523162842,
+                &quot;from&quot;: {
+                  &quot;cell&quot;: &quot;pin18_$_TBUF__Y_A_TRELLIS_FF_Q_DI_LUT4_Z&quot;,
+                  &quot;loc&quot;: [
+                    63,
+                    2
+                  ],
+                  &quot;port&quot;: &quot;F&quot;
+                },
+                &quot;net&quot;: &quot;pin18_$_TBUF__Y_A_TRELLIS_FF_Q_DI&quot;,
+                &quot;sources&quot;: [],
+                &quot;to&quot;: {
+                  &quot;cell&quot;: &quot;pin18_$_TBUF__Y_A_TRELLIS_FF_Q&quot;,
+                  &quot;loc&quot;: [
+                    63,
+                    2
+                  ],
+                  &quot;port&quot;: &quot;DI&quot;
+                },
+                &quot;type&quot;: &quot;routing&quot;
+              },
+              {
+                &quot;delay&quot;: 0,
+                &quot;from&quot;: {
+                  &quot;cell&quot;: &quot;pin18_$_TBUF__Y_A_TRELLIS_FF_Q&quot;,
+                  &quot;loc&quot;: [
+                    63,
+                    2
+                  ],
+                  &quot;port&quot;: &quot;DI&quot;
+                },
+                &quot;to&quot;: {
+                  &quot;cell&quot;: &quot;pin18_$_TBUF__Y_A_TRELLIS_FF_Q&quot;,
+                  &quot;loc&quot;: [
+                    63,
+                    2
+                  ],
+                  &quot;port&quot;: &quot;DI&quot;
+                },
+                &quot;type&quot;: &quot;setup&quot;
+              }
+            ],
+            &quot;to&quot;: &quot;posedge event_clk&quot;
+          },
+          {
+            &quot;from&quot;: &quot;&lt;async&gt;&quot;,
+            &quot;path&quot;: [
+              {
+                &quot;delay&quot;: 0,
+                &quot;from&quot;: {
+                  &quot;cell&quot;: &quot;reset$tr_io&quot;,
+                  &quot;loc&quot;: [
+                    63,
+                    0
+                  ],
+                  &quot;port&quot;: &quot;O&quot;
+                },
+                &quot;to&quot;: {
+                  &quot;cell&quot;: &quot;reset$tr_io&quot;,
+                  &quot;loc&quot;: [
+                    63,
+                    0
+                  ],
+                  &quot;port&quot;: &quot;O&quot;
+                },
+                &quot;type&quot;: &quot;source&quot;
+              },
+              {
+                &quot;delay&quot;: 0.91200000047683716,
+                &quot;from&quot;: {
+                  &quot;cell&quot;: &quot;reset$tr_io&quot;,
+                  &quot;loc&quot;: [
+                    63,
+                    0
+                  ],
+                  &quot;port&quot;: &quot;O&quot;
+                },
+                &quot;net&quot;: &quot;reset$TRELLIS_IO_IN&quot;,
+                &quot;sources&quot;: [
+                  &quot;top.sv:1.23-1.28&quot;
+                ],
+                &quot;to&quot;: {
+                  &quot;cell&quot;: &quot;reset_TRELLIS_FF_LSR_1&quot;,
+                  &quot;loc&quot;: [
+                    62,
+                    2
+                  ],
+                  &quot;port&quot;: &quot;LSR&quot;
+                },
+                &quot;type&quot;: &quot;routing&quot;
+              },
+              {
+                &quot;delay&quot;: 0.42399999499320984,
+                &quot;from&quot;: {
+                  &quot;cell&quot;: &quot;reset_TRELLIS_FF_LSR_1&quot;,
+                  &quot;loc&quot;: [
+                    62,
+                    2
+                  ],
+                  &quot;port&quot;: &quot;LSR&quot;
+                },
+                &quot;to&quot;: {
+                  &quot;cell&quot;: &quot;reset_TRELLIS_FF_LSR_1&quot;,
+                  &quot;loc&quot;: [
+                    62,
+                    2
+                  ],
+                  &quot;port&quot;: &quot;LSR&quot;
+                },
+                &quot;type&quot;: &quot;setup&quot;
+              }
+            ],
+            &quot;to&quot;: &quot;posedge event_clk&quot;
+          },
+          {
+            &quot;from&quot;: &quot;posedge event_clk&quot;,
+            &quot;path&quot;: [
+              {
+                &quot;delay&quot;: 0.52499997615814209,
+                &quot;from&quot;: {
+                  &quot;cell&quot;: &quot;pin18_$_TBUF__Y_A_TRELLIS_FF_Q&quot;,
+                  &quot;loc&quot;: [
+                    63,
+                    2
+                  ],
+                  &quot;port&quot;: &quot;Q&quot;
+                },
+                &quot;to&quot;: {
+                  &quot;cell&quot;: &quot;pin18_$_TBUF__Y_A_TRELLIS_FF_Q&quot;,
+                  &quot;loc&quot;: [
+                    63,
+                    2
+                  ],
+                  &quot;port&quot;: &quot;Q&quot;
+                },
+                &quot;type&quot;: &quot;clk-to-q&quot;
+              },
+              {
+                &quot;delay&quot;: 0.96100002527236938,
+                &quot;from&quot;: {
+                  &quot;cell&quot;: &quot;pin18_$_TBUF__Y_A_TRELLIS_FF_Q&quot;,
+                  &quot;loc&quot;: [
+                    63,
+                    2
+                  ],
+                  &quot;port&quot;: &quot;Q&quot;
+                },
+                &quot;net&quot;: &quot;pin18_$_TBUF__Y_A&quot;,
+                &quot;sources&quot;: [],
+                &quot;to&quot;: {
+                  &quot;cell&quot;: &quot;pin18$tr_io&quot;,
+                  &quot;loc&quot;: [
+                    63,
+                    0
+                  ],
+                  &quot;port&quot;: &quot;I&quot;
+                },
+                &quot;type&quot;: &quot;routing&quot;
+              }
+            ],
+            &quot;to&quot;: &quot;&lt;async&gt;&quot;
+          }
+        ],
+        &quot;fmax&quot;: {
+          &quot;event_clk&quot;: {
+            &quot;achieved&quot;: 568.82818603515625,
+            &quot;constraint&quot;: 1
+          }
+        },
+        &quot;utilization&quot;: {
+          &quot;ALU54B&quot;: {
+            &quot;available&quot;: 78,
+            &quot;used&quot;: 0
+          },
+          &quot;CLKDIVF&quot;: {
+            &quot;available&quot;: 4,
+            &quot;used&quot;: 0
+          },
+          &quot;DCCA&quot;: {
+            &quot;available&quot;: 56,
+            &quot;used&quot;: 1
+          },
+          &quot;DCSC&quot;: {
+            &quot;available&quot;: 2,
+            &quot;used&quot;: 0
+          },
+          &quot;DCUA&quot;: {
+            &quot;available&quot;: 2,
+            &quot;used&quot;: 0
+          },
+          &quot;DDRDLL&quot;: {
+            &quot;available&quot;: 4,
+            &quot;used&quot;: 0
+          },
+          &quot;DLLDELD&quot;: {
+            &quot;available&quot;: 8,
+            &quot;used&quot;: 0
+          },
+          &quot;DP16KD&quot;: {
+            &quot;available&quot;: 208,
+            &quot;used&quot;: 0
+          },
+          &quot;DQSBUFM&quot;: {
+            &quot;available&quot;: 14,
+            &quot;used&quot;: 0
+          },
+          &quot;DTR&quot;: {
+            &quot;available&quot;: 1,
+            &quot;used&quot;: 0
+          },
+          &quot;ECLKBRIDGECS&quot;: {
+            &quot;available&quot;: 2,
+            &quot;used&quot;: 0
+          },
+          &quot;ECLKSYNCB&quot;: {
+            &quot;available&quot;: 10,
+            &quot;used&quot;: 0
+          },
+          &quot;EHXPLLL&quot;: {
+            &quot;available&quot;: 4,
+            &quot;used&quot;: 0
+          },
+          &quot;EXTREFB&quot;: {
+            &quot;available&quot;: 2,
+            &quot;used&quot;: 0
+          },
+          &quot;GSR&quot;: {
+            &quot;available&quot;: 1,
+            &quot;used&quot;: 0
+          },
+          &quot;IOLOGIC&quot;: {
+            &quot;available&quot;: 224,
+            &quot;used&quot;: 0
+          },
+          &quot;JTAGG&quot;: {
+            &quot;available&quot;: 1,
+            &quot;used&quot;: 0
+          },
+          &quot;MULT18X18D&quot;: {
+            &quot;available&quot;: 156,
+            &quot;used&quot;: 0
+          },
+          &quot;OSCG&quot;: {
+            &quot;available&quot;: 1,
+            &quot;used&quot;: 0
+          },
+          &quot;PCSCLKDIV&quot;: {
+            &quot;available&quot;: 2,
+            &quot;used&quot;: 0
+          },
+          &quot;SEDGA&quot;: {
+            &quot;available&quot;: 1,
+            &quot;used&quot;: 0
+          },
+          &quot;SIOLOGIC&quot;: {
+            &quot;available&quot;: 141,
+            &quot;used&quot;: 0
+          },
+          &quot;TRELLIS_COMB&quot;: {
+            &quot;available&quot;: 83640,
+            &quot;used&quot;: 6
+          },
+          &quot;TRELLIS_ECLKBUF&quot;: {
+            &quot;available&quot;: 8,
+            &quot;used&quot;: 0
+          },
+          &quot;TRELLIS_FF&quot;: {
+            &quot;available&quot;: 83640,
+            &quot;used&quot;: 3
+          },
+          &quot;TRELLIS_IO&quot;: {
+            &quot;available&quot;: 365,
+            &quot;used&quot;: 3
+          },
+          &quot;TRELLIS_RAMW&quot;: {
+            &quot;available&quot;: 10455,
+            &quot;used&quot;: 0
+          },
+          &quot;USRMCLK&quot;: {
+            &quot;available&quot;: 1,
+            &quot;used&quot;: 0
+          }
+        }
+      },
+      &quot;routed_timing&quot;: {
+        &quot;clock_domains_mhz&quot;: {
+          &quot;event_clk&quot;: {
+            &quot;achieved&quot;: 568.82818603515625,
+            &quot;constraint&quot;: 1
+          }
+        },
+        &quot;critical_paths&quot;: [
+          {
+            &quot;first&quot;: {
+              &quot;cell&quot;: &quot;reset_TRELLIS_FF_LSR_1&quot;,
+              &quot;loc&quot;: [
+                62,
+                2
+              ],
+              &quot;port&quot;: &quot;Q&quot;
+            },
+            &quot;from_domain&quot;: &quot;posedge event_clk&quot;,
+            &quot;last&quot;: {
+              &quot;cell&quot;: &quot;pin18_$_TBUF__Y_A_TRELLIS_FF_Q&quot;,
+              &quot;loc&quot;: [
+                63,
+                2
+              ],
+              &quot;port&quot;: &quot;DI&quot;
+            },
+            &quot;to_domain&quot;: &quot;posedge event_clk&quot;,
+            &quot;total_ns&quot;: 1.7579999566078186
+          },
+          {
+            &quot;first&quot;: {
+              &quot;cell&quot;: &quot;reset$tr_io&quot;,
+              &quot;loc&quot;: [
+                63,
+                0
+              ],
+              &quot;port&quot;: &quot;O&quot;
+            },
+            &quot;from_domain&quot;: &quot;&lt;async&gt;&quot;,
+            &quot;last&quot;: {
+              &quot;cell&quot;: &quot;reset_TRELLIS_FF_LSR_1&quot;,
+              &quot;loc&quot;: [
+                62,
+                2
+              ],
+              &quot;port&quot;: &quot;LSR&quot;
+            },
+            &quot;to_domain&quot;: &quot;posedge event_clk&quot;,
+            &quot;total_ns&quot;: 1.335999995470047
+          },
+          {
+            &quot;first&quot;: {
+              &quot;cell&quot;: &quot;pin18_$_TBUF__Y_A_TRELLIS_FF_Q&quot;,
+              &quot;loc&quot;: [
+                63,
+                2
+              ],
+              &quot;port&quot;: &quot;Q&quot;
+            },
+            &quot;from_domain&quot;: &quot;posedge event_clk&quot;,
+            &quot;last&quot;: {
+              &quot;cell&quot;: &quot;pin18$tr_io&quot;,
+              &quot;loc&quot;: [
+                63,
+                0
+              ],
+              &quot;port&quot;: &quot;I&quot;
+            },
+            &quot;to_domain&quot;: &quot;&lt;async&gt;&quot;,
+            &quot;total_ns&quot;: 1.4860000014305115
+          }
+        ],
+        &quot;origin&quot;: &quot;nextpnr post-route timing model&quot;,
+        &quot;scope&quot;: &quot;Internal timing arcs; external board delays and pin pulse widths uncharacterized&quot;
+      },
+      &quot;simulation&quot;: &quot;PASS&quot;,
+      &quot;simulation_evidence&quot;: {
+        &quot;bench_sha256&quot;: &quot;b81e44c33260f174338cc4b21eb40ddbbdd7adff343c1e1c6a5c56bdb22ad926&quot;,
+        &quot;command&quot;: [
+          &quot;--binary&quot;,
+          &quot;+define+BOARD_CLOCK_HALF_NS=20&quot;,
+          &quot;-j&quot;,
+          &quot;4&quot;,
+          &quot;--timing&quot;,
+          &quot;-Wno-fatal&quot;,
+          &quot;--top-module&quot;,
+          &quot;testbench&quot;,
+          &quot;../core.sv&quot;,
+          &quot;top.sv&quot;,
+          &quot;sim_clocks.v&quot;,
+          &quot;testbench.sv&quot;,
+          &quot;--Mdir&quot;,
+          &quot;sim-build&quot;
+        ],
+        &quot;compile_exit&quot;: 0,
+        &quot;log&quot;: &quot;simulation.log&quot;,
+        &quot;run_exit&quot;: 0,
+        &quot;scope&quot;: &quot;Finite digital simulation of generated RTL and board wrapper&quot;,
+        &quot;status&quot;: &quot;PASS&quot;,
+        &quot;tool&quot;: &quot;verilator&quot;,
+        &quot;version&quot;: &quot;Verilator 5.020 2024-01-01 rev v5.020&quot;
+      },
+      &quot;stages&quot;: [
+        {
+          &quot;command&quot;: &quot;yowasp-yosys -V&quot;,
+          &quot;exit_code&quot;: 0,
+          &quot;stage&quot;: &quot;yosys-version&quot;,
+          &quot;tool_version&quot;: &quot;Yosys 0.71 (git sha1 b4c586fd3, Release, Clang /workspace/YoWASP/yosys/wasi-sdk-33.0-x86_64-linux/share/cmake/../..//bin/clang++ 22.1.0)&quot;
+        },
+        {
+          &quot;command&quot;: &quot;yowasp-yosys -p read_verilog\\ -sv\\ ../core.sv\\ top.sv\\;\\ synth_ecp5\\ -top\\ top\\ -json\\ synth.json&quot;,
+          &quot;exit_code&quot;: 0,
+          &quot;stage&quot;: &quot;synthesis&quot;
+        },
+        {
+          &quot;command&quot;: &quot;yowasp-nextpnr-ecp5 --version&quot;,
+          &quot;exit_code&quot;: 0,
+          &quot;stage&quot;: &quot;nextpnr-version&quot;,
+          &quot;tool_version&quot;: &quot;\&quot;yowasp-nextpnr-ecp5\&quot; -- Next Generation Place and Route (Version nextpnr-0.11.1)&quot;
+        },
+        {
+          &quot;command&quot;: &quot;yowasp-nextpnr-ecp5 --85k --package CABGA381 --speed 6 --seed 1 --json synth.json --lpf pins.lpf --textcfg top.config --report route.json&quot;,
+          &quot;exit_code&quot;: 0,
+          &quot;stage&quot;: &quot;place_route&quot;
+        },
+        {
+          &quot;command&quot;: &quot;grep Max\\ frequency\\ for\\ clock.\\*PASS route.log&quot;,
+          &quot;exit_code&quot;: 0,
+          &quot;stage&quot;: &quot;timing&quot;
+        },
+        {
+          &quot;command&quot;: &quot;yowasp-ecppack --version&quot;,
+          &quot;exit_code&quot;: 0,
+          &quot;stage&quot;: &quot;ecppack-version&quot;,
+          &quot;tool_version&quot;: &quot;Project Trellis ecppack Version 1.4-82-g3afe7b5&quot;
+        },
+        {
+          &quot;command&quot;: &quot;yowasp-ecppack top.config top.bit&quot;,
+          &quot;exit_code&quot;: 0,
+          &quot;stage&quot;: &quot;bitstream&quot;
+        }
+      ],
+      &quot;synthesis&quot;: &quot;PASS&quot;,
+      &quot;synthesis_cells_by_type&quot;: {
+        &quot;$_TBUF_&quot;: 1,
+        &quot;$scopeinfo&quot;: 1,
+        &quot;DCCA&quot;: 1,
+        &quot;LUT4&quot;: 3,
+        &quot;TRELLIS_FF&quot;: 3
+      },
+      &quot;target&quot;: &quot;LFE5U-85F-6BG381C&quot;,
+      &quot;timing&quot;: &quot;PASS&quot;
+    }
+  ],
+  &quot;candidates&quot;: [
+    {
+      &quot;class&quot;: &quot;BIO&quot;,
+      &quot;conflicts&quot;: [],
+      &quot;digital_implementation_status&quot;: &quot;UNDETERMINED&quot;,
+      &quot;implementation_stage&quot;: &quot;NOT_TESTED&quot;,
+      &quot;interface_fit&quot;: {
+        &quot;action&quot;: &quot;Existing digital interface; outstanding product conditions are listed separately&quot;,
+        &quot;class&quot;: &quot;A&quot;
+      },
+      &quot;max_gpio&quot;: 32,
+      &quot;notes&quot;: &quot;Native executable. Confirm loader, GPIO mapping, startup contract and pin timing on Baochip.&quot;,
+      &quot;part&quot;: &quot;Baochip-1x&quot;,
+      &quot;reason&quot;: &quot;Native executable. Confirm loader, GPIO mapping, startup contract and pin timing on Baochip.. 3 required signal pins, 32 available before multiplexing. Electrical qualification at 3300 mV&quot;,
+      &quot;source&quot;: &quot;https://github.com/baochip/baochip-1x&quot;,
+      &quot;status&quot;: &quot;CONDITIONAL&quot;,
+      &quot;unverified&quot;: [
+        &quot;Electrical qualification at 3300 mV&quot;
+      ]
+    },
+    {
+      &quot;class&quot;: &quot;MCU&quot;,
+      &quot;conflicts&quot;: [],
+      &quot;digital_implementation_status&quot;: &quot;UNDETERMINED&quot;,
+      &quot;implementation_stage&quot;: &quot;NOT_TESTED&quot;,
+      &quot;interface_fit&quot;: {
+        &quot;action&quot;: &quot;Implement firmware or PIO, allocate pins, then verify arithmetic, protocol, reset and worst-case latency&quot;,
+        &quot;class&quot;: &quot;B&quot;
+      },
+      &quot;io_mv&quot;: [
+        1800,
+        5500
+      ],
+      &quot;max_gpio&quot;: 6,
+      &quot;notes&quot;: &quot;Firmware and peripheral allocation required; confirm package multiplexing, response latency and loaded I/O.&quot;,
+      &quot;part&quot;: &quot;ATtiny402&quot;,
+      &quot;reason&quot;: &quot;Firmware and peripheral allocation required; confirm package multiplexing, response latency and loaded I/O.. 3 required signal pins, 6 available before multiplexing. 3300 mV within supply/profile range 1800..5500 mV; threshold and load qualification pending&quot;,
+      &quot;source&quot;: &quot;https://www.microchip.com/en-us/product/attiny402&quot;,
+      &quot;status&quot;: &quot;CONDITIONAL&quot;,
+      &quot;unverified&quot;: []
+    },
+    {
+      &quot;class&quot;: &quot;MCU-PIO&quot;,
+      &quot;conflicts&quot;: [],
+      &quot;digital_implementation_status&quot;: &quot;UNDETERMINED&quot;,
+      &quot;implementation_stage&quot;: &quot;NOT_TESTED&quot;,
+      &quot;interface_fit&quot;: {
+        &quot;action&quot;: &quot;Implement firmware or PIO, allocate pins, then verify arithmetic, protocol, reset and worst-case latency&quot;,
+        &quot;class&quot;: &quot;B&quot;
+      },
+      &quot;max_gpio&quot;: 30,
+      &quot;notes&quot;: &quot;PIO state machine or firmware design required; qualify pad voltage, service latency, reset and clock configuration.&quot;,
+      &quot;part&quot;: &quot;RP2040&quot;,
+      &quot;reason&quot;: &quot;PIO state machine or firmware design required; qualify pad voltage, service latency, reset and clock configuration.. 3 required signal pins, 30 available before multiplexing. Electrical qualification at 3300 mV&quot;,
+      &quot;source&quot;: &quot;https://datasheets.raspberrypi.com/rp2040/rp2040-datasheet.pdf&quot;,
+      &quot;status&quot;: &quot;CONDITIONAL&quot;,
+      &quot;unverified&quot;: [
+        &quot;Electrical qualification at 3300 mV&quot;
+      ]
+    },
+    {
+      &quot;class&quot;: &quot;MCU-PIO&quot;,
+      &quot;conflicts&quot;: [],
+      &quot;digital_implementation_status&quot;: &quot;UNDETERMINED&quot;,
+      &quot;implementation_stage&quot;: &quot;NOT_TESTED&quot;,
+      &quot;interface_fit&quot;: {
+        &quot;action&quot;: &quot;Implement firmware or PIO, allocate pins, then verify arithmetic, protocol, reset and worst-case latency&quot;,
+        &quot;class&quot;: &quot;B&quot;
+      },
+      &quot;max_gpio&quot;: 30,
+      &quot;notes&quot;: &quot;PIO state machine or firmware design required; qualify pad voltage, service latency, reset and clock configuration.&quot;,
+      &quot;part&quot;: &quot;RP2350A&quot;,
+      &quot;reason&quot;: &quot;PIO state machine or firmware design required; qualify pad voltage, service latency, reset and clock configuration.. 3 required signal pins, 30 available before multiplexing. Electrical qualification at 3300 mV&quot;,
+      &quot;source&quot;: &quot;https://datasheets.raspberrypi.com/rp2350/rp2350-datasheet.pdf&quot;,
+      &quot;status&quot;: &quot;CONDITIONAL&quot;,
+      &quot;unverified&quot;: [
+        &quot;Electrical qualification at 3300 mV&quot;
+      ]
+    },
+    {
+      &quot;adaptable_properties&quot;: [
+        &quot;address_7bit&quot;,
+        &quot;direction_register&quot;,
+        &quot;output_register&quot;,
+        &quot;input_register&quot;,
+        &quot;id_register&quot;,
+        &quot;reset_direction&quot;
+      ],
+      &quot;adaptation&quot;: &quot;Readdress master, remap input and configuration registers, emulate ID and drive outputs after power-up.&quot;,
+      &quot;class&quot;: &quot;fixed-function&quot;,
+      &quot;conflicts&quot;: [
+        &quot;Device implements i2c-gpio-expander; requested binary-divider&quot;
+      ],
+      &quot;digital_implementation_status&quot;: &quot;UNDETERMINED&quot;,
+      &quot;function&quot;: &quot;i2c-gpio-expander&quot;,
+      &quot;implementation_stage&quot;: &quot;NOT_TESTED&quot;,
+      &quot;interface&quot;: &quot;I2C; 8 GPIO; input, output, polarity and configuration registers&quot;,
+      &quot;interface_fit&quot;: {
+        &quot;action&quot;: &quot;The device implements a different function&quot;,
+        &quot;class&quot;: &quot;C&quot;
+      },
+      &quot;io_mv&quot;: [
+        1650,
+        5500
+      ],
+      &quot;max_bus_hz&quot;: 400000,
+      &quot;part&quot;: &quot;TCA9534&quot;,
+      &quot;properties&quot;: {
+        &quot;address_7bit&quot;: [
+          32,
+          33,
+          34,
+          35,
+          36,
+          37,
+          38,
+          39
+        ],
+        &quot;direction_register&quot;: [
+          3
+        ],
+        &quot;id_register&quot;: [],
+        &quot;input_register&quot;: [
+          0
+        ],
+        &quot;output_register&quot;: [
+          1
+        ],
+        &quot;reset_direction&quot;: [
+          &quot;inputs&quot;
+        ]
+      },
+      &quot;reason&quot;: &quot;Device implements i2c-gpio-expander; requested binary-divider. 3300 mV within supply/profile range 1650..5500 mV; threshold and load qualification pending&quot;,
+      &quot;source&quot;: &quot;https://www.ti.com/product/TCA9534&quot;,
+      &quot;status&quot;: &quot;INCOMPATIBLE&quot;,
+      &quot;unverified&quot;: []
+    },
+    {
+      &quot;adaptable_properties&quot;: [
+        &quot;address_7bit&quot;,
+        &quot;direction_register&quot;,
+        &quot;output_register&quot;,
+        &quot;input_register&quot;,
+        &quot;id_register&quot;,
+        &quot;reset_direction&quot;
+      ],
+      &quot;adaptation&quot;: &quot;Readdress master, remap GPIO/OLAT accesses, emulate ID, adapt reset and single-byte read/write behavior.&quot;,
+      &quot;class&quot;: &quot;fixed-function&quot;,
+      &quot;conflicts&quot;: [
+        &quot;Device implements i2c-gpio-expander; requested binary-divider&quot;
+      ],
+      &quot;digital_implementation_status&quot;: &quot;UNDETERMINED&quot;,
+      &quot;function&quot;: &quot;i2c-gpio-expander&quot;,
+      &quot;implementation_stage&quot;: &quot;NOT_TESTED&quot;,
+      &quot;interface&quot;: &quot;I2C; 8 GPIO; device-specific register map&quot;,
+      &quot;interface_fit&quot;: {
+        &quot;action&quot;: &quot;The device implements a different function&quot;,
+        &quot;class&quot;: &quot;C&quot;
+      },
+      &quot;io_mv&quot;: [
+        1800,
+        5500
+      ],
+      &quot;max_bus_hz&quot;: 1700000,
+      &quot;notes&quot;: &quot;1.7 MHz is a family ceiling subject to supply and datasheet conditions.&quot;,
+      &quot;part&quot;: &quot;MCP23008&quot;,
+      &quot;properties&quot;: {
+        &quot;address_7bit&quot;: [
+          32,
+          33,
+          34,
+          35,
+          36,
+          37,
+          38,
+          39
+        ],
+        &quot;direction_register&quot;: [
+          0
+        ],
+        &quot;id_register&quot;: [],
+        &quot;input_register&quot;: [
+          9
+        ],
+        &quot;output_register&quot;: [
+          10
+        ],
+        &quot;reset_direction&quot;: [
+          &quot;inputs&quot;
+        ]
+      },
+      &quot;reason&quot;: &quot;Device implements i2c-gpio-expander; requested binary-divider. 1.7 MHz is a family ceiling subject to supply and datasheet conditions.. 3300 mV within supply/profile range 1800..5500 mV; threshold and load qualification pending&quot;,
+      &quot;source&quot;: &quot;https://www.microchip.com/en-us/product/MCP23008&quot;,
+      &quot;status&quot;: &quot;INCOMPATIBLE&quot;,
+      &quot;unverified&quot;: []
+    },
+    {
+      &quot;adaptable_properties&quot;: [
+        &quot;active_edge&quot;,
+        &quot;initial_sequence&quot;
+      ],
+      &quot;adaptation&quot;: &quot;Select QB for divide-by-four. Qualify input inversion and phase correction to reproduce the required first edge; observe ripple delay.&quot;,
+      &quot;class&quot;: &quot;fixed-function&quot;,
+      &quot;conflicts&quot;: [
+        &quot;active_edge requires \&quot;rising\&quot;; supported [\&quot;falling\&quot;]&quot;
+      ],
+      &quot;digital_implementation_status&quot;: &quot;UNDETERMINED&quot;,
+      &quot;function&quot;: &quot;binary-divider&quot;,
+      &quot;implementation_stage&quot;: &quot;NOT_TESTED&quot;,
+      &quot;interface&quot;: &quot;Dual binary ripple counter; clock polarity and reset phase require checking&quot;,
+      &quot;interface_fit&quot;: {
+        &quot;action&quot;: &quot;Select QB for divide-by-four. Qualify input inversion and phase correction to reproduce the required first edge; observe ripple delay.&quot;,
+        &quot;class&quot;: &quot;B&quot;
+      },
+      &quot;io_mv&quot;: [
+        2000,
+        6000
+      ],
+      &quot;part&quot;: &quot;SN74HC393&quot;,
+      &quot;properties&quot;: {
+        &quot;active_edge&quot;: [
+          &quot;falling&quot;
+        ],
+        &quot;divide_by&quot;: [
+          2,
+          4,
+          8,
+          16
+        ]
+      },
+      &quot;reason&quot;: &quot;active_edge requires \&quot;rising\&quot;; supported [\&quot;falling\&quot;]. 3300 mV within supply/profile range 2000..6000 mV; threshold and load qualification pending. Supported divide_by = 4. Select QB for divide-by-four. Qualify input inversion and phase correction to reproduce the required first edge; observe ripple delay.. Unverified initial_sequence = \&quot;1001\&quot;&quot;,
+      &quot;source&quot;: &quot;https://www.ti.com/product/SN74HC393&quot;,
+      &quot;status&quot;: &quot;INCOMPATIBLE&quot;,
+      &quot;unverified&quot;: [
+        &quot;Unverified initial_sequence = \&quot;1001\&quot;&quot;
+      ]
+    },
+    {
+      &quot;class&quot;: &quot;FPGA&quot;,
+      &quot;conflicts&quot;: [],
+      &quot;digital_implementation_status&quot;: &quot;UNDETERMINED&quot;,
+      &quot;implementation_stage&quot;: &quot;NOT_TESTED&quot;,
+      &quot;interface_fit&quot;: {
+        &quot;action&quot;: &quot;Check the complete interface, startup, electrical and timing conditions on the target&quot;,
+        &quot;class&quot;: &quot;D&quot;
+      },
+      &quot;notes&quot;: &quot;LVCMOS33 evaluation board profile. Other bank supplies or pinouts require a separate build.&quot;,
+      &quot;part&quot;: &quot;xc7a35ticsg324-1L&quot;,
+      &quot;profile_io_mv&quot;: 3300,
+      &quot;reason&quot;: &quot;LVCMOS33 evaluation board profile. Other bank supplies or pinouts require a separate build.. 3300 mV within supply/profile range 3300..3300 mV; threshold and load qualification pending. Evidence for this board: NOT_TESTED&quot;,
+      &quot;source&quot;: &quot;https://digilent.com/reference/programmable-logic/arty-a7/reference-manual&quot;,
+      &quot;status&quot;: &quot;CONDITIONAL&quot;,
+      &quot;unverified&quot;: []
+    },
+    {
+      &quot;class&quot;: &quot;FPGA&quot;,
+      &quot;conflicts&quot;: [],
+      &quot;digital_implementation_status&quot;: &quot;UNDETERMINED&quot;,
+      &quot;implementation_stage&quot;: &quot;NOT_TESTED&quot;,
+      &quot;interface_fit&quot;: {
+        &quot;action&quot;: &quot;Check the complete interface, startup, electrical and timing conditions on the target&quot;,
+        &quot;class&quot;: &quot;D&quot;
+      },
+      &quot;notes&quot;: &quot;LVCMOS33 evaluation board profile. Other bank supplies or pinouts require a separate build.&quot;,
+      &quot;part&quot;: &quot;xc7a100tcsg324-1&quot;,
+      &quot;profile_io_mv&quot;: 3300,
+      &quot;reason&quot;: &quot;LVCMOS33 evaluation board profile. Other bank supplies or pinouts require a separate build.. 3300 mV within supply/profile range 3300..3300 mV; threshold and load qualification pending. Evidence for this board: NOT_TESTED&quot;,
+      &quot;source&quot;: &quot;https://digilent.com/reference/programmable-logic/arty-a7/reference-manual&quot;,
+      &quot;status&quot;: &quot;CONDITIONAL&quot;,
+      &quot;unverified&quot;: []
+    },
+    {
+      &quot;class&quot;: &quot;FPGA&quot;,
+      &quot;conflicts&quot;: [],
+      &quot;digital_implementation_status&quot;: &quot;CONFIRMED&quot;,
+      &quot;hardware_observation&quot;: {
+        &quot;functional_result&quot;: &quot;PASS&quot;,
+        &quot;record_sha256&quot;: &quot;7812dbb9405bf7a6024bc6f015dec38d070f71019177f949c052280f61afe6eb&quot;,
+        &quot;scope&quot;: &quot;REPORTED_FUNCTION_ONLY&quot;
+      },
+      &quot;implementation_stage&quot;: &quot;PLACED_ROUTED&quot;,
+      &quot;interface_fit&quot;: {
+        &quot;action&quot;: &quot;Existing digital interface; outstanding product conditions are listed separately&quot;,
+        &quot;class&quot;: &quot;A&quot;
+      },
+      &quot;notes&quot;: &quot;LVCMOS33 evaluation board profile. Other bank supplies or pinouts require a separate build.&quot;,
+      &quot;part&quot;: &quot;LFE5U-85F-6BG381C&quot;,
+      &quot;profile_io_mv&quot;: 3300,
+      &quot;reason&quot;: &quot;LVCMOS33 evaluation board profile. Other bank supplies or pinouts require a separate build.. 3300 mV within supply/profile range 3300..3300 mV; threshold and load qualification pending. Evidence for this board: PLACED_ROUTED. Board functional observation: PASS (REPORTED_FUNCTION_ONLY)&quot;,
+      &quot;source&quot;: &quot;https://www.latticesemi.com/Products/FPGAandCPLD/ECP5&quot;,
+      &quot;status&quot;: &quot;CONDITIONAL&quot;,
+      &quot;unverified&quot;: []
+    },
+    {
+      &quot;class&quot;: &quot;ASIC process&quot;,
+      &quot;conflicts&quot;: [],
+      &quot;digital_implementation_status&quot;: &quot;UNDETERMINED&quot;,
+      &quot;implementation_stage&quot;: &quot;NOT_TESTED&quot;,
+      &quot;interface&quot;: &quot;Requires pad, reset, physical timing and fabrication signoff&quot;,
+      &quot;interface_fit&quot;: {
+        &quot;action&quot;: &quot;Check the complete interface, startup, electrical and timing conditions on the target&quot;,
+        &quot;class&quot;: &quot;D&quot;
+      },
+      &quot;notes&quot;: &quot;Custom fabrication option. Standard-cell area excludes pads, routing, die margin and manufacturing cost.&quot;,
+      &quot;part&quot;: &quot;TR-1um&quot;,
+      &quot;reason&quot;: &quot;Custom fabrication option. Standard-cell area excludes pads, routing, die margin and manufacturing cost.. Mapped core: 12 cells, 42862.22 um2 of standard cells. Die area and fabrication price unconfirmed. Electrical qualification at 3300 mV&quot;,
+      &quot;source&quot;: &quot;https://github.com/OpenSUSI/TR-1um&quot;,
+      &quot;status&quot;: &quot;CONDITIONAL&quot;,
+      &quot;unverified&quot;: [
+        &quot;Electrical qualification at 3300 mV&quot;
+      ]
+    }
+  ],
+  &quot;compiler_version&quot;: &quot;1.2.1&quot;,
+  &quot;config_sha256&quot;: &quot;9dd916fdfca3f99f6d6ec5ad4fcb1383ec6def0d3a33e4a716636a399ce2c99a&quot;,
+  &quot;device_catalog&quot;: {
+    &quot;origin&quot;: &quot;technology/deployment/devices.json&quot;,
+    &quot;sha256&quot;: &quot;3d9fe219c2caed78b449d31437902be1031cbf22a730f7c6f3b07065b354ec03&quot;,
+    &quot;source_type&quot;: &quot;external file&quot;
+  },
+  &quot;firmware_sha256&quot;: &quot;df0f0399b3d4580861a1b88b9827ed78f4092cda5faa9608635904049efc0d79&quot;,
+  &quot;independent_binary_checked&quot;: false,
+  &quot;listing_sha256&quot;: &quot;2b9e716aa0f85041089dde80ad4c01a970a64b1dae58cf59224172aaca485a49&quot;,
+  &quot;mode&quot;: &quot;event-equivalent&quot;,
+  &quot;physical_board_observations&quot;: {
+    &quot;ulx3s-85&quot;: {
+      &quot;exact_bitstream_result&quot;: &quot;NOT_TESTED&quot;,
+      &quot;functional_result&quot;: &quot;PASS&quot;,
+      &quot;scope&quot;: &quot;REPORTED_FUNCTION_ONLY&quot;
+    }
+  },
+  &quot;physical_board_test&quot;: &quot;FUNCTION_CONFIRMED_IMAGE_UNVERIFIED&quot;,
+  &quot;portable_event_equivalence&quot;: {
+    &quot;command&quot;: [
+      &quot;-Q&quot;,
+      &quot;-s&quot;,
+      &quot;prove.ys&quot;
+    ],
+    &quot;contract_sha256&quot;: &quot;9acdcc7b646cae9ffa884f8ffbb57676e7f37c031d422dd8aaf228f78b810acf&quot;,
+    &quot;core_sha256&quot;: &quot;713da07d33e869321cabbce01c7a96eb4aabe3fe19a6188c6fb4daad4095c52b&quot;,
+    &quot;log&quot;: &quot;formal.log&quot;,
+    &quot;scope&quot;: &quot;Digital induction after asserted reset; arbitrary GPIO steps including idle, edges and repeated reset. Compares OE on observed pins and data on every driven pin.&quot;,
+    &quot;solver&quot;: &quot;yowasp-yosys&quot;,
+    &quot;solver_exit&quot;: 0,
+    &quot;status&quot;: &quot;PASS&quot;,
+    &quot;version&quot;: &quot;Yosys 0.71 (git sha1 b4c586fd3, Release, Clang /workspace/YoWASP/yosys/wasi-sdk-33.0-x86_64-linux/share/cmake/../..//bin/clang++ 22.1.0)&quot;
+  },
+  &quot;portable_rtl&quot;: {
+    &quot;path&quot;: &quot;core.sv&quot;,
+    &quot;sha256&quot;: &quot;713da07d33e869321cabbce01c7a96eb4aabe3fe19a6188c6fb4daad4095c52b&quot;
+  },
+  &quot;product_requirements&quot;: {
+    &quot;file&quot;: &quot;technology/deployment/divider.json&quot;,
+    &quot;minimum_signal_pins_including_requested_reserve&quot;: 3,
+    &quot;origin&quot;: &quot;external_requirement&quot;,
+    &quot;sha256&quot;: &quot;c0780f1bffea4143dfeba9750975e3cd00183ee83fb8f45cbc5b1e1a79b25c2b&quot;,
+    &quot;value&quot;: {
+      &quot;bus_hz&quot;: null,
+      &quot;function&quot;: &quot;binary-divider&quot;,
+      &quot;io_mv&quot;: 3300,
+      &quot;max_response_ns&quot;: null,
+      &quot;min_signal_pins&quot;: null,
+      &quot;pad_kinds&quot;: {
+        &quot;16&quot;: &quot;direct_input&quot;,
+        &quot;18&quot;: &quot;push_pull_output&quot;
+      },
+      &quot;properties&quot;: {
+        &quot;active_edge&quot;: &quot;rising&quot;,
+        &quot;divide_by&quot;: 4,
+        &quot;initial_sequence&quot;: &quot;1001&quot;
+      },
+      &quot;source&quot;: &quot;Divider event contract in tests/timing/divider_event.json and 2 Hz Dabao bench&quot;
+    }
+  },
+  &quot;project&quot;: &quot;clock_divider_by4&quot;,
+  &quot;schema&quot;: &quot;bio2rtl-deployment-v2&quot;,
+  &quot;specification&quot;: {
+    &quot;bidirectional_count&quot;: 0,
+    &quot;event_detectors&quot;: {
+      &quot;origin&quot;: &quot;semantic_ir&quot;,
+      &quot;value&quot;: [
+        {
+          &quot;edge&quot;: &quot;FALL&quot;,
+          &quot;event_id&quot;: &quot;HEVT001&quot;,
+          &quot;input_bit&quot;: 16,
+          &quot;kind&quot;: &quot;QUALIFIED_INPUT_EDGE&quot;,
+          &quot;qualifiers&quot;: [],
+          &quot;software_source_removed&quot;: true
+        },
+        {
+          &quot;edge&quot;: &quot;RISE&quot;,
+          &quot;event_id&quot;: &quot;HEVT002&quot;,
+          &quot;input_bit&quot;: 16,
+          &quot;kind&quot;: &quot;QUALIFIED_INPUT_EDGE&quot;,
+          &quot;qualifiers&quot;: [],
+          &quot;software_source_removed&quot;: true
+        }
+      ]
+    },
+    &quot;evidence_types&quot;: {
+      &quot;estimate&quot;: null,
+      &quot;external_requirement&quot;: &quot;product_requirements&quot;,
+      &quot;finite_simulation&quot;: &quot;boards[].simulation_evidence&quot;,
+      &quot;implemented_usage&quot;: [
+        &quot;state&quot;,
+        &quot;tr1um&quot;,
+        &quot;boards[].synthesis_cells_by_type&quot;,
+        &quot;boards[].family_synthesis.resources&quot;
+      ],
+      &quot;physical_measurement&quot;: null,
+      &quot;proved_lower_bound&quot;: null
+    },
+    &quot;external_signal_pins&quot;: {
+      &quot;origin&quot;: &quot;BIO pads plus external reset for a selected board; onboard oscillator excluded&quot;,
+      &quot;value&quot;: 3
+    },
+    &quot;input_count&quot;: 1,
+    &quot;instruction_sites_and_read_intervals&quot;: {
+      &quot;consecutive_gpio_change_branches&quot;: [],
+      &quot;gpio_read_gaps&quot;: [
+        {
+          &quot;address&quot;: 24,
+          &quot;max_to_next_read_instructions&quot;: 11,
+          &quot;min_to_next_read_instructions&quot;: 3,
+          &quot;unbounded_or_unresolved&quot;: false
+        }
+      ],
+      &quot;scope&quot;: &quot;Syntactic paths between disassembly instructions. Distances count retired instructions. Feasibility, stalls, GPIO synchronization and physical pulse widths require separate evidence.&quot;,
+      &quot;sites&quot;: [
+        {
+          &quot;address&quot;: 0,
+          &quot;effects&quot;: [],
+          &quot;opcode&quot;: &quot;lui&quot;,
+          &quot;reads&quot;: [],
+          &quot;successors&quot;: [
+            4
+          ],
+          &quot;unresolved&quot;: false,
+          &quot;writes&quot;: 2
+        },
+        {
+          &quot;address&quot;: 4,
+          &quot;effects&quot;: [],
+          &quot;opcode&quot;: &quot;j&quot;,
+          &quot;reads&quot;: [],
+          &quot;successors&quot;: [
+            6
+          ],
+          &quot;unresolved&quot;: false,
+          &quot;writes&quot;: null
+        },
+        {
+          &quot;address&quot;: 6,
+          &quot;effects&quot;: [],
+          &quot;opcode&quot;: &quot;lui&quot;,
+          &quot;reads&quot;: [],
+          &quot;successors&quot;: [
+            8
+          ],
+          &quot;unresolved&quot;: false,
+          &quot;writes&quot;: 6
+        },
+        {
+          &quot;address&quot;: 8,
+          &quot;effects&quot;: [],
+          &quot;opcode&quot;: &quot;lui&quot;,
+          &quot;reads&quot;: [],
+          &quot;successors&quot;: [
+            12
+          ],
+          &quot;unresolved&quot;: false,
+          &quot;writes&quot;: 7
+        },
+        {
+          &quot;address&quot;: 12,
+          &quot;effects&quot;: [],
+          &quot;opcode&quot;: &quot;lui&quot;,
+          &quot;reads&quot;: [],
+          &quot;successors&quot;: [
+            16
+          ],
+          &quot;unresolved&quot;: false,
+          &quot;writes&quot;: 11
+        },
+        {
+          &quot;address&quot;: 16,
+          &quot;effects&quot;: [],
+          &quot;opcode&quot;: &quot;addi&quot;,
+          &quot;reads&quot;: [
+            11
+          ],
+          &quot;successors&quot;: [
+            18
+          ],
+          &quot;unresolved&quot;: false,
+          &quot;writes&quot;: 11
+        },
+        {
+          &quot;address&quot;: 18,
+          &quot;effects&quot;: [],
+          &quot;opcode&quot;: &quot;li&quot;,
+          &quot;reads&quot;: [],
+          &quot;successors&quot;: [
+            20
+          ],
+          &quot;unresolved&quot;: false,
+          &quot;writes&quot;: 8
+        },
+        {
+          &quot;address&quot;: 20,
+          &quot;effects&quot;: [],
+          &quot;opcode&quot;: &quot;li&quot;,
+          &quot;reads&quot;: [],
+          &quot;successors&quot;: [
+            22
+          ],
+          &quot;unresolved&quot;: false,
+          &quot;writes&quot;: 9
+        },
+        {
+          &quot;address&quot;: 22,
+          &quot;effects&quot;: [
+            &quot;gpio_direction_write&quot;
+          ],
+          &quot;opcode&quot;: &quot;mv&quot;,
+          &quot;reads&quot;: [
+            7
+          ],
+          &quot;successors&quot;: [
+            24
+          ],
+          &quot;unresolved&quot;: false,
+          &quot;writes&quot;: 24
+        },
+        {
+          &quot;address&quot;: 24,
+          &quot;effects&quot;: [
+            &quot;gpio_read&quot;
+          ],
+          &quot;opcode&quot;: &quot;mv&quot;,
+          &quot;reads&quot;: [
+            21
+          ],
+          &quot;successors&quot;: [
+            26
+          ],
+          &quot;unresolved&quot;: false,
+          &quot;writes&quot;: 5
+        },
+        {
+          &quot;address&quot;: 26,
+          &quot;effects&quot;: [],
+          &quot;opcode&quot;: &quot;and&quot;,
+          &quot;reads&quot;: [
+            5,
+            6
+          ],
+          &quot;successors&quot;: [
+            30
+          ],
+          &quot;unresolved&quot;: false,
+          &quot;writes&quot;: 5
+        },
+        {
+          &quot;address&quot;: 30,
+          &quot;effects&quot;: [],
+          &quot;opcode&quot;: &quot;beq&quot;,
+          &quot;reads&quot;: [
+            5,
+            8
+          ],
+          &quot;successors&quot;: [
+            24,
+            34
+          ],
+          &quot;unresolved&quot;: false,
+          &quot;writes&quot;: null
+        },
+        {
+          &quot;address&quot;: 34,
+          &quot;effects&quot;: [],
+          &quot;opcode&quot;: &quot;mv&quot;,
+          &quot;reads&quot;: [
+            5
+          ],
+          &quot;successors&quot;: [
+            36
+          ],
+          &quot;unresolved&quot;: false,
+          &quot;writes&quot;: 8
+        },
+        {
+          &quot;address&quot;: 36,
+          &quot;effects&quot;: [],
+          &quot;opcode&quot;: &quot;beqz&quot;,
+          &quot;reads&quot;: [
+            5
+          ],
+          &quot;successors&quot;: [
+            24,
+            40
+          ],
+          &quot;unresolved&quot;: false,
+          &quot;writes&quot;: null
+        },
+        {
+          &quot;address&quot;: 40,
+          &quot;effects&quot;: [],
+          &quot;opcode&quot;: &quot;addi&quot;,
+          &quot;reads&quot;: [
+            9
+          ],
+          &quot;successors&quot;: [
+            42
+          ],
+          &quot;unresolved&quot;: false,
+          &quot;writes&quot;: 9
+        },
+        {
+          &quot;address&quot;: 42,
+          &quot;effects&quot;: [],
+          &quot;opcode&quot;: &quot;andi&quot;,
+          &quot;reads&quot;: [
+            9
+          ],
+          &quot;successors&quot;: [
+            44
+          ],
+          &quot;unresolved&quot;: false,
+          &quot;writes&quot;: 9
+        },
+        {
+          &quot;address&quot;: 44,
+          &quot;effects&quot;: [],
+          &quot;opcode&quot;: &quot;li&quot;,
+          &quot;reads&quot;: [],
+          &quot;successors&quot;: [
+            46
+          ],
+          &quot;unresolved&quot;: false,
+          &quot;writes&quot;: 10
+        },
+        {
+          &quot;address&quot;: 46,
+          &quot;effects&quot;: [],
+          &quot;opcode&quot;: &quot;bltu&quot;,
+          &quot;reads&quot;: [
+            9,
+            10
+          ],
+          &quot;successors&quot;: [
+            50,
+            54
+          ],
+          &quot;unresolved&quot;: false,
+          &quot;writes&quot;: null
+        },
+        {
+          &quot;address&quot;: 50,
+          &quot;effects&quot;: [
+            &quot;gpio_data_write&quot;
+          ],
+          &quot;opcode&quot;: &quot;mv&quot;,
+          &quot;reads&quot;: [
+            11
+          ],
+          &quot;successors&quot;: [
+            52
+          ],
+          &quot;unresolved&quot;: false,
+          &quot;writes&quot;: 23
+        },
+        {
+          &quot;address&quot;: 52,
+          &quot;effects&quot;: [],
+          &quot;opcode&quot;: &quot;j&quot;,
+          &quot;reads&quot;: [],
+          &quot;successors&quot;: [
+            24
+          ],
+          &quot;unresolved&quot;: false,
+          &quot;writes&quot;: null
+        },
+        {
+          &quot;address&quot;: 54,
+          &quot;effects&quot;: [
+            &quot;gpio_data_write&quot;
+          ],
+          &quot;opcode&quot;: &quot;mv&quot;,
+          &quot;reads&quot;: [
+            7
+          ],
+          &quot;successors&quot;: [
+            56
+          ],
+          &quot;unresolved&quot;: false,
+          &quot;writes&quot;: 22
+        },
+        {
+          &quot;address&quot;: 56,
+          &quot;effects&quot;: [],
+          &quot;opcode&quot;: &quot;j&quot;,
+          &quot;reads&quot;: [],
+          &quot;successors&quot;: [
+            24
+          ],
+          &quot;unresolved&quot;: false,
+          &quot;writes&quot;: null
+        }
+      ],
+      &quot;time_or_resource_dependencies&quot;: []
+    },
+    &quot;max_connector_pins&quot;: {
+      &quot;origin&quot;: &quot;user_requirement&quot;,
+      &quot;value&quot;: null
+    },
+    &quot;minimum_product_speed_hz&quot;: {
+      &quot;origin&quot;: &quot;unconfirmed&quot;,
+      &quot;value&quot;: null
+    },
+    &quot;minimum_resources&quot;: {
+      &quot;origin&quot;: &quot;unconfirmed&quot;,
+      &quot;value&quot;: null
+    },
+    &quot;operator_analysis&quot;: {
+      &quot;operations&quot;: [
+        &quot;ADD&quot;,
+        &quot;AND&quot;,
+        &quot;EQ&quot;,
+        &quot;OR&quot;
+      ],
+      &quot;origin&quot;: &quot;machine-derived outcomes and controlling predicates; event-history dependencies are recorded by the scheduler&quot;,
+      &quot;per_operation&quot;: [
+        {
+          &quot;mapped_operator_bits&quot;: null,
+          &quot;operation&quot;: &quot;ADD&quot;,
+          &quot;role&quot;: &quot;word operation&quot;,
+          &quot;semantic_operand_bits&quot;: 32,
+          &quot;semantic_result_bits&quot;: 32
+        },
+        {
+          &quot;mapped_operator_bits&quot;: null,
+          &quot;operation&quot;: &quot;AND&quot;,
+          &quot;role&quot;: &quot;word operation&quot;,
+          &quot;semantic_operand_bits&quot;: 32,
+          &quot;semantic_result_bits&quot;: 32
+        },
+        {
+          &quot;mapped_operator_bits&quot;: null,
+          &quot;operation&quot;: &quot;EQ&quot;,
+          &quot;role&quot;: &quot;predicate&quot;,
+          &quot;semantic_operand_bits&quot;: 32,
+          &quot;semantic_result_bits&quot;: 1
+        },
+        {
+          &quot;mapped_operator_bits&quot;: null,
+          &quot;operation&quot;: &quot;OR&quot;,
+          &quot;role&quot;: &quot;word operation&quot;,
+          &quot;semantic_operand_bits&quot;: 32,
+          &quot;semantic_result_bits&quot;: 32
+        }
+      ],
+      &quot;register_and_gpio_dependencies&quot;: {
+        &quot;G_DATA&quot;: [
+          &quot;G_DATA&quot;,
+          &quot;S00&quot;
+        ],
+        &quot;S00&quot;: [
+          &quot;S00&quot;
+        ]
+      },
+      &quot;required_minimum_operator_width&quot;: null,
+      &quot;semantic_word_bits&quot;: 32
+    },
+    &quot;output_count&quot;: 1,
+    &quot;pins&quot;: {
+      &quot;origin&quot;: &quot;compiler_io_analysis&quot;,
+      &quot;value&quot;: [
+        {
+          &quot;bio_gpio&quot;: 16,
+          &quot;clock_source&quot;: true,
+          &quot;electrical_kind&quot;: &quot;direct_input&quot;,
+          &quot;name&quot;: &quot;TICK&quot;,
+          &quot;support&quot;: &quot;direct&quot;
+        },
+        {
+          &quot;bio_gpio&quot;: 18,
+          &quot;clock_source&quot;: false,
+          &quot;electrical_kind&quot;: &quot;push_pull_output&quot;,
+          &quot;name&quot;: &quot;OUT&quot;,
+          &quot;support&quot;: &quot;gpio_o&quot;
+        }
+      ]
+    },
+    &quot;sampled_by_board_clock&quot;: false,
+    &quot;state&quot;: {
+      &quot;origin&quot;: &quot;implementation&quot;,
+      &quot;value&quot;: [
+        {
+          &quot;cell&quot;: &quot;DFFR&quot;,
+          &quot;clock&quot;: &quot;evt_hevt002&quot;,
+          &quot;d_expr&quot;: [
+            &quot;VAR&quot;,
+            &quot;basis_B002&quot;
+          ],
+          &quot;logical_state_net&quot;: &quot;nat_G_DATA_b18&quot;,
+          &quot;q&quot;: &quot;nat_G_DATA_b18&quot;,
+          &quot;qb&quot;: &quot;nat_G_DATA_b18_n&quot;,
+          &quot;reset&quot;: &quot;reset&quot;,
+          &quot;reset_logical_level&quot;: 0,
+          &quot;semantic_bit&quot;: 18,
+          &quot;semantic_source&quot;: &quot;G_DATA&quot;
+        },
+        {
+          &quot;cell&quot;: &quot;DFFR&quot;,
+          &quot;clock&quot;: &quot;evt_hevt002&quot;,
+          &quot;d_expr&quot;: [
+            &quot;NOT&quot;,
+            [
+              &quot;VAR&quot;,
+              &quot;nat_S00_b0&quot;
+            ]
+          ],
+          &quot;logical_state_net&quot;: &quot;nat_S00_b0&quot;,
+          &quot;q&quot;: &quot;nat_S00_b0&quot;,
+          &quot;qb&quot;: &quot;nat_S00_b0_n&quot;,
+          &quot;reset&quot;: &quot;reset&quot;,
+          &quot;reset_logical_level&quot;: 0,
+          &quot;semantic_bit&quot;: 0,
+          &quot;semantic_source&quot;: &quot;S00&quot;
+        },
+        {
+          &quot;cell&quot;: &quot;DFFR&quot;,
+          &quot;clock&quot;: &quot;evt_hevt002&quot;,
+          &quot;d_expr&quot;: [
+            &quot;OR&quot;,
+            [
+              [
+                &quot;AND&quot;,
+                [
+                  [
+                    &quot;NOT&quot;,
+                    [
+                      &quot;VAR&quot;,
+                      &quot;nat_S00_b0&quot;
+                    ]
+                  ],
+                  [
+                    &quot;VAR&quot;,
+                    &quot;nat_S00_b1&quot;
+                  ]
+                ]
+              ],
+              [
+                &quot;AND&quot;,
+                [
+                  [
+                    &quot;NOT&quot;,
+                    [
+                      &quot;VAR&quot;,
+                      &quot;nat_S00_b1&quot;
+                    ]
+                  ],
+                  [
+                    &quot;VAR&quot;,
+                    &quot;nat_S00_b0&quot;
+                  ]
+                ]
+              ]
+            ]
+          ],
+          &quot;logical_state_net&quot;: &quot;nat_S00_b1&quot;,
+          &quot;q&quot;: &quot;nat_S00_b1&quot;,
+          &quot;qb&quot;: &quot;nat_S00_b1_n&quot;,
+          &quot;reset&quot;: &quot;reset&quot;,
+          &quot;reset_logical_level&quot;: 0,
+          &quot;semantic_bit&quot;: 1,
+          &quot;semantic_source&quot;: &quot;S00&quot;
+        }
+      ]
+    },
+    &quot;state_variable_origin&quot;: &quot;machine-derived semantic/phase40.ir.json architectural_registers; widths selected by analysis&quot;,
+    &quot;state_variables&quot;: [
+      {
+        &quot;id&quot;: &quot;S00&quot;,
+        &quot;kind&quot;: &quot;SEMANTIC&quot;,
+        &quot;provenance&quot;: &quot;x9_2&quot;,
+        &quot;reset&quot;: [
+          &quot;CONST&quot;,
+          0
+        ],
+        &quot;width&quot;: 32
+      },
+      {
+        &quot;id&quot;: &quot;G_DATA&quot;,
+        &quot;kind&quot;: &quot;GPIO&quot;,
+        &quot;provenance&quot;: &quot;gpio_data&quot;,
+        &quot;reset&quot;: [
+          &quot;CONST&quot;,
+          0
+        ],
+        &quot;width&quot;: 32
+      },
+      {
+        &quot;id&quot;: &quot;G_DIR&quot;,
+        &quot;kind&quot;: &quot;GPIO&quot;,
+        &quot;provenance&quot;: &quot;gpio_direction&quot;,
+        &quot;reset&quot;: [
+          &quot;CONST&quot;,
+          262144
+        ],
+        &quot;width&quot;: 32
+      }
+    ],
+    &quot;timing_requirements&quot;: {
+      &quot;origin&quot;: &quot;project_configuration&quot;,
+      &quot;value&quot;: {
+        &quot;bio_clock_hz&quot;: null,
+        &quot;gpio_sync_bypass_mask&quot;: null,
+        &quot;inputs&quot;: {},
+        &quot;output_max_delay_ps&quot;: null,
+        &quot;quantum_divider_raw&quot;: null,
+        &quot;tolerance_ps&quot;: null
+      }
+    },
+    &quot;tr1um&quot;: {
+      &quot;origin&quot;: &quot;mapped_implementation&quot;,
+      &quot;value&quot;: {
+        &quot;core&quot;: {
+          &quot;area_um2&quot;: 42862.22,
+          &quot;by_type&quot;: {
+            &quot;AND2_X1&quot;: 4,
+            &quot;DEL4&quot;: 1,
+            &quot;DFFR&quot;: 3,
+            &quot;INV_X1&quot;: 1,
+            &quot;NOR2&quot;: 1,
+            &quot;OR2&quot;: 2
+          },
+          &quot;count&quot;: 12
+        },
+        &quot;including_support&quot;: {
+          &quot;area_um2&quot;: 51526.06,
+          &quot;by_type&quot;: {
+            &quot;AND2_X1&quot;: 5,
+            &quot;BUF_X4&quot;: 1,
+            &quot;DEL4&quot;: 1,
+            &quot;DFFR&quot;: 3,
+            &quot;INV_X1&quot;: 1,
+            &quot;INV_X2&quot;: 1,
+            &quot;NAND2&quot;: 1,
+            &quot;NOR2&quot;: 1,
+            &quot;OR2&quot;: 2
+          },
+          &quot;count&quot;: 16
+        },
+        &quot;library&quot;: &quot;tr1um-cell-area-v1&quot;
+      }
+    }
+  },
+  &quot;tr1um_build&quot;: &quot;tr1um&quot;,
+  &quot;tr1um_equivalence&quot;: {
+    &quot;artifact_verification&quot;: &quot;PASS&quot;,
+    &quot;definition&quot;: &quot;Output event order and values, initialization, retained state and correspondence to input events under a declared input contract.&quot;,
+    &quot;independent_bio&quot;: {
+      &quot;guaranteed_input_conditions&quot;: [],
+      &quot;scope&quot;: &quot;No envelope for independent BIO pin equivalence has been established for this build. No input pulse width or event spacing is guaranteed.&quot;,
+      &quot;status&quot;: &quot;NOT_PROVED&quot;
+    },
+    &quot;mapping&quot;: {
+      &quot;scope&quot;: &quot;The mapping proof compares the selected cells with the compiler's inferred transition and component contracts.&quot;,
+      &quot;status&quot;: &quot;PASS&quot;
+    }
+  }
+}</pre></details></html>

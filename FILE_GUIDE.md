@@ -1,10 +1,10 @@
 # bio2rtl repository file guide
 
-This guide lists the role of **all 295 files** retained in the public repository.
+This guide describes the compiler entry points, examples, technology files and verification tools.
 
 For normal use, start with `README.md`, `docs/SETUP.md`, `docs/TOML.md`, `examples/`, `tools/setup_bio2rtl_env.sh`, and `tools/run_bio_sim_example.py`.
 
-`bio2rtl/` is the public compiler/mapping/export package. `semantic_frontend/bio2rtl/` is an isolated low-level semantic engine executed in a separate subprocess/Python namespace; normal users do not call it directly. The repository was reduced from 635 files to 294 by removing historical exploration scripts, audits, release evidence, and legacy mappers that are not on the current production path.
+The Rust compiler is under `src/`. The `bio2rtl/` package provides compatibility with existing Python callers.
 
 ## GitHub / CI
 | File | Role |
@@ -116,131 +116,9 @@ For normal use, start with `README.md`, `docs/SETUP.md`, `docs/TOML.md`, `exampl
 | `examples/clock_divider_by4_75pct/bio_sim/main.c` | Example asset for clock_divider_by4_75pct: main.c. |
 | `examples/clock_divider_by4_75pct/clock_divider_by4_75pct.dis` | Example asset for clock_divider_by4_75pct: clock_divider_by4_75pct.dis. |
 
-## Low-level semantic engine (`semantic_frontend/bio2rtl/`)
-| File | Role |
-|---|---|
-| `semantic_frontend/bio2rtl/__init__.py` | Low-level semantic-engine module for   init  ; used internally by the production frontend. |
-| `semantic_frontend/bio2rtl/analysis.py` | Low-level semantic-engine module for analysis; used internally by the production frontend. |
-| `semantic_frontend/bio2rtl/barrier_retime_analysis.py` | Low-level semantic-engine module for barrier retime analysis; used internally by the production frontend. |
-| `semantic_frontend/bio2rtl/bitwidth.py` | Low-level semantic-engine module for bitwidth; used internally by the production frontend. |
-| `semantic_frontend/bio2rtl/boundary_range_analysis.py` | Low-level semantic-engine module for boundary range analysis; used internally by the production frontend. |
-| `semantic_frontend/bio2rtl/boundary_state_prune.py` | Low-level semantic-engine module for boundary state prune; used internally by the production frontend. |
-| `semantic_frontend/bio2rtl/canonical_event_analysis.py` | Low-level semantic-engine module for canonical event analysis; used internally by the production frontend. |
-| `semantic_frontend/bio2rtl/canonical_phase_analysis.py` | Low-level semantic-engine module for canonical phase analysis; used internally by the production frontend. |
-| `semantic_frontend/bio2rtl/carrier_update.py` | Low-level semantic-engine module for carrier update; used internally by the production frontend. |
-| `semantic_frontend/bio2rtl/cfg.py` | Low-level semantic-engine module for cfg; used internally by the production frontend. |
-| `semantic_frontend/bio2rtl/cli.py` | Low-level semantic-engine module for cli; used internally by the production frontend. |
-| `semantic_frontend/bio2rtl/control_automaton_analysis.py` | Low-level semantic-engine module for control automaton analysis; used internally by the production frontend. |
-| `semantic_frontend/bio2rtl/control_expr.py` | Low-level semantic-engine module for control expr; used internally by the production frontend. |
-| `semantic_frontend/bio2rtl/control_netlist.py` | Low-level semantic-engine module for control netlist; used internally by the production frontend. |
-| `semantic_frontend/bio2rtl/control_phase_analysis.py` | Low-level semantic-engine module for control phase analysis; used internally by the production frontend. |
-| `semantic_frontend/bio2rtl/control_predicate_analysis.py` | Low-level semantic-engine module for control predicate analysis; used internally by the production frontend. |
-| `semantic_frontend/bio2rtl/dedicated_event_abstract_storage.py` | Low-level semantic-engine module for dedicated event abstract storage; used internally by the production frontend. |
-| `semantic_frontend/bio2rtl/dedicated_event_bit_update_minimization.py` | Low-level semantic-engine module for dedicated event bit update minimization; used internally by the production frontend. |
-| `semantic_frontend/bio2rtl/dedicated_event_conservative_storage.py` | Low-level semantic-engine module for dedicated event conservative storage; used internally by the production frontend. |
-| `semantic_frontend/bio2rtl/dedicated_event_derived_state.py` | Low-level semantic-engine module for dedicated event derived state; used internally by the production frontend. |
-| `semantic_frontend/bio2rtl/dedicated_event_event_semantic_minimization.py` | Low-level semantic-engine module for dedicated event event semantic minimization; used internally by the production frontend. |
-| `semantic_frontend/bio2rtl/dedicated_event_event_semantic_simulator.py` | Low-level semantic-engine module for dedicated event event semantic simulator; used internally by the production frontend. |
-| `semantic_frontend/bio2rtl/dedicated_event_expression_minimization.py` | Low-level semantic-engine module for dedicated event expression minimization; used internally by the production frontend. |
-| `semantic_frontend/bio2rtl/dedicated_event_expression_minimization_verifier.py` | Low-level semantic-engine module for dedicated event expression minimization verifier; used internally by the production frontend. |
-| `semantic_frontend/bio2rtl/dedicated_event_guard_minimization.py` | Low-level semantic-engine module for dedicated event guard minimization; used internally by the production frontend. |
-| `semantic_frontend/bio2rtl/dedicated_event_guard_minimization_verifier.py` | Low-level semantic-engine module for dedicated event guard minimization verifier; used internally by the production frontend. |
-| `semantic_frontend/bio2rtl/dedicated_event_joint_control_domain.py` | Low-level semantic-engine module for dedicated event joint control domain; used internally by the production frontend. |
-| `semantic_frontend/bio2rtl/dedicated_event_materializer.py` | Low-level semantic-engine module for dedicated event materializer; used internally by the production frontend. |
-| `semantic_frontend/bio2rtl/dedicated_event_reachability.py` | Low-level semantic-engine module for dedicated event reachability; used internally by the production frontend. |
-| `semantic_frontend/bio2rtl/dedicated_event_relation_verifier.py` | Low-level semantic-engine module for dedicated event relation verifier; used internally by the production frontend. |
-| `semantic_frontend/bio2rtl/dedicated_event_semantic_guard_minimization.py` | Low-level semantic-engine module for dedicated event semantic guard minimization; used internally by the production frontend. |
-| `semantic_frontend/bio2rtl/dedicated_event_semantic_guard_minimization_verifier.py` | Low-level semantic-engine module for dedicated event semantic guard minimization verifier; used internally by the production frontend. |
-| `semantic_frontend/bio2rtl/dedicated_event_simulator.py` | Low-level semantic-engine module for dedicated event simulator; used internally by the production frontend. |
-| `semantic_frontend/bio2rtl/dedicated_event_state_minimization.py` | Low-level semantic-engine module for dedicated event state minimization; used internally by the production frontend. |
-| `semantic_frontend/bio2rtl/dedicated_event_sv_emitter.py` | Low-level semantic-engine module for dedicated event sv emitter; used internally by the production frontend. |
-| `semantic_frontend/bio2rtl/dedicated_hardware_ir.py` | Low-level semantic-engine module for dedicated hardware ir; used internally by the production frontend. |
-| `semantic_frontend/bio2rtl/dedicated_hardware_report.py` | Low-level semantic-engine module for dedicated hardware report; used internally by the production frontend. |
-| `semantic_frontend/bio2rtl/dedicated_transition_core_ir.py` | Low-level semantic-engine module for dedicated transition core ir; used internally by the production frontend. |
-| `semantic_frontend/bio2rtl/definition_guard_analysis.py` | Low-level semantic-engine module for definition guard analysis; used internally by the production frontend. |
-| `semantic_frontend/bio2rtl/definition_schedule_analysis.py` | Low-level semantic-engine module for definition schedule analysis; used internally by the production frontend. |
-| `semantic_frontend/bio2rtl/definition_site_analysis.py` | Low-level semantic-engine module for definition site analysis; used internally by the production frontend. |
-| `semantic_frontend/bio2rtl/definition_site_equivalence.py` | Low-level semantic-engine module for definition site equivalence; used internally by the production frontend. |
-| `semantic_frontend/bio2rtl/definition_site_ir.py` | Low-level semantic-engine module for definition site ir; used internally by the production frontend. |
-| `semantic_frontend/bio2rtl/dff_candidates.py` | Low-level semantic-engine module for dff candidates; used internally by the production frontend. |
-| `semantic_frontend/bio2rtl/dff_width_infer.py` | Low-level semantic-engine module for dff width infer; used internally by the production frontend. |
-| `semantic_frontend/bio2rtl/edge_event_analysis.py` | Low-level semantic-engine module for edge event analysis; used internally by the production frontend. |
-| `semantic_frontend/bio2rtl/edge_state.py` | Low-level semantic-engine module for edge state; used internally by the production frontend. |
-| `semantic_frontend/bio2rtl/edge_state_semantics.py` | Low-level semantic-engine module for edge state semantics; used internally by the production frontend. |
-| `semantic_frontend/bio2rtl/epsilon_transition_analysis.py` | Low-level semantic-engine module for epsilon transition analysis; used internally by the production frontend. |
-| `semantic_frontend/bio2rtl/event_boundary_abstract_storage_analysis.py` | Low-level semantic-engine module for event boundary abstract storage analysis; used internally by the production frontend. |
-| `semantic_frontend/bio2rtl/event_boundary_state_analysis.py` | Low-level semantic-engine module for event boundary state analysis; used internally by the production frontend. |
-| `semantic_frontend/bio2rtl/event_domain_analysis.py` | Low-level semantic-engine module for event domain analysis; used internally by the production frontend. |
-| `semantic_frontend/bio2rtl/event_effect_analysis.py` | Low-level semantic-engine module for event effect analysis; used internally by the production frontend. |
-| `semantic_frontend/bio2rtl/event_hardware_predicate_analysis.py` | Low-level semantic-engine module for event hardware predicate analysis; used internally by the production frontend. |
-| `semantic_frontend/bio2rtl/event_liveness_analysis.py` | Low-level semantic-engine module for event liveness analysis; used internally by the production frontend. |
-| `semantic_frontend/bio2rtl/event_macro_full_analysis.py` | Low-level semantic-engine module for event macro full analysis; used internally by the production frontend. |
-| `semantic_frontend/bio2rtl/event_macro_transition_analysis.py` | Low-level semantic-engine module for event macro transition analysis; used internally by the production frontend. |
-| `semantic_frontend/bio2rtl/event_phase_composition.py` | Low-level semantic-engine module for event phase composition; used internally by the production frontend. |
-| `semantic_frontend/bio2rtl/event_phase_proof.py` | Low-level semantic-engine module for event phase proof; used internally by the production frontend. |
-| `semantic_frontend/bio2rtl/event_transition_ir.py` | Low-level semantic-engine module for event transition ir; used internally by the production frontend. |
-| `semantic_frontend/bio2rtl/event_transition_report.py` | Low-level semantic-engine module for event transition report; used internally by the production frontend. |
-| `semantic_frontend/bio2rtl/event_vector_analysis.py` | Low-level semantic-engine module for event vector analysis; used internally by the production frontend. |
-| `semantic_frontend/bio2rtl/event_vector_decision_dag.py` | Low-level semantic-engine module for event vector decision dag; used internally by the production frontend. |
-| `semantic_frontend/bio2rtl/event_vector_predicate_analysis.py` | Low-level semantic-engine module for event vector predicate analysis; used internally by the production frontend. |
-| `semantic_frontend/bio2rtl/event_vector_sequence_dag.py` | Low-level semantic-engine module for event vector sequence dag; used internally by the production frontend. |
-| `semantic_frontend/bio2rtl/event_vector_transition_analysis.py` | Low-level semantic-engine module for event vector transition analysis; used internally by the production frontend. |
-| `semantic_frontend/bio2rtl/feasible_event_relation_simulator.py` | Low-level semantic-engine module for feasible event relation simulator; used internally by the production frontend. |
-| `semantic_frontend/bio2rtl/feasible_symbolic_executor.py` | Low-level semantic-engine module for feasible symbolic executor; used internally by the production frontend. |
-| `semantic_frontend/bio2rtl/feasible_transition_core.py` | Low-level semantic-engine module for feasible transition core; used internally by the production frontend. |
-| `semantic_frontend/bio2rtl/final_state.py` | Low-level semantic-engine module for final state; used internally by the production frontend. |
-| `semantic_frontend/bio2rtl/fsm_ir.py` | Low-level semantic-engine module for fsm ir; used internally by the production frontend. |
-| `semantic_frontend/bio2rtl/functions.py` | Low-level semantic-engine module for functions; used internally by the production frontend. |
-| `semantic_frontend/bio2rtl/gpio_effect.py` | Low-level semantic-engine module for gpio effect; used internally by the production frontend. |
-| `semantic_frontend/bio2rtl/hardware_behavior_ir.py` | Low-level semantic-engine module for hardware behavior ir; used internally by the production frontend. |
-| `semantic_frontend/bio2rtl/hardware_behavior_report.py` | Low-level semantic-engine module for hardware behavior report; used internally by the production frontend. |
-| `semantic_frontend/bio2rtl/hardware_enable_analysis.py` | Low-level semantic-engine module for hardware enable analysis; used internally by the production frontend. |
-| `semantic_frontend/bio2rtl/hardware_event_partition_analysis.py` | Low-level semantic-engine module for hardware event partition analysis; used internally by the production frontend. |
-| `semantic_frontend/bio2rtl/hardware_event_transition_analysis.py` | Low-level semantic-engine module for hardware event transition analysis; used internally by the production frontend. |
-| `semantic_frontend/bio2rtl/hardware_object_analysis.py` | Low-level semantic-engine module for hardware object analysis; used internally by the production frontend. |
-| `semantic_frontend/bio2rtl/hardware_pattern.py` | Low-level semantic-engine module for hardware pattern; used internally by the production frontend. |
-| `semantic_frontend/bio2rtl/hardware_predicate_analysis.py` | Low-level semantic-engine module for hardware predicate analysis; used internally by the production frontend. |
-| `semantic_frontend/bio2rtl/hardware_temporal_region.py` | Low-level semantic-engine module for hardware temporal region; used internally by the production frontend. |
-| `semantic_frontend/bio2rtl/inline_calls.py` | Low-level semantic-engine module for inline calls; used internally by the production frontend. |
-| `semantic_frontend/bio2rtl/ir.py` | Low-level semantic-engine module for ir; used internally by the production frontend. |
-| `semantic_frontend/bio2rtl/liveout_hoist_analysis.py` | Low-level semantic-engine module for liveout hoist analysis; used internally by the production frontend. |
-| `semantic_frontend/bio2rtl/logical_state.py` | Low-level semantic-engine module for logical state; used internally by the production frontend. |
-| `semantic_frontend/bio2rtl/loop_bound.py` | Low-level semantic-engine module for loop bound; used internally by the production frontend. |
-| `semantic_frontend/bio2rtl/lower.py` | Low-level semantic-engine module for lower; used internally by the production frontend. |
-| `semantic_frontend/bio2rtl/next_state_expr.py` | Low-level semantic-engine module for next state expr; used internally by the production frontend. |
-| `semantic_frontend/bio2rtl/observable_cone.py` | Low-level semantic-engine module for observable cone; used internally by the production frontend. |
-| `semantic_frontend/bio2rtl/observation_storage_specialization.py` | Low-level semantic-engine module for observation storage specialization; used internally by the production frontend. |
-| `semantic_frontend/bio2rtl/optimization_cache.py` | Low-level semantic-engine module for optimization cache; used internally by the production frontend. |
-| `semantic_frontend/bio2rtl/parser.py` | Low-level semantic-engine module for parser; used internally by the production frontend. |
-| `semantic_frontend/bio2rtl/physical_state_diagnostic.py` | Low-level semantic-engine module for physical state diagnostic; used internally by the production frontend. |
-| `semantic_frontend/bio2rtl/polling_phase_event_analysis.py` | Low-level semantic-engine module for polling phase event analysis; used internally by the production frontend. |
-| `semantic_frontend/bio2rtl/proven_hoist_plan.py` | Low-level semantic-engine module for proven hoist plan; used internally by the production frontend. |
-| `semantic_frontend/bio2rtl/reachable_control.py` | Low-level semantic-engine module for reachable control; used internally by the production frontend. |
-| `semantic_frontend/bio2rtl/register_ssa.py` | Low-level semantic-engine module for register ssa; used internally by the production frontend. |
-| `semantic_frontend/bio2rtl/riscv.py` | Low-level semantic-engine module for riscv; used internally by the production frontend. |
-| `semantic_frontend/bio2rtl/rtl_ir.py` | Low-level semantic-engine module for rtl ir; used internally by the production frontend. |
-| `semantic_frontend/bio2rtl/sample_barrier_analysis.py` | Low-level semantic-engine module for sample barrier analysis; used internally by the production frontend. |
-| `semantic_frontend/bio2rtl/sample_barrier_fusion_analysis.py` | Low-level semantic-engine module for sample barrier fusion analysis; used internally by the production frontend. |
-| `semantic_frontend/bio2rtl/scheduler_recovery.py` | Low-level semantic-engine module for scheduler recovery; used internally by the production frontend. |
-| `semantic_frontend/bio2rtl/selective_hoist_analysis.py` | Low-level semantic-engine module for selective hoist analysis; used internally by the production frontend. |
-| `semantic_frontend/bio2rtl/semantic_boundary.py` | Low-level semantic-engine module for semantic boundary; used internally by the production frontend. |
-| `semantic_frontend/bio2rtl/semantic_microstate.py` | Low-level semantic-engine module for semantic microstate; used internally by the production frontend. |
-| `semantic_frontend/bio2rtl/semantic_next_state.py` | Low-level semantic-engine module for semantic next state; used internally by the production frontend. |
-| `semantic_frontend/bio2rtl/semantic_reach.py` | Low-level semantic-engine module for semantic reach; used internally by the production frontend. |
-| `semantic_frontend/bio2rtl/semantic_ssa.py` | Low-level semantic-engine module for semantic ssa; used internally by the production frontend. |
-| `semantic_frontend/bio2rtl/semantic_state_role_analysis.py` | Low-level semantic-engine module for semantic state role analysis; used internally by the production frontend. |
-| `semantic_frontend/bio2rtl/semantic_systemverilog.py` | Low-level semantic-engine module for semantic systemverilog; used internally by the production frontend. |
-| `semantic_frontend/bio2rtl/semantic_transition.py` | Low-level semantic-engine module for semantic transition; used internally by the production frontend. |
-| `semantic_frontend/bio2rtl/ssa_opt.py` | Low-level semantic-engine module for ssa opt; used internally by the production frontend. |
-| `semantic_frontend/bio2rtl/stack_lowering.py` | Low-level semantic-engine module for stack lowering; used internally by the production frontend. |
-| `semantic_frontend/bio2rtl/stack_ssa.py` | Low-level semantic-engine module for stack ssa; used internally by the production frontend. |
-| `semantic_frontend/bio2rtl/state_extract.py` | Low-level semantic-engine module for state extract; used internally by the production frontend. |
-| `semantic_frontend/bio2rtl/state_opt.py` | Low-level semantic-engine module for state opt; used internally by the production frontend. |
-| `semantic_frontend/bio2rtl/state_ssa.py` | Low-level semantic-engine module for state ssa; used internally by the production frontend. |
-| `semantic_frontend/bio2rtl/structural_netlist.py` | Low-level semantic-engine module for structural netlist; used internally by the production frontend. |
-| `semantic_frontend/bio2rtl/wait_poll_elimination_analysis.py` | Low-level semantic-engine module for wait poll elimination analysis; used internally by the production frontend. |
-| `semantic_frontend/bio2rtl/width_trace.py` | Low-level semantic-engine module for width trace; used internally by the production frontend. |
-| `semantic_frontend/bio2rtl/write_guard_analysis.py` | Low-level semantic-engine module for write guard analysis; used internally by the production frontend. |
+## Low-level semantic engine
+
+The Rust implementation starts in `src/cli.rs` for instruction and state analysis, `src/edge_model/frontend.rs` for the standalone compiler and diagnostics, and `src/production/` for the staged build. The `semantic_frontend/bio2rtl/` directory provides the historical Python CLI and the data classes returned by its analysis API. The fixed Python engine used for differential tests is available at commit `dfd4404`.
 
 ## Production semantic pipeline tools (`semantic_frontend/tools/`)
 | File | Role |
@@ -249,7 +127,7 @@ For normal use, start with `README.md`, `docs/SETUP.md`, `docs/TOML.md`, `exampl
 | `semantic_frontend/tools/analyze_corrected_abstract_storage.py` | Production semantic-pipeline helper for analyze corrected abstract storage; not a normal user entry point. |
 | `semantic_frontend/tools/analyze_correlated_state_groups.py` | Production semantic-pipeline helper for analyze correlated state groups; not a normal user entry point. |
 | `semantic_frontend/tools/analyze_dedicated_event_derived_state_parallel.py` | Production semantic-pipeline helper for analyze dedicated event derived state parallel; not a normal user entry point. |
-| `semantic_frontend/tools/analyze_full_boolean_sv_resub.py` | Production semantic-pipeline helper for analyze full boolean sv resub; not a normal user entry point. |
+| `semantic_frontend/tools/analyze_full_boolean_sv_resub.py` | Runs the Rust Boolean resubstitution analysis to find single-cell replacements. |
 | `semantic_frontend/tools/analyze_history_coalescing.py` | Production semantic-pipeline helper for analyze history coalescing; not a normal user entry point. |
 | `semantic_frontend/tools/analyze_joint_control_domain.py` | Production semantic-pipeline helper for analyze joint control domain; not a normal user entry point. |
 | `semantic_frontend/tools/analyze_observation_local_packed_bit_specialization.py` | Production semantic-pipeline helper for analyze observation local packed bit specialization; not a normal user entry point. |
@@ -279,9 +157,9 @@ For normal use, start with `README.md`, `docs/SETUP.md`, `docs/TOML.md`, `exampl
 | `semantic_frontend/tools/emit_dedicated_event_storage_opt_sv.py` | Production semantic-pipeline helper for emit dedicated event storage opt sv; not a normal user entry point. |
 | `semantic_frontend/tools/factor_shift_clear_recurrence_sv.py` | Production semantic-pipeline helper for factor shift clear recurrence sv; not a normal user entry point. |
 | `semantic_frontend/tools/map_tr1um_structural_generic.py` | Production semantic-pipeline helper for map tr1um structural generic; not a normal user entry point. |
-| `semantic_frontend/tools/map_tr1um_structural_sv.py` | Production semantic-pipeline helper for map tr1um structural sv; not a normal user entry point. |
-| `semantic_frontend/tools/map_tr1um_structural_sv_v2.py` | Production semantic-pipeline helper for map tr1um structural sv v2; not a normal user entry point. |
-| `semantic_frontend/tools/map_tr1um_structural_sv_v3.py` | Production semantic-pipeline helper for map tr1um structural sv v3; not a normal user entry point. |
+| `semantic_frontend/tools/map_tr1um_structural_sv.py` | Runs the historical structural mapper through the Rust command `map-tr1um-structural-sv`. |
+| `semantic_frontend/tools/map_tr1um_structural_sv_v2.py` | Runs the historical structural mapper through the Rust command `map-tr1um-structural-sv-v2`. |
+| `semantic_frontend/tools/map_tr1um_structural_sv_v3.py` | Runs the historical structural mapper through the Rust command `map-tr1um-structural-sv-v3`. |
 | `semantic_frontend/tools/materialize_complete_with_storage_plan.py` | Production semantic-pipeline helper for materialize complete with storage plan; not a normal user entry point. |
 | `semantic_frontend/tools/materialize_corrected_dedicated_event.py` | Production semantic-pipeline helper for materialize corrected dedicated event; not a normal user entry point. |
 | `semantic_frontend/tools/minimize_corrected_dedicated_event_guards.py` | Production semantic-pipeline helper for minimize corrected dedicated event guards; not a normal user entry point. |

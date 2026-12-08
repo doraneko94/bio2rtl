@@ -1,0 +1,18 @@
+schema = "bio2rtl-project-v1.1"
+name = "spi_registers"
+program = "program.dis"
+io = [
+  {name = "CS_N", gpio = 0},
+  {name = "SCLK", gpio = 1},
+  {name = "MOSI", gpio = 2},
+  {name = "MISO", gpio = 24},
+]
+[clock]
+mode = "timing-equivalent"
+source = "time_ref"
+[timing]
+quantum_sampled = true
+bio_clock_hz = 1000000
+gpio_sync_bypass_mask = 0
+quantum_divider_raw = 16777216
+tolerance_ps = 0

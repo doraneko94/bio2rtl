@@ -43,8 +43,8 @@ technology = "TR-1um"
 - `[[io]].name`: user-visible external pin name
 - `[[io]].gpio`: Baochip BIO GPIO number
 - `[[io]].support`: optional physical support constraint: `auto`, `direct`, `sda_io`, `gpio_io`, or `gpio_o`; omitted means `auto`
-- `[clock].mode`: currently only `io_edges`
-- `[clock].source`: one of the declared `[[io]].name` values
+- `[clock].mode` accepts `io_edges` or `event-equivalent` for event-driven designs and `timing-equivalent` for fixed-Quantum PWM and sampled GPIO filters. The `cycle-equivalent` GPIO profile requires an external reference clock and a declared boot sequence.
+- `[clock].source` names a declared GPIO for event-driven designs or a separate external clock input for PWM or clocked GPIO.
 - `[physical_support].technology`: currently only `TR-1um`
 
 `[physical_support]` is optional. When omitted, bio2rtl still targets TR-1um standard cells for the core, but does not resolve or instantiate POR/I/O support recipes and does not emit a full-chip wrapper.
@@ -52,3 +52,9 @@ technology = "TR-1um"
 Power pins are fixed to `VDD` and `VSS` for the current TR-1um backend.
 
 The user TOML does not contain compiler-internal nets or recipe bindings. `gpio_o` is accepted only when the recovered GPIO needs no readback; incompatible support selections fail closed.
+
+Use `[timing.inputs.PIN]` to retain a pin’s minimum High/Low, setup and hold requirements in picoseconds. The checked PWM fixture includes the reference frequency, raw Quantum setting, required period, High time, startup phase and deadline. [Complete PWM configuration](../tests/timing/fixed_pwm/bio2rtl.toml)
+
+For `[timing.cycle_gpio]`, bind `input` and `output` to two declared GPIO names, and select `host = "core0_apb_boot_then_idle"`. Set `bio_clock_hz = 1000000`, an explicit `gpio_sync_bypass_mask` and `tolerance_ps = 0` in `[timing]`. The dedicated core exposes output data and a separate active-high output enable. `reset` initializes the circuit to cold power-on. `bio_reset` drives subsequent chip resets after boot. [Complete cycle GPIO configuration](../tests/timing/cycle_counter/bio2rtl.toml)
+
+For `[timing.sample_filter]`, bind `input` and `output` to the GPIOs, set `consecutive_samples` (1 through 255) and `first_drive_by_cycles` (positive). Use `timing-equivalent`, an external 1 MHz clock, `gpio_sync_bypass_mask = 0`, a positive integer divider in the upper 16 bits of `quantum_divider_raw` and `tolerance_ps = 0`. Both GPIO paths snap to core 0. Low drive starts the sampling sequence. After N consecutive equal samples, the accepted value appears at the pad on the next Quantum boundary. Each build checks the executable against the requested timing and pin behavior. [Complete filter configuration](../tests/timing/noise_filter/bio2rtl.toml)

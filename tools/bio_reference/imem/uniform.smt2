@@ -1,0 +1,22 @@
+; Sweep and readback above establish this invariant for ANY uniform word.
+(declare-const s |bank_s|)
+(declare-const n |bank_s|)
+(declare-const word (_ BitVec 32))
+(define-fun uniform () (Array (_ BitVec 10) (_ BitVec 32))
+  ((as const (Array (_ BitVec 10) (_ BitVec 32))) word))
+(assert (|bank_t| s n))
+(assert (= (|bank_m ram.mem| s) uniform))
+(assert (or (|bank_n cen| s) (|bank_n gwen| s)))
+(push)
+; Base: one real read suffices, even from an unrelated registered output.
+(assert (not (|bank_n cen| s)))
+(check-sat)
+(assert (distinct (|bank_n q| n) word))
+(check-sat)
+(pop)
+(push)
+; Step: every subsequent read or idle cycle preserves all cells AND their output.
+(assert (= (|bank_n q| s) word))
+(assert (or (distinct (|bank_n q| n) word) (distinct (|bank_m ram.mem| n) uniform)))
+(check-sat)
+(pop)

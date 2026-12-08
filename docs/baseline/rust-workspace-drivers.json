@@ -1,0 +1,431 @@
+{
+  "python_reference": "dfd4404c62a69fbb31668eb59855832d518548c9",
+  "reference_archive_sha256": "eef7b8ec42d0b7118d8093b6f97b057e6d8e48044413c3114f556c9acc2be499",
+  "native_frontend_sha256": "a082315d2a2d046074c02ff45411167d866fea91a0802ac18fbaeb6e0d3b1914",
+  "budget_per_cli_stage": {
+    "timeout_s": 1800,
+    "virtual_memory_bytes_per_process": 8589934592
+  },
+  "migration_stage": "Native compiler workspace commands and frozen differential certificate checks",
+  "release_regression": {
+    "elapsed_s": 19.89,
+    "peak_rss_kib": 672576
+  },
+  "c_builds_and_signals": {
+    "elapsed_s": 15.35,
+    "peak_rss_kib": 139952
+  },
+  "timing_note": "The two corpora ran concurrently. Timings and Linux wait4 peak RSS were collected for compile-workspace and final verification separately. The outer 1800 s/8 GiB cap applies to each complete CLI build. The release-regression parent included rebuilding a Cargo test executable. Per-program rows measure the compiler and verifier separately.",
+  "examples": {
+    "clock_divider_by4": {
+      "shipped_files_byte_identical": 19,
+      "mapped_core": {
+        "count": 12,
+        "by_type": {
+          "AND2_X1": 4,
+          "DEL4": 1,
+          "DFFR": 3,
+          "INV_X1": 1,
+          "NOR2": 1,
+          "OR2": 2
+        },
+        "area_um2": 42862.22
+      },
+      "with_support": {
+        "count": 16,
+        "by_type": {
+          "AND2_X1": 5,
+          "BUF_X4": 1,
+          "DEL4": 1,
+          "DFFR": 3,
+          "INV_X1": 1,
+          "INV_X2": 1,
+          "NAND2": 1,
+          "NOR2": 1,
+          "OR2": 2
+        },
+        "area_um2": 51526.06
+      },
+      "resources": {
+        "compile-workspace": {
+          "elapsed_s": 0.25405,
+          "peak_rss_kib": 15480
+        },
+        "verify-fullchip": {
+          "elapsed_s": 0.007052,
+          "peak_rss_kib": 10800
+        }
+      },
+      "c_generated": {
+        "same_input_reference_files_compared": 19,
+        "same_input_reference_files_with_byte_differences": [],
+        "resources": {
+          "compile-workspace": {
+            "elapsed_s": 0.254419,
+            "peak_rss_kib": 15516
+          },
+          "verify-fullchip": {
+            "elapsed_s": 0.005141,
+            "peak_rss_kib": 10676
+          }
+        },
+        "matched_additional_stage_outputs": 21,
+        "stage00_files_byte_identical": 11
+      },
+      "matched_additional_stage_outputs": 21,
+      "stage00_files_byte_identical": 11
+    },
+    "clock_divider_by4_75pct": {
+      "shipped_files_byte_identical": 19,
+      "mapped_core": {
+        "count": 11,
+        "by_type": {
+          "AND2_X1": 3,
+          "DEL4": 1,
+          "DFFR": 3,
+          "INV_X1": 2,
+          "NOR2": 1,
+          "OR2": 1
+        },
+        "area_um2": 40351.96
+      },
+      "with_support": {
+        "count": 15,
+        "by_type": {
+          "AND2_X1": 4,
+          "BUF_X4": 1,
+          "DEL4": 1,
+          "DFFR": 3,
+          "INV_X1": 2,
+          "INV_X2": 1,
+          "NAND2": 1,
+          "NOR2": 1,
+          "OR2": 1
+        },
+        "area_um2": 49015.8
+      },
+      "resources": {
+        "compile-workspace": {
+          "elapsed_s": 0.254461,
+          "peak_rss_kib": 15484
+        },
+        "verify-fullchip": {
+          "elapsed_s": 0.005385,
+          "peak_rss_kib": 10676
+        }
+      },
+      "c_generated": {
+        "same_input_reference_files_compared": 19,
+        "same_input_reference_files_with_byte_differences": [],
+        "resources": {
+          "compile-workspace": {
+            "elapsed_s": 0.261748,
+            "peak_rss_kib": 15224
+          },
+          "verify-fullchip": {
+            "elapsed_s": 0.005391,
+            "peak_rss_kib": 10552
+          }
+        },
+        "matched_additional_stage_outputs": 21,
+        "stage00_files_byte_identical": 11
+      },
+      "matched_additional_stage_outputs": 21,
+      "stage00_files_byte_identical": 11
+    },
+    "i2c_gpio_2bit": {
+      "shipped_files_byte_identical": 21,
+      "mapped_core": {
+        "count": 122,
+        "by_type": {
+          "AND2_X1": 16,
+          "AND3_X1": 14,
+          "AND4_X1": 14,
+          "CLKBUF_X4": 1,
+          "DEL4": 4,
+          "DFFR": 21,
+          "INV_X1": 3,
+          "INV_X4": 1,
+          "MUX2": 15,
+          "NAND2": 2,
+          "NAND3": 3,
+          "NAND4": 1,
+          "NOR2": 1,
+          "NOR3": 5,
+          "OR2": 10,
+          "OR3": 4,
+          "OR4": 1,
+          "XNOR2": 1,
+          "XOR2": 5
+        },
+        "area_um2": 422625.12
+      },
+      "with_support": {
+        "count": 135,
+        "by_type": {
+          "AND2_X1": 18,
+          "AND3_X1": 14,
+          "AND4_X1": 14,
+          "BUF_X1": 3,
+          "BUF_X2": 3,
+          "BUF_X4": 2,
+          "CLKBUF_X4": 1,
+          "DEL4": 4,
+          "DFFR": 21,
+          "INV_X1": 3,
+          "INV_X2": 1,
+          "INV_X4": 1,
+          "MUX2": 15,
+          "NAND2": 4,
+          "NAND3": 3,
+          "NAND4": 1,
+          "NOR2": 1,
+          "NOR3": 5,
+          "OR2": 10,
+          "OR3": 4,
+          "OR4": 1,
+          "XNOR2": 1,
+          "XOR2": 5
+        },
+        "area_um2": 450094.0
+      },
+      "resources": {
+        "compile-workspace": {
+          "elapsed_s": 13.388495,
+          "peak_rss_kib": 140076
+        },
+        "verify-fullchip": {
+          "elapsed_s": 0.021506,
+          "peak_rss_kib": 16896
+        }
+      },
+      "c_generated": {
+        "same_input_reference_files_compared": 21,
+        "same_input_reference_files_with_byte_differences": [
+          "i2c_gpio_2bit.structural.v",
+          "physical_dhir_v18_stage7.json",
+          "GLOBAL_SEMANTIC_MAP_PROOF.json",
+          "SELECTED_PHYSICAL_MAP_PROOF.json",
+          "spice/i2c_gpio_2bit_core.spice",
+          "xschem/i2c_gpio_2bit_core.sch"
+        ],
+        "resources": {
+          "compile-workspace": {
+            "elapsed_s": 13.935305,
+            "peak_rss_kib": 139952
+          },
+          "verify-fullchip": {
+            "elapsed_s": 0.019255,
+            "peak_rss_kib": 16768
+          }
+        },
+        "i2c_control_equivalence": {
+          "status": "PASS",
+          "transitions": 6144,
+          "identical_contracts": 7
+        },
+        "matched_additional_stage_outputs": 26,
+        "stage00_files_byte_identical": 11
+      },
+      "matched_additional_stage_outputs": 26,
+      "stage00_files_byte_identical": 11
+    },
+    "serial_pattern_1101": {
+      "shipped_files_byte_identical": 19,
+      "mapped_core": {
+        "count": 29,
+        "by_type": {
+          "AND2_X1": 11,
+          "AND3_X1": 1,
+          "DEL4": 1,
+          "DFFR": 7,
+          "INV_X1": 2,
+          "NAND2": 1,
+          "NOR2": 3,
+          "OR2": 2,
+          "OR3": 1
+        },
+        "area_um2": 95521.34
+      },
+      "with_support": {
+        "count": 33,
+        "by_type": {
+          "AND2_X1": 12,
+          "AND3_X1": 1,
+          "BUF_X4": 1,
+          "DEL4": 1,
+          "DFFR": 7,
+          "INV_X1": 2,
+          "INV_X2": 1,
+          "NAND2": 2,
+          "NOR2": 3,
+          "OR2": 2,
+          "OR3": 1
+        },
+        "area_um2": 104185.18
+      },
+      "resources": {
+        "compile-workspace": {
+          "elapsed_s": 0.264097,
+          "peak_rss_kib": 16124
+        },
+        "verify-fullchip": {
+          "elapsed_s": 0.005297,
+          "peak_rss_kib": 10476
+        }
+      },
+      "c_generated": {
+        "same_input_reference_files_compared": 19,
+        "same_input_reference_files_with_byte_differences": [],
+        "resources": {
+          "compile-workspace": {
+            "elapsed_s": 0.248609,
+            "peak_rss_kib": 16248
+          },
+          "verify-fullchip": {
+            "elapsed_s": 0.005265,
+            "peak_rss_kib": 10476
+          }
+        },
+        "matched_additional_stage_outputs": 21,
+        "stage00_files_byte_identical": 11
+      },
+      "matched_additional_stage_outputs": 21,
+      "stage00_files_byte_identical": 11
+    },
+    "set_after_3_rises": {
+      "shipped_files_byte_identical": 19,
+      "mapped_core": {
+        "count": 16,
+        "by_type": {
+          "AND2_X1": 5,
+          "AND3_X1": 1,
+          "DEL4": 1,
+          "DFFR": 3,
+          "INV_X1": 2,
+          "NOR2": 1,
+          "OR2": 2,
+          "OR3": 1
+        },
+        "area_um2": 51870.36
+      },
+      "with_support": {
+        "count": 20,
+        "by_type": {
+          "AND2_X1": 6,
+          "AND3_X1": 1,
+          "BUF_X4": 1,
+          "DEL4": 1,
+          "DFFR": 3,
+          "INV_X1": 2,
+          "INV_X2": 1,
+          "NAND2": 1,
+          "NOR2": 1,
+          "OR2": 2,
+          "OR3": 1
+        },
+        "area_um2": 60534.2
+      },
+      "resources": {
+        "compile-workspace": {
+          "elapsed_s": 0.255654,
+          "peak_rss_kib": 15616
+        },
+        "verify-fullchip": {
+          "elapsed_s": 0.005102,
+          "peak_rss_kib": 10420
+        }
+      },
+      "c_generated": {
+        "same_input_reference_files_compared": 19,
+        "same_input_reference_files_with_byte_differences": [],
+        "resources": {
+          "compile-workspace": {
+            "elapsed_s": 0.247907,
+            "peak_rss_kib": 15740
+          },
+          "verify-fullchip": {
+            "elapsed_s": 0.004952,
+            "peak_rss_kib": 10804
+          }
+        },
+        "matched_additional_stage_outputs": 21,
+        "stage00_files_byte_identical": 11
+      },
+      "matched_additional_stage_outputs": 21,
+      "stage00_files_byte_identical": 11
+    }
+  },
+  "shipped_signal_results": "byte-identical",
+  "c_signal_results": "identical",
+  "historical_workspace_commands": {
+    "shipped_examples": {
+      "clock_divider_by4": [
+        "semantic",
+        "architecture",
+        "core",
+        "storage declined",
+        "dynamic",
+        "recover",
+        "compile",
+        "verify-fullchip"
+      ],
+      "clock_divider_by4_75pct": [
+        "semantic",
+        "architecture",
+        "core",
+        "storage declined",
+        "dynamic",
+        "recover",
+        "compile",
+        "verify-fullchip"
+      ],
+      "i2c_gpio_2bit": [
+        "semantic",
+        "architecture",
+        "core",
+        "storage",
+        "dynamic",
+        "recover",
+        "compile",
+        "verify-fullchip"
+      ],
+      "serial_pattern_1101": [
+        "semantic",
+        "architecture",
+        "core",
+        "storage declined",
+        "dynamic",
+        "recover",
+        "compile",
+        "verify-fullchip"
+      ],
+      "set_after_3_rises": [
+        "semantic",
+        "architecture",
+        "core",
+        "storage declined",
+        "dynamic",
+        "recover",
+        "compile",
+        "verify-fullchip"
+      ]
+    },
+    "core_only": "PASS"
+  },
+  "certificate_comparison": {
+    "suite_language": "Rust",
+    "oracle": "git archive dfd4404c62a69fbb31668eb59855832d518548c9",
+    "architecture_inputs": 10,
+    "dynamic_inputs": 10,
+    "includes": [
+      "transaction rollback",
+      "obsolete certificate removal",
+      "modified shift predicate",
+      "broken storage mirror",
+      "shared and snapshot stopping points",
+      "missing or empty observation certificate",
+      "incorrect reachable counter increment"
+    ]
+  }
+}

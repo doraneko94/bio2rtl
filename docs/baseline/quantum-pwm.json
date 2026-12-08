@@ -1,0 +1,201 @@
+{
+  "area_library_sha256": "1cc8163c44cfb08dbce0cdd145ec3cefe2ae51e9c8093b2a95e077f12bd3111c",
+  "cases": {
+    "positive": {
+      "project": "fixed_pwm",
+      "input_sha256": "d653a5eae1fac4b5352b041e7d75e0b81b1757783912ec3f2810db6c0e016737",
+      "config_sha256": "57d8ec6e2d59b7b3d2c805c4b0ca27429f5efbff2b1668126a48e0124fb6a699",
+      "firmware_sha256": "cad0ae269af507cb55267fa7947029beea30db6f700eeaa688ae0dd98e25c480",
+      "mapped_core": {
+        "area_um2": 132430.3,
+        "by_type": {
+          "AND2_X1": 20,
+          "DFFR": 10,
+          "INV_X1": 1,
+          "OR2": 2,
+          "XOR2": 7
+        },
+        "count": 40
+      },
+      "proof": {
+        "bio_clock_hz": 1000000,
+        "components": {
+          "gpio_output": {
+            "area_um2": 49072.14,
+            "cells": 19
+          },
+          "time_counter": {
+            "area_um2": 83358.16,
+            "cells": 21
+          }
+        },
+        "contract": {
+          "autonomous_pwm": {
+            "first_rise_by_cycles": 256,
+            "high_cycles": 64,
+            "period_cycles": 256,
+            "preserve_start_phase": true
+          },
+          "bio_clock_hz": 1000000,
+          "gpio_sync_bypass_mask": 0,
+          "inputs": {},
+          "output_max_delay_ps": null,
+          "quantum_divider_raw": 4194304,
+          "tolerance_ps": 0
+        },
+        "excluded": "Host boot/reset transactions, asynchronous inputs, other cores and physical propagation are outside this autonomous core proof.",
+        "firmware_sha256": "cad0ae269af507cb55267fa7947029beea30db6f700eeaa688ae0dd98e25c480",
+        "first_drive_cycle": 83,
+        "first_high_cycle": 211,
+        "golden_cycle_count": 512,
+        "golden_repeat_from_cycle": 256,
+        "mapped_proof_seconds": 4.081574205,
+        "method": "Complete reference state recurrence, independent PWM width and startup requirements, structural Verilog simulation of both clock halves and equality of all mapped storage at loop closure.",
+        "mode": "timing-equivalent",
+        "period_cycles": 256,
+        "reduced_prefix_cycles": 83,
+        "reference": "baochip/bio-sim 7e9c9615e1c900c7ddae1c4645a87078b217abc3",
+        "reference_bridge_sha256": "e451c16b823de19ec0b3ad64844b5c0c9f09c6365425cb3bd1b57ae03ed8e7c9",
+        "schema": "bio2rtl-autonomous-proof-v1",
+        "scope": "Core 0 alone. Zero-initialized two-state official model, upstream reset, APB load, specified qdiv, output snap to core 0 and start. Observation begins at APB start completion. No later host activity or external GPIO input. Dedicated reset establishes that start state.",
+        "status": "PASS",
+        "verilog_sha256": "66fd0f6c49e72abb99144e0927a65abb245746b5e6a7960e2f616ebc42a28329"
+      },
+      "resources": {
+        "artifact_verification": {
+          "elapsed_s": 0.00395735,
+          "exit_code": 0,
+          "peak_rss_kib": 9208,
+          "stage": "verify-core"
+        },
+        "compile_including_proof": {
+          "elapsed_s": 4.74794726,
+          "exit_code": 0,
+          "peak_rss_kib": 256976,
+          "stage": "compile-workspace"
+        },
+        "mapped_proof_seconds": 4.081574205,
+        "peak_stage_rss_kib": 256976,
+        "whole_build": {
+          "wall_seconds": 4.76,
+          "peak_rss_kib": 256976,
+          "exit": 0
+        }
+      }
+    },
+    "variant/positive": {
+      "project": "fixed_pwm",
+      "input_sha256": "abdee1ea935d30280d9a3e692ac7d23cc4fcb94a305900bf113b4c3f18a1b7e6",
+      "config_sha256": "09a7457e3b4a541b79884f9ec87cfbb7e146761e9595348de84a9f90761d94a8",
+      "firmware_sha256": "40055a088a13314ffc017de67c712ea83b056f49137e6ab989c15f2df115ad6e",
+      "mapped_core": {
+        "area_um2": 143748.38,
+        "by_type": {
+          "AND2_X1": 21,
+          "DFFR": 11,
+          "INV_X1": 1,
+          "OR2": 2,
+          "XOR2": 8
+        },
+        "count": 43
+      },
+      "proof": {
+        "bio_clock_hz": 1000000,
+        "components": {
+          "gpio_output": {
+            "area_um2": 49072.14,
+            "cells": 19
+          },
+          "time_counter": {
+            "area_um2": 94676.24,
+            "cells": 24
+          }
+        },
+        "contract": {
+          "autonomous_pwm": {
+            "first_rise_by_cycles": 512,
+            "high_cycles": 128,
+            "period_cycles": 512,
+            "preserve_start_phase": true
+          },
+          "bio_clock_hz": 1000000,
+          "gpio_sync_bypass_mask": 0,
+          "inputs": {},
+          "output_max_delay_ps": null,
+          "quantum_divider_raw": 8388608,
+          "tolerance_ps": 0
+        },
+        "excluded": "Host boot/reset transactions, asynchronous inputs, other cores and physical propagation are outside this autonomous core proof.",
+        "firmware_sha256": "40055a088a13314ffc017de67c712ea83b056f49137e6ab989c15f2df115ad6e",
+        "first_drive_cycle": 147,
+        "first_high_cycle": 403,
+        "golden_cycle_count": 768,
+        "golden_repeat_from_cycle": 256,
+        "mapped_proof_seconds": 4.285415951,
+        "method": "Complete reference state recurrence, independent PWM width and startup requirements, structural Verilog simulation of both clock halves and equality of all mapped storage at loop closure.",
+        "mode": "timing-equivalent",
+        "period_cycles": 512,
+        "reduced_prefix_cycles": 147,
+        "reference": "baochip/bio-sim 7e9c9615e1c900c7ddae1c4645a87078b217abc3",
+        "reference_bridge_sha256": "e451c16b823de19ec0b3ad64844b5c0c9f09c6365425cb3bd1b57ae03ed8e7c9",
+        "schema": "bio2rtl-autonomous-proof-v1",
+        "scope": "Core 0 alone. Zero-initialized two-state official model, upstream reset, APB load, specified qdiv, output snap to core 0 and start. Observation begins at APB start completion. No later host activity or external GPIO input. Dedicated reset establishes that start state.",
+        "status": "PASS",
+        "verilog_sha256": "65988712a2cb03e59f52c85b39878a42bb7e2a02775fb5f4830226f746208112"
+      },
+      "resources": {
+        "artifact_verification": {
+          "elapsed_s": 0.005187639,
+          "exit_code": 0,
+          "peak_rss_kib": 9344,
+          "stage": "verify-core"
+        },
+        "compile_including_proof": {
+          "elapsed_s": 5.127740785,
+          "exit_code": 0,
+          "peak_rss_kib": 257224,
+          "stage": "compile-workspace"
+        },
+        "mapped_proof_seconds": 4.285415951,
+        "peak_stage_rss_kib": 257224,
+        "whole_build": {
+          "wall_seconds": 5.14,
+          "peak_rss_kib": 257224,
+          "exit": 0
+        }
+      }
+    }
+  },
+  "negative_tests": {
+    "one_cycle_width_error": "detected at cycle 274",
+    "inverted_output": "detected at cycle 83, first cycle with drive enabled",
+    "phantom_fifo0": {
+      "contract": {
+        "autonomous_pwm": {
+          "first_rise_by_cycles": 512,
+          "high_cycles": 128,
+          "period_cycles": 512,
+          "preserve_start_phase": true
+        },
+        "bio_clock_hz": 1000000,
+        "gpio_sync_bypass_mask": 0,
+        "inputs": {},
+        "output_max_delay_ps": null,
+        "quantum_divider_raw": 8388608,
+        "tolerance_ps": 0
+      },
+      "firmware_sha256": "ddf2500ecc576c4b098d86e01d2ae4b48738a1fcbdd048b506e4f43f0f46f52d",
+      "gpio_changes": [
+        {
+          "cycle": 0,
+          "driven_value": 0,
+          "oe": 0
+        }
+      ],
+      "reason": "FAIL: no driven High",
+      "reference_cycles": 384,
+      "reference_repeat_from": 256,
+      "status": "FAIL"
+    }
+  }
+}

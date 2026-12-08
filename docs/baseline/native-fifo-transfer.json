@@ -1,0 +1,65 @@
+{
+  "reference": "baochip/bio-sim@7e9c9615e1c900c7ddae1c4645a87078b217abc3",
+  "firmware_sha256": "ed059b8964f9a6a2321747a7bb2264a3d406aec61ed7925e910721a4d3b6c73c",
+  "official_register_buses": {
+    "status": "PASS",
+    "address_bits": 6,
+    "data_bits_per_bank": 32,
+    "banks": 4,
+    "scope": "All register bus addresses, enables, write payloads and independent bank data. If both read addresses select the same bank the second enable wins. No retirement or APB arbitration assumption.",
+    "wrong_bank": "SAT",
+    "elapsed_s": 0.52,
+    "peak_rss_kib": 30216
+  },
+  "official_component_order_proof": "fifo8-results.json",
+  "layouts": {
+    "full-bank": {
+      "image_sha256": "ca660a3f1ea271da0e9343273e66815b063f1919c77c8c7bb459340e2b33ea17",
+      "official_finite": {
+        "discarded_by_core_restart": 9,
+        "empty_stall_clocks": 700,
+        "full_levels": [
+          9,
+          9
+        ],
+        "output_stall_clocks": 700,
+        "read": 147,
+        "scope": "Finite public APB operations with official CPU x16/x17 and two physical FIFO banks",
+        "status": "PASS",
+        "written": 147,
+        "elapsed_s": 0.33,
+        "peak_rss_kib": 5376
+      },
+      "native_program_levels": {
+        "L1": "NOT_TESTED",
+        "L2": "NOT_TESTED",
+        "L3": "NOT_TESTED",
+        "L4": "NOT_TESTED"
+      }
+    },
+    "dabao-console": {
+      "image_sha256": "409c085e0bca2db02772b07958d1c40d1ed2d5904352cf349f9c9c53e5928e52",
+      "official_finite": {
+        "discarded_by_core_restart": 9,
+        "empty_stall_clocks": 700,
+        "full_levels": [
+          9,
+          9
+        ],
+        "output_stall_clocks": 700,
+        "read": 147,
+        "scope": "Finite public APB operations with official CPU x16/x17 and two physical FIFO banks",
+        "status": "PASS",
+        "written": 147,
+        "elapsed_s": 0.37,
+        "peak_rss_kib": 5376
+      },
+      "native_program_levels": {
+        "L1": "NOT_TESTED",
+        "L2": "NOT_TESTED",
+        "L3": "NOT_TESTED",
+        "L4": "NOT_TESTED"
+      }
+    }
+  }
+}

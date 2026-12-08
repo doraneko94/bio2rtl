@@ -1,0 +1,1398 @@
+{
+  "schema": "bio2rtl-hackathon-qualification-v1",
+  "revision": "f3695cf",
+  "baseline": "cebf8cb",
+  "date": "2026-12-07",
+  "checkouts": {
+    "official_bio": "7e9c9615e1c900c7ddae1c4645a87078b217abc3",
+    "Dabao_I2C_Xous": "96ea02190b47568068e36793f96078f8274b035a",
+    "ulx3s_308": "9908a1f80f4e0daf7cadac7b73228ce745a13d85",
+    "ulx3s_318": "5cfa41fa7fa51ea2de396dafb3b81ff3fe69b0d5"
+  },
+  "deploy": {
+    "divider": {
+      "firmware_sha256": "df0f0399b3d4580861a1b88b9827ed78f4092cda5faa9608635904049efc0d79",
+      "portable_rtl": {
+        "path": "core.sv",
+        "sha256": "713da07d33e869321cabbce01c7a96eb4aabe3fe19a6188c6fb4daad4095c52b"
+      },
+      "verified_html_json_identity": true,
+      "ulx_only_exit": 0,
+      "including_missing_vivado_exit": 2,
+      "tr1um": {
+        "core": {
+          "area_um2": 42862.22,
+          "by_type": {
+            "AND2_X1": 4,
+            "DEL4": 1,
+            "DFFR": 3,
+            "INV_X1": 1,
+            "NOR2": 1,
+            "OR2": 2
+          },
+          "count": 12
+        },
+        "including_support": {
+          "area_um2": 51526.06,
+          "by_type": {
+            "AND2_X1": 5,
+            "BUF_X4": 1,
+            "DEL4": 1,
+            "DFFR": 3,
+            "INV_X1": 1,
+            "INV_X2": 1,
+            "NAND2": 1,
+            "NOR2": 1,
+            "OR2": 2
+          },
+          "count": 16
+        },
+        "library": "tr1um-cell-area-v1"
+      },
+      "resources_ecp5": {
+        "$_TBUF_": 1,
+        "$scopeinfo": 1,
+        "DCCA": 1,
+        "LUT4": 3,
+        "TRELLIS_FF": 3
+      },
+      "routes": {
+        "clock_domains_mhz": {
+          "event_clk": {
+            "achieved": 568.8281860351562,
+            "constraint": 1
+          }
+        },
+        "critical_paths": [
+          {
+            "first": {
+              "cell": "reset_TRELLIS_FF_LSR_1",
+              "loc": [
+                62,
+                2
+              ],
+              "port": "Q"
+            },
+            "from_domain": "posedge event_clk",
+            "last": {
+              "cell": "pin18_$_TBUF__Y_A_TRELLIS_FF_Q",
+              "loc": [
+                63,
+                2
+              ],
+              "port": "DI"
+            },
+            "to_domain": "posedge event_clk",
+            "total_ns": 1.7579999566078186
+          },
+          {
+            "first": {
+              "cell": "reset$tr_io",
+              "loc": [
+                63,
+                0
+              ],
+              "port": "O"
+            },
+            "from_domain": "<async>",
+            "last": {
+              "cell": "reset_TRELLIS_FF_LSR_1",
+              "loc": [
+                62,
+                2
+              ],
+              "port": "LSR"
+            },
+            "to_domain": "posedge event_clk",
+            "total_ns": 1.335999995470047
+          },
+          {
+            "first": {
+              "cell": "pin18_$_TBUF__Y_A_TRELLIS_FF_Q",
+              "loc": [
+                63,
+                2
+              ],
+              "port": "Q"
+            },
+            "from_domain": "posedge event_clk",
+            "last": {
+              "cell": "pin18$tr_io",
+              "loc": [
+                63,
+                0
+              ],
+              "port": "I"
+            },
+            "to_domain": "<async>",
+            "total_ns": 1.4860000014305115
+          }
+        ],
+        "origin": "nextpnr post-route timing model",
+        "scope": "Internal timing arcs; external board delays and pin pulse widths uncharacterized"
+      },
+      "bitstream_sha256": "c524a9ef555e70cb37d80c82000680ebd9602908258c2490dfec3738afb57f9b",
+      "arty_xc7_family": {
+        "BUFG": 1,
+        "FDCE": 3,
+        "IBUF": 2,
+        "INV": 2,
+        "LUT2": 2,
+        "OBUFT": 1,
+        "bio2rtl_generated": 1
+      },
+      "archived_official": {
+        "contract_sha256": "9acdcc7b646cae9ffa884f8ffbb57676e7f37c031d422dd8aaf228f78b810acf",
+        "firmware_sha256": "df0f0399b3d4580861a1b88b9827ed78f4092cda5faa9608635904049efc0d79",
+        "mapped_sha256": "fee5c5ac12b1f97752ef211ba852a96932603d7c18f6d43fa830f4a052da597d",
+        "max_response_half_cycles": 120,
+        "min_half_cycles": 120,
+        "origin": "archived projected official BIO vs TR-1um",
+        "proof_basis": "Unbounded on the projected official digital checkpoint model under the stated contract. The bridge guards removal of x31. Independent formal equivalence of every omitted RTL state bit remains unproved.",
+        "reference": "baochip/bio-sim 7e9c9615e1c900c7ddae1c4645a87078b217abc3",
+        "scope": "Initial Low at least 128 us, one 1 MHz core, fixed two-stage GPIO synchronizer, no later host traffic. Digital input changes on any half-clock edge. Stores the historical startup verdict separately.",
+        "source": "docs/baseline/bio-event-dwell.json",
+        "startup": "FAIL",
+        "steady_128us": "PASS"
+      },
+      "portable_proof": "PASS",
+      "parts": {
+        "Baochip-1x": {
+          "status": "CONDITIONAL",
+          "reason": "Native executable. Confirm loader, GPIO mapping, startup contract and pin timing on Baochip.. 3 required signal pins, 32 available before multiplexing. Electrical qualification at 3300 mV",
+          "source": "https://github.com/baochip/baochip-1x",
+          "implementation_stage": "NOT_TESTED"
+        },
+        "ATtiny402": {
+          "status": "CONDITIONAL",
+          "reason": "Firmware and peripheral allocation required; confirm package multiplexing, response latency and loaded I/O.. 3 required signal pins, 6 available before multiplexing. 3300 mV within supply/profile range 1800..5500 mV; threshold and load qualification pending",
+          "source": "https://www.microchip.com/en-us/product/attiny402",
+          "implementation_stage": "NOT_TESTED"
+        },
+        "RP2040": {
+          "status": "CONDITIONAL",
+          "reason": "PIO state machine or firmware design required; qualify pad voltage, service latency, reset and clock configuration.. 3 required signal pins, 30 available before multiplexing. Electrical qualification at 3300 mV",
+          "source": "https://datasheets.raspberrypi.com/rp2040/rp2040-datasheet.pdf",
+          "implementation_stage": "NOT_TESTED"
+        },
+        "RP2350A": {
+          "status": "CONDITIONAL",
+          "reason": "PIO state machine or firmware design required; qualify pad voltage, service latency, reset and clock configuration.. 3 required signal pins, 30 available before multiplexing. Electrical qualification at 3300 mV",
+          "source": "https://datasheets.raspberrypi.com/rp2350/rp2350-datasheet.pdf",
+          "implementation_stage": "NOT_TESTED"
+        },
+        "TCA9534": {
+          "status": "INCOMPATIBLE",
+          "reason": "Device implements i2c-gpio-expander; requested binary-divider. 3300 mV within supply/profile range 1650..5500 mV; threshold and load qualification pending",
+          "source": "https://www.ti.com/product/TCA9534",
+          "implementation_stage": "NOT_TESTED"
+        },
+        "MCP23008": {
+          "status": "INCOMPATIBLE",
+          "reason": "Device implements i2c-gpio-expander; requested binary-divider. 1.7 MHz is a family ceiling subject to supply and datasheet conditions.. 3300 mV within supply/profile range 1800..5500 mV; threshold and load qualification pending",
+          "source": "https://www.microchip.com/en-us/product/MCP23008",
+          "implementation_stage": "NOT_TESTED"
+        },
+        "SN74HC393": {
+          "status": "INCOMPATIBLE",
+          "reason": "active_edge requires \"rising\"; supported [\"falling\"]. 3300 mV within supply/profile range 2000..6000 mV; threshold and load qualification pending. Supported divide_by = 4. Select QB for divide-by-four. Qualify input inversion and phase correction to reproduce the required first edge; observe ripple delay.. Unverified initial_sequence = \"1001\"",
+          "source": "https://www.ti.com/product/SN74HC393",
+          "implementation_stage": "NOT_TESTED"
+        },
+        "xc7a35ticsg324-1L": {
+          "status": "CONDITIONAL",
+          "reason": "LVCMOS33 evaluation board profile. Other bank supplies or pinouts require a separate build.. 3300 mV within supply/profile range 3300..3300 mV; threshold and load qualification pending. Evidence for this board: NOT_TESTED",
+          "source": "https://digilent.com/reference/programmable-logic/arty-a7/reference-manual",
+          "implementation_stage": "NOT_TESTED"
+        },
+        "xc7a100tcsg324-1": {
+          "status": "CONDITIONAL",
+          "reason": "LVCMOS33 evaluation board profile. Other bank supplies or pinouts require a separate build.. 3300 mV within supply/profile range 3300..3300 mV; threshold and load qualification pending. Evidence for this board: FAMILY_SYNTHESIS",
+          "source": "https://digilent.com/reference/programmable-logic/arty-a7/reference-manual",
+          "implementation_stage": "FAMILY_SYNTHESIS"
+        },
+        "LFE5U-85F-6BG381C": {
+          "status": "CONDITIONAL",
+          "reason": "LVCMOS33 evaluation board profile. Other bank supplies or pinouts require a separate build.. 3300 mV within supply/profile range 3300..3300 mV; threshold and load qualification pending. Evidence for this board: PLACED_ROUTED",
+          "source": "https://www.latticesemi.com/Products/FPGAandCPLD/ECP5",
+          "implementation_stage": "PLACED_ROUTED"
+        },
+        "TR-1um": {
+          "status": "CONDITIONAL",
+          "reason": "Custom fabrication option. Standard-cell area excludes pads, routing, die margin and manufacturing cost.. Mapped core: 12 cells, 42862.22 um2 of standard cells. Die area and fabrication price unconfirmed. Electrical qualification at 3300 mV",
+          "source": "https://github.com/OpenSUSI/TR-1um",
+          "implementation_stage": "NOT_TESTED"
+        }
+      }
+    },
+    "i2c": {
+      "firmware_sha256": "f3fd2af98a72a9fe0a6e023d137071927e122db3f9a99fe921aaad1558162f37",
+      "portable_rtl": {
+        "path": "core.sv",
+        "sha256": "4970b4b9087e6edf6de2c9596a5b57c620b048619fe8c73feda9fb00ccbd6b57"
+      },
+      "verified_html_json_identity": true,
+      "ulx_only_exit": 0,
+      "including_missing_vivado_exit": 2,
+      "tr1um": {
+        "core": {
+          "area_um2": 422625.12,
+          "by_type": {
+            "AND2_X1": 16,
+            "AND3_X1": 14,
+            "AND4_X1": 14,
+            "CLKBUF_X4": 1,
+            "DEL4": 4,
+            "DFFR": 21,
+            "INV_X1": 3,
+            "INV_X4": 1,
+            "MUX2": 15,
+            "NAND2": 2,
+            "NAND3": 3,
+            "NAND4": 1,
+            "NOR2": 1,
+            "NOR3": 5,
+            "OR2": 10,
+            "OR3": 4,
+            "OR4": 1,
+            "XNOR2": 1,
+            "XOR2": 5
+          },
+          "count": 122
+        },
+        "including_support": {
+          "area_um2": 450094.0,
+          "by_type": {
+            "AND2_X1": 18,
+            "AND3_X1": 14,
+            "AND4_X1": 14,
+            "BUF_X1": 3,
+            "BUF_X2": 3,
+            "BUF_X4": 2,
+            "CLKBUF_X4": 1,
+            "DEL4": 4,
+            "DFFR": 21,
+            "INV_X1": 3,
+            "INV_X2": 1,
+            "INV_X4": 1,
+            "MUX2": 15,
+            "NAND2": 4,
+            "NAND3": 3,
+            "NAND4": 1,
+            "NOR2": 1,
+            "NOR3": 5,
+            "OR2": 10,
+            "OR3": 4,
+            "OR4": 1,
+            "XNOR2": 1,
+            "XOR2": 5
+          },
+          "count": 135
+        },
+        "library": "tr1um-cell-area-v1"
+      },
+      "resources_ecp5": {
+        "$_TBUF_": 3,
+        "$scopeinfo": 1,
+        "L6MUX21": 22,
+        "LUT4": 165,
+        "PFUMX": 59,
+        "TRELLIS_FF": 49
+      },
+      "routes": {
+        "clock_domains_mhz": {
+          "$glbnet$clk$TRELLIS_IO_IN": {
+            "achieved": 184.87705993652344,
+            "constraint": 25
+          }
+        },
+        "critical_paths": [
+          {
+            "first": {
+              "cell": "pin19_$_TBUF__Y_A_TRELLIS_FF_Q_DI_L6MUX21_Z_D1_PFUMX_Z_ALUT_LUT4_Z_A_LUT4_A_Z_PFUMX_ALUT_Z_L6MUX21_D1_SD_PFUMX_Z_C0_LUT4_Z_D_TRELLIS_FF_Q",
+              "loc": [
+                61,
+                4
+              ],
+              "port": "Q"
+            },
+            "from_domain": "posedge $glbnet$clk$TRELLIS_IO_IN",
+            "last": {
+              "cell": "pin19_$_TBUF__Y_A_TRELLIS_FF_Q_DI_L6MUX21_Z_D1_PFUMX_Z_ALUT_LUT4_Z_A_LUT4_A_Z_PFUMX_ALUT_Z_L6MUX21_D1_SD_PFUMX_Z_C0_LUT4_Z_C_LUT4_D_Z_TRELLIS_FF_Q",
+              "loc": [
+                59,
+                3
+              ],
+              "port": "M"
+            },
+            "to_domain": "posedge $glbnet$clk$TRELLIS_IO_IN",
+            "total_ns": 5.408999964594841
+          },
+          {
+            "first": {
+              "cell": "reset$tr_io",
+              "loc": [
+                63,
+                0
+              ],
+              "port": "O"
+            },
+            "from_domain": "<async>",
+            "last": {
+              "cell": "reset_TRELLIS_FF_LSR_1",
+              "loc": [
+                64,
+                2
+              ],
+              "port": "LSR"
+            },
+            "to_domain": "posedge $glbnet$clk$TRELLIS_IO_IN",
+            "total_ns": 1.30799999833107
+          },
+          {
+            "first": {
+              "cell": "pin19_$_TBUF__Y_A_TRELLIS_FF_Q_DI_L6MUX21_Z_D1_PFUMX_Z_ALUT_LUT4_Z_A_LUT4_A_Z_PFUMX_ALUT_Z_L6MUX21_D1_SD_PFUMX_Z_C0_LUT4_Z_D_TRELLIS_FF_Q_1_DI_PFUMX_Z_C0_LUT4_D_Z_TRELLIS_FF_DI_Q_TRELLIS_FF_Q_1",
+              "loc": [
+                57,
+                2
+              ],
+              "port": "Q"
+            },
+            "from_domain": "posedge $glbnet$clk$TRELLIS_IO_IN",
+            "last": {
+              "cell": "pin18$tr_io",
+              "loc": [
+                60,
+                0
+              ],
+              "port": "T"
+            },
+            "to_domain": "<async>",
+            "total_ns": 2.8850000500679016
+          }
+        ],
+        "origin": "nextpnr post-route timing model",
+        "scope": "Internal timing arcs; external board delays and pin pulse widths uncharacterized"
+      },
+      "bitstream_sha256": "f940e3a1e1713ea06fe048c3e0cb7ec36d46620c3b1891ff7c85365e86698891",
+      "arty_xc7_family": {
+        "BUFG": 1,
+        "CARRY4": 1,
+        "FDCE": 35,
+        "FDPE": 6,
+        "FDRE": 8,
+        "IBUF": 3,
+        "INV": 5,
+        "IOBUF": 3,
+        "LUT2": 12,
+        "LUT3": 15,
+        "LUT4": 24,
+        "LUT5": 16,
+        "LUT6": 9,
+        "bio2rtl_generated": 1
+      },
+      "archived_official": {
+        "scope": "no matching continuous-dwell proof for this executable and mapping",
+        "status": "NOT_TESTED"
+      },
+      "portable_proof": "NOT_TESTED",
+      "parts": {
+        "Baochip-1x": {
+          "status": "CONDITIONAL",
+          "reason": "Native executable. Confirm loader, GPIO mapping, startup contract and pin timing on Baochip.. 5 required signal pins, 32 available before multiplexing. Electrical qualification at 3300 mV. Check 400000 Hz at pads with actual supply, loading and protocol",
+          "source": "https://github.com/baochip/baochip-1x",
+          "implementation_stage": "NOT_TESTED"
+        },
+        "ATtiny402": {
+          "status": "CONDITIONAL",
+          "reason": "Firmware and peripheral allocation required; confirm package multiplexing, response latency and loaded I/O.. 5 required signal pins, 6 available before multiplexing. 3300 mV within supply/profile range 1800..5500 mV; threshold and load qualification pending. Check 400000 Hz at pads with actual supply, loading and protocol",
+          "source": "https://www.microchip.com/en-us/product/attiny402",
+          "implementation_stage": "NOT_TESTED"
+        },
+        "RP2040": {
+          "status": "CONDITIONAL",
+          "reason": "PIO state machine or firmware design required; qualify pad voltage, service latency, reset and clock configuration.. 5 required signal pins, 30 available before multiplexing. Electrical qualification at 3300 mV. Check 400000 Hz at pads with actual supply, loading and protocol",
+          "source": "https://datasheets.raspberrypi.com/rp2040/rp2040-datasheet.pdf",
+          "implementation_stage": "NOT_TESTED"
+        },
+        "RP2350A": {
+          "status": "CONDITIONAL",
+          "reason": "PIO state machine or firmware design required; qualify pad voltage, service latency, reset and clock configuration.. 5 required signal pins, 30 available before multiplexing. Electrical qualification at 3300 mV. Check 400000 Hz at pads with actual supply, loading and protocol",
+          "source": "https://datasheets.raspberrypi.com/rp2350/rp2350-datasheet.pdf",
+          "implementation_stage": "NOT_TESTED"
+        },
+        "TCA9534": {
+          "status": "INCOMPATIBLE",
+          "reason": "address_7bit requires 66; supported [32,33,34,35,36,37,38,39]. direction_register requires 0; supported [3]. id_register requires 3; supported []. input_register requires 2; supported [0]. reset_direction requires \"outputs-low\"; supported [\"inputs\"]. 3300 mV within supply/profile range 1650..5500 mV; threshold and load qualification pending. Supported output_register = 1. Readdress master, remap input and configuration registers, emulate ID and drive outputs after power-up.. Check 400000 Hz at pads with actual supply, loading and protocol",
+          "source": "https://www.ti.com/product/TCA9534",
+          "implementation_stage": "NOT_TESTED"
+        },
+        "MCP23008": {
+          "status": "INCOMPATIBLE",
+          "reason": "address_7bit requires 66; supported [32,33,34,35,36,37,38,39]. id_register requires 3; supported []. input_register requires 2; supported [9]. output_register requires 1; supported [10]. reset_direction requires \"outputs-low\"; supported [\"inputs\"]. 1.7 MHz is a family ceiling subject to supply and datasheet conditions.. 3300 mV within supply/profile range 1800..5500 mV; threshold and load qualification pending. Supported direction_register = 0. Readdress master, remap GPIO/OLAT accesses, emulate ID, adapt reset and single-byte read/write behavior.. Check 400000 Hz at pads with actual supply, loading and protocol",
+          "source": "https://www.microchip.com/en-us/product/MCP23008",
+          "implementation_stage": "NOT_TESTED"
+        },
+        "SN74HC393": {
+          "status": "INCOMPATIBLE",
+          "reason": "Device implements binary-divider; requested i2c-gpio-expander. 3300 mV within supply/profile range 2000..6000 mV; threshold and load qualification pending. Check 400000 Hz at pads with actual supply, loading and protocol",
+          "source": "https://www.ti.com/product/SN74HC393",
+          "implementation_stage": "NOT_TESTED"
+        },
+        "xc7a35ticsg324-1L": {
+          "status": "CONDITIONAL",
+          "reason": "LVCMOS33 evaluation board profile. Other bank supplies or pinouts require a separate build.. 3300 mV within supply/profile range 3300..3300 mV; threshold and load qualification pending. Evidence for this board: NOT_TESTED. Check 400000 Hz at pads with actual supply, loading and protocol",
+          "source": "https://digilent.com/reference/programmable-logic/arty-a7/reference-manual",
+          "implementation_stage": "NOT_TESTED"
+        },
+        "xc7a100tcsg324-1": {
+          "status": "CONDITIONAL",
+          "reason": "LVCMOS33 evaluation board profile. Other bank supplies or pinouts require a separate build.. 3300 mV within supply/profile range 3300..3300 mV; threshold and load qualification pending. Evidence for this board: FAMILY_SYNTHESIS. Check 400000 Hz at pads with actual supply, loading and protocol",
+          "source": "https://digilent.com/reference/programmable-logic/arty-a7/reference-manual",
+          "implementation_stage": "FAMILY_SYNTHESIS"
+        },
+        "LFE5U-85F-6BG381C": {
+          "status": "CONDITIONAL",
+          "reason": "LVCMOS33 evaluation board profile. Other bank supplies or pinouts require a separate build.. 3300 mV within supply/profile range 3300..3300 mV; threshold and load qualification pending. Evidence for this board: PLACED_ROUTED. Check 400000 Hz at pads with actual supply, loading and protocol",
+          "source": "https://www.latticesemi.com/Products/FPGAandCPLD/ECP5",
+          "implementation_stage": "PLACED_ROUTED"
+        },
+        "TR-1um": {
+          "status": "CONDITIONAL",
+          "reason": "Custom fabrication option. Standard-cell area excludes pads, routing, die margin and manufacturing cost.. Mapped core: 122 cells, 422625.12 um2 of standard cells. Die area and fabrication price unconfirmed. Electrical qualification at 3300 mV. Check 400000 Hz at pads with actual supply, loading and protocol",
+          "source": "https://github.com/OpenSUSI/TR-1um",
+          "implementation_stage": "NOT_TESTED"
+        }
+      }
+    }
+  },
+  "legacy_wide": {
+    "imem/count32": {
+      "load": "full-bank",
+      "levels": {
+        "L1": "PASS",
+        "L2": "PASS",
+        "L3": "PASS",
+        "L4": "UNKNOWN"
+      },
+      "area": {
+        "area_um2": 1027992.16,
+        "cells": 281
+      },
+      "join": {
+        "seconds": 55.59,
+        "peak_rss_kib": 1036728
+      },
+      "finite_separate": {
+        "transactions": 308,
+        "sampled_cycles": 160416,
+        "status": "PASS"
+      }
+    },
+    "imem/count64": {
+      "load": "full-bank",
+      "levels": {
+        "L1": "PASS",
+        "L2": "PASS",
+        "L3": "PASS",
+        "L4": "UNKNOWN"
+      },
+      "area": {
+        "area_um2": 2228578.78,
+        "cells": 618
+      },
+      "join": {
+        "seconds": 49.59,
+        "peak_rss_kib": 992940
+      },
+      "finite_separate": {
+        "transactions": 308,
+        "sampled_cycles": 160416,
+        "status": "PASS"
+      }
+    },
+    "imem/count4x8": {
+      "load": "full-bank",
+      "levels": {
+        "L1": "PASS",
+        "L2": "PASS",
+        "L3": "PASS",
+        "L4": "UNKNOWN"
+      },
+      "area": {
+        "area_um2": 1132121.0,
+        "cells": 310
+      },
+      "join": {
+        "seconds": 51.18,
+        "peak_rss_kib": 1012144
+      },
+      "finite_separate": {
+        "transactions": 308,
+        "sampled_cycles": 160416,
+        "status": "PASS"
+      }
+    },
+    "imem/shift32": {
+      "load": "full-bank",
+      "levels": {
+        "L1": "PASS",
+        "L2": "PASS",
+        "L3": "PASS",
+        "L4": "UNKNOWN"
+      },
+      "area": {
+        "area_um2": 824016.32,
+        "cells": 197
+      },
+      "join": {
+        "seconds": 40.49,
+        "peak_rss_kib": 1038260
+      },
+      "finite_separate": {
+        "transactions": 308,
+        "sampled_cycles": 160416,
+        "status": "PASS"
+      }
+    },
+    "imem/crc32": {
+      "load": "full-bank",
+      "levels": {
+        "L1": "PASS",
+        "L2": "PASS",
+        "L3": "PASS",
+        "L4": "UNKNOWN"
+      },
+      "area": {
+        "area_um2": 996698.42,
+        "cells": 247
+      },
+      "join": {
+        "seconds": 39.8,
+        "peak_rss_kib": 1025480
+      },
+      "finite_separate": {
+        "transactions": 308,
+        "sampled_cycles": 160416,
+        "status": "PASS"
+      }
+    },
+    "dabao/count32": {
+      "load": "dabao-console",
+      "levels": {
+        "L1": "PASS",
+        "L2": "PASS",
+        "L3": "PASS",
+        "L4": "UNKNOWN"
+      },
+      "area": {
+        "area_um2": 1027992.16,
+        "cells": 281
+      },
+      "join": {
+        "seconds": 42.88,
+        "peak_rss_kib": 1015868
+      },
+      "finite_separate": {
+        "transactions": 308,
+        "sampled_cycles": 160416,
+        "status": "PASS"
+      }
+    },
+    "dabao/count64": {
+      "load": "dabao-console",
+      "levels": {
+        "L1": "PASS",
+        "L2": "PASS",
+        "L3": "PASS",
+        "L4": "UNKNOWN"
+      },
+      "area": {
+        "area_um2": 2228578.78,
+        "cells": 618
+      },
+      "join": {
+        "seconds": 46.13,
+        "peak_rss_kib": 1035412
+      },
+      "finite_separate": {
+        "transactions": 308,
+        "sampled_cycles": 160416,
+        "status": "PASS"
+      }
+    },
+    "dabao/count4x8": {
+      "load": "dabao-console",
+      "levels": {
+        "L1": "PASS",
+        "L2": "PASS",
+        "L3": "PASS",
+        "L4": "UNKNOWN"
+      },
+      "area": {
+        "area_um2": 1132121.0,
+        "cells": 310
+      },
+      "join": {
+        "seconds": 48.88,
+        "peak_rss_kib": 1042472
+      },
+      "finite_separate": {
+        "transactions": 308,
+        "sampled_cycles": 160416,
+        "status": "PASS"
+      }
+    },
+    "dabao/shift32": {
+      "load": "dabao-console",
+      "levels": {
+        "L1": "PASS",
+        "L2": "PASS",
+        "L3": "PASS",
+        "L4": "UNKNOWN"
+      },
+      "area": {
+        "area_um2": 824016.32,
+        "cells": 197
+      },
+      "join": {
+        "seconds": 38.5,
+        "peak_rss_kib": 1036532
+      },
+      "finite_separate": {
+        "transactions": 308,
+        "sampled_cycles": 160416,
+        "status": "PASS"
+      }
+    },
+    "dabao/crc32": {
+      "load": "dabao-console",
+      "levels": {
+        "L1": "PASS",
+        "L2": "PASS",
+        "L3": "PASS",
+        "L4": "UNKNOWN"
+      },
+      "area": {
+        "area_um2": 996698.42,
+        "cells": 247
+      },
+      "join": {
+        "seconds": 37.33,
+        "peak_rss_kib": 1013716
+      },
+      "finite_separate": {
+        "transactions": 308,
+        "sampled_cycles": 160416,
+        "status": "PASS"
+      }
+    }
+  },
+  "legacy_timed": {
+    "imem/pulse_width": {
+      "levels": {
+        "L1": "PASS",
+        "L2": "PASS",
+        "L3": "PASS",
+        "L4": "UNKNOWN"
+      },
+      "load": "full-bank",
+      "period": 256,
+      "cells": 597,
+      "area_um2": 1948969.62
+    },
+    "imem/variable_pwm": {
+      "levels": {
+        "L1": "PASS",
+        "L2": "PASS",
+        "L3": "PASS",
+        "L4": "UNKNOWN"
+      },
+      "load": "full-bank",
+      "period": 128,
+      "cells": 313,
+      "area_um2": 1064594.38
+    },
+    "imem/timeout": {
+      "levels": {
+        "L1": "PASS",
+        "L2": "PASS",
+        "L3": "PASS",
+        "L4": "UNKNOWN"
+      },
+      "load": "full-bank",
+      "period": 128,
+      "cells": 208,
+      "area_um2": 786212.18
+    },
+    "dabao/pulse_width": {
+      "levels": {
+        "L1": "PASS",
+        "L2": "PASS",
+        "L3": "PASS",
+        "L4": "UNKNOWN"
+      },
+      "load": "dabao-console",
+      "period": 256,
+      "cells": 597,
+      "area_um2": 1948969.62
+    },
+    "dabao/variable_pwm": {
+      "levels": {
+        "L1": "PASS",
+        "L2": "PASS",
+        "L3": "PASS",
+        "L4": "UNKNOWN"
+      },
+      "load": "dabao-console",
+      "period": 128,
+      "cells": 313,
+      "area_um2": 1064594.38
+    },
+    "dabao/timeout": {
+      "levels": {
+        "L1": "PASS",
+        "L2": "PASS",
+        "L3": "PASS",
+        "L4": "UNKNOWN"
+      },
+      "load": "dabao-console",
+      "period": 128,
+      "cells": 208,
+      "area_um2": 786212.18
+    }
+  },
+  "c_areas": {
+    "O2/count32": {
+      "count": 201,
+      "area_um2": 678433.76,
+      "mapped_sha256": "3c9f5767cb04e9dd09b58c078370f25089084ab548238560f8b0076500cd7d2d",
+      "pin_induction": "PASS",
+      "finite_transactions": 308,
+      "build": {
+        "seconds": 1.1,
+        "peak_rss_kib": 29912
+      },
+      "pin_proof": {
+        "seconds": 5.44,
+        "peak_rss_kib": 186860
+      }
+    },
+    "O2/count64": {
+      "count": 439,
+      "area_um2": 1378132.74,
+      "mapped_sha256": "fbec034b2657aec8a149355532622c20880068a84272539a540ae04376729eb8",
+      "pin_induction": "PASS",
+      "finite_transactions": 308,
+      "build": {
+        "seconds": 1.98,
+        "peak_rss_kib": 37376
+      },
+      "pin_proof": {
+        "seconds": 18.11,
+        "peak_rss_kib": 280908
+      }
+    },
+    "O2/count4x8": {
+      "count": 184,
+      "area_um2": 641612.44,
+      "mapped_sha256": "1589ebc775e0098b7458c56135754abec3f2618845d6d9e641288b45d4a32908",
+      "pin_induction": "PASS",
+      "finite_transactions": 308,
+      "build": {
+        "seconds": 1.77,
+        "peak_rss_kib": 34516
+      },
+      "pin_proof": {
+        "seconds": 7.15,
+        "peak_rss_kib": 196780
+      }
+    },
+    "O2/shift32": {
+      "count": 148,
+      "area_um2": 596690.68,
+      "mapped_sha256": "00241ea3c20212ce5f9ddaf3fa9a1e8745d333aac2f7510221a96d8b7bc73e98",
+      "pin_induction": "PASS",
+      "finite_transactions": 308,
+      "build": {
+        "seconds": 1.42,
+        "peak_rss_kib": 31732
+      },
+      "pin_proof": {
+        "seconds": 4.83,
+        "peak_rss_kib": 169712
+      }
+    },
+    "O2/crc32": {
+      "count": 164,
+      "area_um2": 641330.74,
+      "mapped_sha256": "d41eb2ef7fdef0b754af192aa6c98750ac1ff3b5ad5f09722ee6c17aac9d348d",
+      "pin_induction": "PASS",
+      "finite_transactions": 308,
+      "build": {
+        "seconds": 1.17,
+        "peak_rss_kib": 33300
+      },
+      "pin_proof": {
+        "seconds": 5.73,
+        "peak_rss_kib": 197608
+      }
+    },
+    "Os/count32": {
+      "count": 201,
+      "area_um2": 678433.76,
+      "mapped_sha256": "2483bc104ee0d26c3d074bc4ae3665f700941a93ab4860642955c6dcb868bf22",
+      "pin_induction": "PASS",
+      "finite_transactions": 308,
+      "build": {
+        "seconds": 1.19,
+        "peak_rss_kib": 30136
+      },
+      "pin_proof": {
+        "seconds": 5.19,
+        "peak_rss_kib": 185196
+      }
+    },
+    "Os/count64": {
+      "count": 439,
+      "area_um2": 1378132.74,
+      "mapped_sha256": "40d49df5dd2bfd0510a114767962fa98f463536ea09e4a0ec25544df279a31e1",
+      "pin_induction": "PASS",
+      "finite_transactions": 308,
+      "build": {
+        "seconds": 1.23,
+        "peak_rss_kib": 37544
+      },
+      "pin_proof": {
+        "seconds": 13.59,
+        "peak_rss_kib": 276648
+      }
+    },
+    "Os/count4x8": {
+      "count": 184,
+      "area_um2": 641612.44,
+      "mapped_sha256": "352bb57afcc4484db80e0cee5507948b49d5715d27f9531ad52ca5c407f16503",
+      "pin_induction": "PASS",
+      "finite_transactions": 308,
+      "build": {
+        "seconds": 1.03,
+        "peak_rss_kib": 34388
+      },
+      "pin_proof": {
+        "seconds": 4.93,
+        "peak_rss_kib": 196908
+      }
+    },
+    "Os/shift32": {
+      "count": 148,
+      "area_um2": 596690.68,
+      "mapped_sha256": "14ee80927d7199172eca6e67a071a9ab707f7298e4a30ca75dd76dff84dd9805",
+      "pin_induction": "PASS",
+      "finite_transactions": 308,
+      "build": {
+        "seconds": 0.95,
+        "peak_rss_kib": 31716
+      },
+      "pin_proof": {
+        "seconds": 3.93,
+        "peak_rss_kib": 168820
+      }
+    },
+    "Os/crc32": {
+      "count": 164,
+      "area_um2": 641330.74,
+      "mapped_sha256": "1d85d564f569a2c05fe380af3827a411575a5da49288a5016b42accdef6111a4",
+      "pin_induction": "PASS",
+      "finite_transactions": 308,
+      "build": {
+        "seconds": 1.0,
+        "peak_rss_kib": 33576
+      },
+      "pin_proof": {
+        "seconds": 4.7,
+        "peak_rss_kib": 197736
+      }
+    },
+    "O3/count32": {
+      "count": 201,
+      "area_um2": 678433.76,
+      "mapped_sha256": "c60faf854c5fa0af23b7c7746163351d6bf9e1558b98d340edaf157041726d5b",
+      "pin_induction": "PASS",
+      "finite_transactions": 308,
+      "build": {
+        "seconds": 0.93,
+        "peak_rss_kib": 30592
+      },
+      "pin_proof": {
+        "seconds": 4.63,
+        "peak_rss_kib": 186996
+      }
+    },
+    "O3/count64": {
+      "count": 439,
+      "area_um2": 1378132.74,
+      "mapped_sha256": "1e18d7d0afdebeecb953894ecc273a31df9edc2722a4770741e8cbe55e7cd77e",
+      "pin_induction": "PASS",
+      "finite_transactions": 308,
+      "build": {
+        "seconds": 1.27,
+        "peak_rss_kib": 37668
+      },
+      "pin_proof": {
+        "seconds": 14.78,
+        "peak_rss_kib": 277256
+      }
+    },
+    "O3/count4x8": {
+      "count": 184,
+      "area_um2": 641612.44,
+      "mapped_sha256": "d40b3cc849b3775f8699edfc222012edd2259f0980d4467187390d73383530c5",
+      "pin_induction": "PASS",
+      "finite_transactions": 308,
+      "build": {
+        "seconds": 1.22,
+        "peak_rss_kib": 35252
+      },
+      "pin_proof": {
+        "seconds": 5.15,
+        "peak_rss_kib": 198516
+      }
+    },
+    "O3/shift32": {
+      "count": 148,
+      "area_um2": 596690.68,
+      "mapped_sha256": "f2bd5d1fb215e5ed25153f74336af3868424aa9c569df1e94d7279a9d715c1e0",
+      "pin_induction": "PASS",
+      "finite_transactions": 308,
+      "build": {
+        "seconds": 1.09,
+        "peak_rss_kib": 32272
+      },
+      "pin_proof": {
+        "seconds": 4.24,
+        "peak_rss_kib": 168176
+      }
+    },
+    "O3/crc32": {
+      "count": 164,
+      "area_um2": 641330.74,
+      "mapped_sha256": "7665117927066ba66aea7b21647da9bf856f739ae04e9747eb42a555890e693b",
+      "pin_induction": "PASS",
+      "finite_transactions": 308,
+      "build": {
+        "seconds": 1.1,
+        "peak_rss_kib": 33680
+      },
+      "pin_proof": {
+        "seconds": 5.24,
+        "peak_rss_kib": 192852
+      }
+    }
+  },
+  "c_qualified": {
+    "imem/Os/count32": {
+      "load": "full-bank",
+      "levels": {
+        "L1": "PASS",
+        "L2": "PASS",
+        "L3": "PASS",
+        "L4": "UNKNOWN"
+      },
+      "join": {
+        "seconds": 66.49,
+        "peak_rss_kib": 1016608
+      }
+    },
+    "imem/Os/count64": {
+      "load": "full-bank",
+      "levels": {
+        "L1": "PASS",
+        "L2": "PASS",
+        "L3": "PASS",
+        "L4": "UNKNOWN"
+      },
+      "join": {
+        "seconds": 45.25,
+        "peak_rss_kib": 1046060
+      }
+    },
+    "imem/Os/shift32": {
+      "load": "full-bank",
+      "levels": {
+        "L1": "PASS",
+        "L2": "PASS",
+        "L3": "PASS",
+        "L4": "UNKNOWN"
+      },
+      "join": {
+        "seconds": 53.3,
+        "peak_rss_kib": 1029428
+      }
+    },
+    "imem/Os/crc32": {
+      "load": "full-bank",
+      "levels": {
+        "L1": "PASS",
+        "L2": "PASS",
+        "L3": "PASS",
+        "L4": "UNKNOWN"
+      },
+      "join": {
+        "seconds": 54.73,
+        "peak_rss_kib": 1040004
+      }
+    },
+    "dabao/Os/count32": {
+      "load": "dabao-console",
+      "levels": {
+        "L1": "PASS",
+        "L2": "PASS",
+        "L3": "PASS",
+        "L4": "UNKNOWN"
+      },
+      "join": {
+        "seconds": 46.4,
+        "peak_rss_kib": 1035412
+      }
+    },
+    "dabao/Os/count64": {
+      "load": "dabao-console",
+      "levels": {
+        "L1": "PASS",
+        "L2": "PASS",
+        "L3": "PASS",
+        "L4": "UNKNOWN"
+      },
+      "join": {
+        "seconds": 54.35,
+        "peak_rss_kib": 1049220
+      }
+    },
+    "dabao/Os/shift32": {
+      "load": "dabao-console",
+      "levels": {
+        "L1": "PASS",
+        "L2": "PASS",
+        "L3": "PASS",
+        "L4": "UNKNOWN"
+      },
+      "join": {
+        "seconds": 45.36,
+        "peak_rss_kib": 1040056
+      }
+    },
+    "dabao/Os/crc32": {
+      "load": "dabao-console",
+      "levels": {
+        "L1": "PASS",
+        "L2": "PASS",
+        "L3": "PASS",
+        "L4": "UNKNOWN"
+      },
+      "join": {
+        "seconds": 41.78,
+        "peak_rss_kib": 1054260
+      }
+    }
+  },
+  "cycle": {
+    "divider": {
+      "cells": 406,
+      "area_um2": 1514268.96,
+      "status": "PASS",
+      "proof_basis": "Unbounded on the projected official digital checkpoint model under the stated contract. The bridge guards removal of x31. Independent formal equivalence of every omitted RTL state bit remains unproved.",
+      "mapped_product_states": 8983,
+      "mapped_proof_seconds": 3.199042768,
+      "full_rtl_projection_proof": "NOT_PROVED"
+    },
+    "sync1": {
+      "cells": 508,
+      "area_um2": 1861899.28,
+      "status": "PASS",
+      "proof_basis": "Unbounded on the projected official digital checkpoint model under the stated contract. The bridge guards removal of x31. Independent formal equivalence of every omitted RTL state bit remains unproved.",
+      "mapped_product_states": 8030,
+      "mapped_proof_seconds": 3.189741007,
+      "full_rtl_projection_proof": "NOT_PROVED"
+    },
+    "sync2": {
+      "cells": 295,
+      "area_um2": 1092057.0,
+      "status": "PASS",
+      "proof_basis": "Unbounded on the projected official digital checkpoint model under the stated contract. The bridge guards removal of x31. Independent formal equivalence of every omitted RTL state bit remains unproved.",
+      "mapped_product_states": 7021,
+      "mapped_proof_seconds": 2.929906558,
+      "full_rtl_projection_proof": "NOT_PROVED"
+    }
+  },
+  "selection_sweep": {
+    "original": {
+      "requirements": {
+        "bus_hz": null,
+        "function": null,
+        "io_mv": null,
+        "max_response_ns": null,
+        "min_signal_pins": null,
+        "pad_kinds": {},
+        "properties": {},
+        "source": null
+      },
+      "status": {
+        "Baochip-1x": "CONDITIONAL",
+        "ATtiny402": "CONDITIONAL",
+        "RP2040": "CONDITIONAL",
+        "RP2350A": "CONDITIONAL",
+        "TCA9534": "UNDETERMINED",
+        "MCP23008": "UNDETERMINED",
+        "SN74HC393": "UNDETERMINED",
+        "xc7a35ticsg324-1L": "CONDITIONAL",
+        "xc7a100tcsg324-1": "CONDITIONAL",
+        "LFE5U-85F-6BG381C": "CONDITIONAL",
+        "TR-1um": "CONDITIONAL",
+        "unspecified": "UNDETERMINED"
+      },
+      "area": 422625.12,
+      "full_report": "sweep/original/report.json"
+    },
+    "fast": {
+      "requirements": {
+        "bus_hz": 1000000,
+        "function": "i2c-gpio-expander",
+        "io_mv": null,
+        "max_response_ns": null,
+        "min_signal_pins": null,
+        "pad_kinds": {},
+        "properties": {},
+        "source": "qualification sweep"
+      },
+      "status": {
+        "Baochip-1x": "CONDITIONAL",
+        "ATtiny402": "CONDITIONAL",
+        "RP2040": "CONDITIONAL",
+        "RP2350A": "CONDITIONAL",
+        "TCA9534": "INCOMPATIBLE",
+        "MCP23008": "CONDITIONAL",
+        "SN74HC393": "INCOMPATIBLE",
+        "xc7a35ticsg324-1L": "CONDITIONAL",
+        "xc7a100tcsg324-1": "CONDITIONAL",
+        "LFE5U-85F-6BG381C": "CONDITIONAL",
+        "TR-1um": "CONDITIONAL",
+        "unspecified": "UNDETERMINED"
+      },
+      "area": 422625.12,
+      "full_report": "sweep/fast/report.json"
+    },
+    "slow": {
+      "requirements": {
+        "bus_hz": 100000,
+        "function": "i2c-gpio-expander",
+        "io_mv": null,
+        "max_response_ns": null,
+        "min_signal_pins": null,
+        "pad_kinds": {},
+        "properties": {},
+        "source": "qualification sweep"
+      },
+      "status": {
+        "Baochip-1x": "CONDITIONAL",
+        "ATtiny402": "CONDITIONAL",
+        "RP2040": "CONDITIONAL",
+        "RP2350A": "CONDITIONAL",
+        "TCA9534": "CONDITIONAL",
+        "MCP23008": "CONDITIONAL",
+        "SN74HC393": "INCOMPATIBLE",
+        "xc7a35ticsg324-1L": "CONDITIONAL",
+        "xc7a100tcsg324-1": "CONDITIONAL",
+        "LFE5U-85F-6BG381C": "CONDITIONAL",
+        "TR-1um": "CONDITIONAL",
+        "unspecified": "UNDETERMINED"
+      },
+      "area": 422625.12,
+      "full_report": "sweep/slow/report.json"
+    },
+    "low_v": {
+      "requirements": {
+        "bus_hz": null,
+        "function": null,
+        "io_mv": 1800,
+        "max_response_ns": null,
+        "min_signal_pins": null,
+        "pad_kinds": {},
+        "properties": {},
+        "source": "qualification sweep"
+      },
+      "status": {
+        "Baochip-1x": "CONDITIONAL",
+        "ATtiny402": "CONDITIONAL",
+        "RP2040": "CONDITIONAL",
+        "RP2350A": "CONDITIONAL",
+        "TCA9534": "UNDETERMINED",
+        "MCP23008": "UNDETERMINED",
+        "SN74HC393": "INCOMPATIBLE",
+        "xc7a35ticsg324-1L": "INCOMPATIBLE",
+        "xc7a100tcsg324-1": "INCOMPATIBLE",
+        "LFE5U-85F-6BG381C": "INCOMPATIBLE",
+        "TR-1um": "CONDITIONAL",
+        "unspecified": "UNDETERMINED"
+      },
+      "area": 422625.12,
+      "full_report": "sweep/low_v/report.json"
+    },
+    "more_pins": {
+      "requirements": {
+        "bus_hz": null,
+        "function": null,
+        "io_mv": null,
+        "max_response_ns": null,
+        "min_signal_pins": 7,
+        "pad_kinds": {},
+        "properties": {},
+        "source": "qualification sweep"
+      },
+      "status": {
+        "Baochip-1x": "CONDITIONAL",
+        "ATtiny402": "INCOMPATIBLE",
+        "RP2040": "CONDITIONAL",
+        "RP2350A": "CONDITIONAL",
+        "TCA9534": "UNDETERMINED",
+        "MCP23008": "UNDETERMINED",
+        "SN74HC393": "UNDETERMINED",
+        "xc7a35ticsg324-1L": "CONDITIONAL",
+        "xc7a100tcsg324-1": "CONDITIONAL",
+        "LFE5U-85F-6BG381C": "CONDITIONAL",
+        "TR-1um": "CONDITIONAL",
+        "unspecified": "UNDETERMINED"
+      },
+      "area": 422625.12,
+      "full_report": "sweep/more_pins/report.json"
+    },
+    "deadline": {
+      "requirements": {
+        "bus_hz": null,
+        "function": null,
+        "io_mv": null,
+        "max_response_ns": 100,
+        "min_signal_pins": null,
+        "pad_kinds": {},
+        "properties": {},
+        "source": "qualification sweep"
+      },
+      "status": {
+        "Baochip-1x": "CONDITIONAL",
+        "ATtiny402": "CONDITIONAL",
+        "RP2040": "CONDITIONAL",
+        "RP2350A": "CONDITIONAL",
+        "TCA9534": "UNDETERMINED",
+        "MCP23008": "UNDETERMINED",
+        "SN74HC393": "UNDETERMINED",
+        "xc7a35ticsg324-1L": "CONDITIONAL",
+        "xc7a100tcsg324-1": "CONDITIONAL",
+        "LFE5U-85F-6BG381C": "CONDITIONAL",
+        "TR-1um": "CONDITIONAL",
+        "unspecified": "UNDETERMINED"
+      },
+      "area": 422625.12,
+      "full_report": "sweep/deadline/report.json"
+    },
+    "relaxed": {
+      "requirements": {
+        "bus_hz": null,
+        "function": null,
+        "io_mv": null,
+        "max_response_ns": 10000,
+        "min_signal_pins": null,
+        "pad_kinds": {},
+        "properties": {},
+        "source": "qualification sweep"
+      },
+      "status": {
+        "Baochip-1x": "CONDITIONAL",
+        "ATtiny402": "CONDITIONAL",
+        "RP2040": "CONDITIONAL",
+        "RP2350A": "CONDITIONAL",
+        "TCA9534": "UNDETERMINED",
+        "MCP23008": "UNDETERMINED",
+        "SN74HC393": "UNDETERMINED",
+        "xc7a35ticsg324-1L": "CONDITIONAL",
+        "xc7a100tcsg324-1": "CONDITIONAL",
+        "LFE5U-85F-6BG381C": "CONDITIONAL",
+        "TR-1um": "CONDITIONAL",
+        "unspecified": "UNDETERMINED"
+      },
+      "area": 422625.12,
+      "full_report": "sweep/relaxed/report.json"
+    },
+    "pattern": {
+      "requirements": {
+        "bus_hz": null,
+        "function": null,
+        "io_mv": null,
+        "max_response_ns": null,
+        "min_signal_pins": null,
+        "pad_kinds": {},
+        "properties": {},
+        "source": null
+      },
+      "status": {
+        "Baochip-1x": "CONDITIONAL",
+        "ATtiny402": "CONDITIONAL",
+        "RP2040": "CONDITIONAL",
+        "RP2350A": "CONDITIONAL",
+        "TCA9534": "UNDETERMINED",
+        "MCP23008": "UNDETERMINED",
+        "SN74HC393": "UNDETERMINED",
+        "xc7a35ticsg324-1L": "CONDITIONAL",
+        "xc7a100tcsg324-1": "CONDITIONAL",
+        "LFE5U-85F-6BG381C": "CONDITIONAL",
+        "TR-1um": "CONDITIONAL",
+        "unspecified": "UNDETERMINED"
+      },
+      "area": 95521.34,
+      "full_report": "sweep/pattern/report.json"
+    }
+  },
+  "event_area": [
+    "clock_divider_by4 core: 12 cells (+0), 42862.22 um^2 (+0.00)",
+    "clock_divider_by4 with support: 16 cells (+0), 51526.06 um^2 (+0.00)",
+    "clock_divider_by4_75pct core: 11 cells (+0), 40351.96 um^2 (+0.00)",
+    "clock_divider_by4_75pct with support: 15 cells (+0), 49015.80 um^2 (+0.00)",
+    "i2c_gpio_2bit core: 122 cells (+0), 422625.12 um^2 (-0.00)",
+    "i2c_gpio_2bit with support: 135 cells (+0), 450094.00 um^2 (-0.00)",
+    "serial_pattern_1101 core: 29 cells (+0), 95521.34 um^2 (+0.00)",
+    "serial_pattern_1101 with support: 33 cells (+0), 104185.18 um^2 (+0.00)",
+    "set_after_3_rises core: 16 cells (+0), 51870.36 um^2 (+0.00)",
+    "set_after_3_rises with support: 20 cells (+0), 60534.20 um^2 (+0.00)"
+  ],
+  "hardware": "NOT_TESTED",
+  "legacy_L4": "UNKNOWN (0/10 full-chain PASS)",
+  "historical_startup_failures": 5,
+  "historical_pad_mismatches": 19,
+  "remaining_C_conditions": "22/30; stack store unsupported; retained",
+  "rust_tests": {
+    "passed": 119,
+    "failed": 0,
+    "ignored": 0
+  },
+  "bao_linked": {
+    "bytes": 1324,
+    "sha256": "07c30b6bdf6a1f96119c17c22a16854a92e16a53acb894c2e96438272a1b7c9e",
+    "same_functional_rtl": true,
+    "simulation": "PASS"
+  },
+  "tool_and_reference_hashes": {
+    "build/hackathon/qualification/programmer/libftdi1.dll": "e0feb2723139b1118803623965c5b2916e4bbd94e3f480d2a95c7b94f955909a",
+    "build/hackathon/qualification/programmer/libgcc_s_seh-1.dll": "80940372431cc76224dfda06e2d33f01e49af3b4e7c499c535be856ebcadd273",
+    "build/hackathon/qualification/programmer/libstdc++-6.dll": "69200d6d96b903dac4c873031813485a0455828be8101479efc56008862420cc",
+    "build/hackathon/qualification/programmer/libusb-1.0.dll": "bc18f430b2639c2f63961a51724adb910ac8ed4a045ad2dcfd504e67ea52c460",
+    "build/hackathon/qualification/programmer/libwinpthread-1.dll": "0bf76de7b957fc1f87f8be9c8c46af4588db204b0600a3e7abe7243c790f8dfd",
+    "build/hackathon/qualification/programmer/openFPGALoader.exe": "8303ef37244ae860e07990c5daacc84311bf394715d03481b5367af258642e28",
+    "build/hackathon/qualification/programmer/zlib1.dll": "11cd91171765cd65f1c3362e3df67e5f5a618a6b88c8cdec899b802eaf1c7b0d",
+    "build/hackathon/qualification/sources/308.pcb": "3ff8d96d582345e09eb05617ca604c4b2594fbac5d45bf8fdbba971529314f63",
+    "build/hackathon/qualification/sources/308.lpf": "ac5cd56fc22f0004728ac501c8db8d400dfe3c6f293799d3ac3f4b29c35ecf04",
+    "build/hackathon/qualification/sources/318.lpf": "625b462ca41465881dbe0c0f9914ec664a2ac6fea8d3e781e9e6e1bbbdacb6fd",
+    "build/hackathon/qualification/sources/308-power.sch": "2af343055fce67fc0078fa6e7e69833f3e32000d755b5d1b9241a359101a8a44",
+    "build/hackathon/qualification/sources/318-power.sch": "0a7ea4d8aa82dd30be2c21654e6e38d335413440c477129f8a6e45eb70c23b43",
+    "build/hackathon/qualification/sources/100.xdc": "5c0c84302cbce49ac85f4812e8f1f7371e686964ec2eb29fd67307da9ed6835f",
+    "build/hackathon/qualification/sources/baoprobe-readme-ja.md": "a3cdddc96c58172b5fe1e285e9ec565cddb110752867074f2c2f1f3ef33e318d",
+    "build/hackathon/ulx3s.pcb": "2f5850722361fa5c2bf92bad8fc51ac2f0821b6951124ca7e1ef743cecc9e606"
+  }
+}

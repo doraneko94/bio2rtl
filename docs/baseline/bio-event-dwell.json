@@ -1,0 +1,441 @@
+{
+  "schema": "bio2rtl-symmetric-event-dwell-v1",
+  "reference": "baochip/bio-sim 7e9c9615e1c900c7ddae1c4645a87078b217abc3",
+  "scope": "Initial Low at least 128 us, one 1 MHz core, fixed two-stage GPIO synchronizer, no later host traffic. Digital input changes on any half-clock edge. Stores the historical startup verdict separately.",
+  "cases": [
+    {
+      "name": "clock_divider_by4",
+      "contract_sha256": "9acdcc7b646cae9ffa884f8ffbb57676e7f37c031d422dd8aaf228f78b810acf",
+      "firmware_sha256": "df0f0399b3d4580861a1b88b9827ed78f4092cda5faa9608635904049efc0d79",
+      "mapped_sha256": "fee5c5ac12b1f97752ef211ba852a96932603d7c18f6d43fa830f4a052da597d",
+      "bridge_sha256": "b61d116ce10f4b44e1a25b2ea907792d0a4020c186a6ea268a376546ae057d63",
+      "startup_verdict": "FAIL",
+      "original_128us_steady": "PASS",
+      "minimum_half_cycles": 120,
+      "maximum_output_response_half_cycles": 120,
+      "adjacent_failing_half_cycles": 119,
+      "witness_trace_sha256": "19efb123c35c46f631a46e475f1edc8a9b6e37aae70a73694e79547e1e45e447",
+      "admitted_trace_sha256": "ccd9cab131075e77717a6b77cf067ab178786742448194b09e0c904877b14dbd",
+      "wall_seconds": 7.06,
+      "peak_rss_kib": 257104,
+      "verifier_exit": 1,
+      "proof": {
+        "adjacent_counterexample": {
+          "boundary_state": 273,
+          "external": 65536,
+          "half_cycles": 119,
+          "input_prefix": [
+            {
+              "external": 0,
+              "half_cycles": 273
+            },
+            {
+              "external": 65536,
+              "half_cycles": 119
+            }
+          ],
+          "oe": 262144,
+          "phase": 0,
+          "reason": "output failed to settle by next permitted input",
+          "subsequent_low_hold": {
+            "external": 0,
+            "target_seen_after_half_cycles": 1
+          },
+          "target": 262144,
+          "value": 0
+        },
+        "adjacent_failing_half_cycles": 119,
+        "admitted_continuous_replay": {
+          "final_driven_value": 262144,
+          "final_oe": 262144,
+          "half_cycles": 2184,
+          "scope": "Finite replay on continuous official RTL, with no restore or omitted state. All pad enables and all driven bits checked after every half-clock.",
+          "status": "PASS",
+          "stimulus_sha256": "d4edadbd068cb2161b6e0969670c19e3efa46b9ab83acff36c3382e3bba219f3",
+          "trace_sha256": "ccd9cab131075e77717a6b77cf067ab178786742448194b09e0c904877b14dbd",
+          "event_order_and_values": {
+            "equal_on_this_prefix": true,
+            "observed_oe_driven_pairs": [
+              [
+                262144,
+                0
+              ],
+              [
+                262144,
+                262144
+              ],
+              [
+                262144,
+                0
+              ],
+              [
+                262144,
+                262144
+              ],
+              [
+                262144,
+                0
+              ],
+              [
+                262144,
+                262144
+              ]
+            ],
+            "specified_oe_driven_pairs": [
+              [
+                262144,
+                0
+              ],
+              [
+                262144,
+                262144
+              ],
+              [
+                262144,
+                0
+              ],
+              [
+                262144,
+                262144
+              ],
+              [
+                262144,
+                0
+              ],
+              [
+                262144,
+                262144
+              ]
+            ]
+          }
+        },
+        "continuous_rtl_replay": {
+          "final_driven_value": 0,
+          "final_oe": 262144,
+          "half_cycles": 392,
+          "scope": "Finite replay on continuous official RTL, with no restore or omitted state. All pad enables and all driven bits checked after every half-clock.",
+          "status": "PASS",
+          "stimulus_sha256": "6cf90e032a2ae664c5a15d007a9aae0e6ebf6d0a6b73b3fe21de953cea2057cc",
+          "trace_sha256": "19efb123c35c46f631a46e475f1edc8a9b6e37aae70a73694e79547e1e45e447",
+          "event_order_and_values": {
+            "equal_on_this_prefix": false,
+            "observed_oe_driven_pairs": [
+              [
+                262144,
+                0
+              ]
+            ],
+            "specified_oe_driven_pairs": [
+              [
+                262144,
+                0
+              ],
+              [
+                262144,
+                262144
+              ]
+            ]
+          }
+        },
+        "criterion": "Smallest common post-start High and Low on the 500,000 ps digital grid with output settled by the earliest permitted next edge.",
+        "excluded": "Non-grid phases, shorter initial Low, extra external ports or host traffic, independent asymmetric High and Low bounds, and physical timing.",
+        "full_rtl_projection_proof": "NOT_PROVED",
+        "initial_low_half_cycles": 256,
+        "late_target_continuous_replay": {
+          "final_driven_value": 262144,
+          "final_oe": 262144,
+          "half_cycles": 393,
+          "scope": "Finite replay on continuous official RTL, with no restore or omitted state. All pad enables and all driven bits checked after every half-clock.",
+          "status": "PASS",
+          "stimulus_sha256": "48f9e46eec207d80606556bf180693ac15e050a9a726ba4942eced3e487bb409",
+          "trace_sha256": "c31ab6e0890b33e5303e6edab6802c5b44850501c282e160f8fb2e631d8fb5d5",
+          "event_order_and_values": {
+            "equal_on_this_prefix": true,
+            "observed_oe_driven_pairs": [
+              [
+                262144,
+                0
+              ],
+              [
+                262144,
+                262144
+              ]
+            ],
+            "specified_oe_driven_pairs": [
+              [
+                262144,
+                0
+              ],
+              [
+                262144,
+                262144
+              ]
+            ]
+          }
+        },
+        "mapped_max_observed_offset_ps": 1000,
+        "maximum_output_response_half_cycles": 120,
+        "minimum_half_cycles": 120,
+        "minimum_like_polarity_edge_interval_ps": 120000000,
+        "minimum_ps": 60000000,
+        "probes": [
+          {
+            "half_cycles": 256,
+            "status": "PASS"
+          },
+          {
+            "half_cycles": 128,
+            "status": "PASS"
+          },
+          {
+            "half_cycles": 64,
+            "status": "FAIL"
+          },
+          {
+            "half_cycles": 96,
+            "status": "FAIL"
+          },
+          {
+            "half_cycles": 112,
+            "status": "FAIL"
+          },
+          {
+            "half_cycles": 120,
+            "status": "PASS"
+          },
+          {
+            "half_cycles": 116,
+            "status": "FAIL"
+          },
+          {
+            "half_cycles": 118,
+            "status": "FAIL"
+          },
+          {
+            "half_cycles": 119,
+            "status": "FAIL"
+          }
+        ],
+        "proof_basis": "Unbounded on the projected official digital checkpoint model under the stated contract. The bridge guards removal of x31. Independent formal equivalence of every omitted RTL state bit remains unproved.",
+        "reachable_boundaries": 1239,
+        "startup_difference": {
+          "expected_oe": 262144,
+          "external": 0,
+          "half_cycle_after_start": 1,
+          "official_oe": 0
+        },
+        "status": "PASS",
+        "unique_official_transitions_across_probes": 9066
+      }
+    },
+    {
+      "name": "set_after_3_rises",
+      "contract_sha256": "57a0c916630ba658fd26e5748ebbaca5ead0a5917610267da7d4e8922877947c",
+      "firmware_sha256": "f1fe082e675946c5945181bf377ed91b6c34c64658e91dd77255c901a0e447b6",
+      "mapped_sha256": "e369504e59ac7c3eae56442f61306e503d972c1216f089310c1af132b6133b6f",
+      "bridge_sha256": "b61d116ce10f4b44e1a25b2ea907792d0a4020c186a6ea268a376546ae057d63",
+      "startup_verdict": "FAIL",
+      "original_128us_steady": "PASS",
+      "minimum_half_cycles": 110,
+      "maximum_output_response_half_cycles": 110,
+      "adjacent_failing_half_cycles": 109,
+      "witness_trace_sha256": "d9f21abe842773dc6d41fd1732a84e6e166d70031bb3eb358778c54e80863c64",
+      "admitted_trace_sha256": "4ed252bd8cdcfc4e4784f1154b552ec323be4469e0867f1f63c9c90e99c9ff61",
+      "wall_seconds": 7.46,
+      "peak_rss_kib": 257112,
+      "verifier_exit": 1,
+      "proof": {
+        "adjacent_counterexample": {
+          "boundary_state": 3228,
+          "external": 65536,
+          "half_cycles": 109,
+          "input_prefix": [
+            {
+              "external": 0,
+              "half_cycles": 256
+            },
+            {
+              "external": 65536,
+              "half_cycles": 109
+            },
+            {
+              "external": 0,
+              "half_cycles": 109
+            },
+            {
+              "external": 65536,
+              "half_cycles": 109
+            },
+            {
+              "external": 0,
+              "half_cycles": 142
+            },
+            {
+              "external": 65536,
+              "half_cycles": 109
+            }
+          ],
+          "oe": 262144,
+          "phase": 2,
+          "reason": "output failed to settle by next permitted input",
+          "subsequent_low_hold": {
+            "external": 0,
+            "target_seen_after_half_cycles": 1
+          },
+          "target": 262144,
+          "value": 0
+        },
+        "adjacent_failing_half_cycles": 109,
+        "admitted_continuous_replay": {
+          "final_driven_value": 262144,
+          "final_oe": 262144,
+          "half_cycles": 1582,
+          "scope": "Finite replay on continuous official RTL, with no restore or omitted state. All pad enables and all driven bits checked after every half-clock.",
+          "status": "PASS",
+          "stimulus_sha256": "781858cd7da714ce0b2ee8f8890bc008275fa1ce5f82cb79a796981fd8d654fb",
+          "trace_sha256": "4ed252bd8cdcfc4e4784f1154b552ec323be4469e0867f1f63c9c90e99c9ff61",
+          "event_order_and_values": {
+            "equal_on_this_prefix": true,
+            "observed_oe_driven_pairs": [
+              [
+                262144,
+                0
+              ],
+              [
+                262144,
+                262144
+              ]
+            ],
+            "specified_oe_driven_pairs": [
+              [
+                262144,
+                0
+              ],
+              [
+                262144,
+                262144
+              ]
+            ]
+          }
+        },
+        "continuous_rtl_replay": {
+          "final_driven_value": 0,
+          "final_oe": 262144,
+          "half_cycles": 834,
+          "scope": "Finite replay on continuous official RTL, with no restore or omitted state. All pad enables and all driven bits checked after every half-clock.",
+          "status": "PASS",
+          "stimulus_sha256": "3d4edbde9b2ef7cb53d7f6ee49e28caf563c194931b5968bdbeace4097b78311",
+          "trace_sha256": "d9f21abe842773dc6d41fd1732a84e6e166d70031bb3eb358778c54e80863c64",
+          "event_order_and_values": {
+            "equal_on_this_prefix": false,
+            "observed_oe_driven_pairs": [
+              [
+                262144,
+                0
+              ]
+            ],
+            "specified_oe_driven_pairs": [
+              [
+                262144,
+                0
+              ],
+              [
+                262144,
+                262144
+              ]
+            ]
+          }
+        },
+        "criterion": "Smallest common post-start High and Low on the 500,000 ps digital grid with output settled by the earliest permitted next edge.",
+        "excluded": "Non-grid phases, shorter initial Low, extra external ports or host traffic, independent asymmetric High and Low bounds, and physical timing.",
+        "full_rtl_projection_proof": "NOT_PROVED",
+        "initial_low_half_cycles": 256,
+        "late_target_continuous_replay": {
+          "final_driven_value": 262144,
+          "final_oe": 262144,
+          "half_cycles": 835,
+          "scope": "Finite replay on continuous official RTL, with no restore or omitted state. All pad enables and all driven bits checked after every half-clock.",
+          "status": "PASS",
+          "stimulus_sha256": "33a06d43c1c2fcbdf1d180f2b667b0bd940f4495a4e217635f964da6e7dd015a",
+          "trace_sha256": "90a4b07c975aa4a0ba9456e0fe8e598ff7822f1985078c4d4e669e0060581878",
+          "event_order_and_values": {
+            "equal_on_this_prefix": true,
+            "observed_oe_driven_pairs": [
+              [
+                262144,
+                0
+              ],
+              [
+                262144,
+                262144
+              ]
+            ],
+            "specified_oe_driven_pairs": [
+              [
+                262144,
+                0
+              ],
+              [
+                262144,
+                262144
+              ]
+            ]
+          }
+        },
+        "mapped_max_observed_offset_ps": 1000,
+        "maximum_output_response_half_cycles": 110,
+        "minimum_half_cycles": 110,
+        "minimum_like_polarity_edge_interval_ps": 110000000,
+        "minimum_ps": 55000000,
+        "probes": [
+          {
+            "half_cycles": 256,
+            "status": "PASS"
+          },
+          {
+            "half_cycles": 128,
+            "status": "PASS"
+          },
+          {
+            "half_cycles": 64,
+            "status": "FAIL"
+          },
+          {
+            "half_cycles": 96,
+            "status": "FAIL"
+          },
+          {
+            "half_cycles": 112,
+            "status": "PASS"
+          },
+          {
+            "half_cycles": 104,
+            "status": "FAIL"
+          },
+          {
+            "half_cycles": 108,
+            "status": "FAIL"
+          },
+          {
+            "half_cycles": 110,
+            "status": "PASS"
+          },
+          {
+            "half_cycles": 109,
+            "status": "FAIL"
+          }
+        ],
+        "proof_basis": "Unbounded on the projected official digital checkpoint model under the stated contract. The bridge guards removal of x31. Independent formal equivalence of every omitted RTL state bit remains unproved.",
+        "reachable_boundaries": 841,
+        "startup_difference": {
+          "expected_oe": 262144,
+          "external": 0,
+          "half_cycle_after_start": 1,
+          "official_oe": 0
+        },
+        "status": "PASS",
+        "unique_official_transitions_across_probes": 8023
+      }
+    }
+  ]
+}

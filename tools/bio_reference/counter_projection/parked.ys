@@ -1,0 +1,15 @@
+read_json core.json
+hierarchy -check -top picorv32
+# A clocked core reset establishes fetch with the boot stack write to x2.
+sat -verify -set resetn 0 -prove cpu_state.d 64 -prove latched_rd.d 2
+# With a core reset asserted, an arbitrary previous instruction cannot stall
+# on FIFO/events or drive GPIO. The unqualified Quantum read can still assert.
+sat -verify -set resetn 0 -prove regfifo_rd 0 -prove regfifo_wr 0 -prove stalling_for_event 0 -prove gpio_set_valid 0 -prove gpio_clr_valid 0 -prove gpdir_set_valid 0 -prove gpdir_clr_valid 0 -prove event_set_valid 0 -prove event_clr_valid 0
+sat -falsify -set resetn 0 -prove quanta_halt 0 -show resetn,quanta_halt,decoded_rs1,decoded_rs2 -dump_json reset-quantum.json
+# Any frozen register contents with this control predicate may be omitted on
+# the inactive core GPIO/FIFO/event strobe boundary while its clock stays off.
+sat -verify -set cpu_state 64 -set latched_rd.q 2 -prove gpio_set_valid 0 -prove gpio_clr_valid 0 -prove gpdir_set_valid 0 -prove gpdir_clr_valid 0 -prove event_set_valid 0 -prove event_clr_valid 0 -prove regfifo_wr 0 -prove regfifo_rd 0
+# The default two-state simulator starts a never-clocked core with no active FSM bit.
+sat -verify -set cpu_state 0 -prove gpio_set_valid 0 -prove gpio_clr_valid 0 -prove gpdir_set_valid 0 -prove gpdir_clr_valid 0 -prove event_set_valid 0 -prove event_clr_valid 0 -prove regfifo_wr 0 -prove regfifo_rd 0
+# A held clock alone does not prevent a level strobe. Keep the witness.
+sat -falsify -set resetn 1 -set cpu_state 64 -set latched_rd.q 21 -prove gpio_set_valid 0 -show cpu_state,latched_rd.q,resetn,gpio_set_valid -dump_json parked-active-write.json

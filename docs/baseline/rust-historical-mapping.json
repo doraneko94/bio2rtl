@@ -1,0 +1,662 @@
+{
+  "python_reference": "dfd4404c62a69fbb31668eb59855832d518548c9",
+  "reference_archive_sha256": "eef7b8ec42d0b7118d8093b6f97b057e6d8e48044413c3114f556c9acc2be499",
+  "native_frontend_sha256": "ab6dcab904c7a9e8e3d3dbfaf54edfc06f37dcf27441c450286d136b8c833545",
+  "budget_per_cli_stage": {
+    "timeout_s": 1800,
+    "virtual_memory_bytes_per_process": 8589934592
+  },
+  "migration_stage": "Share gate mapping and SystemVerilog emission across the three historical mapper commands",
+  "release_regression": {
+    "elapsed_s": 16.82,
+    "peak_rss_kib": 140348
+  },
+  "c_builds_and_signals": {
+    "elapsed_s": 10.92,
+    "peak_rss_kib": 140488
+  },
+  "timing_note": "The two corpora ran concurrently. Timings and Linux wait4 peak RSS were collected for compile-workspace and final verification separately. The outer 1800 s/8 GiB cap applies to each complete CLI build.",
+  "examples": {
+    "clock_divider_by4": {
+      "shipped_files_byte_identical": 19,
+      "mapped_core": {
+        "count": 12,
+        "by_type": {
+          "AND2_X1": 4,
+          "DEL4": 1,
+          "DFFR": 3,
+          "INV_X1": 1,
+          "NOR2": 1,
+          "OR2": 2
+        },
+        "area_um2": 42862.22
+      },
+      "with_support": {
+        "count": 16,
+        "by_type": {
+          "AND2_X1": 5,
+          "BUF_X4": 1,
+          "DEL4": 1,
+          "DFFR": 3,
+          "INV_X1": 1,
+          "INV_X2": 1,
+          "NAND2": 1,
+          "NOR2": 1,
+          "OR2": 2
+        },
+        "area_um2": 51526.06
+      },
+      "resources": {
+        "compile-workspace": {
+          "elapsed_s": 0.253069,
+          "peak_rss_kib": 16572
+        },
+        "verify-fullchip": {
+          "elapsed_s": 0.005832,
+          "peak_rss_kib": 11012
+        }
+      },
+      "c_generated": {
+        "same_input_reference_files_compared": 19,
+        "same_input_reference_files_with_byte_differences": [],
+        "resources": {
+          "compile-workspace": {
+            "elapsed_s": 0.301908,
+            "peak_rss_kib": 16348
+          },
+          "verify-fullchip": {
+            "elapsed_s": 0.006359,
+            "peak_rss_kib": 10880
+          }
+        },
+        "matched_additional_stage_outputs": 21,
+        "stage00_files_byte_identical": 11
+      },
+      "matched_additional_stage_outputs": 21,
+      "stage00_files_byte_identical": 11
+    },
+    "clock_divider_by4_75pct": {
+      "shipped_files_byte_identical": 19,
+      "mapped_core": {
+        "count": 11,
+        "by_type": {
+          "AND2_X1": 3,
+          "DEL4": 1,
+          "DFFR": 3,
+          "INV_X1": 2,
+          "NOR2": 1,
+          "OR2": 1
+        },
+        "area_um2": 40351.96
+      },
+      "with_support": {
+        "count": 15,
+        "by_type": {
+          "AND2_X1": 4,
+          "BUF_X4": 1,
+          "DEL4": 1,
+          "DFFR": 3,
+          "INV_X1": 2,
+          "INV_X2": 1,
+          "NAND2": 1,
+          "NOR2": 1,
+          "OR2": 1
+        },
+        "area_um2": 49015.8
+      },
+      "resources": {
+        "compile-workspace": {
+          "elapsed_s": 0.251959,
+          "peak_rss_kib": 16304
+        },
+        "verify-fullchip": {
+          "elapsed_s": 0.006257,
+          "peak_rss_kib": 11016
+        }
+      },
+      "c_generated": {
+        "same_input_reference_files_compared": 19,
+        "same_input_reference_files_with_byte_differences": [],
+        "resources": {
+          "compile-workspace": {
+            "elapsed_s": 0.270848,
+            "peak_rss_kib": 16432
+          },
+          "verify-fullchip": {
+            "elapsed_s": 0.005851,
+            "peak_rss_kib": 10756
+          }
+        },
+        "matched_additional_stage_outputs": 21,
+        "stage00_files_byte_identical": 11
+      },
+      "matched_additional_stage_outputs": 21,
+      "stage00_files_byte_identical": 11
+    },
+    "i2c_gpio_2bit": {
+      "shipped_files_byte_identical": 21,
+      "mapped_core": {
+        "count": 122,
+        "by_type": {
+          "AND2_X1": 16,
+          "AND3_X1": 14,
+          "AND4_X1": 14,
+          "CLKBUF_X4": 1,
+          "DEL4": 4,
+          "DFFR": 21,
+          "INV_X1": 3,
+          "INV_X4": 1,
+          "MUX2": 15,
+          "NAND2": 2,
+          "NAND3": 3,
+          "NAND4": 1,
+          "NOR2": 1,
+          "NOR3": 5,
+          "OR2": 10,
+          "OR3": 4,
+          "OR4": 1,
+          "XNOR2": 1,
+          "XOR2": 5
+        },
+        "area_um2": 422625.12
+      },
+      "with_support": {
+        "count": 135,
+        "by_type": {
+          "AND2_X1": 18,
+          "AND3_X1": 14,
+          "AND4_X1": 14,
+          "BUF_X1": 3,
+          "BUF_X2": 3,
+          "BUF_X4": 2,
+          "CLKBUF_X4": 1,
+          "DEL4": 4,
+          "DFFR": 21,
+          "INV_X1": 3,
+          "INV_X2": 1,
+          "INV_X4": 1,
+          "MUX2": 15,
+          "NAND2": 4,
+          "NAND3": 3,
+          "NAND4": 1,
+          "NOR2": 1,
+          "NOR3": 5,
+          "OR2": 10,
+          "OR3": 4,
+          "OR4": 1,
+          "XNOR2": 1,
+          "XOR2": 5
+        },
+        "area_um2": 450094.0
+      },
+      "resources": {
+        "compile-workspace": {
+          "elapsed_s": 7.35357,
+          "peak_rss_kib": 140348
+        },
+        "verify-fullchip": {
+          "elapsed_s": 0.011955,
+          "peak_rss_kib": 16640
+        }
+      },
+      "c_generated": {
+        "same_input_reference_files_compared": 21,
+        "same_input_reference_files_with_byte_differences": [
+          "i2c_gpio_2bit.structural.v",
+          "physical_dhir_v18_stage7.json",
+          "GLOBAL_SEMANTIC_MAP_PROOF.json",
+          "SELECTED_PHYSICAL_MAP_PROOF.json",
+          "spice/i2c_gpio_2bit_core.spice",
+          "xschem/i2c_gpio_2bit_core.sch"
+        ],
+        "resources": {
+          "compile-workspace": {
+            "elapsed_s": 9.687564,
+            "peak_rss_kib": 140488
+          },
+          "verify-fullchip": {
+            "elapsed_s": 0.0179,
+            "peak_rss_kib": 16624
+          }
+        },
+        "i2c_control_equivalence": {
+          "status": "PASS",
+          "transitions": 6144,
+          "identical_contracts": 7
+        },
+        "matched_additional_stage_outputs": 26,
+        "stage00_files_byte_identical": 11
+      },
+      "matched_additional_stage_outputs": 26,
+      "stage00_files_byte_identical": 11
+    },
+    "serial_pattern_1101": {
+      "shipped_files_byte_identical": 19,
+      "mapped_core": {
+        "count": 29,
+        "by_type": {
+          "AND2_X1": 11,
+          "AND3_X1": 1,
+          "DEL4": 1,
+          "DFFR": 7,
+          "INV_X1": 2,
+          "NAND2": 1,
+          "NOR2": 3,
+          "OR2": 2,
+          "OR3": 1
+        },
+        "area_um2": 95521.34
+      },
+      "with_support": {
+        "count": 33,
+        "by_type": {
+          "AND2_X1": 12,
+          "AND3_X1": 1,
+          "BUF_X4": 1,
+          "DEL4": 1,
+          "DFFR": 7,
+          "INV_X1": 2,
+          "INV_X2": 1,
+          "NAND2": 2,
+          "NOR2": 3,
+          "OR2": 2,
+          "OR3": 1
+        },
+        "area_um2": 104185.18
+      },
+      "resources": {
+        "compile-workspace": {
+          "elapsed_s": 0.262797,
+          "peak_rss_kib": 17720
+        },
+        "verify-fullchip": {
+          "elapsed_s": 0.005953,
+          "peak_rss_kib": 11052
+        }
+      },
+      "c_generated": {
+        "same_input_reference_files_compared": 19,
+        "same_input_reference_files_with_byte_differences": [],
+        "resources": {
+          "compile-workspace": {
+            "elapsed_s": 0.242636,
+            "peak_rss_kib": 17860
+          },
+          "verify-fullchip": {
+            "elapsed_s": 0.005189,
+            "peak_rss_kib": 10800
+          }
+        },
+        "matched_additional_stage_outputs": 21,
+        "stage00_files_byte_identical": 11
+      },
+      "matched_additional_stage_outputs": 21,
+      "stage00_files_byte_identical": 11
+    },
+    "set_after_3_rises": {
+      "shipped_files_byte_identical": 19,
+      "mapped_core": {
+        "count": 16,
+        "by_type": {
+          "AND2_X1": 5,
+          "AND3_X1": 1,
+          "DEL4": 1,
+          "DFFR": 3,
+          "INV_X1": 2,
+          "NOR2": 1,
+          "OR2": 2,
+          "OR3": 1
+        },
+        "area_um2": 51870.36
+      },
+      "with_support": {
+        "count": 20,
+        "by_type": {
+          "AND2_X1": 6,
+          "AND3_X1": 1,
+          "BUF_X4": 1,
+          "DEL4": 1,
+          "DFFR": 3,
+          "INV_X1": 2,
+          "INV_X2": 1,
+          "NAND2": 1,
+          "NOR2": 1,
+          "OR2": 2,
+          "OR3": 1
+        },
+        "area_um2": 60534.2
+      },
+      "resources": {
+        "compile-workspace": {
+          "elapsed_s": 0.251362,
+          "peak_rss_kib": 16568
+        },
+        "verify-fullchip": {
+          "elapsed_s": 0.004847,
+          "peak_rss_kib": 11016
+        }
+      },
+      "c_generated": {
+        "same_input_reference_files_compared": 19,
+        "same_input_reference_files_with_byte_differences": [],
+        "resources": {
+          "compile-workspace": {
+            "elapsed_s": 0.228727,
+            "peak_rss_kib": 17092
+          },
+          "verify-fullchip": {
+            "elapsed_s": 0.004475,
+            "peak_rss_kib": 11016
+          }
+        },
+        "matched_additional_stage_outputs": 21,
+        "stage00_files_byte_identical": 11
+      },
+      "matched_additional_stage_outputs": 21,
+      "stage00_files_byte_identical": 11
+    }
+  },
+  "shipped_signal_results": "byte-identical",
+  "c_signal_results": "identical",
+  "historical_mapper_comparison": {
+    "checks": "Exit status, final error, file set, netlist, JSON metadata, cost report and stdout compared with fixed Python. The three compatibility launchers also ran with Python site packages disabled.",
+    "launcher_match": {
+      "1": true,
+      "2": true,
+      "3": true
+    },
+    "cases": {
+      "bio_sim_demo-max_savings/1": {
+        "code": 1,
+        "stdout": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "files": {},
+        "error": "TypeError: argument of type 'N' is not iterable"
+      },
+      "bio_sim_demo-max_savings/2": {
+        "code": 1,
+        "stdout": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "files": {},
+        "error": "TypeError: argument of type 'N' is not iterable"
+      },
+      "bio_sim_demo-max_savings/3": {
+        "code": 1,
+        "stdout": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "files": {},
+        "error": "TypeError: argument of type 'N' is not iterable"
+      },
+      "bio_sim_demo-best_efficiency/1": {
+        "code": 1,
+        "stdout": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "files": {},
+        "error": "TypeError: argument of type 'N' is not iterable"
+      },
+      "bio_sim_demo-best_efficiency/2": {
+        "code": 1,
+        "stdout": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "files": {},
+        "error": "TypeError: argument of type 'N' is not iterable"
+      },
+      "bio_sim_demo-best_efficiency/3": {
+        "code": 1,
+        "stdout": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "files": {},
+        "error": "TypeError: argument of type 'N' is not iterable"
+      },
+      "release_regression-max_savings/1": {
+        "code": 1,
+        "stdout": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "files": {},
+        "error": "TypeError: argument of type 'N' is not iterable"
+      },
+      "release_regression-max_savings/2": {
+        "code": 1,
+        "stdout": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "files": {},
+        "error": "TypeError: argument of type 'N' is not iterable"
+      },
+      "release_regression-max_savings/3": {
+        "code": 1,
+        "stdout": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "files": {},
+        "error": "TypeError: argument of type 'N' is not iterable"
+      },
+      "release_regression-best_efficiency/1": {
+        "code": 1,
+        "stdout": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "files": {},
+        "error": "TypeError: argument of type 'N' is not iterable"
+      },
+      "release_regression-best_efficiency/2": {
+        "code": 1,
+        "stdout": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "files": {},
+        "error": "TypeError: argument of type 'N' is not iterable"
+      },
+      "release_regression-best_efficiency/3": {
+        "code": 1,
+        "stdout": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "files": {},
+        "error": "TypeError: argument of type 'N' is not iterable"
+      },
+      "hold/1": {
+        "code": 0,
+        "stdout": "00235bdd19e8210d58f4ccca750728865d359bc78bf907e8e14297f77a668cf4",
+        "files": {
+          "meta.json": "daec5fbbbe544104b2ee487669e360f529f5551d451f9a0ecbd47567b8c8265d",
+          "out.v": "41d0a487337c8e66252a28e40506b842dab8b9421d02276edfd20f6d6f0cafef",
+          "report": "00235bdd19e8210d58f4ccca750728865d359bc78bf907e8e14297f77a668cf4"
+        }
+      },
+      "hold/2": {
+        "code": 0,
+        "stdout": "f532f731c8d89b68b688f5d356a3cd8c2498cddc5dae131bd28bb5d7b1be3984",
+        "files": {
+          "meta.json": "bd41156e1c6d2fca585e3dfc7615b472537e708aaff1b61a263c18a54ff59dba",
+          "out.v": "41d0a487337c8e66252a28e40506b842dab8b9421d02276edfd20f6d6f0cafef",
+          "report": "f532f731c8d89b68b688f5d356a3cd8c2498cddc5dae131bd28bb5d7b1be3984"
+        }
+      },
+      "hold/3": {
+        "code": 0,
+        "stdout": "f852a4be5464de47f376512c153c9bd0f664b0e307e0c8bbfe6fb25cde6a7687",
+        "files": {
+          "meta.json": "189c445afd7fec4858c0920f52c2a5490056fc26e48058332dea5d23ec78a0a4",
+          "out.v": "fee337b70fd87333a370ebf8df4e7798bf92f821f438bfb2c625cd4c910cd815",
+          "report": "f852a4be5464de47f376512c153c9bd0f664b0e307e0c8bbfe6fb25cde6a7687"
+        }
+      },
+      "gates/1": {
+        "code": 0,
+        "stdout": "2c2cfd307dc1c23061719bccae4a90f40ef2839f6de070c360c9f39d3747d819",
+        "files": {
+          "meta.json": "cbef2cd580fa05b9cf1486645b3ca491171090fa44adefa4efe181a92c285096",
+          "out.v": "0e82fc85b32037ed85f4ff1437156cc0f6cceaf6046e70fc8bc2edc9dbae1df6",
+          "report": "2c2cfd307dc1c23061719bccae4a90f40ef2839f6de070c360c9f39d3747d819"
+        }
+      },
+      "gates/2": {
+        "code": 0,
+        "stdout": "ba17372ce51d4ae006680413aa942aa1a741b4d1bc85e4270d18180d6c4deb4c",
+        "files": {
+          "meta.json": "a877cf2494fa052ce4f93da3ba7b03848f2db802ea3713dd474ff880efbe6b4f",
+          "out.v": "4b8078628e6957734cb9f6bd98ad69726ecc7bf20e7fe0ccb62364222be62acf",
+          "report": "ba17372ce51d4ae006680413aa942aa1a741b4d1bc85e4270d18180d6c4deb4c"
+        }
+      },
+      "gates/3": {
+        "code": 0,
+        "stdout": "f1191bbc0e4bf9b8277bba595fc7da8c94b9f1af96a06e3d20661349c5a1dba8",
+        "files": {
+          "meta.json": "a363dfb4f3e03e798cce08192442e40a9f58e7c3b3b49b816c6ada3fd5eed591",
+          "out.v": "5c1e0bdf38f5d6d11314c3208128c61f93372ae95ef1486c6ab9b96cbfa791bc",
+          "report": "f1191bbc0e4bf9b8277bba595fc7da8c94b9f1af96a06e3d20661349c5a1dba8"
+        }
+      },
+      "arithmetic/1": {
+        "code": 1,
+        "stdout": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "files": {},
+        "error": "TypeError: argument of type 'N' is not iterable"
+      },
+      "arithmetic/2": {
+        "code": 1,
+        "stdout": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "files": {},
+        "error": "TypeError: argument of type 'N' is not iterable"
+      },
+      "arithmetic/3": {
+        "code": 1,
+        "stdout": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "files": {},
+        "error": "TypeError: argument of type 'N' is not iterable"
+      },
+      "add/1": {
+        "code": 0,
+        "stdout": "eaa67b7fc1c0e618cc5a9849bd75416a60b4396cf5a9c6dbb110a722f43ad0dd",
+        "files": {
+          "meta.json": "009830e37ce2d5a770c2b330901f2d88b31a62b97decd05ade3af145c04c45b2",
+          "out.v": "b6b4dee5eebe439e578cd0476d211ffdbde40735ea57cb8624b50586368287ba",
+          "report": "eaa67b7fc1c0e618cc5a9849bd75416a60b4396cf5a9c6dbb110a722f43ad0dd"
+        }
+      },
+      "add/2": {
+        "code": 0,
+        "stdout": "bc6efd4aae37e9e5fe27538904549814c95194b31b5734a4993b114ac69c8c6e",
+        "files": {
+          "meta.json": "9f0132861bc5eed3b0736c40d9ffd1823e178e200b42accb8e2c5a691e000cba",
+          "out.v": "b6b4dee5eebe439e578cd0476d211ffdbde40735ea57cb8624b50586368287ba",
+          "report": "bc6efd4aae37e9e5fe27538904549814c95194b31b5734a4993b114ac69c8c6e"
+        }
+      },
+      "add/3": {
+        "code": 0,
+        "stdout": "8ca5c5777e44f0f6bfa52a0d6dab5431886e0c851f403dfdea927e2d56ffe51a",
+        "files": {
+          "meta.json": "63dd0f22aaef64fefd5fca28f660495002aa2a27454dece2d33f53d22c07f1c3",
+          "out.v": "7e35d0c450d743a3b15a445288b24bef2573bd6a283add621c571317e036bfb7",
+          "report": "8ca5c5777e44f0f6bfa52a0d6dab5431886e0c851f403dfdea927e2d56ffe51a"
+        }
+      },
+      "aliases/1": {
+        "code": 0,
+        "stdout": "afe3d90663571ffceed24ae8ac25d5fab6769f1be85f379b27b3381b402e64e6",
+        "files": {
+          "meta.json": "7afacebadf180b21d59b5285ee19423a5b5f530a10d461035ae85bd87d224f96",
+          "out.v": "362f932b052507c626e3ed8ec6bd61b216609ee823037576ca721187d97cf528",
+          "report": "afe3d90663571ffceed24ae8ac25d5fab6769f1be85f379b27b3381b402e64e6"
+        }
+      },
+      "aliases/2": {
+        "code": 0,
+        "stdout": "b3eb1813269cb6a364afb6f7ce7d642da7d88f975fefb76ba24451959a157b51",
+        "files": {
+          "meta.json": "65be5f91eee0ea8086fb8074bc9d1149173d1f5258252f70fda6b5c744f90f99",
+          "out.v": "d4be350fdeafec7b7eecdf9516efb12885a89eebd51d2ba7b3dfba68287669f2",
+          "report": "b3eb1813269cb6a364afb6f7ce7d642da7d88f975fefb76ba24451959a157b51"
+        }
+      },
+      "aliases/3": {
+        "code": 0,
+        "stdout": "4d0803913d16dfe1c060e479a87c730ceb339729c24f4016258ef115dced991d",
+        "files": {
+          "meta.json": "464e149e69cbd0bd708cd89fdc91638b5a2513bed8c1bdd8bbd9bc490bfe1403",
+          "out.v": "7d93b7f678df8ea379dfc8b28f4dac828f2495b0c5ea357295cded68d33b6365",
+          "report": "4d0803913d16dfe1c060e479a87c730ceb339729c24f4016258ef115dced991d"
+        }
+      },
+      "mux/1": {
+        "code": 0,
+        "stdout": "8c21ea5fc01cae588df7b093a438a5903bf6bb64c6bccbe7f71e48b052c3877c",
+        "files": {
+          "meta.json": "dabe292082ccd9227a6f5de98327887dadabd3274904bc4f8c6f5768318135f8",
+          "out.v": "8105875c39cd6551d9eb69c76901497c23999e850b6dffd958ec1c8e95c48499",
+          "report": "8c21ea5fc01cae588df7b093a438a5903bf6bb64c6bccbe7f71e48b052c3877c"
+        }
+      },
+      "mux/2": {
+        "code": 0,
+        "stdout": "ecbf9159ce8819d771a16b465ce700b31a2e63500e2d225df82a3c36fd848de1",
+        "files": {
+          "meta.json": "746a5ae3e5bff7d13dbec9a723ba7fc2299daabd388d06d7b47410c3759a9f02",
+          "out.v": "bfcfbca98ccc64e64b02b0ef632a69dfa33371c8f9a6e3bc7ea27772016a3572",
+          "report": "ecbf9159ce8819d771a16b465ce700b31a2e63500e2d225df82a3c36fd848de1"
+        }
+      },
+      "mux/3": {
+        "code": 0,
+        "stdout": "f36b57df4b1cb0b7ec04db2b481a8e3caeb095945f34a032ae04925a63dae587",
+        "files": {
+          "meta.json": "3b461a83f7682888346cbf51a0c3f60bab07985250a5fbe6012210f55bfa4d07",
+          "out.v": "edc1f950781237a3afeb0dbe0e673dc980785c2ae574bff743ed23f311ff3f5a",
+          "report": "f36b57df4b1cb0b7ec04db2b481a8e3caeb095945f34a032ae04925a63dae587"
+        }
+      },
+      "partial/1": {
+        "code": 0,
+        "stdout": "69cbb07e4b8d160ae852afa66b32dcafaa03ef356662cb10b8f1eb7aa25dc448",
+        "files": {
+          "meta.json": "8951837f32e3bde2cc7a79b9479bee983dfca15d07822416aeb6d16e3335a8ed",
+          "out.v": "15491e1f9257fdde1463db6edd5d9a67ad89c3ce0531f8982a5fa6c34accd9f0",
+          "report": "69cbb07e4b8d160ae852afa66b32dcafaa03ef356662cb10b8f1eb7aa25dc448"
+        }
+      },
+      "partial/2": {
+        "code": 1,
+        "stdout": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "files": {},
+        "error": "KeyError: 'unknown primary bit extra[1]'"
+      },
+      "partial/3": {
+        "code": 1,
+        "stdout": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "files": {},
+        "error": "KeyError: 'unknown primary bit extra[1]'"
+      },
+      "short/1": {
+        "code": 1,
+        "stdout": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "files": {},
+        "error": "IndexError: tuple index out of range"
+      },
+      "short/2": {
+        "code": 1,
+        "stdout": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "files": {},
+        "error": "AssertionError"
+      },
+      "short/3": {
+        "code": 1,
+        "stdout": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "files": {},
+        "error": "AssertionError"
+      },
+      "rich/1": {
+        "code": 0,
+        "stdout": "685a1a210812237933ab800982fcf745381aa74dc7ac8646451dd04e1203bde6",
+        "files": {
+          "meta.json": "0d340b259f218dcf4f54de7c319c6499654cedf410dba33c10370cd0ac689d38",
+          "out.v": "171924acbb0b5adc85bb732e7097bf140886e3c606acb0f71c42aec47fe3ffa4",
+          "report": "685a1a210812237933ab800982fcf745381aa74dc7ac8646451dd04e1203bde6"
+        }
+      },
+      "rich/2": {
+        "code": 0,
+        "stdout": "07a23db8f1ab11ad55dfdaf40c2bad9d863474fe0bb2e60c685a51b147df7acf",
+        "files": {
+          "meta.json": "c0469ef710884b8332f7a4544cbe7ddc93cbb0cfb0c17517ed0bad9b49d41a12",
+          "out.v": "99465ee9211121113adcd85835a5c48a202202128248276c2dd185fa935d1a3e",
+          "report": "07a23db8f1ab11ad55dfdaf40c2bad9d863474fe0bb2e60c685a51b147df7acf"
+        }
+      },
+      "rich/3": {
+        "code": 0,
+        "stdout": "93e43673391860493eaa7a1701f5cdcb7d2108762958d0aae4ee8ac81a54722e",
+        "files": {
+          "meta.json": "622198cdc8cafa4a9266fff7dff29a948dadd7f04c0f947794eaa2b385320d0d",
+          "out.v": "e653ed171f27bd4a2b1a4e866ab7f63523a19fb053c10052d282bf5b8485fd69",
+          "report": "93e43673391860493eaa7a1701f5cdcb7d2108762958d0aae4ee8ac81a54722e"
+        }
+      }
+    }
+  }
+}

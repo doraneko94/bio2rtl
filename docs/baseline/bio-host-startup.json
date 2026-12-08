@@ -1,0 +1,786 @@
+{
+  "date": "2026-12-04",
+  "reference": {
+    "bio-sim": "7e9c9615e1c900c7ddae1c4645a87078b217abc3",
+    "xous-core": "96ea02190b47568068e36793f96078f8274b035a",
+    "bio-loader": "a827a3c944c44c1b507e4eab55c76fc67871a8ca"
+  },
+  "tests": {
+    "passed": {
+      "previous_all": 108,
+      "previous_default": 106,
+      "current_before": 108,
+      "current_after": 109
+    },
+    "ignored": 0,
+    "omitted_by_default_target_selection": [
+      "tests::rejects_truncated_out_of_order_and_overlong_traces",
+      "tests::retains_initial_pin_direction_and_exact_transition_cycles"
+    ],
+    "added_in_this_change": [
+      "host_image_preserves_halfwords_and_respects_the_selected_load_extent"
+    ],
+    "lost": [],
+    "saved_log": "retested.log"
+  },
+  "scope": {
+    "arbitrary_original_startup": "FAIL, 5/5 original firmware; see wide-unloaded-ram.json and unused-core-startup.json",
+    "prepared_whole_circuit_unbounded": "NOT_PROVED, 0/5: pending memory-response coupling at first fetch, initial I/O relation and full synchronized transaction composition",
+    "stronger_free_reset_bus": "NOT_PROVED: one overapproximated first instruction boundary permits a resource strobe. No reachability or silicon counterexample established.",
+    "real_device": "not attached; positive FIFO marker only simulated",
+    "measurements": "GNU time wall seconds and per-process maximum resident KiB. Multiple independently timed process peaks must not be added."
+  },
+  "lemmas": {
+    "host": {
+      "status": "PASS",
+      "scope": "Disabled bank APB port through registered-RAM instance pins; arbitrary sync flops before eight idle edges, stable address/data through eight setup and eight access edges. Exactly one intended full-word write; reads and unselected banks have zero writes after drain. At the end of read access each of four bank selections returns the full word through the official capture and priority mux given the proved synchronous RAM read. Includes all input addresses and data; excludes gate/DFT timing and physical CDC.",
+      "measurement": {
+        "proof": {
+          "elapsed_seconds": 5.98,
+          "peak_rss_KiB": 114244
+        }
+      }
+    },
+    "ram": {
+      "status": "PASS",
+      "initial_memory": "arbitrary",
+      "words": 1024,
+      "bits_per_word": 32,
+      "scope": "At effective macro clocks: complete ordered writes establish any image, reads and idle cycles preserve every word, synchronous readback matches. No processor reset or host bus timing assumption is discharged by this lemma.",
+      "dropped_write_bit": "counterexample",
+      "measurement": {
+        "model": {
+          "elapsed_seconds": 0.13,
+          "peak_rss_KiB": 14796
+        },
+        "proof": {
+          "elapsed_seconds": 0.03,
+          "peak_rss_KiB": 32640
+        }
+      }
+    },
+    "clock": {
+      "status": "PASS",
+      "scope": "Digital reset/clock overlap from specified SFR crossing waveform, internal bypass divider, arbitrary prior flops and raw Quantum request. Does not prove generation of this waveform by APB, initial memory responses or progress of a running program.",
+      "measurement": {
+        "proof": {
+          "elapsed_seconds": 1.31,
+          "peak_rss_KiB": 115396
+        }
+      }
+    },
+    "apb_reset": {
+      "status": "PASS",
+      "scope": "From unknown SFR, CDC, enable and gate flops, an APB start-all word after chip reset delivers at least one effective CPU reset rising edge and later leaves enable asserted and reset released. One symmetric bank, ratio 8, internal undivided Quantum, unconstrained FIFO status and raw Quantum. No claim for read-response state, other clock ratios or hardware timing.",
+      "measurement": {
+        "apb": {
+          "elapsed_seconds": 5.54,
+          "peak_rss_KiB": 605764
+        }
+      }
+    },
+    "marker": {
+      "status": "PASS",
+      "scope": "Finite official pin-level chip simulation of a normal core0 startup with an allocated empty FIFO0. One marker read, queue empty 256 clocks later.",
+      "device": "not measured",
+      "measurement": {
+        "resources": {
+          "elapsed_seconds": 0.23,
+          "peak_rss_KiB": 9856
+        }
+      }
+    }
+  },
+  "cases": {
+    "count32": {
+      "mapped_core": {
+        "area_um2": 1027992.16,
+        "by_type": {
+          "AND2_X1": 59,
+          "DFFR": 40,
+          "INV_X1": 8,
+          "MUX2": 136,
+          "OR2": 5,
+          "XOR2": 33
+        },
+        "count": 281
+      },
+      "mapped_pin_contract": "PASS",
+      "build": {
+        "elapsed_seconds": 2.2,
+        "peak_rss_KiB": 61764
+      },
+      "mapped_proof": {
+        "elapsed_seconds": 5.16,
+        "peak_rss_KiB": 230620
+      },
+      "full-bank": {
+        "load": {
+          "byte_order": "little",
+          "byte_range": [
+            0,
+            4096
+          ],
+          "fill_byte_range": [
+            148,
+            4096
+          ],
+          "fill_halfword": 40961,
+          "outside_image": [
+            4096,
+            4096
+          ],
+          "ranges": "half-open",
+          "sha256": "d481b6c3b225055b4c63afa45819f4bb337050104937f3ac5708c7f504f6b258",
+          "word_bytes": 4
+        },
+        "firmware_sha256": "d266feadf283a3287430538d97311c606e2f290da49eebe67baa666b23e3d6c1",
+        "cpu_cutpoints": 37,
+        "cpu_status": "PASS",
+        "initial_response_flops_arbitrary": false,
+        "elaboration": {
+          "elapsed_seconds": 6.56,
+          "peak_rss_KiB": 71860
+        },
+        "cpu_proof": {
+          "elapsed_seconds": 2.41,
+          "peak_rss_KiB": 75520
+        },
+        "finite_replay": {
+          "firmware_sha256": "d266feadf283a3287430538d97311c606e2f290da49eebe67baa666b23e3d6c1",
+          "load_image_sha256": "d481b6c3b225055b4c63afa45819f4bb337050104937f3ac5708c7f504f6b258",
+          "pins_sha256": "71cdc563830f4025243422fa29cf2f4b377a27be5f9616e5d2fe7de72b74c3c3",
+          "program": "count32",
+          "sampled_cycles": 160416,
+          "scope": "finite official BIO waveform, 1 MHz; post-initialization handshakes",
+          "status": "PASS",
+          "transactions": 308
+        },
+        "simulation": {
+          "elapsed_seconds": 1.23,
+          "peak_rss_KiB": 9868
+        },
+        "finite_readback": {
+          "status": "PASS",
+          "core": 0,
+          "bytes_checked": 4096,
+          "scope": "one finite full-image APB readback in official bio-sim"
+        },
+        "readback_resources": {
+          "elapsed_seconds": 0.36,
+          "peak_rss_KiB": 6272
+        }
+      },
+      "dabao-console": {
+        "load": {
+          "byte_order": "little",
+          "byte_range": [
+            0,
+            3840
+          ],
+          "fill_byte_range": [
+            148,
+            3840
+          ],
+          "fill_halfword": 0,
+          "outside_image": [
+            3840,
+            4096
+          ],
+          "ranges": "half-open",
+          "sha256": "bed1b36d39512a32d6db1dec82dc12af3bb4d3accc4c186eb504391c518951e2",
+          "word_bytes": 4
+        },
+        "firmware_sha256": "d266feadf283a3287430538d97311c606e2f290da49eebe67baa666b23e3d6c1",
+        "cpu_cutpoints": 37,
+        "cpu_status": "PASS",
+        "initial_response_flops_arbitrary": false,
+        "elaboration": {
+          "elapsed_seconds": 4.5,
+          "peak_rss_KiB": 73040
+        },
+        "cpu_proof": {
+          "elapsed_seconds": 1.97,
+          "peak_rss_KiB": 75648
+        },
+        "finite_replay": {
+          "firmware_sha256": "d266feadf283a3287430538d97311c606e2f290da49eebe67baa666b23e3d6c1",
+          "load_image_sha256": "bed1b36d39512a32d6db1dec82dc12af3bb4d3accc4c186eb504391c518951e2",
+          "pins_sha256": "5cb99c06e1908a1e0ab1bbeeec18f2ef408eb64d68c929d58e426b8c93cdf04e",
+          "program": "count32",
+          "sampled_cycles": 160416,
+          "scope": "finite official BIO waveform, 1 MHz; post-initialization handshakes",
+          "status": "PASS",
+          "transactions": 308
+        },
+        "simulation": {
+          "elapsed_seconds": 1.21,
+          "peak_rss_KiB": 9872
+        },
+        "finite_readback": {
+          "status": "PASS",
+          "core": 0,
+          "bytes_checked": 3840,
+          "scope": "one finite full-image APB readback in official bio-sim"
+        },
+        "readback_resources": {
+          "elapsed_seconds": 0.36,
+          "peak_rss_KiB": 6272
+        }
+      }
+    },
+    "count64": {
+      "mapped_core": {
+        "area_um2": 2228578.78,
+        "by_type": {
+          "AND2_X1": 115,
+          "DFFR": 72,
+          "INV_X1": 9,
+          "MUX2": 320,
+          "OR2": 37,
+          "XOR2": 65
+        },
+        "count": 618
+      },
+      "mapped_pin_contract": "PASS",
+      "build": {
+        "elapsed_seconds": 7.46,
+        "peak_rss_KiB": 78640
+      },
+      "mapped_proof": {
+        "elapsed_seconds": 11.87,
+        "peak_rss_KiB": 378744
+      },
+      "full-bank": {
+        "load": {
+          "byte_order": "little",
+          "byte_range": [
+            0,
+            4096
+          ],
+          "fill_byte_range": [
+            172,
+            4096
+          ],
+          "fill_halfword": 40961,
+          "outside_image": [
+            4096,
+            4096
+          ],
+          "ranges": "half-open",
+          "sha256": "5f0c4f830885df44ece906bed1fea7fc9972bdd65f4c3f3758da0fd6a925bae5",
+          "word_bytes": 4
+        },
+        "firmware_sha256": "61b4c4f633cb8b4cdb8d63d83c36f9a6d7c57a0890e3b87bbf94f44840b7b223",
+        "cpu_cutpoints": 43,
+        "cpu_status": "PASS",
+        "initial_response_flops_arbitrary": false,
+        "elaboration": {
+          "elapsed_seconds": 4.8,
+          "peak_rss_KiB": 73896
+        },
+        "cpu_proof": {
+          "elapsed_seconds": 2.21,
+          "peak_rss_KiB": 74496
+        },
+        "finite_replay": {
+          "firmware_sha256": "61b4c4f633cb8b4cdb8d63d83c36f9a6d7c57a0890e3b87bbf94f44840b7b223",
+          "load_image_sha256": "5f0c4f830885df44ece906bed1fea7fc9972bdd65f4c3f3758da0fd6a925bae5",
+          "pins_sha256": "026c883c9311d2bfdac0884d964962df5f877361cf24dec5072498e7a9a1d2ed",
+          "program": "count64",
+          "sampled_cycles": 160416,
+          "scope": "finite official BIO waveform, 1 MHz; post-initialization handshakes",
+          "status": "PASS",
+          "transactions": 308
+        },
+        "simulation": {
+          "elapsed_seconds": 1.06,
+          "peak_rss_KiB": 9740
+        },
+        "finite_readback": {
+          "status": "PASS",
+          "core": 1,
+          "bytes_checked": 4096,
+          "scope": "one finite full-image APB readback in official bio-sim"
+        },
+        "readback_resources": {
+          "elapsed_seconds": 0.33,
+          "peak_rss_KiB": 6272
+        }
+      },
+      "dabao-console": {
+        "load": {
+          "byte_order": "little",
+          "byte_range": [
+            0,
+            3840
+          ],
+          "fill_byte_range": [
+            172,
+            3840
+          ],
+          "fill_halfword": 0,
+          "outside_image": [
+            3840,
+            4096
+          ],
+          "ranges": "half-open",
+          "sha256": "39ea310677c33e8d4ec57fd849d1ff030b9fca241f45b221ab4273051aa68a30",
+          "word_bytes": 4
+        },
+        "firmware_sha256": "61b4c4f633cb8b4cdb8d63d83c36f9a6d7c57a0890e3b87bbf94f44840b7b223",
+        "cpu_cutpoints": 43,
+        "cpu_status": "PASS",
+        "initial_response_flops_arbitrary": false,
+        "elaboration": {
+          "elapsed_seconds": 4.77,
+          "peak_rss_KiB": 73636
+        },
+        "cpu_proof": {
+          "elapsed_seconds": 2.09,
+          "peak_rss_KiB": 74624
+        },
+        "finite_replay": {
+          "firmware_sha256": "61b4c4f633cb8b4cdb8d63d83c36f9a6d7c57a0890e3b87bbf94f44840b7b223",
+          "load_image_sha256": "39ea310677c33e8d4ec57fd849d1ff030b9fca241f45b221ab4273051aa68a30",
+          "pins_sha256": "4cf925486662466bb8182364ac7416a7e9c0c80bb655b63c4ef4e4d980b75f2e",
+          "program": "count64",
+          "sampled_cycles": 160416,
+          "scope": "finite official BIO waveform, 1 MHz; post-initialization handshakes",
+          "status": "PASS",
+          "transactions": 308
+        },
+        "simulation": {
+          "elapsed_seconds": 1.0,
+          "peak_rss_KiB": 9612
+        },
+        "finite_readback": {
+          "status": "PASS",
+          "core": 1,
+          "bytes_checked": 3840,
+          "scope": "one finite full-image APB readback in official bio-sim"
+        },
+        "readback_resources": {
+          "elapsed_seconds": 0.33,
+          "peak_rss_KiB": 6144
+        }
+      }
+    },
+    "count4x8": {
+      "mapped_core": {
+        "area_um2": 1132121.0,
+        "by_type": {
+          "AND2_X1": 49,
+          "DFFR": 40,
+          "INV_X1": 10,
+          "MUX2": 160,
+          "OR2": 17,
+          "XOR2": 34
+        },
+        "count": 310
+      },
+      "mapped_pin_contract": "PASS",
+      "build": {
+        "elapsed_seconds": 2.68,
+        "peak_rss_KiB": 62908
+      },
+      "mapped_proof": {
+        "elapsed_seconds": 5.91,
+        "peak_rss_KiB": 255724
+      },
+      "full-bank": {
+        "load": {
+          "byte_order": "little",
+          "byte_range": [
+            0,
+            4096
+          ],
+          "fill_byte_range": [
+            252,
+            4096
+          ],
+          "fill_halfword": 40961,
+          "outside_image": [
+            4096,
+            4096
+          ],
+          "ranges": "half-open",
+          "sha256": "a6e62855a15f863cd6bcb51d6c50609d24c96f3f5e0f860935e87833caddafc9",
+          "word_bytes": 4
+        },
+        "firmware_sha256": "2bba54aa5321cc5186f2444a5cf046bebd2f68e725ec4152570680120ef3cf93",
+        "cpu_cutpoints": 63,
+        "cpu_status": "PASS",
+        "initial_response_flops_arbitrary": false,
+        "elaboration": {
+          "elapsed_seconds": 5.05,
+          "peak_rss_KiB": 76560
+        },
+        "cpu_proof": {
+          "elapsed_seconds": 3.2,
+          "peak_rss_KiB": 75008
+        },
+        "finite_replay": {
+          "firmware_sha256": "2bba54aa5321cc5186f2444a5cf046bebd2f68e725ec4152570680120ef3cf93",
+          "load_image_sha256": "a6e62855a15f863cd6bcb51d6c50609d24c96f3f5e0f860935e87833caddafc9",
+          "pins_sha256": "fd788afdc62436c3156b7bfc1b7b23604be1007e1eb4816a797555309d78423a",
+          "program": "count4x8",
+          "sampled_cycles": 160416,
+          "scope": "finite official BIO waveform, 1 MHz; post-initialization handshakes",
+          "status": "PASS",
+          "transactions": 308
+        },
+        "simulation": {
+          "elapsed_seconds": 1.14,
+          "peak_rss_KiB": 9936
+        },
+        "finite_readback": {
+          "status": "PASS",
+          "core": 2,
+          "bytes_checked": 4096,
+          "scope": "one finite full-image APB readback in official bio-sim"
+        },
+        "readback_resources": {
+          "elapsed_seconds": 0.35,
+          "peak_rss_KiB": 6272
+        }
+      },
+      "dabao-console": {
+        "load": {
+          "byte_order": "little",
+          "byte_range": [
+            0,
+            3840
+          ],
+          "fill_byte_range": [
+            252,
+            3840
+          ],
+          "fill_halfword": 0,
+          "outside_image": [
+            3840,
+            4096
+          ],
+          "ranges": "half-open",
+          "sha256": "59462c339a152825d779a360622c31f0638ef3ac5e996ff196f175f0ea6019ff",
+          "word_bytes": 4
+        },
+        "firmware_sha256": "2bba54aa5321cc5186f2444a5cf046bebd2f68e725ec4152570680120ef3cf93",
+        "cpu_cutpoints": 63,
+        "cpu_status": "PASS",
+        "initial_response_flops_arbitrary": false,
+        "elaboration": {
+          "elapsed_seconds": 5.15,
+          "peak_rss_KiB": 76452
+        },
+        "cpu_proof": {
+          "elapsed_seconds": 3.46,
+          "peak_rss_KiB": 75392
+        },
+        "finite_replay": {
+          "firmware_sha256": "2bba54aa5321cc5186f2444a5cf046bebd2f68e725ec4152570680120ef3cf93",
+          "load_image_sha256": "59462c339a152825d779a360622c31f0638ef3ac5e996ff196f175f0ea6019ff",
+          "pins_sha256": "6e392e8e4fdf6ea536032be04af44c3074f93bf62dd334e6093697bba4d3925c",
+          "program": "count4x8",
+          "sampled_cycles": 160416,
+          "scope": "finite official BIO waveform, 1 MHz; post-initialization handshakes",
+          "status": "PASS",
+          "transactions": 308
+        },
+        "simulation": {
+          "elapsed_seconds": 1.12,
+          "peak_rss_KiB": 9872
+        },
+        "finite_readback": {
+          "status": "PASS",
+          "core": 2,
+          "bytes_checked": 3840,
+          "scope": "one finite full-image APB readback in official bio-sim"
+        },
+        "readback_resources": {
+          "elapsed_seconds": 0.29,
+          "peak_rss_KiB": 6144
+        }
+      }
+    },
+    "shift32": {
+      "mapped_core": {
+        "area_um2": 824016.32,
+        "by_type": {
+          "AND2_X1": 7,
+          "DFFR": 40,
+          "INV_X1": 8,
+          "MUX2": 136,
+          "OR2": 5,
+          "XOR2": 1
+        },
+        "count": 197
+      },
+      "mapped_pin_contract": "PASS",
+      "build": {
+        "elapsed_seconds": 1.54,
+        "peak_rss_KiB": 57920
+      },
+      "mapped_proof": {
+        "elapsed_seconds": 3.61,
+        "peak_rss_KiB": 213088
+      },
+      "full-bank": {
+        "load": {
+          "byte_order": "little",
+          "byte_range": [
+            0,
+            4096
+          ],
+          "fill_byte_range": [
+            160,
+            4096
+          ],
+          "fill_halfword": 40961,
+          "outside_image": [
+            4096,
+            4096
+          ],
+          "ranges": "half-open",
+          "sha256": "c9760f38a94dab8854537e7ced105cca2132e683025cf74e4dcc73f568877d33",
+          "word_bytes": 4
+        },
+        "firmware_sha256": "bfdaf2d242fc8a8e9b939630ec973ede3051fdf3dc976821f91bd48a9be69e48",
+        "cpu_cutpoints": 40,
+        "cpu_status": "PASS",
+        "initial_response_flops_arbitrary": false,
+        "elaboration": {
+          "elapsed_seconds": 4.5,
+          "peak_rss_KiB": 71208
+        },
+        "cpu_proof": {
+          "elapsed_seconds": 1.9,
+          "peak_rss_KiB": 73472
+        },
+        "finite_replay": {
+          "firmware_sha256": "bfdaf2d242fc8a8e9b939630ec973ede3051fdf3dc976821f91bd48a9be69e48",
+          "load_image_sha256": "c9760f38a94dab8854537e7ced105cca2132e683025cf74e4dcc73f568877d33",
+          "pins_sha256": "10f3083024e6674f8667c423df3a9ae9cb8620c91a0f3f635befca2cc1d79116",
+          "program": "shift32",
+          "sampled_cycles": 160416,
+          "scope": "finite official BIO waveform, 1 MHz; post-initialization handshakes",
+          "status": "PASS",
+          "transactions": 308
+        },
+        "simulation": {
+          "elapsed_seconds": 1.28,
+          "peak_rss_KiB": 9872
+        },
+        "finite_readback": {
+          "status": "PASS",
+          "core": 3,
+          "bytes_checked": 4096,
+          "scope": "one finite full-image APB readback in official bio-sim"
+        },
+        "readback_resources": {
+          "elapsed_seconds": 0.37,
+          "peak_rss_KiB": 6272
+        }
+      },
+      "dabao-console": {
+        "load": {
+          "byte_order": "little",
+          "byte_range": [
+            0,
+            3840
+          ],
+          "fill_byte_range": [
+            160,
+            3840
+          ],
+          "fill_halfword": 0,
+          "outside_image": [
+            3840,
+            4096
+          ],
+          "ranges": "half-open",
+          "sha256": "61a4e29cd16a4cf382d0455eecd6de89ab5fef7db41e8b866fc64bda527a3e6d",
+          "word_bytes": 4
+        },
+        "firmware_sha256": "bfdaf2d242fc8a8e9b939630ec973ede3051fdf3dc976821f91bd48a9be69e48",
+        "cpu_cutpoints": 40,
+        "cpu_status": "PASS",
+        "initial_response_flops_arbitrary": false,
+        "elaboration": {
+          "elapsed_seconds": 4.53,
+          "peak_rss_KiB": 73060
+        },
+        "cpu_proof": {
+          "elapsed_seconds": 1.94,
+          "peak_rss_KiB": 74880
+        },
+        "finite_replay": {
+          "firmware_sha256": "bfdaf2d242fc8a8e9b939630ec973ede3051fdf3dc976821f91bd48a9be69e48",
+          "load_image_sha256": "61a4e29cd16a4cf382d0455eecd6de89ab5fef7db41e8b866fc64bda527a3e6d",
+          "pins_sha256": "6f337c45387f7f40cd6d4d39f398492183d018581fe1c9268d96be00dd00d4c6",
+          "program": "shift32",
+          "sampled_cycles": 160416,
+          "scope": "finite official BIO waveform, 1 MHz; post-initialization handshakes",
+          "status": "PASS",
+          "transactions": 308
+        },
+        "simulation": {
+          "elapsed_seconds": 1.22,
+          "peak_rss_KiB": 9800
+        },
+        "finite_readback": {
+          "status": "PASS",
+          "core": 3,
+          "bytes_checked": 3840,
+          "scope": "one finite full-image APB readback in official bio-sim"
+        },
+        "readback_resources": {
+          "elapsed_seconds": 0.35,
+          "peak_rss_KiB": 6144
+        }
+      }
+    },
+    "crc32": {
+      "mapped_core": {
+        "area_um2": 996698.42,
+        "by_type": {
+          "AND2_X1": 9,
+          "DFFR": 40,
+          "INV_X1": 9,
+          "MUX2": 168,
+          "OR2": 6,
+          "XOR2": 15
+        },
+        "count": 247
+      },
+      "mapped_pin_contract": "PASS",
+      "build": {
+        "elapsed_seconds": 2.02,
+        "peak_rss_KiB": 60100
+      },
+      "mapped_proof": {
+        "elapsed_seconds": 4.69,
+        "peak_rss_KiB": 218424
+      },
+      "full-bank": {
+        "load": {
+          "byte_order": "little",
+          "byte_range": [
+            0,
+            4096
+          ],
+          "fill_byte_range": [
+            180,
+            4096
+          ],
+          "fill_halfword": 40961,
+          "outside_image": [
+            4096,
+            4096
+          ],
+          "ranges": "half-open",
+          "sha256": "3063b3037f5787398ed2885e6d811a13525c2d28ac3ad48313df4afc446a0c5b",
+          "word_bytes": 4
+        },
+        "firmware_sha256": "18c1f88b62dc82d3f148097f4509858f7facc140d9faf221119615b8e3db6569",
+        "cpu_cutpoints": 45,
+        "cpu_status": "PASS",
+        "initial_response_flops_arbitrary": false,
+        "elaboration": {
+          "elapsed_seconds": 4.67,
+          "peak_rss_KiB": 74144
+        },
+        "cpu_proof": {
+          "elapsed_seconds": 2.2,
+          "peak_rss_KiB": 75776
+        },
+        "finite_replay": {
+          "firmware_sha256": "18c1f88b62dc82d3f148097f4509858f7facc140d9faf221119615b8e3db6569",
+          "load_image_sha256": "3063b3037f5787398ed2885e6d811a13525c2d28ac3ad48313df4afc446a0c5b",
+          "pins_sha256": "9cfc9a3bb88cc6fef9d839fd981a88fadee958e9e14def3ef054a1df8a44c872",
+          "program": "crc32",
+          "sampled_cycles": 160416,
+          "scope": "finite official BIO waveform, 1 MHz; post-initialization handshakes",
+          "status": "PASS",
+          "transactions": 308
+        },
+        "simulation": {
+          "elapsed_seconds": 1.29,
+          "peak_rss_KiB": 9616
+        },
+        "finite_readback": {
+          "status": "PASS",
+          "core": 0,
+          "bytes_checked": 4096,
+          "scope": "one finite full-image APB readback in official bio-sim"
+        },
+        "readback_resources": {
+          "elapsed_seconds": 0.39,
+          "peak_rss_KiB": 6272
+        }
+      },
+      "dabao-console": {
+        "load": {
+          "byte_order": "little",
+          "byte_range": [
+            0,
+            3840
+          ],
+          "fill_byte_range": [
+            180,
+            3840
+          ],
+          "fill_halfword": 0,
+          "outside_image": [
+            3840,
+            4096
+          ],
+          "ranges": "half-open",
+          "sha256": "5b37c5bcc9b0dc344488e50bdccabcaa47131732a2e30da4c1f8874057691fd5",
+          "word_bytes": 4
+        },
+        "firmware_sha256": "18c1f88b62dc82d3f148097f4509858f7facc140d9faf221119615b8e3db6569",
+        "cpu_cutpoints": 45,
+        "cpu_status": "PASS",
+        "initial_response_flops_arbitrary": false,
+        "elaboration": {
+          "elapsed_seconds": 4.58,
+          "peak_rss_KiB": 74624
+        },
+        "cpu_proof": {
+          "elapsed_seconds": 2.16,
+          "peak_rss_KiB": 76160
+        },
+        "finite_replay": {
+          "firmware_sha256": "18c1f88b62dc82d3f148097f4509858f7facc140d9faf221119615b8e3db6569",
+          "load_image_sha256": "5b37c5bcc9b0dc344488e50bdccabcaa47131732a2e30da4c1f8874057691fd5",
+          "pins_sha256": "72cab76c919521019431932ddf586ae27de05163c43d8d8f30fee38d5edeef9f",
+          "program": "crc32",
+          "sampled_cycles": 160416,
+          "scope": "finite official BIO waveform, 1 MHz; post-initialization handshakes",
+          "status": "PASS",
+          "transactions": 308
+        },
+        "simulation": {
+          "elapsed_seconds": 1.23,
+          "peak_rss_KiB": 9740
+        },
+        "finite_readback": {
+          "status": "PASS",
+          "core": 0,
+          "bytes_checked": 3840,
+          "scope": "one finite full-image APB readback in official bio-sim"
+        },
+        "readback_resources": {
+          "elapsed_seconds": 0.39,
+          "peak_rss_KiB": 6144
+        }
+      }
+    }
+  },
+  "evidence": {
+    "archive": "bio-host-startup-evidence.tar.xz",
+    "members": 192,
+    "sha256": "f94cd9e0186341f5316e979bde816867c38f8a5d1fd251f6c950e74fa82f4ac3"
+  }
+}

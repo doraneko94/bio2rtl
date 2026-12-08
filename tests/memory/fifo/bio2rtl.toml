@@ -1,0 +1,41 @@
+schema = "bio2rtl-project-v1.1"
+name = "fifo8"
+program = "program.dis"
+io = [
+  {name = "DIN0", gpio = 0},
+  {name = "DIN1", gpio = 1},
+  {name = "DIN2", gpio = 2},
+  {name = "DIN3", gpio = 3},
+  {name = "DIN4", gpio = 4},
+  {name = "DIN5", gpio = 5},
+  {name = "DIN6", gpio = 6},
+  {name = "DIN7", gpio = 7},
+  {name = "SELECT0", gpio = 8},
+  {name = "SELECT1", gpio = 9},
+  {name = "LOAD", gpio = 10},
+  {name = "PUSH", gpio = 11},
+  {name = "POP", gpio = 12},
+  {name = "DOUT0", gpio = 16},
+  {name = "DOUT1", gpio = 17},
+  {name = "DOUT2", gpio = 18},
+  {name = "DOUT3", gpio = 19},
+  {name = "DOUT4", gpio = 20},
+  {name = "DOUT5", gpio = 21},
+  {name = "DOUT6", gpio = 22},
+  {name = "DOUT7", gpio = 23},
+  {name = "LEVEL0", gpio = 24},
+  {name = "LEVEL1", gpio = 25},
+  {name = "LEVEL2", gpio = 26},
+  {name = "LEVEL3", gpio = 27},
+  {name = "POPPED", gpio = 28},
+  {name = "PUSHED", gpio = 29},
+]
+[clock]
+mode = "timing-equivalent"
+source = "time_ref"
+[timing]
+quantum_sampled = true
+bio_clock_hz = 1000000
+gpio_sync_bypass_mask = 0
+quantum_divider_raw = 33554432
+tolerance_ps = 0

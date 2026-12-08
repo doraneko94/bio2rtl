@@ -1,0 +1,153 @@
+{
+  "official_bio_sim": "7e9c9615e1c900c7ddae1c4645a87078b217abc3",
+  "physical_timing": "NOT_TESTED",
+  "scope": "Initialized sampled operation, no power-on equivalence. Analog timing not characterized. RSS is peak per command tree as reported by GNU time.",
+  "cases": {
+    "uart-tx": {
+      "program_sha256": "ff84669fc859d3c9b311af1fd59b62d91cb82b9bd422a7bccc8324e00090c1b6",
+      "cells": 587,
+      "area_um2": 1993759.92,
+      "sample_period_clocks": 1000,
+      "reference_hz": 1200000,
+      "compile": {
+        "seconds": 8.82,
+        "peak_rss_kib": 81332
+      },
+      "per_layout": {
+        "full-bank": {
+          "levels": {
+            "L1": "PASS",
+            "L2": "PASS",
+            "L3": "PASS",
+            "L4": "UNKNOWN"
+          },
+          "wait_bound": 75,
+          "loop_pcs": 26,
+          "cpu_proof": {
+            "seconds": 2.68,
+            "peak_rss_kib": 75648
+          },
+          "composition": {
+            "seconds": 2.68,
+            "peak_rss_kib": 65048
+          },
+          "finite_simulation": {
+            "bit_clocks": 1000,
+            "frames": 25,
+            "reference_hz": 1200000,
+            "samples": 600,
+            "status": "PASS"
+          },
+          "simulation_cost": {
+            "seconds": 2.66,
+            "peak_rss_kib": 5248
+          }
+        },
+        "dabao-console": {
+          "levels": {
+            "L1": "PASS",
+            "L2": "PASS",
+            "L3": "PASS",
+            "L4": "UNKNOWN"
+          },
+          "wait_bound": 75,
+          "loop_pcs": 26,
+          "cpu_proof": {
+            "seconds": 2.78,
+            "peak_rss_kib": 75904
+          },
+          "composition": {
+            "seconds": 2.62,
+            "peak_rss_kib": 64780
+          },
+          "finite_simulation": {
+            "bit_clocks": 1000,
+            "frames": 25,
+            "reference_hz": 1200000,
+            "samples": 600,
+            "status": "PASS"
+          },
+          "simulation_cost": {
+            "seconds": 2.61,
+            "peak_rss_kib": 5376
+          }
+        }
+      }
+    },
+    "uart-rx": {
+      "program_sha256": "84edef7e50ff32b4a7bdce353af9dbb555b10c218b07558d120b683318c79ca7",
+      "cells": 1016,
+      "area_um2": 3588488.66,
+      "sample_period_clocks": 125,
+      "reference_hz": 1200000,
+      "compile": {
+        "seconds": 24.65,
+        "peak_rss_kib": 107836
+      },
+      "per_layout": {
+        "full-bank": {
+          "levels": {
+            "L1": "PASS",
+            "L2": "PASS",
+            "L3": "PASS",
+            "L4": "UNKNOWN"
+          },
+          "wait_bound": 102,
+          "loop_pcs": 42,
+          "cpu_proof": {
+            "seconds": 4.26,
+            "peak_rss_kib": 76288
+          },
+          "composition": {
+            "seconds": 5.99,
+            "peak_rss_kib": 105804
+          },
+          "finite_simulation": {
+            "bit_clocks": 1000,
+            "framing_errors": 8,
+            "good_frames": 16,
+            "reference_hz": 1200000,
+            "rejected_starts": 1,
+            "samples": 2200,
+            "status": "PASS"
+          },
+          "simulation_cost": {
+            "seconds": 1.25,
+            "peak_rss_kib": 5376
+          }
+        },
+        "dabao-console": {
+          "levels": {
+            "L1": "PASS",
+            "L2": "PASS",
+            "L3": "PASS",
+            "L4": "UNKNOWN"
+          },
+          "wait_bound": 102,
+          "loop_pcs": 42,
+          "cpu_proof": {
+            "seconds": 4.39,
+            "peak_rss_kib": 76544
+          },
+          "composition": {
+            "seconds": 5.23,
+            "peak_rss_kib": 105676
+          },
+          "finite_simulation": {
+            "bit_clocks": 1000,
+            "framing_errors": 8,
+            "good_frames": 16,
+            "reference_hz": 1200000,
+            "rejected_starts": 1,
+            "samples": 2200,
+            "status": "PASS"
+          },
+          "simulation_cost": {
+            "seconds": 1.11,
+            "peak_rss_kib": 5376
+          }
+        }
+      }
+    }
+  }
+}

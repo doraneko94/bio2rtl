@@ -1,0 +1,182 @@
+[
+  {
+    "part": "Baochip-1x",
+    "class": "BIO",
+    "source": "https://github.com/baochip/baochip-1x",
+    "notes": "Native executable. Confirm loader, GPIO mapping, startup contract and pin timing on Baochip.",
+    "max_gpio": 32
+  },
+  {
+    "part": "ATtiny402",
+    "class": "MCU",
+    "max_gpio": 6,
+    "source": "https://www.microchip.com/en-us/product/attiny402",
+    "io_mv": [
+      1800,
+      5500
+    ],
+    "notes": "Firmware and peripheral allocation required; confirm package multiplexing, response latency and loaded I/O."
+  },
+  {
+    "part": "RP2040",
+    "class": "MCU-PIO",
+    "max_gpio": 30,
+    "source": "https://datasheets.raspberrypi.com/rp2040/rp2040-datasheet.pdf",
+    "notes": "PIO state machine or firmware design required; qualify pad voltage, service latency, reset and clock configuration."
+  },
+  {
+    "part": "RP2350A",
+    "class": "MCU-PIO",
+    "max_gpio": 30,
+    "source": "https://datasheets.raspberrypi.com/rp2350/rp2350-datasheet.pdf",
+    "notes": "PIO state machine or firmware design required; qualify pad voltage, service latency, reset and clock configuration."
+  },
+  {
+    "part": "TCA9534",
+    "class": "fixed-function",
+    "source": "https://www.ti.com/product/TCA9534",
+    "interface": "I2C; 8 GPIO; input, output, polarity and configuration registers",
+    "function": "i2c-gpio-expander",
+    "io_mv": [
+      1650,
+      5500
+    ],
+    "properties": {
+      "address_7bit": [
+        32,
+        33,
+        34,
+        35,
+        36,
+        37,
+        38,
+        39
+      ],
+      "direction_register": [
+        3
+      ],
+      "output_register": [
+        1
+      ],
+      "input_register": [
+        0
+      ],
+      "id_register": [],
+      "reset_direction": [
+        "inputs"
+      ]
+    },
+    "adaptation": "Readdress master, remap input and configuration registers, emulate ID and drive outputs after power-up.",
+    "max_bus_hz": 400000,
+    "adaptable_properties": [
+      "address_7bit",
+      "direction_register",
+      "output_register",
+      "input_register",
+      "id_register",
+      "reset_direction"
+    ]
+  },
+  {
+    "part": "MCP23008",
+    "class": "fixed-function",
+    "source": "https://www.microchip.com/en-us/product/MCP23008",
+    "interface": "I2C; 8 GPIO; device-specific register map",
+    "function": "i2c-gpio-expander",
+    "io_mv": [
+      1800,
+      5500
+    ],
+    "properties": {
+      "address_7bit": [
+        32,
+        33,
+        34,
+        35,
+        36,
+        37,
+        38,
+        39
+      ],
+      "direction_register": [
+        0
+      ],
+      "output_register": [
+        10
+      ],
+      "input_register": [
+        9
+      ],
+      "id_register": [],
+      "reset_direction": [
+        "inputs"
+      ]
+    },
+    "adaptation": "Readdress master, remap GPIO/OLAT accesses, emulate ID, adapt reset and single-byte read/write behavior.",
+    "max_bus_hz": 1700000,
+    "notes": "1.7 MHz is a family ceiling subject to supply and datasheet conditions.",
+    "adaptable_properties": [
+      "address_7bit",
+      "direction_register",
+      "output_register",
+      "input_register",
+      "id_register",
+      "reset_direction"
+    ]
+  },
+  {
+    "part": "SN74HC393",
+    "class": "fixed-function",
+    "source": "https://www.ti.com/product/SN74HC393",
+    "interface": "Dual binary ripple counter; clock polarity and reset phase require checking",
+    "function": "binary-divider",
+    "io_mv": [
+      2000,
+      6000
+    ],
+    "properties": {
+      "divide_by": [
+        2,
+        4,
+        8,
+        16
+      ],
+      "active_edge": [
+        "falling"
+      ]
+    },
+    "adaptation": "Select QB for divide-by-four. Qualify input inversion and phase correction to reproduce the required first edge; observe ripple delay.",
+    "adaptable_properties": [
+      "active_edge",
+      "initial_sequence"
+    ]
+  },
+  {
+    "part": "xc7a35ticsg324-1L",
+    "class": "FPGA",
+    "source": "https://digilent.com/reference/programmable-logic/arty-a7/reference-manual",
+    "profile_io_mv": 3300,
+    "notes": "LVCMOS33 evaluation board profile. Other bank supplies or pinouts require a separate build."
+  },
+  {
+    "part": "xc7a100tcsg324-1",
+    "class": "FPGA",
+    "source": "https://digilent.com/reference/programmable-logic/arty-a7/reference-manual",
+    "profile_io_mv": 3300,
+    "notes": "LVCMOS33 evaluation board profile. Other bank supplies or pinouts require a separate build."
+  },
+  {
+    "part": "LFE5U-85F-6BG381C",
+    "class": "FPGA",
+    "source": "https://www.latticesemi.com/Products/FPGAandCPLD/ECP5",
+    "profile_io_mv": 3300,
+    "notes": "LVCMOS33 evaluation board profile. Other bank supplies or pinouts require a separate build."
+  },
+  {
+    "part": "TR-1um",
+    "class": "ASIC process",
+    "source": "https://github.com/OpenSUSI/TR-1um",
+    "interface": "Requires pad, reset, physical timing and fabrication signoff",
+    "notes": "Custom fabrication option. Standard-cell area excludes pads, routing, die margin and manufacturing cost."
+  }
+]

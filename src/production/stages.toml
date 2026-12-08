@@ -1,0 +1,392 @@
+# Production passes in dependency order. @name reads a declared input; $out/ paths belong to the current pass.
+
+[[stage]]
+id = "frontend"
+tool = "sampled-frontend"
+inputs = { dis = "$dis" }
+outputs = ["semantic.sv", "state.txt", "state.txt.json", "canonical_event.txt", "canonical_event.txt.json", "polling.txt", "polling.txt.json", "fse.txt", "fse.txt.json", "state_role.txt", "state_role.txt.json"]
+args = ["@dis", "-o", "$out/semantic.sv", "--state-report", "$out/state.txt", "--canonical-event-report", "$out/canonical_event.txt", "--polling-phase-event-report", "$out/polling.txt", "--feasible-symbolic-executor-report", "$out/fse.txt", "--semantic-state-role-report", "$out/state_role.txt"]
+params = { backend = "semantic-default", minimal_scheduler_reports = true }
+verify = ["stdout", "SYSTEMVERILOG       : PASS"]
+
+[[stage]]
+id = "scheduler_recovery"
+tool = "recover-event-scheduler"
+inputs = { fse = "frontend/fse.txt.json", state = "frontend/state.txt.json", state_role = "frontend/state_role.txt.json", canonical_event = "frontend/canonical_event.txt.json", polling = "frontend/polling.txt.json", semantic_sv = "frontend/semantic.sv" }
+outputs = ["scheduler.json"]
+args = ["--fse", "@fse", "--state", "@state", "--state-role", "@state_role", "--canonical-event", "@canonical_event", "--polling", "@polling", "--semantic-sv", "@semantic_sv", "-o", "$out/scheduler.json"]
+params = { fixture_free = true }
+verify = ["stdout", "fixture_free=PASS"]
+
+[[stage]]
+id = "corrected_relation_raw"
+tool = "materialize-event-relation"
+inputs = { fse = "frontend/fse.txt.json", scheduler = "scheduler_recovery/scheduler.json" }
+outputs = ["corrected_raw.json"]
+args = ["--fse", "@fse", "--scheduler-template", "@scheduler", "-o", "$out/corrected_raw.json"]
+params = { semantic_promotion = false }
+verify = ["stdout", "structural_pass=PASS"]
+
+[[stage]]
+id = "corrected_relation_verify"
+tool = "verify-event-relation"
+inputs = { fse = "frontend/fse.txt.json", raw_ir = "corrected_relation_raw/corrected_raw.json" }
+outputs = ["corrected.json", "verify.txt", "verify.txt.json"]
+args = ["--fse", "@fse", "--raw-ir", "@raw_ir", "--output-ir", "$out/corrected.json", "--report", "$out/verify.txt"]
+params = { independent_semantic_promotion = true }
+verify = ["text", "verify.txt"]
+
+[[stage]]
+id = "storage48_analysis"
+tool = "analyze-abstract-storage"
+inputs = { fse = "frontend/fse.txt.json", corrected = "corrected_relation_verify/corrected.json" }
+outputs = ["analysis.txt", "analysis.txt.json"]
+args = ["--transitions", "@fse", "--dedicated-ir", "@corrected", "--output", "$out/analysis.txt"]
+params = { proof = "FSE_PER_REGISTER_CARTESIAN_OVERAPPROX_V1" }
+
+[[stage]]
+id = "storage48_apply"
+tool = "annotate-abstract-storage"
+inputs = { corrected = "corrected_relation_verify/corrected.json", analysis = "storage48_analysis/analysis.txt.json" }
+outputs = ["storage48.json"]
+args = ["--dedicated-ir", "@corrected", "--analysis", "@analysis", "--output", "$out/storage48.json"]
+
+[[stage]]
+id = "storage48_verify"
+tool = "verify-abstract-storage"
+inputs = { corrected = "corrected_relation_verify/corrected.json", storage48 = "storage48_apply/storage48.json" }
+outputs = ["verify.txt"]
+args = ["--source-ir", "@corrected", "--storage-ir", "@storage48", "--output", "$out/verify.txt"]
+params = { fixture_storage_counts = false }
+verify = ["text", "verify.txt"]
+
+[[stage]]
+id = "exprmin48"
+tool = "minimize-event-expressions"
+inputs = { storage48 = "storage48_apply/storage48.json" }
+outputs = ["exprmin48.json", "report.txt"]
+args = ["--ir", "@storage48", "--output", "$out/exprmin48.json", "--report", "$out/report.txt"]
+
+[[stage]]
+id = "exprmin48_verify"
+tool = "verify-event-expressions"
+inputs = { source = "storage48_apply/storage48.json", optimized = "exprmin48/exprmin48.json" }
+outputs = ["verify.txt", "verify.txt.json"]
+args = ["--source-ir", "@source", "--optimized-ir", "@optimized", "--output", "$out/verify.txt"]
+verify = ["text", "verify.txt"]
+
+[[stage]]
+id = "guardmin48"
+tool = "minimize-guard-cubes"
+inputs = { storage48 = "storage48_apply/storage48.json" }
+outputs = ["guardmin48.json"]
+args = ["--ir", "@storage48", "--output", "$out/guardmin48.json"]
+params = { strict = true, branch_from_complete_storage = true }
+
+[[stage]]
+id = "guardmin48_verify"
+tool = "verify-guard-cubes"
+inputs = { source = "storage48_apply/storage48.json", minimized = "guardmin48/guardmin48.json" }
+outputs = ["verify.txt", "verify.txt.json"]
+args = ["--source-ir", "@source", "--minimized-ir", "@minimized", "--output", "$out/verify.txt"]
+params = { branch_from_complete_storage = true }
+verify = ["text", "verify.txt"]
+
+[[stage]]
+id = "derived47_analysis"
+tool = "analyze-derived-state"
+inputs = { complete = "storage48_apply/storage48.json", baseline = "guardmin48/guardmin48.json" }
+outputs = ["analysis.txt", "analysis.json"]
+args = ["--complete-ir", "@complete", "--baseline-ir", "@baseline", "--output", "$out/analysis.txt", "--json-output", "$out/analysis.json", "--jobs", "12"]
+params = { generic_pairwise = true, parallel_workers = 12, proof_equivalent_to_sequential = true }
+minimum_timeout = 120
+
+[[stage]]
+id = "derived47_apply"
+tool = "apply-derived-state"
+inputs = { complete = "storage48_apply/storage48.json", baseline = "guardmin48/guardmin48.json", analysis = "derived47_analysis/analysis.json" }
+outputs = ["derived47.json", "report.txt"]
+args = ["--complete-ir", "@complete", "--baseline-ir", "@baseline", "--analysis-json", "@analysis", "--output", "$out/derived47.json", "--report", "$out/report.txt"]
+params = { cached_analysis = true }
+
+[[stage]]
+id = "derived47_verify"
+tool = "verify-derived-state"
+inputs = { complete = "storage48_apply/storage48.json", baseline = "guardmin48/guardmin48.json", candidate = "derived47_apply/derived47.json" }
+outputs = ["verify.txt"]
+args = ["--complete-ir", "@complete", "--baseline-ir", "@baseline", "--candidate-ir", "@candidate", "--output", "$out/verify.txt"]
+verify = ["text", "verify.txt"]
+
+[[stage]]
+id = "packed44"
+tool = "pack-constant-bits"
+inputs = { derived47 = "derived47_apply/derived47.json" }
+outputs = ["packed44.json", "report.txt"]
+args = ["--source-ir", "@derived47", "--output-ir", "$out/packed44.json", "--report", "$out/report.txt"]
+params = { semantic_recoding = false }
+
+[[stage]]
+id = "complete44"
+tool = "attach-storage-plan"
+inputs = { complete48 = "storage48_apply/storage48.json", plan44 = "packed44/packed44.json" }
+outputs = ["complete44.json", "report.txt"]
+args = ["--complete-ir", "@complete48", "--storage-plan-ir", "@plan44", "--output", "$out/complete44.json", "--report", "$out/report.txt"]
+params = { preserve_complete_relation = true }
+
+[[stage]]
+id = "joint_domain44"
+tool = "joint-control-domain"
+inputs = { complete44 = "complete44/complete44.json", baseline44 = "packed44/packed44.json" }
+outputs = ["domain.txt", "domain.json"]
+args = ["--complete-ir", "@complete44", "--baseline-ir", "@baseline44", "--output", "$out/domain.txt", "--json-output", "$out/domain.json"]
+params = { order = "before-expression-minimization" }
+minimum_timeout = 240
+
+[[stage]]
+id = "exprmin44"
+tool = "minimize-event-expressions"
+inputs = { complete44 = "complete44/complete44.json" }
+outputs = ["exprmin44.json", "report.txt"]
+args = ["--ir", "@complete44", "--output", "$out/exprmin44.json", "--report", "$out/report.txt"]
+
+[[stage]]
+id = "exprmin44_verify"
+tool = "verify-event-expressions"
+inputs = { source = "complete44/complete44.json", optimized = "exprmin44/exprmin44.json" }
+outputs = ["verify.txt", "verify.txt.json"]
+args = ["--source-ir", "@source", "--optimized-ir", "@optimized", "--output", "$out/verify.txt"]
+verify = ["text", "verify.txt"]
+
+[[stage]]
+id = "joint44"
+tool = "minimize-joint-guards"
+inputs = { exprmin44 = "exprmin44/exprmin44.json", domain = "joint_domain44/domain.json" }
+outputs = ["joint44.json", "report.txt"]
+args = ["--expression-minimized-complete-ir", "@exprmin44", "--joint-domain", "@domain", "--output", "$out/joint44.json", "--report", "$out/report.txt"]
+params = { cached_domain = true }
+
+[[stage]]
+id = "joint44_verify"
+tool = "verify-joint-guards"
+inputs = { exprmin44 = "exprmin44/exprmin44.json", domain = "joint_domain44/domain.json", joint44 = "joint44/joint44.json" }
+outputs = ["verify.txt"]
+args = ["--expression-minimized-complete-ir", "@exprmin44", "--joint-domain", "@domain", "--candidate-ir", "@joint44", "--output", "$out/verify.txt"]
+verify = ["text", "verify.txt"]
+
+[[stage]]
+id = "joint44_emit"
+tool = "emit-event-sv"
+inputs = { joint44 = "joint44/joint44.json" }
+outputs = ["joint44.sv"]
+args = ["--ir", "@joint44", "--output", "$out/joint44.sv", "--precise-expressions", "--bitwise-update-equations", "--bitwise-outcome-lowering"]
+params = { precise = true, bitwise_update = true, bitwise_outcome = true }
+
+[[stage]]
+id = "quotient44"
+tool = "behavioral-quotient"
+inputs = { complete44 = "exprmin44/exprmin44.json", domain = "joint_domain44/domain.json" }
+outputs = ["report.txt", "quotient.json"]
+args = ["--ir", "@complete44", "--domain", "@domain", "--output", "$out/report.txt", "--json-output", "$out/quotient.json"]
+params = { relation = "complete44" }
+
+[[stage]]
+id = "direct_table44"
+tool = "behavioral-direct-table"
+inputs = { complete = "exprmin44/exprmin44.json", storage = "joint44/joint44.json", domain = "joint_domain44/domain.json", quotient = "quotient44/quotient.json" }
+outputs = ["direct_table.json", "report.txt"]
+args = ["--complete-ir", "@complete", "--storage-ir", "@storage", "--domain", "@domain", "--quotient", "@quotient", "--output", "$out/direct_table.json", "--report", "$out/report.txt"]
+params = { rtl_emitted = false }
+verify = ["text", "report.txt"]
+
+[[stage]]
+id = "legal_phase_product"
+tool = "legal-event-product"
+inputs = { ir = "joint44/joint44.json", direct_table = "direct_table44/direct_table.json" }
+outputs = ["legal_phase.json", "report.txt"]
+args = ["--ir", "@ir", "--direct-table", "@direct_table", "--output", "$out/legal_phase.json", "--report", "$out/report.txt"]
+params = { event_names_hardcoded = false }
+verify = ["json", "legal_phase.json", "proof_result"]
+
+[[stage]]
+id = "phase40_analysis"
+tool = "phase-elision-analysis"
+inputs = { ir = "joint44/joint44.json", quotient = "quotient44/quotient.json", legal_phase = "legal_phase_product/legal_phase.json" }
+outputs = ["analysis.json"]
+args = ["--ir", "@ir", "--quotient", "@quotient", "--legal-product", "@legal_phase", "--output", "$out/analysis.json"]
+params = { external_legal_product = true }
+
+[[stage]]
+id = "phase40_apply"
+tool = "apply-phase-elision"
+inputs = { source_sv = "joint44_emit/joint44.sv", storage_ir = "joint44/joint44.json", analysis = "phase40_analysis/analysis.json" }
+outputs = ["phase40.sv", "phase40.ir.json", "meta.json", "report.txt"]
+args = ["--source-sv", "@source_sv", "--storage-ir", "@storage_ir", "--analysis", "@analysis", "--output-sv", "$out/phase40.sv", "--output-ir", "$out/phase40.ir.json", "--metadata", "$out/meta.json", "--report", "$out/report.txt"]
+
+[[stage]]
+id = "phase40_dce"
+tool = "remove-unused-decodes"
+inputs = { source = "phase40_apply/phase40.sv" }
+outputs = ["cleanphase40.sv", "meta.json", "report.txt"]
+args = ["--source", "@source", "--output", "$out/cleanphase40.sv", "--meta", "$out/meta.json", "--report", "$out/report.txt"]
+
+[[stage]]
+id = "corr39_analysis"
+tool = "analyze-correlated-groups"
+inputs = { storage_ir = "phase40_apply/phase40.ir.json", domain = "joint_domain44/domain.json" }
+outputs = ["analysis.json", "report.txt"]
+args = ["--storage-ir", "@storage_ir", "--domain", "@domain", "--output-json", "$out/analysis.json", "--report", "$out/report.txt", "--min-group-size", "3", "--min-savings", "1"]
+params = { min_group_size = 3, min_savings = 1 }
+
+[[stage]]
+id = "corr39_apply"
+tool = "encode-correlated-group"
+inputs = { source_sv = "phase40_dce/cleanphase40.sv", storage_ir = "phase40_apply/phase40.ir.json", analysis = "corr39_analysis/analysis.json" }
+outputs = ["corr39.sv", "meta.json", "report.txt"]
+args = ["--source-sv", "@source_sv", "--storage-ir", "@storage_ir", "--analysis", "@analysis", "--recommendation", "max_savings", "--output-sv", "$out/corr39.sv", "--metadata", "$out/meta.json", "--report", "$out/report.txt"]
+params = { recommendation = "max_savings" }
+
+[[stage]]
+id = "corr39_verify"
+tool = "verify-correlated-group"
+inputs = { complete_ir = "joint44/joint44.json", domain = "joint_domain44/domain.json", meta = "corr39_apply/meta.json" }
+outputs = ["verify.txt"]
+args = ["--complete-ir", "@complete_ir", "--domain", "@domain", "--metadata", "@meta", "--output", "$out/verify.txt"]
+verify = ["text", "verify.txt"]
+
+[[stage]]
+id = "hist37_analysis"
+tool = "analyze-history-sharing"
+inputs = { ir = "joint44/joint44.json", domain = "joint_domain44/domain.json" }
+outputs = ["analysis.json", "report.txt"]
+args = ["--ir", "@ir", "--domain", "@domain", "--output-json", "$out/analysis.json", "--report", "$out/report.txt"]
+
+[[stage]]
+id = "hist37_apply"
+tool = "share-history-storage"
+inputs = { source_sv = "corr39_apply/corr39.sv", ir = "joint44/joint44.json", analysis = "hist37_analysis/analysis.json" }
+outputs = ["hist37.sv", "meta.json", "report.txt"]
+args = ["--source-sv", "@source_sv", "--ir", "@ir", "--analysis", "@analysis", "--output-sv", "$out/hist37.sv", "--metadata", "$out/meta.json", "--report", "$out/report.txt"]
+
+[[stage]]
+id = "hist37_verify_sv"
+tool = "verify-history-structure"
+inputs = { sv = "hist37_apply/hist37.sv", meta = "hist37_apply/meta.json" }
+outputs = ["verify.txt"]
+args = ["--sv", "@sv", "--metadata", "@meta", "--output", "$out/verify.txt"]
+verify = ["text", "verify.txt"]
+
+[[stage]]
+id = "hist37_verify_model"
+tool = "verify-history-model"
+inputs = { ir = "joint44/joint44.json", meta = "hist37_apply/meta.json" }
+outputs = ["verify.txt"]
+args = ["--ir", "@ir", "--metadata", "@meta", "--cycles", "4096", "--seed", "0xC011EA5E", "--trace-dir", "$out/traces", "--output", "$out/verify.txt"]
+params = { cycles = 4096, seed = "0xC011EA5E" }
+verify = ["text", "verify.txt"]
+minimum_timeout = 240
+
+[[stage]]
+id = "protocol_counter_proof"
+tool = "counter-ownership"
+inputs = { direct_table = "direct_table44/direct_table.json", quotient = "quotient44/quotient.json", ir = "joint44/joint44.json", legal_phase = "legal_phase_product/legal_phase.json" }
+outputs = ["proof.json", "edges.json", "report.txt"]
+args = ["--direct-table", "@direct_table", "--quotient", "@quotient", "--ir", "@ir", "--legal-phase-product", "@legal_phase", "--output", "$out/proof.json", "--report", "$out/report.txt", "--edge-cache", "$out/edges.json"]
+params = { generic_pair_discovery = true, generic_policy_search = true }
+verify = ["json", "proof.json", "result"]
+minimum_timeout = 300
+
+[[stage]]
+id = "protocol33_apply"
+tool = "apply-shared-counter"
+inputs = { source_sv = "hist37_apply/hist37.sv", ir = "joint44/joint44.json", proof = "protocol_counter_proof/proof.json" }
+outputs = ["protocol33.sv", "meta.json", "report.txt"]
+args = ["--source-sv", "@source_sv", "--ir", "@ir", "--proof", "@proof", "--output-sv", "$out/protocol33.sv", "--metadata", "$out/meta.json", "--report", "$out/report.txt"]
+params = { proof_driven = true }
+
+[[stage]]
+id = "bitlive32_analysis"
+tool = "analyze-bit-liveness"
+inputs = { ir = "joint44/joint44.json" }
+outputs = ["analysis.json"]
+args = ["--ir", "@ir", "--output", "$out/analysis.json"]
+
+[[stage]]
+id = "bitlive32_apply"
+tool = "elide-unused-high-bits"
+inputs = { source_sv = "protocol33_apply/protocol33.sv", analysis = "bitlive32_analysis/analysis.json" }
+outputs = ["bitlive32.sv", "meta.json", "report.txt"]
+args = ["--source-sv", "@source_sv", "--analysis", "@analysis", "--source-storage-bits", "33", "--output-sv", "$out/bitlive32.sv", "--metadata", "$out/meta.json", "--report", "$out/report.txt"]
+params = { source_storage_bits = 33 }
+
+[[stage]]
+id = "obslocal31_analysis"
+tool = "analyze-observed-state"
+inputs = { ir = "joint44/joint44.json", quotient = "quotient44/quotient.json", legal_product = "protocol_counter_proof/edges.json" }
+outputs = ["analysis.json", "report.txt"]
+args = ["--ir", "@ir", "--quotient", "@quotient", "--legal-product", "@legal_product", "--output", "$out/analysis.json", "--report", "$out/report.txt"]
+params = { schema_driven = true }
+
+[[stage]]
+id = "obslocal31_apply"
+tool = "elide-observed-state"
+inputs = { source_sv = "bitlive32_apply/bitlive32.sv", ir = "joint44/joint44.json", analysis = "obslocal31_analysis/analysis.json" }
+outputs = ["obslocal31.sv", "meta.json", "report.txt"]
+args = ["--source-sv", "@source_sv", "--ir", "@ir", "--analysis", "@analysis", "--output-sv", "$out/obslocal31.sv", "--metadata", "$out/meta.json", "--report", "$out/report.txt"]
+
+[[stage]]
+id = "obslocal30_analysis"
+tool = "analyze-observed-packed-bits"
+inputs = { ir = "joint44/joint44.json", quotient = "quotient44/quotient.json", direct_table = "direct_table44/direct_table.json", legal_product = "protocol_counter_proof/edges.json", phase_product = "legal_phase_product/legal_phase.json" }
+outputs = ["analysis.json", "report.txt"]
+args = ["--ir", "@ir", "--quotient", "@quotient", "--direct-table", "@direct_table", "--legal-product", "@legal_product", "--phase-product", "@phase_product", "--output", "$out/analysis.json", "--report", "$out/report.txt"]
+params = { schema_driven = true }
+minimum_timeout = 240
+
+[[stage]]
+id = "obslocal30_apply"
+tool = "elide-observed-packed-bits"
+inputs = { source_sv = "obslocal31_apply/obslocal31.sv", ir = "joint44/joint44.json", analysis = "obslocal30_analysis/analysis.json" }
+outputs = ["obslocal30.sv", "meta.json", "report.txt"]
+args = ["--source-sv", "@source_sv", "--ir", "@ir", "--analysis", "@analysis", "--output-sv", "$out/obslocal30.sv", "--metadata", "$out/meta.json", "--report", "$out/report.txt"]
+
+[[stage]]
+id = "recurrence30"
+tool = "factor-shift-clear"
+inputs = { source = "obslocal30_apply/obslocal30.sv" }
+outputs = ["recurrence30.sv", "meta.json", "report.txt"]
+args = ["--source", "@source", "--output", "$out/recurrence30.sv", "--meta", "$out/meta.json", "--report", "$out/report.txt"]
+params = { generic_shift_clear = true }
+
+[[stage]]
+id = "projection25_analysis"
+tool = "analyze-shift-projection"
+inputs = { direct_table = "direct_table44/direct_table.json", ir = "joint44/joint44.json", phase_product = "legal_phase_product/legal_phase.json", counter_proof = "protocol_counter_proof/proof.json" }
+outputs = ["analysis.json", "report.txt"]
+args = ["--direct-table", "@direct_table", "--ir", "@ir", "--phase-product", "@phase_product", "--counter-proof", "@counter_proof", "--output", "$out/analysis.json", "--report", "$out/report.txt"]
+params = { recovered_topology = true }
+
+[[stage]]
+id = "projection25_apply"
+tool = "apply-shift-projection"
+inputs = { source = "recurrence30/recurrence30.sv", analysis = "projection25_analysis/analysis.json" }
+outputs = ["projection25.sv", "meta.json", "report.txt"]
+args = ["--source", "@source", "--analysis", "@analysis", "--output", "$out/projection25.sv", "--meta", "$out/meta.json", "--report", "$out/report.txt"]
+
+[[stage]]
+id = "structural_raw"
+tool = "map-generic-structural"
+inputs = { behavioral = "projection25_apply/projection25.sv" }
+outputs = ["structural.v", "meta.json", "report.txt"]
+args = ["--source", "@behavioral", "--output", "$out/structural.v", "--meta", "$out/meta.json", "--report", "$out/report.txt"]
+params = { binary_specific_state_fixture = false, binary_specific_output_fixture = false }
+minimum_timeout = 300
+
+[[stage]]
+id = "structural_strict"
+tool = "verify-generic-structural"
+inputs = { behavioral = "projection25_apply/projection25.sv", candidate = "structural_raw/structural.v" }
+outputs = ["strict.json", "strict.txt"]
+args = ["--behavioral", "@behavioral", "--candidate", "@candidate", "--json", "$out/strict.json", "--txt", "$out/strict.txt"]
+params = { check_cycle = true, check_outputs = true, check_async = true, check_drivers = true }
+verify = ["json", "strict.json", "result"]
+minimum_timeout = 300

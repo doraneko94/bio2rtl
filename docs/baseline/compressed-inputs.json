@@ -1,0 +1,61 @@
+{
+  "reference": "GNU Binutils for Ubuntu 2.38 (riscv64-linux-gnu-objdump), raw binary with rv32, numeric in alias and no-aliases modes",
+  "halfwords": 49152,
+  "supported": 28823,
+  "accepted_spellings_checked": 57646,
+  "supported_mask_sha256": "4967690eba02f12f4519d92d65b6bd8f26bb714242dd2db341f7890731b00ce9",
+  "scope": "All 16-bit patterns with quadrant 0, 1 or 2. The support mask has one byte per encoding in numeric order. This comparison validates decoded operands and GNU spellings. It excludes unimplemented instructions and does not prove pipeline or GPIO behavior.",
+  "independent_timing_probes": {
+    "reference": "baochip/bio-sim 7e9c9615e1c900c7ddae1c4645a87078b217abc3",
+    "reference_bridge_sha256": "b00e4937069b357deab832b053206d0bd474aa264e37b875267846ea2e1dc4aa",
+    "digital_half_clocks_per_program": 4096,
+    "fclk_hz": 1000000,
+    "qdiv_raw": 8388608,
+    "gpio_sync_bypass_mask": 0,
+    "scope": "Cold core-0 boot with Quantum divider 128 and snapped GPIO writes followed by a stable external input. Half-clocks are numbered from one after the replay begins. Null means no driven High within this finite uninterrupted official trace.",
+    "cases": {
+      "0": {
+        "instruction": "c.slli x8,19",
+        "executable_sha256": "e523efab59da17b12459703034fb59cdf91cf0825645c1e2ef10fdda721cc76d",
+        "first_driven_half_clock": 293,
+        "first_driven_high_half_clock": 293,
+        "waveform_sha256": "d4d69973146281af991ab74062ea909c68257a05d2809a2e9728e2a4e1a54b77"
+      },
+      "1": {
+        "instruction": "c.slli x8,20",
+        "executable_sha256": "d1bce81940cf6dd604767ec63c6b639a906d2b0bbc566c5416638a2d3fc1dcfd",
+        "first_driven_half_clock": 293,
+        "first_driven_high_half_clock": 1061,
+        "waveform_sha256": "0556791bddbcda228d44fbdf3e1acb8f4a9e08ce6b32a04bb5f864374eaa7c29"
+      },
+      "2": {
+        "instruction": "c.srli x8,20",
+        "executable_sha256": "a0203549b22f2f818ae4cacb668f6a279cc958812ff69a7dc4ca5ee67d1e7536",
+        "first_driven_half_clock": 293,
+        "first_driven_high_half_clock": 1061,
+        "waveform_sha256": "0556791bddbcda228d44fbdf3e1acb8f4a9e08ce6b32a04bb5f864374eaa7c29"
+      },
+      "3": {
+        "instruction": "c.srai x8,20",
+        "executable_sha256": "184d898c3b58c08b526dae0ece7e8e174fe20a335201989c85d29378eab3c922",
+        "first_driven_half_clock": 293,
+        "first_driven_high_half_clock": 1061,
+        "waveform_sha256": "0556791bddbcda228d44fbdf3e1acb8f4a9e08ce6b32a04bb5f864374eaa7c29"
+      },
+      "4": {
+        "instruction": "lui x0,0x8",
+        "executable_sha256": "d5ba2d6baee614f396ae9a41c2d973775e0a048cf6687780ab86dbe8538a071d",
+        "first_driven_half_clock": 293,
+        "first_driven_high_half_clock": 293,
+        "waveform_sha256": "d4d69973146281af991ab74062ea909c68257a05d2809a2e9728e2a4e1a54b77"
+      },
+      "5": {
+        "instruction": "lui x0,0xa0",
+        "executable_sha256": "9a0e01df2b43d63a8ab9d59e407e724102ca8a2dbffccca5d758474b5bfd6a32",
+        "first_driven_half_clock": 293,
+        "first_driven_high_half_clock": null,
+        "waveform_sha256": "fbbc44ec96937c2f5447e4ff11e249e91ebffc09922ee327004bf34e78864514"
+      }
+    }
+  }
+}

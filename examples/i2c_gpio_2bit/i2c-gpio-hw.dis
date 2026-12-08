@@ -15,17 +15,17 @@ Disassembly of section .text:
   12:	00030537          	lui	x10,0x30
   16:	8d2e                	mv	gpmask,x11
   18:	fffc05b7          	lui	x11,0xfffc0
-  1c:	15fd                	addi	x11,x11,-1 # fffbffff <BM_I2C_GPIO_HW_BIO_START+0xfffbffff>
+  1c:	15fd                	addi	x11,x11,-1 # fffbffff <__bio_postlink_code_end+0xfffbfadf>
   1e:	8caa                	mv	dirin,x10
   20:	8bae                	mv	gpclrn,x11
   22:	fff005b7          	lui	x11,0xfff00
-  26:	fe512e23          	sw	x5,-4(x2) # ffc <BM_I2C_GPIO_HW_BIO_START+0xffc>
+  26:	fe512e23          	sw	x5,-4(x2) # ffc <__bio_postlink_code_end+0xadc>
   2a:	4285                	li	x5,1
   2c:	029e                	slli	x5,x5,0x7
   2e:	02b2                	slli	x5,x5,0xc
   30:	9596                	add	x11,x11,x5
   32:	ffc12283          	lw	x5,-4(x2)
-  36:	15fd                	addi	x11,x11,-1 # ffefffff <BM_I2C_GPIO_HW_BIO_START+0xffefffff>
+  36:	15fd                	addi	x11,x11,-1 # ffefffff <__bio_postlink_code_end+0xffeffadf>
   38:	8bae                	mv	gpclrn,x11
   3a:	000405b7          	lui	x11,0x40
   3e:	8c2e                	mv	dirout,x11
@@ -62,7 +62,7 @@ Disassembly of section .text:
   84:	da02                	sw	x0,52(x2)
   86:	d802                	sw	x0,48(x2)
   88:	7781                	lui	x15,0xfffe0
-  8a:	17fd                	addi	x15,x15,-1 # fffdffff <BM_I2C_GPIO_HW_BIO_START+0xfffdffff>
+  8a:	17fd                	addi	x15,x15,-1 # fffdffff <__bio_postlink_code_end+0xfffdfadf>
   8c:	d03e                	sw	x15,32(x2)
   8e:	4705                	li	x14,1
   90:	c6ba                	sw	x14,76(x2)
@@ -71,9 +71,9 @@ Disassembly of section .text:
   96:	84d6                	mv	x9,gpio
   98:	00020437          	lui	x8,0x20
   9c:	0084f333          	and	x6,x9,x8
-  x10:	6441                	lui	x8,0x10
-  x12:	0084f0b3          	and	x1,x9,x8
-  fifo0:	02031863          	bnez	x6,d6 <BM_I2C_GPIO_HW_BIO_START+0xd6>
+  a0:	6441                	lui	x8,0x10
+  a2:	0084f0b3          	and	x1,x9,x8
+  a6:	02031863          	bnez	x6,d6 <BM_I2C_GPIO_HW_BIO_START+0xd6>
   aa:	02008663          	beqz	x1,d6 <BM_I2C_GPIO_HW_BIO_START+0xd6>
   ae:	4736                	lw	x14,76(x2)
   b0:	c31d                	beqz	x14,d6 <BM_I2C_GPIO_HW_BIO_START+0xd6>
@@ -299,7 +299,7 @@ Disassembly of section .text:
  2b0:	45e2                	lw	x11,24(x2)
  2b2:	0ff5f513          	zext.b	x10,x11
  2b6:	c929                	beqz	x10,308 <BM_I2C_GPIO_HW_BIO_START+0x308>
- 2b8:	15fd                	addi	x11,x11,-1 # 1ffff <BM_I2C_GPIO_HW_BIO_START+0x1ffff>
+ 2b8:	15fd                	addi	x11,x11,-1 # 1ffff <__bio_postlink_code_end+0x1fadf>
  2ba:	1171                	addi	x2,x2,-4
  2bc:	01814503          	lbu	x10,24(x2)
  2c0:	0111                	addi	x2,x2,4
@@ -517,7 +517,7 @@ Disassembly of section .text:
  490:	0015f613          	andi	x12,x11,1
  494:	e611                	bnez	x12,4a0 <BM_I2C_GPIO_HW_BIO_START+0x4a0>
  496:	fffc0637          	lui	x12,0xfffc0
- 49a:	167d                	addi	x12,x12,-1 # fffbffff <BM_I2C_GPIO_HW_BIO_START+0xfffbffff>
+ 49a:	167d                	addi	x12,x12,-1 # fffbffff <__bio_postlink_code_end+0xfffbfadf>
  49c:	8bb2                	mv	gpclrn,x12
  49e:	a021                	j	4a6 <BM_I2C_GPIO_HW_BIO_START+0x4a6>
  4a0:	00040637          	lui	x12,0x40
@@ -531,7 +531,7 @@ Disassembly of section .text:
  4b8:	02b2                	slli	x5,x5,0xc
  4ba:	9596                	add	x11,x11,x5
  4bc:	ffc12283          	lw	x5,-4(x2)
- 4c0:	15fd                	addi	x11,x11,-1 # ffefffff <BM_I2C_GPIO_HW_BIO_START+0xffefffff>
+ 4c0:	15fd                	addi	x11,x11,-1 # ffefffff <__bio_postlink_code_end+0xffeffadf>
  4c2:	8bae                	mv	gpclrn,x11
  4c4:	a819                	j	4da <BM_I2C_GPIO_HW_BIO_START+0x4da>
  4c6:	4581                	li	x11,0

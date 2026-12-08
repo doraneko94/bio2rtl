@@ -1,0 +1,278 @@
+{
+  "reference": "baochip/bio-sim@7e9c9615e1c900c7ddae1c4645a87078b217abc3",
+  "contract": "tests/timing/pulse_width/CONTRACT.md",
+  "datapath": {
+    "area_um2": 1658499.36,
+    "by_type": {
+      "AND2_X1": 222,
+      "DFFR": 72,
+      "INV_X1": 36,
+      "MUX2": 96,
+      "XOR2": 100
+    },
+    "clock": "commit (transaction edge)",
+    "full_chip_bio_equivalence": "NOT_PROVED",
+    "induction_sat_seconds": 0.573083357,
+    "initialization": "synchronous on commit when initialize=1",
+    "map_seconds": 0.679785319,
+    "mapped_json_sha256": "bd3e8864f3ba1f19856f7bf0db1c19a992b7b83e0b35dffd20b63bc25d30ddba",
+    "mapped_sha256": "7fa6ec422336aae9df58ea766626753b53393b92ef84028f92acc698ce47ec6b",
+    "module": "bio_word_state",
+    "scope": "All live words after one initialization edge followed by arbitrarily many logical commit edges. Inputs including initialize are arbitrary on each subsequent edge. Obtaining commit edges and register inputs from the BIO GPIO protocol is a separate obligation.",
+    "state_registers": [
+      3,
+      4,
+      5
+    ],
+    "status": "PASS",
+    "storage_cells": 72,
+    "tr1um_cells": 526
+  },
+  "published_map": {
+    "area_um2": 1948969.62,
+    "by_type": {
+      "AND2_X1": 230,
+      "DFFR": 96,
+      "INV_X1": 37,
+      "MUX2": 112,
+      "OR2": 7,
+      "XOR2": 115
+    },
+    "firmware_sha256": "56f75294c1e8ff35f7748a379b87e3c1f025617e6a9f70c23a1a905239772384",
+    "known_bit_proof_seconds": 0.25844863,
+    "live": [
+      3,
+      4,
+      16,
+      17,
+      18
+    ],
+    "map_seconds": 0.372359306,
+    "mapped_proof_seconds": 1.3532702730000001,
+    "mapped_verilog_sha256": "a0053c18d80cf70eace733866c0726c566fca333bed45c7a639b6b47721d7773",
+    "mode": "timing-equivalent",
+    "official_bio": "NOT_PROVED",
+    "period_clocks": 256,
+    "physical_verilog_sha256": "4a491f3412a0b873c4ffd5ae1ae5f3139d60ba466aa5f0a125138868ce2bcc25",
+    "primitive_sha256": "907167fd0ce0b1aec0803621fcf985f1f3c06ca6e536f2a355fe43a9060398b7",
+    "reset_interface": "Active-high external reset. On release divider phase, input synchronizers, pending output and live register values start at the specified initialized boundary.",
+    "retired_per_period": 27,
+    "sample_pc": 28,
+    "sampled_output_enable": 16711680,
+    "scope": "All retained flip-flops and pad bits of the synthesized sampled model and mapped TR-1um circuit, reset base and arbitrary one-clock induction step. Independent official CPU timing remains open.",
+    "seed": [
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      16711680,
+      4294967295
+    ],
+    "status": "PASS",
+    "stored_bits": 96,
+    "synthesis_seconds": 0.728940075,
+    "total_cells": 597,
+    "transfer_sha256": "fdeea3fbc209c617f26f3644a50c7e608af96ffdb9d90adb9af0cf3d1e442dfe",
+    "wait_pc": 24
+  },
+  "compile": {
+    "wall_seconds": 14.99,
+    "peak_rss_kib": 81180
+  },
+  "independent_datapath_check": {
+    "wall_seconds": 0.51,
+    "peak_rss_kib": 24472
+  },
+  "independent_full_pins_check": {
+    "wall_seconds": 0.96,
+    "peak_rss_kib": 33424
+  },
+  "cases": {
+    "full-bank": {
+      "formal": {
+        "advancing_loop_clocks_upper_bound": 112,
+        "area_um2": 1948969.62,
+        "back_at_wait_by_aclk_after_tick": 115,
+        "cells": 597,
+        "cpu_proof_sha256": "732e245871661afcc6ca6126123d916893676b37564aa9c991c4727aacfe3472",
+        "induction": "The snapped input remains fixed through the only subsequent operand read. The releasing CPU edge occurs one ACLK after the tick. The closed instruction path executes exactly once, establishes its next image-derived words and pad bank and reaches the next x20 before the following tick. Parked RAM is closed under either dead-response parity, with no register or pad side effects. The next capture publishes the previous bank. Holding clock and configuration active repeats the relation for arbitrary input and any number of periods.",
+        "initial_relation": {
+          "boot_values": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            16711680,
+            4294967295
+          ],
+          "live": [
+            3,
+            4,
+            16,
+            17,
+            18
+          ],
+          "phase": "Immediately before a common Quantum capture, the active core is parked on the sole x20 strobe in its proved cutpoint path, its mask/GPR and staged/published pad words agree with the dedicated circuit, and its two synchronized samples agree. The byte-enable registered instruction RAM contains the verified image. Other cores quiet, core enabled, bank selected, reset and test overrides inactive, inversions off, input/output snap both select this core. Initialized state has a separate finite witness."
+        },
+        "levels": {
+          "L1": "PASS",
+          "L2": "PASS",
+          "L3": "PASS",
+          "L4": "UNKNOWN"
+        },
+        "load": "full-bank",
+        "loop_pc_count": 27,
+        "mode": "timing-equivalent",
+        "period": 256,
+        "physical_sha256": "4a491f3412a0b873c4ffd5ae1ae5f3139d60ba466aa5f0a125138868ce2bcc25",
+        "physical_timing": "NOT_TESTED",
+        "pin_proof_sha256": "edd48e2f065300559a032b1a453a21cd1ba178ce9a7455b71b1a0d46cb18465c",
+        "program_sha256": "56f75294c1e8ff35f7748a379b87e3c1f025617e6a9f70c23a1a905239772384",
+        "status": "PASS"
+      },
+      "finite_official": {
+        "byte_selects_during_measurement": 15,
+        "half_clocks": 393216,
+        "initialized_wait_and_live_words": "PASS",
+        "kind": "finite initialized official RTL simulation",
+        "max_completed_count": 267,
+        "nonzero_falls": 194,
+        "quantum_samples": 768,
+        "reads_during_next_pulse": 222,
+        "sampled_period_fclk": 256,
+        "status": "PASS"
+      },
+      "measurement": {
+        "cpu": {
+          "wall_seconds": 4.33,
+          "peak_rss_kib": 74624
+        },
+        "cpu_elaboration": {
+          "wall_seconds": 24.83,
+          "peak_rss_kib": 72168
+        },
+        "trace": {
+          "wall_seconds": 1.8,
+          "peak_rss_kib": 5632
+        },
+        "composition": {
+          "wall_seconds": 2.79,
+          "peak_rss_kib": 50072
+        }
+      }
+    },
+    "dabao-console": {
+      "formal": {
+        "advancing_loop_clocks_upper_bound": 112,
+        "area_um2": 1948969.62,
+        "back_at_wait_by_aclk_after_tick": 115,
+        "cells": 597,
+        "cpu_proof_sha256": "8c6ffc8b78fa48803e7ccedde4d21c3cefe0959112d9b6767672ace0a2a7e92d",
+        "induction": "The snapped input remains fixed through the only subsequent operand read. The releasing CPU edge occurs one ACLK after the tick. The closed instruction path executes exactly once, establishes its next image-derived words and pad bank and reaches the next x20 before the following tick. Parked RAM is closed under either dead-response parity, with no register or pad side effects. The next capture publishes the previous bank. Holding clock and configuration active repeats the relation for arbitrary input and any number of periods.",
+        "initial_relation": {
+          "boot_values": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            16711680,
+            4294967295
+          ],
+          "live": [
+            3,
+            4,
+            16,
+            17,
+            18
+          ],
+          "phase": "Immediately before a common Quantum capture, the active core is parked on the sole x20 strobe in its proved cutpoint path, its mask/GPR and staged/published pad words agree with the dedicated circuit, and its two synchronized samples agree. The byte-enable registered instruction RAM contains the verified image. Other cores quiet, core enabled, bank selected, reset and test overrides inactive, inversions off, input/output snap both select this core. Initialized state has a separate finite witness."
+        },
+        "levels": {
+          "L1": "PASS",
+          "L2": "PASS",
+          "L3": "PASS",
+          "L4": "UNKNOWN"
+        },
+        "load": "dabao-console",
+        "loop_pc_count": 27,
+        "mode": "timing-equivalent",
+        "period": 256,
+        "physical_sha256": "4a491f3412a0b873c4ffd5ae1ae5f3139d60ba466aa5f0a125138868ce2bcc25",
+        "physical_timing": "NOT_TESTED",
+        "pin_proof_sha256": "edd48e2f065300559a032b1a453a21cd1ba178ce9a7455b71b1a0d46cb18465c",
+        "program_sha256": "56f75294c1e8ff35f7748a379b87e3c1f025617e6a9f70c23a1a905239772384",
+        "status": "PASS"
+      },
+      "finite_official": {
+        "byte_selects_during_measurement": 15,
+        "half_clocks": 393216,
+        "initialized_wait_and_live_words": "PASS",
+        "kind": "finite initialized official RTL simulation",
+        "max_completed_count": 267,
+        "nonzero_falls": 194,
+        "quantum_samples": 768,
+        "reads_during_next_pulse": 222,
+        "sampled_period_fclk": 256,
+        "status": "PASS"
+      },
+      "measurement": {
+        "cpu": {
+          "wall_seconds": 3.21,
+          "peak_rss_kib": 75136
+        },
+        "cpu_elaboration": {
+          "wall_seconds": 12.92,
+          "peak_rss_kib": 71076
+        },
+        "trace": {
+          "wall_seconds": 1.28,
+          "peak_rss_kib": 5504
+        },
+        "composition": {
+          "wall_seconds": 2.03,
+          "peak_rss_kib": 49944
+        }
+      }
+    }
+  },
+  "archive_sha256": "82ab5b6f1734e87b6a07f2de70d4a86de6aa362efffd67f9f88d51c9aaf5448c"
+}

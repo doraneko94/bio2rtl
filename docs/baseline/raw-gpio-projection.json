@@ -1,0 +1,87 @@
+{
+  "official_revision": "7e9c9615e1c900c7ddae1c4645a87078b217abc3",
+  "verilator": "Verilator 5.020 2024-01-01 rev v5.020",
+  "elaboration": "--xml-only --flatten -O0 +define+SIM +define+USE_OSS_BRIDGE, bio_bdma_wrapper",
+  "source_sha256": {
+    "rtl.f": "5398b31e94471c9b9431c328791be922b10e1ba2cce51f0cd81740aaba73c25b",
+    "rtl/bio_bdma.sv": "40c0e91f5d55050c6f029da52b155959560bb1b4268b9bd7f7a63bb85b8d2ecd",
+    "rtl/bio_bdma_wrapper.sv": "24fd3e347cd6ca0a8faa9166c4a1e8c659cf10fbcde9b27ae94b3205809bc0a1"
+  },
+  "cases": {
+    "combinational": {
+      "obligation": "Raw GPIO fanout must end only at the rising-edge first synchronizer.",
+      "reason": "extra combinational raw GPIO consumer",
+      "status": "FAIL",
+      "xml_sha256": "ea46488103a3c00d2bc7ada5a706c686a23093fb40843c2bd94b51bec9c1d383",
+      "check_resources": {
+        "wall_seconds": 1.32,
+        "peak_rss_kib": 60416,
+        "exit_code": 1
+      },
+      "elaboration_resources": {
+        "wall_seconds": 1.35,
+        "peak_rss_kib": 61276,
+        "exit_code": 0
+      },
+      "mutated_source_sha256": "71ffab5076ceead7e579c4922259604c51bde4921f4e2a5c1acf1c5a44b44797"
+    },
+    "falling_edge": {
+      "obligation": "Raw GPIO fanout must end only at the rising-edge first synchronizer.",
+      "reason": "raw GPIO has an unexpected consumer at Some(\"bk,880,23,880,25\")",
+      "status": "FAIL",
+      "xml_sha256": "1b0eede81c266102851a40292fd28c204138f34196f7fe59b8b42a6ff214772f",
+      "check_resources": {
+        "wall_seconds": 1.35,
+        "peak_rss_kib": 60288,
+        "exit_code": 1
+      },
+      "elaboration_resources": {
+        "wall_seconds": 1.56,
+        "peak_rss_kib": 61252,
+        "exit_code": 0
+      },
+      "mutated_source_sha256": "0ed2b67c2b2059ca474fd00ad160ee0b7752c78f09763b0ec3860a0d96a4345e"
+    },
+    "official": {
+      "method": "Structural inspection of the entire unoptimized Verilator XML design for the raw GPIO fanout.",
+      "netlist": {
+        "additional_combinational_or_sequential_consumers": 0,
+        "only_sequential_sink": "gpio_in_sync0[31:0] on posedge aclk, connected to fclk",
+        "polarity_bits": 32,
+        "raw_signal_references": 131,
+        "wrapper_input_bits": 32
+      },
+      "scope": "Raw pad changes with clocks held fixed, after sampling and before the next external choice. Existing storage and driven pads are independent of this temporary value. Sampling at an active edge, analog effects, host and stopped-core projections are separate obligations.",
+      "seconds": 1.32203506,
+      "status": "PASS",
+      "xml_sha256": "cd5f0fc1af24ead455a321ab957fe13d0ab6e338012f83ca8bff8e91b3f6fd30",
+      "check_resources": {
+        "wall_seconds": 1.32,
+        "peak_rss_kib": 60416,
+        "exit_code": 0
+      },
+      "elaboration_resources": {
+        "wall_seconds": 1.4,
+        "peak_rss_kib": 61344,
+        "exit_code": 0
+      }
+    },
+    "second_register": {
+      "obligation": "Raw GPIO fanout must end only at the rising-edge first synchronizer.",
+      "reason": "raw GPIO has an unexpected consumer at Some(\"bk,881,23,881,25\")",
+      "status": "FAIL",
+      "xml_sha256": "ee1f78b5a3644f9c26289910b53a05a9df9d0a06fc9f8a6d149cd5e9180cd428",
+      "check_resources": {
+        "wall_seconds": 1.46,
+        "peak_rss_kib": 60416,
+        "exit_code": 1
+      },
+      "elaboration_resources": {
+        "wall_seconds": 1.39,
+        "peak_rss_kib": 61356,
+        "exit_code": 0
+      },
+      "mutated_source_sha256": "37e94b54b8d10456ee1dbb990b97cfa516f3191f19ff42613aa1dafe6bc18ff8"
+    }
+  }
+}

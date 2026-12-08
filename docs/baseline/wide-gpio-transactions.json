@@ -1,0 +1,793 @@
+{
+  "schema": "bio2rtl-wide-pin-regression-v1",
+  "official_revision": "7e9c9615e1c900c7ddae1c4645a87078b217abc3",
+  "yosys": "0.9",
+  "physical_area_library_sha256": "1cc8163c44cfb08dbce0cdd145ec3cefe2ae51e9c8093b2a95e077f12bd3111c",
+  "project_sha256": "0546c1ab685eddd5e734c009d2b2316e04c8994707c352935aecf5e98ee0fb88",
+  "scope": "Core including storage, reset, byte selection, functional digital standard-cell models for REQ/ACK handling and per-pin data/OE. Excludes pad support, POR generator and physical timing. Official whole-program equivalence not established.",
+  "cases": {
+    "count32": {
+      "listing_sha256": "3144319358fdf613d2a692563c4efcd7a6d88a81a24181b98589f5a756d3899c",
+      "firmware_sha256": "d266feadf283a3287430538d97311c606e2f290da49eebe67baa666b23e3d6c1",
+      "mapped_core": {
+        "area_um2": 1027992.16,
+        "by_type": {
+          "AND2_X1": 59,
+          "DFFR": 40,
+          "INV_X1": 8,
+          "MUX2": 136,
+          "OR2": 5,
+          "XOR2": 33
+        },
+        "count": 281
+      },
+      "dffr": 40,
+      "mapped_sha256": "2bf6e96c8252fcd07fb464f8ebea763e7bfa3138baef2aee04a86cdc98e4375b",
+      "retirement_bounds": [
+        {
+          "pc": 0,
+          "instructions": 9
+        },
+        {
+          "pc": 36,
+          "instructions": 21
+        },
+        {
+          "pc": 128,
+          "instructions": 5
+        }
+      ],
+      "control_sat_seconds": 0.514012446,
+      "mapping_seconds": 0.4418842,
+      "mapping_induction_seconds": 0.270552347,
+      "build": {
+        "wall_seconds": 1.48,
+        "peak_rss_kib": 31760,
+        "exit_code": 0
+      },
+      "build_stages": {
+        "artifact_verification": {
+          "elapsed_s": 0.003622964,
+          "exit_code": 0,
+          "peak_rss_kib": 9712,
+          "stage": "verify-core"
+        },
+        "compile": {
+          "elapsed_s": 1.464339566,
+          "exit_code": 0,
+          "peak_rss_kib": 31760,
+          "stage": "compile-workspace"
+        },
+        "peak_stage_rss_kib": 31760
+      },
+      "arithmetic_pin_contract": {
+        "wall_seconds": 9.58,
+        "peak_rss_kib": 230620,
+        "exit_code": 0
+      },
+      "official_finite": {
+        "firmware_sha256": "d266feadf283a3287430538d97311c606e2f290da49eebe67baa666b23e3d6c1",
+        "pins_sha256": "c23d9e81ea4c73f572a3b98ef8fbd933dfd4a866e55396ccd2fc12d6079905c9",
+        "program": "count32",
+        "sampled_cycles": 160416,
+        "scope": "finite official BIO waveform, 1 MHz; post-initialization handshakes",
+        "status": "PASS",
+        "transactions": 308
+      },
+      "official_whole": "NOT_PROVED",
+      "alternative_C": {
+        "O2": {
+          "listing_sha256": "d4c68c6e2c086d89413108f3e5af78dca02df51c342513e4cbd49ea2b2e4aed0",
+          "official_finite": {
+            "firmware_sha256": "ad7f61c8b5e52ac09dcad9e1b73a4d2bad239750d36d334516b86b8c68f6c695",
+            "pins_sha256": "7e058b0218ac3f0611341c182d42e161ecf136a9fa678656e85967f7399d5d18",
+            "program": "count32",
+            "sampled_cycles": 160416,
+            "scope": "finite official BIO waveform, 1 MHz; post-initialization handshakes",
+            "status": "PASS",
+            "transactions": 308
+          },
+          "mapped_sha256": "3c9f5767cb04e9dd09b58c078370f25089084ab548238560f8b0076500cd7d2d",
+          "mapped_core": {
+            "area_um2": 678433.76,
+            "by_type": {
+              "AND2_X1": 88,
+              "DFFR": 40,
+              "INV_X1": 4,
+              "MUX2": 32,
+              "OR2": 2,
+              "XOR2": 35
+            },
+            "count": 201
+          },
+          "build": {
+            "wall_seconds": 1.1,
+            "peak_rss_kib": 30040,
+            "exit_code": 0
+          },
+          "arithmetic_pin_contract": {
+            "wall_seconds": 4.89,
+            "peak_rss_kib": 183988,
+            "exit_code": 0
+          },
+          "private_boot_word_stores": [
+            [
+              2,
+              4088
+            ],
+            [
+              4,
+              4084
+            ]
+          ]
+        },
+        "Os": {
+          "listing_sha256": "f41272802a9de3b20fecb5b7f63bbde80ee50d08845960e224d5a00cbfc6a4b0",
+          "official_finite": {
+            "firmware_sha256": "af1db2f77c9413865d9efeeeb6c45be46cbbdcaee3311928479793e17d1629f0",
+            "pins_sha256": "dde7b18810414d812f2a0c1426d0c6b382de956b1e889d693fb648b24cd3ae54",
+            "program": "count32",
+            "sampled_cycles": 160416,
+            "scope": "finite official BIO waveform, 1 MHz; post-initialization handshakes",
+            "status": "PASS",
+            "transactions": 308
+          },
+          "mapped_sha256": "2483bc104ee0d26c3d074bc4ae3665f700941a93ab4860642955c6dcb868bf22",
+          "mapped_core": {
+            "area_um2": 678433.76,
+            "by_type": {
+              "AND2_X1": 88,
+              "DFFR": 40,
+              "INV_X1": 4,
+              "MUX2": 32,
+              "OR2": 2,
+              "XOR2": 35
+            },
+            "count": 201
+          },
+          "build": {
+            "wall_seconds": 0.96,
+            "peak_rss_kib": 30112,
+            "exit_code": 0
+          },
+          "arithmetic_pin_contract": {
+            "wall_seconds": 4.71,
+            "peak_rss_kib": 184096,
+            "exit_code": 0
+          },
+          "private_boot_word_stores": []
+        }
+      }
+    },
+    "count64": {
+      "listing_sha256": "77699d94c7e4417b9e3875966d2904160cb009ba99a217dc850259ecd35a9d08",
+      "firmware_sha256": "61b4c4f633cb8b4cdb8d63d83c36f9a6d7c57a0890e3b87bbf94f44840b7b223",
+      "mapped_core": {
+        "area_um2": 2228578.78,
+        "by_type": {
+          "AND2_X1": 115,
+          "DFFR": 72,
+          "INV_X1": 9,
+          "MUX2": 320,
+          "OR2": 37,
+          "XOR2": 65
+        },
+        "count": 618
+      },
+      "dffr": 72,
+      "mapped_sha256": "06c1d5cb9b1639e75ba7f048fe33a43e9e69ae2486b0718fb9fbfd59dee55d0d",
+      "retirement_bounds": [
+        {
+          "pc": 0,
+          "instructions": 9
+        },
+        {
+          "pc": 36,
+          "instructions": 25
+        },
+        {
+          "pc": 152,
+          "instructions": 5
+        }
+      ],
+      "control_sat_seconds": 0.51417571,
+      "mapping_seconds": 0.572589808,
+      "mapping_induction_seconds": 0.411032232,
+      "build": {
+        "wall_seconds": 2.58,
+        "peak_rss_kib": 47924,
+        "exit_code": 0
+      },
+      "build_stages": {
+        "artifact_verification": {
+          "elapsed_s": 0.004420574,
+          "exit_code": 0,
+          "peak_rss_kib": 10048,
+          "stage": "verify-core"
+        },
+        "compile": {
+          "elapsed_s": 2.567330947,
+          "exit_code": 0,
+          "peak_rss_kib": 47924,
+          "stage": "compile-workspace"
+        },
+        "peak_stage_rss_kib": 47924
+      },
+      "arithmetic_pin_contract": {
+        "wall_seconds": 14.6,
+        "peak_rss_kib": 378620,
+        "exit_code": 0
+      },
+      "official_finite": {
+        "firmware_sha256": "61b4c4f633cb8b4cdb8d63d83c36f9a6d7c57a0890e3b87bbf94f44840b7b223",
+        "pins_sha256": "1c08121421a5ff9a3849d8769e4df94af1a0258aa89757fc662275f537b29c26",
+        "program": "count64",
+        "sampled_cycles": 160416,
+        "scope": "finite official BIO waveform, 1 MHz; post-initialization handshakes",
+        "status": "PASS",
+        "transactions": 308
+      },
+      "official_whole": "NOT_PROVED",
+      "alternative_C": {
+        "O2": {
+          "listing_sha256": "5bb8b0a8c166b63c25149fdb4d1356b9aeda0aab0b71839c2dd2e9be105f2727",
+          "official_finite": {
+            "firmware_sha256": "ba249835ba3a0e544187a8fa8d8406319026c0ebc682cb187647b0ed40853d1d",
+            "pins_sha256": "0e9f4962e751979c19f83a149b1bdb63782b3c2d9d3c39185b4b4a66723a137a",
+            "program": "count64",
+            "sampled_cycles": 160416,
+            "scope": "finite official BIO waveform, 1 MHz; post-initialization handshakes",
+            "status": "PASS",
+            "transactions": 308
+          },
+          "mapped_sha256": "fbec034b2657aec8a149355532622c20880068a84272539a540ae04376729eb8",
+          "mapped_core": {
+            "area_um2": 1378132.74,
+            "by_type": {
+              "AND2_X1": 208,
+              "DFFR": 72,
+              "INV_X1": 35,
+              "MUX2": 56,
+              "OR2": 2,
+              "XOR2": 66
+            },
+            "count": 439
+          },
+          "build": {
+            "wall_seconds": 1.48,
+            "peak_rss_kib": 37276,
+            "exit_code": 0
+          },
+          "arithmetic_pin_contract": {
+            "wall_seconds": 12.7,
+            "peak_rss_kib": 282712,
+            "exit_code": 0
+          },
+          "private_boot_word_stores": [
+            [
+              2,
+              4088
+            ],
+            [
+              4,
+              4084
+            ]
+          ]
+        },
+        "Os": {
+          "listing_sha256": "cb9ade368c730b8dbf6ef7c4f0dfdbd0d95a6d92dd03c55a5b1b3e156c95ec1b",
+          "official_finite": {
+            "firmware_sha256": "5b8b31b4e7441914697af3c9a4958000f54b311a24d0bf8c9aa8193714f67539",
+            "pins_sha256": "32bbb0667d630ab5d172adbf8b7b37775735433b219881321f00bf4c4a84d39d",
+            "program": "count64",
+            "sampled_cycles": 160416,
+            "scope": "finite official BIO waveform, 1 MHz; post-initialization handshakes",
+            "status": "PASS",
+            "transactions": 308
+          },
+          "mapped_sha256": "40d49df5dd2bfd0510a114767962fa98f463536ea09e4a0ec25544df279a31e1",
+          "mapped_core": {
+            "area_um2": 1378132.74,
+            "by_type": {
+              "AND2_X1": 208,
+              "DFFR": 72,
+              "INV_X1": 35,
+              "MUX2": 56,
+              "OR2": 2,
+              "XOR2": 66
+            },
+            "count": 439
+          },
+          "build": {
+            "wall_seconds": 1.47,
+            "peak_rss_kib": 37156,
+            "exit_code": 0
+          },
+          "arithmetic_pin_contract": {
+            "wall_seconds": 12.9,
+            "peak_rss_kib": 271908,
+            "exit_code": 0
+          },
+          "private_boot_word_stores": []
+        }
+      }
+    },
+    "count4x8": {
+      "listing_sha256": "231734b3f88928cd67793dbe136e080c1d57752cd2f0af292639e068202583c5",
+      "firmware_sha256": "2bba54aa5321cc5186f2444a5cf046bebd2f68e725ec4152570680120ef3cf93",
+      "mapped_core": {
+        "area_um2": 1132121.0,
+        "by_type": {
+          "AND2_X1": 49,
+          "DFFR": 40,
+          "INV_X1": 10,
+          "MUX2": 160,
+          "OR2": 17,
+          "XOR2": 34
+        },
+        "count": 310
+      },
+      "dffr": 40,
+      "mapped_sha256": "1a166a99af6c8641ae330d7391db0a5c0c53a19deb2d0001baba74081a002d30",
+      "retirement_bounds": [
+        {
+          "pc": 0,
+          "instructions": 9
+        },
+        {
+          "pc": 36,
+          "instructions": 38
+        },
+        {
+          "pc": 232,
+          "instructions": 5
+        }
+      ],
+      "control_sat_seconds": 0.593445021,
+      "mapping_seconds": 0.378302149,
+      "mapping_induction_seconds": 0.30410994,
+      "build": {
+        "wall_seconds": 1.53,
+        "peak_rss_kib": 45072,
+        "exit_code": 0
+      },
+      "build_stages": {
+        "artifact_verification": {
+          "elapsed_s": 0.003227632,
+          "exit_code": 0,
+          "peak_rss_kib": 9744,
+          "stage": "verify-core"
+        },
+        "compile": {
+          "elapsed_s": 1.5226214900000001,
+          "exit_code": 0,
+          "peak_rss_kib": 45072,
+          "stage": "compile-workspace"
+        },
+        "peak_stage_rss_kib": 45072
+      },
+      "arithmetic_pin_contract": {
+        "wall_seconds": 7.17,
+        "peak_rss_kib": 255716,
+        "exit_code": 0
+      },
+      "official_finite": {
+        "firmware_sha256": "2bba54aa5321cc5186f2444a5cf046bebd2f68e725ec4152570680120ef3cf93",
+        "pins_sha256": "71e7d1035560312c54a372efddf9195f7aa0fe1a1d81b5c9145e186f82979879",
+        "program": "count4x8",
+        "sampled_cycles": 160416,
+        "scope": "finite official BIO waveform, 1 MHz; post-initialization handshakes",
+        "status": "PASS",
+        "transactions": 308
+      },
+      "official_whole": "NOT_PROVED",
+      "alternative_C": {
+        "O2": {
+          "listing_sha256": "450631f998507fd4bac163f175824b003e8d8bbbe78cd790779d62d5a6c8844b",
+          "official_finite": {
+            "firmware_sha256": "03f88d3b86dab8ae1572112013d723b6452bfa0d206cb8a4f7a73ca0b6db9aff",
+            "pins_sha256": "404b376233ba3442c802965d60f7f396365b9312b101c7c228c28020b3b6f78c",
+            "program": "count4x8",
+            "sampled_cycles": 160416,
+            "scope": "finite official BIO waveform, 1 MHz; post-initialization handshakes",
+            "status": "PASS",
+            "transactions": 308
+          },
+          "mapped_sha256": "1589ebc775e0098b7458c56135754abec3f2618845d6d9e641288b45d4a32908",
+          "mapped_core": {
+            "area_um2": 641612.44,
+            "by_type": {
+              "AND2_X1": 71,
+              "DFFR": 40,
+              "INV_X1": 4,
+              "MUX2": 32,
+              "OR2": 2,
+              "XOR2": 35
+            },
+            "count": 184
+          },
+          "build": {
+            "wall_seconds": 1.01,
+            "peak_rss_kib": 34512,
+            "exit_code": 0
+          },
+          "arithmetic_pin_contract": {
+            "wall_seconds": 4.77,
+            "peak_rss_kib": 202028,
+            "exit_code": 0
+          },
+          "private_boot_word_stores": [
+            [
+              2,
+              4088
+            ],
+            [
+              4,
+              4084
+            ],
+            [
+              6,
+              4080
+            ]
+          ]
+        },
+        "Os": {
+          "listing_sha256": "c0b138a3f2ed8514144ade3d25e3898529ad429658abe23e2fff8daffebf4979",
+          "official_finite": {
+            "firmware_sha256": "612855ed856819b8bf811890228b982b11ad69c2143c954adb4f595bcff2270b",
+            "pins_sha256": "77c292ab24804f8d7b0cd4410419824e7e1da9a99e658032f286d4eed8e16d13",
+            "program": "count4x8",
+            "sampled_cycles": 160416,
+            "scope": "finite official BIO waveform, 1 MHz; post-initialization handshakes",
+            "status": "PASS",
+            "transactions": 308
+          },
+          "mapped_sha256": "352bb57afcc4484db80e0cee5507948b49d5715d27f9531ad52ca5c407f16503",
+          "mapped_core": {
+            "area_um2": 641612.44,
+            "by_type": {
+              "AND2_X1": 71,
+              "DFFR": 40,
+              "INV_X1": 4,
+              "MUX2": 32,
+              "OR2": 2,
+              "XOR2": 35
+            },
+            "count": 184
+          },
+          "build": {
+            "wall_seconds": 1.07,
+            "peak_rss_kib": 34392,
+            "exit_code": 0
+          },
+          "arithmetic_pin_contract": {
+            "wall_seconds": 4.56,
+            "peak_rss_kib": 201896,
+            "exit_code": 0
+          },
+          "private_boot_word_stores": [
+            [
+              2,
+              4088
+            ]
+          ]
+        }
+      }
+    },
+    "shift32": {
+      "listing_sha256": "87e798ece6ff598bf91e49f9f507dded4cac4890a104e0a044c4a65e0001ebd1",
+      "firmware_sha256": "bfdaf2d242fc8a8e9b939630ec973ede3051fdf3dc976821f91bd48a9be69e48",
+      "mapped_core": {
+        "area_um2": 824016.32,
+        "by_type": {
+          "AND2_X1": 7,
+          "DFFR": 40,
+          "INV_X1": 8,
+          "MUX2": 136,
+          "OR2": 5,
+          "XOR2": 1
+        },
+        "count": 197
+      },
+      "dffr": 40,
+      "mapped_sha256": "47e6aacc20f58450e548c3b7bf7c71b6f044f38fc400a401d43ac00bee3bf5dd",
+      "retirement_bounds": [
+        {
+          "pc": 0,
+          "instructions": 9
+        },
+        {
+          "pc": 36,
+          "instructions": 24
+        },
+        {
+          "pc": 140,
+          "instructions": 5
+        }
+      ],
+      "control_sat_seconds": 0.347034066,
+      "mapping_seconds": 0.302972583,
+      "mapping_induction_seconds": 0.185604609,
+      "build": {
+        "wall_seconds": 0.96,
+        "peak_rss_kib": 32024,
+        "exit_code": 0
+      },
+      "build_stages": {
+        "artifact_verification": {
+          "elapsed_s": 0.002872803,
+          "exit_code": 0,
+          "peak_rss_kib": 9860,
+          "stage": "verify-core"
+        },
+        "compile": {
+          "elapsed_s": 0.952891505,
+          "exit_code": 0,
+          "peak_rss_kib": 32024,
+          "stage": "compile-workspace"
+        },
+        "peak_stage_rss_kib": 32024
+      },
+      "arithmetic_pin_contract": {
+        "wall_seconds": 4.65,
+        "peak_rss_kib": 213120,
+        "exit_code": 0
+      },
+      "official_finite": {
+        "firmware_sha256": "bfdaf2d242fc8a8e9b939630ec973ede3051fdf3dc976821f91bd48a9be69e48",
+        "pins_sha256": "f1178186051b994a95b76c150609d6ea8a1d59d7eac49023eb5e1523d0d42ac4",
+        "program": "shift32",
+        "sampled_cycles": 160416,
+        "scope": "finite official BIO waveform, 1 MHz; post-initialization handshakes",
+        "status": "PASS",
+        "transactions": 308
+      },
+      "official_whole": "NOT_PROVED",
+      "alternative_C": {
+        "O2": {
+          "listing_sha256": "2cdf57c3f831052520c927b116fbc158aeab2f28b1801f1f3fc282f0e92ec7a3",
+          "official_finite": {
+            "firmware_sha256": "c3c66837d4594c00a60fdd4c8d1b929fcb79cee2d5b94ac199542eb3a7edc01e",
+            "pins_sha256": "09a02c112c9bb8ee92f1884b973bdb3c6636fd3f3d5d28ae09c3fcf93ef3d5d2",
+            "program": "shift32",
+            "sampled_cycles": 160416,
+            "scope": "finite official BIO waveform, 1 MHz; post-initialization handshakes",
+            "status": "PASS",
+            "transactions": 308
+          },
+          "mapped_sha256": "00241ea3c20212ce5f9ddaf3fa9a1e8745d333aac2f7510221a96d8b7bc73e98",
+          "mapped_core": {
+            "area_um2": 596690.68,
+            "by_type": {
+              "AND2_X1": 35,
+              "DFFR": 40,
+              "INV_X1": 4,
+              "MUX2": 64,
+              "OR2": 2,
+              "XOR2": 3
+            },
+            "count": 148
+          },
+          "build": {
+            "wall_seconds": 0.94,
+            "peak_rss_kib": 31660,
+            "exit_code": 0
+          },
+          "arithmetic_pin_contract": {
+            "wall_seconds": 4.41,
+            "peak_rss_kib": 166132,
+            "exit_code": 0
+          },
+          "private_boot_word_stores": [
+            [
+              2,
+              4088
+            ],
+            [
+              4,
+              4084
+            ]
+          ]
+        },
+        "Os": {
+          "listing_sha256": "b3601aa095c6c794d2f07f1ae479da3e1ab47d11e65514651e36986b96923c7e",
+          "official_finite": {
+            "firmware_sha256": "437b89d6cb5e9efbc3e1d83f468dbaa3c02016f5debac48a94f19864071c645b",
+            "pins_sha256": "cee290948d21f7b61bbd832c29af462615639241d55b92275e0148da9057ca4b",
+            "program": "shift32",
+            "sampled_cycles": 160416,
+            "scope": "finite official BIO waveform, 1 MHz; post-initialization handshakes",
+            "status": "PASS",
+            "transactions": 308
+          },
+          "mapped_sha256": "14ee80927d7199172eca6e67a071a9ab707f7298e4a30ca75dd76dff84dd9805",
+          "mapped_core": {
+            "area_um2": 596690.68,
+            "by_type": {
+              "AND2_X1": 35,
+              "DFFR": 40,
+              "INV_X1": 4,
+              "MUX2": 64,
+              "OR2": 2,
+              "XOR2": 3
+            },
+            "count": 148
+          },
+          "build": {
+            "wall_seconds": 0.94,
+            "peak_rss_kib": 31720,
+            "exit_code": 0
+          },
+          "arithmetic_pin_contract": {
+            "wall_seconds": 3.77,
+            "peak_rss_kib": 166332,
+            "exit_code": 0
+          },
+          "private_boot_word_stores": []
+        }
+      }
+    },
+    "crc32": {
+      "listing_sha256": "8715980369a30462003d8ac5f1a9bb27d14d4894406bfa7a1abf9bdb5bd09bdf",
+      "firmware_sha256": "18c1f88b62dc82d3f148097f4509858f7facc140d9faf221119615b8e3db6569",
+      "mapped_core": {
+        "area_um2": 996698.42,
+        "by_type": {
+          "AND2_X1": 9,
+          "DFFR": 40,
+          "INV_X1": 9,
+          "MUX2": 168,
+          "OR2": 6,
+          "XOR2": 15
+        },
+        "count": 247
+      },
+      "dffr": 40,
+      "mapped_sha256": "26242e7c2856c2043dc3014ed401d693129c991cf91ef8c965ba59a9d19794b7",
+      "retirement_bounds": [
+        {
+          "pc": 0,
+          "instructions": 11
+        },
+        {
+          "pc": 44,
+          "instructions": 27
+        },
+        {
+          "pc": 160,
+          "instructions": 5
+        }
+      ],
+      "control_sat_seconds": 0.41364669,
+      "mapping_seconds": 0.329041234,
+      "mapping_induction_seconds": 0.219173719,
+      "build": {
+        "wall_seconds": 1.14,
+        "peak_rss_kib": 33916,
+        "exit_code": 0
+      },
+      "build_stages": {
+        "artifact_verification": {
+          "elapsed_s": 0.003003847,
+          "exit_code": 0,
+          "peak_rss_kib": 9804,
+          "stage": "verify-core"
+        },
+        "compile": {
+          "elapsed_s": 1.132399614,
+          "exit_code": 0,
+          "peak_rss_kib": 33916,
+          "stage": "compile-workspace"
+        },
+        "peak_stage_rss_kib": 33916
+      },
+      "arithmetic_pin_contract": {
+        "wall_seconds": 6.56,
+        "peak_rss_kib": 218552,
+        "exit_code": 0
+      },
+      "official_finite": {
+        "firmware_sha256": "18c1f88b62dc82d3f148097f4509858f7facc140d9faf221119615b8e3db6569",
+        "pins_sha256": "d00dc0eba09c32dcb6824dbf6c358f4eb1be95d00b9e6e30c9a7863b8583f41c",
+        "program": "crc32",
+        "sampled_cycles": 160416,
+        "scope": "finite official BIO waveform, 1 MHz; post-initialization handshakes",
+        "status": "PASS",
+        "transactions": 308
+      },
+      "official_whole": "NOT_PROVED",
+      "alternative_C": {
+        "O2": {
+          "listing_sha256": "7ac1868b38af7deaa0ef48d1bc50e5c17a1f59ec730daff7a9cf4696f0dbcb58",
+          "official_finite": {
+            "firmware_sha256": "0b10f947b98b948d33205517bb51c56253d835eb248b5b66696fc963b1053db4",
+            "pins_sha256": "b81285a8f6a53ff2e6a82e1166d6f8e2afb78dbdc606029b522157934a92201a",
+            "program": "crc32",
+            "sampled_cycles": 160416,
+            "scope": "finite official BIO waveform, 1 MHz; post-initialization handshakes",
+            "status": "PASS",
+            "transactions": 308
+          },
+          "mapped_sha256": "d41eb2ef7fdef0b754af192aa6c98750ac1ff3b5ad5f09722ee6c17aac9d348d",
+          "mapped_core": {
+            "area_um2": 641330.74,
+            "by_type": {
+              "AND2_X1": 35,
+              "DFFR": 40,
+              "INV_X1": 5,
+              "MUX2": 64,
+              "OR2": 2,
+              "XOR2": 18
+            },
+            "count": 164
+          },
+          "build": {
+            "wall_seconds": 1.03,
+            "peak_rss_kib": 33428,
+            "exit_code": 0
+          },
+          "arithmetic_pin_contract": {
+            "wall_seconds": 4.12,
+            "peak_rss_kib": 175216,
+            "exit_code": 0
+          },
+          "private_boot_word_stores": [
+            [
+              2,
+              4088
+            ],
+            [
+              4,
+              4084
+            ]
+          ]
+        },
+        "Os": {
+          "listing_sha256": "935ffe6d4e472b4d5ed07afd2c9b1f53712c3b738d0562bd1809df9ef0e1a46c",
+          "official_finite": {
+            "firmware_sha256": "1e2827c26c66b7f65e79dca1e51bf2ea017a4d5ec73a924c1312ee8bc488ce79",
+            "pins_sha256": "ef3ddb994dd61cf6b8d380ab2715f6a8b035940fb26ac038cd35d6b3597ca603",
+            "program": "crc32",
+            "sampled_cycles": 160416,
+            "scope": "finite official BIO waveform, 1 MHz; post-initialization handshakes",
+            "status": "PASS",
+            "transactions": 308
+          },
+          "mapped_sha256": "1d85d564f569a2c05fe380af3827a411575a5da49288a5016b42accdef6111a4",
+          "mapped_core": {
+            "area_um2": 641330.74,
+            "by_type": {
+              "AND2_X1": 35,
+              "DFFR": 40,
+              "INV_X1": 5,
+              "MUX2": 64,
+              "OR2": 2,
+              "XOR2": 18
+            },
+            "count": 164
+          },
+          "build": {
+            "wall_seconds": 1.0,
+            "peak_rss_kib": 33456,
+            "exit_code": 0
+          },
+          "arithmetic_pin_contract": {
+            "wall_seconds": 4.12,
+            "peak_rss_kib": 175084,
+            "exit_code": 0
+          },
+          "private_boot_word_stores": []
+        }
+      }
+    }
+  },
+  "timing_requirements": {
+    "acknowledge": "ACK",
+    "bio_clock_hz": 1000000,
+    "gpio_sync_bypass_mask": 0,
+    "inputs": {},
+    "output_max_delay_ps": null,
+    "quantum_divider_raw": null,
+    "tolerance_ps": null
+  }
+}

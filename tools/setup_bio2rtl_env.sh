@@ -20,6 +20,11 @@ if [ -r /proc/sys/kernel/osrelease ] && ! grep -qi microsoft /proc/sys/kernel/os
     echo "NOTE: the standard bio2rtl environment is the ISHI-kai OpenSUSI-TR10 WSL image."
 fi
 
+if ! command -v cargo >/dev/null; then
+    echo "Install stable Rust (rustc and cargo) before running this script." >&2
+    exit 1
+fi
+
 run_root apt-get update
 run_root apt-get install -y git python3-venv python3-pip binutils-riscv64-linux-gnu
 
@@ -37,7 +42,9 @@ fi
 
 VENV_PY="$ROOT/.venv/bin/python"
 "$VENV_PY" -m pip install -U pip
-"$VENV_PY" -m pip install -e . "ziglang==0.16.0"
+"$VENV_PY" -m pip install "ziglang==0.16.0"
+# Replace the prior editable-package launcher when upgrading an existing environment.
+cargo install --locked --path . --root "$ROOT/.venv" --bin bio2rtl --force
 
 ZIG_VERSION=$("$VENV_PY" -m ziglang version)
 
@@ -64,5 +71,5 @@ echo ""
 echo "bio2rtl environment: PASS"
 echo "Activate later with: source $ROOT/.venv/bin/activate"
 echo "bio-sim: $BIO_SIM"
-"$VENV_PY" -m bio2rtl --version
-echo "Quick demo: $VENV_PY tools/run_bio_sim_example.py $BIO_SIM set_after_3_rises"
+"$ROOT/.venv/bin/bio2rtl" --version
+echo "Quick demo: source .venv/bin/activate && bio2rtl run-bio-sim-example $BIO_SIM set_after_3_rises"

@@ -1,0 +1,41 @@
+; The RAM output retains the data at its most recent enabled read address.
+; Track that address as a proof variable. The memory and image can contain
+; unrelated arbitrary data at every location, including the unloaded suffix.
+(declare-const s |bank_s|)
+(declare-const n |bank_s|)
+(declare-const last (_ BitVec 10))
+(declare-const words (_ BitVec 11))
+(define-fun addr () (_ BitVec 10) (|bank_n a| s))
+(define-fun next-last () (_ BitVec 10) (ite (|bank_n cen| s) last addr))
+(assert (|bank_t| s n))
+(assert (or (= words (_ bv960 11)) (= words (_ bv1024 11))))
+(assert (or (|bank_n cen| s) (|bank_n gwen| s)))
+(push)
+; Base from a completed read. The previous Q and its address are free.
+(assert (not (|bank_n cen| s)))
+(assert (distinct (|bank_n q| n) (select (|bank_m ram.mem| n) addr)))
+(check-sat)
+(pop)
+(assert (= (|bank_n q| s) (select (|bank_m ram.mem| s) last)))
+(push)
+; Step through any read or deselection with no macro write.
+(assert (or (distinct (|bank_m ram.mem| n) (|bank_m ram.mem| s))
+            (distinct (|bank_n q| n) (select (|bank_m ram.mem| n) next-last))))
+(check-sat)
+(pop)
+(push)
+; If all later reads stay within the loaded prefix, Q retains an origin there.
+(assert (bvult ((_ zero_extend 1) last) words))
+(assert (or (|bank_n cen| s) (bvult ((_ zero_extend 1) addr) words)))
+(assert (bvuge ((_ zero_extend 1) next-last) words))
+(check-sat)
+(pop)
+; A read outside the short layout cannot be excluded by readback alone.
+(assert (bvult ((_ zero_extend 1) last) words))
+(assert (bvuge ((_ zero_extend 1) next-last) words))
+(push)
+(assert (= words (_ bv1024 11)))
+(check-sat)
+(pop)
+(assert (= words (_ bv960 11)))
+(check-sat)

@@ -1,0 +1,46 @@
+schema = "bio2rtl-project-v1.1"
+name = "timeout_fifo"
+program = "program.dis"
+io = [
+  {name = "BYTE0", gpio = 0},
+  {name = "BYTE1", gpio = 1},
+  {name = "BYTE2", gpio = 2},
+  {name = "BYTE3", gpio = 3},
+  {name = "BYTE4", gpio = 4},
+  {name = "BYTE5", gpio = 5},
+  {name = "BYTE6", gpio = 6},
+  {name = "BYTE7", gpio = 7},
+  {name = "SHIFT", gpio = 8},
+  {name = "PUSH", gpio = 9},
+  {name = "REQ", gpio = 10},
+  {name = "LIMIT0", gpio = 11},
+  {name = "LIMIT1", gpio = 12},
+  {name = "LIMIT2", gpio = 13},
+  {name = "LIMIT3", gpio = 14},
+  {name = "LIMIT4", gpio = 15},
+  {name = "LIMIT5", gpio = 16},
+  {name = "LIMIT6", gpio = 17},
+  {name = "LIMIT7", gpio = 18},
+  {name = "SEL0", gpio = 19},
+  {name = "SEL1", gpio = 20},
+  {name = "FULL", gpio = 21},
+  {name = "ACK", gpio = 22},
+  {name = "TIMEOUT", gpio = 23},
+  {name = "REPLY0", gpio = 24},
+  {name = "REPLY1", gpio = 25},
+  {name = "REPLY2", gpio = 26},
+  {name = "REPLY3", gpio = 27},
+  {name = "REPLY4", gpio = 28},
+  {name = "REPLY5", gpio = 29},
+  {name = "REPLY6", gpio = 30},
+  {name = "REPLY7", gpio = 31},
+]
+[clock]
+mode = "timing-equivalent"
+source = "time_ref"
+[timing]
+quantum_sampled = true
+bio_clock_hz = 1000000
+gpio_sync_bypass_mask = 0
+quantum_divider_raw = 33554432
+tolerance_ps = 0

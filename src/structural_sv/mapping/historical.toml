@@ -1,0 +1,42 @@
+# Port and state contract of the three original standalone mapping commands.
+# Only these commands consume this preset. The production mapper infers its interface.
+outputs = ["  assign gpio_out = {12'b0, q_r_G_DATA_packed_1_, q_r_G_DATA_packed_0_, 18'b0};", "  assign gpio_oe  = {12'b0, q_r_G_DIR_packed_2_, q_r_G_DIR_packed_1_, q_r_G_DIR_packed_0_, 17'b0};"]
+early_outputs = ["  assign gpio_out = {12'b0, q_r_G_DATA_packed_1, q_r_G_DATA_packed_0, 18'b0};", "  assign gpio_oe  = {12'b0, q_r_G_DIR_packed_2, q_r_G_DIR_packed_1, q_r_G_DIR_packed_0, 17'b0};"]
+reset_one = ["r_G_DIR_packed[1]", "r_G_DIR_packed[2]", "sched_H00[0]", "sched_PH00[0]"]
+unbuffered = ["active_run", "sched_H00", "sched_PH00"]
+inputs = ["active_run", "gpio_in", "sched_PH00"]
+[widths]
+active_run = 1
+r_corr = 2
+r_P03_store = 1
+r_PCOUNT = 3
+r_P07_match66 = 1
+r_P07_last = 1
+r_P08 = 2
+r_P11_packed = 2
+r_P12 = 2
+r_HIST_P13_P14 = 2
+r_S00 = 1
+r_G_DATA_packed = 2
+r_G_DIR_packed = 3
+sched_H00 = 1
+sched_PH00 = 1
+[data]
+r_corr = "d_corr"
+r_P03_store = "d_P03_store"
+r_PCOUNT = "d_PCOUNT"
+r_P07_match66 = "d_P07_match66"
+r_P07_last = "d_P07_last"
+r_P08 = "d_P08"
+r_P11_packed = "d_P11_packed"
+r_P12 = "d_P12"
+r_HIST_P13_P14 = "d_HIST_P13_P14"
+r_S00 = "d_S00"
+r_G_DATA_packed = "d_G_DATA_packed"
+r_G_DIR_packed = "d_G_DIR_packed"
+[early_data]
+r_P07_match66 = "d_P07_match_66"
+[control]
+active_run = "active_run | (gpio_in[16] & gpio_in[17])"
+sched_H00 = "gpio_in[17]"
+sched_PH00 = "active_run ? gpio_in[16] : sched_PH00"

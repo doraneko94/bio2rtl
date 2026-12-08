@@ -1,0 +1,28 @@
+schema = "bio2rtl-project-v1.1"
+name = "i2c16"
+program = "program.dis"
+io = [
+  {name="P00",gpio=0,support="gpio_io"},
+  {name="P01",gpio=1,support="gpio_io"},
+  {name="P02",gpio=2,support="gpio_io"},
+  {name="P03",gpio=3,support="gpio_io"},
+  {name="P04",gpio=4,support="gpio_io"},
+  {name="P05",gpio=5,support="gpio_io"},
+  {name="P06",gpio=6,support="gpio_io"},
+  {name="P07",gpio=7,support="gpio_io"},
+  {name="P08",gpio=8,support="gpio_io"},
+  {name="P09",gpio=9,support="gpio_io"},
+  {name="P10",gpio=10,support="gpio_io"},
+  {name="P11",gpio=11,support="gpio_io"},
+  {name="P12",gpio=12,support="gpio_io"},
+  {name="P13",gpio=13,support="gpio_io"},
+  {name="P14",gpio=14,support="gpio_io"},
+  {name="P15",gpio=15,support="gpio_io"},
+  {name="SCL",gpio=16,support="direct"},
+  {name="SDA",gpio=17,support="sda_io"},
+]
+[clock]
+mode = "io_edges"
+source = "SCL"
+[physical_support]
+technology = "TR-1um"

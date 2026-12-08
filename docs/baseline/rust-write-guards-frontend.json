@@ -1,0 +1,734 @@
+{
+  "python_reference": "dfd4404c62a69fbb31668eb59855832d518548c9",
+  "reference_archive_sha256": "eef7b8ec42d0b7118d8093b6f97b057e6d8e48044413c3114f556c9acc2be499",
+  "native_frontend_sha256": "3da108a7f93b0371d745370c1f8551e783fac0d5173d1f1491be1f50aaa2d255",
+  "budget_per_cli_stage": {
+    "timeout_s": 1800,
+    "virtual_memory_bytes_per_process": 8589934592
+  },
+  "migration_stage": "Share branch and event dominance across source assignments and physical write edges",
+  "release_regression": {
+    "elapsed_s": 7.13,
+    "peak_rss_kib": 140480
+  },
+  "c_builds_and_signals": {
+    "elapsed_s": 6.86,
+    "peak_rss_kib": 140348
+  },
+  "timing_note": "The two corpora ran concurrently. Timings and Linux wait4 peak RSS were collected for compile-workspace and final verification separately. The outer 1800 s/8 GiB cap applies to each complete CLI build.",
+  "examples": {
+    "clock_divider_by4": {
+      "shipped_files_byte_identical": 19,
+      "mapped_core": {
+        "count": 12,
+        "by_type": {
+          "AND2_X1": 4,
+          "DEL4": 1,
+          "DFFR": 3,
+          "INV_X1": 1,
+          "NOR2": 1,
+          "OR2": 2
+        },
+        "area_um2": 42862.22
+      },
+      "with_support": {
+        "count": 16,
+        "by_type": {
+          "AND2_X1": 5,
+          "BUF_X4": 1,
+          "DEL4": 1,
+          "DFFR": 3,
+          "INV_X1": 1,
+          "INV_X2": 1,
+          "NAND2": 1,
+          "NOR2": 1,
+          "OR2": 2
+        },
+        "area_um2": 51526.06
+      },
+      "resources": {
+        "compile-workspace": {
+          "elapsed_s": 0.188918,
+          "peak_rss_kib": 15916
+        },
+        "verify-fullchip": {
+          "elapsed_s": 0.002815,
+          "peak_rss_kib": 10876
+        }
+      },
+      "c_generated": {
+        "same_input_reference_files_compared": 19,
+        "same_input_reference_files_with_byte_differences": [],
+        "resources": {
+          "compile-workspace": {
+            "elapsed_s": 0.189584,
+            "peak_rss_kib": 16060
+          },
+          "verify-fullchip": {
+            "elapsed_s": 0.002668,
+            "peak_rss_kib": 11004
+          }
+        },
+        "matched_additional_stage_outputs": 21,
+        "stage00_files_byte_identical": 11
+      },
+      "matched_additional_stage_outputs": 21,
+      "stage00_files_byte_identical": 11
+    },
+    "clock_divider_by4_75pct": {
+      "shipped_files_byte_identical": 19,
+      "mapped_core": {
+        "count": 11,
+        "by_type": {
+          "AND2_X1": 3,
+          "DEL4": 1,
+          "DFFR": 3,
+          "INV_X1": 2,
+          "NOR2": 1,
+          "OR2": 1
+        },
+        "area_um2": 40351.96
+      },
+      "with_support": {
+        "count": 15,
+        "by_type": {
+          "AND2_X1": 4,
+          "BUF_X4": 1,
+          "DEL4": 1,
+          "DFFR": 3,
+          "INV_X1": 2,
+          "INV_X2": 1,
+          "NAND2": 1,
+          "NOR2": 1,
+          "OR2": 1
+        },
+        "area_um2": 49015.8
+      },
+      "resources": {
+        "compile-workspace": {
+          "elapsed_s": 0.185423,
+          "peak_rss_kib": 16036
+        },
+        "verify-fullchip": {
+          "elapsed_s": 0.002621,
+          "peak_rss_kib": 10748
+        }
+      },
+      "c_generated": {
+        "same_input_reference_files_compared": 19,
+        "same_input_reference_files_with_byte_differences": [],
+        "resources": {
+          "compile-workspace": {
+            "elapsed_s": 0.185065,
+            "peak_rss_kib": 16192
+          },
+          "verify-fullchip": {
+            "elapsed_s": 0.002545,
+            "peak_rss_kib": 11004
+          }
+        },
+        "matched_additional_stage_outputs": 21,
+        "stage00_files_byte_identical": 11
+      },
+      "matched_additional_stage_outputs": 21,
+      "stage00_files_byte_identical": 11
+    },
+    "i2c_gpio_2bit": {
+      "shipped_files_byte_identical": 21,
+      "mapped_core": {
+        "count": 122,
+        "by_type": {
+          "AND2_X1": 16,
+          "AND3_X1": 14,
+          "AND4_X1": 14,
+          "CLKBUF_X4": 1,
+          "DEL4": 4,
+          "DFFR": 21,
+          "INV_X1": 3,
+          "INV_X4": 1,
+          "MUX2": 15,
+          "NAND2": 2,
+          "NAND3": 3,
+          "NAND4": 1,
+          "NOR2": 1,
+          "NOR3": 5,
+          "OR2": 10,
+          "OR3": 4,
+          "OR4": 1,
+          "XNOR2": 1,
+          "XOR2": 5
+        },
+        "area_um2": 422625.12
+      },
+      "with_support": {
+        "count": 135,
+        "by_type": {
+          "AND2_X1": 18,
+          "AND3_X1": 14,
+          "AND4_X1": 14,
+          "BUF_X1": 3,
+          "BUF_X2": 3,
+          "BUF_X4": 2,
+          "CLKBUF_X4": 1,
+          "DEL4": 4,
+          "DFFR": 21,
+          "INV_X1": 3,
+          "INV_X2": 1,
+          "INV_X4": 1,
+          "MUX2": 15,
+          "NAND2": 4,
+          "NAND3": 3,
+          "NAND4": 1,
+          "NOR2": 1,
+          "NOR3": 5,
+          "OR2": 10,
+          "OR3": 4,
+          "OR4": 1,
+          "XNOR2": 1,
+          "XOR2": 5
+        },
+        "area_um2": 450094.0
+      },
+      "resources": {
+        "compile-workspace": {
+          "elapsed_s": 5.980265,
+          "peak_rss_kib": 140480
+        },
+        "verify-fullchip": {
+          "elapsed_s": 0.011244,
+          "peak_rss_kib": 16384
+        }
+      },
+      "c_generated": {
+        "same_input_reference_files_compared": 21,
+        "same_input_reference_files_with_byte_differences": [
+          "i2c_gpio_2bit.structural.v",
+          "physical_dhir_v18_stage7.json",
+          "GLOBAL_SEMANTIC_MAP_PROOF.json",
+          "SELECTED_PHYSICAL_MAP_PROOF.json",
+          "spice/i2c_gpio_2bit_core.spice",
+          "xschem/i2c_gpio_2bit_core.sch"
+        ],
+        "resources": {
+          "compile-workspace": {
+            "elapsed_s": 5.958568,
+            "peak_rss_kib": 140348
+          },
+          "verify-fullchip": {
+            "elapsed_s": 0.012458,
+            "peak_rss_kib": 16768
+          }
+        },
+        "i2c_control_equivalence": {
+          "status": "PASS",
+          "transitions": 6144,
+          "identical_contracts": 7
+        },
+        "matched_additional_stage_outputs": 26,
+        "stage00_files_byte_identical": 11
+      },
+      "matched_additional_stage_outputs": 26,
+      "stage00_files_byte_identical": 11
+    },
+    "serial_pattern_1101": {
+      "shipped_files_byte_identical": 19,
+      "mapped_core": {
+        "count": 29,
+        "by_type": {
+          "AND2_X1": 11,
+          "AND3_X1": 1,
+          "DEL4": 1,
+          "DFFR": 7,
+          "INV_X1": 2,
+          "NAND2": 1,
+          "NOR2": 3,
+          "OR2": 2,
+          "OR3": 1
+        },
+        "area_um2": 95521.34
+      },
+      "with_support": {
+        "count": 33,
+        "by_type": {
+          "AND2_X1": 12,
+          "AND3_X1": 1,
+          "BUF_X4": 1,
+          "DEL4": 1,
+          "DFFR": 7,
+          "INV_X1": 2,
+          "INV_X2": 1,
+          "NAND2": 2,
+          "NOR2": 3,
+          "OR2": 2,
+          "OR3": 1
+        },
+        "area_um2": 104185.18
+      },
+      "resources": {
+        "compile-workspace": {
+          "elapsed_s": 0.196088,
+          "peak_rss_kib": 16936
+        },
+        "verify-fullchip": {
+          "elapsed_s": 0.002979,
+          "peak_rss_kib": 10532
+        }
+      },
+      "c_generated": {
+        "same_input_reference_files_compared": 19,
+        "same_input_reference_files_with_byte_differences": [],
+        "resources": {
+          "compile-workspace": {
+            "elapsed_s": 0.203036,
+            "peak_rss_kib": 16956
+          },
+          "verify-fullchip": {
+            "elapsed_s": 0.003079,
+            "peak_rss_kib": 11052
+          }
+        },
+        "matched_additional_stage_outputs": 21,
+        "stage00_files_byte_identical": 11
+      },
+      "matched_additional_stage_outputs": 21,
+      "stage00_files_byte_identical": 11
+    },
+    "set_after_3_rises": {
+      "shipped_files_byte_identical": 19,
+      "mapped_core": {
+        "count": 16,
+        "by_type": {
+          "AND2_X1": 5,
+          "AND3_X1": 1,
+          "DEL4": 1,
+          "DFFR": 3,
+          "INV_X1": 2,
+          "NOR2": 1,
+          "OR2": 2,
+          "OR3": 1
+        },
+        "area_um2": 51870.36
+      },
+      "with_support": {
+        "count": 20,
+        "by_type": {
+          "AND2_X1": 6,
+          "AND3_X1": 1,
+          "BUF_X4": 1,
+          "DEL4": 1,
+          "DFFR": 3,
+          "INV_X1": 2,
+          "INV_X2": 1,
+          "NAND2": 1,
+          "NOR2": 1,
+          "OR2": 2,
+          "OR3": 1
+        },
+        "area_um2": 60534.2
+      },
+      "resources": {
+        "compile-workspace": {
+          "elapsed_s": 0.186221,
+          "peak_rss_kib": 16424
+        },
+        "verify-fullchip": {
+          "elapsed_s": 0.002315,
+          "peak_rss_kib": 10880
+        }
+      },
+      "c_generated": {
+        "same_input_reference_files_compared": 19,
+        "same_input_reference_files_with_byte_differences": [],
+        "resources": {
+          "compile-workspace": {
+            "elapsed_s": 0.196296,
+            "peak_rss_kib": 16704
+          },
+          "verify-fullchip": {
+            "elapsed_s": 0.002828,
+            "peak_rss_kib": 10472
+          }
+        },
+        "matched_additional_stage_outputs": 21,
+        "stage00_files_byte_identical": 11
+      },
+      "matched_additional_stage_outputs": 21,
+      "stage00_files_byte_identical": 11
+    }
+  },
+  "shipped_signal_results": "byte-identical",
+  "c_signal_results": "identical",
+  "standalone_frontend": {
+    "cases": {
+      "c/clock_divider_by4/defsite-all": {
+        "exit_code": 0,
+        "matching_files_and_stdout": 14,
+        "python": {
+          "elapsed_s": 0.13,
+          "peak_rss_kib": 17836
+        },
+        "rust": {
+          "elapsed_s": 0.0,
+          "peak_rss_kib": 13592
+        }
+      },
+      "c/clock_divider_by4/edge-dedicated-hardware-report": {
+        "exit_code": 0,
+        "matching_files_and_stdout": 4,
+        "python": {
+          "elapsed_s": 0.14,
+          "peak_rss_kib": 17712
+        },
+        "rust": {
+          "elapsed_s": 0.0,
+          "peak_rss_kib": 13328
+        }
+      },
+      "c/clock_divider_by4/edge-write-guard-report": {
+        "exit_code": 0,
+        "matching_files_and_stdout": 4,
+        "python": {
+          "elapsed_s": 0.14,
+          "peak_rss_kib": 17712
+        },
+        "rust": {
+          "elapsed_s": 0.0,
+          "peak_rss_kib": 13584
+        }
+      },
+      "c/clock_divider_by4_75pct/defsite-all": {
+        "exit_code": 0,
+        "matching_files_and_stdout": 14,
+        "python": {
+          "elapsed_s": 0.11,
+          "peak_rss_kib": 17840
+        },
+        "rust": {
+          "elapsed_s": 0.0,
+          "peak_rss_kib": 13464
+        }
+      },
+      "c/clock_divider_by4_75pct/edge-dedicated-hardware-report": {
+        "exit_code": 0,
+        "matching_files_and_stdout": 4,
+        "python": {
+          "elapsed_s": 0.12,
+          "peak_rss_kib": 17964
+        },
+        "rust": {
+          "elapsed_s": 0.0,
+          "peak_rss_kib": 13204
+        }
+      },
+      "c/clock_divider_by4_75pct/edge-write-guard-report": {
+        "exit_code": 0,
+        "matching_files_and_stdout": 4,
+        "python": {
+          "elapsed_s": 0.12,
+          "peak_rss_kib": 17704
+        },
+        "rust": {
+          "elapsed_s": 0.0,
+          "peak_rss_kib": 13204
+        }
+      },
+      "c/i2c_gpio_2bit/defsite-all": {
+        "exit_code": 0,
+        "matching_files_and_stdout": 14,
+        "python": {
+          "elapsed_s": 1.67,
+          "peak_rss_kib": 23468
+        },
+        "rust": {
+          "elapsed_s": 0.01,
+          "peak_rss_kib": 18608
+        }
+      },
+      "c/i2c_gpio_2bit/edge-dedicated-hardware-report": {
+        "exit_code": 0,
+        "matching_files_and_stdout": 4,
+        "python": {
+          "elapsed_s": 0.31,
+          "peak_rss_kib": 22324
+        },
+        "rust": {
+          "elapsed_s": 0.01,
+          "peak_rss_kib": 16552
+        }
+      },
+      "c/i2c_gpio_2bit/edge-write-guard-report": {
+        "exit_code": 0,
+        "matching_files_and_stdout": 4,
+        "python": {
+          "elapsed_s": 0.32,
+          "peak_rss_kib": 22572
+        },
+        "rust": {
+          "elapsed_s": 0.01,
+          "peak_rss_kib": 17320
+        }
+      },
+      "c/serial_pattern_1101/defsite-all": {
+        "exit_code": 0,
+        "matching_files_and_stdout": 14,
+        "python": {
+          "elapsed_s": 0.1,
+          "peak_rss_kib": 17836
+        },
+        "rust": {
+          "elapsed_s": 0.0,
+          "peak_rss_kib": 13844
+        }
+      },
+      "c/serial_pattern_1101/edge-dedicated-hardware-report": {
+        "exit_code": 0,
+        "matching_files_and_stdout": 4,
+        "python": {
+          "elapsed_s": 0.09,
+          "peak_rss_kib": 17708
+        },
+        "rust": {
+          "elapsed_s": 0.0,
+          "peak_rss_kib": 13800
+        }
+      },
+      "c/serial_pattern_1101/edge-write-guard-report": {
+        "exit_code": 0,
+        "matching_files_and_stdout": 4,
+        "python": {
+          "elapsed_s": 0.09,
+          "peak_rss_kib": 17712
+        },
+        "rust": {
+          "elapsed_s": 0.0,
+          "peak_rss_kib": 13712
+        }
+      },
+      "c/set_after_3_rises/defsite-all": {
+        "exit_code": 0,
+        "matching_files_and_stdout": 14,
+        "python": {
+          "elapsed_s": 0.09,
+          "peak_rss_kib": 17836
+        },
+        "rust": {
+          "elapsed_s": 0.0,
+          "peak_rss_kib": 13204
+        }
+      },
+      "c/set_after_3_rises/edge-dedicated-hardware-report": {
+        "exit_code": 0,
+        "matching_files_and_stdout": 4,
+        "python": {
+          "elapsed_s": 0.1,
+          "peak_rss_kib": 17840
+        },
+        "rust": {
+          "elapsed_s": 0.0,
+          "peak_rss_kib": 13200
+        }
+      },
+      "c/set_after_3_rises/edge-write-guard-report": {
+        "exit_code": 0,
+        "matching_files_and_stdout": 4,
+        "python": {
+          "elapsed_s": 0.1,
+          "peak_rss_kib": 17712
+        },
+        "rust": {
+          "elapsed_s": 0.0,
+          "peak_rss_kib": 13200
+        }
+      },
+      "shipped/clock_divider_by4/defsite-all": {
+        "exit_code": 0,
+        "matching_files_and_stdout": 14,
+        "python": {
+          "elapsed_s": 0.38,
+          "peak_rss_kib": 17672
+        },
+        "rust": {
+          "elapsed_s": 0.0,
+          "peak_rss_kib": 13464
+        }
+      },
+      "shipped/clock_divider_by4/edge-dedicated-hardware-report": {
+        "exit_code": 0,
+        "matching_files_and_stdout": 4,
+        "python": {
+          "elapsed_s": 0.32,
+          "peak_rss_kib": 17580
+        },
+        "rust": {
+          "elapsed_s": 0.0,
+          "peak_rss_kib": 13072
+        }
+      },
+      "shipped/clock_divider_by4/edge-write-guard-report": {
+        "exit_code": 0,
+        "matching_files_and_stdout": 4,
+        "python": {
+          "elapsed_s": 0.23,
+          "peak_rss_kib": 17576
+        },
+        "rust": {
+          "elapsed_s": 0.0,
+          "peak_rss_kib": 13076
+        }
+      },
+      "shipped/clock_divider_by4_75pct/defsite-all": {
+        "exit_code": 0,
+        "matching_files_and_stdout": 14,
+        "python": {
+          "elapsed_s": 0.45,
+          "peak_rss_kib": 18092
+        },
+        "rust": {
+          "elapsed_s": 0.0,
+          "peak_rss_kib": 13592
+        }
+      },
+      "shipped/clock_divider_by4_75pct/edge-dedicated-hardware-report": {
+        "exit_code": 0,
+        "matching_files_and_stdout": 4,
+        "python": {
+          "elapsed_s": 0.26,
+          "peak_rss_kib": 17840
+        },
+        "rust": {
+          "elapsed_s": 0.0,
+          "peak_rss_kib": 12948
+        }
+      },
+      "shipped/clock_divider_by4_75pct/edge-write-guard-report": {
+        "exit_code": 0,
+        "matching_files_and_stdout": 4,
+        "python": {
+          "elapsed_s": 0.32,
+          "peak_rss_kib": 17712
+        },
+        "rust": {
+          "elapsed_s": 0.0,
+          "peak_rss_kib": 13580
+        }
+      },
+      "shipped/i2c_gpio_2bit/defsite-all": {
+        "exit_code": 0,
+        "matching_files_and_stdout": 14,
+        "python": {
+          "elapsed_s": 3.54,
+          "peak_rss_kib": 23468
+        },
+        "rust": {
+          "elapsed_s": 0.01,
+          "peak_rss_kib": 18224
+        }
+      },
+      "shipped/i2c_gpio_2bit/edge-dedicated-hardware-report": {
+        "exit_code": 0,
+        "matching_files_and_stdout": 4,
+        "python": {
+          "elapsed_s": 0.97,
+          "peak_rss_kib": 22312
+        },
+        "rust": {
+          "elapsed_s": 0.01,
+          "peak_rss_kib": 16552
+        }
+      },
+      "shipped/i2c_gpio_2bit/edge-write-guard-report": {
+        "exit_code": 0,
+        "matching_files_and_stdout": 4,
+        "python": {
+          "elapsed_s": 0.89,
+          "peak_rss_kib": 22708
+        },
+        "rust": {
+          "elapsed_s": 0.01,
+          "peak_rss_kib": 17452
+        }
+      },
+      "shipped/serial_pattern_1101/defsite-all": {
+        "exit_code": 0,
+        "matching_files_and_stdout": 14,
+        "python": {
+          "elapsed_s": 0.15,
+          "peak_rss_kib": 17840
+        },
+        "rust": {
+          "elapsed_s": 0.0,
+          "peak_rss_kib": 13852
+        }
+      },
+      "shipped/serial_pattern_1101/edge-dedicated-hardware-report": {
+        "exit_code": 0,
+        "matching_files_and_stdout": 4,
+        "python": {
+          "elapsed_s": 0.16,
+          "peak_rss_kib": 17708
+        },
+        "rust": {
+          "elapsed_s": 0.0,
+          "peak_rss_kib": 13072
+        }
+      },
+      "shipped/serial_pattern_1101/edge-write-guard-report": {
+        "exit_code": 0,
+        "matching_files_and_stdout": 4,
+        "python": {
+          "elapsed_s": 0.16,
+          "peak_rss_kib": 17584
+        },
+        "rust": {
+          "elapsed_s": 0.0,
+          "peak_rss_kib": 13304
+        }
+      },
+      "shipped/set_after_3_rises/defsite-all": {
+        "exit_code": 0,
+        "matching_files_and_stdout": 14,
+        "python": {
+          "elapsed_s": 0.15,
+          "peak_rss_kib": 17836
+        },
+        "rust": {
+          "elapsed_s": 0.0,
+          "peak_rss_kib": 13464
+        }
+      },
+      "shipped/set_after_3_rises/edge-dedicated-hardware-report": {
+        "exit_code": 0,
+        "matching_files_and_stdout": 4,
+        "python": {
+          "elapsed_s": 0.15,
+          "peak_rss_kib": 17836
+        },
+        "rust": {
+          "elapsed_s": 0.0,
+          "peak_rss_kib": 13068
+        }
+      },
+      "shipped/set_after_3_rises/edge-write-guard-report": {
+        "exit_code": 0,
+        "matching_files_and_stdout": 4,
+        "python": {
+          "elapsed_s": 0.16,
+          "peak_rss_kib": 17708
+        },
+        "rust": {
+          "elapsed_s": 0.0,
+          "peak_rss_kib": 13328
+        }
+      }
+    },
+    "comparisons": 220,
+    "legacy_entry_point_cases": [
+      "paired",
+      "overwrite",
+      "proven-mixed",
+      "phase-combined"
+    ],
+    "oracle": "tools/lowering_parity/semantic.json",
+    "comparison": "Exact stdout, output file set and contents, exit status and final error message; paths and filenames identical."
+  }
+}

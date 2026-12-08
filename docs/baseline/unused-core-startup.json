@@ -1,0 +1,46 @@
+{
+  "status": "FAIL",
+  "property": "Pins independent of the power-on state of core 1 under the standard core-0-only reset/load/start sequence",
+  "programs": 5,
+  "quiet_and_pending_share_same_gpio_mask": "ffffffff",
+  "differing_direction_bit": 2,
+  "host_request": 0,
+  "post_start_cycles": 1024,
+  "two_state_default_direction": "01ff0000",
+  "pending_core1_write_direction": "01ff0004",
+  "revision": "7e9c9615e1c900c7ddae1c4645a87078b217abc3",
+  "method": "Set only the selected initial flop values before the first DUT eval, then run the unchanged reset, APB load and core0 start. Both quiet and pending use mask=0xffffffff; all external drives match. Verilator default is a third independent run. No later internal assignment.",
+  "firmware": {
+    "count64": {
+      "sha256": "61b4c4f633cb8b4cdb8d63d83c36f9a6d7c57a0890e3b87bbf94f44840b7b223",
+      "default": "OBS 0 0 1ff0000 0",
+      "quiet": "OBS 0 0 1ff0000 0",
+      "pending": "OBS 64 24 1ff0004 0"
+    },
+    "count32": {
+      "sha256": "d266feadf283a3287430538d97311c606e2f290da49eebe67baa666b23e3d6c1",
+      "default": "OBS 0 0 1ff0000 0",
+      "quiet": "OBS 0 0 1ff0000 0",
+      "pending": "OBS 64 24 1ff0004 0"
+    },
+    "crc32": {
+      "sha256": "18c1f88b62dc82d3f148097f4509858f7facc140d9faf221119615b8e3db6569",
+      "default": "OBS 0 0 1ff0000 0",
+      "quiet": "OBS 0 0 1ff0000 0",
+      "pending": "OBS 64 24 1ff0004 0"
+    },
+    "count4x8": {
+      "sha256": "2bba54aa5321cc5186f2444a5cf046bebd2f68e725ec4152570680120ef3cf93",
+      "default": "OBS 0 0 1ff0000 0",
+      "quiet": "OBS 0 0 1ff0000 0",
+      "pending": "OBS 64 24 1ff0004 0"
+    },
+    "shift32": {
+      "sha256": "bfdaf2d242fc8a8e9b939630ec973ede3051fdf3dc976821f91bd48a9be69e48",
+      "default": "OBS 0 0 1ff0000 0",
+      "quiet": "OBS 0 0 1ff0000 0",
+      "pending": "OBS 64 24 1ff0004 0"
+    }
+  },
+  "formal_lemma": "For cpu_state=0, all physical GPIO/FIFO/event strobes are zero for arbitrary other internal data. A second proof covers fetch/latched_rd=2 after a clocked reset. Neither follows from clock disable alone."
+}

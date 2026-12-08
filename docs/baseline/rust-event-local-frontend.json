@@ -1,0 +1,649 @@
+{
+  "python_reference": "dfd4404c62a69fbb31668eb59855832d518548c9",
+  "reference_archive_sha256": "eef7b8ec42d0b7118d8093b6f97b057e6d8e48044413c3114f556c9acc2be499",
+  "native_frontend_sha256": "81581cb502e8ad2569c1a2067a1b9cf2dd24accfdd840589d4c0e6809c3886a2",
+  "budget_per_cli_stage": {
+    "timeout_s": 1800,
+    "virtual_memory_bytes_per_process": 8589934592
+  },
+  "migration_stage": "Demote boundary-constant state in Rust and reuse the existing graph and instructions",
+  "release_regression": {
+    "elapsed_s": 7.26,
+    "peak_rss_kib": 139444
+  },
+  "c_builds_and_signals": {
+    "elapsed_s": 6.95,
+    "peak_rss_kib": 139572
+  },
+  "timing_note": "The two corpora ran concurrently. Timings and Linux wait4 peak RSS were collected for compile-workspace and final verification separately. The outer 1800 s/8 GiB cap applies to each complete CLI build.",
+  "examples": {
+    "clock_divider_by4": {
+      "shipped_files_byte_identical": 19,
+      "mapped_core": {
+        "count": 12,
+        "by_type": {
+          "AND2_X1": 4,
+          "DEL4": 1,
+          "DFFR": 3,
+          "INV_X1": 1,
+          "NOR2": 1,
+          "OR2": 2
+        },
+        "area_um2": 42862.22
+      },
+      "with_support": {
+        "count": 16,
+        "by_type": {
+          "AND2_X1": 5,
+          "BUF_X4": 1,
+          "DEL4": 1,
+          "DFFR": 3,
+          "INV_X1": 1,
+          "INV_X2": 1,
+          "NAND2": 1,
+          "NOR2": 1,
+          "OR2": 2
+        },
+        "area_um2": 51526.06
+      },
+      "resources": {
+        "compile-workspace": {
+          "elapsed_s": 0.187778,
+          "peak_rss_kib": 15872
+        },
+        "verify-fullchip": {
+          "elapsed_s": 0.002645,
+          "peak_rss_kib": 10740
+        }
+      },
+      "c_generated": {
+        "same_input_reference_files_compared": 19,
+        "same_input_reference_files_with_byte_differences": [],
+        "resources": {
+          "compile-workspace": {
+            "elapsed_s": 0.190951,
+            "peak_rss_kib": 15732
+          },
+          "verify-fullchip": {
+            "elapsed_s": 0.002601,
+            "peak_rss_kib": 10612
+          }
+        },
+        "matched_additional_stage_outputs": 21,
+        "stage00_files_byte_identical": 11
+      },
+      "matched_additional_stage_outputs": 21,
+      "stage00_files_byte_identical": 11
+    },
+    "clock_divider_by4_75pct": {
+      "shipped_files_byte_identical": 19,
+      "mapped_core": {
+        "count": 11,
+        "by_type": {
+          "AND2_X1": 3,
+          "DEL4": 1,
+          "DFFR": 3,
+          "INV_X1": 2,
+          "NOR2": 1,
+          "OR2": 1
+        },
+        "area_um2": 40351.96
+      },
+      "with_support": {
+        "count": 15,
+        "by_type": {
+          "AND2_X1": 4,
+          "BUF_X4": 1,
+          "DEL4": 1,
+          "DFFR": 3,
+          "INV_X1": 2,
+          "INV_X2": 1,
+          "NAND2": 1,
+          "NOR2": 1,
+          "OR2": 1
+        },
+        "area_um2": 49015.8
+      },
+      "resources": {
+        "compile-workspace": {
+          "elapsed_s": 0.185829,
+          "peak_rss_kib": 15624
+        },
+        "verify-fullchip": {
+          "elapsed_s": 0.002472,
+          "peak_rss_kib": 10484
+        }
+      },
+      "c_generated": {
+        "same_input_reference_files_compared": 19,
+        "same_input_reference_files_with_byte_differences": [],
+        "resources": {
+          "compile-workspace": {
+            "elapsed_s": 0.184507,
+            "peak_rss_kib": 15488
+          },
+          "verify-fullchip": {
+            "elapsed_s": 0.002421,
+            "peak_rss_kib": 10616
+          }
+        },
+        "matched_additional_stage_outputs": 21,
+        "stage00_files_byte_identical": 11
+      },
+      "matched_additional_stage_outputs": 21,
+      "stage00_files_byte_identical": 11
+    },
+    "i2c_gpio_2bit": {
+      "shipped_files_byte_identical": 21,
+      "mapped_core": {
+        "count": 122,
+        "by_type": {
+          "AND2_X1": 16,
+          "AND3_X1": 14,
+          "AND4_X1": 14,
+          "CLKBUF_X4": 1,
+          "DEL4": 4,
+          "DFFR": 21,
+          "INV_X1": 3,
+          "INV_X4": 1,
+          "MUX2": 15,
+          "NAND2": 2,
+          "NAND3": 3,
+          "NAND4": 1,
+          "NOR2": 1,
+          "NOR3": 5,
+          "OR2": 10,
+          "OR3": 4,
+          "OR4": 1,
+          "XNOR2": 1,
+          "XOR2": 5
+        },
+        "area_um2": 422625.12
+      },
+      "with_support": {
+        "count": 135,
+        "by_type": {
+          "AND2_X1": 18,
+          "AND3_X1": 14,
+          "AND4_X1": 14,
+          "BUF_X1": 3,
+          "BUF_X2": 3,
+          "BUF_X4": 2,
+          "CLKBUF_X4": 1,
+          "DEL4": 4,
+          "DFFR": 21,
+          "INV_X1": 3,
+          "INV_X2": 1,
+          "INV_X4": 1,
+          "MUX2": 15,
+          "NAND2": 4,
+          "NAND3": 3,
+          "NAND4": 1,
+          "NOR2": 1,
+          "NOR3": 5,
+          "OR2": 10,
+          "OR3": 4,
+          "OR4": 1,
+          "XNOR2": 1,
+          "XOR2": 5
+        },
+        "area_um2": 450094.0
+      },
+      "resources": {
+        "compile-workspace": {
+          "elapsed_s": 5.994999,
+          "peak_rss_kib": 139444
+        },
+        "verify-fullchip": {
+          "elapsed_s": 0.011702,
+          "peak_rss_kib": 16512
+        }
+      },
+      "c_generated": {
+        "same_input_reference_files_compared": 21,
+        "same_input_reference_files_with_byte_differences": [
+          "i2c_gpio_2bit.structural.v",
+          "physical_dhir_v18_stage7.json",
+          "GLOBAL_SEMANTIC_MAP_PROOF.json",
+          "SELECTED_PHYSICAL_MAP_PROOF.json",
+          "spice/i2c_gpio_2bit_core.spice",
+          "xschem/i2c_gpio_2bit_core.sch"
+        ],
+        "resources": {
+          "compile-workspace": {
+            "elapsed_s": 5.96618,
+            "peak_rss_kib": 139572
+          },
+          "verify-fullchip": {
+            "elapsed_s": 0.011843,
+            "peak_rss_kib": 16512
+          }
+        },
+        "i2c_control_equivalence": {
+          "status": "PASS",
+          "transitions": 6144,
+          "identical_contracts": 7
+        },
+        "matched_additional_stage_outputs": 26,
+        "stage00_files_byte_identical": 11
+      },
+      "matched_additional_stage_outputs": 26,
+      "stage00_files_byte_identical": 11
+    },
+    "serial_pattern_1101": {
+      "shipped_files_byte_identical": 19,
+      "mapped_core": {
+        "count": 29,
+        "by_type": {
+          "AND2_X1": 11,
+          "AND3_X1": 1,
+          "DEL4": 1,
+          "DFFR": 7,
+          "INV_X1": 2,
+          "NAND2": 1,
+          "NOR2": 3,
+          "OR2": 2,
+          "OR3": 1
+        },
+        "area_um2": 95521.34
+      },
+      "with_support": {
+        "count": 33,
+        "by_type": {
+          "AND2_X1": 12,
+          "AND3_X1": 1,
+          "BUF_X4": 1,
+          "DEL4": 1,
+          "DFFR": 7,
+          "INV_X1": 2,
+          "INV_X2": 1,
+          "NAND2": 2,
+          "NOR2": 3,
+          "OR2": 2,
+          "OR3": 1
+        },
+        "area_um2": 104185.18
+      },
+      "resources": {
+        "compile-workspace": {
+          "elapsed_s": 0.19316,
+          "peak_rss_kib": 16644
+        },
+        "verify-fullchip": {
+          "elapsed_s": 0.002781,
+          "peak_rss_kib": 10784
+        }
+      },
+      "c_generated": {
+        "same_input_reference_files_compared": 19,
+        "same_input_reference_files_with_byte_differences": [],
+        "resources": {
+          "compile-workspace": {
+            "elapsed_s": 0.201434,
+            "peak_rss_kib": 16380
+          },
+          "verify-fullchip": {
+            "elapsed_s": 0.002898,
+            "peak_rss_kib": 10652
+          }
+        },
+        "matched_additional_stage_outputs": 21,
+        "stage00_files_byte_identical": 11
+      },
+      "matched_additional_stage_outputs": 21,
+      "stage00_files_byte_identical": 11
+    },
+    "set_after_3_rises": {
+      "shipped_files_byte_identical": 19,
+      "mapped_core": {
+        "count": 16,
+        "by_type": {
+          "AND2_X1": 5,
+          "AND3_X1": 1,
+          "DEL4": 1,
+          "DFFR": 3,
+          "INV_X1": 2,
+          "NOR2": 1,
+          "OR2": 2,
+          "OR3": 1
+        },
+        "area_um2": 51870.36
+      },
+      "with_support": {
+        "count": 20,
+        "by_type": {
+          "AND2_X1": 6,
+          "AND3_X1": 1,
+          "BUF_X4": 1,
+          "DEL4": 1,
+          "DFFR": 3,
+          "INV_X1": 2,
+          "INV_X2": 1,
+          "NAND2": 1,
+          "NOR2": 1,
+          "OR2": 2,
+          "OR3": 1
+        },
+        "area_um2": 60534.2
+      },
+      "resources": {
+        "compile-workspace": {
+          "elapsed_s": 0.185621,
+          "peak_rss_kib": 15872
+        },
+        "verify-fullchip": {
+          "elapsed_s": 0.002605,
+          "peak_rss_kib": 10752
+        }
+      },
+      "c_generated": {
+        "same_input_reference_files_compared": 19,
+        "same_input_reference_files_with_byte_differences": [],
+        "resources": {
+          "compile-workspace": {
+            "elapsed_s": 0.190517,
+            "peak_rss_kib": 15620
+          },
+          "verify-fullchip": {
+            "elapsed_s": 0.002869,
+            "peak_rss_kib": 10748
+          }
+        },
+        "matched_additional_stage_outputs": 21,
+        "stage00_files_byte_identical": 11
+      },
+      "matched_additional_stage_outputs": 21,
+      "stage00_files_byte_identical": 11
+    }
+  },
+  "shipped_signal_results": "byte-identical",
+  "c_signal_results": "identical",
+  "standalone_frontend": {
+    "runs": 20,
+    "outputs": 204,
+    "generated": 4,
+    "matching_rejections": 16,
+    "fixed_fixtures": "tools/lowering_parity/semantic.json",
+    "fixtures_sha256": "598208f51517d47078bfc887225f4bd760847141541bfd5e2e9be9e3d85b7001",
+    "cases": {
+      "c-clock_divider_by4-event-local-all": {
+        "output_count": 19,
+        "exit": 1,
+        "reason": "RuntimeError: event-local found no boundary-constant persistent states",
+        "python": {
+          "seconds": 0.17,
+          "peak_rss_kib": 17576
+        },
+        "rust": {
+          "seconds": 0.0,
+          "peak_rss_kib": 13328
+        }
+      },
+      "c-clock_divider_by4-event-local-rtl": {
+        "output_count": 1,
+        "exit": 1,
+        "reason": "RuntimeError: event-local found no boundary-constant persistent states",
+        "python": {
+          "seconds": 0.14,
+          "peak_rss_kib": 17304
+        },
+        "rust": {
+          "seconds": 0.0,
+          "peak_rss_kib": 12296
+        }
+      },
+      "c-clock_divider_by4_75pct-event-local-all": {
+        "output_count": 19,
+        "exit": 1,
+        "reason": "RuntimeError: event-local found no boundary-constant persistent states",
+        "python": {
+          "seconds": 0.19,
+          "peak_rss_kib": 17960
+        },
+        "rust": {
+          "seconds": 0.0,
+          "peak_rss_kib": 13200
+        }
+      },
+      "c-clock_divider_by4_75pct-event-local-rtl": {
+        "output_count": 1,
+        "exit": 1,
+        "reason": "RuntimeError: event-local found no boundary-constant persistent states",
+        "python": {
+          "seconds": 0.2,
+          "peak_rss_kib": 17312
+        },
+        "rust": {
+          "seconds": 0.0,
+          "peak_rss_kib": 12044
+        }
+      },
+      "c-i2c_gpio_2bit-event-local-all": {
+        "output_count": 20,
+        "exit": 0,
+        "python": {
+          "seconds": 1.18,
+          "peak_rss_kib": 37796
+        },
+        "rust": {
+          "seconds": 0.04,
+          "peak_rss_kib": 30632
+        }
+      },
+      "c-i2c_gpio_2bit-event-local-rtl": {
+        "output_count": 2,
+        "exit": 0,
+        "python": {
+          "seconds": 0.52,
+          "peak_rss_kib": 22928
+        },
+        "rust": {
+          "seconds": 0.01,
+          "peak_rss_kib": 15264
+        }
+      },
+      "c-serial_pattern_1101-event-local-all": {
+        "output_count": 19,
+        "exit": 1,
+        "reason": "RuntimeError: event-local found no boundary-constant persistent states",
+        "python": {
+          "seconds": 0.22,
+          "peak_rss_kib": 17960
+        },
+        "rust": {
+          "seconds": 0.0,
+          "peak_rss_kib": 13204
+        }
+      },
+      "c-serial_pattern_1101-event-local-rtl": {
+        "output_count": 1,
+        "exit": 1,
+        "reason": "RuntimeError: event-local found no boundary-constant persistent states",
+        "python": {
+          "seconds": 0.37,
+          "peak_rss_kib": 17536
+        },
+        "rust": {
+          "seconds": 0.0,
+          "peak_rss_kib": 12168
+        }
+      },
+      "c-set_after_3_rises-event-local-all": {
+        "output_count": 19,
+        "exit": 1,
+        "reason": "RuntimeError: event-local found no boundary-constant persistent states",
+        "python": {
+          "seconds": 0.43,
+          "peak_rss_kib": 17832
+        },
+        "rust": {
+          "seconds": 0.0,
+          "peak_rss_kib": 13072
+        }
+      },
+      "c-set_after_3_rises-event-local-rtl": {
+        "output_count": 1,
+        "exit": 1,
+        "reason": "RuntimeError: event-local found no boundary-constant persistent states",
+        "python": {
+          "seconds": 0.41,
+          "peak_rss_kib": 17368
+        },
+        "rust": {
+          "seconds": 0.0,
+          "peak_rss_kib": 12044
+        }
+      },
+      "shipped-clock_divider_by4-event-local-all": {
+        "output_count": 19,
+        "exit": 1,
+        "reason": "RuntimeError: event-local found no boundary-constant persistent states",
+        "python": {
+          "seconds": 0.16,
+          "peak_rss_kib": 17832
+        },
+        "rust": {
+          "seconds": 0.0,
+          "peak_rss_kib": 13204
+        }
+      },
+      "shipped-clock_divider_by4-event-local-rtl": {
+        "output_count": 1,
+        "exit": 1,
+        "reason": "RuntimeError: event-local found no boundary-constant persistent states",
+        "python": {
+          "seconds": 0.14,
+          "peak_rss_kib": 17560
+        },
+        "rust": {
+          "seconds": 0.0,
+          "peak_rss_kib": 12300
+        }
+      },
+      "shipped-clock_divider_by4_75pct-event-local-all": {
+        "output_count": 19,
+        "exit": 1,
+        "reason": "RuntimeError: event-local found no boundary-constant persistent states",
+        "python": {
+          "seconds": 0.17,
+          "peak_rss_kib": 17824
+        },
+        "rust": {
+          "seconds": 0.0,
+          "peak_rss_kib": 13200
+        }
+      },
+      "shipped-clock_divider_by4_75pct-event-local-rtl": {
+        "output_count": 1,
+        "exit": 1,
+        "reason": "RuntimeError: event-local found no boundary-constant persistent states",
+        "python": {
+          "seconds": 0.16,
+          "peak_rss_kib": 17432
+        },
+        "rust": {
+          "seconds": 0.0,
+          "peak_rss_kib": 12428
+        }
+      },
+      "shipped-i2c_gpio_2bit-event-local-all": {
+        "output_count": 20,
+        "exit": 0,
+        "python": {
+          "seconds": 0.6,
+          "peak_rss_kib": 37676
+        },
+        "rust": {
+          "seconds": 0.04,
+          "peak_rss_kib": 30888
+        }
+      },
+      "shipped-i2c_gpio_2bit-event-local-rtl": {
+        "output_count": 2,
+        "exit": 0,
+        "python": {
+          "seconds": 0.32,
+          "peak_rss_kib": 22828
+        },
+        "rust": {
+          "seconds": 0.01,
+          "peak_rss_kib": 15136
+        }
+      },
+      "shipped-serial_pattern_1101-event-local-all": {
+        "output_count": 19,
+        "exit": 1,
+        "reason": "RuntimeError: event-local found no boundary-constant persistent states",
+        "python": {
+          "seconds": 0.18,
+          "peak_rss_kib": 18088
+        },
+        "rust": {
+          "seconds": 0.0,
+          "peak_rss_kib": 13076
+        }
+      },
+      "shipped-serial_pattern_1101-event-local-rtl": {
+        "output_count": 1,
+        "exit": 1,
+        "reason": "RuntimeError: event-local found no boundary-constant persistent states",
+        "python": {
+          "seconds": 0.17,
+          "peak_rss_kib": 17180
+        },
+        "rust": {
+          "seconds": 0.0,
+          "peak_rss_kib": 12188
+        }
+      },
+      "shipped-set_after_3_rises-event-local-all": {
+        "output_count": 19,
+        "exit": 1,
+        "reason": "RuntimeError: event-local found no boundary-constant persistent states",
+        "python": {
+          "seconds": 0.16,
+          "peak_rss_kib": 17832
+        },
+        "rust": {
+          "seconds": 0.0,
+          "peak_rss_kib": 13200
+        }
+      },
+      "shipped-set_after_3_rises-event-local-rtl": {
+        "output_count": 1,
+        "exit": 1,
+        "reason": "RuntimeError: event-local found no boundary-constant persistent states",
+        "python": {
+          "seconds": 0.16,
+          "peak_rss_kib": 17440
+        },
+        "rust": {
+          "seconds": 0.0,
+          "peak_rss_kib": 12044
+        }
+      }
+    },
+    "legacy_launcher": {
+      "event-local-mixed": {
+        "code": 0,
+        "stdout": "d0ef1339f92ff898e04143ac511a95ebc7d0e7a9ca56e04992ce10c27eae39e3",
+        "files": {
+          "range.txt.json": "071623e0dfe0e4e06223c09c041cde88ab00a186ebc51d2639343613e94e553d",
+          "range.txt": "825b279850b3edf742a864bf50f6ba6d0c1d93adb4a96c3768ab9335957f0b62",
+          "barrier.txt.json": "a3280401c8ad9469fd50eaa15f55572c4449483c7030cbb2328c146de69e8ea1",
+          "barrier.txt": "10286107ea55b0329f87ba95273d37295c69d4d23c430f976696e792f39cda53",
+          "generated/bio2rtl_generated.sv": "852fd812f0ce4f3dd3c72853470797247cdcad8c20a74958d53605bedf28febe"
+        }
+      },
+      "native-demotion": {
+        "code": 0,
+        "stdout": "2a05b49bd4d2c8a31401274a89929dcd87b6a89015c528c196be62d54a7c207a",
+        "files": {
+          "range.txt.json": "071623e0dfe0e4e06223c09c041cde88ab00a186ebc51d2639343613e94e553d",
+          "range.txt": "825b279850b3edf742a864bf50f6ba6d0c1d93adb4a96c3768ab9335957f0b62",
+          "generated/bio2rtl_generated.sv": "852fd812f0ce4f3dd3c72853470797247cdcad8c20a74958d53605bedf28febe"
+        }
+      }
+    }
+  }
+}

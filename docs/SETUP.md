@@ -2,6 +2,18 @@
 
 bio2rtlでは、ISHI会[`OpenEDA-PDK_SetupScript`](https://github.com/ishi-kai/OpenEDA-PDK_SetupScript)が配布する**OpenSUSI-TR10用WSLイメージ**を標準環境とします。
 
+## コンパイラのインストール
+
+安定版Rustの `cargo` が使える環境で、リポジトリのルートから実行します。
+
+```sh
+cargo install --locked --path . --bin bio2rtl
+export PATH="${CARGO_HOME:-$HOME/.cargo}/bin:$PATH"
+bio2rtl build examples/set_after_3_rises/set_after_3_rises.dis --build-dir build/counter
+```
+
+インストールした実行ファイルと入力の `.dis`・`bio2rtl.toml` を別のディレクトリに置いても回路を生成・検証できます。以下のWSL環境ではCソースからの入力生成や、生成回路のXschemでの閲覧も行えます。
+
 ## Windows側
 
 公式READMEの **“Image for WSL version of OpenSUSI-TR10 (Tokai Rika)”** を取得・展開し、PowerShellから登録します。公式README掲載例：
@@ -20,12 +32,10 @@ bio2rtlリポジトリのルートで、初回に次を実行します。
 ```bash
 bash tools/setup_bio2rtl_env.sh
 source .venv/bin/activate
-python tools/run_bio_sim_example.py ../bio-sim set_after_3_rises
+bio2rtl run-bio-sim-example ../bio-sim set_after_3_rises
 ```
 
-デモrunnerは`bin/bio2rtl`の実行権限には依存せず、現在のvirtual environmentから`python -m bio2rtl`を呼び出します。WindowsでZIPを展開して実行ビットが失われた場合でも、この経路は動作します。
-
-`setup_bio2rtl_env.sh`は、bio2rtlを継続して使用するための標準環境を準備します。Quick demo専用ではありません。
+セットアップは `.venv/bin/bio2rtl` にRust実行ファイルを配置します。仮想環境を有効にすると、`bio2rtl` が公式bio-simとZigを呼び出してCから命令列を生成し、その命令列を専用回路へ変換します。
 
 既存の`.venv`がWindows用（`Scripts/python.exe`）などで、WSL/Linux用の`.venv/bin/python`を持たない場合は、その`.venv`を削除してWSL/Linux用に再作成します。
 

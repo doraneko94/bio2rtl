@@ -1,0 +1,9 @@
+`timescale 1ns/1ps
+module event_netlist(input wire reset, input wire [31:0] external_levels,
+    output wire [31:0] oe, data, output wire [@LAST@:0] state_bits);
+    wire [31:0] pads = (external_levels & ~oe) | (oe & data);
+    @DUT@
+    assign oe = @OE@;
+    assign data = @DATA@;
+    assign state_bits = @STATE@;
+endmodule

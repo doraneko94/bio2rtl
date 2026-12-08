@@ -1,0 +1,909 @@
+{
+  "official_bio_sim": "7e9c9615e1c900c7ddae1c4645a87078b217abc3",
+  "cold_reset_and_first_public_command": {
+    "retain-divider": {
+      "formal": {
+        "status": "PASS",
+        "observed": "At least two consecutive reset-qualified rising core edges after the public command, and core enabled with reset released at the final observation.",
+        "first_advancing_edge_already_in_reset": "FAIL in clock cone",
+        "command": "Enable and restart core 0 while retaining its internal undivided Quantum divider. Peer bits arbitrary, including all zero (0x011).",
+        "scope": "Same chip reset, PCLK/FCLK ratio 1:8, APB setup/access, normal clock gates and test overrides as the separate 0x111 contract. Does not ensure RAM preservation before the first effective reset, inactive-core safety, or initialized response data."
+      },
+      "measurement": {
+        "wall_seconds": 8.9,
+        "peak_rss_kib": 766028
+      }
+    },
+    "disabled-reset": {
+      "formal": {
+        "status": "PASS",
+        "observations": [
+          33,
+          521
+        ],
+        "reset_release_observation": 250,
+        "first_host_command": 522,
+        "scope": "For every initial state of the SFR, CDC and clock-gate cone, the core enable, gate enable and core clock are all low throughout this suffix of chip reset and idle, including chip reset release. The clock source and divider register select internal undivided operation. Only earlier clock edges could have reset the synchronous CPU before the first command; physical power-on CPU values are not determined by this result."
+      },
+      "measurement": {
+        "wall_seconds": 6.56,
+        "peak_rss_kib": 642340
+      }
+    }
+  },
+  "original_clock_contract": {
+    "status": "PASS",
+    "host_idle_suffix": "After the APB command and its restart bits drain, no new run command occurs in a continuing idle period (every phase of PCLK checked). Under no further commands disabled banks keep enable zero and their clock gates closed.",
+    "stronger_claims_in_clock_cone": {
+      "first_core_edge_is_reset": "FAIL",
+      "two_consecutive_reset_edges": "FAIL"
+    },
+    "ownership": "At least one ACLK samples CPU ownership at or before the first advancing core edge and the first reset-qualified edge after the start command. Synchronous CPU reset clears mem_valid after its effective edge.",
+    "scope": "From unknown SFR, CDC, enable and gate flops, an APB start with core-0 enable/restart/divider restart (other core fields free, includes 0x111 and 0xfff) after chip reset delivers at least one effective CPU reset rising edge and later leaves enable asserted and reset released. One symmetric bank, ratio 8, internal undivided Quantum, unconstrained FIFO status and raw Quantum. No claim for read-response state, other clock ratios or hardware timing."
+  },
+  "cases": {
+    "registered-bus-imem": {
+      "finite_official_count32": {
+        "active_clock_gaps_since_last_reset": 0,
+        "all_gpio_changes": [
+          {
+            "data": 0,
+            "oe": 0,
+            "tick_ps": 500000
+          },
+          {
+            "data": 0,
+            "oe": 33488896,
+            "tick_ps": 65879500000
+          }
+        ],
+        "control_word": 17,
+        "fclk_rises": 66076,
+        "first_two_ready_visits": [
+          {
+            "data": 0,
+            "oe": 33488896,
+            "tick_ps": 65879500000
+          },
+          {
+            "data": 0,
+            "oe": 33488896,
+            "tick_ps": 65894500000
+          }
+        ],
+        "inactive_core_clock_edges": 0,
+        "inactive_core_states": [
+          0,
+          0,
+          0
+        ],
+        "kind": "finite reachable prefix, default two-state simulator",
+        "longest_consecutive_reset_edges": 16,
+        "ram_write_commands_after_readback": 0,
+        "readback_complete_ps": 65788000000,
+        "readback_words": 1024,
+        "ready_pc": 36,
+        "ready_visits": 14,
+        "reset_edges": [
+          {
+            "dead": false,
+            "pending": false,
+            "quantum_hold_before_edge": false,
+            "tick_ps": 65823500000
+          },
+          {
+            "dead": false,
+            "pending": false,
+            "quantum_hold_before_edge": false,
+            "tick_ps": 65824500000
+          },
+          {
+            "dead": false,
+            "pending": false,
+            "quantum_hold_before_edge": false,
+            "tick_ps": 65825500000
+          },
+          {
+            "dead": false,
+            "pending": false,
+            "quantum_hold_before_edge": false,
+            "tick_ps": 65826500000
+          },
+          {
+            "dead": false,
+            "pending": false,
+            "quantum_hold_before_edge": false,
+            "tick_ps": 65827500000
+          },
+          {
+            "dead": false,
+            "pending": false,
+            "quantum_hold_before_edge": false,
+            "tick_ps": 65828500000
+          },
+          {
+            "dead": false,
+            "pending": false,
+            "quantum_hold_before_edge": false,
+            "tick_ps": 65829500000
+          },
+          {
+            "dead": false,
+            "pending": false,
+            "quantum_hold_before_edge": false,
+            "tick_ps": 65830500000
+          },
+          {
+            "dead": false,
+            "pending": false,
+            "quantum_hold_before_edge": false,
+            "tick_ps": 65831500000
+          },
+          {
+            "dead": false,
+            "pending": false,
+            "quantum_hold_before_edge": false,
+            "tick_ps": 65832500000
+          },
+          {
+            "dead": false,
+            "pending": false,
+            "quantum_hold_before_edge": false,
+            "tick_ps": 65833500000
+          },
+          {
+            "dead": false,
+            "pending": false,
+            "quantum_hold_before_edge": false,
+            "tick_ps": 65834500000
+          },
+          {
+            "dead": false,
+            "pending": false,
+            "quantum_hold_before_edge": false,
+            "tick_ps": 65835500000
+          },
+          {
+            "dead": false,
+            "pending": false,
+            "quantum_hold_before_edge": false,
+            "tick_ps": 65836500000
+          },
+          {
+            "dead": false,
+            "pending": false,
+            "quantum_hold_before_edge": false,
+            "tick_ps": 65837500000
+          },
+          {
+            "dead": false,
+            "pending": false,
+            "quantum_hold_before_edge": false,
+            "tick_ps": 65838500000
+          }
+        ],
+        "status": "PASS",
+        "unused_cores_started": false
+      },
+      "finite_transactions": {
+        "firmware_sha256": "d266feadf283a3287430538d97311c606e2f290da49eebe67baa666b23e3d6c1",
+        "load_image_sha256": "d481b6c3b225055b4c63afa45819f4bb337050104937f3ac5708c7f504f6b258",
+        "pins_sha256": "4e28983c904f1e062d4113421eaca125e72f1fdec346cc7f3daa4353f5f44680",
+        "program": "count32",
+        "sampled_cycles": 160416,
+        "scope": "finite official BIO waveform, 1 MHz; post-initialization handshakes",
+        "status": "PASS",
+        "transactions": 308
+      },
+      "replay_measurement": {
+        "wall_seconds": 1.48,
+        "peak_rss_kib": 9872
+      },
+      "programs": {
+        "count32": {
+          "host_to_cpu_queries": {
+            "both_resets_read_loaded_values": {
+              "reachable_in_cpu_cone": true,
+              "first_instruction": "FAIL"
+            },
+            "two_resets_with_quantum_hold_clear_at_second": {
+              "reachable_in_cpu_cone": true,
+              "pending_cleared": "PASS",
+              "first_instruction": "PASS"
+            },
+            "host_establishes_hold_condition": "NOT_PROVED"
+          },
+          "handoff_measurement": {
+            "wall_seconds": 35.13,
+            "peak_rss_kib": 990084
+          },
+          "normal_boot_308_transactions": "PASS",
+          "normal_boot_measurement": {
+            "wall_seconds": 1.39,
+            "peak_rss_kib": 9740
+          },
+          "levels": {
+            "L1": "PASS",
+            "L2": "PASS",
+            "L3": "PASS",
+            "L4": "UNKNOWN"
+          },
+          "physical_sha256": "362530e5175a1570f87477c3cf662f64ee2753f67c3f3785d9c9d5f99e37b154",
+          "image": "full-bank",
+          "at_first_instruction": {
+            "arbitrary_response_reaches_first_pc_with_clean_prefix": "PASS",
+            "arbitrary_response_to_entry_cube": "FAIL",
+            "fixed_flop_bits": 388,
+            "idle_response_to_entry_cube": "PASS",
+            "model_steps": 12,
+            "no_store_extends_over_frozen_core": "PASS: valid and every write strobe are positive-edge CPU flip-flop outputs. A state reached within the proved store-free execution remains store-free while its CPU clock is frozen, through the first resuming edge (pre-edge RAM observation). Further advancing execution on a replaced image needs separate proof.",
+            "pending_clear_dead_arbitrary_to_entry_cube": "PASS",
+            "readback_word_at_reset": {
+              "distinct_loaded_words": 35,
+              "eligible_values_nonempty": true,
+              "scope": "At the effective reset the registered RAM output has a value from the checked image. A completed read and no subsequent writes establish this for a full bank. The short bank also needs the last enabled read to be in its loaded prefix. No host-to-reset no-write or read-address restriction is assumed in the whole-system verdict.",
+              "to_entry_cube": "FAIL"
+            },
+            "scope": "Initial CPU flops, RAM output and response bits free before a clocked reset; advancing common clock and retained ROM. Checks PC zero and exactly one stack initialization before first instruction, no trap, store, external request or FIFO/event strobe on this prefix. Fixed Q bits are compared to the independently closed invariant. A cube mismatch is not a whole-circuit pin counterexample.",
+            "two_reset_edges_arbitrary_response_to_entry_cube": "FAIL"
+          },
+          "whole_composition_measurement": {
+            "wall_seconds": 83.5,
+            "peak_rss_kib": 1037032
+          }
+        },
+        "count64": {
+          "host_to_cpu_queries": {
+            "both_resets_read_loaded_values": {
+              "reachable_in_cpu_cone": true,
+              "first_instruction": "FAIL"
+            },
+            "two_resets_with_quantum_hold_clear_at_second": {
+              "reachable_in_cpu_cone": true,
+              "pending_cleared": "PASS",
+              "first_instruction": "PASS"
+            },
+            "host_establishes_hold_condition": "NOT_PROVED"
+          },
+          "handoff_measurement": {
+            "wall_seconds": 34.87,
+            "peak_rss_kib": 963648
+          },
+          "normal_boot_308_transactions": "PASS",
+          "normal_boot_measurement": {
+            "wall_seconds": 1.49,
+            "peak_rss_kib": 9740
+          },
+          "levels": {
+            "L1": "PASS",
+            "L2": "PASS",
+            "L3": "PASS",
+            "L4": "UNKNOWN"
+          },
+          "physical_sha256": "6473a4c664ad5a79f5ef2f4ff5c7c116025a5f329d28c27b51e80216b709b5b1",
+          "image": "full-bank",
+          "at_first_instruction": {
+            "arbitrary_response_reaches_first_pc_with_clean_prefix": "PASS",
+            "arbitrary_response_to_entry_cube": "FAIL",
+            "fixed_flop_bits": 388,
+            "idle_response_to_entry_cube": "PASS",
+            "model_steps": 12,
+            "no_store_extends_over_frozen_core": "PASS: valid and every write strobe are positive-edge CPU flip-flop outputs. A state reached within the proved store-free execution remains store-free while its CPU clock is frozen, through the first resuming edge (pre-edge RAM observation). Further advancing execution on a replaced image needs separate proof.",
+            "pending_clear_dead_arbitrary_to_entry_cube": "PASS",
+            "readback_word_at_reset": {
+              "distinct_loaded_words": 39,
+              "eligible_values_nonempty": true,
+              "scope": "At the effective reset the registered RAM output has a value from the checked image. A completed read and no subsequent writes establish this for a full bank. The short bank also needs the last enabled read to be in its loaded prefix. No host-to-reset no-write or read-address restriction is assumed in the whole-system verdict.",
+              "to_entry_cube": "FAIL"
+            },
+            "scope": "Initial CPU flops, RAM output and response bits free before a clocked reset; advancing common clock and retained ROM. Checks PC zero and exactly one stack initialization before first instruction, no trap, store, external request or FIFO/event strobe on this prefix. Fixed Q bits are compared to the independently closed invariant. A cube mismatch is not a whole-circuit pin counterexample.",
+            "two_reset_edges_arbitrary_response_to_entry_cube": "FAIL"
+          },
+          "whole_composition_measurement": {
+            "wall_seconds": 87.27,
+            "peak_rss_kib": 993068
+          }
+        },
+        "count4x8": {
+          "host_to_cpu_queries": {
+            "both_resets_read_loaded_values": {
+              "reachable_in_cpu_cone": true,
+              "first_instruction": "FAIL"
+            },
+            "two_resets_with_quantum_hold_clear_at_second": {
+              "reachable_in_cpu_cone": true,
+              "pending_cleared": "PASS",
+              "first_instruction": "PASS"
+            },
+            "host_establishes_hold_condition": "NOT_PROVED"
+          },
+          "handoff_measurement": {
+            "wall_seconds": 35.28,
+            "peak_rss_kib": 981392
+          },
+          "normal_boot_308_transactions": "PASS",
+          "normal_boot_measurement": {
+            "wall_seconds": 1.4,
+            "peak_rss_kib": 9740
+          },
+          "levels": {
+            "L1": "PASS",
+            "L2": "PASS",
+            "L3": "PASS",
+            "L4": "UNKNOWN"
+          },
+          "physical_sha256": "2ab88628ce09f6ba374c4b906955fd6c04455518447b17e6dcacfe37056361a8",
+          "image": "full-bank",
+          "at_first_instruction": {
+            "arbitrary_response_reaches_first_pc_with_clean_prefix": "PASS",
+            "arbitrary_response_to_entry_cube": "FAIL",
+            "fixed_flop_bits": 388,
+            "idle_response_to_entry_cube": "PASS",
+            "model_steps": 12,
+            "no_store_extends_over_frozen_core": "PASS: valid and every write strobe are positive-edge CPU flip-flop outputs. A state reached within the proved store-free execution remains store-free while its CPU clock is frozen, through the first resuming edge (pre-edge RAM observation). Further advancing execution on a replaced image needs separate proof.",
+            "pending_clear_dead_arbitrary_to_entry_cube": "PASS",
+            "readback_word_at_reset": {
+              "distinct_loaded_words": 52,
+              "eligible_values_nonempty": true,
+              "scope": "At the effective reset the registered RAM output has a value from the checked image. A completed read and no subsequent writes establish this for a full bank. The short bank also needs the last enabled read to be in its loaded prefix. No host-to-reset no-write or read-address restriction is assumed in the whole-system verdict.",
+              "to_entry_cube": "FAIL"
+            },
+            "scope": "Initial CPU flops, RAM output and response bits free before a clocked reset; advancing common clock and retained ROM. Checks PC zero and exactly one stack initialization before first instruction, no trap, store, external request or FIFO/event strobe on this prefix. Fixed Q bits are compared to the independently closed invariant. A cube mismatch is not a whole-circuit pin counterexample.",
+            "two_reset_edges_arbitrary_response_to_entry_cube": "FAIL"
+          },
+          "whole_composition_measurement": {
+            "wall_seconds": 90.37,
+            "peak_rss_kib": 1012124
+          }
+        },
+        "shift32": {
+          "host_to_cpu_queries": {
+            "both_resets_read_loaded_values": {
+              "reachable_in_cpu_cone": true,
+              "first_instruction": "FAIL"
+            },
+            "two_resets_with_quantum_hold_clear_at_second": {
+              "reachable_in_cpu_cone": true,
+              "pending_cleared": "PASS",
+              "first_instruction": "PASS"
+            },
+            "host_establishes_hold_condition": "NOT_PROVED"
+          },
+          "handoff_measurement": {
+            "wall_seconds": 34.82,
+            "peak_rss_kib": 1028432
+          },
+          "normal_boot_308_transactions": "PASS",
+          "normal_boot_measurement": {
+            "wall_seconds": 1.29,
+            "peak_rss_kib": 9932
+          },
+          "levels": {
+            "L1": "PASS",
+            "L2": "PASS",
+            "L3": "PASS",
+            "L4": "UNKNOWN"
+          },
+          "physical_sha256": "a70b2f4d58b52b35a808c0ce60208ba79e4096993187ed72f7034f2aeed04572",
+          "image": "full-bank",
+          "at_first_instruction": {
+            "arbitrary_response_reaches_first_pc_with_clean_prefix": "PASS",
+            "arbitrary_response_to_entry_cube": "FAIL",
+            "fixed_flop_bits": 388,
+            "idle_response_to_entry_cube": "PASS",
+            "model_steps": 12,
+            "no_store_extends_over_frozen_core": "PASS: valid and every write strobe are positive-edge CPU flip-flop outputs. A state reached within the proved store-free execution remains store-free while its CPU clock is frozen, through the first resuming edge (pre-edge RAM observation). Further advancing execution on a replaced image needs separate proof.",
+            "pending_clear_dead_arbitrary_to_entry_cube": "PASS",
+            "readback_word_at_reset": {
+              "distinct_loaded_words": 38,
+              "eligible_values_nonempty": true,
+              "scope": "At the effective reset the registered RAM output has a value from the checked image. A completed read and no subsequent writes establish this for a full bank. The short bank also needs the last enabled read to be in its loaded prefix. No host-to-reset no-write or read-address restriction is assumed in the whole-system verdict.",
+              "to_entry_cube": "FAIL"
+            },
+            "scope": "Initial CPU flops, RAM output and response bits free before a clocked reset; advancing common clock and retained ROM. Checks PC zero and exactly one stack initialization before first instruction, no trap, store, external request or FIFO/event strobe on this prefix. Fixed Q bits are compared to the independently closed invariant. A cube mismatch is not a whole-circuit pin counterexample.",
+            "two_reset_edges_arbitrary_response_to_entry_cube": "FAIL"
+          },
+          "whole_composition_measurement": {
+            "wall_seconds": 89.68,
+            "peak_rss_kib": 1038280
+          }
+        },
+        "crc32": {
+          "host_to_cpu_queries": {
+            "both_resets_read_loaded_values": {
+              "reachable_in_cpu_cone": true,
+              "first_instruction": "FAIL"
+            },
+            "two_resets_with_quantum_hold_clear_at_second": {
+              "reachable_in_cpu_cone": true,
+              "pending_cleared": "PASS",
+              "first_instruction": "PASS"
+            },
+            "host_establishes_hold_condition": "NOT_PROVED"
+          },
+          "handoff_measurement": {
+            "wall_seconds": 38.14,
+            "peak_rss_kib": 1008872
+          },
+          "normal_boot_308_transactions": "PASS",
+          "normal_boot_measurement": {
+            "wall_seconds": 1.44,
+            "peak_rss_kib": 9612
+          },
+          "levels": {
+            "L1": "PASS",
+            "L2": "PASS",
+            "L3": "PASS",
+            "L4": "UNKNOWN"
+          },
+          "physical_sha256": "11f36e4fea65c5411fb779deae11296697d13b8a04f33e64162fc163cfc86a5d",
+          "image": "full-bank",
+          "at_first_instruction": {
+            "arbitrary_response_reaches_first_pc_with_clean_prefix": "PASS",
+            "arbitrary_response_to_entry_cube": "FAIL",
+            "fixed_flop_bits": 388,
+            "idle_response_to_entry_cube": "PASS",
+            "model_steps": 12,
+            "no_store_extends_over_frozen_core": "PASS: valid and every write strobe are positive-edge CPU flip-flop outputs. A state reached within the proved store-free execution remains store-free while its CPU clock is frozen, through the first resuming edge (pre-edge RAM observation). Further advancing execution on a replaced image needs separate proof.",
+            "pending_clear_dead_arbitrary_to_entry_cube": "PASS",
+            "readback_word_at_reset": {
+              "distinct_loaded_words": 43,
+              "eligible_values_nonempty": true,
+              "scope": "At the effective reset the registered RAM output has a value from the checked image. A completed read and no subsequent writes establish this for a full bank. The short bank also needs the last enabled read to be in its loaded prefix. No host-to-reset no-write or read-address restriction is assumed in the whole-system verdict.",
+              "to_entry_cube": "FAIL"
+            },
+            "scope": "Initial CPU flops, RAM output and response bits free before a clocked reset; advancing common clock and retained ROM. Checks PC zero and exactly one stack initialization before first instruction, no trap, store, external request or FIFO/event strobe on this prefix. Fixed Q bits are compared to the independently closed invariant. A cube mismatch is not a whole-circuit pin counterexample.",
+            "two_reset_edges_arbitrary_response_to_entry_cube": "FAIL"
+          },
+          "whole_composition_measurement": {
+            "wall_seconds": 91.23,
+            "peak_rss_kib": 1025296
+          }
+        }
+      }
+    },
+    "registered-bus-dabao": {
+      "finite_official_count32": {
+        "active_clock_gaps_since_last_reset": 0,
+        "all_gpio_changes": [
+          {
+            "data": 0,
+            "oe": 0,
+            "tick_ps": 500000
+          },
+          {
+            "data": 0,
+            "oe": 33488896,
+            "tick_ps": 61783500000
+          }
+        ],
+        "control_word": 17,
+        "fclk_rises": 61980,
+        "first_two_ready_visits": [
+          {
+            "data": 0,
+            "oe": 33488896,
+            "tick_ps": 61783500000
+          },
+          {
+            "data": 0,
+            "oe": 33488896,
+            "tick_ps": 61798500000
+          }
+        ],
+        "inactive_core_clock_edges": 0,
+        "inactive_core_states": [
+          0,
+          0,
+          0
+        ],
+        "kind": "finite reachable prefix, default two-state simulator",
+        "longest_consecutive_reset_edges": 16,
+        "ram_write_commands_after_readback": 0,
+        "readback_complete_ps": 61692000000,
+        "readback_words": 960,
+        "ready_pc": 36,
+        "ready_visits": 14,
+        "reset_edges": [
+          {
+            "dead": false,
+            "pending": false,
+            "quantum_hold_before_edge": false,
+            "tick_ps": 61727500000
+          },
+          {
+            "dead": false,
+            "pending": false,
+            "quantum_hold_before_edge": false,
+            "tick_ps": 61728500000
+          },
+          {
+            "dead": false,
+            "pending": false,
+            "quantum_hold_before_edge": false,
+            "tick_ps": 61729500000
+          },
+          {
+            "dead": false,
+            "pending": false,
+            "quantum_hold_before_edge": false,
+            "tick_ps": 61730500000
+          },
+          {
+            "dead": false,
+            "pending": false,
+            "quantum_hold_before_edge": false,
+            "tick_ps": 61731500000
+          },
+          {
+            "dead": false,
+            "pending": false,
+            "quantum_hold_before_edge": false,
+            "tick_ps": 61732500000
+          },
+          {
+            "dead": false,
+            "pending": false,
+            "quantum_hold_before_edge": false,
+            "tick_ps": 61733500000
+          },
+          {
+            "dead": false,
+            "pending": false,
+            "quantum_hold_before_edge": false,
+            "tick_ps": 61734500000
+          },
+          {
+            "dead": false,
+            "pending": false,
+            "quantum_hold_before_edge": false,
+            "tick_ps": 61735500000
+          },
+          {
+            "dead": false,
+            "pending": false,
+            "quantum_hold_before_edge": false,
+            "tick_ps": 61736500000
+          },
+          {
+            "dead": false,
+            "pending": false,
+            "quantum_hold_before_edge": false,
+            "tick_ps": 61737500000
+          },
+          {
+            "dead": false,
+            "pending": false,
+            "quantum_hold_before_edge": false,
+            "tick_ps": 61738500000
+          },
+          {
+            "dead": false,
+            "pending": false,
+            "quantum_hold_before_edge": false,
+            "tick_ps": 61739500000
+          },
+          {
+            "dead": false,
+            "pending": false,
+            "quantum_hold_before_edge": false,
+            "tick_ps": 61740500000
+          },
+          {
+            "dead": false,
+            "pending": false,
+            "quantum_hold_before_edge": false,
+            "tick_ps": 61741500000
+          },
+          {
+            "dead": false,
+            "pending": false,
+            "quantum_hold_before_edge": false,
+            "tick_ps": 61742500000
+          }
+        ],
+        "status": "PASS",
+        "unused_cores_started": false
+      },
+      "finite_transactions": {
+        "firmware_sha256": "d266feadf283a3287430538d97311c606e2f290da49eebe67baa666b23e3d6c1",
+        "load_image_sha256": "bed1b36d39512a32d6db1dec82dc12af3bb4d3accc4c186eb504391c518951e2",
+        "pins_sha256": "8b06fa2cd1ddb000082af3a946d90aad9a02565db2aa6cd2090e0b4a55c72801",
+        "program": "count32",
+        "sampled_cycles": 160416,
+        "scope": "finite official BIO waveform, 1 MHz; post-initialization handshakes",
+        "status": "PASS",
+        "transactions": 308
+      },
+      "replay_measurement": {
+        "wall_seconds": 1.49,
+        "peak_rss_kib": 9740
+      },
+      "programs": {
+        "count32": {
+          "host_to_cpu_queries": {
+            "both_resets_read_loaded_values": {
+              "reachable_in_cpu_cone": true,
+              "first_instruction": "FAIL"
+            },
+            "two_resets_with_quantum_hold_clear_at_second": {
+              "reachable_in_cpu_cone": true,
+              "pending_cleared": "PASS",
+              "first_instruction": "PASS"
+            },
+            "host_establishes_hold_condition": "NOT_PROVED"
+          },
+          "handoff_measurement": {
+            "wall_seconds": 35.27,
+            "peak_rss_kib": 969748
+          },
+          "normal_boot_308_transactions": "PASS",
+          "normal_boot_measurement": {
+            "wall_seconds": 1.36,
+            "peak_rss_kib": 9740
+          },
+          "levels": {
+            "L1": "PASS",
+            "L2": "PASS",
+            "L3": "PASS",
+            "L4": "UNKNOWN"
+          },
+          "physical_sha256": "362530e5175a1570f87477c3cf662f64ee2753f67c3f3785d9c9d5f99e37b154",
+          "image": "dabao-console",
+          "at_first_instruction": {
+            "arbitrary_response_reaches_first_pc_with_clean_prefix": "PASS",
+            "arbitrary_response_to_entry_cube": "FAIL",
+            "fixed_flop_bits": 388,
+            "idle_response_to_entry_cube": "PASS",
+            "model_steps": 12,
+            "no_store_extends_over_frozen_core": "PASS: valid and every write strobe are positive-edge CPU flip-flop outputs. A state reached within the proved store-free execution remains store-free while its CPU clock is frozen, through the first resuming edge (pre-edge RAM observation). Further advancing execution on a replaced image needs separate proof.",
+            "pending_clear_dead_arbitrary_to_entry_cube": "PASS",
+            "readback_word_at_reset": {
+              "distinct_loaded_words": 35,
+              "eligible_values_nonempty": true,
+              "scope": "At the effective reset the registered RAM output has a value from the checked image. A completed read and no subsequent writes establish this for a full bank. The short bank also needs the last enabled read to be in its loaded prefix. No host-to-reset no-write or read-address restriction is assumed in the whole-system verdict.",
+              "to_entry_cube": "FAIL"
+            },
+            "scope": "Initial CPU flops, RAM output and response bits free before a clocked reset; advancing common clock and retained ROM. Checks PC zero and exactly one stack initialization before first instruction, no trap, store, external request or FIFO/event strobe on this prefix. Fixed Q bits are compared to the independently closed invariant. A cube mismatch is not a whole-circuit pin counterexample.",
+            "two_reset_edges_arbitrary_response_to_entry_cube": "FAIL"
+          },
+          "whole_composition_measurement": {
+            "wall_seconds": 81.94,
+            "peak_rss_kib": 1015864
+          }
+        },
+        "count64": {
+          "host_to_cpu_queries": {
+            "both_resets_read_loaded_values": {
+              "reachable_in_cpu_cone": true,
+              "first_instruction": "FAIL"
+            },
+            "two_resets_with_quantum_hold_clear_at_second": {
+              "reachable_in_cpu_cone": true,
+              "pending_cleared": "PASS",
+              "first_instruction": "PASS"
+            },
+            "host_establishes_hold_condition": "NOT_PROVED"
+          },
+          "handoff_measurement": {
+            "wall_seconds": 36.37,
+            "peak_rss_kib": 1013316
+          },
+          "normal_boot_308_transactions": "PASS",
+          "normal_boot_measurement": {
+            "wall_seconds": 1.43,
+            "peak_rss_kib": 9864
+          },
+          "levels": {
+            "L1": "PASS",
+            "L2": "PASS",
+            "L3": "PASS",
+            "L4": "UNKNOWN"
+          },
+          "physical_sha256": "6473a4c664ad5a79f5ef2f4ff5c7c116025a5f329d28c27b51e80216b709b5b1",
+          "image": "dabao-console",
+          "at_first_instruction": {
+            "arbitrary_response_reaches_first_pc_with_clean_prefix": "PASS",
+            "arbitrary_response_to_entry_cube": "FAIL",
+            "fixed_flop_bits": 388,
+            "idle_response_to_entry_cube": "PASS",
+            "model_steps": 12,
+            "no_store_extends_over_frozen_core": "PASS: valid and every write strobe are positive-edge CPU flip-flop outputs. A state reached within the proved store-free execution remains store-free while its CPU clock is frozen, through the first resuming edge (pre-edge RAM observation). Further advancing execution on a replaced image needs separate proof.",
+            "pending_clear_dead_arbitrary_to_entry_cube": "PASS",
+            "readback_word_at_reset": {
+              "distinct_loaded_words": 39,
+              "eligible_values_nonempty": true,
+              "scope": "At the effective reset the registered RAM output has a value from the checked image. A completed read and no subsequent writes establish this for a full bank. The short bank also needs the last enabled read to be in its loaded prefix. No host-to-reset no-write or read-address restriction is assumed in the whole-system verdict.",
+              "to_entry_cube": "FAIL"
+            },
+            "scope": "Initial CPU flops, RAM output and response bits free before a clocked reset; advancing common clock and retained ROM. Checks PC zero and exactly one stack initialization before first instruction, no trap, store, external request or FIFO/event strobe on this prefix. Fixed Q bits are compared to the independently closed invariant. A cube mismatch is not a whole-circuit pin counterexample.",
+            "two_reset_edges_arbitrary_response_to_entry_cube": "FAIL"
+          },
+          "whole_composition_measurement": {
+            "wall_seconds": 91.51,
+            "peak_rss_kib": 1034920
+          }
+        },
+        "count4x8": {
+          "host_to_cpu_queries": {
+            "both_resets_read_loaded_values": {
+              "reachable_in_cpu_cone": true,
+              "first_instruction": "FAIL"
+            },
+            "two_resets_with_quantum_hold_clear_at_second": {
+              "reachable_in_cpu_cone": true,
+              "pending_cleared": "PASS",
+              "first_instruction": "PASS"
+            },
+            "host_establishes_hold_condition": "NOT_PROVED"
+          },
+          "handoff_measurement": {
+            "wall_seconds": 35.3,
+            "peak_rss_kib": 1018936
+          },
+          "normal_boot_308_transactions": "PASS",
+          "normal_boot_measurement": {
+            "wall_seconds": 1.36,
+            "peak_rss_kib": 9868
+          },
+          "levels": {
+            "L1": "PASS",
+            "L2": "PASS",
+            "L3": "PASS",
+            "L4": "UNKNOWN"
+          },
+          "physical_sha256": "2ab88628ce09f6ba374c4b906955fd6c04455518447b17e6dcacfe37056361a8",
+          "image": "dabao-console",
+          "at_first_instruction": {
+            "arbitrary_response_reaches_first_pc_with_clean_prefix": "PASS",
+            "arbitrary_response_to_entry_cube": "FAIL",
+            "fixed_flop_bits": 388,
+            "idle_response_to_entry_cube": "PASS",
+            "model_steps": 12,
+            "no_store_extends_over_frozen_core": "PASS: valid and every write strobe are positive-edge CPU flip-flop outputs. A state reached within the proved store-free execution remains store-free while its CPU clock is frozen, through the first resuming edge (pre-edge RAM observation). Further advancing execution on a replaced image needs separate proof.",
+            "pending_clear_dead_arbitrary_to_entry_cube": "PASS",
+            "readback_word_at_reset": {
+              "distinct_loaded_words": 52,
+              "eligible_values_nonempty": true,
+              "scope": "At the effective reset the registered RAM output has a value from the checked image. A completed read and no subsequent writes establish this for a full bank. The short bank also needs the last enabled read to be in its loaded prefix. No host-to-reset no-write or read-address restriction is assumed in the whole-system verdict.",
+              "to_entry_cube": "FAIL"
+            },
+            "scope": "Initial CPU flops, RAM output and response bits free before a clocked reset; advancing common clock and retained ROM. Checks PC zero and exactly one stack initialization before first instruction, no trap, store, external request or FIFO/event strobe on this prefix. Fixed Q bits are compared to the independently closed invariant. A cube mismatch is not a whole-circuit pin counterexample.",
+            "two_reset_edges_arbitrary_response_to_entry_cube": "FAIL"
+          },
+          "whole_composition_measurement": {
+            "wall_seconds": 93.47,
+            "peak_rss_kib": 1042228
+          }
+        },
+        "shift32": {
+          "host_to_cpu_queries": {
+            "both_resets_read_loaded_values": {
+              "reachable_in_cpu_cone": true,
+              "first_instruction": "FAIL"
+            },
+            "two_resets_with_quantum_hold_clear_at_second": {
+              "reachable_in_cpu_cone": true,
+              "pending_cleared": "PASS",
+              "first_instruction": "PASS"
+            },
+            "host_establishes_hold_condition": "NOT_PROVED"
+          },
+          "handoff_measurement": {
+            "wall_seconds": 37.24,
+            "peak_rss_kib": 989440
+          },
+          "normal_boot_308_transactions": "PASS",
+          "normal_boot_measurement": {
+            "wall_seconds": 1.22,
+            "peak_rss_kib": 9612
+          },
+          "levels": {
+            "L1": "PASS",
+            "L2": "PASS",
+            "L3": "PASS",
+            "L4": "UNKNOWN"
+          },
+          "physical_sha256": "a70b2f4d58b52b35a808c0ce60208ba79e4096993187ed72f7034f2aeed04572",
+          "image": "dabao-console",
+          "at_first_instruction": {
+            "arbitrary_response_reaches_first_pc_with_clean_prefix": "PASS",
+            "arbitrary_response_to_entry_cube": "FAIL",
+            "fixed_flop_bits": 388,
+            "idle_response_to_entry_cube": "PASS",
+            "model_steps": 12,
+            "no_store_extends_over_frozen_core": "PASS: valid and every write strobe are positive-edge CPU flip-flop outputs. A state reached within the proved store-free execution remains store-free while its CPU clock is frozen, through the first resuming edge (pre-edge RAM observation). Further advancing execution on a replaced image needs separate proof.",
+            "pending_clear_dead_arbitrary_to_entry_cube": "PASS",
+            "readback_word_at_reset": {
+              "distinct_loaded_words": 38,
+              "eligible_values_nonempty": true,
+              "scope": "At the effective reset the registered RAM output has a value from the checked image. A completed read and no subsequent writes establish this for a full bank. The short bank also needs the last enabled read to be in its loaded prefix. No host-to-reset no-write or read-address restriction is assumed in the whole-system verdict.",
+              "to_entry_cube": "FAIL"
+            },
+            "scope": "Initial CPU flops, RAM output and response bits free before a clocked reset; advancing common clock and retained ROM. Checks PC zero and exactly one stack initialization before first instruction, no trap, store, external request or FIFO/event strobe on this prefix. Fixed Q bits are compared to the independently closed invariant. A cube mismatch is not a whole-circuit pin counterexample.",
+            "two_reset_edges_arbitrary_response_to_entry_cube": "FAIL"
+          },
+          "whole_composition_measurement": {
+            "wall_seconds": 89.66,
+            "peak_rss_kib": 1036548
+          }
+        },
+        "crc32": {
+          "host_to_cpu_queries": {
+            "both_resets_read_loaded_values": {
+              "reachable_in_cpu_cone": true,
+              "first_instruction": "FAIL"
+            },
+            "two_resets_with_quantum_hold_clear_at_second": {
+              "reachable_in_cpu_cone": true,
+              "pending_cleared": "PASS",
+              "first_instruction": "PASS"
+            },
+            "host_establishes_hold_condition": "NOT_PROVED"
+          },
+          "handoff_measurement": {
+            "wall_seconds": 34.54,
+            "peak_rss_kib": 984224
+          },
+          "normal_boot_308_transactions": "PASS",
+          "normal_boot_measurement": {
+            "wall_seconds": 1.4,
+            "peak_rss_kib": 9804
+          },
+          "levels": {
+            "L1": "PASS",
+            "L2": "PASS",
+            "L3": "PASS",
+            "L4": "UNKNOWN"
+          },
+          "physical_sha256": "11f36e4fea65c5411fb779deae11296697d13b8a04f33e64162fc163cfc86a5d",
+          "image": "dabao-console",
+          "at_first_instruction": {
+            "arbitrary_response_reaches_first_pc_with_clean_prefix": "PASS",
+            "arbitrary_response_to_entry_cube": "FAIL",
+            "fixed_flop_bits": 388,
+            "idle_response_to_entry_cube": "PASS",
+            "model_steps": 12,
+            "no_store_extends_over_frozen_core": "PASS: valid and every write strobe are positive-edge CPU flip-flop outputs. A state reached within the proved store-free execution remains store-free while its CPU clock is frozen, through the first resuming edge (pre-edge RAM observation). Further advancing execution on a replaced image needs separate proof.",
+            "pending_clear_dead_arbitrary_to_entry_cube": "PASS",
+            "readback_word_at_reset": {
+              "distinct_loaded_words": 43,
+              "eligible_values_nonempty": true,
+              "scope": "At the effective reset the registered RAM output has a value from the checked image. A completed read and no subsequent writes establish this for a full bank. The short bank also needs the last enabled read to be in its loaded prefix. No host-to-reset no-write or read-address restriction is assumed in the whole-system verdict.",
+              "to_entry_cube": "FAIL"
+            },
+            "scope": "Initial CPU flops, RAM output and response bits free before a clocked reset; advancing common clock and retained ROM. Checks PC zero and exactly one stack initialization before first instruction, no trap, store, external request or FIFO/event strobe on this prefix. Fixed Q bits are compared to the independently closed invariant. A cube mismatch is not a whole-circuit pin counterexample.",
+            "two_reset_edges_arbitrary_response_to_entry_cube": "FAIL"
+          },
+          "whole_composition_measurement": {
+            "wall_seconds": 86.15,
+            "peak_rss_kib": 1013696
+          }
+        }
+      }
+    }
+  },
+  "registered_read_provenance": {
+    "macro": "bioram1kx32",
+    "inputs": "arbitrary 1024x32 RAM, no macro write after completed read",
+    "results": {
+      "registered_data_from_first_read": "unsat",
+      "memory_unchanged_and_last_address_tracks_output": "unsat",
+      "loaded_prefix_with_all_reads_inside_it": "unsat",
+      "outside_full_bank_impossible": "unsat",
+      "outside_960_word_prefix_possible": "sat"
+    },
+    "measurement": {
+      "wall_seconds": 0.76,
+      "peak_rss_kib": 38596
+    }
+  },
+  "reset_sat_steps": {
+    "single_effective_reset": 12,
+    "two_consecutive_resets": 13,
+    "nonvacuous_response_value": 1
+  },
+  "l4": "UNKNOWN for all ten load/program pairs",
+  "physical_board": "NOT_TESTED",
+  "archive_sha256": "8f5c6d172cccf59ee04bd962176a7c1fb02153a278fde40ae6ec7644a0d13b79"
+}

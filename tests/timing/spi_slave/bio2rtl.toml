@@ -1,0 +1,35 @@
+schema = "bio2rtl-project-v1.1"
+name = "spi_slave"
+program = "program.dis"
+io = [
+  {name = "CS_N", gpio = 0},
+  {name = "SCLK", gpio = 1},
+  {name = "MOSI", gpio = 2},
+  {name = "TX0", gpio = 8},
+  {name = "TX1", gpio = 9},
+  {name = "TX2", gpio = 10},
+  {name = "TX3", gpio = 11},
+  {name = "TX4", gpio = 12},
+  {name = "TX5", gpio = 13},
+  {name = "TX6", gpio = 14},
+  {name = "TX7", gpio = 15},
+  {name = "RX0", gpio = 16},
+  {name = "RX1", gpio = 17},
+  {name = "RX2", gpio = 18},
+  {name = "RX3", gpio = 19},
+  {name = "RX4", gpio = 20},
+  {name = "RX5", gpio = 21},
+  {name = "RX6", gpio = 22},
+  {name = "RX7", gpio = 23},
+  {name = "MISO", gpio = 24},
+  {name = "DONE", gpio = 25},
+]
+[clock]
+mode = "timing-equivalent"
+source = "time_ref"
+[timing]
+quantum_sampled = true
+bio_clock_hz = 1000000
+gpio_sync_bypass_mask = 0
+quantum_divider_raw = 12582912
+tolerance_ps = 0

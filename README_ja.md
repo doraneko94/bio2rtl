@@ -1,12 +1,29 @@
 # bio2rtl
 
+**Prototype on Baochip, Deploy Anywhere.** bio2rtlはBIO機械語から、メーカー非依存の合成可能なSystemVerilogとTR-1um回路を自動生成します。提出版のFPGA実証ボードはULX3S（Lattice ECP5 85K）です。Clock DividerとI²C GPIO Expanderの両方で配置配線とビットストリーム生成に成功し、分周器は所有者がDabaoを信号源として実機動作を確認しました。エキスパンダの実機はNOT_TESTEDです。[技術文書](docs/FPGA_RELEASE_ja.md)・[両回路の再現手順](docs/FPGA_REPRODUCTION.md)
+
 English: [README.md](README.md)
 
 ファイル構成: [FILE_GUIDE_ja.md](FILE_GUIDE_ja.md) / [English](FILE_GUIDE.md)
 
-bio2rtlは、**Baochip BIOで実行するプログラムの`.dis`を解析し、同じ外部I/O動作を行うTR-1um標準セル回路を生成するコンパイラ**です。生成する回路にはBIOのCPUを含めません。
+bio2rtlは、Baochip BIOの逆アセンブルに含まれる機械語から専用論理回路を生成するコンパイラです。各証明と実機試験が対象とする入力、リセット、時間条件を個別に記録します。
 
 入力はBaochip公式`bio-sim`が生成した`.dis`と`bio2rtl.toml`です。標準のbuildでは、TR-1um standard-cell netlistとXschem coreを生成します。`[physical_support]`を指定した場合は、PORとI/O support回路を接続したfull-chip schematicも生成します。
+
+## インストールと回路生成
+
+安定版Rustが使える環境で、リポジトリのルートから次を実行します。インストールしたコマンドにはTR-1umのセル情報、サポート回路図、デモ用Cソースが含まれます。生成と検証は、ビルドに使った作業ツリーから独立して実行できます。
+
+```sh
+cargo install --locked --path . --bin bio2rtl
+export PATH="${CARGO_HOME:-$HOME/.cargo}/bin:$PATH"
+bio2rtl check examples/set_after_3_rises/set_after_3_rises.dis
+bio2rtl build examples/set_after_3_rises/set_after_3_rises.dis --build-dir build/counter
+```
+
+生成したVerilogは `build/counter/set_after_3_rises.structural.v`、回路図は `build/counter/xschem/`、ビルド結果は `build/counter/report.json` に保存されます。コンパイラの全48工程はRustで動作します。Pythonを使用するのは、従来APIからの呼び出し、固定参照版との比較、pip版Zigを使う外部Cツールチェーンです。従来のPython APIを利用する場合は `python -m pip install -e .` を実行し、`BIO2RTL_RUST_FRONTEND` にRust実行ファイルの絶対パスを指定します。
+
+SPICE用のモデル一覧は `bio2rtl prepare-local-models build/counter/spice/set_after_3_rises_core.spice` で生成できます。PDKの場所は `PDK_ROOT` と `PDK` で指定します。既定は `~/pdk/TR-1um` です。従来の `prepare_local_models.py` を実行すると、インストール済みの `bio2rtl` または `BIO2RTL_RUST_FRONTEND` で指定した実行ファイルが同じ一覧を生成します。
 
 ## Quick demo
 
@@ -37,12 +54,12 @@ bash tools/setup_bio2rtl_env.sh
 source .venv/bin/activate
 ```
 
-`setup_bio2rtl_env.sh`はPython virtual environmentを作成し、bio2rtl、RISC-V `objdump`、`ziglang`をセットアップします。`../bio-sim`にBaochip公式`bio-sim`がなければ、その場所へcloneします。
+`setup_bio2rtl_env.sh`はRust実行ファイルを `.venv/bin` にインストールし、外部Cツールチェーン用にZigとRISC-V `objdump` を用意します。`../bio-sim`にBaochip公式`bio-sim`がなければ、その場所へcloneします。
 
 ### 4. サンプルを変換する
 
 ```bash
-python tools/run_bio_sim_example.py ../bio-sim set_after_3_rises
+bio2rtl run-bio-sim-example ../bio-sim set_after_3_rises
 ```
 
 このコマンドは次の順に処理します。
@@ -54,8 +71,8 @@ main.c → bio-sim → .dis → bio2rtl → TR-1um回路
 5つのサンプルをすべて実行する場合は次を使います。
 
 ```bash
-python tools/run_bio_sim_example.py ../bio-sim --all
-python tools/test_example_signals.py
+bio2rtl run-bio-sim-example ../bio-sim --all
+bio2rtl check-example-signals
 ```
 
 ## 同梱サンプル
@@ -129,13 +146,15 @@ technology = "TR-1um"
 | `[[io]].name` | 外部pin名 |
 | `[[io]].gpio` | 対応するBIO GPIO番号 |
 | `[[io]].support` | `auto`、`direct`、`sda_io`、`gpio_io`、`gpio_o`。省略時は`auto` |
-| `[clock].mode` | 現在は`io_edges`を使用 |
-| `[clock].source` | 状態遷移を進める外部I/O |
+| `[clock].mode` | `io_edges` または `event-equivalent`。固定Quantumの自走PWMには `timing-equivalent` |
+| `[clock].source` | 状態遷移を進める外部I/O、またはPWMの時間基準クロック端子 |
 | `[physical_support]` | POR/I/O supportを含むfull-chipを生成するときに指定 |
 
 input/outputの方向は`.dis`から推定します。`support=auto`では、推定したI/O用途に対応するsupport回路を選択します。明示したsupportと推定結果が矛盾した場合はbuildを停止します。
 
-`[clock].source`には、BIOプログラムの状態変化を進める実際の外部I/Oを指定します。bio2rtlはCPU pollingだけを根拠にfree-running hardware clockを追加しません。
+イベント回路には外部GPIOを、固定QuantumのPWMには時間基準に使う外部クロックを指定します。各ビルドは証明の範囲・動作条件・TR-1um面積・処理時間・メモリを `circuit_specification.md` と `circuit_specification.json` に保存します。単一コアのGPIO用サイクル等価方式では、電源投入とAPBからの起動、起動後に外部から与えるチップリセットを扱います。[時間条件の検証手順とPWM例](docs/VERIFICATION.md)
+
+`bio2rtl analyze-sampling` は入力を半クロックごとに自由に変化させ、BIOがGPIOを読む最短・最長間隔を公式RTLから求めます。[実行手順と対象条件](docs/VERIFICATION.md)
 
 ### 3. `bio2rtl init`でTOMLを生成する
 
@@ -273,8 +292,8 @@ make release-regression
 BIO Cソースから`.dis`も作り直す場合は、標準WSL環境で次を実行します。
 
 ```bash
-python tools/run_bio_sim_example.py ../bio-sim --all
-python tools/test_example_signals.py
+bio2rtl run-bio-sim-example ../bio-sim --all
+bio2rtl check-example-signals
 ```
 
 詳細な検証項目は[`docs/VERIFICATION.md`](docs/VERIFICATION.md)にあります。

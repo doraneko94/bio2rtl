@@ -1,0 +1,162 @@
+{
+  "reference": "7e9c9615e1c900c7ddae1c4645a87078b217abc3",
+  "units": "advancing core cycles, not wall time or ACLK with a stalled core",
+  "input_sampling": {
+    "status": "PASS",
+    "bits": 32,
+    "ports": [
+      1,
+      2
+    ],
+    "scope": "Digital pad at each ACLK through inverter, synchronization, unsnapped mux and both official x21 operand ports. All initial flop values and all sampled pad vectors. With bypass=0 the operand is the vector two ACLK observations earlier. Does not establish polling progress, I/O startup or physical CDC.",
+    "wrong_sample_age": "FAIL",
+    "resources": {
+      "seconds": 1.31,
+      "peak_rss_KiB": 71532
+    }
+  },
+  "cpu_reset_premise": "effective reset with idle local response pipeline; see bio-host-startup.json",
+  "cases": {
+    "count32": {
+      "full": {
+        "first_read_from_effective_reset": 41,
+        "max_clocks_until_next_read_by_read_pc": {
+          "128": 23,
+          "36": 87
+        },
+        "scope": "Upper bounds in advancing core clocks between actual operand-read boundaries of instructions using GPIO x21. Maximum over all closed instruction exits, including infeasible combinations. Null means the graph does not establish a finite bound. Excludes host startup, gated-clock stalls, pin synchronizer delay and ACK publication.",
+        "resources": {
+          "seconds": 4.3,
+          "peak_rss_KiB": 75648
+        },
+        "sites": 37
+      },
+      "dabao": {
+        "first_read_from_effective_reset": 41,
+        "max_clocks_until_next_read_by_read_pc": {
+          "128": 23,
+          "36": 87
+        },
+        "scope": "Upper bounds in advancing core clocks between actual operand-read boundaries of instructions using GPIO x21. Maximum over all closed instruction exits, including infeasible combinations. Null means the graph does not establish a finite bound. Excludes host startup, gated-clock stalls, pin synchronizer delay and ACK publication.",
+        "resources": {
+          "seconds": 4.32,
+          "peak_rss_KiB": 75776
+        },
+        "sites": 37
+      }
+    },
+    "count64": {
+      "full": {
+        "first_read_from_effective_reset": 41,
+        "max_clocks_until_next_read_by_read_pc": {
+          "152": 23,
+          "36": 106
+        },
+        "scope": "Upper bounds in advancing core clocks between actual operand-read boundaries of instructions using GPIO x21. Maximum over all closed instruction exits, including infeasible combinations. Null means the graph does not establish a finite bound. Excludes host startup, gated-clock stalls, pin synchronizer delay and ACK publication.",
+        "resources": {
+          "seconds": 4.48,
+          "peak_rss_KiB": 74368
+        },
+        "sites": 43
+      },
+      "dabao": {
+        "first_read_from_effective_reset": 41,
+        "max_clocks_until_next_read_by_read_pc": {
+          "152": 23,
+          "36": 106
+        },
+        "scope": "Upper bounds in advancing core clocks between actual operand-read boundaries of instructions using GPIO x21. Maximum over all closed instruction exits, including infeasible combinations. Null means the graph does not establish a finite bound. Excludes host startup, gated-clock stalls, pin synchronizer delay and ACK publication.",
+        "resources": {
+          "seconds": 4.43,
+          "peak_rss_KiB": 74624
+        },
+        "sites": 43
+      }
+    },
+    "count4x8": {
+      "full": {
+        "first_read_from_effective_reset": 41,
+        "max_clocks_until_next_read_by_read_pc": {
+          "232": 23,
+          "36": 167
+        },
+        "scope": "Upper bounds in advancing core clocks between actual operand-read boundaries of instructions using GPIO x21. Maximum over all closed instruction exits, including infeasible combinations. Null means the graph does not establish a finite bound. Excludes host startup, gated-clock stalls, pin synchronizer delay and ACK publication.",
+        "resources": {
+          "seconds": 6.57,
+          "peak_rss_KiB": 75008
+        },
+        "sites": 63
+      },
+      "dabao": {
+        "first_read_from_effective_reset": 41,
+        "max_clocks_until_next_read_by_read_pc": {
+          "232": 23,
+          "36": 167
+        },
+        "scope": "Upper bounds in advancing core clocks between actual operand-read boundaries of instructions using GPIO x21. Maximum over all closed instruction exits, including infeasible combinations. Null means the graph does not establish a finite bound. Excludes host startup, gated-clock stalls, pin synchronizer delay and ACK publication.",
+        "resources": {
+          "seconds": 6.53,
+          "peak_rss_KiB": 75392
+        },
+        "sites": 63
+      }
+    },
+    "shift32": {
+      "full": {
+        "first_read_from_effective_reset": 41,
+        "max_clocks_until_next_read_by_read_pc": {
+          "140": 23,
+          "36": 99
+        },
+        "scope": "Upper bounds in advancing core clocks between actual operand-read boundaries of instructions using GPIO x21. Maximum over all closed instruction exits, including infeasible combinations. Null means the graph does not establish a finite bound. Excludes host startup, gated-clock stalls, pin synchronizer delay and ACK publication.",
+        "resources": {
+          "seconds": 4.15,
+          "peak_rss_KiB": 73600
+        },
+        "sites": 40
+      },
+      "dabao": {
+        "first_read_from_effective_reset": 41,
+        "max_clocks_until_next_read_by_read_pc": {
+          "140": 23,
+          "36": 99
+        },
+        "scope": "Upper bounds in advancing core clocks between actual operand-read boundaries of instructions using GPIO x21. Maximum over all closed instruction exits, including infeasible combinations. Null means the graph does not establish a finite bound. Excludes host startup, gated-clock stalls, pin synchronizer delay and ACK publication.",
+        "resources": {
+          "seconds": 4.16,
+          "peak_rss_KiB": 75008
+        },
+        "sites": 40
+      }
+    },
+    "crc32": {
+      "full": {
+        "first_read_from_effective_reset": 49,
+        "max_clocks_until_next_read_by_read_pc": {
+          "160": 23,
+          "44": 111
+        },
+        "scope": "Upper bounds in advancing core clocks between actual operand-read boundaries of instructions using GPIO x21. Maximum over all closed instruction exits, including infeasible combinations. Null means the graph does not establish a finite bound. Excludes host startup, gated-clock stalls, pin synchronizer delay and ACK publication.",
+        "resources": {
+          "seconds": 4.77,
+          "peak_rss_KiB": 75904
+        },
+        "sites": 45
+      },
+      "dabao": {
+        "first_read_from_effective_reset": 49,
+        "max_clocks_until_next_read_by_read_pc": {
+          "160": 23,
+          "44": 111
+        },
+        "scope": "Upper bounds in advancing core clocks between actual operand-read boundaries of instructions using GPIO x21. Maximum over all closed instruction exits, including infeasible combinations. Null means the graph does not establish a finite bound. Excludes host startup, gated-clock stalls, pin synchronizer delay and ACK publication.",
+        "resources": {
+          "seconds": 4.83,
+          "peak_rss_KiB": 76032
+        },
+        "sites": 45
+      }
+    }
+  },
+  "evidence_sha256": "ed83b3cbafd73a228b9beb24c24c6544893de00fefffb03dbc32adb7ed4143b6"
+}

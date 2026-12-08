@@ -1,0 +1,252 @@
+{
+  "schema": "bio2rtl-cycle-gpio-regression-v1",
+  "area_library_sha256": "1cc8163c44cfb08dbce0cdd145ec3cefe2ae51e9c8093b2a95e077f12bd3111c",
+  "budget": {
+    "seconds_per_build": 1800,
+    "address_space_per_process_bytes": 8589934592
+  },
+  "cases": {
+    "sync1": {
+      "project": "clocked_counter",
+      "mode": "cycle-equivalent",
+      "input_sha256": "fab1a507f7e6f18ac15e42e2c4ef97e135a8a1e619d510a4ad54a3da4f0100e1",
+      "config_sha256": "e63625cde71e71e31f7e3b59a98c0fbb9d21f741a5cf7196c0562d6b4706cd51",
+      "firmware_sha256": "f1fe082e675946c5945181bf377ed91b6c34c64658e91dd77255c901a0e447b6",
+      "mapped_core": {
+        "area_um2": 2259108.8,
+        "by_type": {
+          "AND2_X1": 49,
+          "DFFR": 14,
+          "INV_X1": 4,
+          "MUX2": 512,
+          "OR2": 31
+        },
+        "count": 610
+      },
+      "proof": {
+        "cold_boot_half_clocks": 1400,
+        "components": {
+          "cycle_state_and_timing": {
+            "area_um2": 69273.16,
+            "cells": 11
+          },
+          "falling_sample": {
+            "area_um2": 8119.22,
+            "cells": 2
+          },
+          "gpio_output": {
+            "area_um2": 12595.12,
+            "cells": 2
+          },
+          "transition_logic": {
+            "area_um2": 2169121.3,
+            "cells": 595
+          }
+        },
+        "contract": {
+          "bio_clock_hz": 1000000,
+          "cycle_gpio": {
+            "host": "core0_apb_boot_then_idle",
+            "input": "TICK",
+            "output": "LATCH"
+          },
+          "gpio_sync_bypass_mask": 65536,
+          "inputs": {},
+          "output_max_delay_ps": null,
+          "quantum_divider_raw": null,
+          "tolerance_ps": 0
+        },
+        "driven_pin_feedback": true,
+        "excluded": "Host writes after start, different clock relationships, extra external GPIOs, analog and physical timing.",
+        "external_undriven_other_inputs": 0,
+        "fclk_hz": 1000000,
+        "fclk_to_pclk_frequency_ratio": 8,
+        "firmware_sha256": "f1fe082e675946c5945181bf377ed91b6c34c64658e91dd77255c901a0e447b6",
+        "input_gpio": 16,
+        "mapped_product_states": 10826,
+        "mapped_product_transitions": 43304,
+        "mapped_proof_seconds": 4.321982523,
+        "mode": "cycle-equivalent",
+        "observable_half_clock_classes": 2193,
+        "output_gpio": 18,
+        "reference": "baochip/bio-sim 7e9c9615e1c900c7ddae1c4645a87078b217abc3",
+        "reference_bridge_sha256": "82c94ced7e13d1be38f2be7cf64e4afa5b6699da6dccece322927341fabf3734",
+        "reference_states": 604261,
+        "reference_transitions": 2397298,
+        "rising_states": 1096,
+        "schema": "bio2rtl-clocked-gpio-proof-v1",
+        "scope": "Two-state digital pads, cold power-on, upstream reset/load/configure/start on core 0, then an idle host. Either external input level before every half-clock, including boot. Either chip reset level before every half-clock after boot. Compare drive enables and driven values before and after both edges, indefinitely.",
+        "status": "PASS",
+        "verilog_sha256": "30dba2abd02ccbbadedc9111564ffde52147262d356f3f38a8bcd7663677dbc1"
+      },
+      "resources": {
+        "artifact_verification": {
+          "elapsed_s": 0.005804218,
+          "exit_code": 0,
+          "peak_rss_kib": 10188,
+          "stage": "verify-core"
+        },
+        "compile_including_proof": {
+          "elapsed_s": 293.008597744,
+          "exit_code": 0,
+          "peak_rss_kib": 256932,
+          "stage": "compile-workspace"
+        },
+        "mapped_proof_seconds": 4.321982523,
+        "peak_stage_rss_kib": 256932,
+        "whole_build": {
+          "wall_seconds": 293.03,
+          "peak_rss_kib": 256932
+        }
+      },
+      "three_pulse_checks": [
+        "phase 0 three short pulses 2 three slow pulses 3",
+        "phase 1 three short pulses 2 three slow pulses 3"
+      ]
+    },
+    "sync2": {
+      "project": "clocked_counter",
+      "mode": "cycle-equivalent",
+      "input_sha256": "fab1a507f7e6f18ac15e42e2c4ef97e135a8a1e619d510a4ad54a3da4f0100e1",
+      "config_sha256": "9b5fc927f5bf7e0d0f593020db25bbe6c8fd1380616b6c49d54c9945cd178c7b",
+      "firmware_sha256": "f1fe082e675946c5945181bf377ed91b6c34c64658e91dd77255c901a0e447b6",
+      "mapped_core": {
+        "area_um2": 1348641.88,
+        "by_type": {
+          "AND2_X1": 40,
+          "DFFR": 13,
+          "INV_X1": 4,
+          "MUX2": 290,
+          "OR2": 21
+        },
+        "count": 368
+      },
+      "proof": {
+        "cold_boot_half_clocks": 1400,
+        "components": {
+          "cycle_state_and_timing": {
+            "area_um2": 62975.6,
+            "cells": 10
+          },
+          "falling_sample": {
+            "area_um2": 8119.22,
+            "cells": 2
+          },
+          "gpio_output": {
+            "area_um2": 12595.12,
+            "cells": 2
+          },
+          "transition_logic": {
+            "area_um2": 1264951.94,
+            "cells": 354
+          }
+        },
+        "contract": {
+          "bio_clock_hz": 1000000,
+          "cycle_gpio": {
+            "host": "core0_apb_boot_then_idle",
+            "input": "TICK",
+            "output": "LATCH"
+          },
+          "gpio_sync_bypass_mask": 0,
+          "inputs": {},
+          "output_max_delay_ps": null,
+          "quantum_divider_raw": null,
+          "tolerance_ps": 0
+        },
+        "driven_pin_feedback": true,
+        "excluded": "Host writes after start, different clock relationships, extra external GPIOs, analog and physical timing.",
+        "external_undriven_other_inputs": 0,
+        "fclk_hz": 1000000,
+        "fclk_to_pclk_frequency_ratio": 8,
+        "firmware_sha256": "f1fe082e675946c5945181bf377ed91b6c34c64658e91dd77255c901a0e447b6",
+        "input_gpio": 16,
+        "mapped_product_states": 9817,
+        "mapped_product_transitions": 39268,
+        "mapped_proof_seconds": 4.463802881,
+        "mode": "cycle-equivalent",
+        "observable_half_clock_classes": 1853,
+        "output_gpio": 18,
+        "reference": "baochip/bio-sim 7e9c9615e1c900c7ddae1c4645a87078b217abc3",
+        "reference_bridge_sha256": "82c94ced7e13d1be38f2be7cf64e4afa5b6699da6dccece322927341fabf3734",
+        "reference_states": 612825,
+        "reference_transitions": 2430922,
+        "rising_states": 926,
+        "schema": "bio2rtl-clocked-gpio-proof-v1",
+        "scope": "Two-state digital pads, cold power-on, upstream reset/load/configure/start on core 0, then an idle host. Either external input level before every half-clock, including boot. Either chip reset level before every half-clock after boot. Compare drive enables and driven values before and after both edges, indefinitely.",
+        "status": "PASS",
+        "verilog_sha256": "a8c1d5c82ef287247757a43bd89621d33f0e9905f37915258939fced196d1cee"
+      },
+      "resources": {
+        "artifact_verification": {
+          "elapsed_s": 0.005518872,
+          "exit_code": 0,
+          "peak_rss_kib": 10212,
+          "stage": "verify-core"
+        },
+        "compile_including_proof": {
+          "elapsed_s": 298.271295703,
+          "exit_code": 0,
+          "peak_rss_kib": 257100,
+          "stage": "compile-workspace"
+        },
+        "mapped_proof_seconds": 4.463802881,
+        "peak_stage_rss_kib": 257100,
+        "whole_build": {
+          "wall_seconds": 298.29,
+          "peak_rss_kib": 257100
+        }
+      },
+      "three_pulse_checks": [
+        "phase 0 three short pulses 2 three slow pulses 3",
+        "phase 1 three short pulses 2 three slow pulses 3"
+      ]
+    }
+  },
+  "negative_controls": {
+    "inverted": {
+      "status": "FAIL",
+      "expected_pad": 2,
+      "observed_pad": 3,
+      "before": "before 0 expected 0",
+      "half_clocks": 1471,
+      "input_encoding": "bit 0 = GPIO level, bit 1 = runtime chip reset",
+      "run_lengths": [
+        [
+          0,
+          1401
+        ],
+        [
+          2,
+          1
+        ],
+        [
+          0,
+          69
+        ]
+      ]
+    },
+    "ignore_reset": {
+      "status": "FAIL",
+      "expected_pad": 2,
+      "observed_pad": 0,
+      "before": "before 0 expected 0",
+      "half_clocks": 1471,
+      "input_encoding": "bit 0 = GPIO level, bit 1 = runtime chip reset",
+      "run_lengths": [
+        [
+          0,
+          1401
+        ],
+        [
+          2,
+          1
+        ],
+        [
+          0,
+          69
+        ]
+      ]
+    }
+  }
+}

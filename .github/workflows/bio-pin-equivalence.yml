@@ -1,0 +1,362 @@
+name: Official BIO pin equivalence
+
+on: workflow_dispatch
+
+jobs:
+  bio-pin-equivalence:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    env:
+      PYTHONHASHSEED: "0"
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: '3.10'
+      - run: python -m pip install -e .
+      - run: rustup update stable && rustup default stable
+      - run: cargo build --release --locked
+      - run: BIO2RTL_RUST_FRONTEND="$PWD/target/release/bio2rtl-rs" make release-regression
+      - name: Fetch the official BIO RTL used for pin-level comparison
+        uses: actions/checkout@v7
+        with:
+          repository: baochip/bio-sim
+          ref: 7e9c9615e1c900c7ddae1c4645a87078b217abc3
+          path: build/official-bio-sim
+      - name: Build the BIO RTL pin observer and C-generated circuits
+        env:
+          BIO2RTL_RUST_FRONTEND: ${{ github.workspace }}/target/release/bio2rtl-rs
+        run: |
+          sudo apt-get update && sudo apt-get install -y verilator binutils-riscv64-linux-gnu ripgrep yosys z3 gtkwave
+          curl -fL --retry 3 -o build/yosys.deb https://archive.ubuntu.com/ubuntu/pool/universe/y/yosys/yosys_0.9-2_amd64.deb
+          echo 'b9f27c0a999753ecc12efa31ebdf97de5a0ca4f970780ddf580b8668a47e8a20  build/yosys.deb' | sha256sum -c
+          dpkg-deb -x build/yosys.deb build/formal
+          echo "BIO2RTL_PROOF_YOSYS=$PWD/build/formal/usr/bin/yosys" >> "$GITHUB_ENV"
+          python -m pip install ziglang==0.16.0
+          make -C build/official-bio-sim json
+          echo '9bea4c8066ef4a1c206b2be5a36302f8926f7fdc6087af5d20b417d0cf103ea6  build/official-bio-sim/sim/json.hpp' | sha256sum -c
+          bash tools/bio_reference/build_reference.sh build/official-bio-sim build/bio-oracle
+          "$BIO2RTL_RUST_FRONTEND" run-bio-sim-example build/official-bio-sim --all
+      - name: Prove counter noninterference on the pinned core and BIO register file
+        run: cargo run --locked --example prove-counter-projection -- build/official-bio-sim build/counter-projection --yosys "$BIO2RTL_PROOF_YOSYS"
+      - name: Verify raw GPIO fanout on the complete elaborated official design
+        run: bash tools/bio_reference/raw_gpio/check.sh build/official-bio-sim build/raw-gpio
+      - name: Compare every supported compressed integer encoding against GNU objdump
+        run: cargo run --locked --example check-compressed -- build/compressed-inputs
+      - name: Verify wide firmware on BIO and prove its full-width register transfers
+        run: |
+          bash tests/wide/check.sh build/bio-oracle/bio-pin-trace build/wide
+          bash tests/wide/prove.sh target/release/bio2rtl "$BIO2RTL_PROOF_YOSYS" build/wide
+          cargo run --locked --example compare-mapped -- build/wide --word-baseline docs/baseline/wide-datapaths.json
+      - name: Prove full-width transactions and the official GPIO write path
+        run: |
+          cargo build --release --locked --example check-wide-pins --example check-wide-firmware
+          bash tests/wide/transactions.sh target/release/bio2rtl target/release/examples/check-wide-pins build/wide build/transactions
+          bash tools/bio_reference/gpio_writes/check.sh build/official-bio-sim build/transactions/count32/published/gpio_transfers/gpio_write_rules.v build/host-startup/gpio-writes "$BIO2RTL_PROOF_YOSYS"
+          ZIG=$(python -c 'import pathlib, ziglang; print(pathlib.Path(ziglang.__file__).parent / "zig")') bash tests/wide/alternative.sh target/release/bio2rtl build/bio-oracle/bio-pin-trace build/wide-alternatives
+      - name: Prove instruction retirement and continuous execution over all reachable wide program counters
+        run: |
+          cargo build --release --locked --example check-retirements --example check-retirement-control --example check-gpio-composition
+          bash tools/bio_reference/retirement/check.sh target/release/bio2rtl build/counter-projection build/wide build/cpu-words "$BIO2RTL_PROOF_YOSYS"
+          for environment in local registered-bus-zero-sim; do
+            bash tools/bio_reference/retirement/control.sh target/release/bio2rtl build/counter-projection build/wide "build/cpu-$environment" "$BIO2RTL_PROOF_YOSYS" target/release/examples/check-retirement-control "$environment"
+          done
+          bash tools/bio_reference/retirement/prefetch.sh build/bio-oracle/bio-pin-trace build/wide/count32 build/prefetch-tail
+      - name: Prove the complete sampled pulse-width meter after initialization
+        run: |
+          bash tests/timing/pulse_width/check.sh target/release/bio2rtl "$BIO2RTL_PROOF_YOSYS" build/pulse-width
+          bash tests/timing/pulse_width/official.sh target/release/bio2rtl target/release/examples/check-retirement-control target/release/examples/check-gpio-composition build/official-bio-sim build/counter-projection build/bio-oracle build/pulse-width "$BIO2RTL_PROOF_YOSYS"
+          cargo run --locked --example compare-mapped -- build/pulse-width --timing-baseline docs/baseline/quantum-pulse-width-area.json
+      - name: Prove variable PWM and timeout-controlled requests on the official BIO
+        run: |
+          for target in variable-pwm timeout; do
+            fixture=tests/timing/${target//-/_}
+            bash "$fixture/check.sh" target/release/bio2rtl "$BIO2RTL_PROOF_YOSYS" "build/$target"
+            bash "$fixture/official.sh" target/release/bio2rtl target/release/examples/check-retirement-control target/release/examples/check-gpio-composition build/official-bio-sim build/counter-projection build/bio-oracle "build/$target" "$BIO2RTL_PROOF_YOSYS"
+            cargo run --locked --example compare-mapped -- "build/$target" --timing-baseline "docs/baseline/quantum-$target-area.json"
+          done
+      - name: Prove serial endpoints and alternate sampled programs on both load layouts
+        run: |
+          cargo build --locked --example compare-sampled-area
+          for target in spi-master spi-slave uart-tx uart-rx onewire-master onewire-slave ws2812 fir pid spi-registers timeout-fifo uart-fifo; do
+            fixture=tests/timing/${target//-/_}
+            bash "$fixture/check.sh" target/release/bio2rtl "$BIO2RTL_PROOF_YOSYS" "build/$target"
+            bash "$fixture/official.sh" target/release/bio2rtl target/release/examples/check-retirement-control target/release/examples/check-gpio-composition build/official-bio-sim build/counter-projection build/bio-oracle "build/$target" "$BIO2RTL_PROOF_YOSYS"
+            cargo run --locked --example compare-mapped -- "build/$target" --timing-baseline "docs/baseline/quantum-$target-area.json"
+            target/debug/examples/compare-sampled-area "build/$target/published/sampled_logic/map/technology.json" sampled_loop "build/$target/published/sampled_proof.json" >"build/$target/destinations.json"
+          done
+          bash tests/timing/uart_rx/phase.sh build/uart-rx z3
+          bash tests/timing/uart_rx/phase.sh build/uart-fifo z3 512 4915200
+          bash tests/timing/onewire_slave/phase.sh build/onewire-master build/onewire-slave z3
+          for target in pulse-width variable-pwm timeout; do
+            name=${target//-/_}
+            bash tests/timing/variants/check.sh target/release/bio2rtl "$BIO2RTL_PROOF_YOSYS" "build/variant-$target" "$name" target/release/examples/check-retirement-control target/release/examples/check-gpio-composition build/official-bio-sim build/counter-projection build/bio-oracle
+            cargo run --locked --example compare-mapped -- "build/variant-$target" --timing-baseline "docs/baseline/quantum-variant-$target-area.json"
+            bash tests/timing/area/compare.sh "build/$target" "tests/timing/$name/pins.v" "$BIO2RTL_PROOF_YOSYS" target/debug/examples/compare-sampled-area
+            bash tests/timing/area/compare.sh "build/variant-$target" "build/variant-$target/source/pins.v" "$BIO2RTL_PROOF_YOSYS" target/debug/examples/compare-sampled-area
+          done
+      - name: Prove the native FIFO and the eight-word addressable queue
+        run: |
+          root=build/fifo8
+          bash tools/bio_reference/fifo/check.sh build/official-bio-sim "$root/native" "$BIO2RTL_PROOF_YOSYS" z3
+          bash tools/bio_reference/fifo/ports.sh build/official-bio-sim "$root/register-ports" "$BIO2RTL_PROOF_YOSYS"
+          bash tests/memory/native_fifo/check.sh build/official-bio-sim build/bio-oracle "$root/host-transfer" target/release/bio2rtl
+          bash tests/memory/fifo/order.sh "$root/queue-order" "$BIO2RTL_PROOF_YOSYS"
+          bash tests/memory/fifo/check.sh target/release/bio2rtl "$BIO2RTL_PROOF_YOSYS" "$root"
+          bash tests/memory/fifo/official.sh target/release/bio2rtl target/release/examples/check-retirement-control target/release/examples/check-gpio-composition build/official-bio-sim build/counter-projection build/bio-oracle "$root" "$BIO2RTL_PROOF_YOSYS"
+          cargo run --locked --example compare-mapped -- "$root" --timing-baseline docs/baseline/quantum-fifo8-area.json
+          bash tests/timing/area/compare.sh "$root" tests/memory/fifo/pins.v "$BIO2RTL_PROOF_YOSYS" target/debug/examples/compare-sampled-area
+      - name: Run the 16-bit open-drain I2C peripheral on both official BIO loads
+        run: |
+          ZIG=$(python -c 'import pathlib, ziglang; print(pathlib.Path(ziglang.__file__).parent / "zig")') bash tests/communication/i2c16/check.sh build/official-bio-sim build/bio-oracle build/i2c16 target/release/bio2rtl
+          bash tests/communication/i2c16/changes.sh target/release/bio2rtl build/i2c16 z3
+      - name: Exercise I2C and PWM on separate official cores
+        run: bash tests/communication/i2c_pwm/check.sh build/official-bio-sim build/bio-oracle build/i2c-pwm target/release/bio2rtl
+      - name: Verify independent initial RAM failures and separately linked guard images
+        run: |
+          bash tools/bio_reference/retirement/initial_ram.sh build/bio-oracle/bio-pin-trace build/wide build/unloaded-ram build/transactions "$BIO2RTL_PROOF_YOSYS"
+          if bash tools/bio_reference/retirement/control.sh target/release/bio2rtl build/counter-projection build/wide build/cpu-any-ram "$BIO2RTL_PROOF_YOSYS" target/release/examples/check-retirement-control registered-bus; then
+            echo 'An executable with an official counterexample was certified' >&2
+            exit 1
+          fi
+          grep -F 'possible resource strobe' build/cpu-any-ram/count32/check.log
+          bash tests/wide/guarded_images.sh build/wide build/wide-guard-images
+          bash tools/bio_reference/retirement/control.sh target/release/bio2rtl build/counter-projection build/wide-guard-images build/wide-guard-control "$BIO2RTL_PROOF_YOSYS" target/release/examples/check-retirement-control registered-bus
+          bash tests/wide/check_guarded.sh target/release/bio2rtl target/release/examples/check-wide-pins target/release/examples/check-wide-firmware build/bio-oracle/bio-pin-trace build/wide-guard-images build/transactions build/wide-guard-mapped
+      - name: Replay the unused-core initialization counterexample on every wide image
+        run: |
+          bash tools/bio_reference/parked/check.sh build/official-bio-sim build/bio-oracle build/wide build/parked-start
+          bash tools/bio_reference/parked/prepared.sh build/parked-start/observe build/wide-guard-images target/release/examples/check-wide-firmware build/prepared-host target/release/bio2rtl build/counter-projection target/release/examples/check-retirement-control "$BIO2RTL_PROOF_YOSYS"
+      - name: Prove host loading and gated reset against the pinned digital RTL
+        run: |
+          make -C build/official-bio-sim build
+          base=build/host-startup
+          rtl=build/official-bio-sim
+          sim="$rtl/build/bio_sim"
+          bash tools/bio_reference/imem/check.sh "$rtl" "$base/ram" "$BIO2RTL_PROOF_YOSYS" z3
+          bash tools/bio_reference/imem/host.sh "$rtl" "$base/host" "$BIO2RTL_PROOF_YOSYS"
+          bash tools/bio_reference/gpio_sampling/check.sh "$rtl" "$base/gpio-sampling" "$BIO2RTL_PROOF_YOSYS"
+          bash tools/bio_reference/start_clock/apb.sh "$rtl" build/prepared-host/core-proof/park/scalar.json "$base/reset" "$BIO2RTL_PROOF_YOSYS"
+          bash tools/bio_reference/imem/hal_idle.sh target/release/bio2rtl target/release/examples/check-retirement-control "$rtl" build/counter-projection "$base/hal-idle" "$BIO2RTL_PROOF_YOSYS" z3
+          bash tools/bio_reference/imem/hal_replay.sh "$sim" "$base/hal-idle/cpu/idle/imem.bin" "$base/hal-replay"
+          bash tools/bio_reference/imem/marker.sh target/release/bio2rtl "$sim" "$base/marker"
+          for environment in registered-bus-imem registered-bus-dabao; do
+            bash tools/bio_reference/retirement/control.sh target/release/bio2rtl build/counter-projection build/wide "$base/$environment" "$BIO2RTL_PROOF_YOSYS" target/release/examples/check-retirement-control "$environment"
+            mutation=()
+            if [[ $environment == registered-bus-imem ]]; then mutation=(--check-mutation); fi
+            for program in count32 count64 count4x8 shift32 crc32; do
+              bash tools/bio_reference/composition/prefix.sh "$rtl" build/bio-oracle "$base/$environment/$program/imem.bin" "build/transactions/$program/published/gpio_transfers" "$base/$environment-prefix/$program" "build/wide/$program" target/release/examples/check-wide-firmware
+              bash tools/bio_reference/composition/check.sh target/release/examples/check-gpio-composition "$base/$environment/$program" "build/transactions/$program/published" "build/wide/$program" "$base" "build/transactions/$program/pin-contract/result.json" "$base/$environment-composition/$program" "$BIO2RTL_PROOF_YOSYS" "${mutation[@]}"
+            done
+            bash tools/bio_reference/composition/prefix.sh "$rtl" build/bio-oracle "$base/$environment/count32/imem.bin" build/transactions/count32/published/gpio_transfers "$base/$environment-retain-divider-prefix/count32" build/wide/count32 target/release/examples/check-wide-firmware --retain-divider
+            bash tools/bio_reference/imem/wide.sh "$base/$environment" build/wide "$sim" build/bio-oracle/bio-pin-trace target/release/examples/check-wide-firmware "$base/$environment-pins"
+          done
+      - name: Check initialized official pin proofs for the C alternatives on both loads
+        run: |
+          check_variant() {
+            local opt=$1
+            shift
+            bash tests/wide/alternative_official.sh target/release/bio2rtl \
+              target/release/examples/check-retirement-control target/release/examples/check-gpio-composition \
+              build/counter-projection "build/wide-alternatives/$opt" build/host-startup \
+              "build/wide-c-official/$opt" "$BIO2RTL_PROOF_YOSYS" "$@"
+          }
+          for opt in O2 O3; do check_variant "$opt"; done
+          check_variant Os count32 count64 count4x8 &
+          counters=$!
+          status=0
+          check_variant Os --check-alu-mutants shift32 crc32 || status=1
+          wait "$counters" || status=1
+          exit "$status"
+      - name: Replay both proven C shift and CRC images for 308 transactions
+        run: |
+          root=$PWD
+          for name in shift32 crc32; do
+            for mode in registered-bus-imem registered-bus-dabao; do
+              dir="build/wide-c-official/Os/$name/$mode"
+              mkdir -p "$dir/replay"
+              cp "build/wide-alternatives/Os/$name/"{program.bin,program.dis} "$dir/replay/"
+              (cd "$dir/replay" && /usr/bin/time -f '%e %M %x' -o resources.tsv \
+                "$root/target/release/examples/check-wide-firmware" "$name" \
+                "$root/build/bio-oracle/bio-pin-trace" 10 --imem "../$name/imem.bin" >result.json)
+            done
+          done
+      - run: bash tools/check_historical_listings.sh
+      - name: Compare generated pins with official BIO execution
+        run: bash tools/bio_reference/check_suite.sh build/bio-oracle/bio-pin-trace build/official-bio-sim/sw build/bio_sim_demo
+      - name: Prove configured event sequences against the official RTL and mapped cells
+        if: ${{ !cancelled() }}
+        run: |
+          bash tools/bio_reference/build_state_bridge.sh build/official-bio-sim build/bio-state-oracle
+          export BIO2RTL_STATE_BRIDGE="$PWD/build/bio-state-oracle/bio-state-bridge"
+          bash tests/timing/implicit_operands/check.sh target/release/bio2rtl "$BIO2RTL_STATE_BRIDGE" build/implicit-operands
+          bash tests/timing/fixed_pwm/check.sh "$PWD/target/release/bio2rtl" build/quantum-pwm
+          cargo run --locked --example compare-mapped -- build/quantum-pwm --timing-baseline docs/baseline/quantum-pwm.json
+          bash tools/bio_reference/check_event_suite.sh build/bio-state-oracle/bio-state-bridge build/official-bio-sim/sw build/bio_sim_demo
+      - name: Prove consecutive-sample GPIO filters against the official RTL
+        if: ${{ !cancelled() }}
+        run: |
+          export BIO2RTL_STATE_BRIDGE="$PWD/build/bio-state-oracle/bio-state-bridge"
+          bash tests/timing/noise_filter/check.sh target/release/bio2rtl build/quantum-noise-filter
+          cargo run --locked --example compare-mapped -- build/quantum-noise-filter --timing-baseline docs/baseline/quantum-noise-filter.json
+      - name: Derive the tight post-start common dwell and replay the adjacent failing inputs
+        if: ${{ !cancelled() }}
+        run: bash tools/bio_reference/check_dwell.sh build/bio-state-oracle/bio-state-bridge build/official-bio-sim/sw build/bio_sim_demo
+      - name: Prove GPIO read intervals for arbitrary input histories
+        if: ${{ !cancelled() }}
+        run: bash tools/bio_reference/check_sampling.sh build/bio-state-oracle/bio-state-bridge build/official-bio-sim/sw
+      - name: Prove cold boot, short pulses and repeated chip resets for both synchronizer settings
+        if: ${{ !cancelled() }}
+        run: |
+          export BIO2RTL_STATE_BRIDGE="$PWD/build/bio-state-oracle/bio-state-bridge"
+          bash tests/timing/cycle_counter/check.sh target/release/bio2rtl build/official-bio-sim/sw build/cycle-gpio
+          cargo run --locked --example compare-mapped -- build/cycle-gpio --timing-baseline docs/baseline/bio-cycle-gpio.json
+          bash tests/timing/cycle_divider/counter_guard.sh "$BIO2RTL_STATE_BRIDGE" build/cycle-gpio/counter-operand
+          bash tests/timing/cycle_divider/check.sh target/release/bio2rtl build/official-bio-sim/sw build/cycle-gpio
+          cargo run --locked --example compare-mapped -- build/cycle-gpio --timing-baseline docs/baseline/bio-cycle-gpio-timer.json
+          cargo run --locked --example compare-mapped -- build/cycle-gpio --timing-baseline docs/baseline/bio-cycle-gpio-order.json
+      - name: Save pin comparisons and counterexample traces
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: bio-pin-comparisons
+          path: |
+            build/cpu-words/result.json
+            build/cpu-words/fault/witness.json
+            build/cpu-local/**/result.json
+            build/cpu-local/suite.json
+            build/cpu-local/**/mismatch.json
+            build/cpu-local/**/*.tsv
+            build/cpu-registered-bus-zero-sim/**/result.json
+            build/cpu-registered-bus-zero-sim/suite.json
+            build/cpu-registered-bus-zero-sim/**/mismatch.json
+            build/cpu-registered-bus-zero-sim/**/*.tsv
+            build/prefetch-tail/result.json
+            build/prefetch-tail/*.timed
+            build/cpu-any-ram/count32/check.log
+            build/cpu-any-ram/count32/probes/*/domain.smt2
+            build/cpu-any-ram/count32/probes/*/proof.log
+            build/unloaded-ram/result.json
+            build/unloaded-ram/events.tsv
+            build/unloaded-ram/**/*.pins
+            build/unloaded-ram/**/*.tsv
+            build/unloaded-ram/**/*.reads
+            build/wide-guard-control/suite.json
+            build/wide-guard-control/**/result.json
+            build/wide-guard-control/**/counterexample.json
+            build/wide-guard-control/**/*.tsv
+            build/wide-guard-images/**/official.json
+            build/wide-guard-mapped/**/result.json
+            build/wide-guard-mapped/**/circuit_specification.json
+            build/prepared-host/result.json
+            build/host-startup/**/*.json
+            !build/host-startup/**/scalar.json
+            !build/host-startup/**/split.json
+            !build/host-startup/**/wrong-split.json
+            !build/host-startup/**/uncut.json
+            !build/host-startup/**/cpu.json
+            !build/host-startup/**/alu_fault.json
+            build/host-startup/**/*.tsv
+            build/host-startup/ram/answers
+            build/host-startup/reset/apb.log
+            build/host-startup/reset/retain-divider.*
+            build/host-startup/reset/retain-first.*
+            build/host-startup/reset/disabled-reset.*
+            build/host-startup/ram/last-read*
+            build/host-startup/gpio-sampling/*.log
+            build/host-startup/marker/marker.fst
+            build/host-startup/hal-replay/startup.fst
+            build/prepared-host/**/result.json
+            build/prepared-host/**/*.tsv
+            build/prepared-host/**/official.log
+            build/prepared-host/one-clock.log
+            build/parked-start/result.json
+            build/parked-start/**/*.log
+            build/transactions/**/result.json
+            build/transactions/**/counterexample.json
+            build/transactions/**/*.tsv
+            build/wide-alternatives/**/result.json
+            build/wide-alternatives/**/official.json
+            build/wide-c-official/**/official-level.json
+            build/wide-c-official/**/result.json
+            build/wide-c-official/**/counterexample.json
+            build/wide-c-official/**/check.log
+            build/wide-c-official/**/joined/proof.log
+            build/wide-c-official/**/*.tsv
+            build/host-startup/*-composition/*/proof.log
+            build/host-startup/*-composition/*/reset-entry/proof.log
+            build/host-startup/*-composition/*/reset-entry/handoff.*
+            !build/host-startup/*-composition/*/reset-entry/entry.json
+            build/host-startup/*-prefix/*/official.log
+            build/host-startup/*-prefix/*/transactions.json
+            build/host-startup/ram/prefix-answers
+            build/wide/**/result.json
+            build/compressed-inputs/result.json
+            build/implicit-operands/**/drive-rise-total.txt
+            build/implicit-operands/**/official.log
+            build/wide/**/mapping.json
+            build/wide/**/invariant.json
+            build/wide/**/faulty-*.json
+            build/wide/**/*.tsv
+            build/wide/**/*.log
+            build/wide/**/mapped.v
+            build/wide/**/updates.json
+            build/wide/**/contract-netlist.sha256
+            build/counter-projection/result.json
+            build/counter-projection/*.log
+            build/counter-projection/admitted.json
+            build/counter-projection/unguarded.json
+            build/raw-gpio/**/result.json
+            build/raw-gpio/**/*.tsv
+            build/raw-gpio/verilator.txt
+            build/bio-pin-regression/**/result.json
+            build/bio-pin-regression/**/pins.csv
+            build/bio-pin-regression/**/resources.tsv
+            build/bio-event-proof/**/result.json
+            build/bio-event-proof/**/resources.tsv
+            build/bio-event-dwell/**/result.*
+            build/bio-event-dwell/**/*.rle
+            build/bio-event-dwell/**/*.pins
+            build/bio-event-dwell/**/resources.tsv
+            build/pulse-width/**/result.json
+            build/pulse-width/**/official.json
+            build/pulse-width/**/*.tsv
+            build/pulse-width/**/sampled_proof.json
+            build/pulse-width/**/wrong-phase.json
+            build/pulse-width/**/wrong-byte.json
+            build/pulse-width/**/early-output.json
+            build/pulse-width/**/pins.json
+            build/pulse-width/**/proof.log
+            build/timeout/**/result.json
+            build/timeout/**/official.json
+            build/timeout/**/sampled_proof.json
+            build/timeout/**/pins.json
+            build/timeout/**/*.tsv
+            build/timeout/**/early-output.json
+            build/timeout/**/wrong-phase.json
+            build/variable-pwm/**/result.json
+            build/variable-pwm/**/official.json
+            build/variable-pwm/**/sampled_proof.json
+            build/variable-pwm/**/pins.json
+            build/variable-pwm/**/*.tsv
+            build/variable-pwm/**/early-output.json
+            build/variable-pwm/**/wrong-phase.json
+            build/quantum-pwm/**/clocked_pad_proof.json
+            build/quantum-pwm/**/circuit_specification.*
+            build/quantum-pwm/**/resources.tsv
+            build/bio-sampling/**/result.json
+            build/bio-sampling/**/resources.tsv
+            build/cycle-gpio/**/clocked_pad_proof.json
+            build/cycle-gpio/**/circuit_specification.*
+            build/cycle-gpio/*.tsv
+            build/cycle-gpio/*-pulses.log
+            build/cycle-gpio/**/mutation.log
+            build/cycle-gpio/counter-operand/reference.log
+            build/cycle-gpio/*-direct.log
+            build/quantum-noise-filter/**/clocked_pad_proof.json
+            build/quantum-noise-filter/**/circuit_specification.*
+            build/quantum-noise-filter/*.tsv
+            build/quantum-noise-filter/*-direct.log
+            build/quantum-noise-filter/*-pulses.log
+            build/quantum-noise-filter/**/clocked_reference_failure.json
+            build/quantum-noise-filter/**/mutation.log

@@ -1,12 +1,29 @@
 # bio2rtl
 
+**Prototype on Baochip, Deploy Anywhere.** bio2rtl generates synthesizable, vendor-independent SystemVerilog and TR-1um circuits from BIO machine code. The submission demonstrates FPGA deployment on the ULX3S (Lattice ECP5 85K). Both the Clock Divider and I²C GPIO Expander reached place-and-route and bitstream generation. The owner confirmed the divider on hardware with Dabao. The expander hardware test is NOT_TESTED. [Technical guide](docs/FPGA_RELEASE.md) · [Reproduce both designs](docs/FPGA_REPRODUCTION.md)
+
 日本語: [README_ja.md](README_ja.md)
 
 Repository file guide: [FILE_GUIDE.md](FILE_GUIDE.md) / [日本語](FILE_GUIDE_ja.md)
 
-bio2rtl is a compiler that **analyzes a Baochip BIO `.dis` program and generates a TR-1um standard-cell circuit with the same external I/O behavior**. The generated circuit does not contain the BIO CPU.
+bio2rtl compiles the machine instructions in a Baochip BIO listing to dedicated logic. Each proof and board test has its own input, reset and timing conditions.
 
 The inputs are a `.dis` file produced by Baochip's official `bio-sim` and a `bio2rtl.toml` project file. A normal build produces a TR-1um structural netlist and Xschem core. When `[physical_support]` is enabled, bio2rtl also connects POR and the required I/O support circuits and emits a full-chip schematic.
+
+## Install and run
+
+From the repository root, install the compiler with stable Rust and put Cargo's installation directory on your `PATH`. The executable contains the TR-1um cell tables, support schematics and example C sources. It can compile a disassembly and verify the generated circuit independently of the build checkout.
+
+```sh
+cargo install --locked --path . --bin bio2rtl
+export PATH="${CARGO_HOME:-$HOME/.cargo}/bin:$PATH"
+bio2rtl check examples/set_after_3_rises/set_after_3_rises.dis
+bio2rtl build examples/set_after_3_rises/set_after_3_rises.dis --build-dir build/counter
+```
+
+The generated Verilog is in `build/counter/set_after_3_rises.structural.v`, the schematics are in `build/counter/xschem/`, and the build result is in `build/counter/report.json`. The compiler runs all 48 production stages in Rust. Python is used by the optional compatibility package, the frozen reference for differential tests, and the external C toolchain when Zig is installed via pip. To use the historical Python import and command interfaces, install the optional package with `python -m pip install -e .` and set `BIO2RTL_RUST_FRONTEND` to the absolute path of the Rust executable.
+
+Prepare the SPICE model includes for the installed PDK with `bio2rtl prepare-local-models build/counter/spice/set_after_3_rises_core.spice`. The command uses `PDK_ROOT` and `PDK` and defaults to `~/pdk/TR-1um`. The historical `prepare_local_models.py` export forwards to the installed `bio2rtl` command, or to the executable selected by `BIO2RTL_RUST_FRONTEND`.
 
 ## Quick demo
 
@@ -37,12 +54,12 @@ bash tools/setup_bio2rtl_env.sh
 source .venv/bin/activate
 ```
 
-`setup_bio2rtl_env.sh` creates a Python virtual environment and installs bio2rtl, RISC-V `objdump`, and `ziglang`. If Baochip's official `bio-sim` is not present at `../bio-sim`, the script clones it there.
+`setup_bio2rtl_env.sh` installs the Rust executable in `.venv/bin`, the Zig package in the same virtual environment, and RISC-V `objdump` for the external C toolchain. If Baochip's official `bio-sim` is not present at `../bio-sim`, the script clones it there.
 
 ### 4. Compile an example
 
 ```bash
-python tools/run_bio_sim_example.py ../bio-sim set_after_3_rises
+bio2rtl run-bio-sim-example ../bio-sim set_after_3_rises
 ```
 
 The command runs this flow:
@@ -54,8 +71,8 @@ main.c → bio-sim → .dis → bio2rtl → TR-1um circuit
 To run all five bundled examples from C source:
 
 ```bash
-python tools/run_bio_sim_example.py ../bio-sim --all
-python tools/test_example_signals.py
+bio2rtl run-bio-sim-example ../bio-sim --all
+bio2rtl check-example-signals
 ```
 
 ## Bundled examples
@@ -129,13 +146,15 @@ technology = "TR-1um"
 | `[[io]].name` | External pin name |
 | `[[io]].gpio` | BIO GPIO number |
 | `[[io]].support` | `auto`, `direct`, `sda_io`, `gpio_io`, or `gpio_o`; default is `auto` |
-| `[clock].mode` | Currently `io_edges` |
-| `[clock].source` | External I/O event source that advances state |
+| `[clock].mode` | `io_edges` / `event-equivalent`, or `timing-equivalent` for autonomous fixed-Quantum PWM |
+| `[clock].source` | External GPIO event source or an explicit PWM time-reference input |
 | `[physical_support]` | Enables POR/I/O support and full-chip generation |
 
 I/O direction is inferred from the `.dis` behavior. With `support=auto`, bio2rtl selects a support circuit that matches the inferred I/O role. An explicit support setting that conflicts with the inferred role causes the build to fail.
 
-`[clock].source` must name the external I/O event that actually advances the BIO behavior. bio2rtl does not create a free-running hardware clock from CPU polling alone.
+Event circuits use the named external GPIO to advance state. A fixed-Quantum PWM can use an explicit time-reference clock. Each build publishes `circuit_specification.md` and `circuit_specification.json` with proof scope, conditions, TR-1um area and measured resources. A single-core GPIO cycle profile accepts a cold APB boot followed by an idle host and externally driven chip resets. [Timing verification and PWM example](docs/VERIFICATION.md)
+
+The `bio2rtl analyze-sampling` command uses the official RTL to find the shortest and longest intervals between GPIO reads across arbitrary input histories. [Usage and proof scope](docs/VERIFICATION.md)
 
 ### 3. Generate the TOML with `bio2rtl init`
 
@@ -269,8 +288,8 @@ make release-regression
 To regenerate the `.dis` files from the BIO C sources in the standard WSL environment:
 
 ```bash
-python tools/run_bio_sim_example.py ../bio-sim --all
-python tools/test_example_signals.py
+bio2rtl run-bio-sim-example ../bio-sim --all
+bio2rtl check-example-signals
 ```
 
 See [`docs/VERIFICATION.md`](docs/VERIFICATION.md) for the detailed checks.
