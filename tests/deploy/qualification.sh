@@ -26,10 +26,10 @@ run() {
     "$cli" deploy renamed.dis -c renamed.toml --device-db extended.json --requirements "$label.json" -o "$label"
 }
 # Scalability/qualification probe. These requirements do not participate in RTL generation.
-run fast '{"source":"qualification sweep","bus_hz":1000000,"function":"i2c-gpio-expander"}'
-run slow '{"source":"qualification sweep","bus_hz":100000,"function":"i2c-gpio-expander"}'
+run fast '{"source":"qualification sweep","bus_hz":1000000}'
+run slow '{"source":"qualification sweep","bus_hz":100000}'
 run low_v '{"source":"qualification sweep","io_mv":1800}'
-run fixed_limit '{"source":"qualification sweep","min_signal_pins":16,"function":"i2c-gpio-expander"}'
+run fixed_limit '{"source":"qualification sweep","min_signal_pins":16}'
 run more_pins '{"source":"qualification sweep","min_signal_pins":7}'
 run deadline '{"source":"qualification sweep","max_response_ns":100}'
 run relaxed '{"source":"qualification sweep","max_response_ns":10000}'
@@ -40,13 +40,20 @@ cp "$root/examples/serial_pattern_1101/serial_pattern_1101.dis" clock_divider_by
 sed 's/serial_pattern_1101/clock_divider_by4/g' "$root/examples/serial_pattern_1101/bio2rtl.toml" >other.toml
 cat >other-devices.json <<'JSON'
 [
-  {"part":"fixture-1101","class":"fixed-function","source":"test fixture","fixed_signal_pins":2,"function":"pattern-source","properties":{"bits":["1101"]}},
-  {"part":"fixture-1110","class":"fixed-function","source":"test fixture","fixed_signal_pins":2,"function":"pattern-source","properties":{"bits":["1110"]}}
+  {"part":"fixture-1101","class":"fixed-function","source":"test fixture","fixed_signal_pins":2,"behavior_family":"edge-sequence","properties":{"active_edge":["rising"],"reset_output":[0],"prefix":["110"],"cycle":["1"]}},
+  {"part":"fixture-1110","class":"fixed-function","source":"test fixture","fixed_signal_pins":2,"behavior_family":"edge-sequence","properties":{"active_edge":["rising"],"reset_output":[0],"prefix":["111"],"cycle":["0"]}}
 ]
 JSON
-printf '%s\n' '{"source":"test contract","function":"pattern-source","properties":{"bits":"1101"}}' >other-product.json
-"$cli" deploy clock_divider_by4.dis -c other.toml --device-db other-devices.json -o undeclared
-"$cli" deploy clock_divider_by4.dis -c other.toml --device-db other-devices.json --requirements other-product.json -o declared
+"$cli" deploy clock_divider_by4.dis -c other.toml --device-db other-devices.json -o observed
+"$cli" deploy "$root/examples/set_after_3_rises/set_after_3_rises.dis" -o threshold
+"$cli" deploy "$root/examples/clock_divider_by4_75pct/clock_divider_by4_75pct.dis" -o asymmetric
+# Change the edge and phase in actual instructions to match the TI counter's second output.
+sed -e '/fe028ae3/s/fe028ae3.*beqz/fe029ae3 bnez/' -e '/00a4e463/s/00a4e463.*bltu/00a4f463 bgeu/' \
+    "$root/examples/clock_divider_by4/clock_divider_by4.dis" >counter.dis
+sed 's/clock_divider_by4.dis/counter.dis/' "$root/examples/clock_divider_by4/bio2rtl.toml" >counter.toml
+"$cli" deploy counter.dis -c counter.toml -o counter
+if run declared '{"source":"invalid use case","function":"divider"}'; then exit 1; fi
+if run injected '{"source":"invalid behavior override","properties":{"divide_by":4}}'; then exit 1; fi
 if "$cli" deploy renamed.dis -c renamed.toml --max-pins 5 --requirements more_pins.json -o impossible; then exit 1; fi
 if "$cli" deploy renamed.dis -c renamed.toml --device-db invalid-catalog.json -o bad_catalog; then exit 1; fi
 if run wrong_pad '{"source":"wiring conflict","pad_kinds":{"17":"push_pull_output"}}'; then exit 1; fi
@@ -79,8 +86,8 @@ for n,r in reports.items():
         assert r['firmware_sha256']==reports['original']['firmware_sha256']
     assert part(r,'unspecified')['status']=='UNDETERMINED'
 assert part(reports['fast'],'TCA9534')['status']=='INCOMPATIBLE'
-assert part(reports['slow'],'TCA9534')['status']=='CONDITIONAL'
-assert part(reports['original'],'TCA9534')['status']=='UNDETERMINED'
+assert part(reports['slow'],'TCA9534')['status']=='INCOMPATIBLE'
+assert part(reports['original'],'TCA9534')['status']=='INCOMPATIBLE'
 assert part(reports['low_v'],'LFE5U-85F-6BG381C')['status']=='INCOMPATIBLE'
 assert part(reports['more_pins'],'ATtiny402')['status']=='INCOMPATIBLE'
 for name,ns in [('deadline',100),('relaxed',10000)]:
@@ -90,9 +97,9 @@ assert reports['original']['specification']['tr1um']['value']['core']['by_type']
 assert len(reports['pattern']['specification']['state']['value'])==7
 assert part(reports['more_pins'],'ATtiny402')['interface_fit']['class']=='C'
 assert part(reports['fast'],'TCA9534')['interface_fit']['class']=='C'
-assert part(reports['slow'],'TCA9534')['interface_fit']['class']=='D'
+assert part(reports['slow'],'TCA9534')['interface_fit']['class']=='B'
 assert part(reports['original'],'unspecified')['interface_fit']['class']=='D'
-assert part(reports['original'],'RP2040')['interface_fit']['class']=='B'
+assert part(reports['original'],'RP2040')['interface_fit']['class']=='D'
 def criterion(report, device, metric):
     return next(row for row in part(report,device)['comparisons'] if row['metric']==metric)
 for name,hz,result in [('fast',1000000,'CONFLICT'),('slow',100000,'WITHIN_LIMIT')]:
@@ -115,20 +122,31 @@ assert criterion(reports['slow'],'Baochip-1x','BIO instruction RAM')['required_o
 assert criterion(reports['slow'],'Baochip-1x','BIO instruction RAM')['capability']==4096
 assert part(reports['more_pins'],'ATtiny402')['screening']=='EXCLUDED'
 assert part(reports['deadline'],'ATtiny402')['screening']=='NEEDS_DATA'
-assert part(reports['original'],'ATtiny402')['screening']=='CANDIDATE'
-undeclared, declared = load('undeclared'), load('declared')
-assert all(c['screening']=='NEEDS_DATA' for c in undeclared['candidates'])
-assert part(declared,'fixture-1101')['screening']=='CANDIDATE'
-assert part(declared,'fixture-1110')['screening']=='EXCLUDED'
-for r in (undeclared, declared):
-    assert r['project']=='clock_divider_by4'
-    assert r['firmware_sha256']==reports['pattern']['firmware_sha256']
-    assert r['portable_event_equivalence']['status']=='NOT_TESTED'
-assert undeclared['portable_rtl']==declared['portable_rtl']
-assert criterion(declared,'fixture-1101','Function')['required_or_used_source']=='product_requirements.value.function'
-assert criterion(declared,'fixture-1110','bits')['result']=='CONFLICT'
-assert 'Unspecified (fixed-function matching unavailable)' in Path('undeclared/report.html').read_text()
-assert 'Matches declared function pattern-source' in Path('declared/report.html').read_text()
+assert part(reports['original'],'ATtiny402')['screening']=='NEEDS_DATA'
+bus=reports['original']['specification']['observed_behavior']
+assert bus['family']=='i2c-target' and bus['write_ack']==bus['read_ack']==[0x42] and bus['properties']=={'address_7bit':0x42}
+assert criterion(reports['slow'],'TCA9534','Register and transaction compatibility')['result']=='UNKNOWN'
+observed=load('observed')
+assert observed['project']=='clock_divider_by4'
+assert observed['firmware_sha256']==reports['pattern']['firmware_sha256']
+assert observed['portable_rtl']==reports['pattern']['portable_rtl']
+assert observed['portable_event_equivalence']['status']=='NOT_TESTED'
+assert part(observed,'fixture-1101')['screening']=='CANDIDATE'
+assert part(observed,'fixture-1110')['screening']=='EXCLUDED'
+assert criterion(observed,'fixture-1101','prefix')['required_or_used_source']=='specification.observed_behavior.properties.prefix'
+assert criterion(observed,'fixture-1110','cycle')['result']=='CONFLICT'
+assert 'Matches observed interface edge-sequence' in Path('observed/report.html').read_text()
+assert criterion(reports['pattern'],'RP2350A','Signal pins')['required_or_used']==2
+assert criterion(reports['pattern'],'RP2350A','Signal pins')['capability']==30
+assert criterion(reports['pattern'],'RP2350A','Target implementation')['result']=='UNKNOWN'
+assert part(reports['pattern'],'RP2350A')['screening']=='NEEDS_DATA'
+for label,prefix,cycle,verdict in [('threshold','00','1','EXCLUDED'),('asymmetric','','0111','EXCLUDED'),('counter','','0110','CANDIDATE')]:
+    r=load(label)
+    p=r['specification']['observed_behavior']['properties']
+    assert (p['prefix'],p['cycle'])==(prefix,cycle)
+    assert part(r,'SN74HC393')['screening']==verdict
+assert part(load('asymmetric'),'SN74HC393')['interface_fit']['class']=='C'
+assert criterion(load('counter'),'SN74HC393','active_edge')['required_or_used']=='falling'
 assert 'requires 1800 mV, device supports 3300 mV' in Path('low_v/report.html').read_text()
 for n in reports:
     print(n, {p:part(reports[n],p)['status'] for p in ['ATtiny402','TCA9534','LFE5U-85F-6BG381C','unspecified']})

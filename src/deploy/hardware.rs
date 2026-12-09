@@ -249,6 +249,12 @@ pub(super) fn attach(r: &mut Value, directory: &Path, records: &[PathBuf]) -> Re
     };
     r["physical_board_test"] = json!(aggregate);
     r["physical_board_observations"] = summaries;
+    // Historical reports can be annotated without accepting their retired use-case hints.
+    let values = r["product_requirements"]["value"]
+        .as_object_mut()
+        .ok_or("Missing product limits")?;
+    values.remove("function");
+    values.remove("properties");
     let product = serde_json::from_value(r["product_requirements"]["value"].clone())?;
     let pins = r["product_requirements"]["minimum_signal_pins_including_requested_reserve"]
         .as_u64()

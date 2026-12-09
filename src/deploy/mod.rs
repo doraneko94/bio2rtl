@@ -1,4 +1,5 @@
 //! Portable deployment uses the checked compiler products before technology mapping.
+mod behavior;
 mod board;
 mod hardware;
 pub(crate) use hardware::run as report_hardware;
@@ -163,6 +164,7 @@ fn deploy(a: Args) -> Result<String> {
             "firmware_bytes":evidence("program.bin",&json!(image_bytes)),
             "pins":evidence("compiler_io_analysis",&interface["io"]),
             "input_count":counts("direct_input"),"output_count":counts("push_pull_output"),"bidirectional_count":counts("open_drain")+counts("bidirectional_gpio"),
+            "observed_behavior":behavior::analyze(&ir,io,sampled),
             "event_detectors":evidence("semantic_ir",&ir["scheduler_detectors"]),"state":evidence("implementation",&storage),
             "operator_analysis":requirements::dependencies(&ir)?,"state_variables":ir["architectural_registers"],
             "instruction_sites_and_read_intervals":timing,"tr1um":evidence("mapped_implementation",&spec["standard_cells"]),

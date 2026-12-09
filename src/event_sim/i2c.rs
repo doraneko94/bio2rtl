@@ -87,14 +87,27 @@ impl Cycle<'_> {
 pub(crate) struct Harness<'a> {
     pub sim: Simulator<'a>,
     external: u32,
-    trace: String,
+    trace: Option<String>,
+    scl: u32,
+    sda: u32,
 }
 impl<'a> Harness<'a> {
     pub fn new(program: &'a Program<'a>, pair: Option<[&'a str; 2]>) -> Result<Self> {
+        Self::on_pins(program, pair, SCL, SDA, true)
+    }
+    pub(crate) fn on_pins(
+        program: &'a Program<'a>,
+        pair: Option<[&'a str; 2]>,
+        scl: u32,
+        sda: u32,
+        trace: bool,
+    ) -> Result<Self> {
         let mut h = Self {
             sim: Simulator::new(program, pair)?,
             external: u32::MAX,
-            trace: HEADER.into(),
+            trace: trace.then(|| HEADER.into()),
+            scl,
+            sda,
         };
         for _ in 0..5 {
             h.cycle("reset", true)?
@@ -112,9 +125,10 @@ impl<'a> Harness<'a> {
         }
     }
     fn cycle(&mut self, label: &str, reset: bool) -> Result<()> {
-        self.sim
-            .step(self.external, reset, true)?
-            .append_csv(&mut self.trace, label);
+        let step = self.sim.step(self.external, reset, self.trace.is_some())?;
+        if let Some(trace) = &mut self.trace {
+            step.append_csv(trace, label);
+        }
         Ok(())
     }
     pub fn hold(&mut self, label: &str) -> Result<()> {
@@ -124,46 +138,74 @@ impl<'a> Harness<'a> {
         Ok(())
     }
     pub fn start(&mut self) -> Result<()> {
-        self.set(SCL, true);
-        self.set(SDA, true);
+        self.set(self.scl, true);
+        self.set(self.sda, true);
         self.hold("start_idle")?;
-        self.set(SDA, false);
+        self.set(self.sda, false);
         self.hold("start_sda_fall")?;
-        self.set(SCL, false);
+        self.set(self.scl, false);
         self.hold("start_scl_low")
     }
     pub fn stop(&mut self) -> Result<()> {
-        self.set(SCL, false);
-        self.set(SDA, false);
+        self.set(self.scl, false);
+        self.set(self.sda, false);
         self.hold("stop_low")?;
-        self.set(SCL, true);
+        self.set(self.scl, true);
         self.hold("stop_scl_high")?;
-        self.set(SDA, true);
+        self.set(self.sda, true);
         self.hold("stop_sda_rise")
     }
     pub fn send(&mut self, value: u8) -> Result<()> {
+        self.send_observing_drive(value).map(|_| ())
+    }
+    fn send_observing_drive(&mut self, value: u8) -> Result<bool> {
+        let mut released = true;
         for i in (0..8).rev() {
-            self.set(SCL, false);
-            self.set(SDA, value & (1 << i) != 0);
+            self.set(self.scl, false);
+            self.set(self.sda, value & (1 << i) != 0);
             self.hold(&format!("tx_low_b{i}"))?;
-            self.set(SCL, true);
+            self.set(self.scl, true);
             self.hold(&format!("tx_high_b{i}"))?;
-            self.set(SCL, false);
+            released &= self.sim.oe() & (1 << self.sda) == 0;
+            self.set(self.scl, false);
             self.hold(&format!("tx_fall_b{i}"))?;
         }
-        Ok(())
+        Ok(released)
     }
     pub fn ack(&mut self) -> Result<bool> {
-        self.set(SCL, false);
-        self.set(SDA, true);
-        self.hold("ack_low")?;
-        let low = self.sim.resolve(self.external) & (1 << SDA) == 0;
-        self.set(SCL, true);
-        self.hold("ack_high")?;
-        let high = self.sim.resolve(self.external) & (1 << SDA) == 0;
-        self.set(SCL, false);
-        self.hold("ack_fall")?;
+        let (low, high) = self.ack_levels()?;
         Ok(low || high)
+    }
+    /// Test a fresh transaction with SDA released by the master during ACK.
+    pub(crate) fn probe_address(&mut self, byte: u8) -> Result<bool> {
+        let mask = 1 << self.sda;
+        let idle = self.sim.active && self.sim.oe() & mask == 0;
+        self.start()?;
+        let released = self.send_observing_drive(byte)?;
+        let (_, high) = self.ack_levels()?;
+        if high && byte & 1 == 1 {
+            self.receive()?;
+            self.nack()?;
+        }
+        self.stop()?;
+        if !idle || !released || self.sim.oe() & mask != 0 {
+            return Err(
+                "I2C probe did not observe bus release during startup, address or STOP".into(),
+            );
+        }
+        Ok(high)
+    }
+    fn ack_levels(&mut self) -> Result<(bool, bool)> {
+        self.set(self.scl, false);
+        self.set(self.sda, true);
+        self.hold("ack_low")?;
+        let low = self.sim.resolve(self.external) & (1 << self.sda) == 0;
+        self.set(self.scl, true);
+        self.hold("ack_high")?;
+        let high = self.sim.resolve(self.external) & (1 << self.sda) == 0;
+        self.set(self.scl, false);
+        self.hold("ack_fall")?;
+        Ok((low, high))
     }
     pub fn write(&mut self, selector: u8, value: u8) -> Result<[bool; 3]> {
         self.start()?;
@@ -179,28 +221,28 @@ impl<'a> Harness<'a> {
     }
     pub fn receive(&mut self) -> Result<u8> {
         let mut value = 0;
-        self.set(SDA, true);
+        self.set(self.sda, true);
         for i in (0..8).rev() {
-            self.set(SCL, false);
+            self.set(self.scl, false);
             self.hold(&format!("rx_low_b{i}"))?;
-            self.set(SCL, true);
+            self.set(self.scl, true);
             self.hold(&format!("rx_high_b{i}"))?;
-            value |= (((self.sim.resolve(self.external) >> SDA) & 1) as u8) << i;
-            self.set(SCL, false);
+            value |= (((self.sim.resolve(self.external) >> self.sda) & 1) as u8) << i;
+            self.set(self.scl, false);
             self.hold(&format!("rx_fall_b{i}"))?;
         }
         Ok(value)
     }
     pub fn nack(&mut self) -> Result<()> {
-        self.set(SCL, false);
-        self.set(SDA, true);
+        self.set(self.scl, false);
+        self.set(self.sda, true);
         self.hold("nack_low")?;
-        self.set(SCL, true);
+        self.set(self.scl, true);
         self.hold("nack_high")?;
-        self.set(SCL, false);
+        self.set(self.scl, false);
         self.hold("nack_fall")
     }
     pub fn save(&self, path: &Path) -> Result<()> {
-        write_text(path, &self.trace)
+        write_text(path, self.trace.as_deref().ok_or("tracing disabled")?)
     }
 }

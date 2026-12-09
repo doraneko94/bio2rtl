@@ -3,7 +3,7 @@
 ## Unreleased
 
 - Generate portable SystemVerilog and ULX3S bitstreams from BIO machine code.
-- Compare the inferred design and supplied product requirements with semiconductor capabilities in bio2spec JSON and HTML reports.
+- Experimental bio2spec screens parts from executable behavior (edge sequences and I²C address probes). Only external limits can be supplied in product requirements. MCU feasibility requires target-specific implementation evidence.
 - Reproduce the ASIC, FPGA and chip-selection examples in the [README](README.md) or [日本語版](README_ja.md).
 
 ## 1.2.1

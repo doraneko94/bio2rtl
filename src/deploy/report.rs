@@ -104,8 +104,13 @@ fn reason(c: &Value, checks: &[Value]) -> String {
         return "Board test failed".into();
     }
     if c["status"] == "UNDETERMINED" {
-        if c["class"] == "fixed-function" && !checks.iter().any(|r| r["metric"] == "Function") {
-            return "No function specified in requirements".into();
+        if matches!(c["class"].as_str(), Some("MCU" | "MCU-PIO")) {
+            return "Firmware / PIO and worst-case timing unverified".into();
+        }
+        if c["class"] == "fixed-function"
+            && !checks.iter().any(|r| r["metric"] == "Observed interface")
+        {
+            return "Behavior uncharacterized".into();
         }
         return "Device or test data missing".into();
     }
@@ -132,7 +137,10 @@ fn reason(c: &Value, checks: &[Value]) -> String {
         return "Function tested on board; pin limits unmeasured".into();
     }
     match c["class"].as_str() {
-        Some("fixed-function") => format!("Matches declared function {}", value(&c["function"])),
+        Some("fixed-function") => format!(
+            "Matches observed interface {}",
+            value(&c["behavior_family"])
+        ),
         Some("MCU" | "MCU-PIO") => "Implement firmware and verify latency".into(),
         Some("BIO") => {
             if let Some(r) = checks
@@ -199,7 +207,7 @@ pub(super) fn html(out: &Path, r: &Value) -> Result<()> {
     let spec = &r["specification"];
     let project = escape(text(&r["project"])?);
     let mut page = format!(
-        r#"<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>{project} · bio2spec</title><style>{}</style><main><header><span>bio2spec</span><h1>Chip replacement assessment</h1><p>{project}</p></header>"#,
+        r#"<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>{project} · bio2spec</title><style>{}</style><main><header><span>bio2spec</span><h1>Chip replacement assessment (experimental)</h1><p>{project}</p></header>"#,
         include_str!("report.css")
     );
     let product = &r["product_requirements"]["value"];
@@ -228,18 +236,27 @@ pub(super) fn html(out: &Path, r: &Value) -> Result<()> {
         page,
         "<div><dt>TR-1um storage</dt><dd>{dffs} <small>FF</small></dd></div></dl></section>"
     )?;
-    let function = product["function"]
+    let behavior = &spec["observed_behavior"];
+    let function = behavior["family"]
         .as_str()
         .map(escape)
-        .unwrap_or_else(|| "Unspecified (fixed-function matching unavailable)".into());
+        .unwrap_or_else(|| "Uncharacterized".into());
     write!(
         page,
-        "<details class=contract><summary>Function (from requirements): <b>{function}</b>"
+        "<details class=contract><summary>Observed BIO behavior: <b>{function}</b>"
     )?;
     if let Some(mv) = product["io_mv"].as_u64() {
         write!(page, " · I/O rail: {} V", mv as f64 / 1000.0)?;
     }
     page.push_str("</summary><dl>");
+    if let Some(method) = behavior["method"].as_str() {
+        write!(
+            page,
+            "<div><dt>Method</dt><dd>{}</dd></div><div><dt>Scope</dt><dd>{}</dd></div>",
+            escape(method),
+            value(&behavior["scope"])
+        )?;
+    }
     if let Some(file) = r["product_requirements"]["file"].as_str() {
         write!(
             page,
@@ -247,7 +264,7 @@ pub(super) fn html(out: &Path, r: &Value) -> Result<()> {
             escape(file)
         )?;
     }
-    if let Some(props) = product["properties"].as_object() {
+    if let Some(props) = behavior["properties"].as_object() {
         for (k, v) in props {
             write!(
                 page,

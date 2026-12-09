@@ -2,7 +2,7 @@
 
 ## FPGA and bio2spec output
 
-Use `bio2rtl deploy INPUT.dis -o NEW_DIRECTORY` to generate portable SystemVerilog, the TR-1um implementation and the bio2spec report. Use `--board ulx3s-85 --run-tools` to build an ECP5 bitstream. Supply product constraints with `--requirements FILE.json` and a device catalog with `--device-db FILE.json`. Each entry in `report.json` under `candidates[].comparisons` gives the criterion, demand or measured usage, device value, units, rule, result and sources. [Worked chip comparisons](../README.md#demo-bio2spec) · [ULX3S build and wiring](../README.md#demo-fpga)
+Use `bio2rtl deploy INPUT.dis -o NEW_DIRECTORY` to generate portable SystemVerilog, the TR-1um implementation and the bio2spec report. Use `--board ulx3s-85 --run-tools` to build an ECP5 bitstream. The experimental chip screen extracts edge sequences or observes I²C address responses in the machine-derived event model. Uncharacterized behavior and unverified MCU ports remain undecided. Supply optional external limits (bus rate, latency, voltage, pin count or pad constraints) with `--requirements FILE.json` and a device catalog with `--device-db FILE.json`. Each entry in `report.json` under `candidates[].comparisons` gives the criterion, demand or measured usage, device value, units, rule, result and sources. [Worked chip comparisons](../README.md#demo-bio2spec) · [ULX3S build and wiring](../README.md#demo-fpga)
 
 ## TR-1um environment
 

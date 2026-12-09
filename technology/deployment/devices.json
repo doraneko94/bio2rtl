@@ -45,7 +45,6 @@
     "class": "fixed-function",
     "source": "https://www.ti.com/product/TCA9534",
     "interface": "I2C; 8 GPIO; input, output, polarity and configuration registers",
-    "function": "i2c-gpio-expander",
     "io_mv": [
       1650,
       5500
@@ -75,7 +74,7 @@
         "inputs"
       ]
     },
-    "adaptation": "Readdress master, remap input and configuration registers, emulate ID and drive outputs after power-up.",
+    "adaptation": "Compare address straps A0–A2 and the host address, then check register offsets and power-up directions against the TCA9534 register map.",
     "max_bus_hz": 400000,
     "adaptable_properties": [
       "address_7bit",
@@ -87,14 +86,14 @@
     ],
     "direction_controlled_gpio": 8,
     "fixed_signal_pins": 14,
-    "pinout_source": "https://www.ti.com/lit/ds/symlink/tca9534.pdf"
+    "pinout_source": "https://www.ti.com/lit/ds/symlink/tca9534.pdf",
+    "behavior_family": "i2c-target"
   },
   {
     "part": "MCP23008",
     "class": "fixed-function",
     "source": "https://www.microchip.com/en-us/product/MCP23008",
     "interface": "I2C; 8 GPIO; device-specific register map",
-    "function": "i2c-gpio-expander",
     "io_mv": [
       1800,
       5500
@@ -124,7 +123,7 @@
         "inputs"
       ]
     },
-    "adaptation": "Readdress master, remap GPIO/OLAT accesses, emulate ID, adapt reset and single-byte read/write behavior.",
+    "adaptation": "Compare address straps A0–A2 and the host address, then check GPIO/OLAT register accesses and reset behavior against the MCP23008 register map.",
     "max_bus_hz": 1700000,
     "notes": "1.7 MHz is a family ceiling subject to supply and datasheet conditions.",
     "adaptable_properties": [
@@ -137,14 +136,14 @@
     ],
     "direction_controlled_gpio": 8,
     "fixed_signal_pins": 15,
-    "pinout_source": "https://ww1.microchip.com/downloads/en/DeviceDoc/MCP23008-MCP23S08-Data-Sheet-20001919F.pdf#page=2"
+    "pinout_source": "https://ww1.microchip.com/downloads/en/DeviceDoc/MCP23008-MCP23S08-Data-Sheet-20001919F.pdf#page=2",
+    "behavior_family": "i2c-target"
   },
   {
     "part": "SN74HC393",
     "class": "fixed-function",
     "source": "https://www.ti.com/product/SN74HC393",
     "interface": "Dual binary ripple counter; clock polarity and reset phase require checking",
-    "function": "binary-divider",
     "io_mv": [
       2000,
       6000
@@ -158,16 +157,32 @@
       ],
       "active_edge": [
         "falling"
+      ],
+      "prefix": [
+        ""
+      ],
+      "reset_output": [
+        0
+      ],
+      "cycle": [
+        "10",
+        "0110",
+        "00011110",
+        "0000000111111110"
+      ],
+      "high_fraction": [
+        "1/2"
       ]
     },
-    "adaptation": "Select QB for divide-by-four. Qualify input inversion and phase correction to reproduce the required first edge; observe ripple delay.",
+    "adaptation": "Select a counter tap with the required ratio. Check edge polarity, waveform and reset phase before substitution.",
     "adaptable_properties": [
       "active_edge",
-      "initial_sequence"
+      "cycle"
     ],
     "direction_controlled_gpio": 0,
     "fixed_signal_pins": 12,
-    "pinout_source": "https://www.ti.com/lit/ds/symlink/sn74hc393.pdf"
+    "pinout_source": "https://www.ti.com/lit/ds/symlink/sn74hc393.pdf",
+    "behavior_family": "edge-sequence"
   },
   {
     "part": "xc7a35ticsg324-1L",

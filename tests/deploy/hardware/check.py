@@ -70,6 +70,13 @@ with tempfile.TemporaryDirectory() as tmp:
         original = json.loads((tmp / design / "report.json").read_text())
         for k in ["portable_event_equivalence", "archived_official", "tr1um_equivalence", "specification"]:
             assert r[k] == original[k]
+        assert "function" not in r["product_requirements"]["value"]
+        assert "properties" not in r["product_requirements"]["value"]
+        if "observed_behavior" not in original["specification"]:
+            for chip in r["candidates"]:
+                if chip["class"] == "fixed-function":
+                    assert not any(row["metric"] in ("Observed interface", "divide_by", "address_7bit") for row in chip["comparisons"])
+                    assert chip["screening"] != "CANDIDATE"
         assert all("hardware_observation" not in b for b in r["boards"] if b["board"] != "ulx3s-85")
     rec = records["divider"]
     assert run("duplicate-result", "divider", rec, reject=True, duplicate=True) is None

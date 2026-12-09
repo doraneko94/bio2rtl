@@ -1,10 +1,10 @@
-# bio2rtl & bio2spec
+# bio2rtl
 
 [日本語](README_ja.md)
 
-**Start the design on Baochip.** Implement the function you need in a BIO program and test it on the board. Once its behavior is right, use **bio2rtl** to turn that program into a dedicated FPGA or ASIC circuit. Use **bio2spec** to decide whether a cheaper or less capable chip could deliver the same function, and what you would have to change or measure before adopting it.
+**Start the design on Baochip.** Implement the function you need in a BIO program and test it on the board. Once its behavior is right, use **bio2rtl** to turn that program into a dedicated FPGA or ASIC circuit. An experimental feature, **bio2spec**, screens possible replacement parts. Automatic qualification of a cheaper chip is outside the demonstrated FPGA and ASIC workflows.
 
-Both tools start with the instruction bytes in a BIO disassembly (`.dis`) and a project file (`bio2rtl.toml`) that identifies the external pins. bio2rtl extracts events, state and output updates and generates logic and storage for the function. bio2spec runs inside `bio2rtl deploy`. It combines the analysis with product requirements such as voltage, protocol and response time, then compares them with a sourced device catalog.
+Both tools start with the instruction bytes in a BIO disassembly (`.dis`) and a project file (`bio2rtl.toml`) that identifies the external pins. bio2rtl extracts events, state and output updates and generates logic and storage for the function. bio2spec runs inside `bio2rtl deploy`. It combines the analysis with product requirements such as the bus rate and response deadline, then compares them with a sourced device catalog.
 
 ## What comes out?
 
@@ -24,7 +24,7 @@ Synthesizable SystemVerilog, a board wrapper, pin constraints and a bitstream. T
 
 ![Simulated TICK and OUT over four milliseconds, showing four input periods per output period](docs/figures/divider-rtl-trace.svg)
 
-### Chip replacement assessment
+### Chip replacement assessment (experimental)
 
 Offline HTML and JSON show the demand, device limit, result and source for each check. The divider needs **2 signal pins** and the ATtiny402 has **6 GPIOs**. Requiring **7** pins for the product rules out this part with the same BIO program.
 
@@ -169,29 +169,30 @@ target/release/bio2rtl report-hardware build/readme-fpga/divider \
 
 <a id="demo-bio2spec"></a>
 
-## Demo 3 · Evaluate replacement chips with bio2spec
+## Demo 3 · Screen replacement chips with bio2spec (experimental)
 
 In **regular Ubuntu WSL**, run the Rust CLI alone. Open the resulting `build/readme-spec/report.html` locally. The corresponding JSON exposes the same criteria under `candidates[].comparisons`. The first table has one row per chip. Column headers give the required values. Each cell shows the chip specification and its result (✓ fits, × conflict, ? unknown).
 
 ```bash
 target/release/bio2rtl deploy examples/clock_divider_by4/clock_divider_by4.dis \
-  --requirements technology/deployment/divider.json --device-db technology/deployment/devices.json -o build/readme-spec
-sed '/"function":/a\  "min_signal_pins": 7,' technology/deployment/divider.json > build/divider-7-pins.json
+  -o build/readme-spec
+printf '%s\n' '{"source":"Product connector","min_signal_pins":7}' > build/divider-7-pins.json
 target/release/bio2rtl deploy examples/clock_divider_by4/clock_divider_by4.dis \
-  --requirements build/divider-7-pins.json --device-db technology/deployment/devices.json -o build/readme-spec-7
+  --requirements build/divider-7-pins.json -o build/readme-spec-7
 target/release/bio2rtl deploy examples/i2c_gpio_2bit/i2c-gpio-hw.dis \
-  --requirements technology/deployment/expander.json --device-db technology/deployment/devices.json -o build/readme-spec-i2c
+  --requirements technology/deployment/io-3v3-400khz.json -o build/readme-spec-i2c
 ```
 
-The demo declares `binary-divider`, a ratio of 4 and a rising input edge in `divider.json`. bio2spec reads the pin counts from the design and the function from `--requirements`. Demo 2 separately proves the RTL output sequence `1, 0, 0, 1` repeats after reset. For a custom BIO, supply its function and properties, and give `--device-db` a catalog of ICs that implement that function. Without a declared function, fixed-function compatibility is unknown. Both demos specify 3.3 V I/O.
+Run the same commands without `--requirements` to discover the same behavior. That file supplies optional external limits such as a bus rate or reserved pins. The executable and pin bindings supply the behavior. A file containing `function` or `properties` is rejected.
 
-| Candidate | What changed or matched? | What you can decide |
+| BIO observation | Catalog comparison | Result |
 |---|---|---|
-| ATtiny402, divider | 2 signals ≤ 6 GPIOs in the first report. Product minimum 7 > 6 in the second. Selecting the ULX3S board in Demo 2 adds a reset pin, taking the interface to 3. | The original pin budget fits but firmware and worst-case response time need validation (`CONDITIONAL`). The seven-pin requirement yields `INCOMPATIBLE`. |
-| SN74HC393, divider | The 4:1 ratio is available. The chip counts falling edges and the product specifies rising edges. | Clock polarity must be adapted and the output phase after reset verified. |
-| TCA9534, expander | The requested 400 kHz equals the catalog ceiling. The product address is `0x42` and the chip accepts `0x20–0x27`. | A direct swap is incompatible. Adapting the host also requires register, ID and startup changes. |
+| Divider output after rising edges repeats `1001`, high for 2 of 4 periods | SN74HC393 offers ÷4 on falling edges, with sequence `0110` after reset | Excluded for direct substitution. A program using the latter edge and phase screened as a logical candidate in the regression test. |
+| Serial pattern outputs `110` and then stays high; a separate three-edge latch outputs `00` and then stays high | Neither repeats the waveform of a SN74HC393 output | Both excluded. File and project names play no role. |
+| The I²C model acknowledges only `0x42` for both reads and writes across all 128 addresses | TCA9534 and MCP23008 accept `0x20–0x27` | Both excluded for a direct swap. The scan establishes the observed address response; register compatibility and physical timing remain open. |
+| Divider has 2 signal pins; RP2350A has 30 GPIOs | Pin count fits. No validated RP2350A firmware or PIO program for this design | **Needs data**. A 7-pin requirement also exceeds the ATtiny402’s 6 GPIOs. |
 
-The report distinguishes **design analysis** (I/O and state), **implementation results** (routed FPGA use and mapped ASIC area) and **external requirements** (bus rate, maximum latency, voltage and protocol). Each comparison records both values, origins, units, rule and result. The table verdict (`screening`) is candidate, excluded, needs data or qualified. Overall `status` records qualification of the complete contract. `interface_fit` shows whether the current interface can be used (A), needs adaptation (B), exceeds a capability (C), or lacks evidence (D). A successful pin or speed check alone cannot qualify a product. [11 device profiles and sources](technology/deployment/devices.json) · [Divider requirements](technology/deployment/divider.json) · [Expander requirements](technology/deployment/expander.json)
+For a single input and continuously driven output, bio2spec checks that the full event-model state repeats and stays fixed when the input is held. It reports the reset value, active edge, initial output sequence and repeating sequence. A two-wire interface with open-drain data can be probed for I²C address responses. Other behaviors can remain uncharacterized. Four modified I²C address comparisons stopped in the existing circuit mapper before screening. A logical match screens a part for investigation. `Qualified` requires evidence bound to the same design and requirements covering function, pad timing, electrical conditions and hardware. [Device profiles and sources](technology/deployment/devices.json) · [Selection code](src/deploy/selection.rs) · [RP2350 datasheet](https://datasheets.raspberrypi.com/rp2350/rp2350-datasheet.pdf)
 
 ## Verification and further use
 

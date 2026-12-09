@@ -1,10 +1,10 @@
-# bio2rtl と bio2spec
+# bio2rtl
 
 [English](README.md)
 
-**設計はBaochipから始めます。** 必要な機能をBIOプログラムで試作し、実機で動作を確かめます。その機能を製品に載せるとき、FPGAやASICの専用回路へ移植するのが **bio2rtl** です。Baochipより安価なチップや機能を絞ったチップでも同じ仕事ができるか、何を変更・検証すれば採用できるかを判断するのが **bio2spec** です。
+**設計はBaochipから始めます。** 必要な機能をBIOプログラムで試作し、実機で動作を確かめます。その機能を製品に載せるとき、FPGAやASICの専用回路へ移植するのが **bio2rtl** です。**bio2spec** は、より安価なチップなどへの置換候補を調べる開発中の機能です。今回実証した成果はFPGAとASIC向けの回路生成です。
 
-入力は、BIOの逆アセンブル（`.dis`）に含まれる機械語と、外部端子を指定する `bio2rtl.toml` です。bio2rtlは、どの入力で状態が変わるか、何を記憶するか、いつ出力するかを解析し、専用の論理回路と記憶素子を生成します。bio2specは `bio2rtl deploy` に組み込まれています。解析した端子・回路資源に、電圧・通信規約・許容遅延などの製品要求を加え、出典付きの半導体カタログと照合します。
+入力は、BIOの逆アセンブル（`.dis`）に含まれる機械語と、外部端子を指定する `bio2rtl.toml` です。bio2rtlは、どの入力で状態が変わるか、何を記憶するか、いつ出力するかを解析し、専用の論理回路と記憶素子を生成します。bio2specは `bio2rtl deploy` に組み込まれています。解析した端子・回路資源に、通信速度・許容遅延などの製品要求を加え、出典付きの半導体カタログと照合します。
 
 ## どのような出力が得られるか
 
@@ -24,7 +24,7 @@
 
 ![シミュレーションの4ミリ秒間のTICKとOUT。入力4周期で出力1周期](docs/figures/divider-rtl-trace.svg)
 
-### チップの置換評価
+### チップの置換評価（開発中）
 
 オフラインで読めるHTMLとJSONに、各条件の必要量・部品の能力・判定・出典が並びます。分周器に必要な信号は **2本**、ATtiny402のGPIOは **6本**。同じBIOプログラムでも、製品として **7本** を要求すると、この部品は不適合になります。
 
@@ -169,29 +169,30 @@ target/release/bio2rtl report-hardware build/readme-fpga/divider \
 
 <a id="demo-bio2spec"></a>
 
-## デモ3　bio2specで置換候補を評価する
+## デモ3　bio2specで置換候補を調べる（開発中）
 
 **一般的なUbuntu WSL** でRust CLIだけを実行します。生成された `build/readme-spec/report.html` をブラウザで開いてください。先頭の表は1行1型番です。見出しに必要値、各行にチップ側の値と判定（✓ 条件内、× 不足・不一致、? 未確認）が出ます。同じ比較内容をJSONの `candidates[].comparisons` からも読み出せます。
 
 ```bash
 target/release/bio2rtl deploy examples/clock_divider_by4/clock_divider_by4.dis \
-  --requirements technology/deployment/divider.json --device-db technology/deployment/devices.json -o build/readme-spec
-sed '/"function":/a\  "min_signal_pins": 7,' technology/deployment/divider.json > build/divider-7-pins.json
+  -o build/readme-spec
+printf '%s\n' '{"source":"Product connector","min_signal_pins":7}' > build/divider-7-pins.json
 target/release/bio2rtl deploy examples/clock_divider_by4/clock_divider_by4.dis \
-  --requirements build/divider-7-pins.json --device-db technology/deployment/devices.json -o build/readme-spec-7
+  --requirements build/divider-7-pins.json -o build/readme-spec-7
 target/release/bio2rtl deploy examples/i2c_gpio_2bit/i2c-gpio-hw.dis \
-  --requirements technology/deployment/expander.json --device-db technology/deployment/devices.json -o build/readme-spec-i2c
+  --requirements technology/deployment/io-3v3-400khz.json -o build/readme-spec-i2c
 ```
 
-このデモでは、4分周・立ち上がり動作を `divider.json` に指定しています。bio2specは端子数を回路から取得し、用途名 `binary-divider` を `--requirements` から読みます。デモ2では、リセット後に生成RTLが `1, 0, 0, 1` を繰り返すことを別途証明します。独自BIOでも、用途と必要な特性を指定し、対応するICを `--device-db` に登録すれば照合できます。用途を指定しない場合、専用ICとの機能互換性は未判定です。両デモのI/O電圧は3.3 Vです。
+同じコマンドで `--requirements` を省いても、同じ動作が抽出されます。このファイルは通信速度や端子の予備数など、製品側が決める条件にだけ使います。動作は機械語と端子設定から取得します。`function` や `properties` を指定したファイルはエラーになります。
 
-| 候補 | 比較した数値・条件 | 判断できること |
+| BIOから得た動作 | ICの仕様との比較 | 判定 |
 |---|---|---|
-| 分周器とATtiny402 | 1回目は信号2本 ≤ GPIO 6本。2回目は製品要求7本 > 6本。デモ2でULX3Sを選んだ場合はリセットが増えて3本。 | 1回目は端子数を満たし、ファームウェアと最悪応答時間を確かめる必要があります（`CONDITIONAL`）。7本を要求すると `INCOMPATIBLE` になります。 |
-| 分周器とSN74HC393 | 4分周は可能ですが、部品は立ち下がりで計数し、製品要求は立ち上がりです。 | 代用するには入力極性を合わせ、リセット後の出力位相を検証します。 |
-| エキスパンダとTCA9534 | 製品要求400 kHzは部品上限の400 kHzに一致。要求アドレスは `0x42`、部品が応答するのは `0x20–0x27`。 | そのまま交換すると応答しません。ホスト側を変更する場合も、レジスタ・ID・起動状態の差を扱う必要があります。 |
+| 分周器は立ち上がりごとに `1001` を繰り返し、4周期中2周期がHigh | SN74HC393の4分周出力は立ち下がりで更新し、リセット後は `0110` | 直接置換は不可。立ち下がり・同位相に変更したBIOでは、このICが論理上の候補になりました。 |
+| シリアルパターンは `110` の後にHighを保持。別の3エッジ検出回路は `00` の後にHighを保持 | どちらもSN74HC393の繰り返し波形と異なる | 両方とも除外。ファイル名とプロジェクト名は判定に使いません。 |
+| I²Cモデルに全128アドレスで読み書きを試すと、両方向で応答するのは `0x42` だけ | TCA9534とMCP23008が応答するのは `0x20–0x27` | 両方とも直接置換不可。レジスタの互換性と実端子のタイミングは未確認です。 |
+| 分周器は信号2本、RP2350AはGPIO 30本 | 端子数は足りる。このBIOに相当するRP2350A用ファームウェアやPIOプログラムの検証実績はない | **Needs data（判定材料不足）**。必要端子数を7本にすると、GPIOが6本のATtiny402は除外されます。 |
 
-レポートは**プログラム解析値**（I/O・状態）、**実装結果**（配置配線したFPGAの使用量・ASICのセル面積）、**外部から与えた製品要求**（通信速度・許容遅延・電圧・通信仕様）を区別します。候補ごとに、双方の値・出所・単位・比較方法・判定が記録されます。英語の表では候補を `Candidate`、除外を `Excluded`、情報不足を `Needs data`、適合確認済みを `Qualified` と表示します（`screening`）。`status` は実機・電気条件を含む製品要求全体の判定です。`interface_fit` は既存インターフェースで利用できる（A）、変更が必要（B）、能力を超える（C）、判定材料不足（D）の別を示します。端子数や速度の条件を一つ満たしても、製品全体が適合するとは限りません。[11候補の仕様と出典](technology/deployment/devices.json)・[分周器の製品要求](technology/deployment/divider.json)・[エキスパンダの製品要求](technology/deployment/expander.json)
+1入力・常時駆動の1出力では、入力を保持すると状態が変わらず、エッジを繰り返すとイベントモデルの全状態が元に戻ることを確認します。リセット時の出力、出力が変わるエッジ、初期出力列と繰り返し列を記録します。データ線がオープンドレインの2線式インターフェースにはI²Cアドレス試験を適用できます。それ以外の独自動作は未判定になり得ます。I²Cアドレスの比較命令を書き換えた4例では、既存の回路マッピング工程で止まり、選定まで到達しませんでした。論理的に一致した部品は調査候補です。`Qualified` は同じ設計・製品条件にひも付いた機能、端子タイミング、電気条件、実機の合格記録を要求します。[部品仕様と出典](technology/deployment/devices.json)・[選定コード](src/deploy/selection.rs)・[RP2350データシート](https://datasheets.raspberrypi.com/rp2350/rp2350-datasheet.pdf)
 
 ## 検証範囲と自作プログラムへの適用
 

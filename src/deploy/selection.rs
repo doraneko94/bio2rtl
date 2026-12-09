@@ -6,12 +6,10 @@ use std::collections::{BTreeMap, BTreeSet};
 #[serde(default, deny_unknown_fields)]
 pub(super) struct Product {
     pub source: Option<String>,
-    pub function: Option<String>,
     pub bus_hz: Option<u64>,
     pub max_response_ns: Option<u64>,
     pub io_mv: Option<u64>,
     pub min_signal_pins: Option<usize>,
-    pub properties: BTreeMap<String, Value>,
     pub pad_kinds: BTreeMap<u8, String>,
 }
 
@@ -28,15 +26,8 @@ impl Product {
             .is_none_or(|s| s.trim().is_empty())
             || [product.bus_hz, product.max_response_ns, product.io_mv].contains(&Some(0))
             || product.min_signal_pins == Some(0)
-            || product
-                .properties
-                .values()
-                .any(|v| !(v.is_number() || v.is_string() || v.is_boolean()))
         {
-            return Err(
-                "product requirements need a source, positive quantities and scalar properties"
-                    .into(),
-            );
+            return Err("product requirements need a source and positive quantities".into());
         }
         Ok((product, Some(digest)))
     }
@@ -155,6 +146,9 @@ pub(super) fn select(
             .filter(|p| p["electrical_kind"] == "bidirectional_gpio")
             .count()
     });
+    let behavior = &spec["observed_behavior"];
+    let family = behavior["family"].as_str();
+    let properties = behavior["properties"].as_object();
     let mut candidates = Vec::new();
     for device in list(catalog)? {
         let mut d = device.clone();
@@ -323,27 +317,27 @@ pub(super) fn select(
         }
         let mut capacity_conflict = !failures.is_empty();
         if fixed {
-            if let Some(want) = &product.function {
-                let result = match d["function"].as_str() {
+            if let Some(want) = family {
+                let result = match d["behavior_family"].as_str() {
                     None => "UNKNOWN",
                     Some(has) if has == want => "MATCH",
                     Some(_) => "CONFLICT",
                 };
                 comparisons.push(comparison(
-                    "Function",
+                    "Observed interface",
                     "",
-                    (json!(want), "product_requirements.value.function"),
-                    (d["function"].clone(), "catalog.function"),
+                    (json!(want), "specification.observed_behavior.family"),
+                    (d["behavior_family"].clone(), "catalog.behavior_family"),
                     "=",
                     result,
                 ));
             }
-            match (product.function.as_deref(), d["function"].as_str()) {
+            match (family, d["behavior_family"].as_str()) {
                 (Some(want), Some(has)) if want != has => {
-                    failures.push(format!("Device implements {has}; requested {want}"))
+                    failures.push(format!("Device interface {has}; BIO behavior {want}"))
                 }
                 (Some(_), Some(_)) => {
-                    for (key, value) in &product.properties {
+                    for (key, value) in properties.into_iter().flatten() {
                         let supported = &d["properties"][key];
                         let result = match supported.as_array() {
                             Some(options) if !options.contains(value) => {
@@ -365,7 +359,7 @@ pub(super) fn select(
                             "",
                             (
                                 value.clone(),
-                                &format!("product_requirements.value.properties.{key}"),
+                                &format!("specification.observed_behavior.properties.{key}"),
                             ),
                             (supported.clone(), &format!("catalog.properties.{key}")),
                             "in supported set",
@@ -373,9 +367,9 @@ pub(super) fn select(
                         ));
                     }
                 }
-                _ => pending.push("Product function or device contract unspecified".into()),
+                _ => pending.push("No supported behavior comparison for this interface".into()),
             }
-            if d["function"] == json!(product.function)
+            if d["behavior_family"] == json!(family)
                 && let Some(hint) = d["adaptation"].as_str()
             {
                 reasons.push(hint.into());
@@ -472,6 +466,37 @@ pub(super) fn select(
                 })
             })
             .cloned();
+        if matches!(class, "MCU" | "MCU-PIO") && qualified.is_none() {
+            comparisons.push(comparison(
+                "Target implementation",
+                "",
+                (json!("same external behavior"), "machine-derived design"),
+                (
+                    Value::Null,
+                    "no validated firmware or PIO implementation for this design",
+                ),
+                "implementation and worst-case timing verified",
+                "UNKNOWN",
+            ));
+            pending.push("Implement this design on the MCU and verify I/O timing".into());
+        }
+        if fixed
+            && family == Some("i2c-target")
+            && d["behavior_family"] == "i2c-target"
+            && qualified.is_none()
+        {
+            comparisons.push(comparison(
+                "Register and transaction compatibility",
+                "",
+                (json!("same bus behavior"), "finite IR address probe"),
+                (
+                    Value::Null,
+                    "address recognition alone does not establish register semantics",
+                ),
+                "transaction behavior verified",
+                "UNKNOWN",
+            ));
+        }
         let unknown_class = !matches!(
             class,
             "BIO" | "MCU" | "MCU-PIO" | "FPGA" | "fixed-function" | "ASIC process"
@@ -505,7 +530,8 @@ pub(super) fn select(
             d["qualification_used"] = record;
             "CONFIRMED"
         } else if unknown_class
-            || (fixed && (product.function.is_none() || d["function"].is_null()))
+            || matches!(class, "MCU" | "MCU-PIO")
+            || (fixed && (family.is_none() || d["behavior_family"].is_null()))
             || (stage == "NOT_TESTED" && reasons.is_empty())
             || (matches!(class, "MCU" | "MCU-PIO" | "FPGA")
                 && stage == "NOT_TESTED"
@@ -524,12 +550,19 @@ pub(super) fn select(
                 "A requested pin, voltage or rate is outside this device profile",
             )
         } else if status == "UNDETERMINED" {
-            ("D", "Collect missing functional or implementation evidence")
-        } else if fixed && d["function"] != json!(product.function) {
+            if matches!(class, "MCU" | "MCU-PIO") {
+                (
+                    "D",
+                    "Implement firmware or PIO and verify pin assignment, logic and worst-case timing",
+                )
+            } else {
+                ("D", "Collect missing functional or implementation evidence")
+            }
+        } else if fixed && d["behavior_family"] != json!(family) {
             ("C", "The device implements a different function")
         } else if fixed && !failures.is_empty() {
             let adaptable = d["adaptable_properties"].as_array();
-            let documented = product.properties.iter().all(|(k, v)| {
+            let documented = properties.into_iter().flatten().all(|(k, v)| {
                 d["properties"][k]
                     .as_array()
                     .is_none_or(|options| options.contains(v))
@@ -549,11 +582,6 @@ pub(super) fn select(
             }
         } else if status == "CONFIRMED" {
             ("A", "Exact product qualification is available")
-        } else if matches!(class, "MCU" | "MCU-PIO") {
-            (
-                "B",
-                "Implement firmware or PIO, allocate pins, then verify arithmetic, protocol, reset and worst-case latency",
-            )
         } else if class == "BIO" || board.is_some_and(|b| b["simulation"] == "PASS") {
             (
                 "A",
@@ -607,35 +635,20 @@ mod tests {
     #[test]
     fn distinguishes_adaptations_from_hard_limits() {
         let db = catalog(None).unwrap().0;
-        for (source, part, expected) in [
+        for (family, properties, part, expected) in [
             (
-                include_str!("../../technology/deployment/divider.json"),
+                "edge-sequence",
+                json!({"divide_by":4,"active_edge":"rising"}),
                 "SN74HC393",
                 "B",
             ),
-            (
-                include_str!("../../technology/deployment/divider.json"),
-                "TCA9534",
-                "C",
-            ),
-            (
-                include_str!("../../technology/deployment/expander.json"),
-                "MCP23008",
-                "B",
-            ),
-            (
-                include_str!("../../technology/deployment/expander.json"),
-                "TCA9534",
-                "B",
-            ),
-            (
-                include_str!("../../technology/deployment/expander.json"),
-                "Baochip-1x",
-                "A",
-            ),
+            ("edge-sequence", json!({"divide_by":4}), "TCA9534", "C"),
+            ("i2c-target", json!({"address_7bit":66}), "MCP23008", "B"),
+            ("i2c-target", json!({"address_7bit":66}), "TCA9534", "B"),
+            ("i2c-target", json!({"address_7bit":66}), "Baochip-1x", "A"),
         ] {
-            let product = serde_json::from_str(source).unwrap();
-            let candidates = select(&db, &product, 5, &[], &Value::Null, &Value::Null).unwrap();
+            let spec = json!({"observed_behavior":{"family":family,"properties":properties}});
+            let candidates = select(&db, &Product::default(), 5, &[], &Value::Null, &spec).unwrap();
             let d = candidates
                 .as_array()
                 .unwrap()
@@ -697,7 +710,7 @@ mod tests {
         assert_eq!(assess(&product, 3, &design), "CONFIRMED");
         assert_eq!(
             assess(&product, 3, &json!({"different":"executable"})),
-            "CONDITIONAL"
+            "UNDETERMINED"
         );
         assert_eq!(assess(&product, 5, &design), "INCOMPATIBLE");
         assert_eq!(
@@ -709,7 +722,7 @@ mod tests {
                 3,
                 &design
             ),
-            "CONDITIONAL"
+            "UNDETERMINED"
         );
     }
 }

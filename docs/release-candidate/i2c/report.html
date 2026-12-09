@@ -8,7 +8,7 @@ th,td{text-align:left;padding:.5rem .7rem;border-bottom:1px solid #d8e2e3}thead 
 .num,td strong{white-space:nowrap;font-variant-numeric:tabular-nums}.ok{color:#126044}.no{color:#9e3427}.maybe{color:#705015}.unknown,.key{color:#52646b}
 .key{font-size:.84rem;margin:.5rem 0 1.3rem}details{margin:.6rem 0}summary{cursor:pointer;width:fit-content;color:#225a60}ul{padding-left:1.3rem}li{list-style:none}li details{overflow:auto}pre{white-space:pre-wrap;overflow-wrap:anywhere}a{color:inherit}
 @media(max-width:600px){main{padding:.85rem}th,td{padding:.4rem}.num{font-size:.86rem}}
-</style><main><header><span>bio2spec</span><h1>Chip replacement assessment</h1><p>i2c_gpio_2bit</p></header><section class=design><h2>Design analysis</h2><dl><div><dt>Inputs</dt><dd>1 <small>pins</small></dd></div><div><dt>Outputs</dt><dd>0 <small>pins</small></dd></div><div><dt>Bidirectional</dt><dd>3 <small>pins</small></dd></div><div><dt>Program size</dt><dd>1312 <small>B</small></dd></div><div><dt>TR-1um storage</dt><dd>21 <small>FF</small></dd></div></dl></section><details class=contract><summary>Function (from requirements): <b>i2c-gpio-expander</b> · I/O rail: 3.3 V</summary><dl><div><dt>Requirements file</dt><dd>technology/deployment/expander.json</dd></div><div><dt>address_7bit</dt><dd>0x42</dd></div><div><dt>direction_register</dt><dd>0x00</dd></div><div><dt>id_register</dt><dd>0x03</dd></div><div><dt>input_register</dt><dd>0x02</dd></div><div><dt>output_register</dt><dd>0x01</dd></div><div><dt>reset_direction</dt><dd>outputs-low</dd></div><div><dt>Independent RTL waveform check</dt><dd>NOT_TESTED</dd></div></dl></details><h2>Device comparison <small>(11)</small></h2><div class=scroll><table id=candidates><thead><tr><th scope=col>Device</th><th scope=col>Decision</th><th scope=col>Signal pins<small>Required 5 pins</small></th><th scope=col>Direction-controlled GPIO<small>Required 2 pins</small></th><th scope=col>Bus rate<small>Required 400000 Hz</small></th><th scope=col>I²C address<small>Required 0x42 </small></th><th scope=col>Reason</th></tr></thead><tbody><tr><th scope=row>Baochip-1x</th><td><strong class=unknown>Needs data</strong></td><td class="num ok">✓ 32</td><td class="num ok">✓ 32</td><td class="num unknown">? Unknown</td><td class=unknown>—</td><td>Bus rate unspecified</td></tr><tr><th scope=row>ATtiny402</th><td><strong class=unknown>Needs data</strong></td><td class="num ok">✓ 6</td><td class="num ok">✓ 6</td><td class="num unknown">? Unknown</td><td class=unknown>—</td><td>Bus rate unspecified</td></tr><tr><th scope=row>RP2040</th><td><strong class=unknown>Needs data</strong></td><td class="num ok">✓ 30</td><td class="num ok">✓ 30</td><td class="num unknown">? Unknown</td><td class=unknown>—</td><td>Bus rate unspecified</td></tr><tr><th scope=row>RP2350A</th><td><strong class=unknown>Needs data</strong></td><td class="num ok">✓ 30</td><td class="num ok">✓ 30</td><td class="num unknown">? Unknown</td><td class=unknown>—</td><td>Bus rate unspecified</td></tr><tr><th scope=row>xc7a35ticsg324-1L</th><td><strong class=unknown>Needs data</strong></td><td class="num ok">✓ 210</td><td class="num ok">✓ 210</td><td class="num unknown">? Unknown</td><td class=unknown>—</td><td>Bus rate unspecified</td></tr><tr><th scope=row>xc7a100tcsg324-1</th><td><strong class=unknown>Needs data</strong></td><td class="num ok">✓ 210</td><td class="num ok">✓ 210</td><td class="num unknown">? Unknown</td><td class=unknown>—</td><td>Bus rate unspecified</td></tr><tr><th scope=row>LFE5U-85F-6BG381C</th><td><strong class=unknown>Needs data</strong></td><td class="num ok">✓ 205</td><td class="num ok">✓ 205</td><td class="num unknown">? Unknown</td><td class=unknown>—</td><td>Bus rate unspecified</td></tr><tr><th scope=row>TR-1um</th><td><strong class=unknown>Needs data</strong></td><td class="num unknown">? Unknown</td><td class="num unknown">? Unknown</td><td class="num unknown">? Unknown</td><td class=unknown>—</td><td>Signal pins unspecified</td></tr><tr><th scope=row>TCA9534</th><td><strong class=no>Excluded</strong></td><td class="num ok">✓ 14</td><td class="num ok">✓ 8</td><td class="num ok">✓ 400000</td><td class="num no">× 0x20–0x27</td><td>I²C address: requires 0x42, device supports 0x20–0x27</td></tr><tr><th scope=row>MCP23008</th><td><strong class=no>Excluded</strong></td><td class="num ok">✓ 15</td><td class="num ok">✓ 8</td><td class="num ok">✓ 1700000</td><td class="num no">× 0x20–0x27</td><td>I²C address: requires 0x42, device supports 0x20–0x27</td></tr><tr><th scope=row>SN74HC393</th><td><strong class=no>Excluded</strong></td><td class="num ok">✓ 12</td><td class="num no">× 0</td><td class="num unknown">? Unknown</td><td class=unknown>—</td><td>Direction-controlled GPIO: requires 2 pins, device supports 0 pins</td></tr></tbody></table></div><p class=key>✓ Fits · × Conflict · ? Unknown · — Not compared. Pin counts are package limits.</p><details><summary>All comparisons by device</summary><ul><li><details><summary>Baochip-1x · CONDITIONAL</summary><table><tr><th>Criterion</th><th>Required or used</th><th>Rule</th><th>Candidate value</th><th>Result</th></tr><tr><th>Signal pins</th><td>5 pins</td><td>&lt;=</td><td>32 pins</td><td>WITHIN_LIMIT</td></tr><tr><th>BIO instruction RAM</th><td>1312 B</td><td>&lt;=</td><td>4096 B</td><td>WITHIN_LIMIT</td></tr><tr><th>Direction-controlled GPIO</th><td>2 pins</td><td>&lt;=</td><td>32 pins</td><td>WITHIN_LIMIT</td></tr><tr><th>I/O supply</th><td>3300 mV</td><td>in range</td><td>Unknown mV</td><td>UNKNOWN</td></tr><tr><th>Bus rate</th><td>400000 Hz</td><td>&lt;=</td><td>Unknown Hz</td><td>UNKNOWN</td></tr></table><p>Existing digital interface; outstanding product conditions are listed separately</p></details></li><li><details><summary>ATtiny402 · CONDITIONAL</summary><table><tr><th>Criterion</th><th>Required or used</th><th>Rule</th><th>Candidate value</th><th>Result</th></tr><tr><th>Signal pins</th><td>5 pins</td><td>&lt;=</td><td>6 pins</td><td>WITHIN_LIMIT</td></tr><tr><th>Direction-controlled GPIO</th><td>2 pins</td><td>&lt;=</td><td>6 pins</td><td>WITHIN_LIMIT</td></tr><tr><th>I/O supply</th><td>3300 mV</td><td>in range</td><td>[1800,5500] mV</td><td>WITHIN_LIMIT</td></tr><tr><th>Bus rate</th><td>400000 Hz</td><td>&lt;=</td><td>Unknown Hz</td><td>UNKNOWN</td></tr></table><p>Implement firmware or PIO, allocate pins, then verify arithmetic, protocol, reset and worst-case latency</p></details></li><li><details><summary>RP2040 · CONDITIONAL</summary><table><tr><th>Criterion</th><th>Required or used</th><th>Rule</th><th>Candidate value</th><th>Result</th></tr><tr><th>Signal pins</th><td>5 pins</td><td>&lt;=</td><td>30 pins</td><td>WITHIN_LIMIT</td></tr><tr><th>Direction-controlled GPIO</th><td>2 pins</td><td>&lt;=</td><td>30 pins</td><td>WITHIN_LIMIT</td></tr><tr><th>I/O supply</th><td>3300 mV</td><td>in range</td><td>[1800,3300] mV</td><td>WITHIN_LIMIT</td></tr><tr><th>Bus rate</th><td>400000 Hz</td><td>&lt;=</td><td>Unknown Hz</td><td>UNKNOWN</td></tr></table><p>Implement firmware or PIO, allocate pins, then verify arithmetic, protocol, reset and worst-case latency</p></details></li><li><details><summary>RP2350A · CONDITIONAL</summary><table><tr><th>Criterion</th><th>Required or used</th><th>Rule</th><th>Candidate value</th><th>Result</th></tr><tr><th>Signal pins</th><td>5 pins</td><td>&lt;=</td><td>30 pins</td><td>WITHIN_LIMIT</td></tr><tr><th>Direction-controlled GPIO</th><td>2 pins</td><td>&lt;=</td><td>30 pins</td><td>WITHIN_LIMIT</td></tr><tr><th>I/O supply</th><td>3300 mV</td><td>in range</td><td>[1800,3300] mV</td><td>WITHIN_LIMIT</td></tr><tr><th>Bus rate</th><td>400000 Hz</td><td>&lt;=</td><td>Unknown Hz</td><td>UNKNOWN</td></tr></table><p>Implement firmware or PIO, allocate pins, then verify arithmetic, protocol, reset and worst-case latency</p></details></li><li><details><summary>TCA9534 · INCOMPATIBLE</summary><table><tr><th>Criterion</th><th>Required or used</th><th>Rule</th><th>Candidate value</th><th>Result</th></tr><tr><th>Signal pins</th><td>5 pins</td><td>&lt;=</td><td>14 pins</td><td>WITHIN_LIMIT</td></tr><tr><th>Direction-controlled GPIO</th><td>2 pins</td><td>&lt;=</td><td>8 pins</td><td>WITHIN_LIMIT</td></tr><tr><th>I/O supply</th><td>3300 mV</td><td>in range</td><td>[1650,5500] mV</td><td>WITHIN_LIMIT</td></tr><tr><th>Bus rate</th><td>400000 Hz</td><td>&lt;=</td><td>400000 Hz</td><td>WITHIN_LIMIT</td></tr><tr><th>Function</th><td>i2c-gpio-expander </td><td>=</td><td>i2c-gpio-expander </td><td>MATCH</td></tr><tr><th>address_7bit</th><td>66 </td><td>in supported set</td><td>[32,33,34,35,36,37,38,39] </td><td>CONFLICT</td></tr><tr><th>direction_register</th><td>0 </td><td>in supported set</td><td>[3] </td><td>CONFLICT</td></tr><tr><th>id_register</th><td>3 </td><td>in supported set</td><td>[] </td><td>CONFLICT</td></tr><tr><th>input_register</th><td>2 </td><td>in supported set</td><td>[0] </td><td>CONFLICT</td></tr><tr><th>output_register</th><td>1 </td><td>in supported set</td><td>[1] </td><td>MATCH</td></tr><tr><th>reset_direction</th><td>outputs-low </td><td>in supported set</td><td>[&quot;inputs&quot;] </td><td>CONFLICT</td></tr></table><p>Readdress master, remap input and configuration registers, emulate ID and drive outputs after power-up.</p></details></li><li><details><summary>MCP23008 · INCOMPATIBLE</summary><table><tr><th>Criterion</th><th>Required or used</th><th>Rule</th><th>Candidate value</th><th>Result</th></tr><tr><th>Signal pins</th><td>5 pins</td><td>&lt;=</td><td>15 pins</td><td>WITHIN_LIMIT</td></tr><tr><th>Direction-controlled GPIO</th><td>2 pins</td><td>&lt;=</td><td>8 pins</td><td>WITHIN_LIMIT</td></tr><tr><th>I/O supply</th><td>3300 mV</td><td>in range</td><td>[1800,5500] mV</td><td>WITHIN_LIMIT</td></tr><tr><th>Bus rate</th><td>400000 Hz</td><td>&lt;=</td><td>1700000 Hz</td><td>WITHIN_LIMIT</td></tr><tr><th>Function</th><td>i2c-gpio-expander </td><td>=</td><td>i2c-gpio-expander </td><td>MATCH</td></tr><tr><th>address_7bit</th><td>66 </td><td>in supported set</td><td>[32,33,34,35,36,37,38,39] </td><td>CONFLICT</td></tr><tr><th>direction_register</th><td>0 </td><td>in supported set</td><td>[0] </td><td>MATCH</td></tr><tr><th>id_register</th><td>3 </td><td>in supported set</td><td>[] </td><td>CONFLICT</td></tr><tr><th>input_register</th><td>2 </td><td>in supported set</td><td>[9] </td><td>CONFLICT</td></tr><tr><th>output_register</th><td>1 </td><td>in supported set</td><td>[10] </td><td>CONFLICT</td></tr><tr><th>reset_direction</th><td>outputs-low </td><td>in supported set</td><td>[&quot;inputs&quot;] </td><td>CONFLICT</td></tr></table><p>Readdress master, remap GPIO/OLAT accesses, emulate ID, adapt reset and single-byte read/write behavior.</p></details></li><li><details><summary>SN74HC393 · INCOMPATIBLE</summary><table><tr><th>Criterion</th><th>Required or used</th><th>Rule</th><th>Candidate value</th><th>Result</th></tr><tr><th>Signal pins</th><td>5 pins</td><td>&lt;=</td><td>12 pins</td><td>WITHIN_LIMIT</td></tr><tr><th>Direction-controlled GPIO</th><td>2 pins</td><td>&lt;=</td><td>0 pins</td><td>CONFLICT</td></tr><tr><th>I/O supply</th><td>3300 mV</td><td>in range</td><td>[2000,6000] mV</td><td>WITHIN_LIMIT</td></tr><tr><th>Bus rate</th><td>400000 Hz</td><td>&lt;=</td><td>Unknown Hz</td><td>UNKNOWN</td></tr><tr><th>Function</th><td>i2c-gpio-expander </td><td>=</td><td>binary-divider </td><td>CONFLICT</td></tr></table><p>A requested pin, voltage or rate is outside this device profile</p></details></li><li><details><summary>xc7a35ticsg324-1L · CONDITIONAL</summary><table><tr><th>Criterion</th><th>Required or used</th><th>Rule</th><th>Candidate value</th><th>Result</th></tr><tr><th>Signal pins</th><td>5 pins</td><td>&lt;=</td><td>210 pins</td><td>WITHIN_LIMIT</td></tr><tr><th>Direction-controlled GPIO</th><td>2 pins</td><td>&lt;=</td><td>210 pins</td><td>WITHIN_LIMIT</td></tr><tr><th>I/O supply</th><td>3300 mV</td><td>in range</td><td>[3300,3300] mV</td><td>WITHIN_LIMIT</td></tr><tr><th>Bus rate</th><td>400000 Hz</td><td>&lt;=</td><td>Unknown Hz</td><td>UNKNOWN</td></tr></table><p>Check the complete interface, startup, electrical and timing conditions on the target</p></details></li><li><details><summary>xc7a100tcsg324-1 · CONDITIONAL</summary><table><tr><th>Criterion</th><th>Required or used</th><th>Rule</th><th>Candidate value</th><th>Result</th></tr><tr><th>Signal pins</th><td>5 pins</td><td>&lt;=</td><td>210 pins</td><td>WITHIN_LIMIT</td></tr><tr><th>Direction-controlled GPIO</th><td>2 pins</td><td>&lt;=</td><td>210 pins</td><td>WITHIN_LIMIT</td></tr><tr><th>I/O supply</th><td>3300 mV</td><td>in range</td><td>[3300,3300] mV</td><td>WITHIN_LIMIT</td></tr><tr><th>Bus rate</th><td>400000 Hz</td><td>&lt;=</td><td>Unknown Hz</td><td>UNKNOWN</td></tr></table><p>Check the complete interface, startup, electrical and timing conditions on the target</p></details></li><li><details><summary>LFE5U-85F-6BG381C · CONDITIONAL</summary><table><tr><th>Criterion</th><th>Required or used</th><th>Rule</th><th>Candidate value</th><th>Result</th></tr><tr><th>Signal pins</th><td>5 pins</td><td>&lt;=</td><td>205 pins</td><td>WITHIN_LIMIT</td></tr><tr><th>Direction-controlled GPIO</th><td>2 pins</td><td>&lt;=</td><td>205 pins</td><td>WITHIN_LIMIT</td></tr><tr><th>I/O supply</th><td>3300 mV</td><td>in range</td><td>[3300,3300] mV</td><td>WITHIN_LIMIT</td></tr><tr><th>Bus rate</th><td>400000 Hz</td><td>&lt;=</td><td>Unknown Hz</td><td>UNKNOWN</td></tr><tr><th>DCCA</th><td>1 sites</td><td>&lt;=</td><td>56 sites</td><td>WITHIN_LIMIT</td></tr><tr><th>TRELLIS_COMB</th><td>169 sites</td><td>&lt;=</td><td>83640 sites</td><td>WITHIN_LIMIT</td></tr><tr><th>TRELLIS_FF</th><td>49 sites</td><td>&lt;=</td><td>83640 sites</td><td>WITHIN_LIMIT</td></tr><tr><th>TRELLIS_IO</th><td>6 sites</td><td>&lt;=</td><td>365 sites</td><td>WITHIN_LIMIT</td></tr><tr><th>Internal clock $glbnet$clk$TRELLIS_IO_IN</th><td>25 MHz</td><td>&lt;=</td><td>184.87705993652344 MHz</td><td>WITHIN_LIMIT</td></tr></table><p>Existing digital interface; outstanding product conditions are listed separately</p></details></li><li><details><summary>TR-1um · CONDITIONAL</summary><table><tr><th>Criterion</th><th>Required or used</th><th>Rule</th><th>Candidate value</th><th>Result</th></tr><tr><th>Signal pins</th><td>5 pins</td><td>&lt;=</td><td>Unknown pins</td><td>UNKNOWN</td></tr><tr><th>Direction-controlled GPIO</th><td>2 pins</td><td>&lt;=</td><td>Unknown pins</td><td>UNKNOWN</td></tr><tr><th>I/O supply</th><td>3300 mV</td><td>in range</td><td>Unknown mV</td><td>UNKNOWN</td></tr><tr><th>Bus rate</th><td>400000 Hz</td><td>&lt;=</td><td>Unknown Hz</td><td>UNKNOWN</td></tr><tr><th>Mapped core cells</th><td>122 cells</td><td>mapped implementation</td><td>Unknown cells</td><td>USAGE_ONLY</td></tr><tr><th>Mapped core area</th><td>422625.12 µm²</td><td>mapped implementation</td><td>Unknown µm²</td><td>USAGE_ONLY</td></tr></table><p>Check the complete interface, startup, electrical and timing conditions on the target</p></details></li></ul></details><details><summary>Implementation and verification</summary><h3>LFE5U-85F-6BG381C</h3><dl><div><dt>Simulation</dt><dd>PASS</dd></div><div><dt>RTL event proof</dt><dd>NOT_TESTED</dd></div><div><dt>Synthesis</dt><dd>PASS</dd></div><div><dt>Place and route</dt><dd>PASS</dd></div><div><dt>Timing analysis</dt><dd>PASS</dd></div><div><dt>Bitstream</dt><dd>PASS</dd></div><div><dt>Exact bitstream board test</dt><dd>NOT_TESTED</dd></div><div><dt>Board observation</dt><dd>NOT_TESTED · NOT_TESTED</dd></div></dl><p>TR-1um PASS · Official BIO comparison NOT_TESTED · Post-route formal equivalence NOT_TESTED · Pin speed limits unmeasured</p></details><details><summary>JSON and sources</summary><pre>{
+</style><main><header><span>bio2spec</span><h1>Chip replacement assessment (experimental)</h1><p>i2c_gpio_2bit</p></header><section class=design><h2>Design analysis</h2><dl><div><dt>Inputs</dt><dd>1 <small>pins</small></dd></div><div><dt>Outputs</dt><dd>0 <small>pins</small></dd></div><div><dt>Bidirectional</dt><dd>3 <small>pins</small></dd></div><div><dt>Program size</dt><dd>1312 <small>B</small></dd></div><div><dt>TR-1um storage</dt><dd>21 <small>FF</small></dd></div></dl></section><details class=contract><summary>Observed BIO behavior: <b>i2c-target</b> · I/O rail: 3.3 V</summary><dl><div><dt>Method</dt><dd>finite IR I2C address scan</dd></div><div><dt>Scope</dt><dd>One reset per address and direction, other external pins high. ACK sampled on the ninth SCL high. Register semantics, bus timing and arbitrary transactions unverified.</dd></div><div><dt>Requirements file</dt><dd>technology/deployment/io-3v3-400khz.json</dd></div><div><dt>address_7bit</dt><dd>0x42</dd></div><div><dt>Independent RTL waveform check</dt><dd>NOT_TESTED</dd></div></dl></details><h2>Device comparison <small>(11)</small></h2><div class=scroll><table id=candidates><thead><tr><th scope=col>Device</th><th scope=col>Decision</th><th scope=col>Signal pins<small>Required 5 pins</small></th><th scope=col>Direction-controlled GPIO<small>Required 2 pins</small></th><th scope=col>Bus rate<small>Required 400000 Hz</small></th><th scope=col>I²C address<small>Required 0x42 </small></th><th scope=col>Reason</th></tr></thead><tbody><tr><th scope=row>Baochip-1x</th><td><strong class=unknown>Needs data</strong></td><td class="num ok">✓ 32</td><td class="num ok">✓ 32</td><td class="num unknown">? Unknown</td><td class=unknown>—</td><td>Bus rate unspecified</td></tr><tr><th scope=row>ATtiny402</th><td><strong class=unknown>Needs data</strong></td><td class="num ok">✓ 6</td><td class="num ok">✓ 6</td><td class="num unknown">? Unknown</td><td class=unknown>—</td><td>Firmware / PIO and worst-case timing unverified</td></tr><tr><th scope=row>RP2040</th><td><strong class=unknown>Needs data</strong></td><td class="num ok">✓ 30</td><td class="num ok">✓ 30</td><td class="num unknown">? Unknown</td><td class=unknown>—</td><td>Firmware / PIO and worst-case timing unverified</td></tr><tr><th scope=row>RP2350A</th><td><strong class=unknown>Needs data</strong></td><td class="num ok">✓ 30</td><td class="num ok">✓ 30</td><td class="num unknown">? Unknown</td><td class=unknown>—</td><td>Firmware / PIO and worst-case timing unverified</td></tr><tr><th scope=row>xc7a35ticsg324-1L</th><td><strong class=unknown>Needs data</strong></td><td class="num ok">✓ 210</td><td class="num ok">✓ 210</td><td class="num unknown">? Unknown</td><td class=unknown>—</td><td>Bus rate unspecified</td></tr><tr><th scope=row>xc7a100tcsg324-1</th><td><strong class=unknown>Needs data</strong></td><td class="num ok">✓ 210</td><td class="num ok">✓ 210</td><td class="num unknown">? Unknown</td><td class=unknown>—</td><td>Bus rate unspecified</td></tr><tr><th scope=row>LFE5U-85F-6BG381C</th><td><strong class=unknown>Needs data</strong></td><td class="num ok">✓ 205</td><td class="num ok">✓ 205</td><td class="num unknown">? Unknown</td><td class=unknown>—</td><td>Bus rate unspecified</td></tr><tr><th scope=row>TR-1um</th><td><strong class=unknown>Needs data</strong></td><td class="num unknown">? Unknown</td><td class="num unknown">? Unknown</td><td class="num unknown">? Unknown</td><td class=unknown>—</td><td>Signal pins unspecified</td></tr><tr><th scope=row>TCA9534</th><td><strong class=no>Excluded</strong></td><td class="num ok">✓ 14</td><td class="num ok">✓ 8</td><td class="num ok">✓ 400000</td><td class="num no">× 0x20–0x27</td><td>I²C address: requires 0x42, device supports 0x20–0x27</td></tr><tr><th scope=row>MCP23008</th><td><strong class=no>Excluded</strong></td><td class="num ok">✓ 15</td><td class="num ok">✓ 8</td><td class="num ok">✓ 1700000</td><td class="num no">× 0x20–0x27</td><td>I²C address: requires 0x42, device supports 0x20–0x27</td></tr><tr><th scope=row>SN74HC393</th><td><strong class=no>Excluded</strong></td><td class="num ok">✓ 12</td><td class="num no">× 0</td><td class="num unknown">? Unknown</td><td class=unknown>—</td><td>Direction-controlled GPIO: requires 2 pins, device supports 0 pins</td></tr></tbody></table></div><p class=key>✓ Fits · × Conflict · ? Unknown · — Not compared. Pin counts are package limits.</p><details><summary>All comparisons by device</summary><ul><li><details><summary>Baochip-1x · CONDITIONAL</summary><table><tr><th>Criterion</th><th>Required or used</th><th>Rule</th><th>Candidate value</th><th>Result</th></tr><tr><th>Signal pins</th><td>5 pins</td><td>&lt;=</td><td>32 pins</td><td>WITHIN_LIMIT</td></tr><tr><th>BIO instruction RAM</th><td>1312 B</td><td>&lt;=</td><td>4096 B</td><td>WITHIN_LIMIT</td></tr><tr><th>Direction-controlled GPIO</th><td>2 pins</td><td>&lt;=</td><td>32 pins</td><td>WITHIN_LIMIT</td></tr><tr><th>I/O supply</th><td>3300 mV</td><td>in range</td><td>Unknown mV</td><td>UNKNOWN</td></tr><tr><th>Bus rate</th><td>400000 Hz</td><td>&lt;=</td><td>Unknown Hz</td><td>UNKNOWN</td></tr></table><p>Existing digital interface; outstanding product conditions are listed separately</p></details></li><li><details><summary>ATtiny402 · UNDETERMINED</summary><table><tr><th>Criterion</th><th>Required or used</th><th>Rule</th><th>Candidate value</th><th>Result</th></tr><tr><th>Signal pins</th><td>5 pins</td><td>&lt;=</td><td>6 pins</td><td>WITHIN_LIMIT</td></tr><tr><th>Direction-controlled GPIO</th><td>2 pins</td><td>&lt;=</td><td>6 pins</td><td>WITHIN_LIMIT</td></tr><tr><th>I/O supply</th><td>3300 mV</td><td>in range</td><td>[1800,5500] mV</td><td>WITHIN_LIMIT</td></tr><tr><th>Bus rate</th><td>400000 Hz</td><td>&lt;=</td><td>Unknown Hz</td><td>UNKNOWN</td></tr><tr><th>Target implementation</th><td>same external behavior </td><td>implementation and worst-case timing verified</td><td>Unknown </td><td>UNKNOWN</td></tr></table><p>Implement firmware or PIO and verify pin assignment, logic and worst-case timing</p></details></li><li><details><summary>RP2040 · UNDETERMINED</summary><table><tr><th>Criterion</th><th>Required or used</th><th>Rule</th><th>Candidate value</th><th>Result</th></tr><tr><th>Signal pins</th><td>5 pins</td><td>&lt;=</td><td>30 pins</td><td>WITHIN_LIMIT</td></tr><tr><th>Direction-controlled GPIO</th><td>2 pins</td><td>&lt;=</td><td>30 pins</td><td>WITHIN_LIMIT</td></tr><tr><th>I/O supply</th><td>3300 mV</td><td>in range</td><td>[1800,3300] mV</td><td>WITHIN_LIMIT</td></tr><tr><th>Bus rate</th><td>400000 Hz</td><td>&lt;=</td><td>Unknown Hz</td><td>UNKNOWN</td></tr><tr><th>Target implementation</th><td>same external behavior </td><td>implementation and worst-case timing verified</td><td>Unknown </td><td>UNKNOWN</td></tr></table><p>Implement firmware or PIO and verify pin assignment, logic and worst-case timing</p></details></li><li><details><summary>RP2350A · UNDETERMINED</summary><table><tr><th>Criterion</th><th>Required or used</th><th>Rule</th><th>Candidate value</th><th>Result</th></tr><tr><th>Signal pins</th><td>5 pins</td><td>&lt;=</td><td>30 pins</td><td>WITHIN_LIMIT</td></tr><tr><th>Direction-controlled GPIO</th><td>2 pins</td><td>&lt;=</td><td>30 pins</td><td>WITHIN_LIMIT</td></tr><tr><th>I/O supply</th><td>3300 mV</td><td>in range</td><td>[1800,3300] mV</td><td>WITHIN_LIMIT</td></tr><tr><th>Bus rate</th><td>400000 Hz</td><td>&lt;=</td><td>Unknown Hz</td><td>UNKNOWN</td></tr><tr><th>Target implementation</th><td>same external behavior </td><td>implementation and worst-case timing verified</td><td>Unknown </td><td>UNKNOWN</td></tr></table><p>Implement firmware or PIO and verify pin assignment, logic and worst-case timing</p></details></li><li><details><summary>TCA9534 · INCOMPATIBLE</summary><table><tr><th>Criterion</th><th>Required or used</th><th>Rule</th><th>Candidate value</th><th>Result</th></tr><tr><th>Signal pins</th><td>5 pins</td><td>&lt;=</td><td>14 pins</td><td>WITHIN_LIMIT</td></tr><tr><th>Direction-controlled GPIO</th><td>2 pins</td><td>&lt;=</td><td>8 pins</td><td>WITHIN_LIMIT</td></tr><tr><th>I/O supply</th><td>3300 mV</td><td>in range</td><td>[1650,5500] mV</td><td>WITHIN_LIMIT</td></tr><tr><th>Bus rate</th><td>400000 Hz</td><td>&lt;=</td><td>400000 Hz</td><td>WITHIN_LIMIT</td></tr><tr><th>Observed interface</th><td>i2c-target </td><td>=</td><td>i2c-target </td><td>MATCH</td></tr><tr><th>address_7bit</th><td>66 </td><td>in supported set</td><td>[32,33,34,35,36,37,38,39] </td><td>CONFLICT</td></tr><tr><th>Register and transaction compatibility</th><td>same bus behavior </td><td>transaction behavior verified</td><td>Unknown </td><td>UNKNOWN</td></tr></table><p>Compare address straps A0–A2 and the host address, then check register offsets and power-up directions against the TCA9534 register map.</p></details></li><li><details><summary>MCP23008 · INCOMPATIBLE</summary><table><tr><th>Criterion</th><th>Required or used</th><th>Rule</th><th>Candidate value</th><th>Result</th></tr><tr><th>Signal pins</th><td>5 pins</td><td>&lt;=</td><td>15 pins</td><td>WITHIN_LIMIT</td></tr><tr><th>Direction-controlled GPIO</th><td>2 pins</td><td>&lt;=</td><td>8 pins</td><td>WITHIN_LIMIT</td></tr><tr><th>I/O supply</th><td>3300 mV</td><td>in range</td><td>[1800,5500] mV</td><td>WITHIN_LIMIT</td></tr><tr><th>Bus rate</th><td>400000 Hz</td><td>&lt;=</td><td>1700000 Hz</td><td>WITHIN_LIMIT</td></tr><tr><th>Observed interface</th><td>i2c-target </td><td>=</td><td>i2c-target </td><td>MATCH</td></tr><tr><th>address_7bit</th><td>66 </td><td>in supported set</td><td>[32,33,34,35,36,37,38,39] </td><td>CONFLICT</td></tr><tr><th>Register and transaction compatibility</th><td>same bus behavior </td><td>transaction behavior verified</td><td>Unknown </td><td>UNKNOWN</td></tr></table><p>Compare address straps A0–A2 and the host address, then check GPIO/OLAT register accesses and reset behavior against the MCP23008 register map.</p></details></li><li><details><summary>SN74HC393 · INCOMPATIBLE</summary><table><tr><th>Criterion</th><th>Required or used</th><th>Rule</th><th>Candidate value</th><th>Result</th></tr><tr><th>Signal pins</th><td>5 pins</td><td>&lt;=</td><td>12 pins</td><td>WITHIN_LIMIT</td></tr><tr><th>Direction-controlled GPIO</th><td>2 pins</td><td>&lt;=</td><td>0 pins</td><td>CONFLICT</td></tr><tr><th>I/O supply</th><td>3300 mV</td><td>in range</td><td>[2000,6000] mV</td><td>WITHIN_LIMIT</td></tr><tr><th>Bus rate</th><td>400000 Hz</td><td>&lt;=</td><td>Unknown Hz</td><td>UNKNOWN</td></tr><tr><th>Observed interface</th><td>i2c-target </td><td>=</td><td>edge-sequence </td><td>CONFLICT</td></tr></table><p>A requested pin, voltage or rate is outside this device profile</p></details></li><li><details><summary>xc7a35ticsg324-1L · CONDITIONAL</summary><table><tr><th>Criterion</th><th>Required or used</th><th>Rule</th><th>Candidate value</th><th>Result</th></tr><tr><th>Signal pins</th><td>5 pins</td><td>&lt;=</td><td>210 pins</td><td>WITHIN_LIMIT</td></tr><tr><th>Direction-controlled GPIO</th><td>2 pins</td><td>&lt;=</td><td>210 pins</td><td>WITHIN_LIMIT</td></tr><tr><th>I/O supply</th><td>3300 mV</td><td>in range</td><td>[3300,3300] mV</td><td>WITHIN_LIMIT</td></tr><tr><th>Bus rate</th><td>400000 Hz</td><td>&lt;=</td><td>Unknown Hz</td><td>UNKNOWN</td></tr></table><p>Check the complete interface, startup, electrical and timing conditions on the target</p></details></li><li><details><summary>xc7a100tcsg324-1 · CONDITIONAL</summary><table><tr><th>Criterion</th><th>Required or used</th><th>Rule</th><th>Candidate value</th><th>Result</th></tr><tr><th>Signal pins</th><td>5 pins</td><td>&lt;=</td><td>210 pins</td><td>WITHIN_LIMIT</td></tr><tr><th>Direction-controlled GPIO</th><td>2 pins</td><td>&lt;=</td><td>210 pins</td><td>WITHIN_LIMIT</td></tr><tr><th>I/O supply</th><td>3300 mV</td><td>in range</td><td>[3300,3300] mV</td><td>WITHIN_LIMIT</td></tr><tr><th>Bus rate</th><td>400000 Hz</td><td>&lt;=</td><td>Unknown Hz</td><td>UNKNOWN</td></tr></table><p>Check the complete interface, startup, electrical and timing conditions on the target</p></details></li><li><details><summary>LFE5U-85F-6BG381C · CONDITIONAL</summary><table><tr><th>Criterion</th><th>Required or used</th><th>Rule</th><th>Candidate value</th><th>Result</th></tr><tr><th>Signal pins</th><td>5 pins</td><td>&lt;=</td><td>205 pins</td><td>WITHIN_LIMIT</td></tr><tr><th>Direction-controlled GPIO</th><td>2 pins</td><td>&lt;=</td><td>205 pins</td><td>WITHIN_LIMIT</td></tr><tr><th>I/O supply</th><td>3300 mV</td><td>in range</td><td>[3300,3300] mV</td><td>WITHIN_LIMIT</td></tr><tr><th>Bus rate</th><td>400000 Hz</td><td>&lt;=</td><td>Unknown Hz</td><td>UNKNOWN</td></tr><tr><th>DCCA</th><td>1 sites</td><td>&lt;=</td><td>56 sites</td><td>WITHIN_LIMIT</td></tr><tr><th>TRELLIS_COMB</th><td>169 sites</td><td>&lt;=</td><td>83640 sites</td><td>WITHIN_LIMIT</td></tr><tr><th>TRELLIS_FF</th><td>49 sites</td><td>&lt;=</td><td>83640 sites</td><td>WITHIN_LIMIT</td></tr><tr><th>TRELLIS_IO</th><td>6 sites</td><td>&lt;=</td><td>365 sites</td><td>WITHIN_LIMIT</td></tr><tr><th>Internal clock $glbnet$clk$TRELLIS_IO_IN</th><td>25 MHz</td><td>&lt;=</td><td>184.87705993652344 MHz</td><td>WITHIN_LIMIT</td></tr></table><p>Existing digital interface; outstanding product conditions are listed separately</p></details></li><li><details><summary>TR-1um · CONDITIONAL</summary><table><tr><th>Criterion</th><th>Required or used</th><th>Rule</th><th>Candidate value</th><th>Result</th></tr><tr><th>Signal pins</th><td>5 pins</td><td>&lt;=</td><td>Unknown pins</td><td>UNKNOWN</td></tr><tr><th>Direction-controlled GPIO</th><td>2 pins</td><td>&lt;=</td><td>Unknown pins</td><td>UNKNOWN</td></tr><tr><th>I/O supply</th><td>3300 mV</td><td>in range</td><td>Unknown mV</td><td>UNKNOWN</td></tr><tr><th>Bus rate</th><td>400000 Hz</td><td>&lt;=</td><td>Unknown Hz</td><td>UNKNOWN</td></tr><tr><th>Mapped core cells</th><td>122 cells</td><td>mapped implementation</td><td>Unknown cells</td><td>USAGE_ONLY</td></tr><tr><th>Mapped core area</th><td>422625.12 µm²</td><td>mapped implementation</td><td>Unknown µm²</td><td>USAGE_ONLY</td></tr></table><p>Check the complete interface, startup, electrical and timing conditions on the target</p></details></li></ul></details><details><summary>Implementation and verification</summary><h3>LFE5U-85F-6BG381C</h3><dl><div><dt>Simulation</dt><dd>PASS</dd></div><div><dt>RTL event proof</dt><dd>NOT_TESTED</dd></div><div><dt>Synthesis</dt><dd>PASS</dd></div><div><dt>Place and route</dt><dd>PASS</dd></div><div><dt>Timing analysis</dt><dd>PASS</dd></div><div><dt>Bitstream</dt><dd>PASS</dd></div><div><dt>Exact bitstream board test</dt><dd>NOT_TESTED</dd></div><div><dt>Board observation</dt><dd>NOT_TESTED · NOT_TESTED</dd></div></dl><p>TR-1um PASS · Official BIO comparison NOT_TESTED · Post-route formal equivalence NOT_TESTED · Pin speed limits unmeasured</p></details><details><summary>JSON and sources</summary><pre>{
   &quot;archived_official&quot;: {
     &quot;scope&quot;: &quot;no matching continuous-dwell proof for this executable and mapping&quot;,
     &quot;status&quot;: &quot;NOT_TESTED&quot;
@@ -969,14 +969,24 @@ th,td{text-align:left;padding:.5rem .7rem;border-bottom:1px solid #d8e2e3}thead 
           &quot;result&quot;: &quot;UNKNOWN&quot;,
           &quot;rule&quot;: &quot;&lt;=&quot;,
           &quot;unit&quot;: &quot;Hz&quot;
+        },
+        {
+          &quot;capability&quot;: null,
+          &quot;capability_source&quot;: &quot;no validated firmware or PIO implementation for this design&quot;,
+          &quot;metric&quot;: &quot;Target implementation&quot;,
+          &quot;required_or_used&quot;: &quot;same external behavior&quot;,
+          &quot;required_or_used_source&quot;: &quot;machine-derived design&quot;,
+          &quot;result&quot;: &quot;UNKNOWN&quot;,
+          &quot;rule&quot;: &quot;implementation and worst-case timing verified&quot;,
+          &quot;unit&quot;: &quot;&quot;
         }
       ],
       &quot;conflicts&quot;: [],
       &quot;digital_implementation_status&quot;: &quot;UNDETERMINED&quot;,
       &quot;implementation_stage&quot;: &quot;NOT_TESTED&quot;,
       &quot;interface_fit&quot;: {
-        &quot;action&quot;: &quot;Implement firmware or PIO, allocate pins, then verify arithmetic, protocol, reset and worst-case latency&quot;,
-        &quot;class&quot;: &quot;B&quot;
+        &quot;action&quot;: &quot;Implement firmware or PIO and verify pin assignment, logic and worst-case timing&quot;,
+        &quot;class&quot;: &quot;D&quot;
       },
       &quot;io_mv&quot;: [
         1800,
@@ -985,12 +995,14 @@ th,td{text-align:left;padding:.5rem .7rem;border-bottom:1px solid #d8e2e3}thead 
       &quot;max_gpio&quot;: 6,
       &quot;notes&quot;: &quot;Firmware and peripheral allocation required; confirm package multiplexing, response latency and loaded I/O.&quot;,
       &quot;part&quot;: &quot;ATtiny402&quot;,
-      &quot;reason&quot;: &quot;Firmware and peripheral allocation required; confirm package multiplexing, response latency and loaded I/O.. 5 required signal pins, physical pin limit 6 before role allocation. 3300 mV within supply/profile range 1800..5500 mV; threshold and load qualification pending. Check 400000 Hz at pads with actual supply, loading and protocol&quot;,
+      &quot;reason&quot;: &quot;Firmware and peripheral allocation required; confirm package multiplexing, response latency and loaded I/O.. 5 required signal pins, physical pin limit 6 before role allocation. 3300 mV within supply/profile range 1800..5500 mV; threshold and load qualification pending. Check 400000 Hz at pads with actual supply, loading and protocol. Implement this design on the MCU and verify I/O timing. Insufficient device or functional specification&quot;,
       &quot;screening&quot;: &quot;NEEDS_DATA&quot;,
       &quot;source&quot;: &quot;https://www.microchip.com/en-us/product/attiny402&quot;,
-      &quot;status&quot;: &quot;CONDITIONAL&quot;,
+      &quot;status&quot;: &quot;UNDETERMINED&quot;,
       &quot;unverified&quot;: [
-        &quot;Check 400000 Hz at pads with actual supply, loading and protocol&quot;
+        &quot;Check 400000 Hz at pads with actual supply, loading and protocol&quot;,
+        &quot;Implement this design on the MCU and verify I/O timing&quot;,
+        &quot;Insufficient device or functional specification&quot;
       ]
     },
     {
@@ -1038,14 +1050,24 @@ th,td{text-align:left;padding:.5rem .7rem;border-bottom:1px solid #d8e2e3}thead 
           &quot;result&quot;: &quot;UNKNOWN&quot;,
           &quot;rule&quot;: &quot;&lt;=&quot;,
           &quot;unit&quot;: &quot;Hz&quot;
+        },
+        {
+          &quot;capability&quot;: null,
+          &quot;capability_source&quot;: &quot;no validated firmware or PIO implementation for this design&quot;,
+          &quot;metric&quot;: &quot;Target implementation&quot;,
+          &quot;required_or_used&quot;: &quot;same external behavior&quot;,
+          &quot;required_or_used_source&quot;: &quot;machine-derived design&quot;,
+          &quot;result&quot;: &quot;UNKNOWN&quot;,
+          &quot;rule&quot;: &quot;implementation and worst-case timing verified&quot;,
+          &quot;unit&quot;: &quot;&quot;
         }
       ],
       &quot;conflicts&quot;: [],
       &quot;digital_implementation_status&quot;: &quot;UNDETERMINED&quot;,
       &quot;implementation_stage&quot;: &quot;NOT_TESTED&quot;,
       &quot;interface_fit&quot;: {
-        &quot;action&quot;: &quot;Implement firmware or PIO, allocate pins, then verify arithmetic, protocol, reset and worst-case latency&quot;,
-        &quot;class&quot;: &quot;B&quot;
+        &quot;action&quot;: &quot;Implement firmware or PIO and verify pin assignment, logic and worst-case timing&quot;,
+        &quot;class&quot;: &quot;D&quot;
       },
       &quot;io_mv&quot;: [
         1800,
@@ -1054,12 +1076,14 @@ th,td{text-align:left;padding:.5rem .7rem;border-bottom:1px solid #d8e2e3}thead 
       &quot;max_gpio&quot;: 30,
       &quot;notes&quot;: &quot;PIO state machine or firmware design required; qualify pad voltage, service latency, reset and clock configuration.&quot;,
       &quot;part&quot;: &quot;RP2040&quot;,
-      &quot;reason&quot;: &quot;PIO state machine or firmware design required; qualify pad voltage, service latency, reset and clock configuration.. 5 required signal pins, physical pin limit 30 before role allocation. 3300 mV within supply/profile range 1800..3300 mV; threshold and load qualification pending. Check 400000 Hz at pads with actual supply, loading and protocol&quot;,
+      &quot;reason&quot;: &quot;PIO state machine or firmware design required; qualify pad voltage, service latency, reset and clock configuration.. 5 required signal pins, physical pin limit 30 before role allocation. 3300 mV within supply/profile range 1800..3300 mV; threshold and load qualification pending. Check 400000 Hz at pads with actual supply, loading and protocol. Implement this design on the MCU and verify I/O timing. Insufficient device or functional specification&quot;,
       &quot;screening&quot;: &quot;NEEDS_DATA&quot;,
       &quot;source&quot;: &quot;https://datasheets.raspberrypi.com/rp2040/rp2040-datasheet.pdf&quot;,
-      &quot;status&quot;: &quot;CONDITIONAL&quot;,
+      &quot;status&quot;: &quot;UNDETERMINED&quot;,
       &quot;unverified&quot;: [
-        &quot;Check 400000 Hz at pads with actual supply, loading and protocol&quot;
+        &quot;Check 400000 Hz at pads with actual supply, loading and protocol&quot;,
+        &quot;Implement this design on the MCU and verify I/O timing&quot;,
+        &quot;Insufficient device or functional specification&quot;
       ]
     },
     {
@@ -1107,14 +1131,24 @@ th,td{text-align:left;padding:.5rem .7rem;border-bottom:1px solid #d8e2e3}thead 
           &quot;result&quot;: &quot;UNKNOWN&quot;,
           &quot;rule&quot;: &quot;&lt;=&quot;,
           &quot;unit&quot;: &quot;Hz&quot;
+        },
+        {
+          &quot;capability&quot;: null,
+          &quot;capability_source&quot;: &quot;no validated firmware or PIO implementation for this design&quot;,
+          &quot;metric&quot;: &quot;Target implementation&quot;,
+          &quot;required_or_used&quot;: &quot;same external behavior&quot;,
+          &quot;required_or_used_source&quot;: &quot;machine-derived design&quot;,
+          &quot;result&quot;: &quot;UNKNOWN&quot;,
+          &quot;rule&quot;: &quot;implementation and worst-case timing verified&quot;,
+          &quot;unit&quot;: &quot;&quot;
         }
       ],
       &quot;conflicts&quot;: [],
       &quot;digital_implementation_status&quot;: &quot;UNDETERMINED&quot;,
       &quot;implementation_stage&quot;: &quot;NOT_TESTED&quot;,
       &quot;interface_fit&quot;: {
-        &quot;action&quot;: &quot;Implement firmware or PIO, allocate pins, then verify arithmetic, protocol, reset and worst-case latency&quot;,
-        &quot;class&quot;: &quot;B&quot;
+        &quot;action&quot;: &quot;Implement firmware or PIO and verify pin assignment, logic and worst-case timing&quot;,
+        &quot;class&quot;: &quot;D&quot;
       },
       &quot;io_mv&quot;: [
         1800,
@@ -1123,12 +1157,14 @@ th,td{text-align:left;padding:.5rem .7rem;border-bottom:1px solid #d8e2e3}thead 
       &quot;max_gpio&quot;: 30,
       &quot;notes&quot;: &quot;PIO state machine or firmware design required; qualify pad voltage, service latency, reset and clock configuration.&quot;,
       &quot;part&quot;: &quot;RP2350A&quot;,
-      &quot;reason&quot;: &quot;PIO state machine or firmware design required; qualify pad voltage, service latency, reset and clock configuration.. 5 required signal pins, physical pin limit 30 before role allocation. 3300 mV within supply/profile range 1800..3300 mV; threshold and load qualification pending. Check 400000 Hz at pads with actual supply, loading and protocol&quot;,
+      &quot;reason&quot;: &quot;PIO state machine or firmware design required; qualify pad voltage, service latency, reset and clock configuration.. 5 required signal pins, physical pin limit 30 before role allocation. 3300 mV within supply/profile range 1800..3300 mV; threshold and load qualification pending. Check 400000 Hz at pads with actual supply, loading and protocol. Implement this design on the MCU and verify I/O timing. Insufficient device or functional specification&quot;,
       &quot;screening&quot;: &quot;NEEDS_DATA&quot;,
       &quot;source&quot;: &quot;https://datasheets.raspberrypi.com/rp2350/rp2350-datasheet.pdf&quot;,
-      &quot;status&quot;: &quot;CONDITIONAL&quot;,
+      &quot;status&quot;: &quot;UNDETERMINED&quot;,
       &quot;unverified&quot;: [
-        &quot;Check 400000 Hz at pads with actual supply, loading and protocol&quot;
+        &quot;Check 400000 Hz at pads with actual supply, loading and protocol&quot;,
+        &quot;Implement this design on the MCU and verify I/O timing&quot;,
+        &quot;Insufficient device or functional specification&quot;
       ]
     },
     {
@@ -1140,7 +1176,8 @@ th,td{text-align:left;padding:.5rem .7rem;border-bottom:1px solid #d8e2e3}thead 
         &quot;id_register&quot;,
         &quot;reset_direction&quot;
       ],
-      &quot;adaptation&quot;: &quot;Readdress master, remap input and configuration registers, emulate ID and drive outputs after power-up.&quot;,
+      &quot;adaptation&quot;: &quot;Compare address straps A0–A2 and the host address, then check register offsets and power-up directions against the TCA9534 register map.&quot;,
+      &quot;behavior_family&quot;: &quot;i2c-target&quot;,
       &quot;class&quot;: &quot;fixed-function&quot;,
       &quot;comparisons&quot;: [
         {
@@ -1187,11 +1224,11 @@ th,td{text-align:left;padding:.5rem .7rem;border-bottom:1px solid #d8e2e3}thead 
           &quot;unit&quot;: &quot;Hz&quot;
         },
         {
-          &quot;capability&quot;: &quot;i2c-gpio-expander&quot;,
-          &quot;capability_source&quot;: &quot;catalog.function&quot;,
-          &quot;metric&quot;: &quot;Function&quot;,
-          &quot;required_or_used&quot;: &quot;i2c-gpio-expander&quot;,
-          &quot;required_or_used_source&quot;: &quot;product_requirements.value.function&quot;,
+          &quot;capability&quot;: &quot;i2c-target&quot;,
+          &quot;capability_source&quot;: &quot;catalog.behavior_family&quot;,
+          &quot;metric&quot;: &quot;Observed interface&quot;,
+          &quot;required_or_used&quot;: &quot;i2c-target&quot;,
+          &quot;required_or_used_source&quot;: &quot;specification.observed_behavior.family&quot;,
           &quot;result&quot;: &quot;MATCH&quot;,
           &quot;rule&quot;: &quot;=&quot;,
           &quot;unit&quot;: &quot;&quot;
@@ -1210,85 +1247,32 @@ th,td{text-align:left;padding:.5rem .7rem;border-bottom:1px solid #d8e2e3}thead 
           &quot;capability_source&quot;: &quot;catalog.properties.address_7bit&quot;,
           &quot;metric&quot;: &quot;address_7bit&quot;,
           &quot;required_or_used&quot;: 66,
-          &quot;required_or_used_source&quot;: &quot;product_requirements.value.properties.address_7bit&quot;,
+          &quot;required_or_used_source&quot;: &quot;specification.observed_behavior.properties.address_7bit&quot;,
           &quot;result&quot;: &quot;CONFLICT&quot;,
           &quot;rule&quot;: &quot;in supported set&quot;,
           &quot;unit&quot;: &quot;&quot;
         },
         {
-          &quot;capability&quot;: [
-            3
-          ],
-          &quot;capability_source&quot;: &quot;catalog.properties.direction_register&quot;,
-          &quot;metric&quot;: &quot;direction_register&quot;,
-          &quot;required_or_used&quot;: 0,
-          &quot;required_or_used_source&quot;: &quot;product_requirements.value.properties.direction_register&quot;,
-          &quot;result&quot;: &quot;CONFLICT&quot;,
-          &quot;rule&quot;: &quot;in supported set&quot;,
-          &quot;unit&quot;: &quot;&quot;
-        },
-        {
-          &quot;capability&quot;: [],
-          &quot;capability_source&quot;: &quot;catalog.properties.id_register&quot;,
-          &quot;metric&quot;: &quot;id_register&quot;,
-          &quot;required_or_used&quot;: 3,
-          &quot;required_or_used_source&quot;: &quot;product_requirements.value.properties.id_register&quot;,
-          &quot;result&quot;: &quot;CONFLICT&quot;,
-          &quot;rule&quot;: &quot;in supported set&quot;,
-          &quot;unit&quot;: &quot;&quot;
-        },
-        {
-          &quot;capability&quot;: [
-            0
-          ],
-          &quot;capability_source&quot;: &quot;catalog.properties.input_register&quot;,
-          &quot;metric&quot;: &quot;input_register&quot;,
-          &quot;required_or_used&quot;: 2,
-          &quot;required_or_used_source&quot;: &quot;product_requirements.value.properties.input_register&quot;,
-          &quot;result&quot;: &quot;CONFLICT&quot;,
-          &quot;rule&quot;: &quot;in supported set&quot;,
-          &quot;unit&quot;: &quot;&quot;
-        },
-        {
-          &quot;capability&quot;: [
-            1
-          ],
-          &quot;capability_source&quot;: &quot;catalog.properties.output_register&quot;,
-          &quot;metric&quot;: &quot;output_register&quot;,
-          &quot;required_or_used&quot;: 1,
-          &quot;required_or_used_source&quot;: &quot;product_requirements.value.properties.output_register&quot;,
-          &quot;result&quot;: &quot;MATCH&quot;,
-          &quot;rule&quot;: &quot;in supported set&quot;,
-          &quot;unit&quot;: &quot;&quot;
-        },
-        {
-          &quot;capability&quot;: [
-            &quot;inputs&quot;
-          ],
-          &quot;capability_source&quot;: &quot;catalog.properties.reset_direction&quot;,
-          &quot;metric&quot;: &quot;reset_direction&quot;,
-          &quot;required_or_used&quot;: &quot;outputs-low&quot;,
-          &quot;required_or_used_source&quot;: &quot;product_requirements.value.properties.reset_direction&quot;,
-          &quot;result&quot;: &quot;CONFLICT&quot;,
-          &quot;rule&quot;: &quot;in supported set&quot;,
+          &quot;capability&quot;: null,
+          &quot;capability_source&quot;: &quot;address recognition alone does not establish register semantics&quot;,
+          &quot;metric&quot;: &quot;Register and transaction compatibility&quot;,
+          &quot;required_or_used&quot;: &quot;same bus behavior&quot;,
+          &quot;required_or_used_source&quot;: &quot;finite IR address probe&quot;,
+          &quot;result&quot;: &quot;UNKNOWN&quot;,
+          &quot;rule&quot;: &quot;transaction behavior verified&quot;,
           &quot;unit&quot;: &quot;&quot;
         }
       ],
       &quot;conflicts&quot;: [
-        &quot;address_7bit requires 66; supported [32,33,34,35,36,37,38,39]&quot;,
-        &quot;direction_register requires 0; supported [3]&quot;,
-        &quot;id_register requires 3; supported []&quot;,
-        &quot;input_register requires 2; supported [0]&quot;,
-        &quot;reset_direction requires \&quot;outputs-low\&quot;; supported [\&quot;inputs\&quot;]&quot;
+        &quot;address_7bit requires 66; supported [32,33,34,35,36,37,38,39]&quot;
       ],
       &quot;digital_implementation_status&quot;: &quot;UNDETERMINED&quot;,
       &quot;direction_controlled_gpio&quot;: 8,
       &quot;fixed_signal_pins&quot;: 14,
-      &quot;function&quot;: &quot;i2c-gpio-expander&quot;,
       &quot;implementation_stage&quot;: &quot;NOT_TESTED&quot;,
       &quot;interface&quot;: &quot;I2C; 8 GPIO; input, output, polarity and configuration registers&quot;,
       &quot;interface_fit&quot;: {
-        &quot;action&quot;: &quot;Readdress master, remap input and configuration registers, emulate ID and drive outputs after power-up.&quot;,
+        &quot;action&quot;: &quot;Compare address straps A0–A2 and the host address, then check register offsets and power-up directions against the TCA9534 register map.&quot;,
         &quot;class&quot;: &quot;B&quot;
       },
       &quot;io_mv&quot;: [
@@ -1323,7 +1307,7 @@ th,td{text-align:left;padding:.5rem .7rem;border-bottom:1px solid #d8e2e3}thead 
           &quot;inputs&quot;
         ]
       },
-      &quot;reason&quot;: &quot;address_7bit requires 66; supported [32,33,34,35,36,37,38,39]. direction_register requires 0; supported [3]. id_register requires 3; supported []. input_register requires 2; supported [0]. reset_direction requires \&quot;outputs-low\&quot;; supported [\&quot;inputs\&quot;]. 5 required signal pins, physical pin limit 14 before role allocation. 3300 mV within supply/profile range 1650..5500 mV; threshold and load qualification pending. Supported output_register = 1. Readdress master, remap input and configuration registers, emulate ID and drive outputs after power-up.. Check 400000 Hz at pads with actual supply, loading and protocol&quot;,
+      &quot;reason&quot;: &quot;address_7bit requires 66; supported [32,33,34,35,36,37,38,39]. 5 required signal pins, physical pin limit 14 before role allocation. 3300 mV within supply/profile range 1650..5500 mV; threshold and load qualification pending. Compare address straps A0–A2 and the host address, then check register offsets and power-up directions against the TCA9534 register map.. Check 400000 Hz at pads with actual supply, loading and protocol&quot;,
       &quot;screening&quot;: &quot;EXCLUDED&quot;,
       &quot;source&quot;: &quot;https://www.ti.com/product/TCA9534&quot;,
       &quot;status&quot;: &quot;INCOMPATIBLE&quot;,
@@ -1340,7 +1324,8 @@ th,td{text-align:left;padding:.5rem .7rem;border-bottom:1px solid #d8e2e3}thead 
         &quot;id_register&quot;,
         &quot;reset_direction&quot;
       ],
-      &quot;adaptation&quot;: &quot;Readdress master, remap GPIO/OLAT accesses, emulate ID, adapt reset and single-byte read/write behavior.&quot;,
+      &quot;adaptation&quot;: &quot;Compare address straps A0–A2 and the host address, then check GPIO/OLAT register accesses and reset behavior against the MCP23008 register map.&quot;,
+      &quot;behavior_family&quot;: &quot;i2c-target&quot;,
       &quot;class&quot;: &quot;fixed-function&quot;,
       &quot;comparisons&quot;: [
         {
@@ -1387,11 +1372,11 @@ th,td{text-align:left;padding:.5rem .7rem;border-bottom:1px solid #d8e2e3}thead 
           &quot;unit&quot;: &quot;Hz&quot;
         },
         {
-          &quot;capability&quot;: &quot;i2c-gpio-expander&quot;,
-          &quot;capability_source&quot;: &quot;catalog.function&quot;,
-          &quot;metric&quot;: &quot;Function&quot;,
-          &quot;required_or_used&quot;: &quot;i2c-gpio-expander&quot;,
-          &quot;required_or_used_source&quot;: &quot;product_requirements.value.function&quot;,
+          &quot;capability&quot;: &quot;i2c-target&quot;,
+          &quot;capability_source&quot;: &quot;catalog.behavior_family&quot;,
+          &quot;metric&quot;: &quot;Observed interface&quot;,
+          &quot;required_or_used&quot;: &quot;i2c-target&quot;,
+          &quot;required_or_used_source&quot;: &quot;specification.observed_behavior.family&quot;,
           &quot;result&quot;: &quot;MATCH&quot;,
           &quot;rule&quot;: &quot;=&quot;,
           &quot;unit&quot;: &quot;&quot;
@@ -1410,85 +1395,32 @@ th,td{text-align:left;padding:.5rem .7rem;border-bottom:1px solid #d8e2e3}thead 
           &quot;capability_source&quot;: &quot;catalog.properties.address_7bit&quot;,
           &quot;metric&quot;: &quot;address_7bit&quot;,
           &quot;required_or_used&quot;: 66,
-          &quot;required_or_used_source&quot;: &quot;product_requirements.value.properties.address_7bit&quot;,
+          &quot;required_or_used_source&quot;: &quot;specification.observed_behavior.properties.address_7bit&quot;,
           &quot;result&quot;: &quot;CONFLICT&quot;,
           &quot;rule&quot;: &quot;in supported set&quot;,
           &quot;unit&quot;: &quot;&quot;
         },
         {
-          &quot;capability&quot;: [
-            0
-          ],
-          &quot;capability_source&quot;: &quot;catalog.properties.direction_register&quot;,
-          &quot;metric&quot;: &quot;direction_register&quot;,
-          &quot;required_or_used&quot;: 0,
-          &quot;required_or_used_source&quot;: &quot;product_requirements.value.properties.direction_register&quot;,
-          &quot;result&quot;: &quot;MATCH&quot;,
-          &quot;rule&quot;: &quot;in supported set&quot;,
-          &quot;unit&quot;: &quot;&quot;
-        },
-        {
-          &quot;capability&quot;: [],
-          &quot;capability_source&quot;: &quot;catalog.properties.id_register&quot;,
-          &quot;metric&quot;: &quot;id_register&quot;,
-          &quot;required_or_used&quot;: 3,
-          &quot;required_or_used_source&quot;: &quot;product_requirements.value.properties.id_register&quot;,
-          &quot;result&quot;: &quot;CONFLICT&quot;,
-          &quot;rule&quot;: &quot;in supported set&quot;,
-          &quot;unit&quot;: &quot;&quot;
-        },
-        {
-          &quot;capability&quot;: [
-            9
-          ],
-          &quot;capability_source&quot;: &quot;catalog.properties.input_register&quot;,
-          &quot;metric&quot;: &quot;input_register&quot;,
-          &quot;required_or_used&quot;: 2,
-          &quot;required_or_used_source&quot;: &quot;product_requirements.value.properties.input_register&quot;,
-          &quot;result&quot;: &quot;CONFLICT&quot;,
-          &quot;rule&quot;: &quot;in supported set&quot;,
-          &quot;unit&quot;: &quot;&quot;
-        },
-        {
-          &quot;capability&quot;: [
-            10
-          ],
-          &quot;capability_source&quot;: &quot;catalog.properties.output_register&quot;,
-          &quot;metric&quot;: &quot;output_register&quot;,
-          &quot;required_or_used&quot;: 1,
-          &quot;required_or_used_source&quot;: &quot;product_requirements.value.properties.output_register&quot;,
-          &quot;result&quot;: &quot;CONFLICT&quot;,
-          &quot;rule&quot;: &quot;in supported set&quot;,
-          &quot;unit&quot;: &quot;&quot;
-        },
-        {
-          &quot;capability&quot;: [
-            &quot;inputs&quot;
-          ],
-          &quot;capability_source&quot;: &quot;catalog.properties.reset_direction&quot;,
-          &quot;metric&quot;: &quot;reset_direction&quot;,
-          &quot;required_or_used&quot;: &quot;outputs-low&quot;,
-          &quot;required_or_used_source&quot;: &quot;product_requirements.value.properties.reset_direction&quot;,
-          &quot;result&quot;: &quot;CONFLICT&quot;,
-          &quot;rule&quot;: &quot;in supported set&quot;,
+          &quot;capability&quot;: null,
+          &quot;capability_source&quot;: &quot;address recognition alone does not establish register semantics&quot;,
+          &quot;metric&quot;: &quot;Register and transaction compatibility&quot;,
+          &quot;required_or_used&quot;: &quot;same bus behavior&quot;,
+          &quot;required_or_used_source&quot;: &quot;finite IR address probe&quot;,
+          &quot;result&quot;: &quot;UNKNOWN&quot;,
+          &quot;rule&quot;: &quot;transaction behavior verified&quot;,
           &quot;unit&quot;: &quot;&quot;
         }
       ],
       &quot;conflicts&quot;: [
-        &quot;address_7bit requires 66; supported [32,33,34,35,36,37,38,39]&quot;,
-        &quot;id_register requires 3; supported []&quot;,
-        &quot;input_register requires 2; supported [9]&quot;,
-        &quot;output_register requires 1; supported [10]&quot;,
-        &quot;reset_direction requires \&quot;outputs-low\&quot;; supported [\&quot;inputs\&quot;]&quot;
+        &quot;address_7bit requires 66; supported [32,33,34,35,36,37,38,39]&quot;
       ],
       &quot;digital_implementation_status&quot;: &quot;UNDETERMINED&quot;,
       &quot;direction_controlled_gpio&quot;: 8,
       &quot;fixed_signal_pins&quot;: 15,
-      &quot;function&quot;: &quot;i2c-gpio-expander&quot;,
       &quot;implementation_stage&quot;: &quot;NOT_TESTED&quot;,
       &quot;interface&quot;: &quot;I2C; 8 GPIO; device-specific register map&quot;,
       &quot;interface_fit&quot;: {
-        &quot;action&quot;: &quot;Readdress master, remap GPIO/OLAT accesses, emulate ID, adapt reset and single-byte read/write behavior.&quot;,
+        &quot;action&quot;: &quot;Compare address straps A0–A2 and the host address, then check GPIO/OLAT register accesses and reset behavior against the MCP23008 register map.&quot;,
         &quot;class&quot;: &quot;B&quot;
       },
       &quot;io_mv&quot;: [
@@ -1524,7 +1456,7 @@ th,td{text-align:left;padding:.5rem .7rem;border-bottom:1px solid #d8e2e3}thead 
           &quot;inputs&quot;
         ]
       },
-      &quot;reason&quot;: &quot;address_7bit requires 66; supported [32,33,34,35,36,37,38,39]. id_register requires 3; supported []. input_register requires 2; supported [9]. output_register requires 1; supported [10]. reset_direction requires \&quot;outputs-low\&quot;; supported [\&quot;inputs\&quot;]. 1.7 MHz is a family ceiling subject to supply and datasheet conditions.. 5 required signal pins, physical pin limit 15 before role allocation. 3300 mV within supply/profile range 1800..5500 mV; threshold and load qualification pending. Supported direction_register = 0. Readdress master, remap GPIO/OLAT accesses, emulate ID, adapt reset and single-byte read/write behavior.. Check 400000 Hz at pads with actual supply, loading and protocol&quot;,
+      &quot;reason&quot;: &quot;address_7bit requires 66; supported [32,33,34,35,36,37,38,39]. 1.7 MHz is a family ceiling subject to supply and datasheet conditions.. 5 required signal pins, physical pin limit 15 before role allocation. 3300 mV within supply/profile range 1800..5500 mV; threshold and load qualification pending. Compare address straps A0–A2 and the host address, then check GPIO/OLAT register accesses and reset behavior against the MCP23008 register map.. Check 400000 Hz at pads with actual supply, loading and protocol&quot;,
       &quot;screening&quot;: &quot;EXCLUDED&quot;,
       &quot;source&quot;: &quot;https://www.microchip.com/en-us/product/MCP23008&quot;,
       &quot;status&quot;: &quot;INCOMPATIBLE&quot;,
@@ -1535,9 +1467,10 @@ th,td{text-align:left;padding:.5rem .7rem;border-bottom:1px solid #d8e2e3}thead 
     {
       &quot;adaptable_properties&quot;: [
         &quot;active_edge&quot;,
-        &quot;initial_sequence&quot;
+        &quot;cycle&quot;
       ],
-      &quot;adaptation&quot;: &quot;Select QB for divide-by-four. Qualify input inversion and phase correction to reproduce the required first edge; observe ripple delay.&quot;,
+      &quot;adaptation&quot;: &quot;Select a counter tap with the required ratio. Check edge polarity, waveform and reset phase before substitution.&quot;,
+      &quot;behavior_family&quot;: &quot;edge-sequence&quot;,
       &quot;class&quot;: &quot;fixed-function&quot;,
       &quot;comparisons&quot;: [
         {
@@ -1584,11 +1517,11 @@ th,td{text-align:left;padding:.5rem .7rem;border-bottom:1px solid #d8e2e3}thead 
           &quot;unit&quot;: &quot;Hz&quot;
         },
         {
-          &quot;capability&quot;: &quot;binary-divider&quot;,
-          &quot;capability_source&quot;: &quot;catalog.function&quot;,
-          &quot;metric&quot;: &quot;Function&quot;,
-          &quot;required_or_used&quot;: &quot;i2c-gpio-expander&quot;,
-          &quot;required_or_used_source&quot;: &quot;product_requirements.value.function&quot;,
+          &quot;capability&quot;: &quot;edge-sequence&quot;,
+          &quot;capability_source&quot;: &quot;catalog.behavior_family&quot;,
+          &quot;metric&quot;: &quot;Observed interface&quot;,
+          &quot;required_or_used&quot;: &quot;i2c-target&quot;,
+          &quot;required_or_used_source&quot;: &quot;specification.observed_behavior.family&quot;,
           &quot;result&quot;: &quot;CONFLICT&quot;,
           &quot;rule&quot;: &quot;=&quot;,
           &quot;unit&quot;: &quot;&quot;
@@ -1596,12 +1529,11 @@ th,td{text-align:left;padding:.5rem .7rem;border-bottom:1px solid #d8e2e3}thead 
       ],
       &quot;conflicts&quot;: [
         &quot;2 direction-controlled GPIO required; available 0&quot;,
-        &quot;Device implements binary-divider; requested i2c-gpio-expander&quot;
+        &quot;Device interface edge-sequence; BIO behavior i2c-target&quot;
       ],
       &quot;digital_implementation_status&quot;: &quot;UNDETERMINED&quot;,
       &quot;direction_controlled_gpio&quot;: 0,
       &quot;fixed_signal_pins&quot;: 12,
-      &quot;function&quot;: &quot;binary-divider&quot;,
       &quot;implementation_stage&quot;: &quot;NOT_TESTED&quot;,
       &quot;interface&quot;: &quot;Dual binary ripple counter; clock polarity and reset phase require checking&quot;,
       &quot;interface_fit&quot;: {
@@ -1618,14 +1550,29 @@ th,td{text-align:left;padding:.5rem .7rem;border-bottom:1px solid #d8e2e3}thead 
         &quot;active_edge&quot;: [
           &quot;falling&quot;
         ],
+        &quot;cycle&quot;: [
+          &quot;10&quot;,
+          &quot;0110&quot;,
+          &quot;00011110&quot;,
+          &quot;0000000111111110&quot;
+        ],
         &quot;divide_by&quot;: [
           2,
           4,
           8,
           16
+        ],
+        &quot;high_fraction&quot;: [
+          &quot;1/2&quot;
+        ],
+        &quot;prefix&quot;: [
+          &quot;&quot;
+        ],
+        &quot;reset_output&quot;: [
+          0
         ]
       },
-      &quot;reason&quot;: &quot;2 direction-controlled GPIO required; available 0. Device implements binary-divider; requested i2c-gpio-expander. 5 required signal pins, physical pin limit 12 before role allocation. 3300 mV within supply/profile range 2000..6000 mV; threshold and load qualification pending. Check 400000 Hz at pads with actual supply, loading and protocol&quot;,
+      &quot;reason&quot;: &quot;2 direction-controlled GPIO required; available 0. Device interface edge-sequence; BIO behavior i2c-target. 5 required signal pins, physical pin limit 12 before role allocation. 3300 mV within supply/profile range 2000..6000 mV; threshold and load qualification pending. Check 400000 Hz at pads with actual supply, loading and protocol&quot;,
       &quot;screening&quot;: &quot;EXCLUDED&quot;,
       &quot;source&quot;: &quot;https://www.ti.com/product/SN74HC393&quot;,
       &quot;status&quot;: &quot;INCOMPATIBLE&quot;,
@@ -2217,7 +2164,7 @@ th,td{text-align:left;padding:.5rem .7rem;border-bottom:1px solid #d8e2e3}thead 
   &quot;config_sha256&quot;: &quot;e1ac1ac4802aeb33a49e930d7380b7fd2c12e38f20675044402e398d4b207d61&quot;,
   &quot;device_catalog&quot;: {
     &quot;origin&quot;: &quot;technology/deployment/devices.json&quot;,
-    &quot;sha256&quot;: &quot;514b8a1ac1a306bb90fc86298d4aeafab11a16bd67730857815ece68f5fc8004&quot;,
+    &quot;sha256&quot;: &quot;0153048963625f65055700a2ebb29f0db6f3b41ba63191d5d887dc4360fc1995&quot;,
     &quot;source_type&quot;: &quot;external file&quot;
   },
   &quot;firmware_sha256&quot;: &quot;f3fd2af98a72a9fe0a6e023d137071927e122db3f9a99fe921aaad1558162f37&quot;,
@@ -2240,31 +2187,17 @@ th,td{text-align:left;padding:.5rem .7rem;border-bottom:1px solid #d8e2e3}thead 
     &quot;sha256&quot;: &quot;4970b4b9087e6edf6de2c9596a5b57c620b048619fe8c73feda9fb00ccbd6b57&quot;
   },
   &quot;product_requirements&quot;: {
-    &quot;file&quot;: &quot;technology/deployment/expander.json&quot;,
+    &quot;file&quot;: &quot;technology/deployment/io-3v3-400khz.json&quot;,
     &quot;minimum_signal_pins_including_requested_reserve&quot;: 5,
     &quot;origin&quot;: &quot;external_requirement&quot;,
-    &quot;sha256&quot;: &quot;d81031f63661e7b2028ec1e60e2ef59d3dcc158cbe372445735843d454b8d085&quot;,
+    &quot;sha256&quot;: &quot;d23155c1353cc84fc15361565c8a1e352f09bd59a330719f354779a892fb38e8&quot;,
     &quot;value&quot;: {
       &quot;bus_hz&quot;: 400000,
-      &quot;function&quot;: &quot;i2c-gpio-expander&quot;,
       &quot;io_mv&quot;: 3300,
       &quot;max_response_ns&quot;: null,
       &quot;min_signal_pins&quot;: null,
-      &quot;pad_kinds&quot;: {
-        &quot;16&quot;: &quot;direct_input&quot;,
-        &quot;17&quot;: &quot;open_drain&quot;,
-        &quot;18&quot;: &quot;bidirectional_gpio&quot;,
-        &quot;19&quot;: &quot;bidirectional_gpio&quot;
-      },
-      &quot;properties&quot;: {
-        &quot;address_7bit&quot;: 66,
-        &quot;direction_register&quot;: 0,
-        &quot;id_register&quot;: 3,
-        &quot;input_register&quot;: 2,
-        &quot;output_register&quot;: 1,
-        &quot;reset_direction&quot;: &quot;outputs-low&quot;
-      },
-      &quot;source&quot;: &quot;BaoProbe i2c-bio-test host, Xous 96ea021 I2C service and tests/deploy/CONTRACT.md&quot;
+      &quot;pad_kinds&quot;: {},
+      &quot;source&quot;: &quot;Dabao I/O rail and BaoProbe master bus rate&quot;
     }
   },
   &quot;project&quot;: &quot;i2c_gpio_2bit&quot;,
@@ -10203,6 +10136,22 @@ th,td{text-align:left;padding:.5rem .7rem;border-bottom:1px solid #d8e2e3}thead 
     &quot;minimum_resources&quot;: {
       &quot;origin&quot;: &quot;unconfirmed&quot;,
       &quot;value&quot;: null
+    },
+    &quot;observed_behavior&quot;: {
+      &quot;family&quot;: &quot;i2c-target&quot;,
+      &quot;method&quot;: &quot;finite IR I2C address scan&quot;,
+      &quot;properties&quot;: {
+        &quot;address_7bit&quot;: 66
+      },
+      &quot;read_ack&quot;: [
+        66
+      ],
+      &quot;scl_gpio&quot;: 16,
+      &quot;scope&quot;: &quot;One reset per address and direction, other external pins high. ACK sampled on the ninth SCL high. Register semantics, bus timing and arbitrary transactions unverified.&quot;,
+      &quot;sda_gpio&quot;: 17,
+      &quot;write_ack&quot;: [
+        66
+      ]
     },
     &quot;operator_analysis&quot;: {
       &quot;operations&quot;: [

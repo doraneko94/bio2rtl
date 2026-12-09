@@ -959,14 +959,24 @@
           "result": "UNKNOWN",
           "rule": "<=",
           "unit": "Hz"
+        },
+        {
+          "capability": null,
+          "capability_source": "no validated firmware or PIO implementation for this design",
+          "metric": "Target implementation",
+          "required_or_used": "same external behavior",
+          "required_or_used_source": "machine-derived design",
+          "result": "UNKNOWN",
+          "rule": "implementation and worst-case timing verified",
+          "unit": ""
         }
       ],
       "conflicts": [],
       "digital_implementation_status": "UNDETERMINED",
       "implementation_stage": "NOT_TESTED",
       "interface_fit": {
-        "action": "Implement firmware or PIO, allocate pins, then verify arithmetic, protocol, reset and worst-case latency",
-        "class": "B"
+        "action": "Implement firmware or PIO and verify pin assignment, logic and worst-case timing",
+        "class": "D"
       },
       "io_mv": [
         1800,
@@ -975,12 +985,14 @@
       "max_gpio": 6,
       "notes": "Firmware and peripheral allocation required; confirm package multiplexing, response latency and loaded I/O.",
       "part": "ATtiny402",
-      "reason": "Firmware and peripheral allocation required; confirm package multiplexing, response latency and loaded I/O.. 5 required signal pins, physical pin limit 6 before role allocation. 3300 mV within supply/profile range 1800..5500 mV; threshold and load qualification pending. Check 400000 Hz at pads with actual supply, loading and protocol",
+      "reason": "Firmware and peripheral allocation required; confirm package multiplexing, response latency and loaded I/O.. 5 required signal pins, physical pin limit 6 before role allocation. 3300 mV within supply/profile range 1800..5500 mV; threshold and load qualification pending. Check 400000 Hz at pads with actual supply, loading and protocol. Implement this design on the MCU and verify I/O timing. Insufficient device or functional specification",
       "screening": "NEEDS_DATA",
       "source": "https://www.microchip.com/en-us/product/attiny402",
-      "status": "CONDITIONAL",
+      "status": "UNDETERMINED",
       "unverified": [
-        "Check 400000 Hz at pads with actual supply, loading and protocol"
+        "Check 400000 Hz at pads with actual supply, loading and protocol",
+        "Implement this design on the MCU and verify I/O timing",
+        "Insufficient device or functional specification"
       ]
     },
     {
@@ -1028,14 +1040,24 @@
           "result": "UNKNOWN",
           "rule": "<=",
           "unit": "Hz"
+        },
+        {
+          "capability": null,
+          "capability_source": "no validated firmware or PIO implementation for this design",
+          "metric": "Target implementation",
+          "required_or_used": "same external behavior",
+          "required_or_used_source": "machine-derived design",
+          "result": "UNKNOWN",
+          "rule": "implementation and worst-case timing verified",
+          "unit": ""
         }
       ],
       "conflicts": [],
       "digital_implementation_status": "UNDETERMINED",
       "implementation_stage": "NOT_TESTED",
       "interface_fit": {
-        "action": "Implement firmware or PIO, allocate pins, then verify arithmetic, protocol, reset and worst-case latency",
-        "class": "B"
+        "action": "Implement firmware or PIO and verify pin assignment, logic and worst-case timing",
+        "class": "D"
       },
       "io_mv": [
         1800,
@@ -1044,12 +1066,14 @@
       "max_gpio": 30,
       "notes": "PIO state machine or firmware design required; qualify pad voltage, service latency, reset and clock configuration.",
       "part": "RP2040",
-      "reason": "PIO state machine or firmware design required; qualify pad voltage, service latency, reset and clock configuration.. 5 required signal pins, physical pin limit 30 before role allocation. 3300 mV within supply/profile range 1800..3300 mV; threshold and load qualification pending. Check 400000 Hz at pads with actual supply, loading and protocol",
+      "reason": "PIO state machine or firmware design required; qualify pad voltage, service latency, reset and clock configuration.. 5 required signal pins, physical pin limit 30 before role allocation. 3300 mV within supply/profile range 1800..3300 mV; threshold and load qualification pending. Check 400000 Hz at pads with actual supply, loading and protocol. Implement this design on the MCU and verify I/O timing. Insufficient device or functional specification",
       "screening": "NEEDS_DATA",
       "source": "https://datasheets.raspberrypi.com/rp2040/rp2040-datasheet.pdf",
-      "status": "CONDITIONAL",
+      "status": "UNDETERMINED",
       "unverified": [
-        "Check 400000 Hz at pads with actual supply, loading and protocol"
+        "Check 400000 Hz at pads with actual supply, loading and protocol",
+        "Implement this design on the MCU and verify I/O timing",
+        "Insufficient device or functional specification"
       ]
     },
     {
@@ -1097,14 +1121,24 @@
           "result": "UNKNOWN",
           "rule": "<=",
           "unit": "Hz"
+        },
+        {
+          "capability": null,
+          "capability_source": "no validated firmware or PIO implementation for this design",
+          "metric": "Target implementation",
+          "required_or_used": "same external behavior",
+          "required_or_used_source": "machine-derived design",
+          "result": "UNKNOWN",
+          "rule": "implementation and worst-case timing verified",
+          "unit": ""
         }
       ],
       "conflicts": [],
       "digital_implementation_status": "UNDETERMINED",
       "implementation_stage": "NOT_TESTED",
       "interface_fit": {
-        "action": "Implement firmware or PIO, allocate pins, then verify arithmetic, protocol, reset and worst-case latency",
-        "class": "B"
+        "action": "Implement firmware or PIO and verify pin assignment, logic and worst-case timing",
+        "class": "D"
       },
       "io_mv": [
         1800,
@@ -1113,12 +1147,14 @@
       "max_gpio": 30,
       "notes": "PIO state machine or firmware design required; qualify pad voltage, service latency, reset and clock configuration.",
       "part": "RP2350A",
-      "reason": "PIO state machine or firmware design required; qualify pad voltage, service latency, reset and clock configuration.. 5 required signal pins, physical pin limit 30 before role allocation. 3300 mV within supply/profile range 1800..3300 mV; threshold and load qualification pending. Check 400000 Hz at pads with actual supply, loading and protocol",
+      "reason": "PIO state machine or firmware design required; qualify pad voltage, service latency, reset and clock configuration.. 5 required signal pins, physical pin limit 30 before role allocation. 3300 mV within supply/profile range 1800..3300 mV; threshold and load qualification pending. Check 400000 Hz at pads with actual supply, loading and protocol. Implement this design on the MCU and verify I/O timing. Insufficient device or functional specification",
       "screening": "NEEDS_DATA",
       "source": "https://datasheets.raspberrypi.com/rp2350/rp2350-datasheet.pdf",
-      "status": "CONDITIONAL",
+      "status": "UNDETERMINED",
       "unverified": [
-        "Check 400000 Hz at pads with actual supply, loading and protocol"
+        "Check 400000 Hz at pads with actual supply, loading and protocol",
+        "Implement this design on the MCU and verify I/O timing",
+        "Insufficient device or functional specification"
       ]
     },
     {
@@ -1130,7 +1166,8 @@
         "id_register",
         "reset_direction"
       ],
-      "adaptation": "Readdress master, remap input and configuration registers, emulate ID and drive outputs after power-up.",
+      "adaptation": "Compare address straps A0–A2 and the host address, then check register offsets and power-up directions against the TCA9534 register map.",
+      "behavior_family": "i2c-target",
       "class": "fixed-function",
       "comparisons": [
         {
@@ -1177,11 +1214,11 @@
           "unit": "Hz"
         },
         {
-          "capability": "i2c-gpio-expander",
-          "capability_source": "catalog.function",
-          "metric": "Function",
-          "required_or_used": "i2c-gpio-expander",
-          "required_or_used_source": "product_requirements.value.function",
+          "capability": "i2c-target",
+          "capability_source": "catalog.behavior_family",
+          "metric": "Observed interface",
+          "required_or_used": "i2c-target",
+          "required_or_used_source": "specification.observed_behavior.family",
           "result": "MATCH",
           "rule": "=",
           "unit": ""
@@ -1200,85 +1237,32 @@
           "capability_source": "catalog.properties.address_7bit",
           "metric": "address_7bit",
           "required_or_used": 66,
-          "required_or_used_source": "product_requirements.value.properties.address_7bit",
+          "required_or_used_source": "specification.observed_behavior.properties.address_7bit",
           "result": "CONFLICT",
           "rule": "in supported set",
           "unit": ""
         },
         {
-          "capability": [
-            3
-          ],
-          "capability_source": "catalog.properties.direction_register",
-          "metric": "direction_register",
-          "required_or_used": 0,
-          "required_or_used_source": "product_requirements.value.properties.direction_register",
-          "result": "CONFLICT",
-          "rule": "in supported set",
-          "unit": ""
-        },
-        {
-          "capability": [],
-          "capability_source": "catalog.properties.id_register",
-          "metric": "id_register",
-          "required_or_used": 3,
-          "required_or_used_source": "product_requirements.value.properties.id_register",
-          "result": "CONFLICT",
-          "rule": "in supported set",
-          "unit": ""
-        },
-        {
-          "capability": [
-            0
-          ],
-          "capability_source": "catalog.properties.input_register",
-          "metric": "input_register",
-          "required_or_used": 2,
-          "required_or_used_source": "product_requirements.value.properties.input_register",
-          "result": "CONFLICT",
-          "rule": "in supported set",
-          "unit": ""
-        },
-        {
-          "capability": [
-            1
-          ],
-          "capability_source": "catalog.properties.output_register",
-          "metric": "output_register",
-          "required_or_used": 1,
-          "required_or_used_source": "product_requirements.value.properties.output_register",
-          "result": "MATCH",
-          "rule": "in supported set",
-          "unit": ""
-        },
-        {
-          "capability": [
-            "inputs"
-          ],
-          "capability_source": "catalog.properties.reset_direction",
-          "metric": "reset_direction",
-          "required_or_used": "outputs-low",
-          "required_or_used_source": "product_requirements.value.properties.reset_direction",
-          "result": "CONFLICT",
-          "rule": "in supported set",
+          "capability": null,
+          "capability_source": "address recognition alone does not establish register semantics",
+          "metric": "Register and transaction compatibility",
+          "required_or_used": "same bus behavior",
+          "required_or_used_source": "finite IR address probe",
+          "result": "UNKNOWN",
+          "rule": "transaction behavior verified",
           "unit": ""
         }
       ],
       "conflicts": [
-        "address_7bit requires 66; supported [32,33,34,35,36,37,38,39]",
-        "direction_register requires 0; supported [3]",
-        "id_register requires 3; supported []",
-        "input_register requires 2; supported [0]",
-        "reset_direction requires \"outputs-low\"; supported [\"inputs\"]"
+        "address_7bit requires 66; supported [32,33,34,35,36,37,38,39]"
       ],
       "digital_implementation_status": "UNDETERMINED",
       "direction_controlled_gpio": 8,
       "fixed_signal_pins": 14,
-      "function": "i2c-gpio-expander",
       "implementation_stage": "NOT_TESTED",
       "interface": "I2C; 8 GPIO; input, output, polarity and configuration registers",
       "interface_fit": {
-        "action": "Readdress master, remap input and configuration registers, emulate ID and drive outputs after power-up.",
+        "action": "Compare address straps A0–A2 and the host address, then check register offsets and power-up directions against the TCA9534 register map.",
         "class": "B"
       },
       "io_mv": [
@@ -1313,7 +1297,7 @@
           "inputs"
         ]
       },
-      "reason": "address_7bit requires 66; supported [32,33,34,35,36,37,38,39]. direction_register requires 0; supported [3]. id_register requires 3; supported []. input_register requires 2; supported [0]. reset_direction requires \"outputs-low\"; supported [\"inputs\"]. 5 required signal pins, physical pin limit 14 before role allocation. 3300 mV within supply/profile range 1650..5500 mV; threshold and load qualification pending. Supported output_register = 1. Readdress master, remap input and configuration registers, emulate ID and drive outputs after power-up.. Check 400000 Hz at pads with actual supply, loading and protocol",
+      "reason": "address_7bit requires 66; supported [32,33,34,35,36,37,38,39]. 5 required signal pins, physical pin limit 14 before role allocation. 3300 mV within supply/profile range 1650..5500 mV; threshold and load qualification pending. Compare address straps A0–A2 and the host address, then check register offsets and power-up directions against the TCA9534 register map.. Check 400000 Hz at pads with actual supply, loading and protocol",
       "screening": "EXCLUDED",
       "source": "https://www.ti.com/product/TCA9534",
       "status": "INCOMPATIBLE",
@@ -1330,7 +1314,8 @@
         "id_register",
         "reset_direction"
       ],
-      "adaptation": "Readdress master, remap GPIO/OLAT accesses, emulate ID, adapt reset and single-byte read/write behavior.",
+      "adaptation": "Compare address straps A0–A2 and the host address, then check GPIO/OLAT register accesses and reset behavior against the MCP23008 register map.",
+      "behavior_family": "i2c-target",
       "class": "fixed-function",
       "comparisons": [
         {
@@ -1377,11 +1362,11 @@
           "unit": "Hz"
         },
         {
-          "capability": "i2c-gpio-expander",
-          "capability_source": "catalog.function",
-          "metric": "Function",
-          "required_or_used": "i2c-gpio-expander",
-          "required_or_used_source": "product_requirements.value.function",
+          "capability": "i2c-target",
+          "capability_source": "catalog.behavior_family",
+          "metric": "Observed interface",
+          "required_or_used": "i2c-target",
+          "required_or_used_source": "specification.observed_behavior.family",
           "result": "MATCH",
           "rule": "=",
           "unit": ""
@@ -1400,85 +1385,32 @@
           "capability_source": "catalog.properties.address_7bit",
           "metric": "address_7bit",
           "required_or_used": 66,
-          "required_or_used_source": "product_requirements.value.properties.address_7bit",
+          "required_or_used_source": "specification.observed_behavior.properties.address_7bit",
           "result": "CONFLICT",
           "rule": "in supported set",
           "unit": ""
         },
         {
-          "capability": [
-            0
-          ],
-          "capability_source": "catalog.properties.direction_register",
-          "metric": "direction_register",
-          "required_or_used": 0,
-          "required_or_used_source": "product_requirements.value.properties.direction_register",
-          "result": "MATCH",
-          "rule": "in supported set",
-          "unit": ""
-        },
-        {
-          "capability": [],
-          "capability_source": "catalog.properties.id_register",
-          "metric": "id_register",
-          "required_or_used": 3,
-          "required_or_used_source": "product_requirements.value.properties.id_register",
-          "result": "CONFLICT",
-          "rule": "in supported set",
-          "unit": ""
-        },
-        {
-          "capability": [
-            9
-          ],
-          "capability_source": "catalog.properties.input_register",
-          "metric": "input_register",
-          "required_or_used": 2,
-          "required_or_used_source": "product_requirements.value.properties.input_register",
-          "result": "CONFLICT",
-          "rule": "in supported set",
-          "unit": ""
-        },
-        {
-          "capability": [
-            10
-          ],
-          "capability_source": "catalog.properties.output_register",
-          "metric": "output_register",
-          "required_or_used": 1,
-          "required_or_used_source": "product_requirements.value.properties.output_register",
-          "result": "CONFLICT",
-          "rule": "in supported set",
-          "unit": ""
-        },
-        {
-          "capability": [
-            "inputs"
-          ],
-          "capability_source": "catalog.properties.reset_direction",
-          "metric": "reset_direction",
-          "required_or_used": "outputs-low",
-          "required_or_used_source": "product_requirements.value.properties.reset_direction",
-          "result": "CONFLICT",
-          "rule": "in supported set",
+          "capability": null,
+          "capability_source": "address recognition alone does not establish register semantics",
+          "metric": "Register and transaction compatibility",
+          "required_or_used": "same bus behavior",
+          "required_or_used_source": "finite IR address probe",
+          "result": "UNKNOWN",
+          "rule": "transaction behavior verified",
           "unit": ""
         }
       ],
       "conflicts": [
-        "address_7bit requires 66; supported [32,33,34,35,36,37,38,39]",
-        "id_register requires 3; supported []",
-        "input_register requires 2; supported [9]",
-        "output_register requires 1; supported [10]",
-        "reset_direction requires \"outputs-low\"; supported [\"inputs\"]"
+        "address_7bit requires 66; supported [32,33,34,35,36,37,38,39]"
       ],
       "digital_implementation_status": "UNDETERMINED",
       "direction_controlled_gpio": 8,
       "fixed_signal_pins": 15,
-      "function": "i2c-gpio-expander",
       "implementation_stage": "NOT_TESTED",
       "interface": "I2C; 8 GPIO; device-specific register map",
       "interface_fit": {
-        "action": "Readdress master, remap GPIO/OLAT accesses, emulate ID, adapt reset and single-byte read/write behavior.",
+        "action": "Compare address straps A0–A2 and the host address, then check GPIO/OLAT register accesses and reset behavior against the MCP23008 register map.",
         "class": "B"
       },
       "io_mv": [
@@ -1514,7 +1446,7 @@
           "inputs"
         ]
       },
-      "reason": "address_7bit requires 66; supported [32,33,34,35,36,37,38,39]. id_register requires 3; supported []. input_register requires 2; supported [9]. output_register requires 1; supported [10]. reset_direction requires \"outputs-low\"; supported [\"inputs\"]. 1.7 MHz is a family ceiling subject to supply and datasheet conditions.. 5 required signal pins, physical pin limit 15 before role allocation. 3300 mV within supply/profile range 1800..5500 mV; threshold and load qualification pending. Supported direction_register = 0. Readdress master, remap GPIO/OLAT accesses, emulate ID, adapt reset and single-byte read/write behavior.. Check 400000 Hz at pads with actual supply, loading and protocol",
+      "reason": "address_7bit requires 66; supported [32,33,34,35,36,37,38,39]. 1.7 MHz is a family ceiling subject to supply and datasheet conditions.. 5 required signal pins, physical pin limit 15 before role allocation. 3300 mV within supply/profile range 1800..5500 mV; threshold and load qualification pending. Compare address straps A0–A2 and the host address, then check GPIO/OLAT register accesses and reset behavior against the MCP23008 register map.. Check 400000 Hz at pads with actual supply, loading and protocol",
       "screening": "EXCLUDED",
       "source": "https://www.microchip.com/en-us/product/MCP23008",
       "status": "INCOMPATIBLE",
@@ -1525,9 +1457,10 @@
     {
       "adaptable_properties": [
         "active_edge",
-        "initial_sequence"
+        "cycle"
       ],
-      "adaptation": "Select QB for divide-by-four. Qualify input inversion and phase correction to reproduce the required first edge; observe ripple delay.",
+      "adaptation": "Select a counter tap with the required ratio. Check edge polarity, waveform and reset phase before substitution.",
+      "behavior_family": "edge-sequence",
       "class": "fixed-function",
       "comparisons": [
         {
@@ -1574,11 +1507,11 @@
           "unit": "Hz"
         },
         {
-          "capability": "binary-divider",
-          "capability_source": "catalog.function",
-          "metric": "Function",
-          "required_or_used": "i2c-gpio-expander",
-          "required_or_used_source": "product_requirements.value.function",
+          "capability": "edge-sequence",
+          "capability_source": "catalog.behavior_family",
+          "metric": "Observed interface",
+          "required_or_used": "i2c-target",
+          "required_or_used_source": "specification.observed_behavior.family",
           "result": "CONFLICT",
           "rule": "=",
           "unit": ""
@@ -1586,12 +1519,11 @@
       ],
       "conflicts": [
         "2 direction-controlled GPIO required; available 0",
-        "Device implements binary-divider; requested i2c-gpio-expander"
+        "Device interface edge-sequence; BIO behavior i2c-target"
       ],
       "digital_implementation_status": "UNDETERMINED",
       "direction_controlled_gpio": 0,
       "fixed_signal_pins": 12,
-      "function": "binary-divider",
       "implementation_stage": "NOT_TESTED",
       "interface": "Dual binary ripple counter; clock polarity and reset phase require checking",
       "interface_fit": {
@@ -1608,14 +1540,29 @@
         "active_edge": [
           "falling"
         ],
+        "cycle": [
+          "10",
+          "0110",
+          "00011110",
+          "0000000111111110"
+        ],
         "divide_by": [
           2,
           4,
           8,
           16
+        ],
+        "high_fraction": [
+          "1/2"
+        ],
+        "prefix": [
+          ""
+        ],
+        "reset_output": [
+          0
         ]
       },
-      "reason": "2 direction-controlled GPIO required; available 0. Device implements binary-divider; requested i2c-gpio-expander. 5 required signal pins, physical pin limit 12 before role allocation. 3300 mV within supply/profile range 2000..6000 mV; threshold and load qualification pending. Check 400000 Hz at pads with actual supply, loading and protocol",
+      "reason": "2 direction-controlled GPIO required; available 0. Device interface edge-sequence; BIO behavior i2c-target. 5 required signal pins, physical pin limit 12 before role allocation. 3300 mV within supply/profile range 2000..6000 mV; threshold and load qualification pending. Check 400000 Hz at pads with actual supply, loading and protocol",
       "screening": "EXCLUDED",
       "source": "https://www.ti.com/product/SN74HC393",
       "status": "INCOMPATIBLE",
@@ -2207,7 +2154,7 @@
   "config_sha256": "e1ac1ac4802aeb33a49e930d7380b7fd2c12e38f20675044402e398d4b207d61",
   "device_catalog": {
     "origin": "technology/deployment/devices.json",
-    "sha256": "514b8a1ac1a306bb90fc86298d4aeafab11a16bd67730857815ece68f5fc8004",
+    "sha256": "0153048963625f65055700a2ebb29f0db6f3b41ba63191d5d887dc4360fc1995",
     "source_type": "external file"
   },
   "firmware_sha256": "f3fd2af98a72a9fe0a6e023d137071927e122db3f9a99fe921aaad1558162f37",
@@ -2230,31 +2177,17 @@
     "sha256": "4970b4b9087e6edf6de2c9596a5b57c620b048619fe8c73feda9fb00ccbd6b57"
   },
   "product_requirements": {
-    "file": "technology/deployment/expander.json",
+    "file": "technology/deployment/io-3v3-400khz.json",
     "minimum_signal_pins_including_requested_reserve": 5,
     "origin": "external_requirement",
-    "sha256": "d81031f63661e7b2028ec1e60e2ef59d3dcc158cbe372445735843d454b8d085",
+    "sha256": "d23155c1353cc84fc15361565c8a1e352f09bd59a330719f354779a892fb38e8",
     "value": {
       "bus_hz": 400000,
-      "function": "i2c-gpio-expander",
       "io_mv": 3300,
       "max_response_ns": null,
       "min_signal_pins": null,
-      "pad_kinds": {
-        "16": "direct_input",
-        "17": "open_drain",
-        "18": "bidirectional_gpio",
-        "19": "bidirectional_gpio"
-      },
-      "properties": {
-        "address_7bit": 66,
-        "direction_register": 0,
-        "id_register": 3,
-        "input_register": 2,
-        "output_register": 1,
-        "reset_direction": "outputs-low"
-      },
-      "source": "BaoProbe i2c-bio-test host, Xous 96ea021 I2C service and tests/deploy/CONTRACT.md"
+      "pad_kinds": {},
+      "source": "Dabao I/O rail and BaoProbe master bus rate"
     }
   },
   "project": "i2c_gpio_2bit",
@@ -10193,6 +10126,22 @@
     "minimum_resources": {
       "origin": "unconfirmed",
       "value": null
+    },
+    "observed_behavior": {
+      "family": "i2c-target",
+      "method": "finite IR I2C address scan",
+      "properties": {
+        "address_7bit": 66
+      },
+      "read_ack": [
+        66
+      ],
+      "scl_gpio": 16,
+      "scope": "One reset per address and direction, other external pins high. ACK sampled on the ninth SCL high. Register semantics, bus timing and arbitrary transactions unverified.",
+      "sda_gpio": 17,
+      "write_ack": [
+        66
+      ]
     },
     "operator_analysis": {
       "operations": [

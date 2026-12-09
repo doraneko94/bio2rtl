@@ -812,8 +812,8 @@
         "OBUFT": 1,
         "bio2rtl_generated": 1
       },
-      "report_json_sha256": "29ffe1b8e3e5151361e05c12d31a00136112e15bbb0bbe2ec7cd747bb5e71277",
-      "report_html_sha256": "ae1fe2e0d8e88f42b7bba3d4bcda615aecc58159238c3abb21f3ae0a1bc7f30b",
+      "report_json_sha256": "7fec5d3bfa2af8fda7ace6995d357e71f743d3ccb15137a024db91c3678bf48a",
+      "report_html_sha256": "c89445077af70b312da28905982ef76c838f4b1049849d5382a6308a6e309ce5",
       "standalone_html_payload_equals_json": true,
       "independent_outputs_equal": true,
       "tr1um_circuit_sha256": {
@@ -952,8 +952,8 @@
         "LUT6": 9,
         "bio2rtl_generated": 1
       },
-      "report_json_sha256": "2e746a95ed9bea7c8c7218c354dc595e8b8acc2db5476cad335778cc793d5d95",
-      "report_html_sha256": "e019244e31afd572edd0b894829df46b22293d77291f5c8f6ee90224d9d15058",
+      "report_json_sha256": "f1aee600a612afa8fa26503903fb20817d7278245353ca2a1513ec48667846c0",
+      "report_html_sha256": "1005ff49f02ad70af18922a1dde4a5867a8e5ea1f5b92919dfa6aa83a92c3ef2",
       "standalone_html_payload_equals_json": true,
       "independent_outputs_equal": true,
       "tr1um_circuit_sha256": {
@@ -1079,13 +1079,196 @@
     "bio2spec_report_update": {
       "fpga_report_scope": "ULX3S deploy, including the product requirements, board reset, routed utilization and timing results",
       "comparisons": "Per-device design demand or measured use, catalog or target capability, unit, rule, result and sources",
-      "checks": "Candidate verdicts match the previous reports. Requirements sweep covers pin reserve, bus ceiling, voltage and unknown response latency. FPGA resource, protocol address and TR-1um values are checked against their original sources.",
+      "checks": "No product-supplied function or properties accepted. Validate observed edge, waveform, duty and address changes independently of file name. Compare capacity limits and missing target implementations separately.",
       "date": "2026-12-09",
       "selector_source": {
         "file": "src/deploy/selection.rs",
-        "git_blob": "2928fa3112fa7695d226292790b9ef7908892db4"
+        "git_blob": "e0e4daaaf3e5b9989a74e23a7876bd706d28c0f6"
       },
-      "screening": "One row per device; compare limits with the analyzed pins, native program bytes and product contract. Missing data is explicit; exact product qualification remains separate."
+      "screening": "One row per device; compare limits with the analyzed pins, native program bytes and product contract. Missing data is explicit; exact product qualification remains separate.",
+      "maturity": "EXPERIMENTAL",
+      "behavior_source": {
+        "file": "src/deploy/behavior.rs",
+        "git_blob": "7dd1ad5b8debf5eeecaf266f2b3a61d97f86228e"
+      },
+      "experiments": {
+        "divider": {
+          "firmware_sha256": "df0f0399b3d4580861a1b88b9827ed78f4092cda5faa9608635904049efc0d79",
+          "observed_behavior": {
+            "clock_gpio": 16,
+            "family": "edge-sequence",
+            "high_edges_per_period": 2,
+            "method": "event IR state recurrence",
+            "output_gpio": 18,
+            "period_edges": 4,
+            "properties": {
+              "active_edge": "rising",
+              "cycle": "1001",
+              "divide_by": 4,
+              "high_fraction": "1/2",
+              "prefix": "",
+              "reset_output": 0
+            },
+            "scope": "Reset with clock low. One digital input, one continuously driven output. Full IR state repeats at the same clock phase; holding either input level is a fixed point.",
+            "visited_states": 5
+          },
+          "screening": {
+            "RP2350A": "NEEDS_DATA",
+            "TCA9534": "EXCLUDED",
+            "MCP23008": "EXCLUDED",
+            "SN74HC393": "EXCLUDED"
+          }
+        },
+        "75_percent": {
+          "firmware_sha256": "b5904131d9986c328642ccef7013ee0bed2494fcf77997e47bfa9f9b53eff280",
+          "observed_behavior": {
+            "clock_gpio": 16,
+            "family": "edge-sequence",
+            "high_edges_per_period": 3,
+            "method": "event IR state recurrence",
+            "output_gpio": 18,
+            "period_edges": 4,
+            "properties": {
+              "active_edge": "rising",
+              "cycle": "0111",
+              "divide_by": 4,
+              "high_fraction": "3/4",
+              "prefix": "",
+              "reset_output": 0
+            },
+            "scope": "Reset with clock low. One digital input, one continuously driven output. Full IR state repeats at the same clock phase; holding either input level is a fixed point.",
+            "visited_states": 5
+          },
+          "screening": {
+            "RP2350A": "NEEDS_DATA",
+            "TCA9534": "EXCLUDED",
+            "MCP23008": "EXCLUDED",
+            "SN74HC393": "EXCLUDED"
+          }
+        },
+        "serial_pattern": {
+          "firmware_sha256": "29b74fd5d4e955faeb36b12422ad9f94aedcc48248eb08aa46de7a5c202747fa",
+          "observed_behavior": {
+            "clock_gpio": 16,
+            "family": "edge-sequence",
+            "high_edges_per_period": 1,
+            "method": "event IR state recurrence",
+            "output_gpio": 18,
+            "period_edges": 1,
+            "properties": {
+              "active_edge": "rising",
+              "cycle": "1",
+              "prefix": "110",
+              "reset_output": 0
+            },
+            "scope": "Reset with clock low. One digital input, one continuously driven output. Full IR state repeats at the same clock phase; holding either input level is a fixed point.",
+            "visited_states": 5
+          },
+          "screening": {
+            "RP2350A": "NEEDS_DATA",
+            "TCA9534": "EXCLUDED",
+            "MCP23008": "EXCLUDED",
+            "SN74HC393": "EXCLUDED"
+          }
+        },
+        "third_edge_latch": {
+          "firmware_sha256": "f1fe082e675946c5945181bf377ed91b6c34c64658e91dd77255c901a0e447b6",
+          "observed_behavior": {
+            "clock_gpio": 16,
+            "family": "edge-sequence",
+            "high_edges_per_period": 1,
+            "method": "event IR state recurrence",
+            "output_gpio": 18,
+            "period_edges": 1,
+            "properties": {
+              "active_edge": "rising",
+              "cycle": "1",
+              "prefix": "00",
+              "reset_output": 0
+            },
+            "scope": "Reset with clock low. One digital input, one continuously driven output. Full IR state repeats at the same clock phase; holding either input level is a fixed point.",
+            "visited_states": 4
+          },
+          "screening": {
+            "RP2350A": "NEEDS_DATA",
+            "TCA9534": "EXCLUDED",
+            "MCP23008": "EXCLUDED",
+            "SN74HC393": "EXCLUDED"
+          }
+        },
+        "falling_edge_counter_tap": {
+          "firmware_sha256": "5b3755897c82d1c66b54ce977c1423a42b48c5b3263aec1614c10f808b9bea2e",
+          "observed_behavior": {
+            "clock_gpio": 16,
+            "family": "edge-sequence",
+            "high_edges_per_period": 2,
+            "method": "event IR state recurrence",
+            "output_gpio": 18,
+            "period_edges": 4,
+            "properties": {
+              "active_edge": "falling",
+              "cycle": "0110",
+              "divide_by": 4,
+              "high_fraction": "1/2",
+              "prefix": "",
+              "reset_output": 0
+            },
+            "scope": "Reset with clock low. One digital input, one continuously driven output. Full IR state repeats at the same clock phase; holding either input level is a fixed point.",
+            "visited_states": 4
+          },
+          "screening": {
+            "RP2350A": "NEEDS_DATA",
+            "TCA9534": "EXCLUDED",
+            "MCP23008": "EXCLUDED",
+            "SN74HC393": "CANDIDATE"
+          }
+        },
+        "i2c": {
+          "firmware_sha256": "f3fd2af98a72a9fe0a6e023d137071927e122db3f9a99fe921aaad1558162f37",
+          "observed_behavior": {
+            "family": "i2c-target",
+            "method": "finite IR I2C address scan",
+            "properties": {
+              "address_7bit": 66
+            },
+            "read_ack": [
+              66
+            ],
+            "scl_gpio": 16,
+            "scope": "One reset per address and direction, other external pins high. ACK sampled on the ninth SCL high. Register semantics, bus timing and arbitrary transactions unverified.",
+            "sda_gpio": 17,
+            "write_ack": [
+              66
+            ]
+          },
+          "screening": {
+            "RP2350A": "NEEDS_DATA",
+            "TCA9534": "EXCLUDED",
+            "MCP23008": "EXCLUDED",
+            "SN74HC393": "EXCLUDED"
+          }
+        }
+      },
+      "digital_waveform_tests": {
+        "command": "bash tests/deploy/regression.sh target/release/bio2rtl",
+        "solver": "Yosys SAT temporal induction, initial reset asserted, arbitrary subsequent digital input steps",
+        "third_edge_latch": "PASS",
+        "serial_pattern": "PASS",
+        "falling_edge_counter_tap": "PASS",
+        "reference": "Expected latch/serial waveforms and an independent falling-edge binary counter with its second bit connected to the output. Digital RTL only."
+      },
+      "modified_i2c_addresses": {
+        "write_address_7bit": [
+          "0x20",
+          "0x21",
+          "0x41",
+          "0x43"
+        ],
+        "change": "Change the immediate in the address-byte comparison in the real listing at 0x348.",
+        "deploy": "ERROR",
+        "diagnostic": "shift quotient interface unavailable",
+        "scope": "The existing mapper stopped before a complete deployment. No replacement part selected for these variants."
+      }
     }
   }
 }

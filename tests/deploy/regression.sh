@@ -45,3 +45,28 @@ grep -Eq 'model found|proof did fail|FAIL!' mutant/formal.log
 sed 's/"observed_gpio_mask":327680/"observed_gpio_mask":0/;s/"driven_gpio_mask":262144/"driven_gpio_mask":0/' "$root/tests/deploy/three_quarters.json" >empty-contract.json
 reject unobserved-output 'all configured pins' "$cli" deploy variant.dis -c variant.toml -o empty-proof --verify-events empty-contract.json --formal-yosys "$solver"
 echo "alternate image and negative proof PASS; logs in $out"
+# Independent expectations for two non-periodic machines after reset.
+"$cli" deploy "$root/examples/set_after_3_rises/set_after_3_rises.dis" -o latch \
+    --verify-events "$root/tests/timing/pulse_counter_event.json" --formal-yosys "$solver"
+printf '%s\n' '{"input_gpio":16,"observed_gpio_mask":327680,"driven_gpio_mask":262144,"initial_value":0,"rising_values":[262144,262144,0,262144],"repeat_from":3}' >serial-sequence.json
+"$cli" deploy "$root/examples/serial_pattern_1101/serial_pattern_1101.dis" -o serial \
+    --verify-events serial-sequence.json --formal-yosys "$solver"
+# Compare the second SN74HC393 tap with the generated RTL. All other inputs
+# and every clock step after the first asserted reset are free in the SAT model.
+sed -e '/fe028ae3/s/fe028ae3.*beqz/fe029ae3 bnez/' -e '/00a4e463/s/00a4e463.*bltu/00a4f463 bgeu/' "$d" >tap.dis
+sed 's/clock_divider_by4.dis/tap.dis/' "$c" >tap.toml
+"$cli" deploy tap.dis -c tap.toml -o tap
+cat >tap/compare.sv <<'SV'
+module compare(input wire reset, input wire [31:0] gpio, output wire bad);
+    wire [31:0] data, oe;
+    bio2rtl_generated dut(.reset(reset), .gpio_in(gpio), .gpio_out(data), .gpio_oe(oe));
+    reg [3:0] count;
+    always @(negedge gpio[16] or posedge reset)
+        if (reset) count <= 0; else count <= count + 1'b1;
+    assign bad = oe != 32'h00040000 || data[18] != count[1];
+endmodule
+SV
+cp latch/prove.ys tap/prove.ys
+(cd tap && "$solver" -Q -s prove.ys >formal.log)
+grep -q 'Induction step proven: SUCCESS!' tap/formal.log
+echo 'PASS: threshold latch, serial sequence and falling-edge counter tap (arbitrary digital steps after reset)'

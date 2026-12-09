@@ -76,8 +76,9 @@ def read_report(directory):
     parser.feed(page)
     assert parser.language == "en"
     product = report["product_requirements"]["value"]
-    function = product["function"] or "Unspecified (fixed-function matching unavailable)"
-    summary = "Function (from requirements): " + function
+    assert "function" not in product and "properties" not in product
+    observed = report["specification"]["observed_behavior"]
+    summary = "Observed BIO behavior: " + (observed["family"] or "Uncharacterized")
     if product["io_mv"] is not None:
         summary += f" · I/O rail: {product['io_mv'] / 1000:g} V"
     assert "".join(parser.contract_summary) == summary
@@ -143,6 +144,11 @@ def verify(deployment, name, baseline):
     design_pins = sum(report["specification"][k] for k in ("input_count", "output_count", "bidirectional_count"))
     pins = metrics("ATtiny402")["Signal pins"]
     assert (pins["required_or_used"], pins["capability"], pins["result"]) == (design_pins + 1, 6, "WITHIN_LIMIT")
+    rp = metrics("RP2350A")
+    assert rp["Signal pins"]["required_or_used"] == design_pins + 1
+    assert rp["Signal pins"]["capability"] == 30
+    assert rp["Target implementation"]["result"] == "UNKNOWN"
+    assert by_part["RP2350A"]["screening"] == "NEEDS_DATA"
     routed = metrics(board["target"])
     for resource, counts in board["route_report"]["utilization"].items():
         row = routed[resource]
@@ -154,6 +160,8 @@ def verify(deployment, name, baseline):
     assert cells["required_or_used"] == report["specification"]["tr1um"]["value"]["core"]["count"]
     assert cells["result"] == "USAGE_ONLY"
     if name == "i2c":
+        bus = report["specification"]["observed_behavior"]
+        assert bus["write_ack"] == bus["read_ack"] == [0x42]
         address = metrics("TCA9534")["address_7bit"]
         assert (address["required_or_used"],address["capability"],address["result"]) == (66,list(range(32,40)),"CONFLICT")
         assert metrics("TCA9534")["Bus rate"]["result"] == "WITHIN_LIMIT"
