@@ -8,12 +8,18 @@ id=$(git rev-parse --verify "$rev^{commit}")
 # Historical unredacted logs and local tool binaries are outside this distribution.
 paths=(.github/workflows Makefile Cargo.toml Cargo.lock build.rs src tools tests examples technology LICENSE
        README.md README_ja.md FILE_GUIDE.md FILE_GUIDE_ja.md CHANGELOG.md
-       docs/FPGA_RELEASE.md docs/FPGA_RELEASE_ja.md docs/FPGA_REPRODUCTION.md docs/FPGA_REPRODUCTION_ja.md
        docs/CLI.md docs/SETUP.md docs/TOML.md docs/VERIFICATION.md docs/XSCHEM_OUTPUTS.md
        docs/release-candidate)
 while IFS= read -r path; do
     [[ $path != *.json ]] || paths+=("$path")
 done < <(git ls-tree -r --name-only "$id" docs/baseline)
+# Include the demos as they were documented in the selected revision.
+while IFS= read -r entry; do
+    case "$entry" in
+        figures|FPGA_RELEASE.md|FPGA_RELEASE_ja.md|FPGA_REPRODUCTION.md|FPGA_REPRODUCTION_ja.md)
+            paths+=("docs/$entry") ;;
+    esac
+done < <(git ls-tree --name-only "$id:docs")
 # Write a temporary file and link it without overwriting an existing export.
 temp=$(mktemp -- "${out}.XXXXXX")
 trap 'unlink -- "$temp"' EXIT

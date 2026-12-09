@@ -1,9 +1,8 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-# Prepare the standard bio2rtl environment inside the ISHI-kai
-# OpenSUSI-TR10 WSL image (ubuntu2204_ishi-kai_EDA).
-# This environment is for normal bio2rtl development/use, not only demos.
+# Prepare the optional BIO C toolchain for the TR-1um flow in the
+# ISHI-kai OpenSUSI-TR10 WSL image. For FPGA or chip selection, see README.md.
 
 ROOT=$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)
 BIO_SIM=${BIO_SIM:-"$ROOT/../bio-sim"}
@@ -17,7 +16,7 @@ run_root() {
 }
 
 if [ -r /proc/sys/kernel/osrelease ] && ! grep -qi microsoft /proc/sys/kernel/osrelease; then
-    echo "NOTE: the standard bio2rtl environment is the ISHI-kai OpenSUSI-TR10 WSL image."
+    echo "NOTE: use the ISHI-kai OpenSUSI-TR10 WSL image for the TR-1um demo."
 fi
 
 if ! command -v cargo >/dev/null; then

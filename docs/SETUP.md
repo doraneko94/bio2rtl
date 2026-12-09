@@ -1,6 +1,6 @@
-# bio2rtl 標準環境
+# TR-1um用WSL環境とBIOのCツールチェーン
 
-bio2rtlでは、ISHI会[`OpenEDA-PDK_SetupScript`](https://github.com/ishi-kai/OpenEDA-PDK_SetupScript)が配布する**OpenSUSI-TR10用WSLイメージ**を標準環境とします。
+TR-1umを利用する場合には、ISHI会[`OpenEDA-PDK_SetupScript`](https://github.com/ishi-kai/OpenEDA-PDK_SetupScript)が配布する**OpenSUSI-TR10用WSLイメージ**を必ず使用します。FPGA実装とbio2specの置換評価は一般的なUbuntu WSLで実行できます。[用途別のデモ](../README_ja.md)
 
 ## コンパイラのインストール
 

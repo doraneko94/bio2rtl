@@ -2,23 +2,9 @@
 
 ## Unreleased
 
-### Baochip hackathon technical history / 技術変更履歴
-
-Dates follow the local Git history. The hackathon development baseline is the policy change at b3a8bd0. These dates describe development on this branch.
-
-| Date | Revision or evidence | Work / 内容 |
-|---|---|---|
-| 2026-12-05 and 12-07 | 9262b27, b3a8bd0 | Before the change of direction: Rust production pipeline, TR-1um, five wide and three timed programs, two load contracts, eight verified optimized-C L3 conditions, cycle regressions. 移行前から存在した機能と証明。 |
-| 2026-12-07 | cebf8cb | New portable FPGA deployment, board projects, ULX3S bitstreams, requirements and candidate selection. 新規のメーカー非依存FPGA経路と選定。 |
-| 2026-12-07 | 195c654 | Compared two ULX3S board revisions and exercised I²C pad timing over different phases. 端子・信号・位相の検証を追加。 |
-| 2026-12-07 | f3695cf | Improved product requirements, sourced device decisions and reporting of board timing. 要求・選定理由・タイミング表示を改善。 |
-| 2026-12-07 | 1aa9b49 | Preserved repeated proofs, cell counts, bitstreams, tool evidence and the Dabao bench procedure. 証跡の保存と実機手順。 |
-| 2026-12-08 | Owner report, recorded at 52a9e6c | ULX3S divider function confirmed with Dabao. Added artifact-bound records, report-only import and interface adaptation decisions. 利用者が分周器の動作を確認。実測値・実際のファイル照合は未報告。 |
-| 2026-12-08 | d322cd8 | Added bilingual deployment and bench instructions and a portable source export. 日英の再現・実機手順と配布用ソース一式。 |
-| 2026-12-08 | 2bceffa | Rebuilt portable RTL and both ULX3S bitstreams, verified independent JSON/HTML, and fixed cold-tool version provenance. Preserved unmeasured physical quantities. 初回・再実行のツール版を揃え、実測値と機能確認を別々に保存。 |
-| 2026-12-08 | Final scope based on 4e2224f | ULX3S is the submission FPGA target. Both bitstreams and the owner’s divider result are retained. 提出対象をULX3Sに確定。I²C実機はNOT_TESTED。 |
-| 2026-12-09 | bio2spec deployment reports | Each candidate now shows the required or used quantity, the device value and the decision for each criterion. The READMEs include worked chip comparisons and both FPGA and TR-1um examples. 選定結果に設計側と部品側の数値・比較条件・判定を併記し、日英のREADMEに実例を追加。 |
-| After the hackathon | Deferred from b3a8bd0 | Wide L4, remaining C proof obligations including the stack store, and broader BIO coverage. 起動証明・Cの未解決条件・追加機能を延期。 |
+- Generate portable SystemVerilog and ULX3S bitstreams from BIO machine code.
+- Compare the inferred design and supplied product requirements with semiconductor capabilities in bio2spec JSON and HTML reports.
+- Reproduce the ASIC, FPGA and chip-selection examples in the [README](README.md) or [日本語版](README_ja.md).
 
 ## 1.2.1
 
