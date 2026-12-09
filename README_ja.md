@@ -171,7 +171,7 @@ target/release/bio2rtl report-hardware build/readme-fpga/divider \
 
 ## デモ3　bio2specで置換候補を評価する
 
-**一般的なUbuntu WSL** でRust CLIだけを実行します。生成された `build/readme-spec/report.html` をブラウザで開いてください。同じ比較内容をJSONの `candidates[].comparisons` からも読み出せます。
+**一般的なUbuntu WSL** でRust CLIだけを実行します。生成された `build/readme-spec/report.html` をブラウザで開いてください。先頭の表は1行1型番です。見出しに必要値、各行にチップ側の値と判定（✓ 条件内、× 不足・不一致、? 未確認）が出ます。同じ比較内容をJSONの `candidates[].comparisons` からも読み出せます。
 
 ```bash
 target/release/bio2rtl deploy examples/clock_divider_by4/clock_divider_by4.dis \
@@ -189,7 +189,7 @@ target/release/bio2rtl deploy examples/i2c_gpio_2bit/i2c-gpio-hw.dis \
 | 分周器とSN74HC393 | 4分周は可能ですが、部品は立ち下がりで計数し、製品要求は立ち上がりです。 | 代用するには入力極性を合わせ、リセット後の出力位相を検証します。 |
 | エキスパンダとTCA9534 | 製品要求400 kHzは部品上限の400 kHzに一致。要求アドレスは `0x42`、部品が応答するのは `0x20–0x27`。 | そのまま交換すると応答しません。ホスト側を変更する場合も、レジスタ・ID・起動状態の差を扱う必要があります。 |
 
-レポートは**プログラム解析値**（I/O・状態）、**実装結果**（配置配線したFPGAの使用量・ASICのセル面積）、**外部から与えた製品要求**（通信速度・許容遅延・電圧・通信仕様）を区別します。候補ごとに、双方の値・出所・単位・比較方法・判定が記録されます。`status` は製品要求全体への判定です。`interface_fit` は既存インターフェースで利用できる（A）、変更が必要（B）、能力を超える（C）、判定材料不足（D）の別を示します。端子数や速度の条件を一つ満たしても、製品全体が適合するとは限りません。[11候補の仕様と出典](technology/deployment/devices.json)・[分周器の製品要求](technology/deployment/divider.json)・[エキスパンダの製品要求](technology/deployment/expander.json)
+レポートは**プログラム解析値**（I/O・状態）、**実装結果**（配置配線したFPGAの使用量・ASICのセル面積）、**外部から与えた製品要求**（通信速度・許容遅延・電圧・通信仕様）を区別します。候補ごとに、双方の値・出所・単位・比較方法・判定が記録されます。表の判定（`screening`）は「候補・除外・要確認・適合」です。`status` は実機・電気条件を含む製品要求全体の判定です。`interface_fit` は既存インターフェースで利用できる（A）、変更が必要（B）、能力を超える（C）、判定材料不足（D）の別を示します。端子数や速度の条件を一つ満たしても、製品全体が適合するとは限りません。[11候補の仕様と出典](technology/deployment/devices.json)・[分周器の製品要求](technology/deployment/divider.json)・[エキスパンダの製品要求](technology/deployment/expander.json)
 
 ## 検証範囲と自作プログラムへの適用
 

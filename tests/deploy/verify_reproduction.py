@@ -12,23 +12,29 @@ class ReportData(HTMLParser):
         self.collect = False
         self.chunks = []
         self.device_tables = []
+        self.summary_rows = []
+        self.in_summary = False
         self.in_candidate = False
         self.row = None
 
     def handle_starttag(self, tag, attrs):
         assert tag not in {"iframe", "script", "link", "img"}
+        if tag == "table" and dict(attrs).get("id") == "candidates":
+            self.in_summary = True
         if tag == "pre":
             self.collect = True
         elif tag == "li":
             self.in_candidate = True
             self.device_tables.append([])
-        elif self.in_candidate and tag == "tr":
+        elif (self.in_candidate or self.in_summary) and tag == "tr":
             self.row = []
-            self.device_tables[-1].append(self.row)
+            (self.summary_rows if self.in_summary else self.device_tables[-1]).append(self.row)
         elif self.row is not None and tag in {"th", "td"}:
             self.row.append("")
 
     def handle_endtag(self, tag):
+        if tag == "table":
+            self.in_summary = False
         if tag == "pre":
             self.collect = False
         elif tag == "li":
@@ -68,6 +74,20 @@ def read_report(directory):
             expected.append([check["metric"], displayed(check["required_or_used"], unit),
                              check["rule"], displayed(check["capability"], unit), check["result"]])
         assert [[cell.strip() for cell in row] for row in table] == expected, candidate["part"]
+    # Check the primary table as a reader sees it, including both sides of the pin comparison.
+    header, *rows = parser.summary_rows
+    parts = {c["part"]: c for c in report["candidates"]}
+    assert sorted(r[0] for r in rows) == sorted(parts)
+    assert str(report["product_requirements"]["minimum_signal_pins_including_requested_reserve"]) + " 本" in header[2]
+    verdicts = {"QUALIFIED":"適合", "CANDIDATE":"候補", "NEEDS_DATA":"要確認", "EXCLUDED":"除外"}
+    for part, verdict, pins, *rest in rows:
+        candidate = parts[part]
+        assert verdict == verdicts[candidate["screening"]]
+        check = next(c for c in candidate["comparisons"] if c["metric"] == "Signal pins")
+        mark = {"WITHIN_LIMIT":"✓", "CONFLICT":"×", "UNKNOWN":"?"}[check["result"]]
+        amount = check["capability"] if check["capability"] is not None else "未確認"
+        assert pins == f"{mark} {amount}", (part, pins, check)
+        assert rest[-1].strip()
     return report
 
 

@@ -17,6 +17,8 @@ from pathlib import Path
 db=json.loads(Path(sys.argv[1]).read_text())
 db.append({"part":"unspecified","class":"unknown","source":"fixture without a datasheet"})
 Path('extended.json').write_text(json.dumps(db))
+db[0]['max_gpio']='32 pins'
+Path('invalid-catalog.json').write_text(json.dumps(db))
 PY
 run() {
     local label=$1 spec=$2
@@ -27,12 +29,14 @@ run() {
 run fast '{"source":"qualification sweep","bus_hz":1000000,"function":"i2c-gpio-expander"}'
 run slow '{"source":"qualification sweep","bus_hz":100000,"function":"i2c-gpio-expander"}'
 run low_v '{"source":"qualification sweep","io_mv":1800}'
+run fixed_limit '{"source":"qualification sweep","min_signal_pins":16,"function":"i2c-gpio-expander"}'
 run more_pins '{"source":"qualification sweep","min_signal_pins":7}'
 run deadline '{"source":"qualification sweep","max_response_ns":100}'
 run relaxed '{"source":"qualification sweep","max_response_ns":10000}'
 "$cli" deploy "$image" -o original --device-db extended.json
 "$cli" deploy "$root/examples/serial_pattern_1101/serial_pattern_1101.dis" --device-db extended.json -o pattern
 if "$cli" deploy renamed.dis -c renamed.toml --max-pins 5 --requirements more_pins.json -o impossible; then exit 1; fi
+if "$cli" deploy renamed.dis -c renamed.toml --device-db invalid-catalog.json -o bad_catalog; then exit 1; fi
 if run wrong_pad '{"source":"wiring conflict","pad_kinds":{"17":"push_pull_output"}}'; then exit 1; fi
 if run bad_speed '{"source":"invalid units","bus_hz":0}'; then exit 1; fi
 python3 - <<'PY'
@@ -56,7 +60,7 @@ def load(name):
     return r
 def part(r,name):
     return next(c for c in r['candidates'] if c['part']==name)
-reports={n:load(n) for n in ('original','fast','slow','low_v','more_pins','deadline','relaxed','pattern')}
+reports={n:load(n) for n in ('original','fast','slow','low_v','more_pins','fixed_limit','deadline','relaxed','pattern')}
 for n,r in reports.items():
     if n!='pattern':
         assert r['portable_rtl']==reports['original']['portable_rtl']
@@ -89,6 +93,17 @@ assert (c['required_or_used'],c['capability'],c['result'])==(1800,[3300,3300],'C
 c=criterion(reports['deadline'],'RP2040','End-to-end response')
 assert (c['required_or_used'],c['capability'],c['result'])==(100,None,'UNKNOWN')
 assert criterion(reports['original'],'unspecified','Signal pins')['result']=='UNKNOWN'
+assert criterion(reports['fixed_limit'],'MCP23008','Signal pins')['result']=='CONFLICT'
+assert criterion(reports['slow'],'MCP23008','Direction-controlled GPIO')['capability']==8
+assert criterion(reports['slow'],'MCP23008','Direction-controlled GPIO')['required_or_used']==2
+assert criterion(reports['slow'],'SN74HC393','Direction-controlled GPIO')['result']=='CONFLICT'
+assert criterion(reports['slow'],'LFE5U-85F-6BG381C','Signal pins')['capability']==205
+assert criterion(reports['slow'],'xc7a100tcsg324-1','Signal pins')['capability']==210
+assert criterion(reports['slow'],'Baochip-1x','BIO instruction RAM')['required_or_used']==Path('slow/program.bin').stat().st_size
+assert criterion(reports['slow'],'Baochip-1x','BIO instruction RAM')['capability']==4096
+assert part(reports['more_pins'],'ATtiny402')['screening']=='EXCLUDED'
+assert part(reports['deadline'],'ATtiny402')['screening']=='NEEDS_DATA'
+assert part(reports['original'],'ATtiny402')['screening']=='CANDIDATE'
 for n in reports:
     print(n, {p:part(reports[n],p)['status'] for p in ['ATtiny402','TCA9534','LFE5U-85F-6BG381C','unspecified']})
 PY

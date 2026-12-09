@@ -259,7 +259,7 @@ pub(super) fn attach(r: &mut Value, directory: &Path, records: &[PathBuf]) -> Re
         pins,
         list(&r["boards"])?,
         &json!({"firmware_sha256":r["firmware_sha256"],"config_sha256":r["config_sha256"],"portable_rtl_sha256":r["portable_rtl"]["sha256"]}),
-        &r["specification"]["tr1um"]["value"]["core"],
+        &r["specification"],
     )?;
     Ok(())
 }
@@ -299,7 +299,7 @@ fn update(a: ReportArgs) -> Result<String> {
     if destination.exists() {
         return Err("Report output must be a new directory".into());
     }
-    selection::html(&temp.path, &report)?;
+    report::html(&temp.path, &report)?;
     write_json(&temp.path.join("report.json"), &report)?;
     fs::rename(&temp.path, &destination)?;
     Ok(format!("{}\n", a.out.join("report.html").display()))

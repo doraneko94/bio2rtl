@@ -3,6 +3,7 @@ mod board;
 mod hardware;
 pub(crate) use hardware::run as report_hardware;
 mod proof;
+mod report;
 mod requirements;
 mod rtl;
 mod selection;
@@ -123,6 +124,7 @@ fn deploy(a: Args) -> Result<String> {
     let ir = read(&build.join("semantic/phase40.ir.json"))?;
     let (sv, sampled, storage) = rtl::generate(&build, io, &ir)?;
     fs::write(out.join("core.sv"), sv)?;
+    let image_bytes = image.len();
     fs::write(out.join("program.bin"), image)?;
     let hash = crate::file_hash::sha256;
     let formal = match &a.verify_events {
@@ -158,6 +160,7 @@ fn deploy(a: Args) -> Result<String> {
         "compiler_version":env!("CARGO_PKG_VERSION"),"listing_sha256":hash(&dis)?,"config_sha256":hash(&config)?,
         "firmware_sha256":firmware_hash,"independent_binary_checked":a.firmware.is_some(),"portable_rtl":{"path":"core.sv","sha256":hash(&out.join("core.sv"))?},
         "tr1um_build":"tr1um","specification":{
+            "firmware_bytes":evidence("program.bin",&json!(image_bytes)),
             "pins":evidence("compiler_io_analysis",&interface["io"]),
             "input_count":counts("direct_input"),"output_count":counts("push_pull_output"),"bidirectional_count":counts("open_drain")+counts("bidirectional_gpio"),
             "event_detectors":evidence("semantic_ir",&ir["scheduler_detectors"]),"state":evidence("implementation",&storage),
@@ -178,11 +181,11 @@ fn deploy(a: Args) -> Result<String> {
         required_pins,
         &reports,
         &json!({"firmware_sha256":report["firmware_sha256"],"config_sha256":report["config_sha256"],"portable_rtl_sha256":report["portable_rtl"]["sha256"]}),
-        &spec["standard_cells"]["core"],
+        &report["specification"],
     )?;
     hardware::attach(&mut report, &out, &a.hardware_record)?;
     write_json(&out.join("report.json"), &report)?;
-    selection::html(&out, &report)?;
+    report::html(&out, &report)?;
     if errors {
         return Err(format!(
             "one or more requested verification or FPGA stages failed; see {}/report.json",

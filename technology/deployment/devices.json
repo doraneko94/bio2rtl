@@ -4,7 +4,8 @@
     "class": "BIO",
     "source": "https://github.com/baochip/baochip-1x",
     "notes": "Native executable. Confirm loader, GPIO mapping, startup contract and pin timing on Baochip.",
-    "max_gpio": 32
+    "max_gpio": 32,
+    "instruction_ram_bytes_per_core": 4096
   },
   {
     "part": "ATtiny402",
@@ -22,14 +23,22 @@
     "class": "MCU-PIO",
     "max_gpio": 30,
     "source": "https://datasheets.raspberrypi.com/rp2040/rp2040-datasheet.pdf",
-    "notes": "PIO state machine or firmware design required; qualify pad voltage, service latency, reset and clock configuration."
+    "notes": "PIO state machine or firmware design required; qualify pad voltage, service latency, reset and clock configuration.",
+    "io_mv": [
+      1800,
+      3300
+    ]
   },
   {
     "part": "RP2350A",
     "class": "MCU-PIO",
     "max_gpio": 30,
     "source": "https://datasheets.raspberrypi.com/rp2350/rp2350-datasheet.pdf",
-    "notes": "PIO state machine or firmware design required; qualify pad voltage, service latency, reset and clock configuration."
+    "notes": "PIO state machine or firmware design required; qualify pad voltage, service latency, reset and clock configuration.",
+    "io_mv": [
+      1800,
+      3300
+    ]
   },
   {
     "part": "TCA9534",
@@ -75,7 +84,10 @@
       "input_register",
       "id_register",
       "reset_direction"
-    ]
+    ],
+    "direction_controlled_gpio": 8,
+    "fixed_signal_pins": 14,
+    "pinout_source": "https://www.ti.com/lit/ds/symlink/tca9534.pdf"
   },
   {
     "part": "MCP23008",
@@ -122,7 +134,10 @@
       "input_register",
       "id_register",
       "reset_direction"
-    ]
+    ],
+    "direction_controlled_gpio": 8,
+    "fixed_signal_pins": 15,
+    "pinout_source": "https://ww1.microchip.com/downloads/en/DeviceDoc/MCP23008-MCP23S08-Data-Sheet-20001919F.pdf#page=2"
   },
   {
     "part": "SN74HC393",
@@ -149,28 +164,37 @@
     "adaptable_properties": [
       "active_edge",
       "initial_sequence"
-    ]
+    ],
+    "direction_controlled_gpio": 0,
+    "fixed_signal_pins": 12,
+    "pinout_source": "https://www.ti.com/lit/ds/symlink/sn74hc393.pdf"
   },
   {
     "part": "xc7a35ticsg324-1L",
     "class": "FPGA",
     "source": "https://digilent.com/reference/programmable-logic/arty-a7/reference-manual",
     "profile_io_mv": 3300,
-    "notes": "LVCMOS33 evaluation board profile. Other bank supplies or pinouts require a separate build."
+    "notes": "LVCMOS33 evaluation board profile. Other bank supplies or pinouts require a separate build.",
+    "max_gpio": 210,
+    "max_gpio_source": "https://docs.amd.com/api/khub/documents/2LByHkO~nSZXcei2D55fTg/content#page=3"
   },
   {
     "part": "xc7a100tcsg324-1",
     "class": "FPGA",
     "source": "https://digilent.com/reference/programmable-logic/arty-a7/reference-manual",
     "profile_io_mv": 3300,
-    "notes": "LVCMOS33 evaluation board profile. Other bank supplies or pinouts require a separate build."
+    "notes": "LVCMOS33 evaluation board profile. Other bank supplies or pinouts require a separate build.",
+    "max_gpio": 210,
+    "max_gpio_source": "https://docs.amd.com/api/khub/documents/2LByHkO~nSZXcei2D55fTg/content#page=3"
   },
   {
     "part": "LFE5U-85F-6BG381C",
     "class": "FPGA",
     "source": "https://www.latticesemi.com/Products/FPGAandCPLD/ECP5",
     "profile_io_mv": 3300,
-    "notes": "LVCMOS33 evaluation board profile. Other bank supplies or pinouts require a separate build."
+    "notes": "LVCMOS33 evaluation board profile. Other bank supplies or pinouts require a separate build.",
+    "max_gpio": 205,
+    "max_gpio_source": "https://www.latticesemi.com/-/media/LatticeSemi/Documents/DataSheets/ECP5/FPGA-DS-02012-3-0-ECP5-ECP5G-Family-Data-Sheet.ashx?document_id=50461#page=11"
   },
   {
     "part": "TR-1um",

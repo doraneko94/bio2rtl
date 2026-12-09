@@ -74,6 +74,20 @@ pub(super) fn catalog(path: Option<&Path>) -> Result<(Value, String)> {
         {
             return Err("candidate catalog requires unique parts, class and source".into());
         }
+        for field in [
+            "max_gpio",
+            "direction_controlled_gpio",
+            "fixed_signal_pins",
+            "instruction_ram_bytes_per_core",
+            "profile_io_mv",
+            "max_bus_hz",
+        ] {
+            if let Some(v) = d.get(field)
+                && !(v.is_null() || v.is_u64())
+            {
+                return Err(format!("invalid numeric device capability: {field}").into());
+            }
+        }
         if let Some(range) = d.get("io_mv") {
             let vals: [u64; 2] = serde_json::from_value(range.clone())?;
             if vals[0] == 0 || vals[0] > vals[1] {
@@ -133,8 +147,14 @@ pub(super) fn select(
     pins: usize,
     boards: &[Value],
     design: &Value,
-    cells: &Value,
+    spec: &Value,
 ) -> Result<Value> {
+    let cells = &spec["tr1um"]["value"]["core"];
+    let gpio_lines = spec["pins"]["value"].as_array().map(|pins| {
+        pins.iter()
+            .filter(|p| p["electrical_kind"] == "bidirectional_gpio")
+            .count()
+    });
     let mut candidates = Vec::new();
     for device in list(catalog)? {
         let mut d = device.clone();
@@ -154,6 +174,21 @@ pub(super) fn select(
         if let Some(note) = d["notes"].as_str() {
             reasons.push(note.to_owned());
         }
+        // A fixed pinout provides only a physical upper bound; direction and
+        // protocol checks independently reject pins that cannot do the job.
+        let pin_capacity = if fixed && d["fixed_signal_pins"].is_u64() {
+            (
+                d["fixed_signal_pins"].as_u64(),
+                d["pinout_source"]
+                    .as_str()
+                    .unwrap_or("catalog.fixed_signal_pins"),
+            )
+        } else {
+            (
+                d["max_gpio"].as_u64(),
+                d["max_gpio_source"].as_str().unwrap_or("catalog.max_gpio"),
+            )
+        };
         let pin_check = ceiling_check(
             "Signal pins",
             "pins",
@@ -161,10 +196,12 @@ pub(super) fn select(
                 pins as u64,
                 "product_requirements.minimum_signal_pins_including_requested_reserve",
             ),
-            (d["max_gpio"].as_u64(), "catalog.max_gpio"),
+            pin_capacity,
         );
-        if let Some(n) = d["max_gpio"].as_u64() {
-            let msg = format!("{pins} required signal pins, {n} available before multiplexing");
+        if let Some(n) = pin_capacity.0 {
+            let msg = format!(
+                "{pins} required signal pins, physical pin limit {n} before role allocation"
+            );
             if pin_check["result"] == "CONFLICT" {
                 failures.push(msg);
             } else {
@@ -172,6 +209,52 @@ pub(super) fn select(
             }
         }
         let mut comparisons = vec![pin_check];
+        if class == "BIO"
+            && let Some(bytes) = spec["firmware_bytes"]["value"].as_u64()
+        {
+            let check = ceiling_check(
+                "BIO instruction RAM",
+                "B",
+                (bytes, "specification.firmware_bytes.value"),
+                (
+                    d["instruction_ram_bytes_per_core"].as_u64(),
+                    "catalog.instruction_ram_bytes_per_core",
+                ),
+            );
+            if check["result"] == "CONFLICT" {
+                failures.push(format!(
+                    "{bytes} program bytes exceed per-core instruction RAM {}",
+                    check["capability"]
+                ));
+            }
+            comparisons.push(check);
+        }
+        if let Some(count) = gpio_lines.filter(|n| *n > 0) {
+            let (limit, source) = if fixed {
+                (
+                    d["direction_controlled_gpio"].as_u64(),
+                    "catalog.direction_controlled_gpio",
+                )
+            } else {
+                (d["max_gpio"].as_u64(), "catalog.max_gpio")
+            };
+            let check = ceiling_check(
+                "Direction-controlled GPIO",
+                "pins",
+                (
+                    count as u64,
+                    "specification.pins.value[electrical_kind=bidirectional_gpio]",
+                ),
+                (limit, source),
+            );
+            if check["result"] == "CONFLICT" {
+                failures.push(format!(
+                    "{count} direction-controlled GPIO required; available {}",
+                    check["capability"]
+                ));
+            }
+            comparisons.push(check);
+        }
         if let Some(mv) = product.io_mv {
             let (range, origin) = if let Some(v) = d["profile_io_mv"].as_u64() {
                 (Some((v, v)), "catalog.profile_io_mv")
@@ -240,6 +323,21 @@ pub(super) fn select(
         }
         let mut capacity_conflict = !failures.is_empty();
         if fixed {
+            if let Some(want) = &product.function {
+                let result = match d["function"].as_str() {
+                    None => "UNKNOWN",
+                    Some(has) if has == want => "MATCH",
+                    Some(_) => "CONFLICT",
+                };
+                comparisons.push(comparison(
+                    "Function",
+                    "",
+                    (json!(want), "product_requirements.value.function"),
+                    (d["function"].clone(), "catalog.function"),
+                    "=",
+                    result,
+                ));
+            }
             match (product.function.as_deref(), d["function"].as_str()) {
                 (Some(want), Some(has)) if want != has => {
                     failures.push(format!("Device implements {has}; requested {want}"))
@@ -386,11 +484,17 @@ pub(super) fn select(
             reasons.push(format!("Board functional observation: {result} ({scope})"));
         }
         let tested_failure = observation.is_some_and(|o| o["record"]["result"] == "FAIL");
-        let status = if tested_failure {
+        let status = if !failures.is_empty() {
+            "INCOMPATIBLE"
+        } else if tested_failure {
             pending.push("Resolve the reported functional failure".into());
             "UNDETERMINED"
-        } else if !failures.is_empty() {
-            "INCOMPATIBLE"
+        } else if comparisons
+            .iter()
+            .any(|c| c["result"] == "MISSED_BY_THIS_ROUTE")
+        {
+            pending.push("Timing constraint missed by the current route".into());
+            "UNDETERMINED"
         } else if let Some(record) = qualified {
             pending.clear();
             reasons.clear();
@@ -463,6 +567,15 @@ pub(super) fn select(
         };
         d["interface_fit"] = json!({"class":category,"action":action});
         d["status"] = json!(status);
+        // Screening compares the supplied contract. Final product qualification also
+        // needs functional, electrical, timing and hardware evidence for this design.
+        d["screening"] = json!(match status {
+            "CONFIRMED" => "QUALIFIED",
+            "INCOMPATIBLE" => "EXCLUDED",
+            "UNDETERMINED" => "NEEDS_DATA",
+            _ if comparisons.iter().any(|check| check["result"] == "UNKNOWN") => "NEEDS_DATA",
+            _ => "CANDIDATE",
+        });
         d["implementation_stage"] = json!(stage);
         d["digital_implementation_status"] =
             json!(if matches!(stage, "PLACED_ROUTED" | "HARDWARE_TESTED")
@@ -487,110 +600,6 @@ pub(super) fn select(
     }
     Ok(json!(candidates))
 }
-fn escape(s: &str) -> String {
-    s.replace('&', "&amp;")
-        .replace('<', "&lt;")
-        .replace('>', "&gt;")
-        .replace('"', "&quot;")
-}
-fn display_value(value: &Value) -> String {
-    match value {
-        Value::Null => "Unknown".into(),
-        Value::String(s) => escape(s),
-        _ => escape(&value.to_string()),
-    }
-}
-
-pub(super) fn html(out: &Path, r: &Value) -> Result<()> {
-    let mut rows = String::new();
-    for board in list(&r["boards"])? {
-        rows += &format!("<tr><th>{}</th>", escape(text(&board["target"])?));
-        for k in [
-            "simulation",
-            "formal",
-            "synthesis",
-            "place_route",
-            "timing",
-            "bitstream",
-            "hardware",
-        ] {
-            if k == "hardware"
-                && let Some(o) = board.get("hardware_observation")
-            {
-                rows += &format!(
-                    "<td>{} ({}); exact bitstream {}</td>",
-                    escape(text(&o["record"]["result"])?),
-                    escape(text(&o["scope"])?),
-                    escape(text(&board[k])?)
-                );
-            } else {
-                rows += &format!("<td>{}</td>", escape(text(&board[k])?));
-            }
-        }
-        rows += "</tr>";
-    }
-    let mut candidates = String::new();
-    for c in list(&r["candidates"])? {
-        candidates += &format!(
-            "<li><b>{}</b> · {} · interface {}. {} <details><summary>Decision reasons</summary>{}</details>",
-            escape(text(&c["part"])?),
-            escape(text(&c["status"])?),
-            escape(text(&c["interface_fit"]["class"])?),
-            escape(text(&c["interface_fit"]["action"])?),
-            escape(text(&c["reason"])?)
-        );
-        candidates += "<table><tr><th>Criterion</th><th>Required or used</th><th>Rule</th><th>Candidate value</th><th>Result</th></tr>";
-        for check in list(&c["comparisons"])? {
-            // Zero-use routing resources remain in the complete machine-readable report.
-            if check["unit"] == "sites" && check["required_or_used"] == 0 {
-                continue;
-            }
-            let unit = escape(text(&check["unit"])?);
-            candidates += &format!(
-                "<tr><th>{}</th><td>{} {unit}</td><td>{}</td><td>{} {unit}</td><td>{}</td></tr>",
-                escape(text(&check["metric"])?),
-                display_value(&check["required_or_used"]),
-                escape(text(&check["rule"])?),
-                display_value(&check["capability"]),
-                escape(text(&check["result"])?)
-            );
-        }
-        candidates += "</table></li>";
-    }
-    let mapping = escape(text(&r["tr1um_equivalence"]["mapping"]["status"])?);
-    let official = &r["archived_official"];
-    let reference = if official["steady_128us"] == "PASS" {
-        format!(
-            "PASS (archived projected model, 128 µs steady-state contract); startup {}",
-            escape(text(&official["startup"])?)
-        )
-    } else {
-        escape(official["status"].as_str().unwrap_or("NOT_PROVED"))
-    };
-    let spec = &r["specification"];
-    let p = &r["product_requirements"];
-    let min_pins = p["value"]["min_signal_pins"]
-        .as_u64()
-        .map_or_else(|| "unspecified".to_owned(), |n| n.to_string());
-    let pin_budget = escape(&format!(
-        "BIO signal pins: {} input + {} output + {} bidirectional. Including board reset where selected: {}. Product minimum: {min_pins}. Required pin count (larger of design and product minimum): {}.",
-        spec["input_count"],
-        spec["output_count"],
-        spec["bidirectional_count"],
-        spec["external_signal_pins"]["value"],
-        p["minimum_signal_pins_including_requested_reserve"]
-    ));
-    let page = format!(
-        "<!doctype html><html lang=en><meta charset=utf-8><meta name=viewport content='width=device-width,initial-scale=1'><title>bio2rtl deployment</title><style>body{{font:16px system-ui;color:#182d34;max-width:72rem;margin:4vw auto;padding:1rem}}th,td{{padding:.6rem;text-align:left;border-bottom:1px solid #abc}}table{{border-collapse:collapse}}pre{{white-space:pre-wrap;overflow-wrap:anywhere}}li{{margin:.6rem 0}}</style><h1>{}</h1><p>bio2rtl — Prototype on Baochip, Deploy Anywhere</p><p>{} inputs · {} outputs · {} bidirectional pins</p><table><tr><th>FPGA</th><th>Simulation</th><th>Event proof</th><th>Synthesis</th><th>Place &amp; route</th><th>Clock timing</th><th>Bitstream</th><th>Hardware</th></tr>{rows}</table><h2>Reference and mapping</h2><p>Validated machine-code listing. TR-1um mapping {mapping}. Official BIO evidence: {reference}. Post-route netlist equivalence: NOT_TESTED. Pad speed limits: unmeasured.</p><h2>bio2spec device comparison</h2><p>{pin_budget}</p><p>Signal pins come from the design and board interface. Voltage, bus rate and protocol properties come from the supplied product requirements. Routed site counts and internal clock estimates describe this FPGA implementation. Bus rate is checked against a device bus ceiling. The TR-1um figures are mapped core usage. WITHIN_LIMIT covers one numerical limit. A conflict with the unchanged contract gives INCOMPATIBLE. CONDITIONAL indicates outstanding implementation or qualification work. UNDETERMINED flags missing evidence or an unresolved hardware failure. CONFIRMED requires independent qualification of the exact design and product contract.</p><p>A · Existing interface. B · Adaptation required. C · Outside device capability or profile. D · Insufficient evidence.</p><ul>{candidates}</ul><details><summary>Requirements and evidence</summary><pre>{}</pre></details></html>",
-        escape(text(&r["project"])?),
-        r["specification"]["input_count"],
-        r["specification"]["output_count"],
-        r["specification"]["bidirectional_count"],
-        escape(&serde_json::to_string_pretty(r)?)
-    );
-    Ok(fs::write(out.join("report.html"), page)?)
-}
-
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -636,6 +645,39 @@ mod tests {
             assert_eq!(d["interface_fit"]["class"], expected);
             assert_ne!(d["status"], "CONFIRMED");
         }
+    }
+
+    #[test]
+    fn numeric_screening_keeps_missing_data_distinct_from_capacity_failures() {
+        let product = Product {
+            io_mv: Some(3300),
+            ..Default::default()
+        };
+        let spec = json!({"firmware_bytes":{"value":58}, "pins":{"value":[
+            {"electrical_kind":"bidirectional_gpio"}, {"electrical_kind":"open_drain"}
+        ]}});
+        let db = json!([{"part":"test", "class":"BIO", "max_gpio":3,
+                        "io_mv":[1800,3300], "instruction_ram_bytes_per_core":58}]);
+        let assess = |devices: &Value| {
+            select(devices, &product, 3, &[], &Value::Null, &spec).unwrap()[0].clone()
+        };
+        let at_limit = assess(&db);
+        assert_eq!(at_limit["screening"], "CANDIDATE");
+        assert_eq!(at_limit["status"], "CONDITIONAL");
+        let gpio = at_limit["comparisons"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .find(|c| c["metric"] == "Direction-controlled GPIO")
+            .unwrap();
+        assert_eq!(gpio["required_or_used"], 1);
+        let mut changed = db.clone();
+        changed[0]["instruction_ram_bytes_per_core"] = json!(57);
+        assert_eq!(assess(&changed)["screening"], "EXCLUDED");
+        changed[0]["instruction_ram_bytes_per_core"] = Value::Null;
+        assert_eq!(assess(&changed)["screening"], "NEEDS_DATA");
+        changed[0]["max_gpio"] = json!(2);
+        assert_eq!(assess(&changed)["screening"], "EXCLUDED");
     }
 
     #[test]

@@ -1,4 +1,14 @@
-<!doctype html><html lang=en><meta charset=utf-8><meta name=viewport content='width=device-width,initial-scale=1'><title>bio2rtl deployment</title><style>body{font:16px system-ui;color:#182d34;max-width:72rem;margin:4vw auto;padding:1rem}th,td{padding:.6rem;text-align:left;border-bottom:1px solid #abc}table{border-collapse:collapse}pre{white-space:pre-wrap;overflow-wrap:anywhere}li{margin:.6rem 0}</style><h1>clock_divider_by4</h1><p>bio2rtl — Prototype on Baochip, Deploy Anywhere</p><p>1 inputs · 1 outputs · 0 bidirectional pins</p><table><tr><th>FPGA</th><th>Simulation</th><th>Event proof</th><th>Synthesis</th><th>Place &amp; route</th><th>Clock timing</th><th>Bitstream</th><th>Hardware</th></tr><tr><th>LFE5U-85F-6BG381C</th><td>PASS</td><td>PASS</td><td>PASS</td><td>PASS</td><td>PASS</td><td>PASS</td><td>PASS (REPORTED_FUNCTION_ONLY); exact bitstream NOT_TESTED</td></tr></table><h2>Reference and mapping</h2><p>Validated machine-code listing. TR-1um mapping PASS. Official BIO evidence: PASS (archived projected model, 128 µs steady-state contract); startup FAIL. Post-route netlist equivalence: NOT_TESTED. Pad speed limits: unmeasured.</p><h2>bio2spec device comparison</h2><p>BIO signal pins: 1 input + 1 output + 0 bidirectional. Including board reset where selected: 3. Product minimum: unspecified. Required pin count (larger of design and product minimum): 3.</p><p>Signal pins come from the design and board interface. Voltage, bus rate and protocol properties come from the supplied product requirements. Routed site counts and internal clock estimates describe this FPGA implementation. Bus rate is checked against a device bus ceiling. The TR-1um figures are mapped core usage. WITHIN_LIMIT covers one numerical limit. A conflict with the unchanged contract gives INCOMPATIBLE. CONDITIONAL indicates outstanding implementation or qualification work. UNDETERMINED flags missing evidence or an unresolved hardware failure. CONFIRMED requires independent qualification of the exact design and product contract.</p><p>A · Existing interface. B · Adaptation required. C · Outside device capability or profile. D · Insufficient evidence.</p><ul><li><b>Baochip-1x</b> · CONDITIONAL · interface A. Existing digital interface; outstanding product conditions are listed separately <details><summary>Decision reasons</summary>Native executable. Confirm loader, GPIO mapping, startup contract and pin timing on Baochip.. 3 required signal pins, 32 available before multiplexing. Electrical qualification at 3300 mV</details><table><tr><th>Criterion</th><th>Required or used</th><th>Rule</th><th>Candidate value</th><th>Result</th></tr><tr><th>Signal pins</th><td>3 pins</td><td>&lt;=</td><td>32 pins</td><td>WITHIN_LIMIT</td></tr><tr><th>I/O supply</th><td>3300 mV</td><td>in range</td><td>Unknown mV</td><td>UNKNOWN</td></tr></table></li><li><b>ATtiny402</b> · CONDITIONAL · interface B. Implement firmware or PIO, allocate pins, then verify arithmetic, protocol, reset and worst-case latency <details><summary>Decision reasons</summary>Firmware and peripheral allocation required; confirm package multiplexing, response latency and loaded I/O.. 3 required signal pins, 6 available before multiplexing. 3300 mV within supply/profile range 1800..5500 mV; threshold and load qualification pending</details><table><tr><th>Criterion</th><th>Required or used</th><th>Rule</th><th>Candidate value</th><th>Result</th></tr><tr><th>Signal pins</th><td>3 pins</td><td>&lt;=</td><td>6 pins</td><td>WITHIN_LIMIT</td></tr><tr><th>I/O supply</th><td>3300 mV</td><td>in range</td><td>[1800,5500] mV</td><td>WITHIN_LIMIT</td></tr></table></li><li><b>RP2040</b> · CONDITIONAL · interface B. Implement firmware or PIO, allocate pins, then verify arithmetic, protocol, reset and worst-case latency <details><summary>Decision reasons</summary>PIO state machine or firmware design required; qualify pad voltage, service latency, reset and clock configuration.. 3 required signal pins, 30 available before multiplexing. Electrical qualification at 3300 mV</details><table><tr><th>Criterion</th><th>Required or used</th><th>Rule</th><th>Candidate value</th><th>Result</th></tr><tr><th>Signal pins</th><td>3 pins</td><td>&lt;=</td><td>30 pins</td><td>WITHIN_LIMIT</td></tr><tr><th>I/O supply</th><td>3300 mV</td><td>in range</td><td>Unknown mV</td><td>UNKNOWN</td></tr></table></li><li><b>RP2350A</b> · CONDITIONAL · interface B. Implement firmware or PIO, allocate pins, then verify arithmetic, protocol, reset and worst-case latency <details><summary>Decision reasons</summary>PIO state machine or firmware design required; qualify pad voltage, service latency, reset and clock configuration.. 3 required signal pins, 30 available before multiplexing. Electrical qualification at 3300 mV</details><table><tr><th>Criterion</th><th>Required or used</th><th>Rule</th><th>Candidate value</th><th>Result</th></tr><tr><th>Signal pins</th><td>3 pins</td><td>&lt;=</td><td>30 pins</td><td>WITHIN_LIMIT</td></tr><tr><th>I/O supply</th><td>3300 mV</td><td>in range</td><td>Unknown mV</td><td>UNKNOWN</td></tr></table></li><li><b>TCA9534</b> · INCOMPATIBLE · interface C. The device implements a different function <details><summary>Decision reasons</summary>Device implements i2c-gpio-expander; requested binary-divider. 3300 mV within supply/profile range 1650..5500 mV; threshold and load qualification pending</details><table><tr><th>Criterion</th><th>Required or used</th><th>Rule</th><th>Candidate value</th><th>Result</th></tr><tr><th>Signal pins</th><td>3 pins</td><td>&lt;=</td><td>Unknown pins</td><td>UNKNOWN</td></tr><tr><th>I/O supply</th><td>3300 mV</td><td>in range</td><td>[1650,5500] mV</td><td>WITHIN_LIMIT</td></tr></table></li><li><b>MCP23008</b> · INCOMPATIBLE · interface C. The device implements a different function <details><summary>Decision reasons</summary>Device implements i2c-gpio-expander; requested binary-divider. 1.7 MHz is a family ceiling subject to supply and datasheet conditions.. 3300 mV within supply/profile range 1800..5500 mV; threshold and load qualification pending</details><table><tr><th>Criterion</th><th>Required or used</th><th>Rule</th><th>Candidate value</th><th>Result</th></tr><tr><th>Signal pins</th><td>3 pins</td><td>&lt;=</td><td>Unknown pins</td><td>UNKNOWN</td></tr><tr><th>I/O supply</th><td>3300 mV</td><td>in range</td><td>[1800,5500] mV</td><td>WITHIN_LIMIT</td></tr></table></li><li><b>SN74HC393</b> · INCOMPATIBLE · interface B. Select QB for divide-by-four. Qualify input inversion and phase correction to reproduce the required first edge; observe ripple delay. <details><summary>Decision reasons</summary>active_edge requires &quot;rising&quot;; supported [&quot;falling&quot;]. 3300 mV within supply/profile range 2000..6000 mV; threshold and load qualification pending. Supported divide_by = 4. Select QB for divide-by-four. Qualify input inversion and phase correction to reproduce the required first edge; observe ripple delay.. Unverified initial_sequence = &quot;1001&quot;</details><table><tr><th>Criterion</th><th>Required or used</th><th>Rule</th><th>Candidate value</th><th>Result</th></tr><tr><th>Signal pins</th><td>3 pins</td><td>&lt;=</td><td>Unknown pins</td><td>UNKNOWN</td></tr><tr><th>I/O supply</th><td>3300 mV</td><td>in range</td><td>[2000,6000] mV</td><td>WITHIN_LIMIT</td></tr><tr><th>active_edge</th><td>rising </td><td>in supported set</td><td>[&quot;falling&quot;] </td><td>CONFLICT</td></tr><tr><th>divide_by</th><td>4 </td><td>in supported set</td><td>[2,4,8,16] </td><td>MATCH</td></tr><tr><th>initial_sequence</th><td>1001 </td><td>in supported set</td><td>Unknown </td><td>UNKNOWN</td></tr></table></li><li><b>xc7a35ticsg324-1L</b> · CONDITIONAL · interface D. Check the complete interface, startup, electrical and timing conditions on the target <details><summary>Decision reasons</summary>LVCMOS33 evaluation board profile. Other bank supplies or pinouts require a separate build.. 3300 mV within supply/profile range 3300..3300 mV; threshold and load qualification pending. Evidence for this board: NOT_TESTED</details><table><tr><th>Criterion</th><th>Required or used</th><th>Rule</th><th>Candidate value</th><th>Result</th></tr><tr><th>Signal pins</th><td>3 pins</td><td>&lt;=</td><td>Unknown pins</td><td>UNKNOWN</td></tr><tr><th>I/O supply</th><td>3300 mV</td><td>in range</td><td>[3300,3300] mV</td><td>WITHIN_LIMIT</td></tr></table></li><li><b>xc7a100tcsg324-1</b> · CONDITIONAL · interface D. Check the complete interface, startup, electrical and timing conditions on the target <details><summary>Decision reasons</summary>LVCMOS33 evaluation board profile. Other bank supplies or pinouts require a separate build.. 3300 mV within supply/profile range 3300..3300 mV; threshold and load qualification pending. Evidence for this board: NOT_TESTED</details><table><tr><th>Criterion</th><th>Required or used</th><th>Rule</th><th>Candidate value</th><th>Result</th></tr><tr><th>Signal pins</th><td>3 pins</td><td>&lt;=</td><td>Unknown pins</td><td>UNKNOWN</td></tr><tr><th>I/O supply</th><td>3300 mV</td><td>in range</td><td>[3300,3300] mV</td><td>WITHIN_LIMIT</td></tr></table></li><li><b>LFE5U-85F-6BG381C</b> · CONDITIONAL · interface A. Existing digital interface; outstanding product conditions are listed separately <details><summary>Decision reasons</summary>LVCMOS33 evaluation board profile. Other bank supplies or pinouts require a separate build.. 3300 mV within supply/profile range 3300..3300 mV; threshold and load qualification pending. Evidence for this board: PLACED_ROUTED. Board functional observation: PASS (REPORTED_FUNCTION_ONLY)</details><table><tr><th>Criterion</th><th>Required or used</th><th>Rule</th><th>Candidate value</th><th>Result</th></tr><tr><th>Signal pins</th><td>3 pins</td><td>&lt;=</td><td>Unknown pins</td><td>UNKNOWN</td></tr><tr><th>I/O supply</th><td>3300 mV</td><td>in range</td><td>[3300,3300] mV</td><td>WITHIN_LIMIT</td></tr><tr><th>DCCA</th><td>1 sites</td><td>&lt;=</td><td>56 sites</td><td>WITHIN_LIMIT</td></tr><tr><th>TRELLIS_COMB</th><td>6 sites</td><td>&lt;=</td><td>83640 sites</td><td>WITHIN_LIMIT</td></tr><tr><th>TRELLIS_FF</th><td>3 sites</td><td>&lt;=</td><td>83640 sites</td><td>WITHIN_LIMIT</td></tr><tr><th>TRELLIS_IO</th><td>3 sites</td><td>&lt;=</td><td>365 sites</td><td>WITHIN_LIMIT</td></tr><tr><th>Internal clock event_clk</th><td>1 MHz</td><td>&lt;=</td><td>568.82818603515625 MHz</td><td>WITHIN_LIMIT</td></tr></table></li><li><b>TR-1um</b> · CONDITIONAL · interface D. Check the complete interface, startup, electrical and timing conditions on the target <details><summary>Decision reasons</summary>Custom fabrication option. Standard-cell area excludes pads, routing, die margin and manufacturing cost.. Mapped core: 12 cells, 42862.22 um2 of standard cells. Die area and fabrication price unconfirmed. Electrical qualification at 3300 mV</details><table><tr><th>Criterion</th><th>Required or used</th><th>Rule</th><th>Candidate value</th><th>Result</th></tr><tr><th>Signal pins</th><td>3 pins</td><td>&lt;=</td><td>Unknown pins</td><td>UNKNOWN</td></tr><tr><th>I/O supply</th><td>3300 mV</td><td>in range</td><td>Unknown mV</td><td>UNKNOWN</td></tr><tr><th>Mapped core cells</th><td>12 cells</td><td>mapped implementation</td><td>Unknown cells</td><td>USAGE_ONLY</td></tr><tr><th>Mapped core area</th><td>42862.22 µm²</td><td>mapped implementation</td><td>Unknown µm²</td><td>USAGE_ONLY</td></tr></table></li></ul><details><summary>Requirements and evidence</summary><pre>{
+<!doctype html><html lang="ja"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>clock_divider_by4 · bio2spec</title><style>:root{color-scheme:light;font:15px/1.5 system-ui,sans-serif;color:#1c333c;background:#f8fafb}
+*{box-sizing:border-box}body{margin:0}main{max-width:78rem;margin:auto;padding:2rem clamp(1rem,4vw,3rem)}
+header{border-bottom:2px solid #1a625b;padding-bottom:1rem}header span{color:#21675e;font-weight:700}h1{font-size:1.8rem;margin:.2rem 0}header p{margin:0;color:#445b62}
+h2{font-size:1.15rem;margin:1.5rem 0 .55rem}small{font-size:.82rem;font-weight:500;color:#455c64}
+dl{display:flex;flex-wrap:wrap;gap:.65rem 2rem;margin:.3rem 0}dt{font-size:.85rem;color:#475d64}dd{margin:0;font-weight:650;font-variant-numeric:tabular-nums}.design dd{font-size:1.4rem}.contract{margin-top:.8rem}
+.scroll{overflow:auto}table{width:100%;border-collapse:collapse;background:white;font-size:.93rem}
+th,td{text-align:left;padding:.5rem .7rem;border-bottom:1px solid #d8e2e3}thead th{background:#eaf0f1;white-space:nowrap;font-weight:650}th small{display:block}th[scope=row]{font-weight:600;white-space:nowrap}
+.num,td strong{white-space:nowrap;font-variant-numeric:tabular-nums}.ok{color:#126044}.no{color:#9e3427}.maybe{color:#705015}.unknown,.key{color:#52646b}
+.key{font-size:.84rem;margin:.5rem 0 1.3rem}details{margin:.6rem 0}summary{cursor:pointer;width:fit-content;color:#225a60}ul{padding-left:1.3rem}li{list-style:none}li details{overflow:auto}pre{white-space:pre-wrap;overflow-wrap:anywhere}a{color:inherit}
+@media(max-width:600px){main{padding:.85rem}th,td{padding:.4rem}.num{font-size:.86rem}}
+</style><main><header><span>bio2spec</span><h1>チップ置換評価</h1><p>clock_divider_by4</p></header><section class=design><h2>BIO解析</h2><dl><div><dt>入力</dt><dd>1 <small>本</small></dd></div><div><dt>出力</dt><dd>1 <small>本</small></dd></div><div><dt>双方向</dt><dd>0 <small>本</small></dd></div><div><dt>機械語</dt><dd>58 <small>B</small></dd></div><div><dt>TR-1um 記憶素子</dt><dd>3 <small>FF</small></dd></div></dl></section><details class=contract><summary>製品要求　分周比 4　計数エッジ 立上り</summary><dl><div><dt>active_edge</dt><dd>立上り</dd></div><div><dt>divide_by</dt><dd>4</dd></div><div><dt>initial_sequence</dt><dd>1001</dd></div></dl></details><h2>候補一覧 <small>11件</small></h2><div class=scroll><table id=candidates><thead><tr><th scope=col>型番</th><th scope=col>判定</th><th scope=col>信号端子<small>必要 3 本</small></th><th scope=col>I/O電源<small>必要 3300 mV</small></th><th scope=col>分周比<small>必要 4 </small></th><th scope=col>判定の理由</th></tr></thead><tbody><tr><th scope=row>ATtiny402</th><td><strong class=ok>候補</strong></td><td class="num ok">✓ 6</td><td class="num ok">✓ 1800–5500</td><td class=unknown>—</td><td>ソフト実装・応答時間の確認が必要</td></tr><tr><th scope=row>RP2040</th><td><strong class=ok>候補</strong></td><td class="num ok">✓ 30</td><td class="num ok">✓ 1800–3300</td><td class=unknown>—</td><td>ソフト実装・応答時間の確認が必要</td></tr><tr><th scope=row>RP2350A</th><td><strong class=ok>候補</strong></td><td class="num ok">✓ 30</td><td class="num ok">✓ 1800–3300</td><td class=unknown>—</td><td>ソフト実装・応答時間の確認が必要</td></tr><tr><th scope=row>xc7a35ticsg324-1L</th><td><strong class=ok>候補</strong></td><td class="num ok">✓ 210</td><td class="num ok">✓ 3300</td><td class=unknown>—</td><td>対象型番での実装を要確認</td></tr><tr><th scope=row>xc7a100tcsg324-1</th><td><strong class=ok>候補</strong></td><td class="num ok">✓ 210</td><td class="num ok">✓ 3300</td><td class=unknown>—</td><td>対象型番での実装を要確認</td></tr><tr><th scope=row>LFE5U-85F-6BG381C</th><td><strong class=ok>候補</strong></td><td class="num ok">✓ 205</td><td class="num ok">✓ 3300</td><td class=unknown>—</td><td>実機機能確認済み・端子限界は未測定</td></tr><tr><th scope=row>Baochip-1x</th><td><strong class=unknown>要確認</strong></td><td class="num ok">✓ 32</td><td class="num unknown">? 未確認</td><td class=unknown>—</td><td>I/O電源の仕様が未確認</td></tr><tr><th scope=row>TR-1um</th><td><strong class=unknown>要確認</strong></td><td class="num unknown">? 未確認</td><td class="num unknown">? 未確認</td><td class=unknown>—</td><td>信号端子の仕様が未確認</td></tr><tr><th scope=row>TCA9534</th><td><strong class=no>除外</strong></td><td class="num ok">✓ 14</td><td class="num ok">✓ 1650–5500</td><td class=unknown>—</td><td>機能　必要 分周器 / 仕様 I²Cエキスパンダ</td></tr><tr><th scope=row>MCP23008</th><td><strong class=no>除外</strong></td><td class="num ok">✓ 15</td><td class="num ok">✓ 1800–5500</td><td class=unknown>—</td><td>機能　必要 分周器 / 仕様 I²Cエキスパンダ</td></tr><tr><th scope=row>SN74HC393</th><td><strong class=no>除外</strong></td><td class="num ok">✓ 12</td><td class="num ok">✓ 2000–6000</td><td class="num ok">✓ 2, 4, 8, 16</td><td>計数エッジ　必要 立上り / 仕様 立下り</td></tr></tbody></table></div><p class=key>候補＝比較条件を満足。適合＝製品条件まで検証済み。<br>✓ 条件内　× 不足・不一致　? 未確認　— 比較なし。端子数はパッケージ上限（専用端子を含む）。</p><details><summary>型番別の全比較値</summary><ul><li><details><summary>Baochip-1x · CONDITIONAL</summary><table><tr><th>Criterion</th><th>Required or used</th><th>Rule</th><th>Candidate value</th><th>Result</th></tr><tr><th>Signal pins</th><td>3 pins</td><td>&lt;=</td><td>32 pins</td><td>WITHIN_LIMIT</td></tr><tr><th>BIO instruction RAM</th><td>58 B</td><td>&lt;=</td><td>4096 B</td><td>WITHIN_LIMIT</td></tr><tr><th>I/O supply</th><td>3300 mV</td><td>in range</td><td>Unknown mV</td><td>UNKNOWN</td></tr></table><p>Existing digital interface; outstanding product conditions are listed separately</p></details></li><li><details><summary>ATtiny402 · CONDITIONAL</summary><table><tr><th>Criterion</th><th>Required or used</th><th>Rule</th><th>Candidate value</th><th>Result</th></tr><tr><th>Signal pins</th><td>3 pins</td><td>&lt;=</td><td>6 pins</td><td>WITHIN_LIMIT</td></tr><tr><th>I/O supply</th><td>3300 mV</td><td>in range</td><td>[1800,5500] mV</td><td>WITHIN_LIMIT</td></tr></table><p>Implement firmware or PIO, allocate pins, then verify arithmetic, protocol, reset and worst-case latency</p></details></li><li><details><summary>RP2040 · CONDITIONAL</summary><table><tr><th>Criterion</th><th>Required or used</th><th>Rule</th><th>Candidate value</th><th>Result</th></tr><tr><th>Signal pins</th><td>3 pins</td><td>&lt;=</td><td>30 pins</td><td>WITHIN_LIMIT</td></tr><tr><th>I/O supply</th><td>3300 mV</td><td>in range</td><td>[1800,3300] mV</td><td>WITHIN_LIMIT</td></tr></table><p>Implement firmware or PIO, allocate pins, then verify arithmetic, protocol, reset and worst-case latency</p></details></li><li><details><summary>RP2350A · CONDITIONAL</summary><table><tr><th>Criterion</th><th>Required or used</th><th>Rule</th><th>Candidate value</th><th>Result</th></tr><tr><th>Signal pins</th><td>3 pins</td><td>&lt;=</td><td>30 pins</td><td>WITHIN_LIMIT</td></tr><tr><th>I/O supply</th><td>3300 mV</td><td>in range</td><td>[1800,3300] mV</td><td>WITHIN_LIMIT</td></tr></table><p>Implement firmware or PIO, allocate pins, then verify arithmetic, protocol, reset and worst-case latency</p></details></li><li><details><summary>TCA9534 · INCOMPATIBLE</summary><table><tr><th>Criterion</th><th>Required or used</th><th>Rule</th><th>Candidate value</th><th>Result</th></tr><tr><th>Signal pins</th><td>3 pins</td><td>&lt;=</td><td>14 pins</td><td>WITHIN_LIMIT</td></tr><tr><th>I/O supply</th><td>3300 mV</td><td>in range</td><td>[1650,5500] mV</td><td>WITHIN_LIMIT</td></tr><tr><th>Function</th><td>binary-divider </td><td>=</td><td>i2c-gpio-expander </td><td>CONFLICT</td></tr></table><p>The device implements a different function</p></details></li><li><details><summary>MCP23008 · INCOMPATIBLE</summary><table><tr><th>Criterion</th><th>Required or used</th><th>Rule</th><th>Candidate value</th><th>Result</th></tr><tr><th>Signal pins</th><td>3 pins</td><td>&lt;=</td><td>15 pins</td><td>WITHIN_LIMIT</td></tr><tr><th>I/O supply</th><td>3300 mV</td><td>in range</td><td>[1800,5500] mV</td><td>WITHIN_LIMIT</td></tr><tr><th>Function</th><td>binary-divider </td><td>=</td><td>i2c-gpio-expander </td><td>CONFLICT</td></tr></table><p>The device implements a different function</p></details></li><li><details><summary>SN74HC393 · INCOMPATIBLE</summary><table><tr><th>Criterion</th><th>Required or used</th><th>Rule</th><th>Candidate value</th><th>Result</th></tr><tr><th>Signal pins</th><td>3 pins</td><td>&lt;=</td><td>12 pins</td><td>WITHIN_LIMIT</td></tr><tr><th>I/O supply</th><td>3300 mV</td><td>in range</td><td>[2000,6000] mV</td><td>WITHIN_LIMIT</td></tr><tr><th>Function</th><td>binary-divider </td><td>=</td><td>binary-divider </td><td>MATCH</td></tr><tr><th>active_edge</th><td>rising </td><td>in supported set</td><td>[&quot;falling&quot;] </td><td>CONFLICT</td></tr><tr><th>divide_by</th><td>4 </td><td>in supported set</td><td>[2,4,8,16] </td><td>MATCH</td></tr><tr><th>initial_sequence</th><td>1001 </td><td>in supported set</td><td>Unknown </td><td>UNKNOWN</td></tr></table><p>Select QB for divide-by-four. Qualify input inversion and phase correction to reproduce the required first edge; observe ripple delay.</p></details></li><li><details><summary>xc7a35ticsg324-1L · CONDITIONAL</summary><table><tr><th>Criterion</th><th>Required or used</th><th>Rule</th><th>Candidate value</th><th>Result</th></tr><tr><th>Signal pins</th><td>3 pins</td><td>&lt;=</td><td>210 pins</td><td>WITHIN_LIMIT</td></tr><tr><th>I/O supply</th><td>3300 mV</td><td>in range</td><td>[3300,3300] mV</td><td>WITHIN_LIMIT</td></tr></table><p>Check the complete interface, startup, electrical and timing conditions on the target</p></details></li><li><details><summary>xc7a100tcsg324-1 · CONDITIONAL</summary><table><tr><th>Criterion</th><th>Required or used</th><th>Rule</th><th>Candidate value</th><th>Result</th></tr><tr><th>Signal pins</th><td>3 pins</td><td>&lt;=</td><td>210 pins</td><td>WITHIN_LIMIT</td></tr><tr><th>I/O supply</th><td>3300 mV</td><td>in range</td><td>[3300,3300] mV</td><td>WITHIN_LIMIT</td></tr></table><p>Check the complete interface, startup, electrical and timing conditions on the target</p></details></li><li><details><summary>LFE5U-85F-6BG381C · CONDITIONAL</summary><table><tr><th>Criterion</th><th>Required or used</th><th>Rule</th><th>Candidate value</th><th>Result</th></tr><tr><th>Signal pins</th><td>3 pins</td><td>&lt;=</td><td>205 pins</td><td>WITHIN_LIMIT</td></tr><tr><th>I/O supply</th><td>3300 mV</td><td>in range</td><td>[3300,3300] mV</td><td>WITHIN_LIMIT</td></tr><tr><th>DCCA</th><td>1 sites</td><td>&lt;=</td><td>56 sites</td><td>WITHIN_LIMIT</td></tr><tr><th>TRELLIS_COMB</th><td>6 sites</td><td>&lt;=</td><td>83640 sites</td><td>WITHIN_LIMIT</td></tr><tr><th>TRELLIS_FF</th><td>3 sites</td><td>&lt;=</td><td>83640 sites</td><td>WITHIN_LIMIT</td></tr><tr><th>TRELLIS_IO</th><td>3 sites</td><td>&lt;=</td><td>365 sites</td><td>WITHIN_LIMIT</td></tr><tr><th>Internal clock event_clk</th><td>1 MHz</td><td>&lt;=</td><td>568.82818603515625 MHz</td><td>WITHIN_LIMIT</td></tr></table><p>Existing digital interface; outstanding product conditions are listed separately</p></details></li><li><details><summary>TR-1um · CONDITIONAL</summary><table><tr><th>Criterion</th><th>Required or used</th><th>Rule</th><th>Candidate value</th><th>Result</th></tr><tr><th>Signal pins</th><td>3 pins</td><td>&lt;=</td><td>Unknown pins</td><td>UNKNOWN</td></tr><tr><th>I/O supply</th><td>3300 mV</td><td>in range</td><td>Unknown mV</td><td>UNKNOWN</td></tr><tr><th>Mapped core cells</th><td>12 cells</td><td>mapped implementation</td><td>Unknown cells</td><td>USAGE_ONLY</td></tr><tr><th>Mapped core area</th><td>42862.22 µm²</td><td>mapped implementation</td><td>Unknown µm²</td><td>USAGE_ONLY</td></tr></table><p>Check the complete interface, startup, electrical and timing conditions on the target</p></details></li></ul></details><details><summary>回路の生成・検証結果</summary><h3>LFE5U-85F-6BG381C</h3><dl><div><dt>シミュレーション</dt><dd>PASS</dd></div><div><dt>RTL形式検証</dt><dd>PASS</dd></div><div><dt>合成</dt><dd>PASS</dd></div><div><dt>配置配線</dt><dd>PASS</dd></div><div><dt>タイミング解析</dt><dd>PASS</dd></div><div><dt>ビットストリーム</dt><dd>PASS</dd></div><div><dt>特定bitの実機検査</dt><dd>NOT_TESTED</dd></div><div><dt>実機報告</dt><dd>PASS · REPORTED_FUNCTION_ONLY</dd></div></dl><p>TR-1um PASS · 公式BIO比較 定常、射影モデル、128 µs条件 PASS / 起動 FAIL · 配置配線後の形式等価性 NOT_TESTED · 端子速度の限界 未測定</p></details><details><summary>JSON・出典</summary><pre>{
   &quot;archived_official&quot;: {
     &quot;contract_sha256&quot;: &quot;9acdcc7b646cae9ffa884f8ffbb57676e7f37c031d422dd8aaf228f78b810acf&quot;,
     &quot;firmware_sha256&quot;: &quot;df0f0399b3d4580861a1b88b9827ed78f4092cda5faa9608635904049efc0d79&quot;,
@@ -621,6 +631,16 @@
           &quot;unit&quot;: &quot;pins&quot;
         },
         {
+          &quot;capability&quot;: 4096,
+          &quot;capability_source&quot;: &quot;catalog.instruction_ram_bytes_per_core&quot;,
+          &quot;metric&quot;: &quot;BIO instruction RAM&quot;,
+          &quot;required_or_used&quot;: 58,
+          &quot;required_or_used_source&quot;: &quot;specification.firmware_bytes.value&quot;,
+          &quot;result&quot;: &quot;WITHIN_LIMIT&quot;,
+          &quot;rule&quot;: &quot;&lt;=&quot;,
+          &quot;unit&quot;: &quot;B&quot;
+        },
+        {
           &quot;capability&quot;: null,
           &quot;capability_source&quot;: &quot;catalog.io_mv&quot;,
           &quot;metric&quot;: &quot;I/O supply&quot;,
@@ -634,6 +654,7 @@
       &quot;conflicts&quot;: [],
       &quot;digital_implementation_status&quot;: &quot;UNDETERMINED&quot;,
       &quot;implementation_stage&quot;: &quot;NOT_TESTED&quot;,
+      &quot;instruction_ram_bytes_per_core&quot;: 4096,
       &quot;interface_fit&quot;: {
         &quot;action&quot;: &quot;Existing digital interface; outstanding product conditions are listed separately&quot;,
         &quot;class&quot;: &quot;A&quot;
@@ -641,7 +662,8 @@
       &quot;max_gpio&quot;: 32,
       &quot;notes&quot;: &quot;Native executable. Confirm loader, GPIO mapping, startup contract and pin timing on Baochip.&quot;,
       &quot;part&quot;: &quot;Baochip-1x&quot;,
-      &quot;reason&quot;: &quot;Native executable. Confirm loader, GPIO mapping, startup contract and pin timing on Baochip.. 3 required signal pins, 32 available before multiplexing. Electrical qualification at 3300 mV&quot;,
+      &quot;reason&quot;: &quot;Native executable. Confirm loader, GPIO mapping, startup contract and pin timing on Baochip.. 3 required signal pins, physical pin limit 32 before role allocation. Electrical qualification at 3300 mV&quot;,
+      &quot;screening&quot;: &quot;NEEDS_DATA&quot;,
       &quot;source&quot;: &quot;https://github.com/baochip/baochip-1x&quot;,
       &quot;status&quot;: &quot;CONDITIONAL&quot;,
       &quot;unverified&quot;: [
@@ -689,7 +711,8 @@
       &quot;max_gpio&quot;: 6,
       &quot;notes&quot;: &quot;Firmware and peripheral allocation required; confirm package multiplexing, response latency and loaded I/O.&quot;,
       &quot;part&quot;: &quot;ATtiny402&quot;,
-      &quot;reason&quot;: &quot;Firmware and peripheral allocation required; confirm package multiplexing, response latency and loaded I/O.. 3 required signal pins, 6 available before multiplexing. 3300 mV within supply/profile range 1800..5500 mV; threshold and load qualification pending&quot;,
+      &quot;reason&quot;: &quot;Firmware and peripheral allocation required; confirm package multiplexing, response latency and loaded I/O.. 3 required signal pins, physical pin limit 6 before role allocation. 3300 mV within supply/profile range 1800..5500 mV; threshold and load qualification pending&quot;,
+      &quot;screening&quot;: &quot;CANDIDATE&quot;,
       &quot;source&quot;: &quot;https://www.microchip.com/en-us/product/attiny402&quot;,
       &quot;status&quot;: &quot;CONDITIONAL&quot;,
       &quot;unverified&quot;: []
@@ -708,12 +731,15 @@
           &quot;unit&quot;: &quot;pins&quot;
         },
         {
-          &quot;capability&quot;: null,
+          &quot;capability&quot;: [
+            1800,
+            3300
+          ],
           &quot;capability_source&quot;: &quot;catalog.io_mv&quot;,
           &quot;metric&quot;: &quot;I/O supply&quot;,
           &quot;required_or_used&quot;: 3300,
           &quot;required_or_used_source&quot;: &quot;product_requirements.value.io_mv&quot;,
-          &quot;result&quot;: &quot;UNKNOWN&quot;,
+          &quot;result&quot;: &quot;WITHIN_LIMIT&quot;,
           &quot;rule&quot;: &quot;in range&quot;,
           &quot;unit&quot;: &quot;mV&quot;
         }
@@ -725,15 +751,18 @@
         &quot;action&quot;: &quot;Implement firmware or PIO, allocate pins, then verify arithmetic, protocol, reset and worst-case latency&quot;,
         &quot;class&quot;: &quot;B&quot;
       },
+      &quot;io_mv&quot;: [
+        1800,
+        3300
+      ],
       &quot;max_gpio&quot;: 30,
       &quot;notes&quot;: &quot;PIO state machine or firmware design required; qualify pad voltage, service latency, reset and clock configuration.&quot;,
       &quot;part&quot;: &quot;RP2040&quot;,
-      &quot;reason&quot;: &quot;PIO state machine or firmware design required; qualify pad voltage, service latency, reset and clock configuration.. 3 required signal pins, 30 available before multiplexing. Electrical qualification at 3300 mV&quot;,
+      &quot;reason&quot;: &quot;PIO state machine or firmware design required; qualify pad voltage, service latency, reset and clock configuration.. 3 required signal pins, physical pin limit 30 before role allocation. 3300 mV within supply/profile range 1800..3300 mV; threshold and load qualification pending&quot;,
+      &quot;screening&quot;: &quot;CANDIDATE&quot;,
       &quot;source&quot;: &quot;https://datasheets.raspberrypi.com/rp2040/rp2040-datasheet.pdf&quot;,
       &quot;status&quot;: &quot;CONDITIONAL&quot;,
-      &quot;unverified&quot;: [
-        &quot;Electrical qualification at 3300 mV&quot;
-      ]
+      &quot;unverified&quot;: []
     },
     {
       &quot;class&quot;: &quot;MCU-PIO&quot;,
@@ -749,12 +778,15 @@
           &quot;unit&quot;: &quot;pins&quot;
         },
         {
-          &quot;capability&quot;: null,
+          &quot;capability&quot;: [
+            1800,
+            3300
+          ],
           &quot;capability_source&quot;: &quot;catalog.io_mv&quot;,
           &quot;metric&quot;: &quot;I/O supply&quot;,
           &quot;required_or_used&quot;: 3300,
           &quot;required_or_used_source&quot;: &quot;product_requirements.value.io_mv&quot;,
-          &quot;result&quot;: &quot;UNKNOWN&quot;,
+          &quot;result&quot;: &quot;WITHIN_LIMIT&quot;,
           &quot;rule&quot;: &quot;in range&quot;,
           &quot;unit&quot;: &quot;mV&quot;
         }
@@ -766,15 +798,18 @@
         &quot;action&quot;: &quot;Implement firmware or PIO, allocate pins, then verify arithmetic, protocol, reset and worst-case latency&quot;,
         &quot;class&quot;: &quot;B&quot;
       },
+      &quot;io_mv&quot;: [
+        1800,
+        3300
+      ],
       &quot;max_gpio&quot;: 30,
       &quot;notes&quot;: &quot;PIO state machine or firmware design required; qualify pad voltage, service latency, reset and clock configuration.&quot;,
       &quot;part&quot;: &quot;RP2350A&quot;,
-      &quot;reason&quot;: &quot;PIO state machine or firmware design required; qualify pad voltage, service latency, reset and clock configuration.. 3 required signal pins, 30 available before multiplexing. Electrical qualification at 3300 mV&quot;,
+      &quot;reason&quot;: &quot;PIO state machine or firmware design required; qualify pad voltage, service latency, reset and clock configuration.. 3 required signal pins, physical pin limit 30 before role allocation. 3300 mV within supply/profile range 1800..3300 mV; threshold and load qualification pending&quot;,
+      &quot;screening&quot;: &quot;CANDIDATE&quot;,
       &quot;source&quot;: &quot;https://datasheets.raspberrypi.com/rp2350/rp2350-datasheet.pdf&quot;,
       &quot;status&quot;: &quot;CONDITIONAL&quot;,
-      &quot;unverified&quot;: [
-        &quot;Electrical qualification at 3300 mV&quot;
-      ]
+      &quot;unverified&quot;: []
     },
     {
       &quot;adaptable_properties&quot;: [
@@ -789,12 +824,12 @@
       &quot;class&quot;: &quot;fixed-function&quot;,
       &quot;comparisons&quot;: [
         {
-          &quot;capability&quot;: null,
-          &quot;capability_source&quot;: &quot;catalog.max_gpio&quot;,
+          &quot;capability&quot;: 14,
+          &quot;capability_source&quot;: &quot;https://www.ti.com/lit/ds/symlink/tca9534.pdf&quot;,
           &quot;metric&quot;: &quot;Signal pins&quot;,
           &quot;required_or_used&quot;: 3,
           &quot;required_or_used_source&quot;: &quot;product_requirements.minimum_signal_pins_including_requested_reserve&quot;,
-          &quot;result&quot;: &quot;UNKNOWN&quot;,
+          &quot;result&quot;: &quot;WITHIN_LIMIT&quot;,
           &quot;rule&quot;: &quot;&lt;=&quot;,
           &quot;unit&quot;: &quot;pins&quot;
         },
@@ -810,12 +845,24 @@
           &quot;result&quot;: &quot;WITHIN_LIMIT&quot;,
           &quot;rule&quot;: &quot;in range&quot;,
           &quot;unit&quot;: &quot;mV&quot;
+        },
+        {
+          &quot;capability&quot;: &quot;i2c-gpio-expander&quot;,
+          &quot;capability_source&quot;: &quot;catalog.function&quot;,
+          &quot;metric&quot;: &quot;Function&quot;,
+          &quot;required_or_used&quot;: &quot;binary-divider&quot;,
+          &quot;required_or_used_source&quot;: &quot;product_requirements.value.function&quot;,
+          &quot;result&quot;: &quot;CONFLICT&quot;,
+          &quot;rule&quot;: &quot;=&quot;,
+          &quot;unit&quot;: &quot;&quot;
         }
       ],
       &quot;conflicts&quot;: [
         &quot;Device implements i2c-gpio-expander; requested binary-divider&quot;
       ],
       &quot;digital_implementation_status&quot;: &quot;UNDETERMINED&quot;,
+      &quot;direction_controlled_gpio&quot;: 8,
+      &quot;fixed_signal_pins&quot;: 14,
       &quot;function&quot;: &quot;i2c-gpio-expander&quot;,
       &quot;implementation_stage&quot;: &quot;NOT_TESTED&quot;,
       &quot;interface&quot;: &quot;I2C; 8 GPIO; input, output, polarity and configuration registers&quot;,
@@ -829,6 +876,7 @@
       ],
       &quot;max_bus_hz&quot;: 400000,
       &quot;part&quot;: &quot;TCA9534&quot;,
+      &quot;pinout_source&quot;: &quot;https://www.ti.com/lit/ds/symlink/tca9534.pdf&quot;,
       &quot;properties&quot;: {
         &quot;address_7bit&quot;: [
           32,
@@ -854,7 +902,8 @@
           &quot;inputs&quot;
         ]
       },
-      &quot;reason&quot;: &quot;Device implements i2c-gpio-expander; requested binary-divider. 3300 mV within supply/profile range 1650..5500 mV; threshold and load qualification pending&quot;,
+      &quot;reason&quot;: &quot;Device implements i2c-gpio-expander; requested binary-divider. 3 required signal pins, physical pin limit 14 before role allocation. 3300 mV within supply/profile range 1650..5500 mV; threshold and load qualification pending&quot;,
+      &quot;screening&quot;: &quot;EXCLUDED&quot;,
       &quot;source&quot;: &quot;https://www.ti.com/product/TCA9534&quot;,
       &quot;status&quot;: &quot;INCOMPATIBLE&quot;,
       &quot;unverified&quot;: []
@@ -872,12 +921,12 @@
       &quot;class&quot;: &quot;fixed-function&quot;,
       &quot;comparisons&quot;: [
         {
-          &quot;capability&quot;: null,
-          &quot;capability_source&quot;: &quot;catalog.max_gpio&quot;,
+          &quot;capability&quot;: 15,
+          &quot;capability_source&quot;: &quot;https://ww1.microchip.com/downloads/en/DeviceDoc/MCP23008-MCP23S08-Data-Sheet-20001919F.pdf#page=2&quot;,
           &quot;metric&quot;: &quot;Signal pins&quot;,
           &quot;required_or_used&quot;: 3,
           &quot;required_or_used_source&quot;: &quot;product_requirements.minimum_signal_pins_including_requested_reserve&quot;,
-          &quot;result&quot;: &quot;UNKNOWN&quot;,
+          &quot;result&quot;: &quot;WITHIN_LIMIT&quot;,
           &quot;rule&quot;: &quot;&lt;=&quot;,
           &quot;unit&quot;: &quot;pins&quot;
         },
@@ -893,12 +942,24 @@
           &quot;result&quot;: &quot;WITHIN_LIMIT&quot;,
           &quot;rule&quot;: &quot;in range&quot;,
           &quot;unit&quot;: &quot;mV&quot;
+        },
+        {
+          &quot;capability&quot;: &quot;i2c-gpio-expander&quot;,
+          &quot;capability_source&quot;: &quot;catalog.function&quot;,
+          &quot;metric&quot;: &quot;Function&quot;,
+          &quot;required_or_used&quot;: &quot;binary-divider&quot;,
+          &quot;required_or_used_source&quot;: &quot;product_requirements.value.function&quot;,
+          &quot;result&quot;: &quot;CONFLICT&quot;,
+          &quot;rule&quot;: &quot;=&quot;,
+          &quot;unit&quot;: &quot;&quot;
         }
       ],
       &quot;conflicts&quot;: [
         &quot;Device implements i2c-gpio-expander; requested binary-divider&quot;
       ],
       &quot;digital_implementation_status&quot;: &quot;UNDETERMINED&quot;,
+      &quot;direction_controlled_gpio&quot;: 8,
+      &quot;fixed_signal_pins&quot;: 15,
       &quot;function&quot;: &quot;i2c-gpio-expander&quot;,
       &quot;implementation_stage&quot;: &quot;NOT_TESTED&quot;,
       &quot;interface&quot;: &quot;I2C; 8 GPIO; device-specific register map&quot;,
@@ -913,6 +974,7 @@
       &quot;max_bus_hz&quot;: 1700000,
       &quot;notes&quot;: &quot;1.7 MHz is a family ceiling subject to supply and datasheet conditions.&quot;,
       &quot;part&quot;: &quot;MCP23008&quot;,
+      &quot;pinout_source&quot;: &quot;https://ww1.microchip.com/downloads/en/DeviceDoc/MCP23008-MCP23S08-Data-Sheet-20001919F.pdf#page=2&quot;,
       &quot;properties&quot;: {
         &quot;address_7bit&quot;: [
           32,
@@ -938,7 +1000,8 @@
           &quot;inputs&quot;
         ]
       },
-      &quot;reason&quot;: &quot;Device implements i2c-gpio-expander; requested binary-divider. 1.7 MHz is a family ceiling subject to supply and datasheet conditions.. 3300 mV within supply/profile range 1800..5500 mV; threshold and load qualification pending&quot;,
+      &quot;reason&quot;: &quot;Device implements i2c-gpio-expander; requested binary-divider. 1.7 MHz is a family ceiling subject to supply and datasheet conditions.. 3 required signal pins, physical pin limit 15 before role allocation. 3300 mV within supply/profile range 1800..5500 mV; threshold and load qualification pending&quot;,
+      &quot;screening&quot;: &quot;EXCLUDED&quot;,
       &quot;source&quot;: &quot;https://www.microchip.com/en-us/product/MCP23008&quot;,
       &quot;status&quot;: &quot;INCOMPATIBLE&quot;,
       &quot;unverified&quot;: []
@@ -952,12 +1015,12 @@
       &quot;class&quot;: &quot;fixed-function&quot;,
       &quot;comparisons&quot;: [
         {
-          &quot;capability&quot;: null,
-          &quot;capability_source&quot;: &quot;catalog.max_gpio&quot;,
+          &quot;capability&quot;: 12,
+          &quot;capability_source&quot;: &quot;https://www.ti.com/lit/ds/symlink/sn74hc393.pdf&quot;,
           &quot;metric&quot;: &quot;Signal pins&quot;,
           &quot;required_or_used&quot;: 3,
           &quot;required_or_used_source&quot;: &quot;product_requirements.minimum_signal_pins_including_requested_reserve&quot;,
-          &quot;result&quot;: &quot;UNKNOWN&quot;,
+          &quot;result&quot;: &quot;WITHIN_LIMIT&quot;,
           &quot;rule&quot;: &quot;&lt;=&quot;,
           &quot;unit&quot;: &quot;pins&quot;
         },
@@ -973,6 +1036,16 @@
           &quot;result&quot;: &quot;WITHIN_LIMIT&quot;,
           &quot;rule&quot;: &quot;in range&quot;,
           &quot;unit&quot;: &quot;mV&quot;
+        },
+        {
+          &quot;capability&quot;: &quot;binary-divider&quot;,
+          &quot;capability_source&quot;: &quot;catalog.function&quot;,
+          &quot;metric&quot;: &quot;Function&quot;,
+          &quot;required_or_used&quot;: &quot;binary-divider&quot;,
+          &quot;required_or_used_source&quot;: &quot;product_requirements.value.function&quot;,
+          &quot;result&quot;: &quot;MATCH&quot;,
+          &quot;rule&quot;: &quot;=&quot;,
+          &quot;unit&quot;: &quot;&quot;
         },
         {
           &quot;capability&quot;: [
@@ -1016,6 +1089,8 @@
         &quot;active_edge requires \&quot;rising\&quot;; supported [\&quot;falling\&quot;]&quot;
       ],
       &quot;digital_implementation_status&quot;: &quot;UNDETERMINED&quot;,
+      &quot;direction_controlled_gpio&quot;: 0,
+      &quot;fixed_signal_pins&quot;: 12,
       &quot;function&quot;: &quot;binary-divider&quot;,
       &quot;implementation_stage&quot;: &quot;NOT_TESTED&quot;,
       &quot;interface&quot;: &quot;Dual binary ripple counter; clock polarity and reset phase require checking&quot;,
@@ -1028,6 +1103,7 @@
         6000
       ],
       &quot;part&quot;: &quot;SN74HC393&quot;,
+      &quot;pinout_source&quot;: &quot;https://www.ti.com/lit/ds/symlink/sn74hc393.pdf&quot;,
       &quot;properties&quot;: {
         &quot;active_edge&quot;: [
           &quot;falling&quot;
@@ -1039,7 +1115,8 @@
           16
         ]
       },
-      &quot;reason&quot;: &quot;active_edge requires \&quot;rising\&quot;; supported [\&quot;falling\&quot;]. 3300 mV within supply/profile range 2000..6000 mV; threshold and load qualification pending. Supported divide_by = 4. Select QB for divide-by-four. Qualify input inversion and phase correction to reproduce the required first edge; observe ripple delay.. Unverified initial_sequence = \&quot;1001\&quot;&quot;,
+      &quot;reason&quot;: &quot;active_edge requires \&quot;rising\&quot;; supported [\&quot;falling\&quot;]. 3 required signal pins, physical pin limit 12 before role allocation. 3300 mV within supply/profile range 2000..6000 mV; threshold and load qualification pending. Supported divide_by = 4. Select QB for divide-by-four. Qualify input inversion and phase correction to reproduce the required first edge; observe ripple delay.. Unverified initial_sequence = \&quot;1001\&quot;&quot;,
+      &quot;screening&quot;: &quot;EXCLUDED&quot;,
       &quot;source&quot;: &quot;https://www.ti.com/product/SN74HC393&quot;,
       &quot;status&quot;: &quot;INCOMPATIBLE&quot;,
       &quot;unverified&quot;: [
@@ -1050,12 +1127,12 @@
       &quot;class&quot;: &quot;FPGA&quot;,
       &quot;comparisons&quot;: [
         {
-          &quot;capability&quot;: null,
-          &quot;capability_source&quot;: &quot;catalog.max_gpio&quot;,
+          &quot;capability&quot;: 210,
+          &quot;capability_source&quot;: &quot;https://docs.amd.com/api/khub/documents/2LByHkO~nSZXcei2D55fTg/content#page=3&quot;,
           &quot;metric&quot;: &quot;Signal pins&quot;,
           &quot;required_or_used&quot;: 3,
           &quot;required_or_used_source&quot;: &quot;product_requirements.minimum_signal_pins_including_requested_reserve&quot;,
-          &quot;result&quot;: &quot;UNKNOWN&quot;,
+          &quot;result&quot;: &quot;WITHIN_LIMIT&quot;,
           &quot;rule&quot;: &quot;&lt;=&quot;,
           &quot;unit&quot;: &quot;pins&quot;
         },
@@ -1080,10 +1157,13 @@
         &quot;action&quot;: &quot;Check the complete interface, startup, electrical and timing conditions on the target&quot;,
         &quot;class&quot;: &quot;D&quot;
       },
+      &quot;max_gpio&quot;: 210,
+      &quot;max_gpio_source&quot;: &quot;https://docs.amd.com/api/khub/documents/2LByHkO~nSZXcei2D55fTg/content#page=3&quot;,
       &quot;notes&quot;: &quot;LVCMOS33 evaluation board profile. Other bank supplies or pinouts require a separate build.&quot;,
       &quot;part&quot;: &quot;xc7a35ticsg324-1L&quot;,
       &quot;profile_io_mv&quot;: 3300,
-      &quot;reason&quot;: &quot;LVCMOS33 evaluation board profile. Other bank supplies or pinouts require a separate build.. 3300 mV within supply/profile range 3300..3300 mV; threshold and load qualification pending. Evidence for this board: NOT_TESTED&quot;,
+      &quot;reason&quot;: &quot;LVCMOS33 evaluation board profile. Other bank supplies or pinouts require a separate build.. 3 required signal pins, physical pin limit 210 before role allocation. 3300 mV within supply/profile range 3300..3300 mV; threshold and load qualification pending. Evidence for this board: NOT_TESTED&quot;,
+      &quot;screening&quot;: &quot;CANDIDATE&quot;,
       &quot;source&quot;: &quot;https://digilent.com/reference/programmable-logic/arty-a7/reference-manual&quot;,
       &quot;status&quot;: &quot;CONDITIONAL&quot;,
       &quot;unverified&quot;: []
@@ -1092,12 +1172,12 @@
       &quot;class&quot;: &quot;FPGA&quot;,
       &quot;comparisons&quot;: [
         {
-          &quot;capability&quot;: null,
-          &quot;capability_source&quot;: &quot;catalog.max_gpio&quot;,
+          &quot;capability&quot;: 210,
+          &quot;capability_source&quot;: &quot;https://docs.amd.com/api/khub/documents/2LByHkO~nSZXcei2D55fTg/content#page=3&quot;,
           &quot;metric&quot;: &quot;Signal pins&quot;,
           &quot;required_or_used&quot;: 3,
           &quot;required_or_used_source&quot;: &quot;product_requirements.minimum_signal_pins_including_requested_reserve&quot;,
-          &quot;result&quot;: &quot;UNKNOWN&quot;,
+          &quot;result&quot;: &quot;WITHIN_LIMIT&quot;,
           &quot;rule&quot;: &quot;&lt;=&quot;,
           &quot;unit&quot;: &quot;pins&quot;
         },
@@ -1122,10 +1202,13 @@
         &quot;action&quot;: &quot;Check the complete interface, startup, electrical and timing conditions on the target&quot;,
         &quot;class&quot;: &quot;D&quot;
       },
+      &quot;max_gpio&quot;: 210,
+      &quot;max_gpio_source&quot;: &quot;https://docs.amd.com/api/khub/documents/2LByHkO~nSZXcei2D55fTg/content#page=3&quot;,
       &quot;notes&quot;: &quot;LVCMOS33 evaluation board profile. Other bank supplies or pinouts require a separate build.&quot;,
       &quot;part&quot;: &quot;xc7a100tcsg324-1&quot;,
       &quot;profile_io_mv&quot;: 3300,
-      &quot;reason&quot;: &quot;LVCMOS33 evaluation board profile. Other bank supplies or pinouts require a separate build.. 3300 mV within supply/profile range 3300..3300 mV; threshold and load qualification pending. Evidence for this board: NOT_TESTED&quot;,
+      &quot;reason&quot;: &quot;LVCMOS33 evaluation board profile. Other bank supplies or pinouts require a separate build.. 3 required signal pins, physical pin limit 210 before role allocation. 3300 mV within supply/profile range 3300..3300 mV; threshold and load qualification pending. Evidence for this board: NOT_TESTED&quot;,
+      &quot;screening&quot;: &quot;CANDIDATE&quot;,
       &quot;source&quot;: &quot;https://digilent.com/reference/programmable-logic/arty-a7/reference-manual&quot;,
       &quot;status&quot;: &quot;CONDITIONAL&quot;,
       &quot;unverified&quot;: []
@@ -1134,12 +1217,12 @@
       &quot;class&quot;: &quot;FPGA&quot;,
       &quot;comparisons&quot;: [
         {
-          &quot;capability&quot;: null,
-          &quot;capability_source&quot;: &quot;catalog.max_gpio&quot;,
+          &quot;capability&quot;: 205,
+          &quot;capability_source&quot;: &quot;https://www.latticesemi.com/-/media/LatticeSemi/Documents/DataSheets/ECP5/FPGA-DS-02012-3-0-ECP5-ECP5G-Family-Data-Sheet.ashx?document_id=50461#page=11&quot;,
           &quot;metric&quot;: &quot;Signal pins&quot;,
           &quot;required_or_used&quot;: 3,
           &quot;required_or_used_source&quot;: &quot;product_requirements.minimum_signal_pins_including_requested_reserve&quot;,
-          &quot;result&quot;: &quot;UNKNOWN&quot;,
+          &quot;result&quot;: &quot;WITHIN_LIMIT&quot;,
           &quot;rule&quot;: &quot;&lt;=&quot;,
           &quot;unit&quot;: &quot;pins&quot;
         },
@@ -1459,10 +1542,13 @@
         &quot;action&quot;: &quot;Existing digital interface; outstanding product conditions are listed separately&quot;,
         &quot;class&quot;: &quot;A&quot;
       },
+      &quot;max_gpio&quot;: 205,
+      &quot;max_gpio_source&quot;: &quot;https://www.latticesemi.com/-/media/LatticeSemi/Documents/DataSheets/ECP5/FPGA-DS-02012-3-0-ECP5-ECP5G-Family-Data-Sheet.ashx?document_id=50461#page=11&quot;,
       &quot;notes&quot;: &quot;LVCMOS33 evaluation board profile. Other bank supplies or pinouts require a separate build.&quot;,
       &quot;part&quot;: &quot;LFE5U-85F-6BG381C&quot;,
       &quot;profile_io_mv&quot;: 3300,
-      &quot;reason&quot;: &quot;LVCMOS33 evaluation board profile. Other bank supplies or pinouts require a separate build.. 3300 mV within supply/profile range 3300..3300 mV; threshold and load qualification pending. Evidence for this board: PLACED_ROUTED. Board functional observation: PASS (REPORTED_FUNCTION_ONLY)&quot;,
+      &quot;reason&quot;: &quot;LVCMOS33 evaluation board profile. Other bank supplies or pinouts require a separate build.. 3 required signal pins, physical pin limit 205 before role allocation. 3300 mV within supply/profile range 3300..3300 mV; threshold and load qualification pending. Evidence for this board: PLACED_ROUTED. Board functional observation: PASS (REPORTED_FUNCTION_ONLY)&quot;,
+      &quot;screening&quot;: &quot;CANDIDATE&quot;,
       &quot;source&quot;: &quot;https://www.latticesemi.com/Products/FPGAandCPLD/ECP5&quot;,
       &quot;status&quot;: &quot;CONDITIONAL&quot;,
       &quot;unverified&quot;: []
@@ -1522,6 +1608,7 @@
       &quot;notes&quot;: &quot;Custom fabrication option. Standard-cell area excludes pads, routing, die margin and manufacturing cost.&quot;,
       &quot;part&quot;: &quot;TR-1um&quot;,
       &quot;reason&quot;: &quot;Custom fabrication option. Standard-cell area excludes pads, routing, die margin and manufacturing cost.. Mapped core: 12 cells, 42862.22 um2 of standard cells. Die area and fabrication price unconfirmed. Electrical qualification at 3300 mV&quot;,
+      &quot;screening&quot;: &quot;NEEDS_DATA&quot;,
       &quot;source&quot;: &quot;https://github.com/OpenSUSI/TR-1um&quot;,
       &quot;status&quot;: &quot;CONDITIONAL&quot;,
       &quot;unverified&quot;: [
@@ -1533,7 +1620,7 @@
   &quot;config_sha256&quot;: &quot;9dd916fdfca3f99f6d6ec5ad4fcb1383ec6def0d3a33e4a716636a399ce2c99a&quot;,
   &quot;device_catalog&quot;: {
     &quot;origin&quot;: &quot;technology/deployment/devices.json&quot;,
-    &quot;sha256&quot;: &quot;3d9fe219c2caed78b449d31437902be1031cbf22a730f7c6f3b07065b354ec03&quot;,
+    &quot;sha256&quot;: &quot;514b8a1ac1a306bb90fc86298d4aeafab11a16bd67730857815ece68f5fc8004&quot;,
     &quot;source_type&quot;: &quot;external file&quot;
   },
   &quot;firmware_sha256&quot;: &quot;df0f0399b3d4580861a1b88b9827ed78f4092cda5faa9608635904049efc0d79&quot;,
@@ -1631,6 +1718,10 @@
     &quot;external_signal_pins&quot;: {
       &quot;origin&quot;: &quot;BIO pads plus external reset for a selected board; onboard oscillator excluded&quot;,
       &quot;value&quot;: 3
+    },
+    &quot;firmware_bytes&quot;: {
+      &quot;origin&quot;: &quot;program.bin&quot;,
+      &quot;value&quot;: 58
     },
     &quot;input_count&quot;: 1,
     &quot;instruction_sites_and_read_intervals&quot;: {
@@ -2189,4 +2280,4 @@
       &quot;status&quot;: &quot;PASS&quot;
     }
   }
-}</pre></details></html>
+}</pre></details></main></html>

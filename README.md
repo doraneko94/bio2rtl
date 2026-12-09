@@ -171,7 +171,7 @@ target/release/bio2rtl report-hardware build/readme-fpga/divider \
 
 ## Demo 3 · Evaluate replacement chips with bio2spec
 
-In **regular Ubuntu WSL**, run the Rust CLI alone. Open the resulting `build/readme-spec/report.html` locally. The corresponding JSON exposes the same criteria under `candidates[].comparisons`.
+In **regular Ubuntu WSL**, run the Rust CLI alone. Open the resulting `build/readme-spec/report.html` locally. The corresponding JSON exposes the same criteria under `candidates[].comparisons`. The first table has one row per chip. Column headers give the required values. Each cell shows the chip specification and its result (✓ fits, × conflict, ? unknown).
 
 ```bash
 target/release/bio2rtl deploy examples/clock_divider_by4/clock_divider_by4.dis \
@@ -189,7 +189,7 @@ target/release/bio2rtl deploy examples/i2c_gpio_2bit/i2c-gpio-hw.dis \
 | SN74HC393, divider | The 4:1 ratio is available. The chip counts falling edges and the product specifies rising edges. | Clock polarity must be adapted and the output phase after reset verified. |
 | TCA9534, expander | The requested 400 kHz equals the catalog ceiling. The product address is `0x42` and the chip accepts `0x20–0x27`. | A direct swap is incompatible. Adapting the host also requires register, ID and startup changes. |
 
-The report distinguishes **design analysis** (I/O and state), **implementation results** (routed FPGA use and mapped ASIC area) and **external requirements** (bus rate, maximum latency, voltage and protocol). Each comparison records both values, origins, units, rule and result. Overall `status` checks the complete contract. `interface_fit` shows whether the current interface can be used (A), needs adaptation (B), exceeds a capability (C), or lacks evidence (D). A successful pin or speed check alone cannot qualify a product. [11 device profiles and sources](technology/deployment/devices.json) · [Divider requirements](technology/deployment/divider.json) · [Expander requirements](technology/deployment/expander.json)
+The report distinguishes **design analysis** (I/O and state), **implementation results** (routed FPGA use and mapped ASIC area) and **external requirements** (bus rate, maximum latency, voltage and protocol). Each comparison records both values, origins, units, rule and result. The table verdict (`screening`) is candidate, excluded, needs data or qualified. Overall `status` records qualification of the complete contract. `interface_fit` shows whether the current interface can be used (A), needs adaptation (B), exceeds a capability (C), or lacks evidence (D). A successful pin or speed check alone cannot qualify a product. [11 device profiles and sources](technology/deployment/devices.json) · [Divider requirements](technology/deployment/divider.json) · [Expander requirements](technology/deployment/expander.json)
 
 ## Verification and further use
 
