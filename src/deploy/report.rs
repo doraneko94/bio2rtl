@@ -18,22 +18,21 @@ fn value(v: &Value) -> String {
 }
 
 const COLUMNS: &[(&str, &str)] = &[
-    ("Signal pins", "信号端子"),
-    ("Direction-controlled GPIO", "方向切替GPIO"),
-    ("I/O supply", "I/O電源"),
-    ("Bus rate", "バス速度"),
-    ("End-to-end response", "応答期限"),
-    ("divide_by", "分周比"),
-    ("address_7bit", "I²Cアドレス"),
+    ("Signal pins", "Signal pins"),
+    ("Direction-controlled GPIO", "Direction-controlled GPIO"),
+    ("Bus rate", "Bus rate"),
+    ("End-to-end response", "Response time"),
+    ("divide_by", "Divide ratio"),
+    ("address_7bit", "I²C address"),
 ];
 
 fn compact_value(metric: &str, v: &Value) -> String {
     if v.is_null() {
-        return "未確認".into();
+        return "Unknown".into();
     }
     if let Some(values) = v.as_array() {
         if values.is_empty() {
-            return "なし".into();
+            return "None".into();
         }
         let first = compact_value(metric, &values[0]);
         let last = compact_value(metric, values.last().unwrap());
@@ -62,21 +61,15 @@ fn compact_value(metric: &str, v: &Value) -> String {
     {
         return format!("0x{n:02X}");
     }
-    match v.as_str() {
-        Some("binary-divider") => "分周器".into(),
-        Some("i2c-gpio-expander") => "I²Cエキスパンダ".into(),
-        Some("rising") => "立上り".into(),
-        Some("falling") => "立下り".into(),
-        _ => value(v),
-    }
+    value(v)
 }
 
 fn verdict(candidate: &Value) -> (&'static str, &'static str) {
     match candidate["screening"].as_str() {
-        Some("QUALIFIED") => ("ok", "適合"),
-        Some("CANDIDATE") => ("ok", "候補"),
-        Some("EXCLUDED") => ("no", "除外"),
-        _ => ("unknown", "要確認"),
+        Some("QUALIFIED") => ("ok", "Qualified"),
+        Some("CANDIDATE") => ("ok", "Candidate"),
+        Some("EXCLUDED") => ("no", "Excluded"),
+        _ => ("unknown", "Needs data"),
     }
 }
 
@@ -91,71 +84,84 @@ fn reason(c: &Value, checks: &[Value]) -> String {
             .find(|(key, _)| *key == metric)
             .map(|v| v.1)
             .unwrap_or(match metric {
-                "Function" => "機能",
-                "BIO instruction RAM" => "命令RAM",
-                "active_edge" => "計数エッジ",
-                "address_7bit" => "I²Cアドレス",
+                "BIO instruction RAM" => "Instruction RAM",
+                "active_edge" => "Clock edge",
                 _ => metric,
             });
         let required = compact_value(metric, &check["required_or_used"]);
         let capacity = compact_value(metric, &check["capability"]);
-        return format!("{}　必要 {required} / 仕様 {capacity}", escape(label));
+        let unit = check["unit"].as_str().filter(|s| !s.is_empty());
+        let suffix = unit.map_or_else(String::new, |s| format!(" {}", escape(s)));
+        return format!(
+            "{}: requires {required}{suffix}, device supports {capacity}{suffix}",
+            escape(label)
+        );
     }
     if c["status"] == "CONFIRMED" {
-        return "指定条件で実機・端子を検証済み".into();
+        return "Board and pins qualified for this contract".into();
     }
     if c["hardware_observation"]["functional_result"] == "FAIL" {
-        return "実機試験で不一致".into();
+        return "Board test failed".into();
     }
     if c["status"] == "UNDETERMINED" {
-        return "仕様・検証データ不足".into();
+        if c["class"] == "fixed-function" && !checks.iter().any(|r| r["metric"] == "Function") {
+            return "No function specified in requirements".into();
+        }
+        return "Device or test data missing".into();
     }
     if checks
         .iter()
         .any(|x| x["metric"] == "End-to-end response" && x["result"] == "UNKNOWN")
     {
-        return "応答時間が未測定".into();
+        return "Response time unmeasured".into();
     }
     if c["screening"] == "NEEDS_DATA"
-        && let Some(check) = checks.iter().find(|r| r["result"] == "UNKNOWN")
+        && let Some(check) = checks
+            .iter()
+            .filter(|r| r["result"] == "UNKNOWN")
+            .min_by_key(|r| r["metric"] == "I/O supply")
     {
         let key = text(&check["metric"]).unwrap_or("");
+        if key == "I/O supply" {
+            return "Device I/O voltage range unknown".into();
+        }
         let label = COLUMNS.iter().find(|m| m.0 == key).map_or(key, |m| m.1);
-        return format!("{}の仕様が未確認", escape(label));
+        return format!("{} unspecified", escape(label));
     }
     if c["hardware_observation"]["functional_result"] == "PASS" {
-        return "実機機能確認済み・端子限界は未測定".into();
+        return "Function tested on board; pin limits unmeasured".into();
     }
     match c["class"].as_str() {
-        Some("MCU" | "MCU-PIO") => "ソフト実装・応答時間の確認が必要".into(),
+        Some("fixed-function") => format!("Matches declared function {}", value(&c["function"])),
+        Some("MCU" | "MCU-PIO") => "Implement firmware and verify latency".into(),
         Some("BIO") => {
             if let Some(r) = checks
                 .iter()
                 .find(|c| c["metric"] == "BIO instruction RAM" && c["result"] == "WITHIN_LIMIT")
             {
                 format!(
-                    "命令RAM {} / {} B・端子条件を要確認",
+                    "Instruction RAM {} / {} B; verify pin timing",
                     r["required_or_used"], r["capability"]
                 )
             } else {
-                "BIOで直接実行・端子条件を要確認".into()
+                "Runs BIO code; verify pin timing".into()
             }
         }
         Some("FPGA") if c["implementation_stage"] == "PLACED_ROUTED" => {
-            "配置配線済み・実機条件を要確認".into()
+            "Routed; verify board conditions".into()
         }
-        Some("FPGA") => "対象型番での実装を要確認".into(),
+        Some("FPGA") => "Implement on target device".into(),
         Some("ASIC process") => {
             let count = checks
                 .iter()
                 .find(|c| c["metric"] == "Mapped core cells")
                 .and_then(|c| c["required_or_used"].as_u64());
             count.map_or_else(
-                || "ASIC設計・製造が必要".into(),
-                |n| format!("コア {n} セル・製造と実測が必要"),
+                || "Requires ASIC design and fabrication".into(),
+                |n| format!("{n} core cells; fabrication and testing required"),
             )
         }
-        _ => "実装条件を要確認".into(),
+        _ => "Verify implementation conditions".into(),
     }
 }
 
@@ -193,47 +199,55 @@ pub(super) fn html(out: &Path, r: &Value) -> Result<()> {
     let spec = &r["specification"];
     let project = escape(text(&r["project"])?);
     let mut page = format!(
-        r#"<!doctype html><html lang="ja"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>{project} · bio2spec</title><style>{}</style><main><header><span>bio2spec</span><h1>チップ置換評価</h1><p>{project}</p></header>"#,
+        r#"<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>{project} · bio2spec</title><style>{}</style><main><header><span>bio2spec</span><h1>Chip replacement assessment</h1><p>{project}</p></header>"#,
         include_str!("report.css")
     );
     let product = &r["product_requirements"]["value"];
     let dffs = spec["tr1um"]["value"]["core"]["by_type"]["DFFR"]
         .as_u64()
         .unwrap_or(0);
-    write!(page, "<section class=design><h2>BIO解析</h2><dl>")?;
+    write!(page, "<section class=design><h2>Design analysis</h2><dl>")?;
     for (label, val) in [
-        ("入力", &spec["input_count"]),
-        ("出力", &spec["output_count"]),
-        ("双方向", &spec["bidirectional_count"]),
+        ("Inputs", &spec["input_count"]),
+        ("Outputs", &spec["output_count"]),
+        ("Bidirectional", &spec["bidirectional_count"]),
     ] {
         write!(
             page,
-            "<div><dt>{label}</dt><dd>{} <small>本</small></dd></div>",
+            "<div><dt>{label}</dt><dd>{} <small>pins</small></dd></div>",
             value(val)
         )?;
     }
     if let Some(bytes) = spec["firmware_bytes"]["value"].as_u64() {
         write!(
             page,
-            "<div><dt>機械語</dt><dd>{bytes} <small>B</small></dd></div>"
+            "<div><dt>Program size</dt><dd>{bytes} <small>B</small></dd></div>"
         )?;
     }
     write!(
         page,
-        "<div><dt>TR-1um 記憶素子</dt><dd>{dffs} <small>FF</small></dd></div></dl></section>"
+        "<div><dt>TR-1um storage</dt><dd>{dffs} <small>FF</small></dd></div></dl></section>"
     )?;
-    if let Some(props) = product["properties"].as_object().filter(|p| !p.is_empty()) {
-        page.push_str("<details class=contract><summary>製品要求");
-        for (key, label) in [
-            ("divide_by", "分周比"),
-            ("active_edge", "計数エッジ"),
-            ("address_7bit", "I²Cアドレス"),
-        ] {
-            if let Some(v) = props.get(key) {
-                write!(page, "　{label} {}", compact_value(key, v))?;
-            }
-        }
-        page.push_str("</summary><dl>");
+    let function = product["function"]
+        .as_str()
+        .map(escape)
+        .unwrap_or_else(|| "Unspecified (fixed-function matching unavailable)".into());
+    write!(
+        page,
+        "<details class=contract><summary>Function (from requirements): <b>{function}</b>"
+    )?;
+    if let Some(mv) = product["io_mv"].as_u64() {
+        write!(page, " · I/O rail: {} V", mv as f64 / 1000.0)?;
+    }
+    page.push_str("</summary><dl>");
+    if let Some(file) = r["product_requirements"]["file"].as_str() {
+        write!(
+            page,
+            "<div><dt>Requirements file</dt><dd>{}</dd></div>",
+            escape(file)
+        )?;
+    }
+    if let Some(props) = product["properties"].as_object() {
         for (k, v) in props {
             write!(
                 page,
@@ -242,8 +256,12 @@ pub(super) fn html(out: &Path, r: &Value) -> Result<()> {
                 compact_value(k, v)
             )?;
         }
-        page.push_str("</dl></details>");
     }
+    write!(
+        page,
+        "<div><dt>Independent RTL waveform check</dt><dd>{}</dd></div></dl></details>",
+        value(&r["portable_event_equivalence"]["status"])
+    )?;
     let columns: Vec<_> = COLUMNS
         .iter()
         .filter_map(|(metric, label)| {
@@ -257,26 +275,23 @@ pub(super) fn html(out: &Path, r: &Value) -> Result<()> {
         .collect();
     write!(
         page,
-        "<h2>候補一覧 <small>{}件</small></h2><div class=scroll><table id=candidates><thead><tr><th scope=col>型番</th><th scope=col>判定</th>",
+        "<h2>Device comparison <small>({})</small></h2><div class=scroll><table id=candidates><thead><tr><th scope=col>Device</th><th scope=col>Decision</th>",
         candidates.len()
     )?;
     for (metric, label, row) in &columns {
         let requirement = if *metric == "End-to-end response" {
-            "期限"
+            "Deadline"
         } else {
-            "必要"
+            "Required"
         };
         write!(
             page,
             "<th scope=col>{label}<small>{requirement} {} {}</small></th>",
             compact_value(metric, &row["required_or_used"]),
-            match text(&row["unit"])? {
-                "pins" => "本".into(),
-                unit => escape(unit),
-            }
+            value(&row["unit"])
         )?;
     }
-    page.push_str("<th scope=col>判定の理由</th></tr></thead><tbody>");
+    page.push_str("<th scope=col>Reason</th></tr></thead><tbody>");
     let mut sorted: Vec<_> = candidates.iter().collect();
     sorted.sort_by_key(|c| match c["screening"].as_str() {
         Some("QUALIFIED") => 0,
@@ -312,19 +327,19 @@ pub(super) fn html(out: &Path, r: &Value) -> Result<()> {
     for c in candidates {
         details += &checks_table(c, list(&c["comparisons"])?)?;
     }
-    page.push_str("</tbody></table></div><p class=key>候補＝比較条件を満足。適合＝製品条件まで検証済み。<br>✓ 条件内　× 不足・不一致　? 未確認　— 比較なし。端子数はパッケージ上限（専用端子を含む）。</p><details><summary>型番別の全比較値</summary><ul>");
+    page.push_str("</tbody></table></div><p class=key>✓ Fits · × Conflict · ? Unknown · — Not compared. Pin counts are package limits.</p><details><summary>All comparisons by device</summary><ul>");
     page += &details;
-    page.push_str("</ul></details><details><summary>回路の生成・検証結果</summary>");
+    page.push_str("</ul></details><details><summary>Implementation and verification</summary>");
     for b in list(&r["boards"])? {
         write!(page, "<h3>{}</h3><dl>", value(&b["target"]))?;
         for (key, label) in [
-            ("simulation", "シミュレーション"),
-            ("formal", "RTL形式検証"),
-            ("synthesis", "合成"),
-            ("place_route", "配置配線"),
-            ("timing", "タイミング解析"),
-            ("bitstream", "ビットストリーム"),
-            ("hardware", "特定bitの実機検査"),
+            ("simulation", "Simulation"),
+            ("formal", "RTL event proof"),
+            ("synthesis", "Synthesis"),
+            ("place_route", "Place and route"),
+            ("timing", "Timing analysis"),
+            ("bitstream", "Bitstream"),
+            ("hardware", "Exact bitstream board test"),
         ] {
             write!(
                 page,
@@ -335,7 +350,7 @@ pub(super) fn html(out: &Path, r: &Value) -> Result<()> {
         if let Some(o) = b.get("hardware_observation") {
             write!(
                 page,
-                "<div><dt>実機報告</dt><dd>{} · {}</dd></div>",
+                "<div><dt>Board observation</dt><dd>{} · {}</dd></div>",
                 value(&o["record"]["result"]),
                 value(&o["scope"])
             )?;
@@ -345,7 +360,7 @@ pub(super) fn html(out: &Path, r: &Value) -> Result<()> {
     let reference = &r["archived_official"];
     let official = if reference["steady_128us"] == "PASS" {
         format!(
-            "定常、射影モデル、128 µs条件 PASS / 起動 {}",
+            "Projected model, steady state at 128 µs: PASS / startup {}",
             value(&reference["startup"])
         )
     } else {
@@ -353,7 +368,7 @@ pub(super) fn html(out: &Path, r: &Value) -> Result<()> {
     };
     write!(
         page,
-        "<p>TR-1um {} · 公式BIO比較 {official} · 配置配線後の形式等価性 NOT_TESTED · 端子速度の限界 未測定</p></details><details><summary>JSON・出典</summary><pre>{}</pre></details></main></html>",
+        "<p>TR-1um {} · Official BIO comparison {official} · Post-route formal equivalence NOT_TESTED · Pin speed limits unmeasured</p></details><details><summary>JSON and sources</summary><pre>{}</pre></details></main></html>",
         value(&r["tr1um_equivalence"]["mapping"]["status"]),
         escape(&serde_json::to_string_pretty(r)?)
     )?;

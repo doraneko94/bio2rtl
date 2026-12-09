@@ -183,6 +183,8 @@ target/release/bio2rtl deploy examples/i2c_gpio_2bit/i2c-gpio-hw.dis \
   --requirements technology/deployment/expander.json --device-db technology/deployment/devices.json -o build/readme-spec-i2c
 ```
 
+The demo declares `binary-divider`, a ratio of 4 and a rising input edge in `divider.json`. bio2spec reads the pin counts from the design and the function from `--requirements`. Demo 2 separately proves the RTL output sequence `1, 0, 0, 1` repeats after reset. For a custom BIO, supply its function and properties, and give `--device-db` a catalog of ICs that implement that function. Without a declared function, fixed-function compatibility is unknown. Both demos specify 3.3 V I/O.
+
 | Candidate | What changed or matched? | What you can decide |
 |---|---|---|
 | ATtiny402, divider | 2 signals ≤ 6 GPIOs in the first report. Product minimum 7 > 6 in the second. Selecting the ULX3S board in Demo 2 adds a reset pin, taking the interface to 3. | The original pin budget fits but firmware and worst-case response time need validation (`CONDITIONAL`). The seven-pin requirement yields `INCOMPATIBLE`. |

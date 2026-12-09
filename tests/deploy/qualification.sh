@@ -35,6 +35,18 @@ run deadline '{"source":"qualification sweep","max_response_ns":100}'
 run relaxed '{"source":"qualification sweep","max_response_ns":10000}'
 "$cli" deploy "$image" -o original --device-db extended.json
 "$cli" deploy "$root/examples/serial_pattern_1101/serial_pattern_1101.dis" --device-db extended.json -o pattern
+# Use a misleading project name and an independent, test-only fixed-function catalog.
+cp "$root/examples/serial_pattern_1101/serial_pattern_1101.dis" clock_divider_by4.dis
+sed 's/serial_pattern_1101/clock_divider_by4/g' "$root/examples/serial_pattern_1101/bio2rtl.toml" >other.toml
+cat >other-devices.json <<'JSON'
+[
+  {"part":"fixture-1101","class":"fixed-function","source":"test fixture","fixed_signal_pins":2,"function":"pattern-source","properties":{"bits":["1101"]}},
+  {"part":"fixture-1110","class":"fixed-function","source":"test fixture","fixed_signal_pins":2,"function":"pattern-source","properties":{"bits":["1110"]}}
+]
+JSON
+printf '%s\n' '{"source":"test contract","function":"pattern-source","properties":{"bits":"1101"}}' >other-product.json
+"$cli" deploy clock_divider_by4.dis -c other.toml --device-db other-devices.json -o undeclared
+"$cli" deploy clock_divider_by4.dis -c other.toml --device-db other-devices.json --requirements other-product.json -o declared
 if "$cli" deploy renamed.dis -c renamed.toml --max-pins 5 --requirements more_pins.json -o impossible; then exit 1; fi
 if "$cli" deploy renamed.dis -c renamed.toml --device-db invalid-catalog.json -o bad_catalog; then exit 1; fi
 if run wrong_pad '{"source":"wiring conflict","pad_kinds":{"17":"push_pull_output"}}'; then exit 1; fi
@@ -104,6 +116,20 @@ assert criterion(reports['slow'],'Baochip-1x','BIO instruction RAM')['capability
 assert part(reports['more_pins'],'ATtiny402')['screening']=='EXCLUDED'
 assert part(reports['deadline'],'ATtiny402')['screening']=='NEEDS_DATA'
 assert part(reports['original'],'ATtiny402')['screening']=='CANDIDATE'
+undeclared, declared = load('undeclared'), load('declared')
+assert all(c['screening']=='NEEDS_DATA' for c in undeclared['candidates'])
+assert part(declared,'fixture-1101')['screening']=='CANDIDATE'
+assert part(declared,'fixture-1110')['screening']=='EXCLUDED'
+for r in (undeclared, declared):
+    assert r['project']=='clock_divider_by4'
+    assert r['firmware_sha256']==reports['pattern']['firmware_sha256']
+    assert r['portable_event_equivalence']['status']=='NOT_TESTED'
+assert undeclared['portable_rtl']==declared['portable_rtl']
+assert criterion(declared,'fixture-1101','Function')['required_or_used_source']=='product_requirements.value.function'
+assert criterion(declared,'fixture-1110','bits')['result']=='CONFLICT'
+assert 'Unspecified (fixed-function matching unavailable)' in Path('undeclared/report.html').read_text()
+assert 'Matches declared function pattern-source' in Path('declared/report.html').read_text()
+assert 'requires 1800 mV, device supports 3300 mV' in Path('low_v/report.html').read_text()
 for n in reports:
     print(n, {p:part(reports[n],p)['status'] for p in ['ATtiny402','TCA9534','LFE5U-85F-6BG381C','unspecified']})
 PY

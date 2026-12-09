@@ -16,9 +16,16 @@ class ReportData(HTMLParser):
         self.in_summary = False
         self.in_candidate = False
         self.row = None
+        self.language = None
+        self.contract_summary = []
+        self.in_contract = False
 
     def handle_starttag(self, tag, attrs):
         assert tag not in {"iframe", "script", "link", "img"}
+        if tag == "html":
+            self.language = dict(attrs).get("lang")
+        if tag == "details" and dict(attrs).get("class") == "contract":
+            self.in_contract = True
         if tag == "table" and dict(attrs).get("id") == "candidates":
             self.in_summary = True
         if tag == "pre":
@@ -33,6 +40,8 @@ class ReportData(HTMLParser):
             self.row.append("")
 
     def handle_endtag(self, tag):
+        if tag == "summary":
+            self.in_contract = False
         if tag == "table":
             self.in_summary = False
         if tag == "pre":
@@ -43,6 +52,8 @@ class ReportData(HTMLParser):
             self.row = None
 
     def handle_data(self, data):
+        if self.in_contract:
+            self.contract_summary.append(data)
         if self.collect:
             self.chunks.append(data)
         elif self.row:
@@ -61,7 +72,17 @@ def read_report(directory):
     source = (directory / "report.json").read_text()
     report = json.loads(source)
     parser = ReportData()
-    parser.feed((directory / "report.html").read_text())
+    page = (directory / "report.html").read_text()
+    parser.feed(page)
+    assert parser.language == "en"
+    product = report["product_requirements"]["value"]
+    function = product["function"] or "Unspecified (fixed-function matching unavailable)"
+    summary = "Function (from requirements): " + function
+    if product["io_mv"] is not None:
+        summary += f" · I/O rail: {product['io_mv'] / 1000:g} V"
+    assert "".join(parser.contract_summary) == summary
+    proof = report["portable_event_equivalence"]["status"]
+    assert f"<dt>Independent RTL waveform check</dt><dd>{proof}</dd>" in page
     assert json.loads("".join(parser.chunks)) == report
     # Compare the visible decimal digits as emitted by the CLI without re-rounding through float.
     published = json.loads(source, parse_float=str)
@@ -78,14 +99,15 @@ def read_report(directory):
     header, *rows = parser.summary_rows
     parts = {c["part"]: c for c in report["candidates"]}
     assert sorted(r[0] for r in rows) == sorted(parts)
-    assert str(report["product_requirements"]["minimum_signal_pins_including_requested_reserve"]) + " 本" in header[2]
-    verdicts = {"QUALIFIED":"適合", "CANDIDATE":"候補", "NEEDS_DATA":"要確認", "EXCLUDED":"除外"}
+    assert str(report["product_requirements"]["minimum_signal_pins_including_requested_reserve"]) + " pins" in header[2]
+    assert all("supply" not in h.lower() and "voltage" not in h.lower() for h in header)
+    verdicts = {"QUALIFIED":"Qualified", "CANDIDATE":"Candidate", "NEEDS_DATA":"Needs data", "EXCLUDED":"Excluded"}
     for part, verdict, pins, *rest in rows:
         candidate = parts[part]
         assert verdict == verdicts[candidate["screening"]]
         check = next(c for c in candidate["comparisons"] if c["metric"] == "Signal pins")
         mark = {"WITHIN_LIMIT":"✓", "CONFLICT":"×", "UNKNOWN":"?"}[check["result"]]
-        amount = check["capability"] if check["capability"] is not None else "未確認"
+        amount = check["capability"] if check["capability"] is not None else "Unknown"
         assert pins == f"{mark} {amount}", (part, pins, check)
         assert rest[-1].strip()
     return report

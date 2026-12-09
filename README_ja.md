@@ -183,13 +183,15 @@ target/release/bio2rtl deploy examples/i2c_gpio_2bit/i2c-gpio-hw.dis \
   --requirements technology/deployment/expander.json --device-db technology/deployment/devices.json -o build/readme-spec-i2c
 ```
 
+このデモでは、4分周・立ち上がり動作を `divider.json` に指定しています。bio2specは端子数を回路から取得し、用途名 `binary-divider` を `--requirements` から読みます。デモ2では、リセット後に生成RTLが `1, 0, 0, 1` を繰り返すことを別途証明します。独自BIOでも、用途と必要な特性を指定し、対応するICを `--device-db` に登録すれば照合できます。用途を指定しない場合、専用ICとの機能互換性は未判定です。両デモのI/O電圧は3.3 Vです。
+
 | 候補 | 比較した数値・条件 | 判断できること |
 |---|---|---|
 | 分周器とATtiny402 | 1回目は信号2本 ≤ GPIO 6本。2回目は製品要求7本 > 6本。デモ2でULX3Sを選んだ場合はリセットが増えて3本。 | 1回目は端子数を満たし、ファームウェアと最悪応答時間を確かめる必要があります（`CONDITIONAL`）。7本を要求すると `INCOMPATIBLE` になります。 |
 | 分周器とSN74HC393 | 4分周は可能ですが、部品は立ち下がりで計数し、製品要求は立ち上がりです。 | 代用するには入力極性を合わせ、リセット後の出力位相を検証します。 |
 | エキスパンダとTCA9534 | 製品要求400 kHzは部品上限の400 kHzに一致。要求アドレスは `0x42`、部品が応答するのは `0x20–0x27`。 | そのまま交換すると応答しません。ホスト側を変更する場合も、レジスタ・ID・起動状態の差を扱う必要があります。 |
 
-レポートは**プログラム解析値**（I/O・状態）、**実装結果**（配置配線したFPGAの使用量・ASICのセル面積）、**外部から与えた製品要求**（通信速度・許容遅延・電圧・通信仕様）を区別します。候補ごとに、双方の値・出所・単位・比較方法・判定が記録されます。表の判定（`screening`）は「候補・除外・要確認・適合」です。`status` は実機・電気条件を含む製品要求全体の判定です。`interface_fit` は既存インターフェースで利用できる（A）、変更が必要（B）、能力を超える（C）、判定材料不足（D）の別を示します。端子数や速度の条件を一つ満たしても、製品全体が適合するとは限りません。[11候補の仕様と出典](technology/deployment/devices.json)・[分周器の製品要求](technology/deployment/divider.json)・[エキスパンダの製品要求](technology/deployment/expander.json)
+レポートは**プログラム解析値**（I/O・状態）、**実装結果**（配置配線したFPGAの使用量・ASICのセル面積）、**外部から与えた製品要求**（通信速度・許容遅延・電圧・通信仕様）を区別します。候補ごとに、双方の値・出所・単位・比較方法・判定が記録されます。英語の表では候補を `Candidate`、除外を `Excluded`、情報不足を `Needs data`、適合確認済みを `Qualified` と表示します（`screening`）。`status` は実機・電気条件を含む製品要求全体の判定です。`interface_fit` は既存インターフェースで利用できる（A）、変更が必要（B）、能力を超える（C）、判定材料不足（D）の別を示します。端子数や速度の条件を一つ満たしても、製品全体が適合するとは限りません。[11候補の仕様と出典](technology/deployment/devices.json)・[分周器の製品要求](technology/deployment/divider.json)・[エキスパンダの製品要求](technology/deployment/expander.json)
 
 ## 検証範囲と自作プログラムへの適用
 
