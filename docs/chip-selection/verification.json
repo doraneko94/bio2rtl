@@ -1,0 +1,83 @@
+{
+  "scope": "Clean checkout of the published sources. Host compilation, compiler-free selection, optional linked-image models, logic proofs and board observations have separate scopes.",
+  "rust": {
+    "passed": 144,
+    "failed": 0,
+    "ignored": 0
+  },
+  "quality_checks": {
+    "format": "PASS",
+    "clippy_all_targets_all_features_warnings_denied": "PASS",
+    "locked_release_build": "PASS"
+  },
+  "compiler_free_cli": {
+    "inputs": 36,
+    "with_modeled_rate_settings": 20,
+    "startup_warnings": 6,
+    "representative_inputs_matching_previous_functions_clock_choices_bands": 9
+  },
+  "detailed_selection": {
+    "implementation_rows": 117,
+    "same_quantity_bom_rows": 104,
+    "numerical_sample_rate_rows": 53,
+    "source_absolute_rate_rows": 2,
+    "timed_dedicated_paths": 17,
+    "timed_mixed_paths": 6,
+    "unique_priced_part_lists": 20,
+    "absolute_source_programs": 1,
+    "reports": 9,
+    "board_measurements": 0,
+    "guaranteed_board_speeds": 0
+  },
+  "pwm_exact_rate_trials": [
+    {
+      "test_host_rate_hz": 10000,
+      "first_prototype": "AVR32DA28",
+      "conditional_sample_hz": 25806,
+      "usd_micros": 1299400
+    },
+    {
+      "test_host_rate_hz": 40000,
+      "first_prototype": "STM32G031K8",
+      "conditional_sample_hz": 164948,
+      "usd_micros": 1658900
+    },
+    {
+      "test_host_rate_hz": 200000,
+      "first_prototype": "RP2040",
+      "conditional_sample_hz": 2000000,
+      "usd_micros": 3122500
+    }
+  ],
+  "package_proof": {
+    "initialized_wiring_inductions": 16,
+    "rejected_mutations": 16
+  },
+  "existing_selection_suites": {
+    "previous": "PASS",
+    "scale": "PASS",
+    "expander": "PASS",
+    "qualify": "PASS",
+    "legacy": "PASS",
+    "practical": "PASS",
+    "optimizations": "PASS"
+  },
+  "mapped_regression": {
+    "existing_TR1um_programs_same_area_and_cell_counts": 5,
+    "wide_area_comparisons_unchanged": 25,
+    "ULX3S_designs_matching_existing_RTL_and_bitstream": 2,
+    "timing_suites_passed": [
+      "pulse_width",
+      "timeout",
+      "variable_pwm",
+      "cycle_counter",
+      "cycle_divider"
+    ]
+  },
+  "official_RTL_finite_boot_comparison": {
+    "PASS": 30,
+    "FAIL": 6
+  },
+  "wide_L4": "UNKNOWN",
+  "selection_target_board_tests": "NOT_TESTED"
+}

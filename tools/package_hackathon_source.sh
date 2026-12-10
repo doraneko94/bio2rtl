@@ -16,7 +16,7 @@ done < <(git ls-tree -r --name-only "$id" docs/baseline)
 # Include the demos as they were documented in the selected revision.
 while IFS= read -r entry; do
     case "$entry" in
-        figures|FPGA_RELEASE.md|FPGA_RELEASE_ja.md|FPGA_REPRODUCTION.md|FPGA_REPRODUCTION_ja.md)
+        chip-selection|BIO2SPEC*.md|figures|FPGA_RELEASE.md|FPGA_RELEASE_ja.md|FPGA_REPRODUCTION.md|FPGA_REPRODUCTION_ja.md)
             paths+=("docs/$entry") ;;
     esac
 done < <(git ls-tree --name-only "$id:docs")

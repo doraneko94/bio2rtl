@@ -7,7 +7,6 @@ import argparse
 from collections import Counter
 from io import BytesIO
 from pathlib import Path, PurePosixPath
-import os
 import re
 import subprocess
 import tarfile
@@ -44,7 +43,8 @@ def check(name, data, metadata=False):
         raise ValueError(f"object code inside {name}")
     if secret.search(data) or home_path.search(data):
         raise ValueError(f"credential marker or personal home path inside {name}")
-    if metadata and Path.home().name.encode() in data:
+    account = Path.home().name.encode()
+    if metadata and account and account in data:
         raise ValueError(f"local account in metadata of {name}")
     if data.startswith(b"\xfd7zXZ\0") or path.name.endswith((".tar", ".tar.gz", ".tgz")):
         with tarfile.open(fileobj=BytesIO(data)) as archive:
@@ -55,6 +55,9 @@ def check(name, data, metadata=False):
                 fields = (item.name, item.uname, item.gname, *item.pax_headers.values())
                 check(name + "!header", "\n".join(fields).encode(), metadata=True)
                 if item.isfile():
+                    member = PurePosixPath(item.name)
+                    if member.is_absolute() or ".." in member.parts:
+                        raise ValueError(f"unsafe member path in {name}")
                     check(name + "!" + item.name, archive.extractfile(item).read())
     elif data.startswith((b"PK\x03\x04", b"\x1f\x8b", b"7z\xbc\xaf\x27\x1c")):
         raise ValueError(f"uninspected container in {name}")

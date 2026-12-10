@@ -116,7 +116,7 @@ def main():
             assert len(doc) == 2 and json.loads(html.unescape(doc[1].split("</pre>", 1)[0])) == read(f.with_suffix(".json")), f
             pairs += 1
         for f in folder.rglob("*"):
-            if f.is_file() and f.suffix in {".html", ".json", ".bin", ".dis", ".sv", ".v", ".log", ".c", ".pio", ".tsv", ".csv", ".o"}:
+            if f.is_file() and f.suffix in {".html", ".json", ".bin", ".dis", ".sv", ".v", ".log", ".c", ".pio", ".tsv", ".csv"}:
                 if f.name in {"core.json", "imem.bin", "cut.json", "nets.json"} or "exhaustive" in f.parts:
                     continue
                 files.add(f)
@@ -157,7 +157,7 @@ def main():
     with tarfile.open(archive, "w:xz", preset=3) as t:
         for f in sorted(files):
             data = f.read_bytes()
-            if f.suffix not in {".bin", ".o"}:
+            if f.suffix != ".bin":
                 data = data.replace(str(root).encode(), b"build/spec-circuits")
                 data = data.replace(str(checkout).encode(), b".").replace(str(Path.home()).encode() + b"/", b"~/")
             info = tarfile.TarInfo(f.relative_to(root).as_posix())

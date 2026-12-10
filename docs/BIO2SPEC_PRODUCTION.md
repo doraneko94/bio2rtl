@@ -1,5 +1,8 @@
 # Selecting a prototype from a BIO listing
 
+This developer guide reproduces model validation using tools installed separately. The standard `bio2rtl spec program.dis` command uses the embedded parts catalog and emits selection reports. Board images, external toolchains and SDK files stay in the local build directory. For source-only examples with the measured inputs and linked-performance evidence, see the [selection reports](chip-selection/README.md).
+
+
 The opening tables in `report.html` show the required sampled behavior and the proposed parts. Each proposal identifies its resources, price basis, attainable sample rates and outstanding tests. A clock found in an adjacent project is accepted only if that project identifies the same listing. The English HTML and JSON come from one result. [Nine comparison reports, listings, generated source and proofs](baseline/bio2spec-cross-chip-evidence.tar.xz) · [Selection results](baseline/bio2spec-cross-chip.json) · [Regression results and image hashes](baseline/bio2spec-cross-chip-checks.json)
 
 ## Compare production components

@@ -51,10 +51,10 @@ def reports(path):
             selected(directory / cfg["pico_sdk_startup_c"])
         compiled = cfg.get("timing", {}).get("compiled_update") or {}
         if compiled.get("object_sha256"):
-            assert digest(selected(directory / compiled["object"])) == compiled["object_sha256"]
+            assert digest(directory / compiled["object"]) == compiled["object_sha256"]
             selected(directory / compiled["disassembly"])
     for item in directory.iterdir():
-        if item.is_file() and (item.suffix in (".c", ".dis", ".pio", ".o") or item.name.endswith(".pio.json")):
+        if item.is_file() and (item.suffix in (".c", ".dis", ".pio") or item.name.endswith(".pio.json")):
             selected(item)
 
 
@@ -228,7 +228,7 @@ archive = dest / "bio2spec-decomposition-evidence.tar.xz"
 with tarfile.open(archive, "w:xz", preset=3) as t:
     for path in sorted(files):
         data = path.read_bytes()
-        if path.suffix not in (".bin", ".o"):
+        if path.suffix != ".bin":
             data = portable(data)
         info = tarfile.TarInfo(str(path.relative_to(out)))
         info.size = len(data)
