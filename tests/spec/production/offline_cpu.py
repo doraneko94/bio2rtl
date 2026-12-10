@@ -191,6 +191,36 @@ def main():
                 assert period["configured_settings"]
             prices = {("RP2040" if s["board"] == "pico" else "RP2350A"): s["bom_usd_micros"] for s in sized[name]}
             results["examples"][name] = compare(report, refs[name], prices, rates)
+        # Exercise the actual full-implementation selector with the same input
+        # and three recovered host periods from the published linked sweep.
+        controls = read(Path("docs/baseline/bio2spec-selection.json"))["host_rate_control"]
+        control_dir = work / "pwm-control"
+        control_dir.mkdir()
+        (control_dir / "program.dis").write_bytes(inputs["pwm"].read_bytes())
+        fixture = (examples / "meter/bio2rtl.toml").read_text()
+        cpu = next(c for c in read(args.reports/"pwm/report.json")["allocation"]["configurations"]
+                   if c.get("internal_cpu_model"))
+        pins = cpu["assignments"][0]["gpio_bio_to_package"]
+        io = ", ".join(f'{{name="GPIO{bit}", gpio={bit}}}' for bit in sorted(map(int, pins)))
+        fixture = fixture[:fixture.index("io =")] + f"io = [{io}]\n" + fixture[fixture.index("[clock]"):]
+        results["configured_pwm_control"] = []
+        for point in controls:
+            rate = point["test_host_rate_hz"]
+            config = (fixture.replace("meter.dis", "program.dis").replace("1000000", "80000000")
+                      .replace("16777216", str((80_000_000 // rate) << 16)))
+            (control_dir / "bio2rtl.toml").write_text(config)
+            r = run(cli, control_dir/"program.dis", control_dir/"out", empty, True)
+            assert r["machine_sha256"] == refs["pwm"]["machine_sha256"]
+            allocation = r["allocation"]
+            f = allocation["frequency_selection"]
+            assert Fraction(**f["configured_sample_period_seconds"]) == Fraction(1, rate)
+            cheapest, = f["configured_source"]["cheapest_complete_bom"]
+            chosen, = cheapest["choices"]
+            row = allocation["prototype_choices"][chosen]
+            setting = next(s for s in f["configured_settings"] if s["choice"] == chosen)
+            results["configured_pwm_control"].append(dict(sample_hz=rate, ordinary_choice=row["devices"],
+                method=row["method"], evidence=row["performance"]["evidence"], divider=setting["divider"],
+                count=setting["count"], bom_usd_micros=cheapest["micros"], linked_choice=point["first_prototype"]))
     for when in ("before", "after"):
         rows = [v[when] for v in results["cohorts"].values()]
         results[when] = {k: sum(bool(x[k]) for x in rows) for k in rows[0]}
