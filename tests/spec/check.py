@@ -114,9 +114,9 @@ for n in ["shared_pwm", "different_pwm"]:
             elapsed+=dt
 assert report("phantom")["functions"]["residual"]
 for path in pathlib.Path(".").glob("*/report.json"):
-    serialized=path.read_text()
-    assert html.escape(serialized,quote=False).replace('"','&quot;') in path.with_name("report.html").read_text()
-print("PWM phases, shared timer conflicts and embedded JSON checked")
+    from report_parity import check
+    check(path.parent)
+print("PWM phases, shared timer conflicts and report graph parity checked")
 window=report("window")["functions"]
 assert sorted(f["kind"] for f in window["features"].values())==["counter","data_hold","timer"]
 assert any(e["role"]=="capture sum before clear" for e in window["connections"])

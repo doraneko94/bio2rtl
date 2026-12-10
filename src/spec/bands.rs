@@ -107,39 +107,17 @@ fn domains(rows: &[Value]) -> Vec<Choice> {
     options
 }
 fn axes(rows: &[Value], eligible: &BTreeSet<usize>) -> Value {
-    let mut costs: BTreeMap<String, Vec<(u64, usize)>> = BTreeMap::new();
-    let mut counts = Vec::new();
-    for &id in eligible {
-        let q = &rows[id]["prices"]["production_bom"];
-        if let Some(lines) = q["lines"].as_array()
-            && let Some(total) = lines
-                .iter()
-                .map(|v| v["units"].as_u64())
-                .sum::<Option<u64>>()
-        {
-            counts.push((total, id));
-        }
-        if let (Some(terms), Some(price)) = (
-            q["comparable_basket"].as_str(),
-            q["component_subtotal_micros"].as_u64(),
-        ) {
-            costs
-                .entry(format!(
-                    "{} / {} / {} / {}",
-                    terms,
-                    q["currency"].as_str().unwrap_or(""),
-                    q["purchase_quantity_per_part"],
-                    q["retrieved"].as_str().unwrap_or("")
-                ))
-                .or_default()
-                .push((price, id));
-        }
-    }
-    let cheapest=costs.into_iter().map(|(terms,mut group)|{
-        group.sort(); let price=group[0].0;
-        json!({"terms":terms,"micros":price,"choices":group.iter().take_while(|x|x.0==price).map(|x|x.1).collect::<Vec<_>>(),
-        "price_order_subject_to_exact_setting":group.iter().map(|x|x.1).collect::<Vec<_>>()})
-    }).collect::<Vec<_>>();
+    let counts: Vec<_> = eligible
+        .iter()
+        .filter_map(|&id| {
+            let count = rows[id]["devices"]
+                .as_object()?
+                .values()
+                .map(Value::as_u64)
+                .sum::<Option<u64>>()?;
+            Some((count, id))
+        })
+        .collect();
     let least = counts.iter().map(|x| x.0).min();
     let fastest = eligible
         .iter()
@@ -166,7 +144,7 @@ fn axes(rows: &[Value], eligible: &BTreeSet<usize>) -> Value {
         .filter(|(_, a, b)| closest.is_some_and(|(_, c, d)| a * d == c * b))
         .map(|(id, _, _)| id)
         .collect();
-    json!({"eligible":eligible,"cheapest_complete_bom":cheapest,"fewest_parts":counts.iter().filter(|x|Some(x.0)==least).map(|x|x.1).collect::<Vec<_>>(),"fewest_parts_count":least,
+    json!({"eligible":eligible,"fewest_ics":counts.iter().filter(|x|Some(x.0)==least).map(|x|x.1).collect::<Vec<_>>(),"fewest_ics_count":least,
     "fastest":eligible.iter().filter(|i|rows[**i]["modeled_sample_ceiling_hz"].as_u64()==fastest).collect::<Vec<_>>(),
     "closest_modeled_publication":closest_ids,
     "autonomous":eligible.iter().filter(|i|rows[**i]["cpu_service_per_sample"]==0).collect::<Vec<_>>()})
@@ -213,7 +191,7 @@ pub(super) fn selection(choices: &Value, contract: &Value, startup_discrepancy: 
                     cuts.insert(lower);
                     cuts.insert(upper + 1);
                     retuned.push(json!({"choice":d.row,"divider":d.grid.div.0,"K":d.grid.clock,"sample_hz_min":lower,"sample_hz_max":upper,
-                      "rset_ohms":"K / (divider * requested sample rate)","assembly_price":null}));
+                      "rset_ohms":"K / (divider * requested sample rate)"}));
                 }
             }
         }
@@ -259,10 +237,10 @@ pub(super) fn selection(choices: &Value, contract: &Value, startup_discrepancy: 
             })
             .map(|r| r["choice"].as_u64().unwrap())
             .collect();
-        bands.push(json!({"unpriced_resistor_retuning":retuning,"sample_hz_min":lo,"sample_hz_max":hi,"bio_clock_hz_at_integer_sample_rates":q.map(|q|json!({"min":lo.checked_mul(q),"max":hi.and_then(|v|v.checked_mul(q)),"step":q})), "objectives":axes(rows,&ids)}));
+        bands.push(json!({"resistor_retuning":retuning,"sample_hz_min":lo,"sample_hz_max":hi,"bio_clock_hz_at_integer_sample_rates":q.map(|q|json!({"min":lo.checked_mul(q),"max":hi.and_then(|v|v.checked_mul(q)),"step":q})), "objectives":axes(rows,&ids)}));
     }
     json!({"configured_settings":exact_settings,"configured_source":host.map(|_|axes(rows,&configured)),"configured_sample_period_seconds":source,"quantum_clocks":q,"timebase_in_scope":in_scope,"source_startup_discrepancy":startup_discrepancy,"settings":settings,"resistor_tuning_families":retuned,"bands":bands,
-    "scope":"Integer requested samples/s. Each band lists candidates subject to their exact setting formula. At a known source period the timer divisor is checked exactly. Check initial phase, source retirement, input aperture, output skew and tolerance separately. Oscillator prices cover the fitted resistor. All rates are models; board qualification is NOT_TESTED.",
+    "scope":"Integer requested samples/s. Each band lists candidates subject to their exact setting formula. At a known source period the timer divisor is checked exactly. Check initial phase, source retirement, input aperture, output skew and tolerance separately. All rates are models; board qualification is NOT_TESTED.",
     "source_clock_rule":"For a single sample per integer Quantum, BIO clock = Q times sample rate. With unknown Q this relation is symbolic."})
 }
 
@@ -270,23 +248,23 @@ pub(super) fn selection(choices: &Value, contract: &Value, startup_discrepancy: 
 mod tests {
     use super::*;
     #[test]
-    fn ranking_tracks_cost_deadlines_and_exact_reload() {
+    fn eligibility_tracks_resources_deadlines_and_exact_reload() {
         let mut rows = json!([]);
-        for (hz, cycles, cost) in [(1000, 10, 20), (1000, 2, 30), (1000, 1, 1)] {
-            rows.as_array_mut().unwrap().push(json!({"modeled_sample_ceiling_hz":hz/cycles,"performance":{"sample_clock_hz":hz,"period_counts":[cycles,1000]},"prices":{"production_bom":{"comparable_basket":"same","component_subtotal_micros":cost}}}));
+        for (hz, cycles, units) in [(1000, 10, 20), (1000, 2, 30), (1000, 1, 1)] {
+            rows.as_array_mut().unwrap().push(json!({"modeled_sample_ceiling_hz":hz/cycles,"performance":{"sample_clock_hz":hz,"period_counts":[cycles,1000]},"devices":{"unit":units}}));
         }
         rows[2]["package_paths"] = json!({"zero_skew_hold_closed":false});
         let contract = json!({"gpio_and_state_update_interval_quantum_ticks":1,"sample_period_seconds":{"numerator":1,"denominator":125}});
         let check = |r: &Value| selection(r, &contract, false);
         let result = check(&rows);
         assert_eq!(result["configured_source"]["eligible"], json!([1]));
-        let best =
-            |r: Value| r["bands"][0]["objectives"]["cheapest_complete_bom"][0]["choices"].clone();
-        assert_eq!(best(result), json!([0]));
-        rows[1]["prices"]["production_bom"]["component_subtotal_micros"] = json!(9);
-        assert_eq!(best(check(&rows)), json!([1]));
-        rows[1]["prices"]["production_bom"] = Value::Null;
-        assert_eq!(best(check(&rows)), json!([0]));
+        assert_eq!(result["bands"][0]["objectives"]["eligible"], json!([0, 1]));
+        assert_eq!(result["bands"][0]["objectives"]["fewest_ics"], json!([0]));
+        rows[1]["devices"]["unit"] = json!(1);
+        assert_eq!(
+            check(&rows)["bands"][0]["objectives"]["fewest_ics"],
+            json!([1])
+        );
         rows[1]["assessment"]["throughput_screen_eligible"] = json!(false);
         assert_eq!(check(&rows)["configured_source"]["eligible"], json!([]));
         assert!(

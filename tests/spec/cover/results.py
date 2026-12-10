@@ -17,7 +17,7 @@ from evidence import digest, read, regression
 
 def candidate(config):
     fields = ("implementation", "partition_mode", "devices", "assignments", "unassigned",
-              "residual_operation_nets", "status", "chip_count", "price", "service_path",
+              "residual_operation_nets", "status", "chip_count", "service_path",
               "decision_scope", "qualification")
     return {key: config[key] for key in fields if key in config}
 

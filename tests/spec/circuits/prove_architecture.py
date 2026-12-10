@@ -1,0 +1,196 @@
+"""Rewire serialized logic ports and prove their initialized transfer against the original BIO transfer.
+
+The state miter allows forgotten bits to differ. The second check compares the
+initial values and previous-Q data/OE publication with the compiler's sampled wrapper.
+"""
+import argparse
+from collections import defaultdict
+from copy import deepcopy
+import json
+from pathlib import Path
+import subprocess
+
+from prove import miter
+
+BINARY = {"and":"&", "or":"|", "xor":"^", "both":"&&", "either":"||",
+          "eq":"==", "ne":"!=", "ltu":"<", "add":"+", "sub":"-"}
+
+
+def verilog(view):
+    nodes = view["nodes"]
+    inputs = defaultdict(dict)
+    for wire in view["connections"]:
+        dst, src, name = wire["to"], wire["from"], wire["input"]
+        assert dst in nodes and src in nodes and name not in inputs[dst] and wire["width"] > 0
+        inputs[dst][name] = src
+    text = ["module bio_cut_step(input [639:0] state,output [607:0] result);"]
+    regs = {}
+    for key, n in nodes.items():
+        p, spec = inputs[key], n["spec"]
+        if key.startswith("w"):
+            index = int(key[1:])
+            text.append(f"wire [31:0] {key}=state[{32*index}+:32];")
+            if "D" not in p:
+                assert n["kind"] == "old state input"
+                continue
+            assert p["initialize"] == "start" and p["update"] == "Quantum"
+            rhs = p["D"]
+            for port in reversed([k for k in p if k.startswith("enable")]):
+                sense = "!" if port.endswith("false") else ""
+                rhs = f"({sense}{p[port]} ? {rhs} : {key})"
+            for port in (k for k in p if k.startswith("clear=")):
+                sense = "!" if port.endswith("false") else ""
+                rhs = f"({sense}{p[port]} ? 32'd0 : {rhs})"
+            regs[index] = rhs
+        elif key.startswith("n"):
+            op = spec["op"]
+            if op == "literal":
+                rhs = f"32'd{spec['value']}"
+            elif op == "sample":
+                assert p["sample"] == "gpio_in"
+                rhs = "state[608+:32]"
+            elif op == "previous":
+                rhs = p["old"]
+            elif op == "select":
+                rhs = f"{p['select']} ? {p['true']} : {p['false']}"
+            elif op in ("sar","shr","shl"):
+                a = f"$signed({p['a']})" if op == "sar" else p["a"]
+                shift = {"sar":">>>", "shr":">>", "shl":"<<"}[op]
+                rhs = f"{a} {shift} {p['distance']}[4:0]"
+            elif op == "lts":
+                rhs = f"$signed({p['a']}) < $signed({p['b']})"
+            else:
+                rhs = f"{p['a']} {BINARY[op]} {p['b']}"
+            text += [f"wire [31:0] raw{key}={rhs};",
+                     f"wire [31:0] {key}=(raw{key} & 32'h{spec['variable_mask']:08x}) | 32'h{spec['fixed_ones']:08x};"]
+    for i in range(19):
+        rhs = regs.get(i, "32'b0")
+        text.append(f"assign result[{32*i}+:32]={rhs};")
+    text.append("endmodule")
+    return "\n".join(text), inputs, regs
+
+
+def publish_proof(folder, yosys, r, view):
+    """Reset base case and inductive step over both physical pad words and the register bank."""
+    body, ports, regs = verilog(view)
+    files = r.get("implementation_models",{}).get("files",{})
+    reference = files.get("sampled-circuits.sv")
+    if reference is None:
+        reference = (folder/"sampled-circuits.sv").read_text()
+    reference = reference.replace("pad_data, pad_oe);", "pad_data, pad_oe, output [607:0] bank);")
+    reference = reference.replace("bio_cut_step evaluate", "assign bank=state; bio_cut_step evaluate")
+    arch = [body.replace("bio_cut_step", "arch_step"),
+            "module m(input clk, rst, tick, input [31:0] pins,output ok);",
+            "wire [31:0] data0,enable0; wire [607:0] gold,nxt; reg [607:0] bank;",
+            "bio_sampled ref0(clk,rst,tick,pins,data0,enable0,gold); arch_step step({pins,bank},nxt);"]
+    tests = []
+    for i in regs:
+        slc=f"[{32*i}+:32]"
+        value=view["nodes"]["w"+str(i)]["spec"]["initial"]
+        arch.append(f"always @(posedge clk) if (rst) bank{slc}<=32'd{value}; else if (tick) bank{slc}<=nxt{slc};")
+        tests.append("bank"+slc+"==gold"+slc)
+    for pin, ref in [("pad_data","data0"),("pad_enable","enable0")]:
+        index=int(ports[pin]["published"][1:])
+        value=view["nodes"][pin]["spec"]["initial"]
+        arch.append(f"reg [31:0] {pin}; always @(posedge clk) if (rst) {pin}<=32'd{value}; else if (tick) {pin}<=bank[{32*index}+:32];")
+        tests.append(f"{pin}=={ref}")
+    arch.append("assign ok=("+") && (".join(tests)+"); endmodule")
+    (folder/"architecture-pads.v").write_text(reference+"\n"+"\n".join(arch))
+    script = ("read_verilog -sv architecture-pads.v; prep -top m -flatten; "
+              "sat -timeout 120 -seq 2 -set-at 1 rst 1 -prove-skip 1 -prove ok 1 -verify; "
+              "sat -timeout 120 -seq 2 -set-at 1 ok 1 -prove-skip 1 -prove ok 1 -verify")
+    with (folder/"architecture-pads.log").open("w") as log:
+        subprocess.run([yosys,"-p",script],cwd=folder,stdout=log,stderr=subprocess.STDOUT,check=True)
+
+def prove(folder, yosys, mutations=False):
+    report = folder / "report.json"
+    r = json.loads(report.read_bytes())
+    view = r["architecture"]["logic"]
+    if not view or not r["functions"].get("circuits"):
+        return "no sampled transfer"
+    ref = r["functions"]["evidence"]["word_transfer"]
+    storage = r["functions"]["circuits"]["storage"]
+    def emit(v):
+        body, ports, regs = verilog(v)
+        assert set(regs) == {s["word"] for s in storage}
+        for s in storage:
+            key = "w" + str(s["word"])
+            assert v["nodes"][key]["spec"]["initial"] == ref["initial"][s["word"]]
+            if s["role"] in ("pad_data","pad_enable"):
+                assert ports[s["role"]] == {"published":key,"publish":"Quantum","initialize":"start"}
+                assert v["nodes"][s["role"]]["spec"]["initial"] == ref["initial"][s["word"]]
+        return body+"\n"+miter(report)
+    def check(v, label, positive):
+        design = folder / (label+".v")
+        design.write_text(emit(v))
+        mode = "-verify" if positive else "-falsify -show-inputs -dump_json "+label+".json"
+        result = subprocess.run([yosys,"-p", f"read_verilog -sv {design.name}; prep -top m -flatten; techmap; opt -full; sat -timeout 120 -prove ok 1 {mode}"],
+                                cwd=folder,stdout=subprocess.PIPE,stderr=subprocess.STDOUT)
+        (folder/(label+".log")).write_bytes(result.stdout)
+        assert result.returncode == 0 and (b"SUCCESS!" if positive else b"model found: FAIL") in result.stdout, label
+    check(view, "architecture-proof", True)
+    publish_proof(folder, yosys, r, view)
+    if mutations:
+        def inverted_port(e):
+            guard = e["input"]
+            e["input"] = guard[:guard.index("=")+1]+("false" if guard.endswith("true") else "true")
+        def mutation(label, alter):
+            altered = deepcopy(view)
+            if alter(altered):
+                check(altered, label, False)
+        def guard(v, role):
+            for e in v["connections"]:
+                if e["role"] == role:
+                    inverted_port(e)
+                    return True
+            return False
+        def shift(v):
+            for group in r["architecture"]["groups"] or []:
+                if group["kind"]=="serial_shift":
+                    for i in group["member_nets"]:
+                        n=v["nodes"]["n"+str(i)]["spec"]
+                        if n["op"] in ("shr","shl"):
+                            n["op"]="shr" if n["op"]=="shl" else "shl"
+                            return True
+            return False
+        def truncate(v):
+            reg=next(s for s in storage if s["role"]=="pad_data")
+            wire=next(e for e in v["connections"] if e["to"]=="w"+str(reg["word"]) and e["input"]=="D")
+            net=v["nodes"][wire["from"]]["spec"]
+            mask=net["variable_mask"]
+            if mask:
+                net["variable_mask"]=mask&(mask-1)
+                return True
+            return False
+        mutation("narrowed-data", truncate)
+        mutation("counter-shift-direction", shift)
+        mutation("inverted-capture-enable", lambda v: guard(v, "enable"))
+        mutation("inverted-synchronous-clear", lambda v: guard(v, "sync_clear"))
+        reg = next(s for s in storage if s["role"]=="pad_data")
+        dst = "w"+str(reg["word"])
+        altered=deepcopy(view)
+        wire=next(e for e in altered["connections"] if e["to"]==dst and e["input"]=="D")
+        wire["from"]=dst
+        check(altered, "disconnected-data", False)
+        for label in ("missing-register","old-publication"):
+            altered=deepcopy(view)
+            if label=="missing-register":
+                del altered["nodes"][dst]
+            else:
+                next(e for e in altered["connections"] if e["to"]=="pad_data" and e["input"]=="published")["from"]=wire["to"]+"-next"
+            try:
+                emit(altered)
+            except (AssertionError,KeyError):
+                continue
+            raise AssertionError(label+" was accepted")
+    return "PASS"
+
+
+if __name__=="__main__":
+    p=argparse.ArgumentParser(description=__doc__)
+    p.add_argument("yosys",type=Path)
+    p.add_argument("folder",nargs="+",type=Path)
+    p.add_argument("--mutations", action="store_true")
+    a=p.parse_args()
+    for folder in a.folder:
+        print(folder.name, prove(folder,a.yosys.resolve(),a.mutations),flush=True)

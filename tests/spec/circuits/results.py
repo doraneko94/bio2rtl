@@ -23,11 +23,11 @@ def cohort(root, name):
         r=read(f/"report.json")
         prev=read((base/i/"baseline" if name=="development" else root/"independent-baseline"/i/"analysis")/"report.json")
         g=r["functions"]; c=g.get("circuits",{})
-        priced=[]
+        placements=[]
         for cfg in read(base/i/"cpu/report.json")["allocation"]["configurations"] if (base/i/"cpu/report.json").exists() else []:
             if not cfg.get("pico_sdk_startup_c") or not cfg['devices'].keys() <= {"RP2040","RP2350A"}: continue
             t=cfg["timing"]; m=t.get("compiled_update",t.get("compiled_residual",{}))
-            priced.append({"device":cfg["devices"],"method":cfg["implementation"],"mode":cfg.get("partition_mode"),"status":cfg["status"],"prices":[[q["purchase_quantity_per_part"],q["chips_per_assembly_micros"],q["currency"]] for q in cfg["price"]],
+            placements.append({"device":cfg["devices"],"method":cfg["implementation"],"mode":cfg.get("partition_mode"),"status":cfg["status"],
                 "work":cfg.get("work"),"assignments":cfg["assignments"],"static_instructions":m.get("static_disassembled_instructions"),"slots":m.get("cfg_instruction_slots"),
                 "zero_wait":m.get("zero_wait_update_cycles"),"wcet":m.get("wcet_cycles"),"pio_words":cfg.get("used_words"),"firmware":cfg["pico_sdk_startup_c"]})
         physical=None
@@ -41,7 +41,7 @@ def cohort(root, name):
             "internal_registers":[s for s in c.get("storage",[]) if s["role"]=="internal"],"edges":c.get("sample_edges",{}),"inverted_edges":c.get("negated_sample_edges",{}),
             "unclassified":g["residual"],"time_seconds":sample["seconds"],"peak_rss_KiB":sample["peak_rss_KiB"],"next_state_cut_sat":(f/"cut-proof.log").is_file() and "SUCCESS" in (f/"cut-proof.log").read_text(),
             "all_retained_net_sat":(f/"net-proof.log").is_file() and "SUCCESS" in (f/"net-proof.log").read_text(),"whole_cpu_native_samples":sample["native_sample_checks"],
-            "offload_native_samples":emu[i],"official":official[i],"implementations":priced,"fabric":physical,"physical":"NOT_TESTED"})
+            "offload_native_samples":emu[i],"official":official[i],"implementations":placements,"fabric":physical,"physical":"NOT_TESTED"})
     # Count implemented model coverage of a mode once per application, even
     # where two parts share that template or the report contains several covers.
     return {"unit_counts":units["counts"],"programs":len(rows),"official_pad_pass":sum(v["official"]["status"]=="PASS" for v in rows),

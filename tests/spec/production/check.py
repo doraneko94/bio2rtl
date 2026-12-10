@@ -1,4 +1,4 @@
-"""Qualify archived images, pricing, report parity and sample wiring without hardware."""
+"""Qualify archived images, physical placements, report parity and sample wiring without hardware."""
 import ctypes
 import hashlib
 import html
@@ -15,16 +15,16 @@ results = {"services":{}, "packages":[], "host_wiring":{}, "measured_on_boards":
 for case in ("hold","hold6","pulse","serial","vote","parallel","pwm","meter","tally"):
     folder = out/case
     text = (folder/"report.json").read_text()
-    assert html.escape(text,quote=False).replace('"',"&quot;") in (folder/"report.html").read_text()
+    assert (folder/"architecture.svg").is_file()
     r = json.loads(text)
     services = r["allocation"]["linked_services"]
     rows = r["allocation"]["prototype_choices"]
     if case == "parallel":
-        first_table = (folder/"report.html").read_text().split("Prototype selection</h3>",1)[1].split("</table>",1)[0]
-        assert "shared-clock register packages" in first_table and "PWM strobe, PIO and external logic" in first_table
+        assert any("shared-clock" in r["method"] for r in rows)
+        assert any("external logic" in r["method"] for r in rows)
     if case == "meter":
         assert r["clock"]["bio_clock_hz"] == 1000000
-        first = rows[0]
+        first = next(c for c in rows if c["devices"] == {"RP2040":1} and c["selection_basis"]=="Source sample throughput covered")
         assert first["devices"] == {"RP2040":1} and first["selection_basis"]=="Source sample throughput covered"
         freq = first["nominal_timebase_hz"]
         assert freq["numerator"] * 256 == 1_000_000 * freq["denominator"]
@@ -53,15 +53,11 @@ for case in ("hold","hold6","pulse","serial","vote","parallel","pwm","meter","ta
     for c in r["allocation"]["configurations"]:
         if c.get("implementation") == "Timer-paced CPU on a single GPIO port" and case=="pwm":
             device, = c["devices"]
-            quote, = c["assembly_components_price"]
-            total = sum(l["units"]*l["unit_price_micros"] for l in quote["lines"])
-            assert total == quote["component_subtotal_micros"] and len(quote["lines"]) == 3
             choice = next(x for x in rows if x["method"]==c["implementation"] and x["devices"]==c["devices"])
             expected = c.get("linked_port",{}).get("conditional") or c["internal_cpu_model"]
-            assert choice["component_quote"]["micros"] == total
             assert choice["modeled_sample_ceiling_hz"] == expected["maximum_estimated_sampling_hz"]
             image = folder/("port-"+device)/"service.elf"
-            record = dict(usd_micros=total, price_quantity=quote["purchase_quantity_per_part"], lines=quote["lines"])
+            record = dict(parts=c.get("board_parts"), device=device)
             if image.exists():
                 data=image.read_bytes()
                 assert data[:4]==b"\x7fELF" and int.from_bytes(data[18:20], "little")=={"STM32G031K8":40,"AVR32DA28":83}[device]
@@ -70,14 +66,7 @@ for case in ("hold","hold6","pulse","serial","vote","parallel","pwm","meter","ta
             continue
         if not c.get("logical_scope") or not c.get("external_components"): continue
         assert not c["unassigned"]
-        quote=c["assembly_components_price"]
-        costs=None
-        if quote:
-            q=quote[0]
-            assert q["purchase_quantity_per_part"]==100 and q["currency"]=="USD"
-            assert q["component_subtotal_micros"]==sum(l["units"]*l["unit_price_micros"] for l in q["lines"])
-            costs=q["component_subtotal_micros"]
-        results["packages"].append(dict(case=case,method=c["implementation"],devices=c["devices"],usd_micros=costs))
+        results["packages"].append(dict(case=case,method=c["implementation"],devices=c["devices"], external=c["external_components"]))
     if case not in INPUT_BITS and case!="pwm": continue
     targets=[folder/"service-pico"]
     if case=="pwm": targets.extend(folder.glob("port-*"))
@@ -181,4 +170,4 @@ if (out/"firmware/linked.json").exists():
     results["serial_linked"]={k:{"step":(v["bio_step_symbol"] or {}).get("instructions"),"startup_and_service":v["start_bio_sampled_symbol"]["instructions"]}
                               for k,v in json.loads((out/"firmware/linked.json").read_text()).items()}
 (out/"selection-evidence.json").write_text(json.dumps(results,indent=2)+"\n")
-print("Service images, purchase tiers, HTML/JSON, physical pin translation and capture-checker controls passed.")
+print("Service images, package resources, HTML/JSON, physical pin translation and capture-checker controls passed.")

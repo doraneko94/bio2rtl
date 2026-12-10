@@ -31,13 +31,11 @@ for rate, first in [(10_000,"AVR32DA28"), (40_000,"STM32G031K8"), (200_000,"RP20
     assert r["clock"]["host_files"]==["experiment.jsonc"]
     assert r["machine_sha256"]==hashlib.sha256((d/"kernel.bin").read_bytes()).hexdigest()
     choices=r["allocation"]["prototype_choices"]
-    assert choices[0]["devices"]=={first:1},(rate,choices[0]["devices"],choices[0]["selection_basis"])
-    assert choices[0]["selection_basis"]=="Source sample throughput covered"
-    selected = r["allocation"]["frequency_selection"]["configured_source"]
-    cheapest, = selected["cheapest_complete_bom"]
-    assert [choices[i]["devices"] for i in cheapest["choices"]] == [{first:1}]
-    rows.append(dict(machine_sha256=r["machine_sha256"],test_host_rate_hz=rate,
-                     first_prototype=first,source_clock=r["clock"],conditional_sample_hz=choices[0]["modeled_sample_ceiling_hz"],
-                     usd_micros=choices[0]["prices"]["production_bom"]["component_subtotal_micros"]))
+    selected=r["allocation"]["frequency_selection"]["configured_source"]["eligible"]
+    parts=[choices[i]["devices"] for i in selected]
+    assert {first:1} in parts, (rate,parts)
+    assert all(choices[i]["source_period_fit"] is not False for i in selected)
+    rows.append(dict(machine_sha256=r["machine_sha256"], test_host_rate_hz=rate,
+                     eligible=parts, source_clock=r["clock"]))
 assert len({r["machine_sha256"] for r in rows})==1
 (a.out/"results.json").write_text(json.dumps(rows,indent=2)+"\n")

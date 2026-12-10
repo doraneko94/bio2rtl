@@ -1,5 +1,6 @@
 //! Implementation-independent analysis. No cell library or board profile is an input.
 mod allocation;
+mod architecture;
 mod bands;
 mod bench;
 mod bus;
@@ -14,11 +15,11 @@ mod host_clock;
 mod multicore;
 mod package_paths;
 mod partition;
+mod parts;
 mod pico;
 mod pico_service;
 mod pio;
 mod port_service;
-mod pricing;
 mod procurement;
 mod recognition;
 mod registers;
@@ -202,7 +203,16 @@ fn events(dis: &Path, dir: &Path) -> Result<FunctionGraph> {
             let mut b = behavior::scan_bus(&p, clk as u32, data as u32)?;
             if let Some(address) = b["properties"]["address_7bit"].as_u64() {
                 bus::registers(&p, clk as u32, data as u32, address as u8, &mut b)?;
-                graph.add(Feature {
+                let mut observed = 0u64;
+                for write in b["register_probes"]
+                    .as_array()
+                    .into_iter()
+                    .flatten()
+                    .flat_map(|probe| probe["writes"].as_array().into_iter().flatten())
+                {
+                    observed |= write["driven_mask_after_stop"].as_u64().unwrap_or(0);
+                }
+                let id = graph.add(Feature {
                     kind: Kind::I2cTarget,
                     width: 8,
                     input: Some(clk as u8),
@@ -212,7 +222,18 @@ fn events(dis: &Path, dir: &Path) -> Result<FunctionGraph> {
                     outputs: BTreeMap::new(),
                     evidence: b,
                 });
-                graph.connections.push(json!({"from":format!("GPIO{data}"),"to":format!("F{}",graph.features.len()),"role":"bidirectional_SDA"}));
+                graph
+                    .connections
+                    .push(json!({"from":format!("GPIO{data}"),"to":id,"role":"bidirectional_SDA"}));
+                for pin in (0..32).filter(|&i| {
+                    observed & (1 << i) != 0 && i != data as usize && i != clk as usize
+                }) {
+                    for role in ["observed pad data", "observed output enable"] {
+                        graph.connections.push(
+                            json!({"from":id,"to":format!("GPIO{pin}"),"role":role,"bit":pin}),
+                        );
+                    }
+                }
             }
         }
     }
@@ -509,7 +530,7 @@ fn analyze(a: Args) -> Result<(String, FunctionGraph)> {
         &graph.evidence["sample_contract"],
         startup.is_some() && quantum_relation != Some("DIFFERENT_QUANTUM"),
     );
-    let report = json!({"schema":"bio2spec-allocation-v1","machine_sha256":machine,"instrumented_bench":bench,
+    let report = json!({"schema":"bio2spec-allocation-v2","machine_sha256":machine,"instrumented_bench":bench,
         "historical_source_startup":startup,"source_assessment":source_assessment,
         "io_supply_mv":3300,"clock":clock,"functions":graph,"allocation":solutions,"instruction_timing":timing,
         "product_qualification":"NOT_TESTED","physical_test":"NOT_TESTED"});

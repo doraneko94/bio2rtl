@@ -1687,3 +1687,9 @@ GitHubで公開済みの dfd4404 を親に選定ブランチを作成した。BI
 通常CLIに同じ可変PWM機械語と3通りのホスト周期を与え、購入条件を揃えた全体構成の選択を追加確認した。10 ksample/sではAVR32DA28、40および200 ksample/sではRP2040。各タイマ設定の分周は1、カウントは順に400、3,000、600。40 ksample/sでのリンク評価はSTM32G031K8となる。詳細評価には実命令の差とイメージに応じたフラッシュ価格が反映される。
 
 公開前回帰では、独立したクリーンチェックアウトの `cargo test --offline --all-features --all-targets --locked` で145合格、失敗・無視0件。書式、Clippy、releaseビルドを確認した。release版で再生成した9組の選定結果と、クリーン環境からの集計は保存JSONと一致した。専用ICのパッケージ配線の帰納証明と負例、広幅5回路の更新・初期化・読み出し、可変周期の時間制御、カウンタと分周器のサイクル等価検査も再実行した。TR-1umの既存5回路のセル数・面積差は0、ULX3S分周器とI²CのRTLおよびビットストリームは公開基準とバイト一致。実機測定は未実施。
+
+### Functional architecture from the public 66741145 snapshot
+
+The ordinary spec command now exposes signal ports, functional dependencies, event and old-state publication boundaries, and numbered package nets. Its SVG, HTML requirements and JSON use the same views. Sampled cuts reuse the existing BIO word transfer, observable cone, storage guards and package allocation. Discrete and MCU placements retain model conditions, timer grids and component quantities. Price collection, quoting and price ranking have been retired. The old quote regression was replaced by resource and exact-timer checks.
+
+The three-function periodic/counter example, variable-duty PWM, conditional capture, serial receiver and pulse-width meter have been replayed. The port-graph transfer and initialized publication checks passed on all nine representative sampled inputs. Full boot, physical timing and hardware observations retain separate scopes. The 4,076-byte filter reached the 120-second limit in the unsliced SAT comparison. Investigation can proceed from the word graph and grouped dependencies.

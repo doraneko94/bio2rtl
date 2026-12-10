@@ -69,7 +69,7 @@ pub(super) fn select(service: &mut Value, parts: &[Value], image: Value) -> Resu
     let names = board["parts"].as_object().ok_or("missing board profile")?;
     let mut best = None;
     let mut options = vec![];
-    let q = &service["assembly_components_price"][0];
+
     for p in parts
         .iter()
         .filter(|p| p["boot_flash"]["interface"] == profile["interface"])
@@ -85,46 +85,21 @@ pub(super) fn select(service: &mut Value, parts: &[Value], image: Value) -> Resu
             continue;
         }
         let name = p["part"].as_str().ok_or("missing part")?;
-        let mut bom = names.clone();
-        bom.remove(old);
-        bom.insert(name.into(), json!(1));
-        bom.extend(service["devices"].as_object().ok_or("missing MCU")?.clone());
-        let offers = pricing::component_offers(
-            bom,
-            parts,
-            "Fixed ELF programmed over SWD, primary 3.3 V QSPI flash, unchanged crystal and power network. Excludes PCB, assembly and tax.",
-        )?;
-        let comparable = offers.as_array().into_iter().flatten().find(|o| {
-            [
-                "currency",
-                "purchase_quantity_per_part",
-                "retrieved",
-                "comparable_basket",
-            ]
-            .iter()
-            .all(|k| q[*k] == o[*k])
-                && o["comparable_basket"].is_string()
-        });
-        if let Some(cost) = comparable.and_then(|o| o["component_subtotal_micros"].as_u64())
-            && best.as_ref().is_none_or(|(price, _, _)| cost < *price)
-        {
-            best = Some((cost, name, offers.clone()));
+        if best.is_none_or(|(size, _)| capacity < size) {
+            best = Some((capacity, name));
         }
-        options.push(json!({"part":name,"capacity_bytes":capacity,"erase_aligned_bytes":reserved,"offers":offers}));
+        options.push(json!({"part":name,"capacity_bytes":capacity,"erase_aligned_bytes":reserved}));
     }
-    let mut sizing = json!({"image":image,"reference_part":old,"options":options,"reference_offers":service["assembly_components_price"]});
-    if let Some((_, name, offers)) = best {
+    let mut sizing = json!({"image":image,"reference_part":old,"options":options});
+    if let Some((_, name)) = best {
         sizing["selected_part"] = json!(name);
         let mut updated = names.clone();
-        service["assembly_components_price"] = offers;
+
         updated.remove(old);
         updated.insert(name.into(), json!(1));
         service["production_bom_requirements"]["parts"] = json!(updated);
-        service["production_bom_requirements"]["scope"] =
-            service["assembly_components_price"][0]["scope"].clone();
     } else if profile["bytes"].as_u64().is_none_or(|size| size < required) {
-        service["assembly_components_price"] = Value::Null;
-        sizing["reason"] = json!("No priced compatible flash covering the image");
+        sizing["reason"] = json!("No compatible flash covering the image");
     }
     service["flash_sizing"] = sizing;
     Ok(())
@@ -138,7 +113,7 @@ mod tests {
         let catalog = crate::deploy::selection::catalog(None).unwrap().0;
         let parts = catalog.as_array().unwrap();
         let mut original = json!({"devices":{"RP2040":1}});
-        pricing::add_assembly_offers(&mut original, parts).unwrap();
+        parts::attach(&mut original, parts).unwrap();
         let choose = |bytes: u64| {
             let mut c = original.clone();
             select(&mut c, parts, json!({"flash_span_bytes":bytes})).unwrap();
@@ -149,7 +124,7 @@ mod tests {
         let old = &small["flash_sizing"]["reference_part"];
         assert_ne!(&small["flash_sizing"]["selected_part"], old);
         assert_eq!(&too_large["flash_sizing"]["selected_part"], old);
-        assert!(choose(17 * 1024 * 1024)["assembly_components_price"].is_null());
+        assert!(choose(17 * 1024 * 1024)["flash_sizing"]["selected_part"].is_null());
         for (part, n) in original["production_bom_requirements"]["parts"]
             .as_object()
             .unwrap()

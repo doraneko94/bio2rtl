@@ -1,4 +1,4 @@
-"""Collect the nine selection runs, keeping model estimates separate from quotations and tests."""
+"""Collect the nine selection runs, keeping model estimates separate from tests."""
 import argparse
 import hashlib
 import json
@@ -12,7 +12,6 @@ a=p.parse_args()
 names=("meter","pwm","hold6","parallel","serial","hold","pulse","tally","vote")
 rows={}
 counts=Counter()
-priced_sets=set()
 known=set()
 for name in names:
     folder=a.run/name
@@ -24,13 +23,6 @@ for name in names:
     for r in choices:
         devices=r["devices"]
         t=r["package_paths"] or {}
-        price=r["prices"]["production_bom"] or {}
-        if price:
-            assert price["purchase_quantity_per_part"]==100
-            assert price["component_subtotal_micros"]==sum(l["subtotal_micros"] for l in price["lines"])
-            if price.get("comparable_basket"):
-                priced_sets.add((str(sorted(devices.items())),price["component_subtotal_micros"]))
-                counts["same_quantity_bom_rows"]+=1
         rate=r["modeled_sample_ceiling_hz"]
         if rate is not None:
             assert rate>0 and r["performance"]["evidence"] in ("IMPLEMENTATION_MODEL","CONDITIONAL_ESTIMATE","LINKED_CONDITIONAL_ESTIMATE","OPERATION_ESTIMATE")
@@ -43,8 +35,7 @@ for name in names:
             counts["timed_mixed_paths" if t.get("pwm_pio_ceiling_hz") else "timed_dedicated_paths"]+=1
         if r["hardware"]!="NOT_TESTED": raise AssertionError("Unexpected hardware qualification")
         row=dict(devices=devices,implementation=r["method"],variant=r["variant"],samples_per_s=rate,
-                 selection=r["selection_basis"],price_scope=(r["component_quote"] or {}).get("scope"),
-                 usd_micros_at_100=(r["component_quote"] or {}).get("micros") if (r["component_quote"] or {}).get("quantity_per_sku")==100 else None)
+                 selection=r["selection_basis"])
         if r.get("throughput_margin_ratio"): row["source_margin"]=r["throughput_margin_ratio"]
         if t: row["package_timing"]={k:t[k] for k in ("setup_period_ps_at_zero_skew","critical_path",
             "max_capture_minus_launch_skew_ps_for_hold","limiting_hold_endpoint","input_setup_ps","input_hold_ps","clock_to_published_pad_max_ps","reason") if k in t}
@@ -83,6 +74,6 @@ assert pair["samples_per_s"] == 3_750_000
 assert pair["package_timing"]["setup_period_ps_at_zero_skew"] == 9500
 assert all(r["samples_per_s"] is None for r in mixed if "SN74LV161A" in r["devices"])
 assert known=={"meter"}
-counts.update(unique_priced_part_lists=len(priced_sets),absolute_source_programs=len(known),reports=len(rows),board_measurements=0,guaranteed_board_speeds=0)
+counts.update(absolute_source_programs=len(known),reports=len(rows),board_measurements=0,guaranteed_board_speeds=0)
 a.output.write_text(json.dumps(dict(scope="Initialized sample-throughput scenarios. One row counts one implementation variant on one input.",counts=dict(counts),programs=rows),indent=2)+"\n")
 print(dict(counts))

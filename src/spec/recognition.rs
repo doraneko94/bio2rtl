@@ -284,6 +284,12 @@ fn quadrature(s: &mut Sample, g: &mut FunctionGraph, covered: &mut BTreeSet<u8>,
         }
     }
 }
+fn state_lanes(chain: &[Lane]) -> Vec<String> {
+    chain
+        .iter()
+        .map(|l| format!("x{}[{}]", l.register, l.bit))
+        .collect()
+}
 fn configured_comparison(s: &mut Sample, chain: &[Lane], pin: usize) -> Option<Feature> {
     let support = s.bdd.support(s.data[pin]);
     let config: Vec<_> = support
@@ -473,7 +479,7 @@ pub(super) fn sampled(
                 .collect();
             graph.add(Feature{kind,width:chain.len(),input:input.map(|v|v.0),edge:edge.into(),
                 initial:seed,history:input.map(|v|v.1),outputs:taps,
-                evidence:json!({"internal_carry_chain_bits":internal_width,"state_bits_lsb_first":chain.iter().map(|l|format!("x{}[{}]",l.register,l.bit)).collect::<Vec<_>>(),
+                evidence:json!({"internal_carry_chain_bits":internal_width,"state_bits_lsb_first":state_lanes(&chain),
                     "update":"increment modulo 2^width on trigger; hold otherwise","quantum_period_ticks":(kind==Kind::Periodic).then(||format!("{}",num_bigint::BigUint::from(1u32)<<chain.len()))})});
         }
     }
@@ -500,7 +506,8 @@ pub(super) fn sampled(
             if !enabled(pin) || covered.contains(&(pin as u8)) {
                 continue;
             }
-            if let Some(f) = configured_comparison(&mut s, &chain, pin) {
+            if let Some(mut f) = configured_comparison(&mut s, &chain, pin) {
+                f.evidence["state_bits_lsb_first"] = json!(state_lanes(&chain));
                 let inputs = f.evidence["setting_gpio_lsb_first"].clone();
                 let role = if f.kind == Kind::ConfiguredPwm {
                     "sampled duty setting"
@@ -626,9 +633,17 @@ pub(super) fn sampled(
                 }
             })
             .collect();
-        graph.add(Feature{kind:Kind::ShiftRegister,width:chain.len(),input:Some(serial as u8),edge:"quantum".into(),
-            initial,history:None,outputs,evidence:json!({"operation":"shift toward increasing tap index; input enters tap 0",
-            "state_bits_input_first":chain.iter().map(|l|format!("x{}[{}]",l.register,l.bit)).collect::<Vec<_>>()})});
+        graph.add(Feature {
+            kind: Kind::ShiftRegister,
+            width: chain.len(),
+            input: Some(serial as u8),
+            edge: "quantum".into(),
+            initial,
+            history: None,
+            outputs,
+            evidence: json!({"operation":"shift toward increasing tap index; input enters tap 0",
+            "state_bits_input_first":state_lanes(&chain)}),
+        });
     }
     // A sampled Boolean network can be one observable part of a larger
     // machine. State variables in its support preclude a combinational label.

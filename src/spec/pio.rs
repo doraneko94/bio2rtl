@@ -268,7 +268,7 @@ pub(super) fn assign(g: &FunctionGraph, clock: &Value, d: &Value) -> Value {
         "CONDITIONAL MATCH"
     };
     json!({"devices":{d["part"].as_str().unwrap():1},"status":status,"assignments":sm,"unassigned":missing,"mismatch":reason,
-        "price":null,"remaining_gpio":pads-pad,"remaining_sm_in_block":sms-sm.len(),
+        "remaining_gpio":pads-pad,"remaining_sm_in_block":sms-sm.len(),
         "block_words_used":words,"block_words_available":capacity,"unused_blocks":r["blocks"].as_u64().unwrap_or(1)-1,
         "clk_sys_hz_proposed":sys,"sys_clock_setup":if sys==SYS_HZ {"Select 12 MHz crystal clock"} else {r["pll_setup"].as_str().unwrap_or("")},"sample_frame_cycles":if sampled {Some(FRAME)}else{None},"required_clkdiv":divider,
         "uniform_sample_rate_hz":sampled.then(|| json!({"numerator":sys,"denominator_per_clkdiv":FRAME,"integer_clkdiv_min":1,"integer_clkdiv_max":65536,

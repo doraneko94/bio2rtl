@@ -43,7 +43,7 @@ def main():
             row['compiled_paths']={next(iter(cfg['devices'])):cfg['timing']['compiled_update']
                     for cfg in rr['allocation']['configurations'] if cfg.get('timing',{}).get('compiled_update')}
         row['resource_complete']=[{'devices':cfg['devices'],'method':cfg.get('implementation','discrete allocation'),
-                'assignments':cfg['assignments'],'price':cfg['price']}
+                'assignments':cfg['assignments']}
             for cfg in r['allocation']['configurations']
             if cfg['status'] in ('MATCH','CONDITIONAL MATCH','MATCH WITH ADAPTER') and not cfg.get('unassigned')]
         row['report']=f'{case["id"]}/analysis/report.json'

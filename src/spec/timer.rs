@@ -127,7 +127,7 @@ fn model(g: &FunctionGraph, clock: &Value, d: &Value, t: &Value, skip: &BTreeSet
     };
     json!({"devices":{d["part"].as_str().unwrap():1},"status":status,"assignments":rows,"unassigned":missing,
         "timer_tick_hz_proposed":rate,"timer_ticks_per_sample":counts,"clock_setup":t["clock_setup"],
-        "remaining_modeled_channels":pins.len()-rows.len(),"source":t["source"],"price":null,"qualification":"NOT_TESTED",
+        "remaining_modeled_channels":pins.len()-rows.len(),"source":t["source"],"qualification":"NOT_TESTED",
         "conditions":"Align counter phase to the initialized sample boundary. Proposed clock and mux must be configured before enabling outputs. Pad timing and board clock tolerance require verification."})
 }
 

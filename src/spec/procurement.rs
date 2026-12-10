@@ -1,4 +1,4 @@
-//! Prototype comparisons retain the scope and units of each timing and cost model.
+//! Prototype comparisons retain the scope and units of each timing model.
 use super::*;
 
 fn integer_rate(rate: &Value) -> Option<u64> {
@@ -35,22 +35,23 @@ pub(super) fn assess(solutions: &mut Value, graph: &FunctionGraph, source: &Valu
             c["assessment"] = json!({"semantic_scope":source["semantic_scope"],"sampled_semantics":source["sampled_semantics_available"],
                 "startup":source["startup"],"initialized_output_coverage":covered && assigned,"resources_assigned":assigned,
                 "throughput_screen_eligible":screen,"period_setting":"See frequency_selection.configured_source for the exact divider test",
-                "electrical":"NOT_TESTED","comparable_priced_bom":c["assembly_components_price"][0]["comparable_basket"].is_string()});
+                "electrical":"NOT_TESTED"});
         }
     }
     solutions["best_observed"] =
-        pricing::shortlist(solutions["configurations"].as_array().unwrap()).into();
+        parts::shortlist(solutions["configurations"].as_array().unwrap()).into();
 }
 
 pub(super) fn choices(solutions: &Value, contract: &Value, graph: &FunctionGraph) -> Vec<Value> {
     let features = &graph.features;
     let mut rows = Vec::new();
     let configs = solutions["configurations"].as_array().into_iter().flatten();
-    for c in solutions["linked_services"]
+    for (index, c) in solutions["linked_services"]
         .as_array()
         .into_iter()
         .flatten()
-        .chain(configs)
+        .map(|c| (None, c))
+        .chain(configs.enumerate().map(|(i, c)| (Some(i), c)))
     {
         if c["unassigned"].as_array().is_some_and(|v| !v.is_empty()) {
             continue;
@@ -121,22 +122,6 @@ pub(super) fn choices(solutions: &Value, contract: &Value, graph: &FunctionGraph
                 .as_u64()
                 .or(c["cpu_interventions_after_start"].as_u64())
                 .or_else(|| c["package_conditions"].is_object().then_some(0))
-        };
-        let terms = c["assembly_components_price"]
-            .as_array()
-            .and_then(|v| v.first());
-        let module = &c["module_offer"];
-        let partial_cost = c["listed_board_items_price"]
-            .as_array()
-            .and_then(|v| v.first());
-        let quote = if let Some(q) = terms {
-            json!({"scope":"ICs and passives","micros":q["component_subtotal_micros"],"quantity_per_sku":q["purchase_quantity_per_part"],"basis":q["basis"],"basket":q["comparable_basket"],"retrieved":q["retrieved"],"currency":q["currency"]})
-        } else if let Some(q) = partial_cost {
-            json!({"scope":"Listed parts excluding reset source","micros":q["component_subtotal_micros"],"quantity_per_sku":q["purchase_quantity_per_part"],"basis":q["basis"],"basket":q["comparable_basket"],"retrieved":q["retrieved"],"currency":q["currency"]})
-        } else if module.is_object() {
-            json!({"scope":"Assembled module","micros":module["unit_price_micros"],"quantity_per_sku":module["quantity"],"basis":module["basis"],"retrieved":module["retrieved"],"currency":module["currency"]})
-        } else {
-            Value::Null
         };
         let q = contract["quantum_divider_raw"]
             .as_u64()
@@ -214,7 +199,6 @@ pub(super) fn choices(solutions: &Value, contract: &Value, graph: &FunctionGraph
             "source_throughput_ceiling_hz_per_quantum_clock":rate,
             "source_clock_ceiling_hz":bio_limit,"throughput_margin_ratio":origin.zip(bio_limit).filter(|(hz,_)|*hz>0)
                 .map(|(hz,lim)|json!({"numerator":lim,"denominator":hz})),
-            "component_quote":quote,"prices":{"ic_subtotals":c["price"],"production_bom":terms,"partial_board_subtotal":partial_cost,"partial_board_scope":c["listed_board_items_scope"],"prototype_module":c["module_offer"],"outstanding_components":c["production_bom_requirements"]},
             "package_paths":package,"performance":{
                 "sampling_hz":rate,"periodic_outputs":outputs,"evidence":if rate.is_none(){"UNEVALUATED"}else if internal{"OPERATION_ESTIMATE"}else if path.is_object(){"LINKED_CONDITIONAL_ESTIMATE"}else if package.is_object(){"CONDITIONAL_ESTIMATE"}else{"IMPLEMENTATION_MODEL"},
                 "same_polarity_event_hz_ideal_upper":rate.map(|v|v/2),
@@ -234,6 +218,7 @@ pub(super) fn choices(solutions: &Value, contract: &Value, graph: &FunctionGraph
             "firmware":c["uf2"].get("path").or(c.pointer("/linked_port/elf")).or(c.get("program")).or(c.get("pico_sdk_startup_c")),
             "configured_period_meets_conditional_budget":path["under_budget_at_configured_period"]})));
         let row = &mut rows.last_mut().unwrap().1;
+        row["configuration_index"] = json!(index);
         if package.is_null() && timing["output_skew_instruction_cycles"] == 0 {
             row["digital_publication_delta_ps"] =
                 timing["digital_publication_delta_from_simultaneous_BIO_sample_ps"].clone();
@@ -261,7 +246,7 @@ pub(super) fn choices(solutions: &Value, contract: &Value, graph: &FunctionGraph
         };
     }
     // Distinct tiers first; within a tier prefer fewer ICs, then the larger
-    // modeled sample capacity. Cost comparisons retain their purchasing terms.
+    // modeled sample capacity.
     rows.sort_by_key(|(position, row)| {
         (
             *position,
@@ -285,76 +270,7 @@ pub(super) fn choices(solutions: &Value, contract: &Value, graph: &FunctionGraph
             *old = (*old).max(rate);
         }
     }
-    let mut terms_count = BTreeMap::new();
-    let mut lowest = BTreeMap::<(String, String, String, String, String), u64>::new();
-    let cost_key = |q: &Value| {
-        (
-            q["scope"].to_string(),
-            q["currency"].to_string(),
-            q["quantity_per_sku"].to_string(),
-            q.get("basket")
-                .filter(|v| v.is_string())
-                .unwrap_or(&q["basis"])
-                .to_string(),
-            q["retrieved"].to_string(),
-        )
-    };
-    // Among deadline-qualified alternatives with the same chip count and
-    // purchasing basis, prefer lower component spend. Preserve ordering across
-    // incomparable scopes, including modules and incomplete reset circuits.
-    let mut cohorts = BTreeMap::new();
-    for (i, r) in rows.iter().enumerate() {
-        let q = &r["component_quote"];
-        if r["selection_basis"] == "Source sample throughput covered"
-            && q["scope"] == "ICs and passives"
-            && (q["basket"].is_string() || q["basis"] != "Mixed purchasing terms; see each line")
-            && q["micros"].is_u64()
-        {
-            let count = r["devices"]
-                .as_object()
-                .unwrap()
-                .values()
-                .filter_map(Value::as_u64)
-                .sum::<u64>();
-            cohorts
-                .entry((count, cost_key(q)))
-                .or_insert_with(Vec::new)
-                .push(i);
-        }
-    }
-    for indices in cohorts.values().filter(|v| v.len() > 1) {
-        let mut offers: Vec<_> = indices.iter().map(|i| rows[*i].clone()).collect();
-        offers.sort_by_key(|r| {
-            (
-                r["component_quote"]["micros"].as_u64(),
-                std::cmp::Reverse(r["modeled_sample_ceiling_hz"].as_u64()),
-            )
-        });
-        for (i, offer) in indices.iter().zip(offers) {
-            rows[*i] = offer;
-        }
-    }
-    for r in &rows {
-        let q = &r["component_quote"];
-        if let Some(n) = q["micros"].as_u64() {
-            terms_count
-                .entry(cost_key(q))
-                .or_insert_with(BTreeSet::new)
-                .insert(r["devices"].to_string());
-            let v = lowest.entry(cost_key(q)).or_insert(n);
-            *v = (*v).min(n);
-        }
-    }
     for r in &mut rows {
-        let q = &r["component_quote"];
-        r["lowest_listed_cost_on_same_terms"] = json!(
-            terms_count.get(&cost_key(q)).is_some_and(|g| g.len() > 1)
-                && (q["basket"].is_string()
-                    || q["basis"] != "Mixed purchasing terms; see each line")
-                && q["micros"]
-                    .as_u64()
-                    .is_some_and(|n| Some(&n) == lowest.get(&cost_key(q)))
-        );
         let rate = r["modeled_sample_ceiling_hz"].as_u64();
         r["highest_modeled_sample_ceiling_on_this_device"] =
             json!(rate.is_some_and(|n| Some(&n) == best.get(&r["devices"].to_string())));

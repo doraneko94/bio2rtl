@@ -228,8 +228,12 @@ fn scheduled(
             "Aligned SRAM instruction fetch and data, no XIP or competing bus master; target-specific Thumb instruction costs."
         }
     };
+    let alternate = &d["alternate_service_clock"];
+    let alternate = alternate["hz"].as_u64().map(|hz|json!({"clock_hz":hz,"setting":alternate["setting"],
+        "source":d["source"],"estimated_sample_ceiling_hz":hz / total as u64,
+        "scope":"Alternate CPU and timer clock with the same service schedule and memory wait assumptions. Recompute the integer timer reload for each requested rate; pad timing remains open."}));
     Ok(
-        json!({"evidence":"OPERATION_ESTIMATE","instruction_fetch_scenario":fetch,"source":d["source"],"lowering":lowering,"operations":operations,"native_bits":m.bits,"workspace_bytes":scratch,"clock_hz":m.hz,
+        json!({"alternate_clock_scenario":alternate,"evidence":"OPERATION_ESTIMATE","instruction_fetch_scenario":fetch,"source":d["source"],"lowering":lowering,"operations":operations,"native_bits":m.bits,"workspace_bytes":scratch,"clock_hz":m.hz,
         "cycles":{"operators_and_masks":compute,"operand_state_and_temporary_access":memory,"pin_mapping":wiring,"gpio_and_publication":gpio,"timer_poll_clear_and_rearm":polling},
         "estimated_period_cycles":total,"maximum_estimated_sampling_hz":m.hz/(total as u64),"counts_range":[2,m.max_counts],"divider_range":[1,m.max_div],
         "conditions":"Straight-line SRAM-slot schedule. Each shared net is computed once; the prior sample is published first. Includes one missed poll, flag acknowledge and loop return. Dedicated core, interrupts disabled, no competing masters, modeled single-access waits only. Instruction scheduling, flag loss, clock phase, initial reachability and pad delays require separate checks.",

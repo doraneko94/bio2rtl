@@ -18,8 +18,8 @@ for name in ("pwm", "meter", "parallel", "hold6", "serial", "vote", "hold", "pul
     folder = args.reports / name
     report = json.loads((folder / "report.json").read_bytes())
     html = (folder / "report.html").read_text()
-    headings = ["Recommended implementations", "Selection by operating frequency", "Extracted BIO functions",
-                "Implementation details", "Timing and verification", "Sources and limitations"]
+    headings = ["Functional architecture", "Functional requirements", "Discrete IC mapping",
+                "Compatible microcontrollers", "Timing and verification"]
     positions = [html.index(f"<h2>{h}</h2>") for h in headings]
     assert positions == sorted(positions)
     alloc = report["allocation"]
@@ -36,37 +36,33 @@ for name in ("pwm", "meter", "parallel", "hold6", "serial", "vote", "hold", "pul
         chosen, = [o for o in fs["options"] if o["part"] == fs["selected_part"]]
         assert chosen["erase_aligned_bytes"] >= image["flash_span_bytes"]
         assert chosen["capacity_bytes"] >= chosen["erase_aligned_bytes"]
-        q = s["assembly_components_price"][0]
         services.append(dict(board=s["board"], image_bytes=image["flash_span_bytes"], flash=chosen["part"],
-                             minimum_sector_bytes=chosen["erase_aligned_bytes"], bom_usd_micros=q["component_subtotal_micros"],
+                             minimum_sector_bytes=chosen["erase_aligned_bytes"],
                              minimum_period_clocks=s["path_analysis"]["conditional"]["minimum_period_clocks"],
                              estimated_sample_hz=s["path_analysis"]["conditional"]["maximum_estimated_sampling_hz"]))
     assert len(services) == 2
     ranges = []
     for band in selection["bands"]:
         obj = band["objectives"]
-        for group in obj["cheapest_complete_bom"]:
-            ids = group["price_order_subject_to_exact_setting"]
-            assert all(i in obj["eligible"] for i in ids)
-            assert group["micros"] == min(choices[i]["prices"]["production_bom"]["component_subtotal_micros"] for i in ids)
+        assert all(choices[i]["assessment"]["throughput_screen_eligible"] for i in obj["eligible"])
         assert all((choices[i]["package_paths"] or {}).get("zero_skew_hold_closed") is not False for i in obj["eligible"])
         ranges.append(dict(min_hz=band["sample_hz_min"], max_hz=band["sample_hz_max"],
-                           cheapest=[choices[i]["devices"] for group in obj["cheapest_complete_bom"] for i in group["choices"]]))
+                           eligible=[choices[i]["devices"] for i in obj["eligible"]]))
     cases[name] = dict(image=report["machine_sha256"], services=services, frequency_bands=ranges)
     if name == "parallel":
         five, = [row for row in choices if "LTC6900" in row["devices"] and sum(row["devices"].values()) == 5]
         path = five["package_paths"]
         assert path["async_input_at_installed_nominal"]["high_low_strictly_longer_than_ps"] == 10_007_500
         assert path["async_input_at_modeled_ceiling"]["high_low_strictly_longer_than_ps"] == 107_500
-        assert five["prices"]["production_bom"] is None and five["prices"]["partial_board_subtotal"]
+        assert sum(five["devices"].values()) == 5
     if name == "meter":
-        ids = selection["configured_source"]["cheapest_complete_bom"][0]["choices"]
-        assert choices[ids[0]]["devices"] == {"RP2040": 1}
+        ids = selection["configured_source"]["eligible"]
+        assert any(choices[i]["devices"] == {"RP2040": 1} for i in ids)
     if name == "pwm":
         for rate, device in [(10_000,"AVR32DA28"),(40_000,"STM32G031K8"),(200_000,"RP2040")]:
             band = next(b for b in ranges if b["min_hz"] <= rate and (b["max_hz"] is None or rate <= b["max_hz"]))
-            assert {device: 1} in band["cheapest"]
-        assert not ranges[-1]["cheapest"]
+            assert {device: 1} in band["eligible"]
+        assert not ranges[-1]["eligible"]
 
 offline = []
 with tempfile.TemporaryDirectory() as td:

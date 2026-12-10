@@ -34,7 +34,11 @@ def run(cli, listing, output, empty, compact):
                    check=True, stdout=subprocess.DEVNULL)
     report = read(output / "report.json")
     if compact:
-        assert sorted(x.name for x in output.iterdir()) == ["report.html", "report.json"]
+        assert sorted(x.name for x in output.iterdir()) == ["architecture.svg", "report.html", "report.json"]
+        import sys
+        sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+        from report_parity import check
+        check(output)
         links = Links()
         links.feed((output / "report.html").read_text())
         assert links.targets <= links.ids, links.targets - links.ids
@@ -67,7 +71,7 @@ def fit(hz, cycles, counts, div_max, rate):
         for d in range(1, div_max + 1))
 
 
-def compare(report, ref, prices, rates):
+def compare(report, ref, rates):
     assert ref["machine_sha256"] == report["machine_sha256"]
     baselines = {("RP2040" if x["board"] == "pico" else "RP2350A"): x["timing"]
                  for x in ref["linked_images"]}
@@ -84,8 +88,6 @@ def compare(report, ref, prices, rates):
         rows[chip] = dict(clock_hz=p["sample_clock_hz"], estimate_cycles=c["estimated_period_cycles"],
                           linked_cycles=b["minimum_period_clocks"], estimate_hz=c["modeled_sample_ceiling_hz"],
                           linked_hz=b["maximum_estimated_sampling_hz"],
-                          estimate_bom=c["prices"]["production_bom"]["component_subtotal_micros"],
-                          linked_bom=prices.get(chip, c["prices"]["production_bom"]["component_subtotal_micros"]),
                           estimated_counts=p["period_counts"], estimated_div=p["hardware_divider_range"][1],
                           linked_counts=b["discrete_period_counts"])
     assert rows.keys() == baselines.keys()
@@ -99,12 +101,10 @@ def compare(report, ref, prices, rates):
             counters["tested_chip_rates"] += 1
             counters["optimistic"] += estimated and not linked
             counters["pessimistic"] += linked and not estimated
-            for ok, group, price in zip((estimated, linked), options, (r["estimate_bom"], r["linked_bom"])):
+            for ok, group in zip((estimated, linked), options):
                 if ok:
-                    group.append((price, chip))
-        def cheapest(group):
-            return sorted(chip for price, chip in group if price == min(x[0] for x in group))
-        choices = [cheapest(group) for group in options]
+                    group.append(chip)
+        choices = [sorted(group) for group in options]
         counters["same_recommendation"] += choices[0] == choices[1]
         counters["both_empty"] += not any(choices)
         selections[str(rate)] = choices
@@ -124,18 +124,17 @@ def compare(report, ref, prices, rates):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("cli", type=Path)
-    parser.add_argument("baseline_cli", type=Path, help="Unmodified 85d4fb6 executable")
+    parser.add_argument("baseline_cli", type=Path, help="Unmodified public baseline executable")
     parser.add_argument("reports", type=Path)
     parser.add_argument("summary", type=Path)
     args = parser.parse_args()
     cli, old = args.cli.resolve(), args.baseline_cli.resolve()
-    results = {"source_baseline": "85d4fb604dc7be5532cf377a88fdd2d0832f55cd", "cohorts": {}, "examples": {}}
+    results = {"source_baseline": "66741145af01c08095ddc5ef6d12455c58d9377b", "cohorts": {}, "examples": {}}
     refs = read(Path("docs/baseline/bio2spec-cross-chip.json"))["programs"]
-    sized = read(Path("docs/baseline/bio2spec-selection.json"))["services"]
     rates = [Fraction(x) for x in (1000, "3906.25", 10000, 40000, 200000, 1000000)]
     results["method"] = ("Each fixed sample rate must fit the modeled work and an exact integer timer setting. "
-        "Compare the cheapest complete 100-unit CPU BOM over the common chip set. RP offline uses PWM wrap "
-        "and the reference flash BOM; linked uses SysTick and the sized image BOM. All results cover initialized "
+        "Compare eligible implementations over the common chip set. RP offline uses PWM wrap "
+        "and linked uses SysTick. All results cover initialized "
         "logic. False classifications are relative to the linked conditional scenario. No board measurements.")
     examples = Path("docs/chip-selection")
     with tempfile.TemporaryDirectory() as temp:
@@ -189,8 +188,7 @@ def main():
                     perf = report["allocation"]["prototype_choices"][s["choice"]]["performance"]
                     assert s["count"] * s["divider"] * source_period["denominator"] == perf["sample_clock_hz"] * source_period["numerator"]
                 assert period["configured_settings"]
-            prices = {("RP2040" if s["board"] == "pico" else "RP2350A"): s["bom_usd_micros"] for s in sized[name]}
-            results["examples"][name] = compare(report, refs[name], prices, rates)
+            results["examples"][name] = compare(report, refs[name], rates)
         # Exercise the actual full-implementation selector with the same input
         # and three recovered host periods from the published linked sweep.
         controls = read(Path("docs/baseline/bio2spec-selection.json"))["host_rate_control"]
@@ -214,13 +212,12 @@ def main():
             allocation = r["allocation"]
             f = allocation["frequency_selection"]
             assert Fraction(**f["configured_sample_period_seconds"]) == Fraction(1, rate)
-            cheapest, = f["configured_source"]["cheapest_complete_bom"]
-            chosen, = cheapest["choices"]
-            row = allocation["prototype_choices"][chosen]
-            setting = next(s for s in f["configured_settings"] if s["choice"] == chosen)
-            results["configured_pwm_control"].append(dict(sample_hz=rate, ordinary_choice=row["devices"],
-                method=row["method"], evidence=row["performance"]["evidence"], divider=setting["divider"],
-                count=setting["count"], bom_usd_micros=cheapest["micros"], linked_choice=point["first_prototype"]))
+            eligible = f["configured_source"]["eligible"]
+            settings = [x for x in f["configured_settings"] if x["choice"] in eligible]
+            assert {x["choice"] for x in settings} == set(eligible) and settings
+            results["configured_pwm_control"].append(dict(sample_hz=rate, placements=[
+                dict(devices=allocation["prototype_choices"][x["choice"]]["devices"],
+                     divider=x["divider"], count=x["count"]) for x in settings]))
     for when in ("before", "after"):
         rows = [v[when] for v in results["cohorts"].values()]
         results[when] = {k: sum(bool(x[k]) for x in rows) for k in rows[0]}

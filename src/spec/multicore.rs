@@ -264,8 +264,8 @@ pub(super) fn analyze(args: Args) -> Result<String> {
         }
     }
     allocation["best_observed"] =
-        pricing::shortlist(allocation["configurations"].as_array().unwrap()).into();
-    let report = json!({"schema":"bio2spec-multicore-v1","host_sha256":format!("{:x}",Sha256::digest(source.as_bytes())),
+        parts::shortlist(allocation["configurations"].as_array().unwrap()).into();
+    let report = json!({"schema":"bio2spec-multicore-v2","host_sha256":format!("{:x}",Sha256::digest(source.as_bytes())),
         "io_supply_mv":3300,"functions":graph,"allocation":allocation,"physical_test":"NOT_TESTED","product_qualification":"NOT_TESTED"});
     report::write(&args.out, report, model_dir)?;
     Ok(format!(

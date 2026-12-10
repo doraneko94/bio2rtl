@@ -9,6 +9,7 @@
   },
   {
     "part": "ATtiny402",
+    "silicon": {"cores": 1, "architecture": "AVRxt", "sram_bytes": 256, "internal_flash_bytes": 4096},
     "class": "MCU",
     "max_gpio": 6,
     "source": "https://www.microchip.com/en-us/product/attiny402",
@@ -35,6 +36,8 @@
   },
   {
     "part": "RP2040",
+    "silicon": {"cores": 2, "architecture": "Cortex-M0+", "sram_bytes": 270336, "internal_flash_bytes": 0},
+    "alternate_service_clock": {"hz": 60000000, "setting": "120 MHz PLL system clock divided by two; PWM from clk_sys"},
     "package_gpio_scope": "QFN-56 user IO bank starts at GP0. max_gpio excludes dedicated QSPI, crystal and supply pins. Alternate functions share pads.",
     "class": "MCU-PIO",
     "max_gpio": 30,
@@ -65,71 +68,6 @@
         "reference": "GPIO function select, PWM and PIO WAIT GPIO. Read the PWM-driven pad through the enabled pad input with PIO input synchronization enabled."
       }
     },
-    "price_quotes": [
-      {
-        "currency": "USD",
-        "unit_price_micros": 800000,
-        "quantity": 500,
-        "date": "2026-12-09",
-        "package": "QFN56",
-        "order_code": "RP2040",
-        "source": "https://www.raspberrypi.com/news/rp2350-now-available-to-buy-a-high-performance-secure-microcontroller-for-your-next-project/",
-        "basis": "Raspberry Pi published reel pricing at launch",
-        "seller": "Raspberry Pi",
-        "price_type": "manufacturer published",
-        "minimum_order_quantity": 500
-      },
-      {
-        "currency": "USD",
-        "unit_price_micros": 700000,
-        "quantity": 3400,
-        "date": "2026-12-09",
-        "package": "QFN56",
-        "order_code": "RP2040",
-        "source": "https://www.raspberrypi.com/news/rp2350-now-available-to-buy-a-high-performance-secure-microcontroller-for-your-next-project/",
-        "basis": "Raspberry Pi published reel pricing at launch",
-        "seller": "Raspberry Pi",
-        "price_type": "manufacturer published",
-        "minimum_order_quantity": 3400
-      },
-      {
-        "currency": "USD",
-        "unit_price_micros": 760000,
-        "quantity": 100,
-        "date": "2026-12-10",
-        "package": "QFN56",
-        "order_code": "SC0914(13)",
-        "source": "https://www.digikey.com/en/products/detail/raspberry-pi/SC0914-13/14306010",
-        "basis": "DigiKey US cut tape, published tier",
-        "seller": "DigiKey US",
-        "price_type": "distributor listed",
-        "minimum_order_quantity": 1
-      }
-    ],
-    "assembled_module": {
-      "order_code": "SC0915",
-      "quantity": 2400,
-      "unit_price_micros": 4000020,
-      "currency": "USD",
-      "seller": "DigiKey US",
-      "basis": "2400 assembled boards on tape and reel",
-      "retrieved": "2026-12-10",
-      "includes": [
-        "MCU",
-        "QSPI boot flash",
-        "12 MHz crystal and load components",
-        "3.3 V regulator and decoupling",
-        "on-board reset and USB components"
-      ],
-      "excludes": [
-        "carrier PCB",
-        "carrier assembly",
-        "external product power supply",
-        "tax, freight and programming"
-      ],
-      "source": "https://www.digikey.com/en/products/detail/raspberry-pi/SC0915/13684020",
-      "design": "https://datasheets.raspberrypi.com/pico/pico-datasheet.pdf"
-    },
     "minimum_board": {
       "parts": {
         "W25Q128JVSIQ TR": 1,
@@ -146,6 +84,8 @@
   },
   {
     "part": "RP2350A",
+    "silicon": {"cores": 2, "architecture": "Cortex-M33 or Hazard3", "sram_bytes": 532480, "internal_flash_bytes": 0},
+    "alternate_service_clock": {"hz": 60000000, "setting": "120 MHz PLL system clock divided by two; PWM from clk_sys"},
     "package_gpio_scope": "QFN-60 user IO bank starts at GP0. max_gpio excludes dedicated QSPI, crystal and supply pins. Alternate functions share pads.",
     "class": "MCU-PIO",
     "max_gpio": 30,
@@ -175,71 +115,6 @@
         "source": "https://datasheets.raspberrypi.com/rp2350/rp2350-datasheet.pdf",
         "reference": "GPIO function select, PWM and PIO WAIT GPIO. Read the PWM-driven pad through the enabled pad input with PIO input synchronization enabled."
       }
-    },
-    "price_quotes": [
-      {
-        "currency": "USD",
-        "unit_price_micros": 900000,
-        "quantity": 500,
-        "date": "2026-12-09",
-        "package": "QFN60",
-        "order_code": "RP2350A",
-        "source": "https://www.raspberrypi.com/news/rp2350-now-available-to-buy-a-high-performance-secure-microcontroller-for-your-next-project/",
-        "basis": "Raspberry Pi published reel pricing at launch",
-        "seller": "Raspberry Pi",
-        "price_type": "manufacturer published",
-        "minimum_order_quantity": 500
-      },
-      {
-        "currency": "USD",
-        "unit_price_micros": 800000,
-        "quantity": 3400,
-        "date": "2026-12-09",
-        "package": "QFN60",
-        "order_code": "RP2350A",
-        "source": "https://www.raspberrypi.com/news/rp2350-now-available-to-buy-a-high-performance-secure-microcontroller-for-your-next-project/",
-        "basis": "Raspberry Pi published reel pricing at launch",
-        "seller": "Raspberry Pi",
-        "price_type": "manufacturer published",
-        "minimum_order_quantity": 3400
-      },
-      {
-        "currency": "USD",
-        "unit_price_micros": 1112400,
-        "quantity": 100,
-        "date": "2026-12-10",
-        "package": "QFN60",
-        "order_code": "SC1509(13)",
-        "source": "https://www.digikey.com/en/products/detail/raspberry-pi/SC1509-13/26241107",
-        "basis": "DigiKey US cut tape, published tier",
-        "seller": "DigiKey US",
-        "price_type": "distributor listed",
-        "minimum_order_quantity": 1
-      }
-    ],
-    "assembled_module": {
-      "order_code": "SC1631",
-      "quantity": 2400,
-      "unit_price_micros": 5000000,
-      "currency": "USD",
-      "seller": "DigiKey US",
-      "basis": "2400 assembled boards on tape and reel",
-      "retrieved": "2026-12-10",
-      "includes": [
-        "MCU",
-        "QSPI boot flash",
-        "12 MHz crystal and load components",
-        "3.3 V regulator and decoupling",
-        "on-board reset and USB components"
-      ],
-      "excludes": [
-        "carrier PCB",
-        "carrier assembly",
-        "external product power supply",
-        "tax, freight and programming"
-      ],
-      "source": "https://www.digikey.com/en/products/detail/raspberry-pi/SC1631/24627136",
-      "design": "https://datasheets.raspberrypi.com/pico/pico-2-datasheet.pdf"
     },
     "minimum_board": {
       "parts": {
@@ -533,60 +408,6 @@
     "io_mv": [
       2000,
       5500
-    ],
-    "price_quotes": [
-      {
-        "currency": "USD",
-        "unit_price_micros": 407200,
-        "quantity": 100,
-        "date": "2026-12-09",
-        "package": "SOIC14",
-        "order_code": "SN74LV393ADR",
-        "source": "https://www.digikey.com/en/products/detail/texas-instruments/SN74LV393ADR/382192",
-        "basis": "DigiKey US cut tape, published tier",
-        "seller": "DigiKey US",
-        "price_type": "distributor listed",
-        "minimum_order_quantity": 1
-      },
-      {
-        "currency": "USD",
-        "unit_price_micros": 362600,
-        "quantity": 500,
-        "date": "2026-12-09",
-        "package": "SOIC14",
-        "order_code": "SN74LV393ADR",
-        "source": "https://www.digikey.com/en/products/detail/texas-instruments/SN74LV393ADR/382192",
-        "basis": "DigiKey US cut tape, published tier",
-        "seller": "DigiKey US",
-        "price_type": "distributor listed",
-        "minimum_order_quantity": 1
-      },
-      {
-        "currency": "USD",
-        "unit_price_micros": 356800,
-        "quantity": 1000,
-        "date": "2026-12-09",
-        "package": "SOIC14",
-        "order_code": "SN74LV393ADR",
-        "source": "https://www.digikey.com/en/products/detail/texas-instruments/SN74LV393ADR/382192",
-        "basis": "DigiKey US cut tape, published tier",
-        "seller": "DigiKey US",
-        "price_type": "distributor listed",
-        "minimum_order_quantity": 1
-      },
-      {
-        "currency": "USD",
-        "unit_price_micros": 407200,
-        "quantity": 100,
-        "date": "2026-12-10",
-        "package": "SOIC14",
-        "order_code": "SN74LV393ADR",
-        "source": "https://www.digikey.com/en/products/detail/texas-instruments/SN74LV393ADR/382192",
-        "basis": "DigiKey US cut tape, published tier",
-        "seller": "DigiKey US",
-        "price_type": "distributor listed",
-        "minimum_order_quantity": 1
-      }
     ]
   },
   {
@@ -683,61 +504,7 @@
         3200
       ],
       "dc_load_ua": 100
-    },
-    "price_quotes": [
-      {
-        "currency": "USD",
-        "unit_price_micros": 329800,
-        "quantity": 100,
-        "date": "2026-12-09",
-        "package": "VSSOP8 DCU",
-        "order_code": "SN74LVC1G74DCUR",
-        "source": "https://www.digikey.com/en/products/detail/texas-instruments/SN74LVC1G74DCUR/2195376",
-        "basis": "DigiKey US cut tape, published tier",
-        "seller": "DigiKey US",
-        "price_type": "distributor listed",
-        "minimum_order_quantity": 1
-      },
-      {
-        "currency": "USD",
-        "unit_price_micros": 292840,
-        "quantity": 500,
-        "date": "2026-12-09",
-        "package": "VSSOP8 DCU",
-        "order_code": "SN74LVC1G74DCUR",
-        "source": "https://www.digikey.com/en/products/detail/texas-instruments/SN74LVC1G74DCUR/2195376",
-        "basis": "DigiKey US cut tape, published tier",
-        "seller": "DigiKey US",
-        "price_type": "distributor listed",
-        "minimum_order_quantity": 1
-      },
-      {
-        "currency": "USD",
-        "unit_price_micros": 286110,
-        "quantity": 1000,
-        "date": "2026-12-09",
-        "package": "VSSOP8 DCU",
-        "order_code": "SN74LVC1G74DCUR",
-        "source": "https://www.digikey.com/en/products/detail/texas-instruments/SN74LVC1G74DCUR/2195376",
-        "basis": "DigiKey US cut tape, published tier",
-        "seller": "DigiKey US",
-        "price_type": "distributor listed",
-        "minimum_order_quantity": 1
-      },
-      {
-        "currency": "USD",
-        "unit_price_micros": 329800,
-        "quantity": 100,
-        "date": "2026-12-10",
-        "package": "VSSOP8 DCU",
-        "order_code": "SN74LVC1G74DCUR",
-        "source": "https://www.digikey.com/en/products/detail/texas-instruments/SN74LVC1G74DCUR/2195376",
-        "basis": "DigiKey US cut tape, published tier",
-        "seller": "DigiKey US",
-        "price_type": "distributor listed",
-        "minimum_order_quantity": 1
-      }
-    ]
+    }
   },
   {
     "part": "SN74HC165",
@@ -930,61 +697,7 @@
         "DIV": 4,
         "OUT": 5
       }
-    },
-    "price_quotes": [
-      {
-        "currency": "USD",
-        "unit_price_micros": 4358400,
-        "quantity": 100,
-        "date": "2026-12-09",
-        "package": "TSOT-23-5",
-        "order_code": "LTC6900CS5#TRMPBF",
-        "source": "https://www.digikey.com/en/products/detail/analog-devices-inc/LTC6900CS5-TRMPBF/1115937",
-        "basis": "DigiKey US cut tape, published tier",
-        "seller": "DigiKey US",
-        "price_type": "distributor listed",
-        "minimum_order_quantity": 1
-      },
-      {
-        "currency": "USD",
-        "unit_price_micros": 4031000,
-        "quantity": 500,
-        "date": "2026-12-09",
-        "package": "TSOT-23-5",
-        "order_code": "LTC6900CS5#TRMPBF",
-        "source": "https://www.digikey.com/en/products/detail/analog-devices-inc/LTC6900CS5-TRMPBF/1115937",
-        "basis": "DigiKey US tape and reel, published tier",
-        "seller": "DigiKey US",
-        "price_type": "distributor listed",
-        "minimum_order_quantity": 500
-      },
-      {
-        "currency": "USD",
-        "unit_price_micros": 3929630,
-        "quantity": 1000,
-        "date": "2026-12-09",
-        "package": "TSOT-23-5",
-        "order_code": "LTC6900CS5#TRMPBF",
-        "source": "https://www.digikey.com/en/products/detail/analog-devices-inc/LTC6900CS5-TRMPBF/1115937",
-        "basis": "DigiKey US tape and reel, published tier",
-        "seller": "DigiKey US",
-        "price_type": "distributor listed",
-        "minimum_order_quantity": 500
-      },
-      {
-        "currency": "USD",
-        "unit_price_micros": 4358400,
-        "quantity": 100,
-        "date": "2026-12-10",
-        "package": "TSOT-23-5",
-        "order_code": "LTC6900CS5#TRMPBF",
-        "source": "https://www.digikey.com/en/products/detail/analog-devices-inc/LTC6900CS5-TRMPBF/1115937",
-        "basis": "DigiKey US cut tape, published tier",
-        "seller": "DigiKey US",
-        "price_type": "distributor listed",
-        "minimum_order_quantity": 1
-      }
-    ]
+    }
   },
   {
     "part": "PCA9685",
@@ -1011,6 +724,8 @@
   },
   {
     "part": "AVR32DA28",
+    "silicon": {"cores": 1, "architecture": "AVRxt", "sram_bytes": 4096, "internal_flash_bytes": 32768},
+    "alternate_service_clock": {"hz": 16000000, "setting": "OSCHF.FRQSEL=16 MHz, MCLK prescale disabled, TCA DIV1"},
     "source": "https://www.microchip.com/en-us/product/avr32da28",
     "manufacturer": "Microchip",
     "class": "MCU",
@@ -1078,25 +793,12 @@
       ],
       "supply_source": "https://ww1.microchip.com/downloads/en/DeviceDoc/AVR32DA28-32-48-Data-Sheet-40002228B.pdf#page=19",
       "supply_conditions": "Regulated 3.3 V carrier supply within ramp specification, short local bypass paths. Internal oscillator and embedded flash. Programming header, carrier, assembly and optional reset switch excluded."
-    },
-    "price_quotes": [
-      {
-        "currency": "USD",
-        "unit_price_micros": 1170000,
-        "quantity": 100,
-        "date": "2026-12-10",
-        "package": "SOIC28",
-        "order_code": "AVR32DA28-I/SO",
-        "source": "https://www.digikey.com/en/products/detail/microchip-technology/AVR32DA28-I-SO/12396889",
-        "basis": "DigiKey US tube, published tier",
-        "seller": "DigiKey US",
-        "price_type": "distributor listed",
-        "minimum_order_quantity": 1
-      }
-    ]
+    }
   },
   {
     "part": "STM32G031K8",
+    "silicon": {"cores": 1, "architecture": "Cortex-M0+", "sram_bytes": 8192, "internal_flash_bytes": 65536},
+    "alternate_service_clock": {"hz": 8000000, "setting": "HSI16/2 system clock, AHB/APB DIV1, TIM3 PSC=0"},
     "source": "https://www.st.com/en/microcontrollers-microprocessors/stm32g031k8.html",
     "manufacturer": "STMicroelectronics",
     "class": "MCU",
@@ -1187,22 +889,7 @@
       ],
       "supply_source": "https://www.st.com/resource/en/datasheet/stm32g031k8.pdf#page=44",
       "supply_conditions": "Regulated 3.3 V carrier supply within ramp specification, short local bypass paths. Internal oscillator and embedded flash. Programming header, carrier, assembly and optional reset switch excluded."
-    },
-    "price_quotes": [
-      {
-        "currency": "USD",
-        "unit_price_micros": 1524900,
-        "quantity": 100,
-        "date": "2026-12-10",
-        "package": "LQFP32",
-        "order_code": "STM32G031K8T6TR",
-        "source": "https://www.digikey.com/en/products/detail/stmicroelectronics/STM32G031K8T6TR/18085729",
-        "basis": "DigiKey US cut tape, published tier",
-        "seller": "DigiKey US",
-        "price_type": "distributor listed",
-        "minimum_order_quantity": 1
-      }
-    ]
+    }
   },
   {
     "part": "SN74LV273A",
@@ -1256,61 +943,7 @@
         "max_clk_q_ps": 19500,
         "max_clock_hz": 45000000
       }
-    },
-    "price_quotes": [
-      {
-        "currency": "USD",
-        "unit_price_micros": 448900,
-        "quantity": 100,
-        "date": "2026-12-09",
-        "package": "TSSOP20 PW",
-        "order_code": "SN74LV273APWR",
-        "source": "https://www.digikey.com/en/products/detail/texas-instruments/SN74LV273APWR/374718",
-        "basis": "DigiKey US cut tape, published tier",
-        "seller": "DigiKey US",
-        "price_type": "distributor listed",
-        "minimum_order_quantity": 1
-      },
-      {
-        "currency": "USD",
-        "unit_price_micros": 395720,
-        "quantity": 1000,
-        "date": "2026-12-09",
-        "package": "TSSOP20 PW",
-        "order_code": "SN74LV273APWR",
-        "source": "https://www.digikey.com/en/products/detail/texas-instruments/SN74LV273APWR/374718",
-        "basis": "DigiKey US cut tape, published tier",
-        "seller": "DigiKey US",
-        "price_type": "distributor listed",
-        "minimum_order_quantity": 1
-      },
-      {
-        "currency": "USD",
-        "unit_price_micros": 400360,
-        "quantity": 500,
-        "date": "2026-12-09",
-        "package": "TSSOP20 PW",
-        "order_code": "SN74LV273APWR",
-        "source": "https://www.digikey.com/en/products/detail/texas-instruments/SN74LV273APWR/374718",
-        "basis": "DigiKey US cut tape, published tier",
-        "seller": "DigiKey US",
-        "price_type": "distributor listed",
-        "minimum_order_quantity": 1
-      },
-      {
-        "currency": "USD",
-        "unit_price_micros": 448900,
-        "quantity": 100,
-        "date": "2026-12-10",
-        "package": "TSSOP20 PW",
-        "order_code": "SN74LV273APWR",
-        "source": "https://www.digikey.com/en/products/detail/texas-instruments/SN74LV273APWR/374718",
-        "basis": "DigiKey US cut tape, published tier",
-        "seller": "DigiKey US",
-        "price_type": "distributor listed",
-        "minimum_order_quantity": 1
-      }
-    ]
+    }
   },
   {
     "part": "SN74LV157A",
@@ -1354,22 +987,7 @@
       "max_select_y_ps": 19000,
       "reference": "SCLS397G tables 5-1, 6.7 and 8-1; 3.3 V +/- 0.3 V, -40 to 85 C, 50 pF.",
       "min_input_y_ps": 1000
-    },
-    "price_quotes": [
-      {
-        "currency": "USD",
-        "unit_price_micros": 550300,
-        "quantity": 100,
-        "date": "2026-12-10",
-        "package": "SOIC16",
-        "order_code": "SN74LV157ADR",
-        "source": "https://www.digikey.com/en/products/detail/texas-instruments/SN74LV157ADR/380099",
-        "basis": "DigiKey US cut tape, published tier",
-        "seller": "DigiKey US",
-        "price_type": "distributor listed",
-        "minimum_order_quantity": 1
-      }
-    ]
+    }
   },
   {
     "part": "SN74LVC574A",
@@ -1422,22 +1040,7 @@
         "max_oe_q_ps": 7500,
         "max_clock_hz": 150000000
       }
-    },
-    "price_quotes": [
-      {
-        "currency": "USD",
-        "unit_price_micros": 478200,
-        "quantity": 100,
-        "date": "2026-12-10",
-        "package": "TSSOP20",
-        "order_code": "SN74LVC574APWR",
-        "source": "https://www.digikey.com/en/products/detail/texas-instruments/SN74LVC574APWR/377531",
-        "basis": "DigiKey US cut tape, published tier",
-        "seller": "DigiKey US",
-        "price_type": "distributor listed",
-        "minimum_order_quantity": 1
-      }
-    ]
+    }
   },
   {
     "part": "MCP100T-300I/TT",
@@ -1458,22 +1061,7 @@
         "GND": 3
       },
       "reference": "DS11187F package diagram and -300 threshold option"
-    },
-    "price_quotes": [
-      {
-        "currency": "USD",
-        "unit_price_micros": 320000,
-        "quantity": 100,
-        "date": "2026-12-10",
-        "package": "SOT-23-3",
-        "order_code": "MCP100T-300I/TT",
-        "source": "https://www.digikey.com/en/products/detail/microchip-technology/MCP100T-300I-TT/319327",
-        "basis": "DigiKey US cut tape, published tier",
-        "seller": "DigiKey US",
-        "price_type": "distributor listed",
-        "minimum_order_quantity": 1
-      }
-    ]
+    }
   },
   {
     "part": "885012206046",
@@ -1482,22 +1070,7 @@
     "class": "passive",
     "passive": {
       "capacitance_nf": 100
-    },
-    "price_quotes": [
-      {
-        "currency": "USD",
-        "unit_price_micros": 20200,
-        "quantity": 100,
-        "date": "2026-12-10",
-        "package": "0603",
-        "order_code": "885012206046",
-        "source": "https://www.digikey.com/en/products/detail/w%C3%BCrth-elektronik/885012206046/5454592",
-        "basis": "DigiKey US cut tape, published tier",
-        "seller": "DigiKey US",
-        "price_type": "distributor listed",
-        "minimum_order_quantity": 1
-      }
-    ]
+    }
   },
   {
     "part": "RC0603FR-0720KL",
@@ -1506,22 +1079,7 @@
     "class": "passive",
     "passive": {
       "resistance_ohm": 20000
-    },
-    "price_quotes": [
-      {
-        "currency": "USD",
-        "unit_price_micros": 12200,
-        "quantity": 100,
-        "date": "2026-12-10",
-        "package": "0603",
-        "order_code": "RC0603FR-0720KL",
-        "source": "https://www.digikey.com/en/products/detail/yageo/RC0603FR-0720KL/729987",
-        "basis": "DigiKey US cut tape, published tier",
-        "seller": "DigiKey US",
-        "price_type": "distributor listed",
-        "minimum_order_quantity": 1
-      }
-    ]
+    }
   },
   {
     "part": "C2012X7R1C475K125AB",
@@ -1529,21 +1087,6 @@
     "passive": {
       "capacitance_nf": 4700
     },
-    "price_quotes": [
-      {
-        "currency": "USD",
-        "unit_price_micros": 113800,
-        "quantity": 100,
-        "date": "2026-12-10",
-        "package": "0805",
-        "order_code": "C2012X7R1C475K125AB",
-        "source": "https://www.digikey.com/en/products/detail/tdk/C2012X7R1C475K125AB/2619221",
-        "basis": "DigiKey US cut tape, published tier",
-        "seller": "DigiKey US",
-        "price_type": "distributor listed",
-        "minimum_order_quantity": 1
-      }
-    ],
     "allocation_only": true,
     "source": "https://www.digikey.com/en/products/detail/tdk/C2012X7R1C475K125AB/2619221"
   },
@@ -1553,21 +1096,6 @@
     "passive": {
       "capacitance_pf": 4700
     },
-    "price_quotes": [
-      {
-        "currency": "USD",
-        "unit_price_micros": 44500,
-        "quantity": 100,
-        "date": "2026-12-10",
-        "package": "0603",
-        "order_code": "GCJ188R71H472KA01D",
-        "source": "https://www.digikey.com/en/products/detail/murata-electronics/GCJ188R71H472KA01D/2782209",
-        "basis": "DigiKey US cut tape, published tier",
-        "seller": "DigiKey US",
-        "price_type": "distributor listed",
-        "minimum_order_quantity": 1
-      }
-    ],
     "allocation_only": true,
     "source": "https://www.digikey.com/en/products/detail/murata-electronics/GCJ188R71H472KA01D/2782209"
   },
@@ -1581,211 +1109,65 @@
       "bytes": 2097152,
       "sector_bytes": 4096,
       "package_note": "Use the SN 150-mil SOIC footprint. The SRAM service clock and crystal network are unchanged."
-    },
-    "price_quotes": [
-      {
-        "currency": "USD",
-        "unit_price_micros": 1640100,
-        "quantity": 100,
-        "date": "2026-12-10",
-        "package": "SOIC-8 150 mil",
-        "order_code": "W25Q16JVSNIQ TR",
-        "source": "https://www.digikey.com/en/products/detail/winbond-electronics/W25Q16JVSNIQ-TR/6193780",
-        "basis": "DigiKey US cut tape, published tier",
-        "seller": "DigiKey US",
-        "price_type": "distributor listed",
-        "minimum_order_quantity": 1
-      }
-    ]
+    }
   },
   {
     "part": "W25Q128JVSIQ TR",
-    "boot_flash": {"interface": "W25Q-JV 3.3 V 24-bit QSPI 03h/EBh", "bytes": 16777216, "sector_bytes": 4096},
+    "boot_flash": {
+      "interface": "W25Q-JV 3.3 V 24-bit QSPI 03h/EBh",
+      "bytes": 16777216,
+      "sector_bytes": 4096
+    },
     "allocation_only": true,
     "class": "assembly component",
-    "source": "https://www.digikey.com/en/products/detail/winbond-electronics/W25Q128JVSIQ-TR/5803944",
-    "price_quotes": [
-      {
-        "currency": "USD",
-        "unit_price_micros": 3405500,
-        "quantity": 100,
-        "date": "2026-12-10",
-        "package": "SOIC-8",
-        "order_code": "W25Q128JVSIQ TR",
-        "source": "https://www.digikey.com/en/products/detail/winbond-electronics/W25Q128JVSIQ-TR/5803944",
-        "basis": "DigiKey US cut tape, published tier",
-        "seller": "DigiKey US",
-        "price_type": "distributor listed",
-        "minimum_order_quantity": 1
-      }
-    ]
+    "source": "https://www.digikey.com/en/products/detail/winbond-electronics/W25Q128JVSIQ-TR/5803944"
   },
   {
     "part": "ABM8-272-T3",
     "allocation_only": true,
     "class": "assembly component",
-    "source": "https://www.digikey.com/en/products/detail/abracon-llc/ABM8-272-T3/22472366",
-    "price_quotes": [
-      {
-        "currency": "USD",
-        "unit_price_micros": 522300,
-        "quantity": 100,
-        "date": "2026-12-10",
-        "package": "3.2 x 2.5 mm",
-        "order_code": "ABM8-272-T3",
-        "source": "https://www.digikey.com/en/products/detail/abracon-llc/ABM8-272-T3/22472366",
-        "basis": "DigiKey US cut tape, published tier",
-        "seller": "DigiKey US",
-        "price_type": "distributor listed",
-        "minimum_order_quantity": 1
-      }
-    ]
+    "source": "https://www.digikey.com/en/products/detail/abracon-llc/ABM8-272-T3/22472366"
   },
   {
     "part": "GRM1555C1H150JA01D",
     "allocation_only": true,
     "class": "assembly component",
-    "source": "https://www.digikey.com/en/products/detail/murata-electronics/GRM1555C1H150JA01D/2791374",
-    "price_quotes": [
-      {
-        "currency": "USD",
-        "unit_price_micros": 12900,
-        "quantity": 100,
-        "date": "2026-12-10",
-        "package": "0402",
-        "order_code": "GRM1555C1H150JA01D",
-        "source": "https://www.digikey.com/en/products/detail/murata-electronics/GRM1555C1H150JA01D/2791374",
-        "basis": "DigiKey US cut tape, published tier",
-        "seller": "DigiKey US",
-        "price_type": "distributor listed",
-        "minimum_order_quantity": 1
-      }
-    ]
+    "source": "https://www.digikey.com/en/products/detail/murata-electronics/GRM1555C1H150JA01D/2791374"
   },
   {
     "part": "RC0402FR-071KL",
     "allocation_only": true,
     "class": "assembly component",
-    "source": "https://www.digikey.com/en/products/detail/yageo/RC0402FR-071KL/729460",
-    "price_quotes": [
-      {
-        "currency": "USD",
-        "unit_price_micros": 9700,
-        "quantity": 100,
-        "date": "2026-12-10",
-        "package": "0402",
-        "order_code": "RC0402FR-071KL",
-        "source": "https://www.digikey.com/en/products/detail/yageo/RC0402FR-071KL/729460",
-        "basis": "DigiKey US cut tape, published tier",
-        "seller": "DigiKey US",
-        "price_type": "distributor listed",
-        "minimum_order_quantity": 1
-      }
-    ]
+    "source": "https://www.digikey.com/en/products/detail/yageo/RC0402FR-071KL/729460"
   },
   {
     "part": "CL05B104KO5NNNC",
     "allocation_only": true,
     "class": "assembly component",
-    "source": "https://www.digikey.com/en/products/detail/samsung-electro-mechanics/CL05B104KO5NNNC/3889087",
-    "price_quotes": [
-      {
-        "currency": "USD",
-        "unit_price_micros": 11500,
-        "quantity": 100,
-        "date": "2026-12-10",
-        "package": "0402",
-        "order_code": "CL05B104KO5NNNC",
-        "source": "https://www.digikey.com/en/products/detail/samsung-electro-mechanics/CL05B104KO5NNNC/3889087",
-        "basis": "DigiKey US cut tape, published tier",
-        "seller": "DigiKey US",
-        "price_type": "distributor listed",
-        "minimum_order_quantity": 1
-      }
-    ]
+    "source": "https://www.digikey.com/en/products/detail/samsung-electro-mechanics/CL05B104KO5NNNC/3889087"
   },
   {
     "part": "CL05A105KO5NNNC",
     "allocation_only": true,
     "class": "assembly component",
-    "source": "https://www.digikey.com/en/products/detail/samsung-electro-mechanics/CL05A105KO5NNNC/3889153",
-    "price_quotes": [
-      {
-        "currency": "USD",
-        "unit_price_micros": 24800,
-        "quantity": 100,
-        "date": "2026-12-10",
-        "package": "0402",
-        "order_code": "CL05A105KO5NNNC",
-        "source": "https://www.digikey.com/en/products/detail/samsung-electro-mechanics/CL05A105KO5NNNC/3889153",
-        "basis": "DigiKey US cut tape, published tier",
-        "seller": "DigiKey US",
-        "price_type": "distributor listed",
-        "minimum_order_quantity": 1
-      }
-    ]
+    "source": "https://www.digikey.com/en/products/detail/samsung-electro-mechanics/CL05A105KO5NNNC/3889153"
   },
   {
     "part": "GRM155R60J475ME47D",
     "allocation_only": true,
     "class": "assembly component",
-    "source": "https://www.digikey.com/en/products/detail/murata-electronics/GRM155R60J475ME47D/3719860",
-    "price_quotes": [
-      {
-        "currency": "USD",
-        "unit_price_micros": 32000,
-        "quantity": 100,
-        "date": "2026-12-10",
-        "package": "0402",
-        "order_code": "GRM155R60J475ME47D",
-        "source": "https://www.digikey.com/en/products/detail/murata-electronics/GRM155R60J475ME47D/3719860",
-        "basis": "DigiKey US cut tape, published tier",
-        "seller": "DigiKey US",
-        "price_type": "distributor listed",
-        "minimum_order_quantity": 1
-      }
-    ]
+    "source": "https://www.digikey.com/en/products/detail/murata-electronics/GRM155R60J475ME47D/3719860"
   },
   {
     "part": "AOTA-B201610S3R3-101-T",
     "allocation_only": true,
     "class": "assembly component",
-    "source": "https://www.digikey.com/en/products/detail/abracon-llc/AOTA-B201610S3R3-101-T/25621527",
-    "price_quotes": [
-      {
-        "currency": "USD",
-        "unit_price_micros": 153900,
-        "quantity": 100,
-        "date": "2026-12-10",
-        "package": "0806",
-        "order_code": "AOTA-B201610S3R3-101-T",
-        "source": "https://www.digikey.com/en/products/detail/abracon-llc/AOTA-B201610S3R3-101-T/25621527",
-        "basis": "DigiKey US cut tape, published tier",
-        "seller": "DigiKey US",
-        "price_type": "distributor listed",
-        "minimum_order_quantity": 1
-      }
-    ]
+    "source": "https://www.digikey.com/en/products/detail/abracon-llc/AOTA-B201610S3R3-101-T/25621527"
   },
   {
     "part": "RC0402FR-0733RL",
     "allocation_only": true,
     "class": "assembly component",
-    "source": "https://www.digikey.com/en/products/detail/yageo/RC0402FR-0733RL/726593",
-    "price_quotes": [
-      {
-        "currency": "USD",
-        "unit_price_micros": 9700,
-        "quantity": 100,
-        "date": "2026-12-10",
-        "package": "0402",
-        "order_code": "RC0402FR-0733RL",
-        "source": "https://www.digikey.com/en/products/detail/yageo/RC0402FR-0733RL/726593",
-        "basis": "DigiKey US cut tape, published tier",
-        "seller": "DigiKey US",
-        "price_type": "distributor listed",
-        "minimum_order_quantity": 1
-      }
-    ]
+    "source": "https://www.digikey.com/en/products/detail/yageo/RC0402FR-0733RL/726593"
   }
 ]
