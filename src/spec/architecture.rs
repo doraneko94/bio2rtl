@@ -475,7 +475,7 @@ pub(super) fn extract(g: &Value) -> Value {
                 "decode",
                 "phase decoder",
                 Some(1),
-                json!({"initial":reset,"output_after_each_edge":wave,"phase_zero_output":reset}),
+                json!({"initial":reset,"output_after_each_edge":wave,"phase_zero_output":wave.as_bytes()[wave.len()-1]-b'0',"reset_output_before_first_edge":reset}),
             );
             sub.wire(
                 &trigger,
@@ -545,7 +545,17 @@ pub(super) fn extract(g: &Value) -> Value {
         .as_ref()
         .filter(|v| v.nodes.len() > 64)
         .map(grouped_view);
-    json!({"block_groups":overview_groups,"event_expansions":event_views,"feature_state_members":expansions,"overview":overview,"functional_blocks":blocks,"logic":logic,"groups":c.map(|c|&c["groups"]),
+    let default_view = if g["features"].as_object().is_some_and(|v| !v.is_empty())
+        || overview.nodes.contains_key("capture-edge")
+        || blocks.is_none()
+    {
+        "overview"
+    } else if overview_groups.is_some() {
+        "block_groups"
+    } else {
+        "functional_blocks"
+    };
+    json!({"default_view":default_view,"block_groups":overview_groups,"event_expansions":event_views,"feature_state_members":expansions,"overview":overview,"functional_blocks":blocks,"logic":logic,"groups":c.map(|c|&c["groups"]),
     "sample_contract":g["evidence"]["sample_contract"],"machine_boundary":{"sample_read_pc":g["evidence"]["read_pc"],"wait_pc":g["evidence"]["wait_pc"],"observation":g["evidence"]["observation"]},"semantic_model":g["model"],
     "scope":"Views describe the same behavior at alternative levels. Block links express dependencies. Logic ports preserve ordered operands, masks, old Q, guards, clear priority and simultaneous state updates. Register widths count variable bits; masks identify their positions."})
 }
@@ -711,6 +721,11 @@ mod tests {
         let view = &a["event_expansions"]["F1"];
         assert_eq!(view["nodes"]["phase"]["width"], 2);
         assert_eq!(view["nodes"]["active"]["spec"]["initial"], 0);
+        assert_eq!(view["nodes"]["decode"]["spec"]["phase_zero_output"], 1);
+        assert_eq!(
+            view["nodes"]["decode"]["spec"]["reset_output_before_first_edge"],
+            0
+        );
         let mut phase = 0;
         let mut active = false;
         let mut previous = true;

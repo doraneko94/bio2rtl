@@ -1693,3 +1693,11 @@ GitHubで公開済みの dfd4404 を親に選定ブランチを作成した。BI
 The ordinary spec command now exposes signal ports, functional dependencies, event and old-state publication boundaries, and numbered package nets. Its SVG, HTML requirements and JSON use the same views. Sampled cuts reuse the existing BIO word transfer, observable cone, storage guards and package allocation. Discrete and MCU placements retain model conditions, timer grids and component quantities. Price collection, quoting and price ranking have been retired. The old quote regression was replaced by resource and exact-timer checks.
 
 The three-function periodic/counter example, variable-duty PWM, conditional capture, serial receiver and pulse-width meter have been replayed. The port-graph transfer and initialized publication checks passed on all nine representative sampled inputs. Full boot, physical timing and hardware observations retain separate scopes. The 4,076-byte filter reached the 120-second limit in the unsliced SAT comparison. Investigation can proceed from the word graph and grouped dependencies.
+
+公開用回帰では基準版と今回の通常CLIを空のツール検索パスで実行した。固定36入力の全件で機能回路図、HTML、JSONが生成できた。ポートの送信元と宛先、幅、役割を図とJSONで照合し、既存グラフの回路名、ビット幅、動作エッジ、観測可能な更新式、起動記録を基準版と比較した。代表9本は全件で初期化後のワード更新、前回値とGPIO出力許可を含む公開順序のSAT検査に合格した。固定36本では32本でこの検査に合格し、残り4本に確立したサンプル周期の比較器はない。36本とは別に8入力も再生した。旧採点法の29単位について、直接認識13、幅も正しいもの11、試験入力での部分式の組み合わせを含む対応29、配置に使えた単位6だった。複数の実装先が同じ単位を覆う場合は1単位と数えた。
+
+非線形フィルタは共有ワードグラフ1,386ノード・2,763接続を保持した。既存のBDD予算を超えた後も、296個の機能ブロックを7グループにまとめて閲覧できる。120秒制限での再実行では、更新式そのものとリセット直後の公開値が証明できた回もある。任意サンプル後の端子公開まで含む帰納証明はTIMEOUTだった。回路図から製品適合を推定しない。
+
+番号付き配線16構成・6入力で帰納検査と帰還線の負例を再実行した。リセット極性の反転が6入力で反例となり、同じ物理出力を2回使う構成も検出できた。既存5 IC構成は11レーンのD/Q端子を検査し、端子入替で反例が出た。幅、立上り・立下り、シフト方向、保持、クリア、更新順序、接続変更、状態欠落の各検査を含む。代表例と反例は[回路図一覧](chip-selection/architecture/README.md)と[検証集計](chip-selection/architecture/regression.json)を参照。
+
+Rust全ターゲット145合格、失敗・無視0件。価格専用の検査を廃止し、周波数帯では資源数と整数周期設定を検査する。イベント分周器の展開では初回エッジ前の出力と周回して位相ゼロに戻ったときの出力を区別する回帰を加えた。書式、Clippy、releaseビルド、既存の割り当て・PIO試験、広幅5回路、可変周期の端子公開、サイクル等価のカウンタ・分周器を検査した。既存5回路のTR-1umセル数・面積はコア本体と周辺込みの10比較で差0。ULX3Sの分周器とI²CでRTLとビットストリームが基準とバイト一致。今回の検査は公式RTLの過去6件の起動FAIL、広幅L4のUNKNOWN、移植先の実機NOT_TESTEDを維持する。次の課題は大規模な端子公開の証明分割、未知のプロトコルやインターロックに残る状態制御の切り出し、専用ICの未割り当て部分の縮小である。

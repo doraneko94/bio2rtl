@@ -2,7 +2,7 @@
 
 [日本語](README_ja.md)
 
-**Prototype on Baochip, then choose the production implementation.** bio2rtl converts executable BIO programs into dedicated FPGA and ASIC circuits. bio2spec recovers the functions and timing of a BIO program and compares commercial chips that can implement them.
+**Recover a hardware architecture from a Baochip BIO program.** bio2rtl reconstructs the program using FPGA logic or ASIC standard cells. bio2spec uses the same BIO semantics to identify functional circuits, their signals, and placements on commercial ICs or MCU peripherals.
 
 ## Quick start for chip selection
 
@@ -15,9 +15,11 @@ target/release/bio2rtl spec tests/spec/parallel.dis
 
 Open `build/spec/report.html` in a browser. The same selection data is in `build/spec/report.json`. Replace `tests/spec/parallel.dis` with your executable BIO disassembly, or use `-o DIR` to change the output. Building requires Rust and a host linker. The resulting executable includes the parts catalog and runs offline without Python, a vendor SDK, a cross-compiler or an EDA installation.
 
-bio2spec reports circuit counts, widths, edges, reset and publication conditions, connections, and the resources and pins used by each placement. It compares complete and partial implementations using dedicated ICs, RP2040/RP2350A PIO and PWM, and modeled AVR and STM32 peripherals. Clock settings associated with the actual BIO image can establish an absolute rate. Otherwise the report screens frequency bands and gives the exact divider constraints for individual settings. Prices are comparable within a common order quantity, currency and BOM scope. A missing required price leaves the total open.
+The first page shows the connected functional architecture. Open a block to inspect its control signals, word operations, initial values and prior-state publication. The report lists shared package pins and MCU resources, partial placements and throughput conditions. Download the same diagram as `architecture.svg`. Without an absolute source clock the frequency bands retain the exact timer-divider constraints.
 
-The two-counter example yields a five-IC placement and mixed MCU/discrete alternatives. In the variable-duty PWM **detailed evaluation**, 10,000, 40,000 and 200,000 samples/s select AVR32DA28, STM32G031K8 and RP2040 respectively on the quoted basket. The pulse-width example has a known 3,906.25 samples/s source. The six-bit capture illustrates the trade-off between CPU, clocked PIO and discrete storage. [Inputs, selection reports and reproduction](docs/chip-selection/README.md)
+![Periodic output and two independent counters](docs/chip-selection/parallel/architecture.svg)
+
+The diagram shows a one-bit periodic generator and two four-bit falling-edge counters. One placement packs both counters into a dual SN74LV393A. A five-package configuration also uses two SN74LV273A registers, one SN74LVC1G74 and an LTC6900 oscillator. The variable-duty example uses a four-bit phase and a live comparison; the pulse-width example samples at 3,906.25 samples/s. [Diagrams, parts and MCU alternatives for four executable inputs](docs/chip-selection/README.md)
 
 Unknown or partly decoded behavior is reported explicitly. For a complete sampled update the ordinary CLI estimates CPU work from its operations, native word width, data movement, GPIO layout and timer polling. An optional linked evaluation provides a separate instruction-path estimate. Use `--emit-models` to save the C, PIO and RTL evidence alongside the reports. Device timing, initialized logic, official-RTL startup comparison and bench observations have independent scopes. Six frozen inputs still disagree with the reference RTL at startup. Replacement hardware is **NOT_TESTED**. [Selection assumptions](docs/BIO2SPEC_SELECTION.md) · [Developer verification](docs/BIO2SPEC_PRODUCTION.md)
 
@@ -196,7 +198,7 @@ Open `build/spec-demo/report.html`. Its JSON companion identifies the recovered 
 
 The selection report also shows partial register, shift and timer assignments, and how much data each CPU/PIO design transfers per update. In the serial example, packing each request cuts accelerator traffic from 48 to 24 bytes. The full CPU design needs zero accelerator transfers. [Part selection, timing evidence and reproduction](docs/BIO2SPEC_COVER.md)
 
-Normal selection and optional binary timing analysis share the same resource allocation and pricing. [Selection models](docs/BIO2SPEC_SELECTION.md) · [Developer performance tools](docs/BIO2SPEC_PRODUCTION.md)
+Normal selection and optional binary timing analysis share the same physical resources and timing models. [Selection models](docs/BIO2SPEC_SELECTION.md) · [Developer performance tools](docs/BIO2SPEC_PRODUCTION.md)
 
 For sampled programs, the report also exposes connected storage, muxes, comparisons and arithmetic. It can assign selected register and counter updates to PIO and leave the remaining operations in C. A six-bit falling-edge capture in the independent evaluation runs on PWM and one PIO state machine after startup. [Circuit extraction, measured results and reproduction](docs/BIO2SPEC_CIRCUITS.md)
 

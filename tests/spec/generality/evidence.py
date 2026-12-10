@@ -5,6 +5,11 @@ import html
 import io
 import json
 from pathlib import Path
+
+import sys
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+from report_parity import check as check_report
 import re
 import tarfile
 import zipfile
@@ -46,18 +51,10 @@ def reports(folder, machine=None):
     r = read(folder / "report.json")
     if machine and machine.with_suffix(".bin").is_file():
         assert r["machine_sha256"]==digest(machine.with_suffix(".bin")), machine
+    check_report(folder)
+    select(folder,"report.html")
     if "architecture" in r:
-        import sys
-        sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
-        from report_parity import check
-        check(folder)
-        select(folder, "architecture.svg")
-    else:
-        page=(folder/"report.html").read_text()
-        marker="<summary>Full analysis and evidence</summary><pre>"
-        assert marker in page, folder
-        embedded=page.rsplit(marker,1)[1].split("</pre>",1)[0]
-        assert json.loads(html.unescape(embedded))==r, folder
+        select(folder,"architecture.svg")
     for c in r["allocation"]["configurations"]:
         if c.get("pico_sdk_startup_c"):
             select(folder, c["pico_sdk_startup_c"])

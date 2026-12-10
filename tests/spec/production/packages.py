@@ -95,7 +95,14 @@ def main():
         reference=reference.replace(declaration,f"pad_data, pad_oe, output [{width-1}:0] ref_state);")
         reference=reference.replace("bio_cut_step evaluate", "assign ref_state=state;\nbio_cut_step evaluate")
         (case/"package-reference.sv").write_text(reference)
+        # Every numbered pin on the drawn board must be on its model's net.
         for c in options:
+            expected = {}
+            for unit in c["assignments"]:
+                for pin,net in unit["pins"].items():
+                    if net!="NC":
+                        expected.setdefault(net, set()).add(f"{unit['unit']}.{pin}")
+            assert expected == {net:set(pins) for net,pins in c["package_nets"].items()}
             if c.get("timing_variant"):
                 original = next(o for o in options if o["implementation"] == c["implementation"] and not o.get("timing_variant"))
                 assert original["package_paths"]["max_capture_minus_launch_skew_ps_for_hold"] < 0
@@ -112,6 +119,24 @@ def main():
                 output = subprocess.run([a.yosys.resolve(), "-p",script],cwd=case, stdout=subprocess.PIPE, stderr=subprocess.STDOUT)
                 (case/f"{stem}.log").write_bytes(output.stdout)
                 assert output.returncode == 0 and (b"FAIL" if mutant else b"SUCCESS") in output.stdout, output.stdout[-2000:]
+        # Reverse the external reset polarity at the numbered storage packages.
+        netlist=miter(options[0]["assignments"], False, width)
+        assert "rst ? 1'b0 :" in netlist
+        (case/"reset-mutant.sv").write_text(netlist.replace("rst ? 1'b0 :", "!rst ? 1'b0 :"))
+        script=("read_verilog -sv package-reference.sv reset-mutant.sv; prep -top m -flatten; "
+                "sat -seq 10 -falsify -set-at 1 rst 1 -prove ok 1 -show x -dump_vcd reset-mutant.vcd")
+        with (case/"reset-mutant.log").open("w") as log:
+            subprocess.run([a.yosys.resolve(),"-p",script],cwd=case,stdout=log,stderr=subprocess.STDOUT,check=True)
+        assert (case/"reset-mutant.vcd").is_file()
+        # Two instances claiming the same output driver must be rejected.
+        units = options[0]["assignments"]
+        duplicate=next(u for u in units if u["part"]=="SN74LV273A")
+        try:
+            miter([*units,duplicate],False,width)
+        except AssertionError:
+            pass
+        else:
+            raise AssertionError("duplicated storage resource accepted")
         print(case, "induction PASS, feedback mutation detected")
 if __name__ == "__main__":
     main()

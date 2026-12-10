@@ -91,6 +91,17 @@ fn port(e: &Value, incoming: bool) -> String {
     };
     format!("{}.{} · {}b", label(&e[a]), label(&e[b]), e["width"])
 }
+fn wire_title(e: &Value) -> String {
+    esc(&format!(
+        "{}.{} → {}.{} · {} bits · {}",
+        label(&e["from"]),
+        label(&e["output"]),
+        label(&e["to"]),
+        label(&e["input"]),
+        e["width"],
+        label(&e["role"])
+    ))
+}
 fn short(s: &str, max: usize) -> String {
     if s.chars().count() <= max {
         return esc(s);
@@ -140,18 +151,10 @@ fn diagram(view: &Value, ids: &[&str], ports: &Ports, title: &str) -> String {
                     (685, 752, 760)
                 };
                 let name = port(e, incoming);
-                let local = if incoming {
-                    label(&e["input"])
-                } else {
-                    label(&e["output"])
-                };
                 let _ = write!(
                     svg,
-                    "<g><title>{} → {}.{} ({})</title><path d=\"M{x1} {py}H{x2}\" fill=\"none\" stroke=\"{color}\" stroke-dasharray=\"{dash}\"/><path d=\"M{} {}l5 3 -5 3\" fill=\"{color}\"/><text x=\"{tx}\" y=\"{}\" font-size=\"12\">{}</text></g>",
-                    esc(&name),
-                    esc(id),
-                    esc(&local),
-                    esc(&role),
+                    "<g class=\"signal\"><title>{}</title><path d=\"M{x1} {py}H{x2}\" fill=\"none\" stroke=\"{color}\" stroke-dasharray=\"{dash}\"/><path d=\"M{} {}l5 3 -5 3\" fill=\"{color}\"/><text x=\"{tx}\" y=\"{}\" font-size=\"12\">{}</text></g>",
+                    wire_title(e),
                     x2 - 5,
                     py - 3,
                     py + 4,
@@ -235,7 +238,7 @@ fn connected_diagram(view: &Value) -> Option<String> {
             "initialization" | "sync_clear" => ("#a03945", "2 2"),
             _ => ("#375989", "5 3"),
         };
-        write!(svg,"<path data-source='{}' data-target='{}' d='{d}' fill='none' stroke='{color}' stroke-dasharray='{dash}' marker-end='url(#wire-arrow)'><title>{}.{} → {}.{} · {} bits · {}</title></path>", esc(src),esc(dst),esc(src),esc(&label(&e["output"])),esc(dst),esc(&label(&e["input"])),e["width"],esc(&label(&e["role"]))).ok()?;
+        write!(svg,"<path class='signal' data-source='{}' data-target='{}' d='{d}' fill='none' stroke='{color}' stroke-dasharray='{dash}' marker-end='url(#wire-arrow)'><title>{}</title></path>", esc(src),esc(dst),wire_title(e)).ok()?;
     }
     for (id, (x, y)) in positions {
         let n = &nodes[id];
@@ -358,32 +361,23 @@ pub(super) fn write(dir: &Path, mut r: Value, inline: Option<&Path>) -> Result<(
     let a = &r["architecture"];
     let over = &a["overview"];
     let block = &a["functional_blocks"];
-    let view = if r["functions"]["features"]
-        .as_object()
-        .is_some_and(|fs| !fs.is_empty())
-        || over["nodes"]["capture-edge"].is_object()
-        || block.is_null()
-    {
-        over
-    } else if a["block_groups"].is_object() {
-        &a["block_groups"]
-    } else {
-        block
-    };
+    let view = &a[a["default_view"].as_str().unwrap()];
     let ids = focus(view);
     let ports = Ports::new(view);
     let mut html = String::from(
         "<!doctype html><html lang=en><meta charset=utf-8><meta name=viewport content='width=device-width,initial-scale=1'><title>BIO functional architecture</title><style>body{font:16px/1.45 system-ui;color:#193d38;max-width:76rem;padding:1.5rem;margin:auto}h2{border-top:2px solid #567870;padding-top:1rem}table{border-collapse:collapse;width:100%}td,th{border-bottom:1px solid #d1deda;padding:.4rem;text-align:left;vertical-align:top}th{background:#eef4f1}svg{max-width:100%;height:auto}pre{font:12px/1.4 monospace;white-space:pre-wrap;overflow-wrap:anywhere}details{margin:.4rem 0}summary{cursor:pointer}main{min-width:0}</style><main><h1>BIO functional architecture</h1><h2>Functional architecture</h2>",
     );
-    let drawing = connected_diagram(view)
-        .unwrap_or_else(|| diagram(view, &ids, &ports, "Functional signal connections"));
+    let connected = connected_diagram(view);
+    let show_whole = connected.is_some() || ids.len() <= 16;
+    let drawing =
+        connected.unwrap_or_else(|| diagram(view, &ids, &ports, "Functional signal connections"));
     fs::write(dir.join("architecture.svg"), &drawing)?;
     write!(
         html,
         "<p>{} · <a href='architecture.svg'>Standalone SVG</a>. Repeated IDs identify shared circuits. Dashed lines carry control, events or initialization. The update clock belongs to the indicated domain.</p>",
         esc(&label(&a["semantic_model"]))
     )?;
-    if ids.len() <= 16 {
+    if show_whole {
         html.push_str(&drawing);
     } else {
         for chunk in ids.chunks(12) {

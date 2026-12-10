@@ -16,6 +16,10 @@ BINARY = {"and":"&", "or":"|", "xor":"^", "both":"&&", "either":"||",
           "eq":"==", "ne":"!=", "ltu":"<", "add":"+", "sub":"-"}
 
 
+class ProofTimeout(RuntimeError):
+    """The solver reached the limit in the named proof stage."""
+
+
 def verilog(view):
     nodes = view["nodes"]
     inputs = defaultdict(dict)
@@ -100,7 +104,12 @@ def publish_proof(folder, yosys, r, view):
               "sat -timeout 120 -seq 2 -set-at 1 rst 1 -prove-skip 1 -prove ok 1 -verify; "
               "sat -timeout 120 -seq 2 -set-at 1 ok 1 -prove-skip 1 -prove ok 1 -verify")
     with (folder/"architecture-pads.log").open("w") as log:
-        subprocess.run([yosys,"-p",script],cwd=folder,stdout=log,stderr=subprocess.STDOUT,check=True)
+        result = subprocess.run([yosys,"-p",script],cwd=folder,stdout=log,stderr=subprocess.STDOUT)
+    if result.returncode:
+        out = (folder/"architecture-pads.log").read_bytes()
+        if b"proof did time out" in out:
+            raise ProofTimeout("pad_induction" if b"no model found: SUCCESS!" in out else "pad_initialization")
+        result.check_returncode()
 
 def prove(folder, yosys, mutations=False):
     report = folder / "report.json"
@@ -127,6 +136,8 @@ def prove(folder, yosys, mutations=False):
         result = subprocess.run([yosys,"-p", f"read_verilog -sv {design.name}; prep -top m -flatten; techmap; opt -full; sat -timeout 120 -prove ok 1 {mode}"],
                                 cwd=folder,stdout=subprocess.PIPE,stderr=subprocess.STDOUT)
         (folder/(label+".log")).write_bytes(result.stdout)
+        if positive and result.returncode and b"proof did time out" in result.stdout:
+            raise ProofTimeout("word_transfer")
         assert result.returncode == 0 and (b"SUCCESS!" if positive else b"model found: FAIL") in result.stdout, label
     check(view, "architecture-proof", True)
     publish_proof(folder, yosys, r, view)

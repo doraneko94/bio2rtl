@@ -5,7 +5,11 @@ import html
 import io
 import json
 from pathlib import Path
+
 import sys
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+from report_parity import check as check_report
 import tarfile
 import zipfile
 
@@ -139,8 +143,8 @@ def save(r, refs, output, repeat, firmware):
                 files.add(f)
     pairs = [f for f in files if f.name=="report.html"]
     for f in pairs:
-        page = f.read_text().rsplit("<summary>Full analysis and evidence</summary><pre>",1)
-        assert len(page)==2 and json.loads(html.unescape(page[1].split("</pre>",1)[0]))==read(f.with_suffix(".json"))
+        check_report(f.parent)
+        if (f.parent/"architecture.svg").exists(): files.add(f.parent/"architecture.svg")
     index["verified_html_json_pairs"] = len(pairs)
     archive_firmware = r/"pico-firmware.zip"
     with zipfile.ZipFile(archive_firmware,"w") as z:

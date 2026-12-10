@@ -5,6 +5,11 @@ import html
 import io
 import json
 from pathlib import Path
+
+import sys
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+from report_parity import check as check_report
 import re
 import subprocess
 import tarfile
@@ -43,16 +48,10 @@ def result(path):
 def reports(path):
     r = result(path)
     directory = path.parent
+    check_report(directory)
+    selected(directory / "report.html")
     if "architecture" in r:
-        import sys
-        sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
-        from report_parity import check
-        check(directory)
-        selected(directory / "report.html"); selected(directory / "architecture.svg")
-    else:
-        page = selected(directory / "report.html").read_text()
-        embedded = page.rsplit("<summary>Full analysis and evidence</summary><pre>", 1)[1].split("</pre>", 1)[0]
-        assert json.loads(html.unescape(embedded)) == r, path
+        selected(directory / "architecture.svg")
     for cfg in r["allocation"]["configurations"]:
         if cfg.get("pico_sdk_startup_c"):
             selected(directory / cfg["pico_sdk_startup_c"])

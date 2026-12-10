@@ -9,6 +9,10 @@ import tarfile
 import zipfile
 from pathlib import Path
 
+import sys
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+from report_parity import check as check_report
+
 
 def read(file):
     return json.loads(file.read_text())
@@ -112,11 +116,10 @@ def main():
     for group in ("development", "independent", "independent-baseline", "large-before", "large-after"):
         folder = root / group
         for f in folder.rglob("report.html"):
-            doc = f.read_text().rsplit("<summary>Full analysis and evidence</summary><pre>", 1)
-            assert len(doc) == 2 and json.loads(html.unescape(doc[1].split("</pre>", 1)[0])) == read(f.with_suffix(".json")), f
+            check_report(f.parent)
             pairs += 1
         for f in folder.rglob("*"):
-            if f.is_file() and f.suffix in {".html", ".json", ".bin", ".dis", ".sv", ".v", ".log", ".c", ".pio", ".tsv", ".csv"}:
+            if f.is_file() and f.suffix in {".html", ".svg", ".json", ".bin", ".dis", ".sv", ".v", ".log", ".c", ".pio", ".tsv", ".csv"}:
                 if f.name in {"core.json", "imem.bin", "cut.json", "nets.json"} or "exhaustive" in f.parts:
                     continue
                 files.add(f)
