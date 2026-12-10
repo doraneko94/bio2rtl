@@ -1,6 +1,8 @@
 # Recovering an inductive width in a rounded recurrence
 
-The input byte is x, the old state is q, and the initial value is zero. The first two additions compute `3*q+x` via a shift and a shared operand. The next state is `(3*q+x+2)>>2`. The desired output includes a ten-bit numerator and an eight-bit next-state cell. For q,x in [0,255], the numerator is at most 1020 and the rounded next state is at most 255. The base case and that inductive step justify the mathematical bound.
+The original IR and observations below reproduce the starting point. The [new reconstruction and evidence](../reconstruction/README.md) use the same machine input.
+
+The input byte is x, the old state is q, and the initial value is zero. The first two additions compute `3*q+x` via a shift and a shared operand. The next state is `(3*q+x+2)>>2`. The desired output includes a ten-bit numerator and an eight-bit next-state cell. For q,x in [0,255], the numerator including rounding is at most 1022 and the rounded next state is at most 255. The base case and that inductive step justify the mathematical bound.
 
 The shared frontend infers a mask with 30 varying state bits. Matching the shift/add fanout to a library equation recovers a weighted sum. The all-bits comparison can justify replacement of that operation under the current invariant. Its reported width is still too large, and the cover retains the shift after rounding. A word matcher cannot use the tighter bound until the frontend or an independent certificate proves it for the actual modulo-32-bit transfer. The compare-and-hold problem on the slew limiter has the same distinction between machine width and reachable width.
 

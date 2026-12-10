@@ -105,6 +105,21 @@ value · n34.select · 1b · control</pre></td></tr><tr data-instance="n33"><td>
         &quot;x&quot;
       ]
     ],
+    &quot;expansion&quot;: [
+      &quot;select&quot;,
+      [
+        &quot;select&quot;,
+        &quot;load&quot;,
+        1,
+        [
+          &quot;ltu&quot;,
+          &quot;x&quot;,
+          &quot;q&quot;
+        ]
+      ],
+      &quot;x&quot;,
+      &quot;q&quot;
+    ],
     &quot;proof&quot;: &quot;ROBDD equality on every retained root bit under the word-transfer invariant; fixed output bits are explicit at the root.&quot;,
     &quot;selected&quot;: true,
     &quot;state_word&quot;: 13,
@@ -152,6 +167,21 @@ value · w16.D · 6b · data</pre></td></tr><tr data-instance="n34"><td>n34<br>m
         &quot;q&quot;,
         &quot;x&quot;
       ]
+    ],
+    &quot;expansion&quot;: [
+      &quot;select&quot;,
+      [
+        &quot;select&quot;,
+        &quot;load&quot;,
+        1,
+        [
+          &quot;ltu&quot;,
+          &quot;q&quot;,
+          &quot;x&quot;
+        ]
+      ],
+      &quot;x&quot;,
+      &quot;q&quot;
     ],
     &quot;proof&quot;: &quot;ROBDD equality on every retained root bit under the word-transfer invariant; fixed output bits are explicit at the root.&quot;,
     &quot;selected&quot;: true,
@@ -564,6 +594,21 @@ initialize · start.seed · 1b · initialization</pre></td><td><pre>Q · pad_ena
           &quot;x&quot;
         ]
       ],
+      &quot;expansion&quot;: [
+        &quot;select&quot;,
+        [
+          &quot;select&quot;,
+          &quot;load&quot;,
+          1,
+          [
+            &quot;ltu&quot;,
+            &quot;x&quot;,
+            &quot;q&quot;
+          ]
+        ],
+        &quot;x&quot;,
+        &quot;q&quot;
+      ],
       &quot;proof&quot;: &quot;ROBDD equality on every retained root bit under the word-transfer invariant; fixed output bits are explicit at the root.&quot;,
       &quot;selected&quot;: true,
       &quot;state_word&quot;: 13,
@@ -607,6 +652,21 @@ initialize · start.seed · 1b · initialization</pre></td><td><pre>Q · pad_ena
           &quot;q&quot;,
           &quot;x&quot;
         ]
+      ],
+      &quot;expansion&quot;: [
+        &quot;select&quot;,
+        [
+          &quot;select&quot;,
+          &quot;load&quot;,
+          1,
+          [
+            &quot;ltu&quot;,
+            &quot;q&quot;,
+            &quot;x&quot;
+          ]
+        ],
+        &quot;x&quot;,
+        &quot;q&quot;
       ],
       &quot;proof&quot;: &quot;ROBDD equality on every retained root bit under the word-transfer invariant; fixed output bits are explicit at the root.&quot;,
       &quot;selected&quot;: true,
@@ -6791,6 +6851,1172 @@ initialize · start.seed · 1b · initialization</pre></td><td><pre>Q · pad_ena
   &quot;unassigned&quot;: [
     &quot;Sample source, board pins, pad synchronizers, route timing and electrical qualification&quot;
   ]
+}</pre></details></details><details><summary>CD74HC85 × 4, SN74LV157A × 5, SN74LV273A × 2 · Hierarchical state cell pin mapping · partial or unverified coverage</summary><pre>[
+  {
+    &quot;part&quot;: &quot;CD74HC85&quot;,
+    &quot;pins&quot;: {
+      &quot;1&quot;: &quot;n15b3&quot;,
+      &quot;10&quot;: &quot;n22b0&quot;,
+      &quot;11&quot;: &quot;n15b1&quot;,
+      &quot;12&quot;: &quot;n22b1&quot;,
+      &quot;13&quot;: &quot;n22b2&quot;,
+      &quot;14&quot;: &quot;n15b2&quot;,
+      &quot;15&quot;: &quot;n22b3&quot;,
+      &quot;16&quot;: &quot;3V3&quot;,
+      &quot;2&quot;: &quot;GND&quot;,
+      &quot;3&quot;: &quot;3V3&quot;,
+      &quot;4&quot;: &quot;GND&quot;,
+      &quot;5&quot;: &quot;expanded3&quot;,
+      &quot;6&quot;: &quot;expanded2&quot;,
+      &quot;7&quot;: &quot;expanded1&quot;,
+      &quot;8&quot;: &quot;GND&quot;,
+      &quot;9&quot;: &quot;n15b0&quot;
+    },
+    &quot;role&quot;: &quot;unsigned comparison, low-to-high cascade&quot;,
+    &quot;unit&quot;: &quot;CD74HC85#1&quot;
+  },
+  {
+    &quot;part&quot;: &quot;CD74HC85&quot;,
+    &quot;pins&quot;: {
+      &quot;1&quot;: &quot;GND&quot;,
+      &quot;10&quot;: &quot;n22b4&quot;,
+      &quot;11&quot;: &quot;n15b5&quot;,
+      &quot;12&quot;: &quot;n22b5&quot;,
+      &quot;13&quot;: &quot;GND&quot;,
+      &quot;14&quot;: &quot;GND&quot;,
+      &quot;15&quot;: &quot;GND&quot;,
+      &quot;16&quot;: &quot;3V3&quot;,
+      &quot;2&quot;: &quot;expanded1&quot;,
+      &quot;3&quot;: &quot;expanded2&quot;,
+      &quot;4&quot;: &quot;expanded3&quot;,
+      &quot;5&quot;: &quot;expanded6&quot;,
+      &quot;6&quot;: &quot;expanded5&quot;,
+      &quot;7&quot;: &quot;expanded4&quot;,
+      &quot;8&quot;: &quot;GND&quot;,
+      &quot;9&quot;: &quot;n15b4&quot;
+    },
+    &quot;role&quot;: &quot;unsigned comparison, low-to-high cascade&quot;,
+    &quot;unit&quot;: &quot;CD74HC85#2&quot;
+  },
+  {
+    &quot;part&quot;: &quot;CD74HC85&quot;,
+    &quot;pins&quot;: {
+      &quot;1&quot;: &quot;n22b3&quot;,
+      &quot;10&quot;: &quot;n12b0&quot;,
+      &quot;11&quot;: &quot;n22b1&quot;,
+      &quot;12&quot;: &quot;n12b1&quot;,
+      &quot;13&quot;: &quot;n12b2&quot;,
+      &quot;14&quot;: &quot;n22b2&quot;,
+      &quot;15&quot;: &quot;n12b3&quot;,
+      &quot;16&quot;: &quot;3V3&quot;,
+      &quot;2&quot;: &quot;GND&quot;,
+      &quot;3&quot;: &quot;3V3&quot;,
+      &quot;4&quot;: &quot;GND&quot;,
+      &quot;5&quot;: &quot;expanded16&quot;,
+      &quot;6&quot;: &quot;expanded15&quot;,
+      &quot;7&quot;: &quot;expanded14&quot;,
+      &quot;8&quot;: &quot;GND&quot;,
+      &quot;9&quot;: &quot;n22b0&quot;
+    },
+    &quot;role&quot;: &quot;unsigned comparison, low-to-high cascade&quot;,
+    &quot;unit&quot;: &quot;CD74HC85#3&quot;
+  },
+  {
+    &quot;part&quot;: &quot;CD74HC85&quot;,
+    &quot;pins&quot;: {
+      &quot;1&quot;: &quot;GND&quot;,
+      &quot;10&quot;: &quot;n12b4&quot;,
+      &quot;11&quot;: &quot;n22b5&quot;,
+      &quot;12&quot;: &quot;n12b5&quot;,
+      &quot;13&quot;: &quot;GND&quot;,
+      &quot;14&quot;: &quot;GND&quot;,
+      &quot;15&quot;: &quot;GND&quot;,
+      &quot;16&quot;: &quot;3V3&quot;,
+      &quot;2&quot;: &quot;expanded14&quot;,
+      &quot;3&quot;: &quot;expanded15&quot;,
+      &quot;4&quot;: &quot;expanded16&quot;,
+      &quot;5&quot;: &quot;expanded19&quot;,
+      &quot;6&quot;: &quot;expanded18&quot;,
+      &quot;7&quot;: &quot;expanded17&quot;,
+      &quot;8&quot;: &quot;GND&quot;,
+      &quot;9&quot;: &quot;n22b4&quot;
+    },
+    &quot;role&quot;: &quot;unsigned comparison, low-to-high cascade&quot;,
+    &quot;unit&quot;: &quot;CD74HC85#4&quot;
+  },
+  {
+    &quot;part&quot;: &quot;SN74LV157A&quot;,
+    &quot;pins&quot;: {
+      &quot;1&quot;: &quot;expanded20&quot;,
+      &quot;10&quot;: &quot;n22b2&quot;,
+      &quot;11&quot;: &quot;n12b2&quot;,
+      &quot;12&quot;: &quot;expanded24&quot;,
+      &quot;13&quot;: &quot;n22b3&quot;,
+      &quot;14&quot;: &quot;n12b3&quot;,
+      &quot;15&quot;: &quot;GND&quot;,
+      &quot;16&quot;: &quot;3V3&quot;,
+      &quot;2&quot;: &quot;n12b0&quot;,
+      &quot;3&quot;: &quot;n22b0&quot;,
+      &quot;4&quot;: &quot;expanded21&quot;,
+      &quot;5&quot;: &quot;n12b1&quot;,
+      &quot;6&quot;: &quot;n22b1&quot;,
+      &quot;7&quot;: &quot;expanded22&quot;,
+      &quot;8&quot;: &quot;GND&quot;,
+      &quot;9&quot;: &quot;expanded23&quot;
+    },
+    &quot;role&quot;: &quot;shared select&quot;,
+    &quot;unit&quot;: &quot;SN74LV157A#1&quot;
+  },
+  {
+    &quot;part&quot;: &quot;SN74LV157A&quot;,
+    &quot;pins&quot;: {
+      &quot;1&quot;: &quot;expanded20&quot;,
+      &quot;10&quot;: &quot;GND&quot;,
+      &quot;11&quot;: &quot;GND&quot;,
+      &quot;12&quot;: &quot;NC&quot;,
+      &quot;13&quot;: &quot;GND&quot;,
+      &quot;14&quot;: &quot;GND&quot;,
+      &quot;15&quot;: &quot;GND&quot;,
+      &quot;16&quot;: &quot;3V3&quot;,
+      &quot;2&quot;: &quot;n12b4&quot;,
+      &quot;3&quot;: &quot;n22b4&quot;,
+      &quot;4&quot;: &quot;expanded25&quot;,
+      &quot;5&quot;: &quot;n12b5&quot;,
+      &quot;6&quot;: &quot;n22b5&quot;,
+      &quot;7&quot;: &quot;expanded26&quot;,
+      &quot;8&quot;: &quot;GND&quot;,
+      &quot;9&quot;: &quot;NC&quot;
+    },
+    &quot;role&quot;: &quot;shared select&quot;,
+    &quot;unit&quot;: &quot;SN74LV157A#2&quot;
+  },
+  {
+    &quot;part&quot;: &quot;SN74LV157A&quot;,
+    &quot;pins&quot;: {
+      &quot;1&quot;: &quot;expanded7&quot;,
+      &quot;10&quot;: &quot;n22b2&quot;,
+      &quot;11&quot;: &quot;n15b2&quot;,
+      &quot;12&quot;: &quot;expanded11&quot;,
+      &quot;13&quot;: &quot;n22b3&quot;,
+      &quot;14&quot;: &quot;n15b3&quot;,
+      &quot;15&quot;: &quot;GND&quot;,
+      &quot;16&quot;: &quot;3V3&quot;,
+      &quot;2&quot;: &quot;n15b0&quot;,
+      &quot;3&quot;: &quot;n22b0&quot;,
+      &quot;4&quot;: &quot;expanded8&quot;,
+      &quot;5&quot;: &quot;n15b1&quot;,
+      &quot;6&quot;: &quot;n22b1&quot;,
+      &quot;7&quot;: &quot;expanded9&quot;,
+      &quot;8&quot;: &quot;GND&quot;,
+      &quot;9&quot;: &quot;expanded10&quot;
+    },
+    &quot;role&quot;: &quot;shared select&quot;,
+    &quot;unit&quot;: &quot;SN74LV157A#3&quot;
+  },
+  {
+    &quot;part&quot;: &quot;SN74LV157A&quot;,
+    &quot;pins&quot;: {
+      &quot;1&quot;: &quot;expanded7&quot;,
+      &quot;10&quot;: &quot;GND&quot;,
+      &quot;11&quot;: &quot;GND&quot;,
+      &quot;12&quot;: &quot;NC&quot;,
+      &quot;13&quot;: &quot;GND&quot;,
+      &quot;14&quot;: &quot;GND&quot;,
+      &quot;15&quot;: &quot;GND&quot;,
+      &quot;16&quot;: &quot;3V3&quot;,
+      &quot;2&quot;: &quot;n15b4&quot;,
+      &quot;3&quot;: &quot;n22b4&quot;,
+      &quot;4&quot;: &quot;expanded12&quot;,
+      &quot;5&quot;: &quot;n15b5&quot;,
+      &quot;6&quot;: &quot;n22b5&quot;,
+      &quot;7&quot;: &quot;expanded13&quot;,
+      &quot;8&quot;: &quot;GND&quot;,
+      &quot;9&quot;: &quot;NC&quot;
+    },
+    &quot;role&quot;: &quot;shared select&quot;,
+    &quot;unit&quot;: &quot;SN74LV157A#4&quot;
+  },
+  {
+    &quot;part&quot;: &quot;SN74LV157A&quot;,
+    &quot;pins&quot;: {
+      &quot;1&quot;: &quot;n32b0&quot;,
+      &quot;10&quot;: &quot;GND&quot;,
+      &quot;11&quot;: &quot;GND&quot;,
+      &quot;12&quot;: &quot;NC&quot;,
+      &quot;13&quot;: &quot;GND&quot;,
+      &quot;14&quot;: &quot;GND&quot;,
+      &quot;15&quot;: &quot;GND&quot;,
+      &quot;16&quot;: &quot;3V3&quot;,
+      &quot;2&quot;: &quot;expanded4&quot;,
+      &quot;3&quot;: &quot;3V3&quot;,
+      &quot;4&quot;: &quot;expanded7&quot;,
+      &quot;5&quot;: &quot;expanded17&quot;,
+      &quot;6&quot;: &quot;3V3&quot;,
+      &quot;7&quot;: &quot;expanded20&quot;,
+      &quot;8&quot;: &quot;GND&quot;,
+      &quot;9&quot;: &quot;NC&quot;
+    },
+    &quot;role&quot;: &quot;shared select&quot;,
+    &quot;unit&quot;: &quot;SN74LV157A#5&quot;
+  },
+  {
+    &quot;part&quot;: &quot;SN74LV273A&quot;,
+    &quot;pins&quot;: {
+      &quot;1&quot;: &quot;reset_n&quot;,
+      &quot;10&quot;: &quot;GND&quot;,
+      &quot;11&quot;: &quot;sample&quot;,
+      &quot;12&quot;: &quot;n15b4&quot;,
+      &quot;13&quot;: &quot;expanded12&quot;,
+      &quot;14&quot;: &quot;expanded13&quot;,
+      &quot;15&quot;: &quot;n15b5&quot;,
+      &quot;16&quot;: &quot;n12b0&quot;,
+      &quot;17&quot;: &quot;expanded21&quot;,
+      &quot;18&quot;: &quot;expanded22&quot;,
+      &quot;19&quot;: &quot;n12b1&quot;,
+      &quot;2&quot;: &quot;n15b0&quot;,
+      &quot;20&quot;: &quot;3V3&quot;,
+      &quot;3&quot;: &quot;expanded8&quot;,
+      &quot;4&quot;: &quot;expanded9&quot;,
+      &quot;5&quot;: &quot;n15b1&quot;,
+      &quot;6&quot;: &quot;n15b2&quot;,
+      &quot;7&quot;: &quot;expanded10&quot;,
+      &quot;8&quot;: &quot;expanded11&quot;,
+      &quot;9&quot;: &quot;n15b3&quot;
+    },
+    &quot;role&quot;: &quot;sample history and retained data&quot;,
+    &quot;unit&quot;: &quot;SN74LV273A#1&quot;
+  },
+  {
+    &quot;part&quot;: &quot;SN74LV273A&quot;,
+    &quot;pins&quot;: {
+      &quot;1&quot;: &quot;reset_n&quot;,
+      &quot;10&quot;: &quot;GND&quot;,
+      &quot;11&quot;: &quot;sample&quot;,
+      &quot;12&quot;: &quot;NC&quot;,
+      &quot;13&quot;: &quot;GND&quot;,
+      &quot;14&quot;: &quot;GND&quot;,
+      &quot;15&quot;: &quot;NC&quot;,
+      &quot;16&quot;: &quot;NC&quot;,
+      &quot;17&quot;: &quot;GND&quot;,
+      &quot;18&quot;: &quot;GND&quot;,
+      &quot;19&quot;: &quot;NC&quot;,
+      &quot;2&quot;: &quot;n12b2&quot;,
+      &quot;20&quot;: &quot;3V3&quot;,
+      &quot;3&quot;: &quot;expanded23&quot;,
+      &quot;4&quot;: &quot;expanded24&quot;,
+      &quot;5&quot;: &quot;n12b3&quot;,
+      &quot;6&quot;: &quot;n12b4&quot;,
+      &quot;7&quot;: &quot;expanded25&quot;,
+      &quot;8&quot;: &quot;expanded26&quot;,
+      &quot;9&quot;: &quot;n12b5&quot;
+    },
+    &quot;role&quot;: &quot;sample history and retained data&quot;,
+    &quot;unit&quot;: &quot;SN74LV273A#2&quot;
+  },
+  {
+    &quot;cell&quot;: &quot;priority_min&quot;,
+    &quot;clear_n&quot;: &quot;reset_n&quot;,
+    &quot;clock&quot;: &quot;sample&quot;,
+    &quot;expansion&quot;: [
+      &quot;select&quot;,
+      [
+        &quot;select&quot;,
+        &quot;load&quot;,
+        1,
+        [
+          &quot;ltu&quot;,
+          &quot;x&quot;,
+          &quot;q&quot;
+        ]
+      ],
+      &quot;x&quot;,
+      &quot;q&quot;
+    ],
+    &quot;initial&quot;: 0,
+    &quot;next_bits&quot;: [
+      &quot;expanded8&quot;,
+      &quot;expanded9&quot;,
+      &quot;expanded10&quot;,
+      &quot;expanded11&quot;,
+      &quot;expanded12&quot;,
+      &quot;expanded13&quot;
+    ],
+    &quot;ports&quot;: {
+      &quot;load&quot;: [
+        &quot;n32b0&quot;
+      ],
+      &quot;q&quot;: [
+        &quot;n15b0&quot;,
+        &quot;n15b1&quot;,
+        &quot;n15b2&quot;,
+        &quot;n15b3&quot;,
+        &quot;n15b4&quot;,
+        &quot;n15b5&quot;
+      ],
+      &quot;x&quot;: [
+        &quot;n22b0&quot;,
+        &quot;n22b1&quot;,
+        &quot;n22b2&quot;,
+        &quot;n22b3&quot;,
+        &quot;n22b4&quot;,
+        &quot;n22b5&quot;
+      ]
+    },
+    &quot;role&quot;: &quot;Verified state update; old Q remains available to all residual consumers&quot;,
+    &quot;root&quot;: 33,
+    &quot;state_word&quot;: 13,
+    &quot;width_bits&quot;: 6
+  },
+  {
+    &quot;cell&quot;: &quot;priority_max&quot;,
+    &quot;clear_n&quot;: &quot;reset_n&quot;,
+    &quot;clock&quot;: &quot;sample&quot;,
+    &quot;expansion&quot;: [
+      &quot;select&quot;,
+      [
+        &quot;select&quot;,
+        &quot;load&quot;,
+        1,
+        [
+          &quot;ltu&quot;,
+          &quot;q&quot;,
+          &quot;x&quot;
+        ]
+      ],
+      &quot;x&quot;,
+      &quot;q&quot;
+    ],
+    &quot;initial&quot;: 0,
+    &quot;next_bits&quot;: [
+      &quot;expanded21&quot;,
+      &quot;expanded22&quot;,
+      &quot;expanded23&quot;,
+      &quot;expanded24&quot;,
+      &quot;expanded25&quot;,
+      &quot;expanded26&quot;
+    ],
+    &quot;ports&quot;: {
+      &quot;load&quot;: [
+        &quot;n32b0&quot;
+      ],
+      &quot;q&quot;: [
+        &quot;n12b0&quot;,
+        &quot;n12b1&quot;,
+        &quot;n12b2&quot;,
+        &quot;n12b3&quot;,
+        &quot;n12b4&quot;,
+        &quot;n12b5&quot;
+      ],
+      &quot;x&quot;: [
+        &quot;n22b0&quot;,
+        &quot;n22b1&quot;,
+        &quot;n22b2&quot;,
+        &quot;n22b3&quot;,
+        &quot;n22b4&quot;,
+        &quot;n22b5&quot;
+      ]
+    },
+    &quot;role&quot;: &quot;Verified state update; old Q remains available to all residual consumers&quot;,
+    &quot;root&quot;: 34,
+    &quot;state_word&quot;: 10,
+    &quot;width_bits&quot;: 6
+  }
+]</pre><details><summary>Physical wiring diagram</summary><svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 775 3552' width='775' height='3552' font-size='12' font-family='monospace' role='img'><title>Package wiring by shared signal</title><text x='6' y='28'>3V3</text><path d='M315 24H375V276' fill='none' stroke='#436b64'/><path d='M375 24h30' stroke='#436b64'/><text x='412' y='28'>CD74HC85#1.16</text><path d='M375 42h30' stroke='#436b64'/><text x='412' y='46'>CD74HC85#1.3</text><path d='M375 60h30' stroke='#436b64'/><text x='412' y='64'>CD74HC85#2.16</text><path d='M375 78h30' stroke='#436b64'/><text x='412' y='82'>CD74HC85#3.16</text><path d='M375 96h30' stroke='#436b64'/><text x='412' y='100'>CD74HC85#3.3</text><path d='M375 114h30' stroke='#436b64'/><text x='412' y='118'>CD74HC85#4.16</text><path d='M375 132h30' stroke='#436b64'/><text x='412' y='136'>SN74LV157A#1.16</text><path d='M375 150h30' stroke='#436b64'/><text x='412' y='154'>SN74LV157A#2.16</text><path d='M375 168h30' stroke='#436b64'/><text x='412' y='172'>SN74LV157A#3.16</text><path d='M375 186h30' stroke='#436b64'/><text x='412' y='190'>SN74LV157A#4.16</text><path d='M375 204h30' stroke='#436b64'/><text x='412' y='208'>SN74LV157A#5.16</text><path d='M375 222h30' stroke='#436b64'/><text x='412' y='226'>SN74LV157A#5.3</text><path d='M375 240h30' stroke='#436b64'/><text x='412' y='244'>SN74LV157A#5.6</text><path d='M375 258h30' stroke='#436b64'/><text x='412' y='262'>SN74LV273A#1.20</text><path d='M375 276h30' stroke='#436b64'/><text x='412' y='280'>SN74LV273A#2.20</text><text x='6' y='306'>GND</text><path d='M315 302H375V1076' fill='none' stroke='#436b64'/><path d='M375 302h30' stroke='#436b64'/><text x='412' y='306'>CD74HC85#1.2</text><path d='M375 320h30' stroke='#436b64'/><text x='412' y='324'>CD74HC85#1.4</text><path d='M375 338h30' stroke='#436b64'/><text x='412' y='342'>CD74HC85#1.8</text><path d='M375 356h30' stroke='#436b64'/><text x='412' y='360'>CD74HC85#2.1</text><path d='M375 374h30' stroke='#436b64'/><text x='412' y='378'>CD74HC85#2.13</text><path d='M375 392h30' stroke='#436b64'/><text x='412' y='396'>CD74HC85#2.14</text><path d='M375 410h30' stroke='#436b64'/><text x='412' y='414'>CD74HC85#2.15</text><path d='M375 428h30' stroke='#436b64'/><text x='412' y='432'>CD74HC85#2.8</text><path d='M375 446h30' stroke='#436b64'/><text x='412' y='450'>CD74HC85#3.2</text><path d='M375 464h30' stroke='#436b64'/><text x='412' y='468'>CD74HC85#3.4</text><path d='M375 482h30' stroke='#436b64'/><text x='412' y='486'>CD74HC85#3.8</text><path d='M375 500h30' stroke='#436b64'/><text x='412' y='504'>CD74HC85#4.1</text><path d='M375 518h30' stroke='#436b64'/><text x='412' y='522'>CD74HC85#4.13</text><path d='M375 536h30' stroke='#436b64'/><text x='412' y='540'>CD74HC85#4.14</text><path d='M375 554h30' stroke='#436b64'/><text x='412' y='558'>CD74HC85#4.15</text><path d='M375 572h30' stroke='#436b64'/><text x='412' y='576'>CD74HC85#4.8</text><path d='M375 590h30' stroke='#436b64'/><text x='412' y='594'>SN74LV157A#1.15</text><path d='M375 608h30' stroke='#436b64'/><text x='412' y='612'>SN74LV157A#1.8</text><path d='M375 626h30' stroke='#436b64'/><text x='412' y='630'>SN74LV157A#2.10</text><path d='M375 644h30' stroke='#436b64'/><text x='412' y='648'>SN74LV157A#2.11</text><path d='M375 662h30' stroke='#436b64'/><text x='412' y='666'>SN74LV157A#2.13</text><path d='M375 680h30' stroke='#436b64'/><text x='412' y='684'>SN74LV157A#2.14</text><path d='M375 698h30' stroke='#436b64'/><text x='412' y='702'>SN74LV157A#2.15</text><path d='M375 716h30' stroke='#436b64'/><text x='412' y='720'>SN74LV157A#2.8</text><path d='M375 734h30' stroke='#436b64'/><text x='412' y='738'>SN74LV157A#3.15</text><path d='M375 752h30' stroke='#436b64'/><text x='412' y='756'>SN74LV157A#3.8</text><path d='M375 770h30' stroke='#436b64'/><text x='412' y='774'>SN74LV157A#4.10</text><path d='M375 788h30' stroke='#436b64'/><text x='412' y='792'>SN74LV157A#4.11</text><path d='M375 806h30' stroke='#436b64'/><text x='412' y='810'>SN74LV157A#4.13</text><path d='M375 824h30' stroke='#436b64'/><text x='412' y='828'>SN74LV157A#4.14</text><path d='M375 842h30' stroke='#436b64'/><text x='412' y='846'>SN74LV157A#4.15</text><path d='M375 860h30' stroke='#436b64'/><text x='412' y='864'>SN74LV157A#4.8</text><path d='M375 878h30' stroke='#436b64'/><text x='412' y='882'>SN74LV157A#5.10</text><path d='M375 896h30' stroke='#436b64'/><text x='412' y='900'>SN74LV157A#5.11</text><path d='M375 914h30' stroke='#436b64'/><text x='412' y='918'>SN74LV157A#5.13</text><path d='M375 932h30' stroke='#436b64'/><text x='412' y='936'>SN74LV157A#5.14</text><path d='M375 950h30' stroke='#436b64'/><text x='412' y='954'>SN74LV157A#5.15</text><path d='M375 968h30' stroke='#436b64'/><text x='412' y='972'>SN74LV157A#5.8</text><path d='M375 986h30' stroke='#436b64'/><text x='412' y='990'>SN74LV273A#1.10</text><path d='M375 1004h30' stroke='#436b64'/><text x='412' y='1008'>SN74LV273A#2.10</text><path d='M375 1022h30' stroke='#436b64'/><text x='412' y='1026'>SN74LV273A#2.13</text><path d='M375 1040h30' stroke='#436b64'/><text x='412' y='1044'>SN74LV273A#2.14</text><path d='M375 1058h30' stroke='#436b64'/><text x='412' y='1062'>SN74LV273A#2.17</text><path d='M375 1076h30' stroke='#436b64'/><text x='412' y='1080'>SN74LV273A#2.18</text><text x='6' y='1106'>expanded1</text><path d='M315 1102H375V1120' fill='none' stroke='#436b64'/><path d='M375 1102h30' stroke='#436b64'/><text x='412' y='1106'>CD74HC85#1.7</text><path d='M375 1120h30' stroke='#436b64'/><text x='412' y='1124'>CD74HC85#2.2</text><text x='6' y='1150'>expanded10</text><path d='M315 1146H375V1164' fill='none' stroke='#436b64'/><path d='M375 1146h30' stroke='#436b64'/><text x='412' y='1150'>SN74LV157A#3.9</text><path d='M375 1164h30' stroke='#436b64'/><text x='412' y='1168'>SN74LV273A#1.7</text><text x='6' y='1194'>expanded11</text><path d='M315 1190H375V1208' fill='none' stroke='#436b64'/><path d='M375 1190h30' stroke='#436b64'/><text x='412' y='1194'>SN74LV157A#3.12</text><path d='M375 1208h30' stroke='#436b64'/><text x='412' y='1212'>SN74LV273A#1.8</text><text x='6' y='1238'>expanded12</text><path d='M315 1234H375V1252' fill='none' stroke='#436b64'/><path d='M375 1234h30' stroke='#436b64'/><text x='412' y='1238'>SN74LV157A#4.4</text><path d='M375 1252h30' stroke='#436b64'/><text x='412' y='1256'>SN74LV273A#1.13</text><text x='6' y='1282'>expanded13</text><path d='M315 1278H375V1296' fill='none' stroke='#436b64'/><path d='M375 1278h30' stroke='#436b64'/><text x='412' y='1282'>SN74LV157A#4.7</text><path d='M375 1296h30' stroke='#436b64'/><text x='412' y='1300'>SN74LV273A#1.14</text><text x='6' y='1326'>expanded14</text><path d='M315 1322H375V1340' fill='none' stroke='#436b64'/><path d='M375 1322h30' stroke='#436b64'/><text x='412' y='1326'>CD74HC85#3.7</text><path d='M375 1340h30' stroke='#436b64'/><text x='412' y='1344'>CD74HC85#4.2</text><text x='6' y='1370'>expanded15</text><path d='M315 1366H375V1384' fill='none' stroke='#436b64'/><path d='M375 1366h30' stroke='#436b64'/><text x='412' y='1370'>CD74HC85#3.6</text><path d='M375 1384h30' stroke='#436b64'/><text x='412' y='1388'>CD74HC85#4.3</text><text x='6' y='1414'>expanded16</text><path d='M315 1410H375V1428' fill='none' stroke='#436b64'/><path d='M375 1410h30' stroke='#436b64'/><text x='412' y='1414'>CD74HC85#3.5</text><path d='M375 1428h30' stroke='#436b64'/><text x='412' y='1432'>CD74HC85#4.4</text><text x='6' y='1458'>expanded17</text><path d='M315 1454H375V1472' fill='none' stroke='#436b64'/><path d='M375 1454h30' stroke='#436b64'/><text x='412' y='1458'>CD74HC85#4.7</text><path d='M375 1472h30' stroke='#436b64'/><text x='412' y='1476'>SN74LV157A#5.5</text><text x='6' y='1502'>expanded18</text><path d='M315 1498H375V1498' fill='none' stroke='#436b64'/><path d='M375 1498h30' stroke='#436b64'/><text x='412' y='1502'>CD74HC85#4.6</text><text x='6' y='1528'>expanded19</text><path d='M315 1524H375V1524' fill='none' stroke='#436b64'/><path d='M375 1524h30' stroke='#436b64'/><text x='412' y='1528'>CD74HC85#4.5</text><text x='6' y='1554'>expanded2</text><path d='M315 1550H375V1568' fill='none' stroke='#436b64'/><path d='M375 1550h30' stroke='#436b64'/><text x='412' y='1554'>CD74HC85#1.6</text><path d='M375 1568h30' stroke='#436b64'/><text x='412' y='1572'>CD74HC85#2.3</text><text x='6' y='1598'>expanded20</text><path d='M315 1594H375V1630' fill='none' stroke='#436b64'/><path d='M375 1594h30' stroke='#436b64'/><text x='412' y='1598'>SN74LV157A#1.1</text><path d='M375 1612h30' stroke='#436b64'/><text x='412' y='1616'>SN74LV157A#2.1</text><path d='M375 1630h30' stroke='#436b64'/><text x='412' y='1634'>SN74LV157A#5.7</text><text x='6' y='1660'>expanded21</text><path d='M315 1656H375V1674' fill='none' stroke='#436b64'/><path d='M375 1656h30' stroke='#436b64'/><text x='412' y='1660'>SN74LV157A#1.4</text><path d='M375 1674h30' stroke='#436b64'/><text x='412' y='1678'>SN74LV273A#1.17</text><text x='6' y='1704'>expanded22</text><path d='M315 1700H375V1718' fill='none' stroke='#436b64'/><path d='M375 1700h30' stroke='#436b64'/><text x='412' y='1704'>SN74LV157A#1.7</text><path d='M375 1718h30' stroke='#436b64'/><text x='412' y='1722'>SN74LV273A#1.18</text><text x='6' y='1748'>expanded23</text><path d='M315 1744H375V1762' fill='none' stroke='#436b64'/><path d='M375 1744h30' stroke='#436b64'/><text x='412' y='1748'>SN74LV157A#1.9</text><path d='M375 1762h30' stroke='#436b64'/><text x='412' y='1766'>SN74LV273A#2.3</text><text x='6' y='1792'>expanded24</text><path d='M315 1788H375V1806' fill='none' stroke='#436b64'/><path d='M375 1788h30' stroke='#436b64'/><text x='412' y='1792'>SN74LV157A#1.12</text><path d='M375 1806h30' stroke='#436b64'/><text x='412' y='1810'>SN74LV273A#2.4</text><text x='6' y='1836'>expanded25</text><path d='M315 1832H375V1850' fill='none' stroke='#436b64'/><path d='M375 1832h30' stroke='#436b64'/><text x='412' y='1836'>SN74LV157A#2.4</text><path d='M375 1850h30' stroke='#436b64'/><text x='412' y='1854'>SN74LV273A#2.7</text><text x='6' y='1880'>expanded26</text><path d='M315 1876H375V1894' fill='none' stroke='#436b64'/><path d='M375 1876h30' stroke='#436b64'/><text x='412' y='1880'>SN74LV157A#2.7</text><path d='M375 1894h30' stroke='#436b64'/><text x='412' y='1898'>SN74LV273A#2.8</text><text x='6' y='1924'>expanded3</text><path d='M315 1920H375V1938' fill='none' stroke='#436b64'/><path d='M375 1920h30' stroke='#436b64'/><text x='412' y='1924'>CD74HC85#1.5</text><path d='M375 1938h30' stroke='#436b64'/><text x='412' y='1942'>CD74HC85#2.4</text><text x='6' y='1968'>expanded4</text><path d='M315 1964H375V1982' fill='none' stroke='#436b64'/><path d='M375 1964h30' stroke='#436b64'/><text x='412' y='1968'>CD74HC85#2.7</text><path d='M375 1982h30' stroke='#436b64'/><text x='412' y='1986'>SN74LV157A#5.2</text><text x='6' y='2012'>expanded5</text><path d='M315 2008H375V2008' fill='none' stroke='#436b64'/><path d='M375 2008h30' stroke='#436b64'/><text x='412' y='2012'>CD74HC85#2.6</text><text x='6' y='2038'>expanded6</text><path d='M315 2034H375V2034' fill='none' stroke='#436b64'/><path d='M375 2034h30' stroke='#436b64'/><text x='412' y='2038'>CD74HC85#2.5</text><text x='6' y='2064'>expanded7</text><path d='M315 2060H375V2096' fill='none' stroke='#436b64'/><path d='M375 2060h30' stroke='#436b64'/><text x='412' y='2064'>SN74LV157A#3.1</text><path d='M375 2078h30' stroke='#436b64'/><text x='412' y='2082'>SN74LV157A#4.1</text><path d='M375 2096h30' stroke='#436b64'/><text x='412' y='2100'>SN74LV157A#5.4</text><text x='6' y='2126'>expanded8</text><path d='M315 2122H375V2140' fill='none' stroke='#436b64'/><path d='M375 2122h30' stroke='#436b64'/><text x='412' y='2126'>SN74LV157A#3.4</text><path d='M375 2140h30' stroke='#436b64'/><text x='412' y='2144'>SN74LV273A#1.3</text><text x='6' y='2170'>expanded9</text><path d='M315 2166H375V2184' fill='none' stroke='#436b64'/><path d='M375 2166h30' stroke='#436b64'/><text x='412' y='2170'>SN74LV157A#3.7</text><path d='M375 2184h30' stroke='#436b64'/><text x='412' y='2188'>SN74LV273A#1.4</text><text x='6' y='2214'>n12b0</text><path d='M315 2210H375V2246' fill='none' stroke='#436b64'/><path d='M375 2210h30' stroke='#436b64'/><text x='412' y='2214'>CD74HC85#3.10</text><path d='M375 2228h30' stroke='#436b64'/><text x='412' y='2232'>SN74LV157A#1.2</text><path d='M375 2246h30' stroke='#436b64'/><text x='412' y='2250'>SN74LV273A#1.16</text><text x='6' y='2276'>n12b1</text><path d='M315 2272H375V2308' fill='none' stroke='#436b64'/><path d='M375 2272h30' stroke='#436b64'/><text x='412' y='2276'>CD74HC85#3.12</text><path d='M375 2290h30' stroke='#436b64'/><text x='412' y='2294'>SN74LV157A#1.5</text><path d='M375 2308h30' stroke='#436b64'/><text x='412' y='2312'>SN74LV273A#1.19</text><text x='6' y='2338'>n12b2</text><path d='M315 2334H375V2370' fill='none' stroke='#436b64'/><path d='M375 2334h30' stroke='#436b64'/><text x='412' y='2338'>CD74HC85#3.13</text><path d='M375 2352h30' stroke='#436b64'/><text x='412' y='2356'>SN74LV157A#1.11</text><path d='M375 2370h30' stroke='#436b64'/><text x='412' y='2374'>SN74LV273A#2.2</text><text x='6' y='2400'>n12b3</text><path d='M315 2396H375V2432' fill='none' stroke='#436b64'/><path d='M375 2396h30' stroke='#436b64'/><text x='412' y='2400'>CD74HC85#3.15</text><path d='M375 2414h30' stroke='#436b64'/><text x='412' y='2418'>SN74LV157A#1.14</text><path d='M375 2432h30' stroke='#436b64'/><text x='412' y='2436'>SN74LV273A#2.5</text><text x='6' y='2462'>n12b4</text><path d='M315 2458H375V2494' fill='none' stroke='#436b64'/><path d='M375 2458h30' stroke='#436b64'/><text x='412' y='2462'>CD74HC85#4.10</text><path d='M375 2476h30' stroke='#436b64'/><text x='412' y='2480'>SN74LV157A#2.2</text><path d='M375 2494h30' stroke='#436b64'/><text x='412' y='2498'>SN74LV273A#2.6</text><text x='6' y='2524'>n12b5</text><path d='M315 2520H375V2556' fill='none' stroke='#436b64'/><path d='M375 2520h30' stroke='#436b64'/><text x='412' y='2524'>CD74HC85#4.12</text><path d='M375 2538h30' stroke='#436b64'/><text x='412' y='2542'>SN74LV157A#2.5</text><path d='M375 2556h30' stroke='#436b64'/><text x='412' y='2560'>SN74LV273A#2.9</text><text x='6' y='2586'>n15b0</text><path d='M315 2582H375V2618' fill='none' stroke='#436b64'/><path d='M375 2582h30' stroke='#436b64'/><text x='412' y='2586'>CD74HC85#1.9</text><path d='M375 2600h30' stroke='#436b64'/><text x='412' y='2604'>SN74LV157A#3.2</text><path d='M375 2618h30' stroke='#436b64'/><text x='412' y='2622'>SN74LV273A#1.2</text><text x='6' y='2648'>n15b1</text><path d='M315 2644H375V2680' fill='none' stroke='#436b64'/><path d='M375 2644h30' stroke='#436b64'/><text x='412' y='2648'>CD74HC85#1.11</text><path d='M375 2662h30' stroke='#436b64'/><text x='412' y='2666'>SN74LV157A#3.5</text><path d='M375 2680h30' stroke='#436b64'/><text x='412' y='2684'>SN74LV273A#1.5</text><text x='6' y='2710'>n15b2</text><path d='M315 2706H375V2742' fill='none' stroke='#436b64'/><path d='M375 2706h30' stroke='#436b64'/><text x='412' y='2710'>CD74HC85#1.14</text><path d='M375 2724h30' stroke='#436b64'/><text x='412' y='2728'>SN74LV157A#3.11</text><path d='M375 2742h30' stroke='#436b64'/><text x='412' y='2746'>SN74LV273A#1.6</text><text x='6' y='2772'>n15b3</text><path d='M315 2768H375V2804' fill='none' stroke='#436b64'/><path d='M375 2768h30' stroke='#436b64'/><text x='412' y='2772'>CD74HC85#1.1</text><path d='M375 2786h30' stroke='#436b64'/><text x='412' y='2790'>SN74LV157A#3.14</text><path d='M375 2804h30' stroke='#436b64'/><text x='412' y='2808'>SN74LV273A#1.9</text><text x='6' y='2834'>n15b4</text><path d='M315 2830H375V2866' fill='none' stroke='#436b64'/><path d='M375 2830h30' stroke='#436b64'/><text x='412' y='2834'>CD74HC85#2.9</text><path d='M375 2848h30' stroke='#436b64'/><text x='412' y='2852'>SN74LV157A#4.2</text><path d='M375 2866h30' stroke='#436b64'/><text x='412' y='2870'>SN74LV273A#1.12</text><text x='6' y='2896'>n15b5</text><path d='M315 2892H375V2928' fill='none' stroke='#436b64'/><path d='M375 2892h30' stroke='#436b64'/><text x='412' y='2896'>CD74HC85#2.11</text><path d='M375 2910h30' stroke='#436b64'/><text x='412' y='2914'>SN74LV157A#4.5</text><path d='M375 2928h30' stroke='#436b64'/><text x='412' y='2932'>SN74LV273A#1.15</text><text x='6' y='2958'>n22b0</text><path d='M315 2954H375V3008' fill='none' stroke='#436b64'/><path d='M375 2954h30' stroke='#436b64'/><text x='412' y='2958'>CD74HC85#1.10</text><path d='M375 2972h30' stroke='#436b64'/><text x='412' y='2976'>CD74HC85#3.9</text><path d='M375 2990h30' stroke='#436b64'/><text x='412' y='2994'>SN74LV157A#1.3</text><path d='M375 3008h30' stroke='#436b64'/><text x='412' y='3012'>SN74LV157A#3.3</text><text x='6' y='3038'>n22b1</text><path d='M315 3034H375V3088' fill='none' stroke='#436b64'/><path d='M375 3034h30' stroke='#436b64'/><text x='412' y='3038'>CD74HC85#1.12</text><path d='M375 3052h30' stroke='#436b64'/><text x='412' y='3056'>CD74HC85#3.11</text><path d='M375 3070h30' stroke='#436b64'/><text x='412' y='3074'>SN74LV157A#1.6</text><path d='M375 3088h30' stroke='#436b64'/><text x='412' y='3092'>SN74LV157A#3.6</text><text x='6' y='3118'>n22b2</text><path d='M315 3114H375V3168' fill='none' stroke='#436b64'/><path d='M375 3114h30' stroke='#436b64'/><text x='412' y='3118'>CD74HC85#1.13</text><path d='M375 3132h30' stroke='#436b64'/><text x='412' y='3136'>CD74HC85#3.14</text><path d='M375 3150h30' stroke='#436b64'/><text x='412' y='3154'>SN74LV157A#1.10</text><path d='M375 3168h30' stroke='#436b64'/><text x='412' y='3172'>SN74LV157A#3.10</text><text x='6' y='3198'>n22b3</text><path d='M315 3194H375V3248' fill='none' stroke='#436b64'/><path d='M375 3194h30' stroke='#436b64'/><text x='412' y='3198'>CD74HC85#1.15</text><path d='M375 3212h30' stroke='#436b64'/><text x='412' y='3216'>CD74HC85#3.1</text><path d='M375 3230h30' stroke='#436b64'/><text x='412' y='3234'>SN74LV157A#1.13</text><path d='M375 3248h30' stroke='#436b64'/><text x='412' y='3252'>SN74LV157A#3.13</text><text x='6' y='3278'>n22b4</text><path d='M315 3274H375V3328' fill='none' stroke='#436b64'/><path d='M375 3274h30' stroke='#436b64'/><text x='412' y='3278'>CD74HC85#2.10</text><path d='M375 3292h30' stroke='#436b64'/><text x='412' y='3296'>CD74HC85#4.9</text><path d='M375 3310h30' stroke='#436b64'/><text x='412' y='3314'>SN74LV157A#2.3</text><path d='M375 3328h30' stroke='#436b64'/><text x='412' y='3332'>SN74LV157A#4.3</text><text x='6' y='3358'>n22b5</text><path d='M315 3354H375V3408' fill='none' stroke='#436b64'/><path d='M375 3354h30' stroke='#436b64'/><text x='412' y='3358'>CD74HC85#2.12</text><path d='M375 3372h30' stroke='#436b64'/><text x='412' y='3376'>CD74HC85#4.11</text><path d='M375 3390h30' stroke='#436b64'/><text x='412' y='3394'>SN74LV157A#2.6</text><path d='M375 3408h30' stroke='#436b64'/><text x='412' y='3412'>SN74LV157A#4.6</text><text x='6' y='3438'>n32b0</text><path d='M315 3434H375V3434' fill='none' stroke='#436b64'/><path d='M375 3434h30' stroke='#436b64'/><text x='412' y='3438'>SN74LV157A#5.1</text><text x='6' y='3464'>reset_n</text><path d='M315 3460H375V3478' fill='none' stroke='#436b64'/><path d='M375 3460h30' stroke='#436b64'/><text x='412' y='3464'>SN74LV273A#1.1</text><path d='M375 3478h30' stroke='#436b64'/><text x='412' y='3482'>SN74LV273A#2.1</text><text x='6' y='3508'>sample</text><path d='M315 3504H375V3522' fill='none' stroke='#436b64'/><path d='M375 3504h30' stroke='#436b64'/><text x='412' y='3508'>SN74LV273A#1.11</text><path d='M375 3522h30' stroke='#436b64'/><text x='412' y='3526'>SN74LV273A#2.11</text></svg></details><details><summary>Package connections · shared net and physical terminals</summary><table><tr><th>Signal</th><th>Connected pins</th></tr><tr><td>3V3</td><td>CD74HC85#1.16 ─ CD74HC85#1.3 ─ CD74HC85#2.16 ─ CD74HC85#3.16 ─ CD74HC85#3.3 ─ CD74HC85#4.16 ─ SN74LV157A#1.16 ─ SN74LV157A#2.16 ─ SN74LV157A#3.16 ─ SN74LV157A#4.16 ─ SN74LV157A#5.16 ─ SN74LV157A#5.3 ─ SN74LV157A#5.6 ─ SN74LV273A#1.20 ─ SN74LV273A#2.20</td></tr><tr><td>GND</td><td>CD74HC85#1.2 ─ CD74HC85#1.4 ─ CD74HC85#1.8 ─ CD74HC85#2.1 ─ CD74HC85#2.13 ─ CD74HC85#2.14 ─ CD74HC85#2.15 ─ CD74HC85#2.8 ─ CD74HC85#3.2 ─ CD74HC85#3.4 ─ CD74HC85#3.8 ─ CD74HC85#4.1 ─ CD74HC85#4.13 ─ CD74HC85#4.14 ─ CD74HC85#4.15 ─ CD74HC85#4.8 ─ SN74LV157A#1.15 ─ SN74LV157A#1.8 ─ SN74LV157A#2.10 ─ SN74LV157A#2.11 ─ SN74LV157A#2.13 ─ SN74LV157A#2.14 ─ SN74LV157A#2.15 ─ SN74LV157A#2.8 ─ SN74LV157A#3.15 ─ SN74LV157A#3.8 ─ SN74LV157A#4.10 ─ SN74LV157A#4.11 ─ SN74LV157A#4.13 ─ SN74LV157A#4.14 ─ SN74LV157A#4.15 ─ SN74LV157A#4.8 ─ SN74LV157A#5.10 ─ SN74LV157A#5.11 ─ SN74LV157A#5.13 ─ SN74LV157A#5.14 ─ SN74LV157A#5.15 ─ SN74LV157A#5.8 ─ SN74LV273A#1.10 ─ SN74LV273A#2.10 ─ SN74LV273A#2.13 ─ SN74LV273A#2.14 ─ SN74LV273A#2.17 ─ SN74LV273A#2.18</td></tr><tr><td>expanded1</td><td>CD74HC85#1.7 ─ CD74HC85#2.2</td></tr><tr><td>expanded10</td><td>SN74LV157A#3.9 ─ SN74LV273A#1.7</td></tr><tr><td>expanded11</td><td>SN74LV157A#3.12 ─ SN74LV273A#1.8</td></tr><tr><td>expanded12</td><td>SN74LV157A#4.4 ─ SN74LV273A#1.13</td></tr><tr><td>expanded13</td><td>SN74LV157A#4.7 ─ SN74LV273A#1.14</td></tr><tr><td>expanded14</td><td>CD74HC85#3.7 ─ CD74HC85#4.2</td></tr><tr><td>expanded15</td><td>CD74HC85#3.6 ─ CD74HC85#4.3</td></tr><tr><td>expanded16</td><td>CD74HC85#3.5 ─ CD74HC85#4.4</td></tr><tr><td>expanded17</td><td>CD74HC85#4.7 ─ SN74LV157A#5.5</td></tr><tr><td>expanded18</td><td>CD74HC85#4.6</td></tr><tr><td>expanded19</td><td>CD74HC85#4.5</td></tr><tr><td>expanded2</td><td>CD74HC85#1.6 ─ CD74HC85#2.3</td></tr><tr><td>expanded20</td><td>SN74LV157A#1.1 ─ SN74LV157A#2.1 ─ SN74LV157A#5.7</td></tr><tr><td>expanded21</td><td>SN74LV157A#1.4 ─ SN74LV273A#1.17</td></tr><tr><td>expanded22</td><td>SN74LV157A#1.7 ─ SN74LV273A#1.18</td></tr><tr><td>expanded23</td><td>SN74LV157A#1.9 ─ SN74LV273A#2.3</td></tr><tr><td>expanded24</td><td>SN74LV157A#1.12 ─ SN74LV273A#2.4</td></tr><tr><td>expanded25</td><td>SN74LV157A#2.4 ─ SN74LV273A#2.7</td></tr><tr><td>expanded26</td><td>SN74LV157A#2.7 ─ SN74LV273A#2.8</td></tr><tr><td>expanded3</td><td>CD74HC85#1.5 ─ CD74HC85#2.4</td></tr><tr><td>expanded4</td><td>CD74HC85#2.7 ─ SN74LV157A#5.2</td></tr><tr><td>expanded5</td><td>CD74HC85#2.6</td></tr><tr><td>expanded6</td><td>CD74HC85#2.5</td></tr><tr><td>expanded7</td><td>SN74LV157A#3.1 ─ SN74LV157A#4.1 ─ SN74LV157A#5.4</td></tr><tr><td>expanded8</td><td>SN74LV157A#3.4 ─ SN74LV273A#1.3</td></tr><tr><td>expanded9</td><td>SN74LV157A#3.7 ─ SN74LV273A#1.4</td></tr><tr><td>n12b0</td><td>CD74HC85#3.10 ─ SN74LV157A#1.2 ─ SN74LV273A#1.16</td></tr><tr><td>n12b1</td><td>CD74HC85#3.12 ─ SN74LV157A#1.5 ─ SN74LV273A#1.19</td></tr><tr><td>n12b2</td><td>CD74HC85#3.13 ─ SN74LV157A#1.11 ─ SN74LV273A#2.2</td></tr><tr><td>n12b3</td><td>CD74HC85#3.15 ─ SN74LV157A#1.14 ─ SN74LV273A#2.5</td></tr><tr><td>n12b4</td><td>CD74HC85#4.10 ─ SN74LV157A#2.2 ─ SN74LV273A#2.6</td></tr><tr><td>n12b5</td><td>CD74HC85#4.12 ─ SN74LV157A#2.5 ─ SN74LV273A#2.9</td></tr><tr><td>n15b0</td><td>CD74HC85#1.9 ─ SN74LV157A#3.2 ─ SN74LV273A#1.2</td></tr><tr><td>n15b1</td><td>CD74HC85#1.11 ─ SN74LV157A#3.5 ─ SN74LV273A#1.5</td></tr><tr><td>n15b2</td><td>CD74HC85#1.14 ─ SN74LV157A#3.11 ─ SN74LV273A#1.6</td></tr><tr><td>n15b3</td><td>CD74HC85#1.1 ─ SN74LV157A#3.14 ─ SN74LV273A#1.9</td></tr><tr><td>n15b4</td><td>CD74HC85#2.9 ─ SN74LV157A#4.2 ─ SN74LV273A#1.12</td></tr><tr><td>n15b5</td><td>CD74HC85#2.11 ─ SN74LV157A#4.5 ─ SN74LV273A#1.15</td></tr><tr><td>n22b0</td><td>CD74HC85#1.10 ─ CD74HC85#3.9 ─ SN74LV157A#1.3 ─ SN74LV157A#3.3</td></tr><tr><td>n22b1</td><td>CD74HC85#1.12 ─ CD74HC85#3.11 ─ SN74LV157A#1.6 ─ SN74LV157A#3.6</td></tr><tr><td>n22b2</td><td>CD74HC85#1.13 ─ CD74HC85#3.14 ─ SN74LV157A#1.10 ─ SN74LV157A#3.10</td></tr><tr><td>n22b3</td><td>CD74HC85#1.15 ─ CD74HC85#3.1 ─ SN74LV157A#1.13 ─ SN74LV157A#3.13</td></tr><tr><td>n22b4</td><td>CD74HC85#2.10 ─ CD74HC85#4.9 ─ SN74LV157A#2.3 ─ SN74LV157A#4.3</td></tr><tr><td>n22b5</td><td>CD74HC85#2.12 ─ CD74HC85#4.11 ─ SN74LV157A#2.6 ─ SN74LV157A#4.6</td></tr><tr><td>n32b0</td><td>SN74LV157A#5.1</td></tr><tr><td>reset_n</td><td>SN74LV273A#1.1 ─ SN74LV273A#2.1</td></tr><tr><td>sample</td><td>SN74LV273A#1.11 ─ SN74LV273A#2.11</td></tr></table></details><details><summary>Resources, timing, external parts and uncovered requirements</summary><pre>{
+  &quot;assessment&quot;: {
+    &quot;electrical&quot;: &quot;NOT_TESTED&quot;,
+    &quot;initialized_output_coverage&quot;: false,
+    &quot;period_setting&quot;: &quot;See frequency_selection.configured_source for the exact divider test&quot;,
+    &quot;resources_assigned&quot;: false,
+    &quot;sampled_semantics&quot;: true,
+    &quot;semantic_scope&quot;: &quot;Quantum sample transfer&quot;,
+    &quot;startup&quot;: &quot;UNVERIFIED&quot;,
+    &quot;throughput_screen_eligible&quot;: false
+  },
+  &quot;assignments&quot;: [
+    {
+      &quot;part&quot;: &quot;CD74HC85&quot;,
+      &quot;pins&quot;: {
+        &quot;1&quot;: &quot;n15b3&quot;,
+        &quot;10&quot;: &quot;n22b0&quot;,
+        &quot;11&quot;: &quot;n15b1&quot;,
+        &quot;12&quot;: &quot;n22b1&quot;,
+        &quot;13&quot;: &quot;n22b2&quot;,
+        &quot;14&quot;: &quot;n15b2&quot;,
+        &quot;15&quot;: &quot;n22b3&quot;,
+        &quot;16&quot;: &quot;3V3&quot;,
+        &quot;2&quot;: &quot;GND&quot;,
+        &quot;3&quot;: &quot;3V3&quot;,
+        &quot;4&quot;: &quot;GND&quot;,
+        &quot;5&quot;: &quot;expanded3&quot;,
+        &quot;6&quot;: &quot;expanded2&quot;,
+        &quot;7&quot;: &quot;expanded1&quot;,
+        &quot;8&quot;: &quot;GND&quot;,
+        &quot;9&quot;: &quot;n15b0&quot;
+      },
+      &quot;role&quot;: &quot;unsigned comparison, low-to-high cascade&quot;,
+      &quot;unit&quot;: &quot;CD74HC85#1&quot;
+    },
+    {
+      &quot;part&quot;: &quot;CD74HC85&quot;,
+      &quot;pins&quot;: {
+        &quot;1&quot;: &quot;GND&quot;,
+        &quot;10&quot;: &quot;n22b4&quot;,
+        &quot;11&quot;: &quot;n15b5&quot;,
+        &quot;12&quot;: &quot;n22b5&quot;,
+        &quot;13&quot;: &quot;GND&quot;,
+        &quot;14&quot;: &quot;GND&quot;,
+        &quot;15&quot;: &quot;GND&quot;,
+        &quot;16&quot;: &quot;3V3&quot;,
+        &quot;2&quot;: &quot;expanded1&quot;,
+        &quot;3&quot;: &quot;expanded2&quot;,
+        &quot;4&quot;: &quot;expanded3&quot;,
+        &quot;5&quot;: &quot;expanded6&quot;,
+        &quot;6&quot;: &quot;expanded5&quot;,
+        &quot;7&quot;: &quot;expanded4&quot;,
+        &quot;8&quot;: &quot;GND&quot;,
+        &quot;9&quot;: &quot;n15b4&quot;
+      },
+      &quot;role&quot;: &quot;unsigned comparison, low-to-high cascade&quot;,
+      &quot;unit&quot;: &quot;CD74HC85#2&quot;
+    },
+    {
+      &quot;part&quot;: &quot;CD74HC85&quot;,
+      &quot;pins&quot;: {
+        &quot;1&quot;: &quot;n22b3&quot;,
+        &quot;10&quot;: &quot;n12b0&quot;,
+        &quot;11&quot;: &quot;n22b1&quot;,
+        &quot;12&quot;: &quot;n12b1&quot;,
+        &quot;13&quot;: &quot;n12b2&quot;,
+        &quot;14&quot;: &quot;n22b2&quot;,
+        &quot;15&quot;: &quot;n12b3&quot;,
+        &quot;16&quot;: &quot;3V3&quot;,
+        &quot;2&quot;: &quot;GND&quot;,
+        &quot;3&quot;: &quot;3V3&quot;,
+        &quot;4&quot;: &quot;GND&quot;,
+        &quot;5&quot;: &quot;expanded16&quot;,
+        &quot;6&quot;: &quot;expanded15&quot;,
+        &quot;7&quot;: &quot;expanded14&quot;,
+        &quot;8&quot;: &quot;GND&quot;,
+        &quot;9&quot;: &quot;n22b0&quot;
+      },
+      &quot;role&quot;: &quot;unsigned comparison, low-to-high cascade&quot;,
+      &quot;unit&quot;: &quot;CD74HC85#3&quot;
+    },
+    {
+      &quot;part&quot;: &quot;CD74HC85&quot;,
+      &quot;pins&quot;: {
+        &quot;1&quot;: &quot;GND&quot;,
+        &quot;10&quot;: &quot;n12b4&quot;,
+        &quot;11&quot;: &quot;n22b5&quot;,
+        &quot;12&quot;: &quot;n12b5&quot;,
+        &quot;13&quot;: &quot;GND&quot;,
+        &quot;14&quot;: &quot;GND&quot;,
+        &quot;15&quot;: &quot;GND&quot;,
+        &quot;16&quot;: &quot;3V3&quot;,
+        &quot;2&quot;: &quot;expanded14&quot;,
+        &quot;3&quot;: &quot;expanded15&quot;,
+        &quot;4&quot;: &quot;expanded16&quot;,
+        &quot;5&quot;: &quot;expanded19&quot;,
+        &quot;6&quot;: &quot;expanded18&quot;,
+        &quot;7&quot;: &quot;expanded17&quot;,
+        &quot;8&quot;: &quot;GND&quot;,
+        &quot;9&quot;: &quot;n22b4&quot;
+      },
+      &quot;role&quot;: &quot;unsigned comparison, low-to-high cascade&quot;,
+      &quot;unit&quot;: &quot;CD74HC85#4&quot;
+    },
+    {
+      &quot;part&quot;: &quot;SN74LV157A&quot;,
+      &quot;pins&quot;: {
+        &quot;1&quot;: &quot;expanded20&quot;,
+        &quot;10&quot;: &quot;n22b2&quot;,
+        &quot;11&quot;: &quot;n12b2&quot;,
+        &quot;12&quot;: &quot;expanded24&quot;,
+        &quot;13&quot;: &quot;n22b3&quot;,
+        &quot;14&quot;: &quot;n12b3&quot;,
+        &quot;15&quot;: &quot;GND&quot;,
+        &quot;16&quot;: &quot;3V3&quot;,
+        &quot;2&quot;: &quot;n12b0&quot;,
+        &quot;3&quot;: &quot;n22b0&quot;,
+        &quot;4&quot;: &quot;expanded21&quot;,
+        &quot;5&quot;: &quot;n12b1&quot;,
+        &quot;6&quot;: &quot;n22b1&quot;,
+        &quot;7&quot;: &quot;expanded22&quot;,
+        &quot;8&quot;: &quot;GND&quot;,
+        &quot;9&quot;: &quot;expanded23&quot;
+      },
+      &quot;role&quot;: &quot;shared select&quot;,
+      &quot;unit&quot;: &quot;SN74LV157A#1&quot;
+    },
+    {
+      &quot;part&quot;: &quot;SN74LV157A&quot;,
+      &quot;pins&quot;: {
+        &quot;1&quot;: &quot;expanded20&quot;,
+        &quot;10&quot;: &quot;GND&quot;,
+        &quot;11&quot;: &quot;GND&quot;,
+        &quot;12&quot;: &quot;NC&quot;,
+        &quot;13&quot;: &quot;GND&quot;,
+        &quot;14&quot;: &quot;GND&quot;,
+        &quot;15&quot;: &quot;GND&quot;,
+        &quot;16&quot;: &quot;3V3&quot;,
+        &quot;2&quot;: &quot;n12b4&quot;,
+        &quot;3&quot;: &quot;n22b4&quot;,
+        &quot;4&quot;: &quot;expanded25&quot;,
+        &quot;5&quot;: &quot;n12b5&quot;,
+        &quot;6&quot;: &quot;n22b5&quot;,
+        &quot;7&quot;: &quot;expanded26&quot;,
+        &quot;8&quot;: &quot;GND&quot;,
+        &quot;9&quot;: &quot;NC&quot;
+      },
+      &quot;role&quot;: &quot;shared select&quot;,
+      &quot;unit&quot;: &quot;SN74LV157A#2&quot;
+    },
+    {
+      &quot;part&quot;: &quot;SN74LV157A&quot;,
+      &quot;pins&quot;: {
+        &quot;1&quot;: &quot;expanded7&quot;,
+        &quot;10&quot;: &quot;n22b2&quot;,
+        &quot;11&quot;: &quot;n15b2&quot;,
+        &quot;12&quot;: &quot;expanded11&quot;,
+        &quot;13&quot;: &quot;n22b3&quot;,
+        &quot;14&quot;: &quot;n15b3&quot;,
+        &quot;15&quot;: &quot;GND&quot;,
+        &quot;16&quot;: &quot;3V3&quot;,
+        &quot;2&quot;: &quot;n15b0&quot;,
+        &quot;3&quot;: &quot;n22b0&quot;,
+        &quot;4&quot;: &quot;expanded8&quot;,
+        &quot;5&quot;: &quot;n15b1&quot;,
+        &quot;6&quot;: &quot;n22b1&quot;,
+        &quot;7&quot;: &quot;expanded9&quot;,
+        &quot;8&quot;: &quot;GND&quot;,
+        &quot;9&quot;: &quot;expanded10&quot;
+      },
+      &quot;role&quot;: &quot;shared select&quot;,
+      &quot;unit&quot;: &quot;SN74LV157A#3&quot;
+    },
+    {
+      &quot;part&quot;: &quot;SN74LV157A&quot;,
+      &quot;pins&quot;: {
+        &quot;1&quot;: &quot;expanded7&quot;,
+        &quot;10&quot;: &quot;GND&quot;,
+        &quot;11&quot;: &quot;GND&quot;,
+        &quot;12&quot;: &quot;NC&quot;,
+        &quot;13&quot;: &quot;GND&quot;,
+        &quot;14&quot;: &quot;GND&quot;,
+        &quot;15&quot;: &quot;GND&quot;,
+        &quot;16&quot;: &quot;3V3&quot;,
+        &quot;2&quot;: &quot;n15b4&quot;,
+        &quot;3&quot;: &quot;n22b4&quot;,
+        &quot;4&quot;: &quot;expanded12&quot;,
+        &quot;5&quot;: &quot;n15b5&quot;,
+        &quot;6&quot;: &quot;n22b5&quot;,
+        &quot;7&quot;: &quot;expanded13&quot;,
+        &quot;8&quot;: &quot;GND&quot;,
+        &quot;9&quot;: &quot;NC&quot;
+      },
+      &quot;role&quot;: &quot;shared select&quot;,
+      &quot;unit&quot;: &quot;SN74LV157A#4&quot;
+    },
+    {
+      &quot;part&quot;: &quot;SN74LV157A&quot;,
+      &quot;pins&quot;: {
+        &quot;1&quot;: &quot;n32b0&quot;,
+        &quot;10&quot;: &quot;GND&quot;,
+        &quot;11&quot;: &quot;GND&quot;,
+        &quot;12&quot;: &quot;NC&quot;,
+        &quot;13&quot;: &quot;GND&quot;,
+        &quot;14&quot;: &quot;GND&quot;,
+        &quot;15&quot;: &quot;GND&quot;,
+        &quot;16&quot;: &quot;3V3&quot;,
+        &quot;2&quot;: &quot;expanded4&quot;,
+        &quot;3&quot;: &quot;3V3&quot;,
+        &quot;4&quot;: &quot;expanded7&quot;,
+        &quot;5&quot;: &quot;expanded17&quot;,
+        &quot;6&quot;: &quot;3V3&quot;,
+        &quot;7&quot;: &quot;expanded20&quot;,
+        &quot;8&quot;: &quot;GND&quot;,
+        &quot;9&quot;: &quot;NC&quot;
+      },
+      &quot;role&quot;: &quot;shared select&quot;,
+      &quot;unit&quot;: &quot;SN74LV157A#5&quot;
+    },
+    {
+      &quot;part&quot;: &quot;SN74LV273A&quot;,
+      &quot;pins&quot;: {
+        &quot;1&quot;: &quot;reset_n&quot;,
+        &quot;10&quot;: &quot;GND&quot;,
+        &quot;11&quot;: &quot;sample&quot;,
+        &quot;12&quot;: &quot;n15b4&quot;,
+        &quot;13&quot;: &quot;expanded12&quot;,
+        &quot;14&quot;: &quot;expanded13&quot;,
+        &quot;15&quot;: &quot;n15b5&quot;,
+        &quot;16&quot;: &quot;n12b0&quot;,
+        &quot;17&quot;: &quot;expanded21&quot;,
+        &quot;18&quot;: &quot;expanded22&quot;,
+        &quot;19&quot;: &quot;n12b1&quot;,
+        &quot;2&quot;: &quot;n15b0&quot;,
+        &quot;20&quot;: &quot;3V3&quot;,
+        &quot;3&quot;: &quot;expanded8&quot;,
+        &quot;4&quot;: &quot;expanded9&quot;,
+        &quot;5&quot;: &quot;n15b1&quot;,
+        &quot;6&quot;: &quot;n15b2&quot;,
+        &quot;7&quot;: &quot;expanded10&quot;,
+        &quot;8&quot;: &quot;expanded11&quot;,
+        &quot;9&quot;: &quot;n15b3&quot;
+      },
+      &quot;role&quot;: &quot;sample history and retained data&quot;,
+      &quot;unit&quot;: &quot;SN74LV273A#1&quot;
+    },
+    {
+      &quot;part&quot;: &quot;SN74LV273A&quot;,
+      &quot;pins&quot;: {
+        &quot;1&quot;: &quot;reset_n&quot;,
+        &quot;10&quot;: &quot;GND&quot;,
+        &quot;11&quot;: &quot;sample&quot;,
+        &quot;12&quot;: &quot;NC&quot;,
+        &quot;13&quot;: &quot;GND&quot;,
+        &quot;14&quot;: &quot;GND&quot;,
+        &quot;15&quot;: &quot;NC&quot;,
+        &quot;16&quot;: &quot;NC&quot;,
+        &quot;17&quot;: &quot;GND&quot;,
+        &quot;18&quot;: &quot;GND&quot;,
+        &quot;19&quot;: &quot;NC&quot;,
+        &quot;2&quot;: &quot;n12b2&quot;,
+        &quot;20&quot;: &quot;3V3&quot;,
+        &quot;3&quot;: &quot;expanded23&quot;,
+        &quot;4&quot;: &quot;expanded24&quot;,
+        &quot;5&quot;: &quot;n12b3&quot;,
+        &quot;6&quot;: &quot;n12b4&quot;,
+        &quot;7&quot;: &quot;expanded25&quot;,
+        &quot;8&quot;: &quot;expanded26&quot;,
+        &quot;9&quot;: &quot;n12b5&quot;
+      },
+      &quot;role&quot;: &quot;sample history and retained data&quot;,
+      &quot;unit&quot;: &quot;SN74LV273A#2&quot;
+    },
+    {
+      &quot;cell&quot;: &quot;priority_min&quot;,
+      &quot;clear_n&quot;: &quot;reset_n&quot;,
+      &quot;clock&quot;: &quot;sample&quot;,
+      &quot;expansion&quot;: [
+        &quot;select&quot;,
+        [
+          &quot;select&quot;,
+          &quot;load&quot;,
+          1,
+          [
+            &quot;ltu&quot;,
+            &quot;x&quot;,
+            &quot;q&quot;
+          ]
+        ],
+        &quot;x&quot;,
+        &quot;q&quot;
+      ],
+      &quot;initial&quot;: 0,
+      &quot;next_bits&quot;: [
+        &quot;expanded8&quot;,
+        &quot;expanded9&quot;,
+        &quot;expanded10&quot;,
+        &quot;expanded11&quot;,
+        &quot;expanded12&quot;,
+        &quot;expanded13&quot;
+      ],
+      &quot;ports&quot;: {
+        &quot;load&quot;: [
+          &quot;n32b0&quot;
+        ],
+        &quot;q&quot;: [
+          &quot;n15b0&quot;,
+          &quot;n15b1&quot;,
+          &quot;n15b2&quot;,
+          &quot;n15b3&quot;,
+          &quot;n15b4&quot;,
+          &quot;n15b5&quot;
+        ],
+        &quot;x&quot;: [
+          &quot;n22b0&quot;,
+          &quot;n22b1&quot;,
+          &quot;n22b2&quot;,
+          &quot;n22b3&quot;,
+          &quot;n22b4&quot;,
+          &quot;n22b5&quot;
+        ]
+      },
+      &quot;role&quot;: &quot;Verified state update; old Q remains available to all residual consumers&quot;,
+      &quot;root&quot;: 33,
+      &quot;state_word&quot;: 13,
+      &quot;width_bits&quot;: 6
+    },
+    {
+      &quot;cell&quot;: &quot;priority_max&quot;,
+      &quot;clear_n&quot;: &quot;reset_n&quot;,
+      &quot;clock&quot;: &quot;sample&quot;,
+      &quot;expansion&quot;: [
+        &quot;select&quot;,
+        [
+          &quot;select&quot;,
+          &quot;load&quot;,
+          1,
+          [
+            &quot;ltu&quot;,
+            &quot;q&quot;,
+            &quot;x&quot;
+          ]
+        ],
+        &quot;x&quot;,
+        &quot;q&quot;
+      ],
+      &quot;initial&quot;: 0,
+      &quot;next_bits&quot;: [
+        &quot;expanded21&quot;,
+        &quot;expanded22&quot;,
+        &quot;expanded23&quot;,
+        &quot;expanded24&quot;,
+        &quot;expanded25&quot;,
+        &quot;expanded26&quot;
+      ],
+      &quot;ports&quot;: {
+        &quot;load&quot;: [
+          &quot;n32b0&quot;
+        ],
+        &quot;q&quot;: [
+          &quot;n12b0&quot;,
+          &quot;n12b1&quot;,
+          &quot;n12b2&quot;,
+          &quot;n12b3&quot;,
+          &quot;n12b4&quot;,
+          &quot;n12b5&quot;
+        ],
+        &quot;x&quot;: [
+          &quot;n22b0&quot;,
+          &quot;n22b1&quot;,
+          &quot;n22b2&quot;,
+          &quot;n22b3&quot;,
+          &quot;n22b4&quot;,
+          &quot;n22b5&quot;
+        ]
+      },
+      &quot;role&quot;: &quot;Verified state update; old Q remains available to all residual consumers&quot;,
+      &quot;root&quot;: 34,
+      &quot;state_word&quot;: 10,
+      &quot;width_bits&quot;: 6
+    }
+  ],
+  &quot;board_parts&quot;: {
+    &quot;885012206046&quot;: 11,
+    &quot;CD74HC85&quot;: 4,
+    &quot;SN74LV157A&quot;: 5,
+    &quot;SN74LV273A&quot;: 2
+  },
+  &quot;cell_bindings&quot;: [
+    {
+      &quot;cell&quot;: &quot;priority_min&quot;,
+      &quot;clear_n&quot;: &quot;reset_n&quot;,
+      &quot;clock&quot;: &quot;sample&quot;,
+      &quot;expansion&quot;: [
+        &quot;select&quot;,
+        [
+          &quot;select&quot;,
+          &quot;load&quot;,
+          1,
+          [
+            &quot;ltu&quot;,
+            &quot;x&quot;,
+            &quot;q&quot;
+          ]
+        ],
+        &quot;x&quot;,
+        &quot;q&quot;
+      ],
+      &quot;initial&quot;: 0,
+      &quot;next_bits&quot;: [
+        &quot;expanded8&quot;,
+        &quot;expanded9&quot;,
+        &quot;expanded10&quot;,
+        &quot;expanded11&quot;,
+        &quot;expanded12&quot;,
+        &quot;expanded13&quot;
+      ],
+      &quot;ports&quot;: {
+        &quot;load&quot;: [
+          &quot;n32b0&quot;
+        ],
+        &quot;q&quot;: [
+          &quot;n15b0&quot;,
+          &quot;n15b1&quot;,
+          &quot;n15b2&quot;,
+          &quot;n15b3&quot;,
+          &quot;n15b4&quot;,
+          &quot;n15b5&quot;
+        ],
+        &quot;x&quot;: [
+          &quot;n22b0&quot;,
+          &quot;n22b1&quot;,
+          &quot;n22b2&quot;,
+          &quot;n22b3&quot;,
+          &quot;n22b4&quot;,
+          &quot;n22b5&quot;
+        ]
+      },
+      &quot;role&quot;: &quot;Verified state update; old Q remains available to all residual consumers&quot;,
+      &quot;root&quot;: 33,
+      &quot;state_word&quot;: 13,
+      &quot;width_bits&quot;: 6
+    },
+    {
+      &quot;cell&quot;: &quot;priority_max&quot;,
+      &quot;clear_n&quot;: &quot;reset_n&quot;,
+      &quot;clock&quot;: &quot;sample&quot;,
+      &quot;expansion&quot;: [
+        &quot;select&quot;,
+        [
+          &quot;select&quot;,
+          &quot;load&quot;,
+          1,
+          [
+            &quot;ltu&quot;,
+            &quot;q&quot;,
+            &quot;x&quot;
+          ]
+        ],
+        &quot;x&quot;,
+        &quot;q&quot;
+      ],
+      &quot;initial&quot;: 0,
+      &quot;next_bits&quot;: [
+        &quot;expanded21&quot;,
+        &quot;expanded22&quot;,
+        &quot;expanded23&quot;,
+        &quot;expanded24&quot;,
+        &quot;expanded25&quot;,
+        &quot;expanded26&quot;
+      ],
+      &quot;ports&quot;: {
+        &quot;load&quot;: [
+          &quot;n32b0&quot;
+        ],
+        &quot;q&quot;: [
+          &quot;n12b0&quot;,
+          &quot;n12b1&quot;,
+          &quot;n12b2&quot;,
+          &quot;n12b3&quot;,
+          &quot;n12b4&quot;,
+          &quot;n12b5&quot;
+        ],
+        &quot;x&quot;: [
+          &quot;n22b0&quot;,
+          &quot;n22b1&quot;,
+          &quot;n22b2&quot;,
+          &quot;n22b3&quot;,
+          &quot;n22b4&quot;,
+          &quot;n22b5&quot;
+        ]
+      },
+      &quot;role&quot;: &quot;Verified state update; old Q remains available to all residual consumers&quot;,
+      &quot;root&quot;: 34,
+      &quot;state_word&quot;: 10,
+      &quot;width_bits&quot;: 6
+    }
+  ],
+  &quot;chip_count&quot;: 11,
+  &quot;decision_scope&quot;: &quot;This configuration and these modeled modes only&quot;,
+  &quot;devices&quot;: {
+    &quot;CD74HC85&quot;: 4,
+    &quot;SN74LV157A&quot;: 5,
+    &quot;SN74LV273A&quot;: 2
+  },
+  &quot;external_components&quot;: [
+    {
+      &quot;capacitance_nf&quot;: 100,
+      &quot;part&quot;: &quot;bypass capacitor&quot;,
+      &quot;quantity&quot;: 11
+    }
+  ],
+  &quot;implementation&quot;: &quot;Hierarchical state cell pin mapping&quot;,
+  &quot;package_nets&quot;: {
+    &quot;3V3&quot;: [
+      &quot;CD74HC85#1.16&quot;,
+      &quot;CD74HC85#1.3&quot;,
+      &quot;CD74HC85#2.16&quot;,
+      &quot;CD74HC85#3.16&quot;,
+      &quot;CD74HC85#3.3&quot;,
+      &quot;CD74HC85#4.16&quot;,
+      &quot;SN74LV157A#1.16&quot;,
+      &quot;SN74LV157A#2.16&quot;,
+      &quot;SN74LV157A#3.16&quot;,
+      &quot;SN74LV157A#4.16&quot;,
+      &quot;SN74LV157A#5.16&quot;,
+      &quot;SN74LV157A#5.3&quot;,
+      &quot;SN74LV157A#5.6&quot;,
+      &quot;SN74LV273A#1.20&quot;,
+      &quot;SN74LV273A#2.20&quot;
+    ],
+    &quot;GND&quot;: [
+      &quot;CD74HC85#1.2&quot;,
+      &quot;CD74HC85#1.4&quot;,
+      &quot;CD74HC85#1.8&quot;,
+      &quot;CD74HC85#2.1&quot;,
+      &quot;CD74HC85#2.13&quot;,
+      &quot;CD74HC85#2.14&quot;,
+      &quot;CD74HC85#2.15&quot;,
+      &quot;CD74HC85#2.8&quot;,
+      &quot;CD74HC85#3.2&quot;,
+      &quot;CD74HC85#3.4&quot;,
+      &quot;CD74HC85#3.8&quot;,
+      &quot;CD74HC85#4.1&quot;,
+      &quot;CD74HC85#4.13&quot;,
+      &quot;CD74HC85#4.14&quot;,
+      &quot;CD74HC85#4.15&quot;,
+      &quot;CD74HC85#4.8&quot;,
+      &quot;SN74LV157A#1.15&quot;,
+      &quot;SN74LV157A#1.8&quot;,
+      &quot;SN74LV157A#2.10&quot;,
+      &quot;SN74LV157A#2.11&quot;,
+      &quot;SN74LV157A#2.13&quot;,
+      &quot;SN74LV157A#2.14&quot;,
+      &quot;SN74LV157A#2.15&quot;,
+      &quot;SN74LV157A#2.8&quot;,
+      &quot;SN74LV157A#3.15&quot;,
+      &quot;SN74LV157A#3.8&quot;,
+      &quot;SN74LV157A#4.10&quot;,
+      &quot;SN74LV157A#4.11&quot;,
+      &quot;SN74LV157A#4.13&quot;,
+      &quot;SN74LV157A#4.14&quot;,
+      &quot;SN74LV157A#4.15&quot;,
+      &quot;SN74LV157A#4.8&quot;,
+      &quot;SN74LV157A#5.10&quot;,
+      &quot;SN74LV157A#5.11&quot;,
+      &quot;SN74LV157A#5.13&quot;,
+      &quot;SN74LV157A#5.14&quot;,
+      &quot;SN74LV157A#5.15&quot;,
+      &quot;SN74LV157A#5.8&quot;,
+      &quot;SN74LV273A#1.10&quot;,
+      &quot;SN74LV273A#2.10&quot;,
+      &quot;SN74LV273A#2.13&quot;,
+      &quot;SN74LV273A#2.14&quot;,
+      &quot;SN74LV273A#2.17&quot;,
+      &quot;SN74LV273A#2.18&quot;
+    ],
+    &quot;expanded1&quot;: [
+      &quot;CD74HC85#1.7&quot;,
+      &quot;CD74HC85#2.2&quot;
+    ],
+    &quot;expanded10&quot;: [
+      &quot;SN74LV157A#3.9&quot;,
+      &quot;SN74LV273A#1.7&quot;
+    ],
+    &quot;expanded11&quot;: [
+      &quot;SN74LV157A#3.12&quot;,
+      &quot;SN74LV273A#1.8&quot;
+    ],
+    &quot;expanded12&quot;: [
+      &quot;SN74LV157A#4.4&quot;,
+      &quot;SN74LV273A#1.13&quot;
+    ],
+    &quot;expanded13&quot;: [
+      &quot;SN74LV157A#4.7&quot;,
+      &quot;SN74LV273A#1.14&quot;
+    ],
+    &quot;expanded14&quot;: [
+      &quot;CD74HC85#3.7&quot;,
+      &quot;CD74HC85#4.2&quot;
+    ],
+    &quot;expanded15&quot;: [
+      &quot;CD74HC85#3.6&quot;,
+      &quot;CD74HC85#4.3&quot;
+    ],
+    &quot;expanded16&quot;: [
+      &quot;CD74HC85#3.5&quot;,
+      &quot;CD74HC85#4.4&quot;
+    ],
+    &quot;expanded17&quot;: [
+      &quot;CD74HC85#4.7&quot;,
+      &quot;SN74LV157A#5.5&quot;
+    ],
+    &quot;expanded18&quot;: [
+      &quot;CD74HC85#4.6&quot;
+    ],
+    &quot;expanded19&quot;: [
+      &quot;CD74HC85#4.5&quot;
+    ],
+    &quot;expanded2&quot;: [
+      &quot;CD74HC85#1.6&quot;,
+      &quot;CD74HC85#2.3&quot;
+    ],
+    &quot;expanded20&quot;: [
+      &quot;SN74LV157A#1.1&quot;,
+      &quot;SN74LV157A#2.1&quot;,
+      &quot;SN74LV157A#5.7&quot;
+    ],
+    &quot;expanded21&quot;: [
+      &quot;SN74LV157A#1.4&quot;,
+      &quot;SN74LV273A#1.17&quot;
+    ],
+    &quot;expanded22&quot;: [
+      &quot;SN74LV157A#1.7&quot;,
+      &quot;SN74LV273A#1.18&quot;
+    ],
+    &quot;expanded23&quot;: [
+      &quot;SN74LV157A#1.9&quot;,
+      &quot;SN74LV273A#2.3&quot;
+    ],
+    &quot;expanded24&quot;: [
+      &quot;SN74LV157A#1.12&quot;,
+      &quot;SN74LV273A#2.4&quot;
+    ],
+    &quot;expanded25&quot;: [
+      &quot;SN74LV157A#2.4&quot;,
+      &quot;SN74LV273A#2.7&quot;
+    ],
+    &quot;expanded26&quot;: [
+      &quot;SN74LV157A#2.7&quot;,
+      &quot;SN74LV273A#2.8&quot;
+    ],
+    &quot;expanded3&quot;: [
+      &quot;CD74HC85#1.5&quot;,
+      &quot;CD74HC85#2.4&quot;
+    ],
+    &quot;expanded4&quot;: [
+      &quot;CD74HC85#2.7&quot;,
+      &quot;SN74LV157A#5.2&quot;
+    ],
+    &quot;expanded5&quot;: [
+      &quot;CD74HC85#2.6&quot;
+    ],
+    &quot;expanded6&quot;: [
+      &quot;CD74HC85#2.5&quot;
+    ],
+    &quot;expanded7&quot;: [
+      &quot;SN74LV157A#3.1&quot;,
+      &quot;SN74LV157A#4.1&quot;,
+      &quot;SN74LV157A#5.4&quot;
+    ],
+    &quot;expanded8&quot;: [
+      &quot;SN74LV157A#3.4&quot;,
+      &quot;SN74LV273A#1.3&quot;
+    ],
+    &quot;expanded9&quot;: [
+      &quot;SN74LV157A#3.7&quot;,
+      &quot;SN74LV273A#1.4&quot;
+    ],
+    &quot;n12b0&quot;: [
+      &quot;CD74HC85#3.10&quot;,
+      &quot;SN74LV157A#1.2&quot;,
+      &quot;SN74LV273A#1.16&quot;
+    ],
+    &quot;n12b1&quot;: [
+      &quot;CD74HC85#3.12&quot;,
+      &quot;SN74LV157A#1.5&quot;,
+      &quot;SN74LV273A#1.19&quot;
+    ],
+    &quot;n12b2&quot;: [
+      &quot;CD74HC85#3.13&quot;,
+      &quot;SN74LV157A#1.11&quot;,
+      &quot;SN74LV273A#2.2&quot;
+    ],
+    &quot;n12b3&quot;: [
+      &quot;CD74HC85#3.15&quot;,
+      &quot;SN74LV157A#1.14&quot;,
+      &quot;SN74LV273A#2.5&quot;
+    ],
+    &quot;n12b4&quot;: [
+      &quot;CD74HC85#4.10&quot;,
+      &quot;SN74LV157A#2.2&quot;,
+      &quot;SN74LV273A#2.6&quot;
+    ],
+    &quot;n12b5&quot;: [
+      &quot;CD74HC85#4.12&quot;,
+      &quot;SN74LV157A#2.5&quot;,
+      &quot;SN74LV273A#2.9&quot;
+    ],
+    &quot;n15b0&quot;: [
+      &quot;CD74HC85#1.9&quot;,
+      &quot;SN74LV157A#3.2&quot;,
+      &quot;SN74LV273A#1.2&quot;
+    ],
+    &quot;n15b1&quot;: [
+      &quot;CD74HC85#1.11&quot;,
+      &quot;SN74LV157A#3.5&quot;,
+      &quot;SN74LV273A#1.5&quot;
+    ],
+    &quot;n15b2&quot;: [
+      &quot;CD74HC85#1.14&quot;,
+      &quot;SN74LV157A#3.11&quot;,
+      &quot;SN74LV273A#1.6&quot;
+    ],
+    &quot;n15b3&quot;: [
+      &quot;CD74HC85#1.1&quot;,
+      &quot;SN74LV157A#3.14&quot;,
+      &quot;SN74LV273A#1.9&quot;
+    ],
+    &quot;n15b4&quot;: [
+      &quot;CD74HC85#2.9&quot;,
+      &quot;SN74LV157A#4.2&quot;,
+      &quot;SN74LV273A#1.12&quot;
+    ],
+    &quot;n15b5&quot;: [
+      &quot;CD74HC85#2.11&quot;,
+      &quot;SN74LV157A#4.5&quot;,
+      &quot;SN74LV273A#1.15&quot;
+    ],
+    &quot;n22b0&quot;: [
+      &quot;CD74HC85#1.10&quot;,
+      &quot;CD74HC85#3.9&quot;,
+      &quot;SN74LV157A#1.3&quot;,
+      &quot;SN74LV157A#3.3&quot;
+    ],
+    &quot;n22b1&quot;: [
+      &quot;CD74HC85#1.12&quot;,
+      &quot;CD74HC85#3.11&quot;,
+      &quot;SN74LV157A#1.6&quot;,
+      &quot;SN74LV157A#3.6&quot;
+    ],
+    &quot;n22b2&quot;: [
+      &quot;CD74HC85#1.13&quot;,
+      &quot;CD74HC85#3.14&quot;,
+      &quot;SN74LV157A#1.10&quot;,
+      &quot;SN74LV157A#3.10&quot;
+    ],
+    &quot;n22b3&quot;: [
+      &quot;CD74HC85#1.15&quot;,
+      &quot;CD74HC85#3.1&quot;,
+      &quot;SN74LV157A#1.13&quot;,
+      &quot;SN74LV157A#3.13&quot;
+    ],
+    &quot;n22b4&quot;: [
+      &quot;CD74HC85#2.10&quot;,
+      &quot;CD74HC85#4.9&quot;,
+      &quot;SN74LV157A#2.3&quot;,
+      &quot;SN74LV157A#4.3&quot;
+    ],
+    &quot;n22b5&quot;: [
+      &quot;CD74HC85#2.12&quot;,
+      &quot;CD74HC85#4.11&quot;,
+      &quot;SN74LV157A#2.6&quot;,
+      &quot;SN74LV157A#4.6&quot;
+    ],
+    &quot;n32b0&quot;: [
+      &quot;SN74LV157A#5.1&quot;
+    ],
+    &quot;reset_n&quot;: [
+      &quot;SN74LV273A#1.1&quot;,
+      &quot;SN74LV273A#2.1&quot;
+    ],
+    &quot;sample&quot;: [
+      &quot;SN74LV273A#1.11&quot;,
+      &quot;SN74LV273A#2.11&quot;
+    ]
+  },
+  &quot;qualification&quot;: &quot;NOT_TESTED&quot;,
+  &quot;status&quot;: &quot;PARTIAL MATCH&quot;,
+  &quot;timing&quot;: {
+    &quot;guaranteed_sample_hz&quot;: null,
+    &quot;requirements&quot;: &quot;Rising sample edge, common active-low clear to zero; close the clock-to-Q, cascade, select and setup path, hold and reset recovery on the carrier.&quot;
+  },
+  &quot;unassigned&quot;: [
+    &quot;Supply the listed boundary nets, reset/sample generation, residual word operations and previous-value GPIO data/OE publication.&quot;
+  ]
 }</pre></details></details><h2>Compatible microcontrollers</h2><p>Coverage and timing evidence, then package count and installed SRAM. SRAM is a size indicator only; compare different architectures using the per-implementation throughput.</p><details><summary>RP2040 × 1 · CPU sampled transfer with PWM wrap polling · modeled throughput</summary><pre>[
   {
     &quot;boolean_decisions&quot;: null,
@@ -8104,6 +9330,7 @@ initialize · start.seed · 1b · initialization</pre></td><td><pre>Q · pad_ena
   &quot;timebase_in_scope&quot;: true
 }</pre></details><h2>Timing and verification</h2><h3>Machine observation boundary</h3><pre>{
   &quot;observation&quot;: &quot;Initialized loop; inputs sampled once per Quantum; final pad data and enables per iteration. Snapped outputs publish the preceding iteration at the next Quantum. Configure snapped I/O and allow each iteration to retire before the next tick.&quot;,
+  &quot;retirement_events&quot;: null,
   &quot;sample_read_pc&quot;: 68,
   &quot;wait_pc&quot;: 64
 }</pre><h3>Mapping equivalence scope</h3><pre>&quot;One wiring representative per permutation of independent, identical sampled counter contracts; part counts and lane capacity are preserved.&quot;</pre><h3>Source and startup</h3><pre>{
@@ -8250,6 +9477,34 @@ wire [31:0] n47 = n46 &amp; n9;
 wire [31:0] n48 = n47 &amp; n9;
 wire [31:0] n49 = old_and_input[512 +: 32];
 wire [31:0] n50 = old_and_input[544 +: 32];
+// word-cut 0 n0
+// word-cut 2 n3
+// word-cut 12 n6
+// word-cut 15 n8
+// word-cut 19 n9
+// word-cut 20 n9
+// word-cut 21 n5
+// word-cut 22 n11
+// word-cut 23 n14
+// word-cut 24 n16
+// word-cut 25 n18
+// word-cut 26 n20
+// word-cut 27 n22
+// word-cut 28 n24
+// word-cut 29 n25
+// word-cut 30 n27
+// word-cut 31 n29
+// word-cut 32 n31
+// word-cut 33 n33
+// word-cut 34 n35
+// word-cut 35 n36
+// word-cut 36 n39
+// word-cut 37 n40
+// word-cut 38 n43
+// word-cut 39 n45
+// word-cut 41 n47
+// word-cut 43 n0
+// word-cut 44 n48
 assign next_state[0 +: 32] = 32&#39;b0;
 assign next_state[32 +: 32] = 32&#39;b0;
 assign next_state[64 +: 32] = 32&#39;b0;

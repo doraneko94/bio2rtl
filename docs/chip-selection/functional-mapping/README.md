@@ -1,5 +1,7 @@
 # Functional mapping examples
 
+[Rounded eight-bit history](rounded/functional.svg) · [Report](rounded/report.html) · [Five-bit falling-edge tally](tally/functional.svg) · [18-IC package wiring](tally/packages.svg) · [Both tally configurations](tally/report.html) · [Two extrema registers on 11 packages](extrema/packages.svg) · [Updated verification results](../../research-questions/functional-mapping/reconstruction/README.md)
+
 [Two six-bit extrema registers · full circuit](extrema/functional.svg) · [HTML](extrema/report.html) · [JSON](extrema/report.json) · [Machine input](extrema/program.dis)
 
 [Credit controller · full circuit](credits/functional.svg) · [SN74LVC1G08 pins](credits/SN74LVC1G08.svg) · [AVR32DA28 pins](credits/AVR32DA28.svg) · [HTML](credits/report.html) · [JSON](credits/report.json) · [Machine input](credits/program.dis)
@@ -21,7 +23,7 @@ The extrema circuit has separate minimum and maximum update equations and a comm
 | [Pulse width](meter.svg) | is_zero ×1, nonzero ×1, truth_table ×1 | PASS |
 | [Serial receiver and result hold](development-8.svg) | enabled_hold ×2, masked_compare_equal ×1, truth_table ×3 | PASS |
 | [I²C GPIO expander](i2c.svg) | Event view | NO_SAMPLED_MITER |
-| [4,076-byte filter](filter.svg) | Residual word circuit | TIMEOUT |
+| [4,076-byte filter](filter.svg) | Residual word circuit | Monolithic TIMEOUT, partitioned PASS |
 
 The table counts substitutions in one selected cover. Functions in the event view, older higher-level recognizers and alternative product covers have their own evidence. A retired-read circuit can show a shift equation while the clock-to-pin relation remains open.
 

@@ -1,5 +1,7 @@
 # A masked edge in a saturating event tally
 
+The original IR and observations below reproduce the starting point. The [new reconstruction and evidence](../reconstruction/README.md) use the same machine input.
+
 The old contact level, new sample, acknowledge level and 32-bit old tally determine the next state. In the retained IR, n27 means `q < 31`, n29 combines that condition with history, and n30 combines it with the low sampled level. The adder adds zero or one. A separate highest-priority selector clears the tally. The frozen falling-edge probe matched n30 on the finite sequence. When `q=31, old_contact=1, sample=0, ack=0`, a falling edge occurs and the increment enable is zero. This is a constructive counterexample to treating n30 as the edge detector.
 
 The desired decomposition has a falling detector and a saturating five-bit counter. Their shared boundary carries a count-independent event. Reset and simultaneous acknowledge/edge priority must survive replacement. The Boolean-cut enumerator can build the combined enable from independent Boolean pins. The existing saturation matcher restricts the next-state BDD at the endpoints and tries to name the count-independent command as an existing net. This program has no such named cut. A small truth table for the folded guard preserves behavior but does not separate the event. See [source IR](input-ir.json), [expected probes](expected.json), [observed cuts](actual.json) and [input](program.dis).

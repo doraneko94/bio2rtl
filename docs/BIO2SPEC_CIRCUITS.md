@@ -1,5 +1,7 @@
 # Selecting chips from sampled BIO circuits
 
+The word frontend can certify narrower feedback storage with a simultaneous interval closure. The mapper can regenerate a count-independent event, expand state cells into physical providers and expose multiple old-Q outputs. Develop a new expansion in `technology/deployment/functional_cells.json`, with numbered pin and supply semantics in `devices.json`. Reuse the port interpreter when checking the actual product. The [reconstruction guide](research-questions/functional-mapping/reconstruction/README.md) covers the shared interval transfer, event projection, pin ownership, partitioned proof and counterexample commands.
+
 Run `bio2rtl spec program.dis -o build/selection`. Open `report.html` for the implementation choices or use `report.json` for net IDs and all assignments. A linked numeric listing is sufficient. Host clock and aperture can be unknown. A circuit here means a part of the sampled computation. Its width or operator count can differ from the number of flip-flops, ALUs, packages or CPU instructions in an implementation.
 
 ## What the compiler extracts

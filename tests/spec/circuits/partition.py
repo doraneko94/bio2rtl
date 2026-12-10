@@ -1,6 +1,7 @@
 """Cutpoint induction on a pair of serialized word DAGs. No guessed equality
 enters a later obligation until its full value and range have been proved."""
 import argparse
+import hashlib
 import json
 import os
 import re
@@ -155,7 +156,8 @@ endmodule"""
         except (RuntimeError,subprocess.CalledProcessError):
             pass
     status = "PASS" if publication == "PASS" and all(x["status"]=="PASS" for x in results) else "UNPROVED"
-    summary = dict(status=status, publication=publication,obligations=results,
+    summary = dict(status=status, publication=publication, obligations=results,
+                   machine_sha256=r["machine_sha256"], report_sha256=hashlib.sha256(path.read_bytes()).hexdigest(),
                    scope="Initialized retained-state projection, invariant closure and registered previous-Q pad data/OE")
     (directory/"summary.json").write_text(json.dumps(summary,indent=2)+"\n")
     return summary

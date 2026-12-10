@@ -1,5 +1,7 @@
 # Open problems in functional mapping
 
+The following tables preserve the measurements at dc56a2a. The [subsequent reconstruction experiments](reconstruction/README.md) include certified state widths, independent event nets, recursive package placement and a completed partitioned filter proof.
+
 The test oracle observes 29 named signals across 12 fixed programs. A matching finite signal trace can identify a useful net for investigation. Substitution into the circuit requires a proof under the stated input and state domain. The following reduced problems use the original instruction listings. Each input IR contains the backward slice of the named word roots, with the original net IDs. The listings are the frozen programs; the reductions are circuit-level reductions.
 
 | Problem | First obstruction | Downstream effect | Reproducer |

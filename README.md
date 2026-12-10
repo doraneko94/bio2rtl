@@ -25,6 +25,8 @@ Unknown or partly decoded behavior is reported explicitly. For a complete sample
 
 A six-bit minimum/maximum tracker illustrates the functional netlist. Two registers share a sample and a load signal. Each uses its own comparison and feedback. The report includes both cell equations and their named input ports. A second example binds Boolean control nets to discrete gate pins or an AVR configurable logic block. [Generated diagrams, reports and proof scope](docs/chip-selection/functional-mapping/README.md)
 
+The current reconstruction also proves an eight-bit rounded feedback word and separates a falling-edge event from a saturated five-bit tally. The tally has two complete numbered discrete implementations after initialization. A partitioned proof now covers the 4,076-byte filter. [Circuit diagrams and proof scope](docs/research-questions/functional-mapping/reconstruction/README.md)
+
 ## What comes out?
 
 Take a divide-by-four program with an input on BIO GPIO16 and an output on GPIO18. Each figure below comes from a run of that program.
