@@ -1,0 +1,213 @@
+{
+  "domain": "Quantum sample transfer",
+  "nets": {
+    "0": {
+      "fixed_ones": 0,
+      "inputs": [],
+      "kind": "wire",
+      "op": "literal",
+      "operand_widths": [],
+      "value": 0,
+      "variable_mask": 0
+    },
+    "1": {
+      "fixed_ones": 1,
+      "inputs": [],
+      "kind": "wire",
+      "op": "literal",
+      "operand_widths": [],
+      "value": 1,
+      "variable_mask": 0
+    },
+    "12": {
+      "fixed_ones": 0,
+      "inputs": [],
+      "kind": "wire",
+      "op": "previous",
+      "operand_widths": [],
+      "value": 10,
+      "variable_mask": 4294967295
+    },
+    "14": {
+      "fixed_ones": 0,
+      "inputs": [],
+      "kind": "wire",
+      "op": "previous",
+      "operand_widths": [],
+      "value": 12,
+      "variable_mask": 1
+    },
+    "2": {
+      "fixed_ones": 0,
+      "inputs": [],
+      "kind": "wire",
+      "op": "sample",
+      "operand_widths": [],
+      "variable_mask": 3
+    },
+    "21": {
+      "fixed_ones": 2,
+      "inputs": [],
+      "kind": "wire",
+      "op": "literal",
+      "operand_widths": [],
+      "value": 2,
+      "variable_mask": 0
+    },
+    "22": {
+      "fixed_ones": 0,
+      "inputs": [
+        2,
+        21
+      ],
+      "kind": "logic",
+      "op": "and",
+      "operand_widths": [
+        2,
+        2
+      ],
+      "variable_mask": 2
+    },
+    "23": {
+      "fixed_ones": 0,
+      "inputs": [
+        22,
+        0
+      ],
+      "kind": "comparator",
+      "op": "eq",
+      "operand_widths": [
+        2,
+        0
+      ],
+      "variable_mask": 1
+    },
+    "25": {
+      "fixed_ones": 0,
+      "inputs": [
+        2,
+        1
+      ],
+      "kind": "logic",
+      "op": "and",
+      "operand_widths": [
+        2,
+        1
+      ],
+      "variable_mask": 1
+    },
+    "26": {
+      "fixed_ones": 31,
+      "inputs": [],
+      "kind": "wire",
+      "op": "literal",
+      "operand_widths": [],
+      "value": 31,
+      "variable_mask": 0
+    },
+    "27": {
+      "fixed_ones": 0,
+      "inputs": [
+        12,
+        26
+      ],
+      "kind": "comparator",
+      "op": "ltu",
+      "operand_widths": [
+        32,
+        5
+      ],
+      "variable_mask": 1
+    },
+    "28": {
+      "fixed_ones": 0,
+      "inputs": [
+        25,
+        1
+      ],
+      "kind": "comparator",
+      "op": "ltu",
+      "operand_widths": [
+        1,
+        1
+      ],
+      "variable_mask": 1
+    },
+    "29": {
+      "fixed_ones": 0,
+      "inputs": [
+        14,
+        27
+      ],
+      "kind": "logic",
+      "op": "and",
+      "operand_widths": [
+        1,
+        1
+      ],
+      "variable_mask": 1
+    },
+    "30": {
+      "fixed_ones": 0,
+      "inputs": [
+        29,
+        28
+      ],
+      "kind": "logic",
+      "op": "and",
+      "operand_widths": [
+        1,
+        1
+      ],
+      "variable_mask": 1
+    },
+    "31": {
+      "fixed_ones": 0,
+      "inputs": [
+        12,
+        30
+      ],
+      "kind": "arithmetic",
+      "op": "add",
+      "operand_widths": [
+        32,
+        1
+      ],
+      "variable_mask": 4294967295
+    },
+    "32": {
+      "fixed_ones": 0,
+      "inputs": [
+        23,
+        31,
+        0
+      ],
+      "kind": "multiplexer",
+      "op": "select",
+      "operand_widths": [
+        1,
+        32,
+        0
+      ],
+      "variable_mask": 4294967295
+    }
+  },
+  "roots": [
+    30,
+    32
+  ],
+  "state": {
+    "10": {
+      "d": 32,
+      "initial": 0,
+      "retained": 4294967295,
+      "variable": 4294967295
+    },
+    "12": {
+      "d": 2,
+      "initial": 0,
+      "retained": 1,
+      "variable": 1
+    }
+  }
+}

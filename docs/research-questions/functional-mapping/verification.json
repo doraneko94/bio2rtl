@@ -1,0 +1,153 @@
+{
+  "area": [
+    "clock_divider_by4 core: 12 cells (+0), 42862.22 um^2 (+0.00)",
+    "clock_divider_by4 with support: 16 cells (+0), 51526.06 um^2 (+0.00)",
+    "clock_divider_by4_75pct core: 11 cells (+0), 40351.96 um^2 (+0.00)",
+    "clock_divider_by4_75pct with support: 15 cells (+0), 49015.80 um^2 (+0.00)",
+    "i2c_gpio_2bit core: 122 cells (+0), 422625.12 um^2 (-0.00)",
+    "i2c_gpio_2bit with support: 135 cells (+0), 450094.00 um^2 (-0.00)",
+    "serial_pattern_1101 core: 29 cells (+0), 95521.34 um^2 (+0.00)",
+    "serial_pattern_1101 with support: 33 cells (+0), 104185.18 um^2 (+0.00)",
+    "set_after_3_rises core: 16 cells (+0), 51870.36 um^2 (+0.00)",
+    "set_after_3_rises with support: 20 cells (+0), 60534.20 um^2 (+0.00)"
+  ],
+  "base": "608609f6a0987b875333db111333f55c7d1c8025",
+  "clippy": "PASS",
+  "cycle_direct": {
+    "divider-direct.log": "DIRECT PASS 12 68256",
+    "sync1-direct.log": "DIRECT PASS 12 65952",
+    "sync2-direct.log": "DIRECT PASS 12 65952"
+  },
+  "discrete_package_proofs": {
+    "held-out/1": {
+      "configurations": 2,
+      "feedback_counterexamples": 2
+    },
+    "held-out/10": {
+      "configurations": 2,
+      "feedback_counterexamples": 2
+    },
+    "held-out/11": {
+      "configurations": 2,
+      "feedback_counterexamples": 2
+    },
+    "held-out/7": {
+      "configurations": 2,
+      "feedback_counterexamples": 2
+    },
+    "independent/1": {
+      "configurations": 4,
+      "feedback_counterexamples": 4
+    }
+  },
+  "fmt": "PASS",
+  "fpga_bit_identical": {
+    "divider": {
+      "core.sv": "713da07d33e869321cabbce01c7a96eb4aabe3fe19a6188c6fb4daad4095c52b",
+      "ulx3s-85/top.bit": "c524a9ef555e70cb37d80c82000680ebd9602908258c2490dfec3738afb57f9b"
+    },
+    "i2c": {
+      "core.sv": "4970b4b9087e6edf6de2c9596a5b57c620b048619fe8c73feda9fb00ccbd6b57",
+      "ulx3s-85/top.bit": "f940e3a1e1713ea06fe048c3e0cb7ec36d46620c3b1891ff7c85365e86698891"
+    }
+  },
+  "implementation": "ce887255c132ee4e583263426c6ff0399ad4309b",
+  "logic_mutations": "8/8 semantic mutants rejected",
+  "numbered_partial_placement_proofs": {
+    "configurations": 42,
+    "counts_by_input": {
+      "complementary": 2,
+      "development/1": 1,
+      "development/10": 0,
+      "development/11": 0,
+      "development/12": 0,
+      "development/2": 1,
+      "development/3": 2,
+      "development/4": 0,
+      "development/5": 0,
+      "development/6": 2,
+      "development/7": 2,
+      "development/8": 2,
+      "development/9": 1,
+      "divider4": 0,
+      "filter": 0,
+      "held-out/1": 0,
+      "held-out/10": 2,
+      "held-out/11": 0,
+      "held-out/12": 2,
+      "held-out/2": 0,
+      "held-out/3": 2,
+      "held-out/4": 0,
+      "held-out/5": 1,
+      "held-out/6": 0,
+      "held-out/7": 0,
+      "held-out/8": 0,
+      "held-out/9": 2,
+      "i2c": 0,
+      "independent/1": 2,
+      "independent/10": 0,
+      "independent/11": 2,
+      "independent/12": 1,
+      "independent/2": 1,
+      "independent/3": 1,
+      "independent/4": 1,
+      "independent/5": 1,
+      "independent/6": 2,
+      "independent/7": 0,
+      "independent/8": 2,
+      "independent/9": 1,
+      "meter": 2,
+      "parallel": 2,
+      "pwm": 0,
+      "window": 2
+    },
+    "inputs": 26,
+    "scope": "Numbered gate/LUT ports and truth settings with residual logic, word transfer, initialized publication and duplicate resource rejection."
+  },
+  "release": "PASS",
+  "rename": {
+    "alternate_q": {
+      "max_hold": 13,
+      "min_hold": 10
+    },
+    "bits": 6,
+    "initialized_miter": "PASS",
+    "original_q": {
+      "max_hold": 10,
+      "min_hold": 13
+    }
+  },
+  "rust": {
+    "failed": 0,
+    "ignored": 0,
+    "passed": 145
+  },
+  "scope_counts": {
+    "all_44": {
+      "NO_SAMPLED_MITER": 6,
+      "PASS": 37,
+      "TIMEOUT": 1
+    },
+    "cohort_36": {
+      "NO_SAMPLED_MITER": 4,
+      "PASS": 32
+    },
+    "frozen_12": {
+      "NO_SAMPLED_MITER": 2,
+      "PASS": 10
+    }
+  },
+  "source_boot_fail_in_36": 6,
+  "target_hardware": "NOT_TESTED",
+  "timed_pwm": "PASS",
+  "wide_transfer": {
+    "L4": "UNKNOWN",
+    "initialized_step_readout": [
+      "count32",
+      "count4x8",
+      "count64",
+      "shift32",
+      "crc32"
+    ]
+  }
+}

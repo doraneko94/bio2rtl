@@ -23,6 +23,8 @@ The diagram shows a one-bit periodic generator and two four-bit falling-edge cou
 
 Unknown or partly decoded behavior is reported explicitly. For a complete sampled update the ordinary CLI estimates CPU work from its operations, native word width, data movement, GPIO layout and timer polling. An optional linked evaluation provides a separate instruction-path estimate. Use `--emit-models` to save the C, PIO and RTL evidence alongside the reports. Device timing, initialized logic, official-RTL startup comparison and bench observations have independent scopes. Six frozen inputs still disagree with the reference RTL at startup. Replacement hardware is **NOT_TESTED**. [Selection assumptions](docs/BIO2SPEC_SELECTION.md) · [Developer verification](docs/BIO2SPEC_PRODUCTION.md)
 
+A six-bit minimum/maximum tracker illustrates the functional netlist. Two registers share a sample and a load signal. Each uses its own comparison and feedback. The report includes both cell equations and their named input ports. A second example binds Boolean control nets to discrete gate pins or an AVR configurable logic block. [Generated diagrams, reports and proof scope](docs/chip-selection/functional-mapping/README.md)
+
 ## What comes out?
 
 Take a divide-by-four program with an input on BIO GPIO16 and an output on GPIO18. Each figure below comes from a run of that program.
