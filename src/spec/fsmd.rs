@@ -38,6 +38,40 @@ impl Words {
     }
 }
 
+/// Preserve exact operand boundaries for recurrent arithmetic and comparisons.
+/// A shift or increment in one guarded branch is a datapath operation; other
+/// branches (load, clear, hold) remain attached to the register.
+fn dependency(expr: &Value, id: &str) -> bool {
+    let mut refs = BTreeSet::new();
+    crate::semantic_json::refs(expr, &mut refs);
+    refs.contains(id)
+}
+fn datapath(expr: &Value, target: &str, words: &Words, cells: &mut BTreeMap<usize, &'static str>) {
+    if expr[0] != "OP" {
+        return;
+    }
+    let Some(args) = expr[2].as_array() else {
+        return;
+    };
+    for arg in args {
+        datapath(arg, target, words, cells);
+    }
+    let Some([a, b]) = args.as_slice().first_chunk::<2>() else {
+        return;
+    };
+    let kind = match expr[1].as_str() {
+        Some("ADD")
+            if a == &json!(["REG", target]) && b == &json!(["CONST", 1])
+                || b == &json!(["REG", target]) && a == &json!(["CONST", 1]) =>
+        {
+            "increment old state"
+        }
+        Some("SHL" | "SHR") if dependency(a, target) && b[0] == "CONST" => "shift old state",
+        _ => return,
+    };
+    cells.insert(words.ids[expr], kind);
+}
+
 fn literal(bdd: &mut Bdd, name: &str, polarity: bool) -> Result<usize> {
     let id = *bdd.vars.get(name).ok_or("undefined control signal")?;
     Ok(if polarity { id } else { bdd.not(id) })
@@ -97,6 +131,15 @@ pub(super) fn extract(rel: &Value) -> Result<Value> {
     for state in array(&rel["state"])? {
         let id = name(&state["id"])?;
         let writes = transfers.remove(id).unwrap_or_default();
+        let predicate_ports = array(&rel["predicates"])?
+            .iter()
+            .filter(|p| dependency(&p["expression"], id))
+            .map(|p| &p["id"])
+            .collect::<Vec<_>>();
+        let mut cells = BTreeMap::new();
+        for row in array(&rel["updates"])?.iter().filter(|w| w["target"] == id) {
+            datapath(&row["next"], id, &words, &mut cells);
+        }
         let control = !writes.is_empty()
             && observed.contains(id)
             && writes.keys().all(|i| words.nodes[*i][0] == "CONST");
@@ -112,7 +155,7 @@ pub(super) fn extract(rel: &Value) -> Result<Value> {
         } else {
             u32::MAX.checked_shr(32_u32.saturating_sub(state["width"].as_u64().ok_or("missing word width")? as u32)).unwrap_or(0) as u64
         };
-        registers.insert(id,json!({"width":state["width"],"mask":mask,"reset":state["reset"],"constant_control_candidate":control,"default":"old Q","writes":writes}));
+        registers.insert(id,json!({"width":state["width"],"mask":mask,"reset":state["reset"],"constant_control_candidate":control,"predicates_reading_q":predicate_ports,"feedback_operators":cells,"default":"old Q","writes":writes}));
     }
     if !transfers.is_empty() {
         return Err("unbound event write destination".into());
@@ -157,6 +200,30 @@ fn fixed_bit(expr: &Value, state: &str, bit: u32, seed: bool) -> Option<bool> {
     }
 }
 
+/// Numbered settled-state pad model shared by event and sampled banks.
+pub(super) fn driver<'a>(
+    parts: &'a [Value],
+    data: &str,
+    disable: &str,
+    pad: &str,
+) -> Option<(&'a Value, discrete_capture::Wires)> {
+    let (model, first, second) = if data == "GND" {
+        ("open_drain_buffer", ("NC", "NC"), ("A", disable))
+    } else {
+        ("tristate_buffer", ("OE_n", disable), ("A", data))
+    };
+    let ic = parts
+        .iter()
+        .find(|d| allocation::supply(d) && d["resource"]["model"] == model)?;
+    Some((
+        ic,
+        discrete_capture::pins(
+            ic,
+            &[first, second, ("Y", pad), ("VCC", "3V3"), ("GND", "GND")],
+        )?,
+    ))
+}
+
 pub(super) fn pads(rel: &Value, parts: &[Value]) -> Option<Value> {
     let mask = rel["initialization"]["gpio_mask_constant"].as_u64()? as u32;
     let rows = rel["updates"].as_array()?;
@@ -199,31 +266,14 @@ pub(super) fn pads(rel: &Value, parts: &[Value]) -> Option<Value> {
                 )?;
                 &inv
             };
-            if data == Some(false) {
-                package(
-                    "open_drain_buffer",
-                    &[
-                        ("A", disable),
-                        ("Y", &sense),
-                        ("NC", "NC"),
-                        ("VCC", "3V3"),
-                        ("GND", "GND"),
-                    ],
-                )?;
-            } else {
-                let value = format!("G_DATA.Q[{i}]");
-                let value = if data == Some(true) { "3V3" } else { &value };
-                package(
-                    "tristate_buffer",
-                    &[
-                        ("OE_n", disable),
-                        ("A", value),
-                        ("Y", &sense),
-                        ("VCC", "3V3"),
-                        ("GND", "GND"),
-                    ],
-                )?;
-            }
+            let source = format!("G_DATA.Q[{i}]");
+            let data = match data {
+                Some(false) => "GND",
+                Some(true) => "3V3",
+                None => &source,
+            };
+            let (ic, numbered) = driver(parts, data, disable, &sense)?;
+            packages.push(json!({"part":ic["part"],"package":ic["resource"]["package"],"pins":numbered,"unit":format!("pad{i}_{}",packages.len())}));
         }
         pins.push(json!({"bit":i,"sense":sense,"fixed_data":data,"fixed_enable":enable,"driver":if enable==Some(false){"input only"}else if data==Some(false){"open drain"}else{"three state"},"packages":packages}));
     }

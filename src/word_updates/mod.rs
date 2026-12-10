@@ -7,6 +7,7 @@ mod interval;
 mod invariant;
 mod mapping;
 mod registered;
+mod relations;
 use crate::disassembly::{
     self, Disassembly, Instruction,
     machine::{

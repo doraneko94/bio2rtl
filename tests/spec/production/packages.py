@@ -62,6 +62,17 @@ def miter(packages, mutate, state_width, publication_fault=False, aliases=None):
             for i,pin in enumerate([14,13,12,11]):
                 drive(name(pin),f"{q}[{i}]")
             drive(name(15),f"(&{q}) & {net(10)}")
+        elif part in ("SN74LVC00A","SN74LVC02A","SN74LVC04A","SN74LVC08A","SN74LVC32A","SN74LVC86A"):
+            assert (name(7),name(14)) == ("GND","3V3")
+            if part == "SN74LVC04A":
+                for a,y in [(1,2),(3,4),(5,6),(9,8),(11,10),(13,12)]:
+                    drive(name(y),f"~{net(a)}")
+            else:
+                op = {"SN74LVC00A":"&","SN74LVC02A":"|","SN74LVC08A":"&","SN74LVC32A":"|","SN74LVC86A":"^"}[part]
+                inv = "~" if part in ("SN74LVC00A","SN74LVC02A") else ""
+                layout = [(2,3,1),(5,6,4),(8,9,10),(11,12,13)] if part=="SN74LVC02A" else [(1,2,3),(4,5,6),(9,10,8),(12,13,11)]
+                for a,b,y in layout:
+                    drive(name(y),f"{inv}({net(a)} {op} {net(b)})")
         elif part == "CD74HC283":
             assert (name(8),name(16)) == ("GND","3V3")
             a,b=bus([5,3,14,12]),bus([6,2,15,11])
@@ -96,6 +107,16 @@ def miter(packages, mutate, state_width, publication_fault=False, aliases=None):
                     changed=True
                 drive(dest, data, True)
                 checks.append((bit, f"~{net(1)}"))
+        elif part in ("SN74LVC1G125","SN74LVC1G07"):
+            assert (name(3),name(5))==("GND","3V3")
+            bit=int(name(4).removeprefix("GPIO"))
+            active=f"~({net(1)})" if part=="SN74LVC1G125" else f"~({net(2)})"
+            value=net(2) if part=="SN74LVC1G125" else "1'b0"
+            if mutate and publication_fault and not changed:
+                active=f"~({active})"
+                changed=True
+            drive(name(4),value)
+            checks.append((bit,active))
         elif part == "SN74LVC1G74":
             assert [name(i) for i in (1,2,4,5,6,7,8)] == ["sample","3V3","GND","NC","reset_n","3V3","3V3"]
             drive(name(3), "rst", True)
@@ -107,7 +128,9 @@ def miter(packages, mutate, state_width, publication_fault=False, aliases=None):
             raise ValueError(part)
     assert checks and (not mutate or changed)
     mask = sum(1 << b for b, _ in checks)
-    terms = [f"(active ? (oe == 32'h{mask:08x}) : 1'b1)"]
+    terms = [f"(!active || (oe & ~32'h{mask:08x}) == 0)"]
+    if not any(u["part"] in ("SN74LVC1G125","SN74LVC1G07") for u in packages):
+        terms.append(f"(!active || oe == 32'h{mask:08x})")
     # Strengthen induction with the state relation. Both base and step prove
     # this relation, including reset and arbitrary future pin combinations.
     for signal in sorted(driven):
@@ -121,7 +144,7 @@ def miter(packages, mutate, state_width, publication_fault=False, aliases=None):
         bit=32*int(lane[1])+int(lane[2])
         terms.append(f"({get(owner)} == ref_state[{bit}])")
     for bit, enable in checks:
-        terms.append(f"(({enable}) == active && (!active || n_GPIO{bit} == expected[{bit}]))")
+        terms.append(f"(({enable}) == (active && oe[{bit}]) && (!({enable}) || n_GPIO{bit} == expected[{bit}]))")
     top.append("assign ok = !initialized || (" + " && ".join(terms) + "); endmodule")
     return "\n".join(top)+"\n"
 

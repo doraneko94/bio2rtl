@@ -11,6 +11,7 @@ struct Fabric<'a> {
     values: BTreeMap<usize, Bus>,
     cuts: BTreeMap<usize, &'a Value>,
     inputs: BTreeSet<usize>,
+    regions: Vec<Value>,
     used: Vec<Value>,
     complements: BTreeMap<String, String>,
 }
@@ -219,11 +220,103 @@ impl Fabric<'_> {
         self.used.push(json!({"cell":p["cell"],"root":root,"state_word":word,"q":q,"enable":enable,"direction":p["direction"],"serial_gpio":input}));
         Some(())
     }
+    /// Bottom-up compilation starts at one live state D and stops at memoized
+    /// buses. Each region lists the previous regions' nets it actually reads.
+    fn partitioned(&mut self, root: usize, owner: usize, stage: &mut Value) -> Option<Bus> {
+        let mut pending = vec![(root, false)];
+        let mut ordered = Vec::new();
+        let mut seen = BTreeSet::new();
+        while let Some((id, ready)) = pending.pop() {
+            if self.values.contains_key(&id) {
+                continue;
+            }
+            if ready {
+                ordered.push(id);
+                continue;
+            }
+            if !seen.insert(id) {
+                continue;
+            }
+            pending.push((id, true));
+            let deps = self.operands(id)?;
+            pending.extend(deps.into_iter().rev().map(|n| (n, false)));
+        }
+        for chunk in ordered.chunks(32) {
+            let local: BTreeSet<_> = chunk.iter().copied().collect();
+            let mut inputs = BTreeSet::new();
+            for &id in chunk {
+                let deps = self.operands(id)?;
+                if !deps.iter().all(|k| self.values.contains_key(k)) {
+                    return None;
+                }
+                inputs.extend(deps.into_iter().filter(|k| !local.contains(k)));
+                // Count allocated bit nets (shared once) and materialized word
+                // values. The cost budget bounds temporary and physical data.
+                let cost = self.plan.serial + self.values.len() * 4;
+                if cost > 32768 {
+                    *stage = self.partial("placement work budget", root, id, cost);
+                    return None;
+                }
+                if self.word(id, 0).is_none() {
+                    *stage = self.partial("word lowering", root, id, cost);
+                    return None;
+                }
+            }
+            self.regions.push(json!({"state_d_owner":owner,"words":chunk,"input_words":inputs,"last_word":chunk.last(),"allocated_bit_nets_after":self.plan.serial}));
+        }
+        self.values.get(&root).cloned()
+    }
+
+    /// Keep completed buses and their numbered combinational cones for a
+    /// partial trial. Future Q wires are boundary inputs with explicit names.
+    fn partial(&self, reason: &str, root: usize, next: usize, cost: usize) -> Value {
+        let mut packages = Vec::new();
+        let numbered = device(self.parts, "positive_d_register").and_then(|bank| {
+            bind_core(
+                &self.plan.core,
+                bank,
+                device(self.parts, "common_select_mux")?,
+                &mut |ic, role, w| packages.push(json!({"part":ic["part"], "role":role, "pins":w})),
+            )
+        });
+        packages.extend(self.extra.iter().map(|(ic,w,owner,lane)| {
+            json!({"part":ic["part"],"pins":w,"root":owner,"first_lane_in_cascade":lane})
+        }));
+        if let Some(cmp) = device(self.parts, "cascaded_unsigned_compare") {
+            packages.extend(
+                self.plan
+                    .comparisons
+                    .iter()
+                    .map(|w| json!({"part":cmp["part"],"pins":w})),
+            );
+        }
+        json!({"operation":reason,"root":root,"next_word":next,"operator":self.graph.nets[&next].op,
+            "used":cost,"closed_regions":self.regions,"available_buses":self.values,
+            "candidate_packages":packages,"core_pins_bound":numbered.is_some(),
+            "partial_scope":"Unclosed placement prefix. Q, sample, reset and GPIO are boundary nets. Whole-board equivalence is unproved."})
+    }
+
+    fn operands(&self, id: usize) -> Option<Vec<usize>> {
+        if let Some(&cut) = self.cuts.get(&id) {
+            let g = self
+                .graph
+                .groups
+                .iter()
+                .find(|g| g["root"] == id && g["parameters"]["cell"] == cut["cell"])?;
+            return g["parameters"]["bindings"]
+                .as_object()?
+                .values()
+                .map(|k| Some(k.as_u64()? as usize))
+                .collect();
+        }
+        Some(self.graph.nets.get(&id)?.inputs.clone())
+    }
+
     fn word(&mut self, id: usize, depth: usize) -> Option<Bus> {
         if let Some(bus) = self.values.get(&id) {
             return Some(bus.clone());
         }
-        if depth > 96 || self.values.len() > 256 || self.plan.serial > 384 {
+        if depth > 96 {
             return None;
         }
         let n = &self.graph.nets[&id];
@@ -364,9 +457,9 @@ pub(in crate::spec) fn configuration(
     direct: Option<&str>,
     diagnostics: &mut Vec<Value>,
 ) -> Option<Value> {
-    if c.pad_enable.is_none_or(|mask| mask == 0) || c.nets.len() > 256 {
+    if c.pad_enable == Some(0) {
         if direct.is_none() {
-            diagnostics.push(json!({"stage":"input contract","constant_output_enable":c.pad_enable,"word_nodes":c.nets.len(),"limit_word_nodes":256}));
+            diagnostics.push(json!({"stage":"input contract","constant_output_enable":c.pad_enable,"word_nodes":c.nets.len()}));
         }
         return None;
     }
@@ -387,7 +480,12 @@ pub(in crate::spec) fn configuration(
         }
     }
     let mut failures = Vec::new();
+    let mut best = None;
+    let mut best_cost = (usize::MAX, usize::MAX, u64::MAX, u64::MAX);
+    let mut feasible = Vec::new();
+    let mut trials = 0;
     for (index, choice) in choices.into_iter().enumerate() {
+        trials += 1;
         let omitted: Vec<_> = cuts
             .keys()
             .filter(|k| !choice.contains_key(k))
@@ -397,13 +495,33 @@ pub(in crate::spec) fn configuration(
         if let Some(mut cfg) = place(c, parts, clock, direct, choice, &mut stage) {
             cfg["placement_search"] =
                 json!({"trials":index+1,"expanded_by_residual_instead":omitted});
-            return Some(cfg);
+            let rows = cfg["assignments"].as_array()?;
+            let cost = (
+                rows.len(),
+                rows.iter()
+                    .flat_map(|p| p["pins"].as_object().into_iter().flat_map(|p| p.values()))
+                    .filter(|s| *s != "NC")
+                    .count(),
+                cfg["fabric_metrics"]["combinational_package_levels"].as_u64()?,
+                cfg["fabric_metrics"]["unused_gate_or_mux_channels"].as_u64()?,
+            );
+            feasible.push(json!({"omitted_roots":omitted, "packages":cost.0,"connected_pins":cost.1,"package_levels":cost.2,"unused_gate_or_mux_channels":cost.3}));
+            if cost < best_cost {
+                best = Some(cfg);
+                best_cost = cost;
+            }
+            continue;
         }
         if direct.is_none() {
             failures.push(
                 json!({"trial":index+1,"omitted_roots":omitted,"first_unclosed_stage":stage}),
             );
         }
+    }
+    if let Some(mut cfg) = best {
+        cfg["placement_search"]["trials"] = json!(trials);
+        cfg["placement_search"]["feasible_trials"] = json!(feasible);
+        return Some(cfg);
     }
     diagnostics.extend(failures);
     None
@@ -416,7 +534,14 @@ fn place<'a>(
     cuts: BTreeMap<usize, &'a Value>,
     stage: &mut Value,
 ) -> Option<Value> {
-    let mask = c.pad_enable?;
+    let dynamic = c.pad_enable.is_none();
+    let oe = c.storage.iter().find(|s| s.role == "pad_enable")?;
+    let mask = c.pad_enable.unwrap_or(oe.variable_mask | oe.initial);
+    if mask == 0 {
+        return None;
+    }
+    let mut pad_q = BTreeMap::new();
+    let mut drivers = Vec::new();
     let mut f = Fabric {
         graph: c,
         parts,
@@ -425,6 +550,7 @@ fn place<'a>(
         extra: vec![],
         values: BTreeMap::new(),
         inputs: BTreeSet::new(),
+        regions: Vec::new(),
         used: vec![],
         complements: BTreeMap::new(),
     };
@@ -451,7 +577,7 @@ fn place<'a>(
     }
     for st in &c.storage {
         *stage = json!({"operation":"state binding","word":st.word,"root":st.d,"nodes_visited":f.values.len(),"allocated_signals":f.plan.serial});
-        if st.role == "pad_enable" {
+        if st.role == "pad_enable" && !dynamic {
             if st.initial != mask || st.variable_mask != 0 || c.nets[&st.d].fixed_ones != mask {
                 return None;
             }
@@ -460,7 +586,7 @@ fn place<'a>(
         if st.initial & st.variable_mask != 0 {
             return None;
         }
-        let d = f.word(st.d, 0)?;
+        let d = f.partitioned(st.d, st.word, stage)?;
         for i in 0..32 {
             let q = format!("state{}b{i}", st.word);
             let val = if st.variable_mask >> i & 1 != 0 {
@@ -473,20 +599,40 @@ fn place<'a>(
             } else {
                 rail(st.initial >> i & 1)
             };
-            if st.role == "pad_data" && mask >> i & 1 != 0 {
+            if dynamic && matches!(st.role, "pad_enable" | "pad_data") && mask >> i & 1 != 0 {
+                let registered = if matches!(val.as_str(), "3V3" | "GND") {
+                    val
+                } else {
+                    let published = format!("publish{}b{i}", st.word);
+                    f.plan.core.storage.push((val, published.clone()));
+                    published
+                };
+                pad_q.insert((st.role, i), registered);
+            } else if st.role == "pad_data" && mask >> i & 1 != 0 {
                 f.plan.core.publication.push((val, format!("GPIO{i}")))
             }
         }
     }
     // Leaf sample pins outside the read mask were already replaced by rails.
     *stage = json!({"operation":"pad boundary","input_bits":f.inputs,"output_enable":mask,"bound_outputs":f.plan.core.publication.len()});
-    if f.inputs.iter().any(|&i| mask >> i & 1 != 0)
+    if dynamic {
+        for i in (0..32).filter(|i| mask >> i & 1 != 0) {
+            let en = pad_q.get(&("pad_enable", i))?;
+            let disabled = f.select(en, rail(1), "disable".into());
+            drivers.push(super::super::fsmd::driver(
+                parts,
+                pad_q.get(&("pad_data", i))?,
+                &disabled,
+                &format!("GPIO{i}"),
+            )?);
+        }
+    } else if f.inputs.iter().any(|&i| mask >> i & 1 != 0)
         || f.plan.core.publication.len() != mask.count_ones() as usize
     {
         return None;
     }
     *stage = json!({"operation":"find a functional product or hierarchy"});
-    if f.extra.is_empty() && f.used.is_empty() && f.plan.comparisons.is_empty() {
+    if !dynamic && f.extra.is_empty() && f.used.is_empty() && f.plan.comparisons.is_empty() {
         return None;
     }
     f.plan.core.storage.extend(
@@ -495,6 +641,12 @@ fn place<'a>(
             .filter(|(d, _)| !counter_lanes.contains_key(d)),
     );
     *stage = json!({"operation":"bind residual register, selector and publication pins","visited_word_nodes":f.values.len(),"allocated_signals":f.plan.serial});
+    let packed = super::gates::pack(
+        &mut f.plan.core,
+        parts,
+        &f.complements,
+        device(parts, "common_select_mux")?["resource"]["lanes"].as_u64()? as usize,
+    )?;
     let mut cfg = super::super::discrete_capture::bind(
         &f.plan.core,
         match direct {
@@ -509,7 +661,7 @@ fn place<'a>(
         let name = ic["part"].as_str()?;
         let count = cfg["devices"][name].as_u64().unwrap_or(0) + 1;
         cfg["devices"][name] = json!(count);
-        let mut row = json!({"part":name,"unit":format!("{name}#{count}"),"role":ic["resource"]["model"],"pins":pins});
+        let mut row = json!({"part":name,"unit":format!("{name}#{count}"),"role":ic["resource"]["model"].as_str().unwrap_or("independent gate channels"),"pins":pins});
         if let Some((root, lane)) = owner {
             row["root"] = json!(root);
             row["first_lane_in_cascade"] = json!(lane);
@@ -517,6 +669,12 @@ fn place<'a>(
         cfg["assignments"].as_array_mut()?.push(row);
         Some(())
     };
+    for (ic, w) in drivers {
+        package(ic, w, None)?;
+    }
+    for (ic, w) in packed {
+        package(ic, w, None)?;
+    }
     for (ic, pins, root, lane) in f.extra {
         package(ic, pins, Some((root, lane)))?;
     }
@@ -524,10 +682,6 @@ fn place<'a>(
         package(device(parts, "cascaded_unsigned_compare")?, w, None)?;
     }
     let rows = cfg["assignments"].as_array_mut()?;
-    *stage = json!({"operation":"package count","required":rows.len(),"search_limit":64});
-    if rows.len() > 64 {
-        return None;
-    }
     for row in rows.iter_mut() {
         for pin in row["pins"].as_object_mut()?.values_mut() {
             if let Some(net) = aliases.get(pin.as_str()?) {
@@ -538,7 +692,35 @@ fn place<'a>(
     let count = rows.len();
     *stage = json!({"operation":"resolve numbered pins and unique drivers","packages":count});
     validate(rows, parts, &f.inputs, mask)?;
+    cfg["fabric_metrics"] = super::gates::metrics(rows, parts)?;
+    cfg["dynamic_pad_enable"] = json!(dynamic);
     cfg["external_components"][0]["quantity"] = json!(count);
+    // Preserve the physical bus at inter-region boundaries. Alias resolution
+    // must use the same Q owner as the final numbered package connections.
+    let mut boundaries = BTreeSet::new();
+    for region in &f.regions {
+        boundaries.extend(
+            region["input_words"]
+                .as_array()?
+                .iter()
+                .filter_map(Value::as_u64)
+                .map(|v| v as usize),
+        );
+    }
+    boundaries.extend(c.storage.iter().map(|s| s.d));
+    let mut ports = BTreeMap::new();
+    for id in boundaries {
+        if let Some(bus) = f.values.get(&id) {
+            ports.insert(
+                id,
+                bus.iter()
+                    .map(|n| aliases.get(n).unwrap_or(n))
+                    .collect::<Vec<_>>(),
+            );
+        }
+    }
+    cfg["region_ports"] = json!(ports);
+    cfg["combinational_regions"] = json!(f.regions);
     cfg["integrated_state_cells"] = json!(f.used);
     cfg["shared_registers"] = json!(aliases);
     cfg["residual_word_nets"] = json!(f.values.keys().collect::<Vec<_>>());
@@ -548,11 +730,23 @@ fn place<'a>(
 // All catalog pins must be terminated. Every used internal net has one driver.
 fn validate(rows: &[Value], parts: &[Value], inputs: &BTreeSet<usize>, pads: u32) -> Option<()> {
     let mut drivers: BTreeSet<String> = ["GND", "3V3", "rset"].map(str::to_owned).into();
-    drivers.extend(inputs.iter().map(|i| format!("GPIO{i}")));
+    drivers.extend(
+        inputs
+            .iter()
+            .filter(|&&i| pads >> i & 1 == 0)
+            .map(|i| format!("GPIO{i}")),
+    );
     let mut loads = BTreeSet::new();
     for row in rows {
         let ic = parts.iter().find(|p| p["part"] == row["part"])?;
-        let pinout = ic["resource"]["pins"].as_object()?;
+        let gate_pins;
+        let pinout = if let Some(supply) = ic["logic_sites"]["supply_pins"].as_object() {
+            let sites = ic["logic_sites"]["sites"].as_array()?;
+            gate_pins = json!({"VCC":supply["VCC"],"GND":supply["GND"],"A":sites.iter().flat_map(|s|s["inputs"].as_array().into_iter().flatten()).collect::<Vec<_>>(),"Y":sites.iter().map(|s|&s["output"]).collect::<Vec<_>>()});
+            gate_pins.as_object()?
+        } else {
+            ic["resource"]["pins"].as_object()?
+        };
         let mut seen = BTreeSet::new();
         for (role, ids) in pinout {
             let output = matches!(
@@ -571,7 +765,7 @@ fn validate(rows: &[Value], parts: &[Value], inputs: &BTreeSet<usize>, pads: u32
                 }
                 let net = row["pins"][id.to_string()].as_str()?;
                 if net == "NC" {
-                    if !output && role != "DIV" {
+                    if !output && role != "DIV" && role != "NC" {
                         return None;
                     }
                     continue;

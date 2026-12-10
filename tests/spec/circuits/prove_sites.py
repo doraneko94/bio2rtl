@@ -13,6 +13,18 @@ SITES = {
 }
 
 
+FIXED = {"SN74LVC1G08":8, "SN74LVC00A":7, "SN74LVC02A":1, "SN74LVC04A":1,
+         "SN74LVC08A":8, "SN74LVC32A":14, "SN74LVC86A":6}
+for part, fn in [("SN74LVC00A","NAND"),("SN74LVC02A","NOR"),("SN74LVC04A","NOT"),
+                 ("SN74LVC08A","AND"),("SN74LVC32A","OR"),("SN74LVC86A","XOR")]:
+    pins = [(1,2,3),(4,5,6),(9,10,8),(12,13,11)]
+    if fn=="NOR":
+        pins=[(2,3,1),(5,6,4),(8,9,10),(11,12,13)]
+    if fn=="NOT":
+        pins=[(1,2),(3,4),(5,6),(9,8),(11,10),(13,12)]
+    SITES[part]={f"{fn}{i+1}":(list(row[:-1]),row[-1]) for i,row in enumerate(pins)}
+
+
 def lut_expression(names, table):
     if not names:
         return table & 1
@@ -39,7 +51,7 @@ def physical_view(report, cfg):
         numbered=assignment["pins"]
         assert numbered[str(output)]==f"n{root}"
         assert numbered=={str(pin):f"n{net}" for pin,net in [*by_pin.items(),(output,root)]}
-        table = assignment["TRUTH"] if part == "AVR32DA28" else 8
+        table = assignment["TRUTH"] if part == "AVR32DA28" else FIXED[part]
         size = 1 << len(by_pin)
         for addr in range(1 << len(pins)):
             assert (table >> addr) & 1 == (assignment["matched_truth_table"] >> (addr % size)) & 1

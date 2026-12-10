@@ -174,4 +174,6 @@ if __name__=='__main__':
     mode='-falsify' if a.fault else '-verify'
     with (folder/(stem+".log")).open('w') as log:
         subprocess.run([a.yosys.resolve(),'-p',f'read_verilog {stem}.v; prep -top top; check -assert; sat -timeout 90 {mode} -prove ok 1'],cwd=folder,stdout=log,check=True)
+    expected='model found: FAIL' if a.fault else 'no model found: SUCCESS'
+    assert expected in (folder/(stem+'.log')).read_text()
     print(stem,'counterexample' if a.fault else 'PASS')

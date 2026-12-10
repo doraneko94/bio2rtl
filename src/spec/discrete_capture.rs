@@ -28,7 +28,7 @@ pub(super) fn lanes(
 
 #[derive(Default, Clone)]
 pub(super) struct PackagePlan {
-    selectors: BTreeMap<String, Vec<(String, String, String)>>,
+    pub(super) selectors: BTreeMap<String, Vec<(String, String, String)>>,
     // (D, Q) lanes. Common sample edge and clear are checked at the cut.
     pub(super) storage: Vec<(String, String)>,
     pub(super) publication: Vec<(String, String)>,

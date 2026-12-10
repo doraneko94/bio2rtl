@@ -107,7 +107,7 @@ pub(crate) fn binary(b: &mut Bdd, op: &str, x: Word, y: Word, mask: u32) -> Resu
     Ok(value)
 }
 fn serialized(t: &sampled::SampledTransfer) -> serde_json::Value {
-    serde_json::json!({"implicit_quantum_wait_sites_before_first_sample":t.boot_wait_sites,"proved_width_reductions":t.reductions,"nodes": t.step.graph.nodes, "next_word_indices":t.step.end.words,"initial":t.seed,"invariant":t.bounds,"inputs":"x0..x15, pad_data, pad_oe, gpio_mask, sampled_gpio"})
+    serde_json::json!({"implicit_quantum_wait_sites_before_first_sample":t.boot_wait_sites,"proved_width_reductions":t.reductions, "modular_state_relations":super::super::relations::differences(&t.step.graph,&t.step.end.words,&t.seed,&t.live),"nodes": t.step.graph.nodes, "next_word_indices":t.step.end.words,"initial":t.seed,"invariant":t.bounds,"inputs":"x0..x15, pad_data, pad_oe, gpio_mask, sampled_gpio"})
 }
 fn function_transfer(
     dis: &Disassembly,

@@ -1,0 +1,26 @@
+
+sampled.elf:     file format elf32-littleriscv
+
+
+Disassembly of section .text:
+
+00000000 <_start>:
+   0:	000c0537          	lui	x10,0xc0
+   4:	00000a93          	li	x21,0
+   8:	fff54593          	not	x11,x10
+   c:	00058c93          	mv	x25,x11
+
+00000010 <loop>:
+  10:	00000a13          	li	x20,0
+  14:	000a8293          	mv	x5,x21
+  18:	0012f313          	andi	x6,x5,1
+  1c:	40600333          	neg	x6,x6
+  20:	00a37333          	and	x6,x6,x10
+  24:	fff54393          	not	x7,x10
+  28:	0063e3b3          	or	x7,x7,x6
+  2c:	00038c93          	mv	x25,x7
+  30:	00030c13          	mv	x24,x6
+  34:	0022f413          	andi	x8,x5,2
+  38:	01141413          	slli	x8,x8,0x11
+  3c:	00040a93          	mv	x21,x8
+  40:	fd1ff06f          	j	10 <loop>

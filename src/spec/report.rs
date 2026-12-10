@@ -250,7 +250,7 @@ fn connected_diagram(view: &Value) -> Option<String> {
     Some(svg)
 }
 
-fn package_diagram<'a>(nets: impl IntoIterator<Item=(&'a String,&'a Value)>) -> String {
+fn package_diagram<'a>(nets: impl IntoIterator<Item = (&'a String, &'a Value)>) -> String {
     let mut body = String::new();
     let mut y = 28;
     for (net, pins) in nets {
@@ -432,15 +432,23 @@ pub(super) fn write(dir: &Path, mut r: Value, inline: Option<&Path>) -> Result<(
         html.push_str(&data(&r["allocation"]["event_pad_interface"]));
         html.push_str("</pre></details>");
         // Stack the two independently scalable views in the standalone SVG.
-        let dimensions = |image:&str| -> Option<(usize,usize)> {
+        let dimensions = |image: &str| -> Option<(usize, usize)> {
             let v = image.split_once("viewBox=")?.1;
             let end = v.chars().next()?;
-            let values = v[1..].split(end).next()?.split_whitespace().collect::<Vec<_>>();
-            Some((values.get(2)?.parse().ok()?,values.get(3)?.parse().ok()?))
+            let values = v[1..]
+                .split(end)
+                .next()?
+                .split_whitespace()
+                .collect::<Vec<_>>();
+            Some((values.get(2)?.parse().ok()?, values.get(3)?.parse().ok()?))
         };
-        if let (Some((w,h)),Some((sw,sh)))=(dimensions(&drawing),dimensions(&svg)) {
-            let stacked=svg.replacen("<svg ",&format!("<svg y='{h}' "),1);
-            drawing=format!("<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 {} {}'><title>Functional circuit and qualified-event transfers</title>{drawing}{stacked}</svg>",w.max(sw),h+sh);
+        if let (Some((w, h)), Some((sw, sh))) = (dimensions(&drawing), dimensions(&svg)) {
+            let stacked = svg.replacen("<svg ", &format!("<svg y='{h}' "), 1);
+            drawing = format!(
+                "<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 {} {}'><title>Functional circuit and qualified-event transfers</title>{drawing}{stacked}</svg>",
+                w.max(sw),
+                h + sh
+            );
         }
     }
     let physical = rows(&r["allocation"]["configurations"])
@@ -594,6 +602,28 @@ pub(super) fn write(dir: &Path, mut r: Value, inline: Option<&Path>) -> Result<(
                     data(ports)
                 )?;
             }
+            if let Some(regions) = c["combinational_regions"].as_array() {
+                write!(
+                    html,
+                    "<p>{} combinational regions · {} package levels · {} occupied gate or selector channels · {} spare. Delays and board loading require separate checks.</p>",
+                    regions.len(),
+                    c["fabric_metrics"]["combinational_package_levels"],
+                    c["fabric_metrics"]["used_gate_or_mux_channels"],
+                    c["fabric_metrics"]["unused_gate_or_mux_channels"]
+                )?;
+                html.push_str("<details><summary>Combinational regions and shared word buses</summary><table><tr><th>Region</th><th>State D owner</th><th>Imported word nets</th><th>Local words</th></tr>");
+                for (i, z) in regions.iter().enumerate() {
+                    write!(
+                        html,
+                        "<tr><td>{}</td><td>{}</td><td>{}</td><td>{}</td></tr>",
+                        i + 1,
+                        z["state_d_owner"],
+                        data(&z["input_words"]),
+                        data(&z["words"])
+                    )?;
+                }
+                html.push_str("</table></details>");
+            }
             if c["integrated_state_cells"].is_array() {
                 write!(
                     html,
@@ -613,10 +643,20 @@ pub(super) fn write(dir: &Path, mut r: Value, inline: Option<&Path>) -> Result<(
             if let Some(nets) = c["package_nets"].as_object().filter(|x| !x.is_empty()) {
                 if drawn.insert(method) {
                     if nets.len() <= 160 {
-                        write!(html,"<details><summary>Physical wiring diagram</summary>{}</details>",package_diagram(nets))?;
+                        write!(
+                            html,
+                            "<details><summary>Physical wiring diagram</summary>{}</details>",
+                            package_diagram(nets)
+                        )?;
                     } else {
                         for chunk in nets.iter().collect::<Vec<_>>().chunks(64) {
-                            write!(html,"<details><summary>Package signals {} … {}</summary>{}</details>",esc(chunk[0].0),esc(chunk.last().unwrap().0),package_diagram(chunk.iter().copied()))?;
+                            write!(
+                                html,
+                                "<details><summary>Package signals {} … {}</summary>{}</details>",
+                                esc(chunk[0].0),
+                                esc(chunk.last().unwrap().0),
+                                package_diagram(chunk.iter().copied())
+                            )?;
                         }
                     }
                 }
