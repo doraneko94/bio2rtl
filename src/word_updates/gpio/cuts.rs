@@ -284,9 +284,35 @@ impl Circuits {
         }
         None
     }
+    /// Combinational inputs actually connected to the register bank in the
+    /// corresponding graph. Expanded write controls each have an observable port.
+    pub(crate) fn register_inputs(&self, functional_ports: bool) -> BTreeSet<usize> {
+        let mut roots = BTreeSet::new();
+        for r in &self.storage {
+            if !functional_ports || r.preserve_write_bus {
+                roots.insert(r.write_data);
+                roots.extend(
+                    r.write_when
+                        .iter()
+                        .chain(&r.priority_clear)
+                        .map(|guard| guard.0),
+                );
+            } else {
+                roots.insert(r.d);
+            }
+        }
+        roots
+    }
     pub(crate) fn needed(&self, replacements: &BTreeMap<usize, Replacement>) -> BTreeSet<usize> {
+        self.needed_from(self.storage.iter().map(|s| s.d), replacements)
+    }
+    pub(crate) fn needed_from(
+        &self,
+        roots: impl IntoIterator<Item = usize>,
+        replacements: &BTreeMap<usize, Replacement>,
+    ) -> BTreeSet<usize> {
         let mut seen = BTreeSet::new();
-        let mut stack: Vec<_> = self.storage.iter().map(|s| s.d).collect();
+        let mut stack: Vec<_> = roots.into_iter().collect();
         while let Some(n) = stack.pop() {
             if seen.insert(n) {
                 stack.extend(

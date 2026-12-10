@@ -49,6 +49,21 @@ def physical_view(report, cfg):
         for key, pin in zip(ports, pins):
             wires.append(dict(to=dst, input=key, output="value", role="data", width=1, **{"from":numbered[str(pin)]}))
         nodes[dst]["spec"].update(op="functional_cell", equation=lut_expression(ports, table))
+    # Independent backwards walk from each actual register input. Split clear
+    # and enable ports may require operations absent from a folded D cone.
+    parents = {}
+    for wire in wires:
+        parents.setdefault(wire["to"], []).append(wire["from"])
+    pending = [n for n in nodes if n.startswith("w") or n in ("pad_data", "pad_enable")]
+    seen = set()
+    while pending:
+        n = pending.pop()
+        if n not in seen:
+            seen.add(n)
+            pending.extend(parents.get(n, []))
+    connected = {int(n[1:]) for n in seen if n.startswith("n")}
+    assert roots <= connected
+    assert connected - roots == set(cfg["residual_nets"])
     assert cfg["status"] == "PARTIAL MATCH" and cfg["unassigned"]
     return view
 

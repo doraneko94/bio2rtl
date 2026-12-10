@@ -420,7 +420,7 @@ pub(super) fn sampled(
     if !events.is_empty() {
         let mut groups = std::mem::take(&mut cuts.groups);
         groups.extend(events);
-        super::functional::select_cover(&cuts, &mut groups);
+        super::functional::select_cover(&cuts, &mut groups, true);
         cuts.groups = groups;
     }
     graph.circuits = Some(cuts);

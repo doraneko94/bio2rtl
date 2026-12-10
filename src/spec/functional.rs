@@ -342,7 +342,7 @@ pub(super) fn recognize(s: &mut Sample, c: &Circuits, existing: &mut Vec<Value>)
     }
     matches.extend(boolean_cuts(s, c));
     existing.extend(matches);
-    select_cover(c, existing);
+    select_cover(c, existing, true);
 }
 
 /// Enumerate small Boolean cuts independently of the operator name at their
@@ -459,27 +459,14 @@ fn boolean_cuts(s: &mut Sample, c: &Circuits) -> Vec<Value> {
 
 /// Start at every simultaneous next-state root. At each root prefer the
 /// largest closed cut. No internal operation can disappear at another fanout.
-pub(super) fn select_cover(c: &Circuits, groups: &mut [Value]) {
+pub(super) fn select_cover(c: &Circuits, groups: &mut [Value], functional_ports: bool) {
     let mut users = BTreeMap::<usize, BTreeSet<usize>>::new();
     for (&id, n) in &c.nets {
         for &pin in &n.inputs {
             users.entry(pin).or_default().insert(id);
         }
     }
-    let mut roots = BTreeSet::new();
-    for r in &c.storage {
-        if r.preserve_write_bus {
-            roots.insert(r.write_data);
-            roots.extend(
-                r.write_when
-                    .iter()
-                    .chain(&r.priority_clear)
-                    .map(|guard| guard.0),
-            );
-        } else {
-            roots.insert(r.d);
-        }
-    }
+    let roots = c.register_inputs(functional_ports);
     let mut offers = BTreeMap::<usize, Vec<usize>>::new();
     for (i, g) in groups.iter_mut().enumerate() {
         if !g["parameters"]["cell"].is_string() {

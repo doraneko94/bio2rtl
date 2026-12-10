@@ -52,7 +52,7 @@ pub(super) fn configurations(c: &Circuits, db: &[Value]) -> Vec<Value> {
                     continue;
                 }
             } else {
-                super::functional::select_cover(c, &mut offers);
+                super::functional::select_cover(c, &mut offers, false);
             }
             let mut rows = Vec::new();
             for g in &offers {
@@ -135,7 +135,7 @@ pub(super) fn configurations(c: &Circuits, db: &[Value]) -> Vec<Value> {
                         });
                 }
             }
-            let residual = c.needed(&replacements);
+            let residual = c.needed_from(c.register_inputs(functional_ports), &replacements);
             setups.push(json!({"implementation":"Functional cell pin mapping","devices":{device["part"].as_str().unwrap():rows.len().div_ceil(sites.len())},"assignments":rows,
             "connection_view":if functional_ports {"functional_netlist"} else {"logic"},"status":"PARTIAL MATCH","residual_nets":residual.into_iter().filter(|k|!assigned.contains(k)).collect::<Vec<_>>(),
             "unassigned":["Implement the residual word nets and register bank; route cut pins and verify sample setup, hold and publication timing."],
