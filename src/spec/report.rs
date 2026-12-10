@@ -250,7 +250,7 @@ fn connected_diagram(view: &Value) -> Option<String> {
     Some(svg)
 }
 
-fn package_diagram(nets: &serde_json::Map<String, Value>) -> String {
+fn package_diagram<'a>(nets: impl IntoIterator<Item=(&'a String,&'a Value)>) -> String {
     let mut body = String::new();
     let mut y = 28;
     for (net, pins) in nets {
@@ -355,8 +355,52 @@ fn parts(c: &Value) -> String {
         .collect::<Vec<_>>()
         .join(", ")
 }
+/// A row connects a symbolic write enable and shared data nets to one old-Q bank.
+fn event_diagram(net: &Value) -> Option<String> {
+    let registers = net["registers"].as_object()?;
+    let height = 95 + 38 * registers.len();
+    let mut svg = format!(
+        "<svg xmlns='http://www.w3.org/2000/svg' width='920' height='{height}' viewBox='0 0 920 {height}' font-family='system-ui' font-size='13' role='img'><title>Qualified-event controller and datapath</title><rect width='100%' height='100%' fill='white'/><g fill='#193d38'><text x='12' y='22' font-size='17'>Qualified-event controller and datapath</text><text x='12' y='49'>Event / predicate decision outputs</text><text x='310' y='49'>Word data sources</text><text x='602' y='49'>Parallel state bank</text>"
+    );
+    for (idx, (id, state)) in registers.iter().enumerate() {
+        let y = 77 + 38 * idx;
+        let list = |field: &str| {
+            let all = rows(&state["writes"])
+                .map(|w| label(&w[field]))
+                .collect::<Vec<_>>();
+            let short = all.iter().take(3).cloned().collect::<Vec<_>>().join(", ");
+            (
+                if all.len() > 3 {
+                    format!("{short} …")
+                } else {
+                    short
+                },
+                all.join(", "),
+            )
+        };
+        let (en, all_en) = list("enable");
+        let (d, all_d) = list("data");
+        let kind = if state["constant_control_candidate"] == true {
+            "control"
+        } else {
+            "state"
+        };
+        let publication = match id.as_str() {
+            "G_DIR" => " → pad enable",
+            "G_DATA" => " → pad data",
+            _ => "",
+        };
+        write!(svg,"<g><title>{} enables [{}], data words [{}]; default holds Q</title><path d='M187 {y}h85 M470 {y}h108' fill='none' stroke='#278376'/><text x='12' y='{y}'>g: {}</text><text x='314' y='{y}'>d: {}</text><text x='600' y='{y}'>{} [{}] · {kind}{publication}</text></g>",esc(id), all_en,all_d,if en.is_empty(){"hold"}else{&en},d,esc(id),state["width"]).ok()?;
+    }
+    svg.push_str("</g></svg>");
+    Some(svg)
+}
+
 pub(super) fn write(dir: &Path, mut r: Value, inline: Option<&Path>) -> Result<()> {
     r["architecture"] = architecture::extract(&r["functions"]);
+    if let Some(rel) = r["functions"]["evidence"].get("event_relation") {
+        r["architecture"]["fsmd"] = super::fsmd::extract(rel)?;
+    }
     r["placements"] = architecture::placements(&r["allocation"]);
     let a = &r["architecture"];
     let over = &a["overview"];
@@ -380,6 +424,24 @@ pub(super) fn write(dir: &Path, mut r: Value, inline: Option<&Path>) -> Result<(
             rows(&rel["updates"]).count(),
             data(&rel["detectors"])
         )?;
+    }
+    let mut drawing = drawing;
+    if let Some(svg) = event_diagram(&a["fsmd"]) {
+        html.push_str("<p>Guard IDs address the shared decision graph. Data IDs address word operations on old state. Simultaneous transfers commit together.</p><details><summary>Controller equations, data ports and pad drivers</summary><pre>");
+        html.push_str(&data(&a["fsmd"]));
+        html.push_str(&data(&r["allocation"]["event_pad_interface"]));
+        html.push_str("</pre></details>");
+        // Stack the two independently scalable views in the standalone SVG.
+        let dimensions = |image:&str| -> Option<(usize,usize)> {
+            let v = image.split_once("viewBox=")?.1;
+            let end = v.chars().next()?;
+            let values = v[1..].split(end).next()?.split_whitespace().collect::<Vec<_>>();
+            Some((values.get(2)?.parse().ok()?,values.get(3)?.parse().ok()?))
+        };
+        if let (Some((w,h)),Some((sw,sh)))=(dimensions(&drawing),dimensions(&svg)) {
+            let stacked=svg.replacen("<svg ",&format!("<svg y='{h}' "),1);
+            drawing=format!("<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 {} {}'><title>Functional circuit and qualified-event transfers</title>{drawing}{stacked}</svg>",w.max(sw),h+sh);
+        }
     }
     let physical = rows(&r["allocation"]["configurations"])
         .filter(|c| c["integrated_state_cells"].is_array())
@@ -550,11 +612,13 @@ pub(super) fn write(dir: &Path, mut r: Value, inline: Option<&Path>) -> Result<(
             }
             if let Some(nets) = c["package_nets"].as_object().filter(|x| !x.is_empty()) {
                 if drawn.insert(method) {
-                    write!(
-                        html,
-                        "<details><summary>Physical wiring diagram</summary>{}</details>",
-                        package_diagram(nets)
-                    )?;
+                    if nets.len() <= 160 {
+                        write!(html,"<details><summary>Physical wiring diagram</summary>{}</details>",package_diagram(nets))?;
+                    } else {
+                        for chunk in nets.iter().collect::<Vec<_>>().chunks(64) {
+                            write!(html,"<details><summary>Package signals {} … {}</summary>{}</details>",esc(chunk[0].0),esc(chunk.last().unwrap().0),package_diagram(chunk.iter().copied()))?;
+                        }
+                    }
                 }
                 html.push_str("<details><summary>Package connections · shared net and physical terminals</summary><table><tr><th>Signal</th><th>Connected pins</th></tr>");
                 for (net, pins) in nets {

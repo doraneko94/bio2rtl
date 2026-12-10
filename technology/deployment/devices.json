@@ -625,7 +625,7 @@
       5500
     ],
     "resource": {
-      "model": "inverter",
+      "model": "inverter", "package":"DBV", "pins":{"NC":1,"A":2,"GND":3,"Y":4,"VCC":5},
       "lanes": 1
     }
   },
@@ -643,12 +643,19 @@
     "allocation_only": true,
     "function_description": "two-input AND"
   },
+  {"part": "SN74LVC00A", "source": "https://www.ti.com/lit/ds/symlink/sn74lvc00a.pdf", "manufacturer": "Texas Instruments", "io_mv": [2000, 3600], "allocation_only": true, "function_description": "4 independent NAND channels", "class": "fixed-function", "logic_sites": {"package": "PW", "fixed_truth": 7, "replicate_package": true, "supply_pins": {"VCC": 14, "GND": 7}, "sites": [{"name": "NAND1", "inputs": [1, 2], "output": 3}, {"name": "NAND2", "inputs": [4, 5], "output": 6}, {"name": "NAND3", "inputs": [9, 10], "output": 8}, {"name": "NAND4", "inputs": [12, 13], "output": 11}], "setting": "PW package, VCC at 3.3 V. Tie unused logic inputs to ground."}},
+  {"part": "SN74LVC02A", "source": "https://www.ti.com/lit/ds/symlink/sn74lvc02a.pdf", "manufacturer": "Texas Instruments", "io_mv": [2000, 3600], "allocation_only": true, "function_description": "4 independent NOR channels", "class": "fixed-function", "logic_sites": {"package": "PW", "fixed_truth": 1, "replicate_package": true, "supply_pins": {"VCC": 14, "GND": 7}, "sites": [{"name": "NOR1", "inputs": [2, 3], "output": 1}, {"name": "NOR2", "inputs": [5, 6], "output": 4}, {"name": "NOR3", "inputs": [8, 9], "output": 10}, {"name": "NOR4", "inputs": [11, 12], "output": 13}], "setting": "PW package, VCC at 3.3 V. Tie unused logic inputs to ground."}},
+  {"part": "SN74LVC04A", "source": "https://www.ti.com/lit/ds/symlink/sn74lvc04a.pdf", "manufacturer": "Texas Instruments", "io_mv": [2000, 3600], "allocation_only": true, "function_description": "6 independent NOT channels", "class": "fixed-function", "logic_sites": {"package": "PW", "fixed_truth": 1, "replicate_package": true, "supply_pins": {"VCC": 14, "GND": 7}, "sites": [{"name": "NOT1", "inputs": [1], "output": 2}, {"name": "NOT2", "inputs": [3], "output": 4}, {"name": "NOT3", "inputs": [5], "output": 6}, {"name": "NOT4", "inputs": [9], "output": 8}, {"name": "NOT5", "inputs": [11], "output": 10}, {"name": "NOT6", "inputs": [13], "output": 12}], "setting": "PW package, VCC at 3.3 V. Tie unused logic inputs to ground."}},
+  {"part": "SN74LVC08A", "source": "https://www.ti.com/lit/ds/symlink/sn74lvc08a.pdf", "manufacturer": "Texas Instruments", "io_mv": [2000, 3600], "allocation_only": true, "function_description": "4 independent AND channels", "class": "fixed-function", "logic_sites": {"package": "PW", "fixed_truth": 8, "replicate_package": true, "supply_pins": {"VCC": 14, "GND": 7}, "sites": [{"name": "AND1", "inputs": [1, 2], "output": 3}, {"name": "AND2", "inputs": [4, 5], "output": 6}, {"name": "AND3", "inputs": [9, 10], "output": 8}, {"name": "AND4", "inputs": [12, 13], "output": 11}], "setting": "PW package, VCC at 3.3 V. Tie unused logic inputs to ground."}},
+  {"part": "SN74LVC32A", "source": "https://www.ti.com/lit/ds/symlink/sn74lvc32a.pdf", "manufacturer": "Texas Instruments", "io_mv": [2000, 3600], "allocation_only": true, "function_description": "4 independent OR channels", "class": "fixed-function", "logic_sites": {"package": "PW", "fixed_truth": 14, "replicate_package": true, "supply_pins": {"VCC": 14, "GND": 7}, "sites": [{"name": "OR1", "inputs": [1, 2], "output": 3}, {"name": "OR2", "inputs": [4, 5], "output": 6}, {"name": "OR3", "inputs": [9, 10], "output": 8}, {"name": "OR4", "inputs": [12, 13], "output": 11}], "setting": "PW package, VCC at 3.3 V. Tie unused logic inputs to ground."}},
+  {"part": "SN74LVC86A", "source": "https://www.ti.com/lit/ds/symlink/sn74lvc86a.pdf", "manufacturer": "Texas Instruments", "io_mv": [2000, 3600], "allocation_only": true, "function_description": "4 independent XOR channels", "class": "fixed-function", "logic_sites": {"package": "PW", "fixed_truth": 6, "replicate_package": true, "supply_pins": {"VCC": 14, "GND": 7}, "sites": [{"name": "XOR1", "inputs": [1, 2], "output": 3}, {"name": "XOR2", "inputs": [4, 5], "output": 6}, {"name": "XOR3", "inputs": [9, 10], "output": 8}, {"name": "XOR4", "inputs": [12, 13], "output": 11}], "setting": "PW package, VCC at 3.3 V. Tie unused logic inputs to ground."}},
   {
     "part": "SN74LVC1G125",
     "source": "https://www.ti.com/lit/ds/symlink/sn74lvc1g125.pdf",
     "manufacturer": "Texas Instruments",
     "class": "fixed-function",
     "allocation_only": true,
+    "io_mv":[1650,5500], "resource":{"model":"tristate_buffer","package":"DBV","pins":{"OE_n":1,"A":2,"GND":3,"Y":4,"VCC":5},"disabled":"high impedance"},
     "function_description": "three-state buffer"
   },
   {
@@ -657,6 +664,7 @@
     "manufacturer": "Texas Instruments",
     "class": "fixed-function",
     "allocation_only": true,
+    "io_mv":[1650,5500], "resource":{"model":"open_drain_buffer","package":"DBV","pins":{"NC":1,"A":2,"GND":3,"Y":4,"VCC":5},"high_input":"high impedance","low_input":"drive low"},
     "function_description": "open-drain buffer"
   },
   {

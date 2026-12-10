@@ -11,6 +11,7 @@ mod cpu_paths;
 mod discrete_capture;
 mod factored_events;
 mod flash;
+mod fsmd;
 mod functional;
 mod groups;
 mod hierarchical;
@@ -164,7 +165,7 @@ fn events(dis: &Path, dir: &Path) -> Result<FunctionGraph> {
         .ok_or("missing guarded event rules")?;
     graph.evidence = json!({"event_relation":{
         "boundary":"Qualified GPIO events; all enabled transfers read the preceding architectural bank.",
-        "initialization":ir["startup"],"state":ir["architectural_registers"],"detectors":ir["scheduler_detectors"],
+        "initialization":ir["startup"],"state":ir["architectural_registers"],"detectors":ir["scheduler_detectors"],"scheduler":ir["scheduler_owned_sources"],"scheduler_circuit":crate::materialization::scheduler::Scheduler::read(&ir)?.circuit(),
         "classes":ir["event_classes"],"predicates":ir["predicate_basis"],
         "updates":rules.iter().filter(|r|r["operation"]!="HOLD").map(|r|json!({"event":r["event_class"],"target":r["target"],"guard":r["enable"],"next":r["outcome"],"source_transitions":r["source_transition_ids"]})).collect::<Vec<_>>(),
         "default_update":"hold previous value","relation_verification":ir["verification"],

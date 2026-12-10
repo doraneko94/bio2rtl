@@ -106,6 +106,24 @@ impl<'a> Scheduler<'a> {
     pub(crate) fn detector_names(&self) -> impl Iterator<Item = &'a str> + '_ {
         self.detectors.iter().map(|d| d.id)
     }
+    /// Port connections taken from the same detector definitions as the event simulator.
+    pub(crate) fn circuit(&self) -> Value {
+        let detect: Map<_,_> = self.detectors.iter().map(|d|(d.id,json!({
+            "history":d.source,"before":d.before,"input_bit":d.input.trailing_zeros(),"after":d.after,
+            "qualify":d.qualifiers.iter().map(|(mask,level)|[i64::from(mask.trailing_zeros()),*level]).collect::<Vec<_>>()
+        }))).collect();
+        let bank: Map<_,_> = self.rows.iter().map(|r|{
+            let id = r["id"].as_str().expect("validated scheduler id");
+            let update = if r["maintenance"]=="CAPTURE_GPIO_INPUT" {
+                json!({"capture_bit":r["input_bit"]})
+            } else {
+                json!({"hold_unless":self.detectors.iter().filter(|d|d.phase==Some(id)).map(|d|(d.id,d.after)).collect::<Map<_,_>>()})
+            };
+            (id,json!({"reset":r["initial_value"],"update":update}))
+        }).collect();
+        json!({"detect":detect,"bank":bank})
+    }
+
     pub(crate) fn values(&self, sched: &Registers, gpio: u32) -> Result<Vec<bool>> {
         self.detectors
             .iter()
