@@ -356,9 +356,13 @@ fn parts(c: &Value) -> String {
         .join(", ")
 }
 /// A row connects a symbolic write enable and shared data nets to one old-Q bank.
-fn event_diagram(net: &Value) -> Option<String> {
+fn event_diagram(net: &Value, pads: &Value) -> Option<String> {
     let registers = net["registers"].as_object()?;
-    let height = 95 + 38 * registers.len();
+    let detectors = net["scheduler_circuit"]["detect"].as_object()?;
+    let drivers: Vec<_> = rows(&pads["pads"])
+        .filter(|p| rows(&p["packages"]).next().is_some())
+        .collect();
+    let height = 155 + 38 * registers.len() + 24 * (detectors.len() + drivers.len());
     let mut svg = format!(
         "<svg xmlns='http://www.w3.org/2000/svg' width='920' height='{height}' viewBox='0 0 920 {height}' font-family='system-ui' font-size='13' role='img'><title>Qualified-event controller and datapath</title><rect width='100%' height='100%' fill='white'/><g fill='#193d38'><text x='12' y='22' font-size='17'>Qualified-event controller and datapath</text><text x='12' y='49'>Event / predicate decision outputs</text><text x='310' y='49'>Word data sources</text><text x='602' y='49'>Parallel state bank</text>"
     );
@@ -391,6 +395,51 @@ fn event_diagram(net: &Value) -> Option<String> {
             _ => "",
         };
         write!(svg,"<g><title>{} enables [{}], data words [{}]; default holds Q</title><path d='M187 {y}h85 M470 {y}h108' fill='none' stroke='#278376'/><text x='12' y='{y}'>g: {}</text><text x='314' y='{y}'>d: {}</text><text x='600' y='{y}'>{} [{}] · {kind}{publication}</text></g>",esc(id), all_en,all_d,if en.is_empty(){"hold"}else{&en},d,esc(id),state["width"]).ok()?;
+    }
+    let mut y = 96 + 38 * registers.len();
+    write!(
+        svg,
+        "<text x='12' y='{y}' font-weight='bold'>Event inputs and history</text>"
+    )
+    .ok()?;
+    for (id, det) in detectors {
+        y += 24;
+        let qualifiers = rows(&det["qualify"])
+            .map(|q| format!("GPIO{} = {}", q[0], q[1]))
+            .collect::<Vec<_>>();
+        write!(
+            svg,
+            "<text x='12' y='{y}'>{} = ({} = {}) and (GPIO{} = {}){}</text>",
+            esc(id),
+            esc(&label(&det["history"])),
+            det["before"],
+            det["input_bit"],
+            det["after"],
+            if qualifiers.is_empty() {
+                String::new()
+            } else {
+                format!(" and {}", qualifiers.join(" and "))
+            }
+        )
+        .ok()?;
+    }
+    y += 26;
+    write!(svg,"<text x='12' y='{y}' font-weight='bold'>Settled outputs after the parallel state update</text>").ok()?;
+    for pad in drivers {
+        y += 24;
+        let chips = rows(&pad["packages"])
+            .map(|p| esc(&label(&p["part"])))
+            .collect::<Vec<_>>();
+        write!(
+            svg,
+            "<text x='12' y='{y}'>G_DIR.Q[{}], G_DATA.Q[{}] → {} → {} · {}</text>",
+            pad["bit"],
+            pad["bit"],
+            chips.join(" → "),
+            esc(&label(&pad["sense"])),
+            esc(&label(&pad["driver"]))
+        )
+        .ok()?;
     }
     svg.push_str("</g></svg>");
     Some(svg)
@@ -426,7 +475,7 @@ pub(super) fn write(dir: &Path, mut r: Value, inline: Option<&Path>) -> Result<(
         )?;
     }
     let mut drawing = drawing;
-    if let Some(svg) = event_diagram(&a["fsmd"]) {
+    if let Some(svg) = event_diagram(&a["fsmd"], &r["allocation"]["event_pad_interface"]) {
         html.push_str("<p>Guard IDs address the shared decision graph. Data IDs address word operations on old state. Simultaneous transfers commit together.</p><details><summary>Controller equations, data ports and pad drivers</summary><pre>");
         html.push_str(&data(&a["fsmd"]));
         html.push_str(&data(&r["allocation"]["event_pad_interface"]));

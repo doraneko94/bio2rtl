@@ -4,6 +4,7 @@ use super::discrete_capture::{PackagePlan, Wires, bind_core, lanes, pins};
 use super::*;
 use crate::word_updates::gpio::cuts::Circuits;
 
+mod decoder;
 mod gates;
 mod whole;
 pub(super) use whole::configuration as whole_configuration;

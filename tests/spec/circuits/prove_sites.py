@@ -8,13 +8,14 @@ residual graph, not attributed to the selected part.
 from copy import deepcopy
 
 SITES = {
+    "SN74LVC1G386": {"XNOR": ([1,3],4)},
     "SN74LVC1G08": {"AND": ([1, 2], 4)},
     "AVR32DA28": {"CCL LUT0": ([22, 23, 24], 25), "CCL LUT1": ([2, 3, 4], 5)},
 }
 
 
 FIXED = {"SN74LVC1G08":8, "SN74LVC00A":7, "SN74LVC02A":1, "SN74LVC04A":1,
-         "SN74LVC08A":8, "SN74LVC32A":14, "SN74LVC86A":6}
+         "SN74LVC08A":8, "SN74LVC32A":14, "SN74LVC86A":6,"SN74LVC1G386":9}
 for part, fn in [("SN74LVC00A","NAND"),("SN74LVC02A","NOR"),("SN74LVC04A","NOT"),
                  ("SN74LVC08A","AND"),("SN74LVC32A","OR"),("SN74LVC86A","XOR")]:
     pins = [(1,2,3),(4,5,6),(9,10,8),(12,13,11)]
@@ -50,7 +51,9 @@ def physical_view(report, cfg):
         assert len(by_pin) == len(assignment["inputs"]) and list(by_pin) == pins[:len(by_pin)]
         numbered=assignment["pins"]
         assert numbered[str(output)]==f"n{root}"
-        assert numbered=={str(pin):f"n{net}" for pin,net in [*by_pin.items(),(output,root)]}
+        expected={str(pin):f"n{net}" for pin,net in [*by_pin.items(),(output,root)]}
+        if part=="SN74LVC1G386": expected["6"]="3V3"
+        assert numbered==expected
         table = assignment["TRUTH"] if part == "AVR32DA28" else FIXED[part]
         size = 1 << len(by_pin)
         for addr in range(1 << len(pins)):

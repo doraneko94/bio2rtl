@@ -632,9 +632,8 @@ fn place<'a>(
         return None;
     }
     *stage = json!({"operation":"find a functional product or hierarchy"});
-    if !dynamic && f.extra.is_empty() && f.used.is_empty() && f.plan.comparisons.is_empty() {
-        return None;
-    }
+    let residual_only =
+        !dynamic && f.extra.is_empty() && f.used.is_empty() && f.plan.comparisons.is_empty();
     f.plan.core.storage.extend(
         storage
             .into_iter()
@@ -647,6 +646,13 @@ fn place<'a>(
         &f.complements,
         device(parts, "common_select_mux")?["resource"]["lanes"].as_u64()? as usize,
     )?;
+    if residual_only
+        && !packed
+            .iter()
+            .any(|(p, _)| p["resource"]["model"] == "active_low_decoder")
+    {
+        return None;
+    }
     let mut cfg = super::super::discrete_capture::bind(
         &f.plan.core,
         match direct {
@@ -739,10 +745,23 @@ fn validate(rows: &[Value], parts: &[Value], inputs: &BTreeSet<usize>, pads: u32
     let mut loads = BTreeSet::new();
     for row in rows {
         let ic = parts.iter().find(|p| p["part"] == row["part"])?;
-        let gate_pins;
+        let mut gate_pins;
         let pinout = if let Some(supply) = ic["logic_sites"]["supply_pins"].as_object() {
             let sites = ic["logic_sites"]["sites"].as_array()?;
             gate_pins = json!({"VCC":supply["VCC"],"GND":supply["GND"],"A":sites.iter().flat_map(|s|s["inputs"].as_array().into_iter().flatten()).collect::<Vec<_>>(),"Y":sites.iter().map(|s|&s["output"]).collect::<Vec<_>>()});
+            if let Some(fixed) = ic["logic_sites"]["fixed_pins"].as_object() {
+                gate_pins["strap"] = json!(
+                    fixed
+                        .keys()
+                        .map(|p| p.parse::<u64>().ok())
+                        .collect::<Option<Vec<_>>>()?
+                );
+                for (id, net) in fixed {
+                    if row["pins"].get(id)? != net {
+                        return None;
+                    }
+                }
+            }
             gate_pins.as_object()?
         } else {
             ic["resource"]["pins"].as_object()?

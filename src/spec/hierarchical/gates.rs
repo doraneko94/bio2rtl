@@ -5,7 +5,7 @@ type Lane = (String, String, String);
 type CutGroups = BTreeMap<(u8, usize), Vec<(Vec<String>, String)>>;
 type Channels = BTreeMap<String, Vec<Lane>>;
 
-fn cut(
+pub(super) fn cut(
     s: &str,
     f: &str,
     t: &str,
@@ -51,6 +51,37 @@ fn cut(
 }
 
 pub(super) fn pack<'a>(
+    plan: &mut PackagePlan,
+    parts: &'a [Value],
+    complements: &BTreeMap<String, String>,
+    mux_width: usize,
+) -> Option<Vec<(&'a Value, Wires)>> {
+    let decoder = parts
+        .iter()
+        .find(|ic| allocation::supply(ic) && ic["resource"]["model"] == "active_low_decoder");
+    let mut candidate = plan.clone();
+    let decoded = decoder.and_then(|part| super::decoder::bind(&mut candidate, part, complements));
+    let mut best = pack_gates(plan, parts, complements, mux_width)?;
+    if let Some(mut chips) = decoded
+        && !chips.is_empty()
+    {
+        chips.extend(pack_gates(&mut candidate, parts, complements, mux_width)?);
+        let count = |p: &PackagePlan, n: usize| {
+            n + p
+                .selectors
+                .values()
+                .map(|g| g.len().div_ceil(mux_width))
+                .sum::<usize>()
+        };
+        if count(&candidate, chips.len()) < count(plan, best.len()) {
+            *plan = candidate;
+            best = chips;
+        }
+    }
+    Some(best)
+}
+
+fn pack_gates<'a>(
     plan: &mut PackagePlan,
     parts: &'a [Value],
     complements: &BTreeMap<String, String>,
@@ -126,6 +157,11 @@ pub(super) fn pack<'a>(
                 (layout["supply_pins"]["VCC"].as_u64()?, "3V3".into()),
                 (layout["supply_pins"]["GND"].as_u64()?, "GND".into()),
             ]);
+            if let Some(fixed) = layout["fixed_pins"].as_object() {
+                for (id, net) in fixed {
+                    w.insert(id.parse().ok()?, net.as_str()?.into());
+                }
+            }
             for (i, site) in sites.iter().enumerate() {
                 for (j, pin) in site["inputs"].as_array()?.iter().enumerate() {
                     w.insert(
@@ -185,6 +221,13 @@ pub(super) fn metrics(rows: &[Value], parts: &[Value]) -> Option<Value> {
             }
         } else {
             match res["model"].as_str()? {
+                "active_low_decoder" => {
+                    let (a, b, e) = (role("A")?, role("B")?, role("enable_n")?);
+                    for (j, y) in role("Y")?.into_iter().enumerate() {
+                        let i = j / 4;
+                        insert(y, vec![a[i], b[i], e[i]]);
+                    }
+                }
                 "common_select_mux" => {
                     let a = role("A")?;
                     let b = role("B")?;

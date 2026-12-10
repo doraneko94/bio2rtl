@@ -62,6 +62,14 @@ def miter(packages, mutate, state_width, publication_fault=False, aliases=None):
             for i,pin in enumerate([14,13,12,11]):
                 drive(name(pin),f"{q}[{i}]")
             drive(name(15),f"(&{q}) & {net(10)}")
+        elif part == "SN74LVC139A":
+            assert (name(8),name(16))==("GND","3V3")
+            for e,a,b,ys in ((1,2,3,[4,5,6,7]),(15,14,13,[12,11,10,9])):
+                for code,y in enumerate(ys):
+                    drive(name(y),f"({net(e)} || ({{{net(b)},{net(a)}}} != 2'd{code}))")
+        elif part == "SN74LVC1G386":
+            assert (name(2),name(5))==("GND","3V3")
+            drive(name(4),f"({net(1)} ^ {net(3)} ^ {net(6)})")
         elif part in ("SN74LVC00A","SN74LVC02A","SN74LVC04A","SN74LVC08A","SN74LVC32A","SN74LVC86A"):
             assert (name(7),name(14)) == ("GND","3V3")
             if part == "SN74LVC04A":

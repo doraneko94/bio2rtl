@@ -83,6 +83,11 @@ pub(super) fn configurations(c: &Circuits, db: &[Value]) -> Vec<Value> {
                     .map(|p| (p["pin"].to_string(), format!("n{}", p["net"])))
                     .collect::<BTreeMap<_, _>>();
                 connections.insert(site["output"].to_string(), format!("n{}", g["root"]));
+                if let Some(fixed) = model["fixed_pins"].as_object() {
+                    for (pin, net) in fixed {
+                        connections.insert(pin.clone(), net.as_str().unwrap().to_owned());
+                    }
+                }
                 row["pins"] = json!(connections);
                 row["unit"] = format!("U{}", row["package"]).into();
                 if model["fixed_truth"].is_null() {
