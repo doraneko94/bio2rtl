@@ -1,0 +1,21 @@
+schema = "bio2rtl-project-v1.1"
+name = "request_timeout"
+program = "program.dis"
+io = [
+  {name = "REQ", gpio = 0}, {name = "READY", gpio = 1},
+  {name = "LIMIT0", gpio = 8}, {name = "LIMIT1", gpio = 9},
+  {name = "LIMIT2", gpio = 10}, {name = "LIMIT3", gpio = 11},
+  {name = "LIMIT4", gpio = 12}, {name = "LIMIT5", gpio = 13},
+  {name = "LIMIT6", gpio = 14}, {name = "LIMIT7", gpio = 15},
+  {name = "BUSY", gpio = 24}, {name = "ACK", gpio = 25},
+  {name = "TIMEOUT", gpio = 26}
+]
+[clock]
+mode = "timing-equivalent"
+source = "time_ref"
+[timing]
+quantum_sampled = true
+bio_clock_hz = 1000000
+gpio_sync_bypass_mask = 0
+quantum_divider_raw = 8388608
+tolerance_ps = 0

@@ -1,0 +1,40 @@
+schema = "bio2rtl-project-v1.1"
+name = "uart_fifo"
+program = "program.dis"
+io = [
+  {name = "RX", gpio = 0},
+  {name = "PUSH", gpio = 1},
+  {name = "POP", gpio = 2},
+  {name = "HOST_TX0", gpio = 8},
+  {name = "HOST_TX1", gpio = 9},
+  {name = "HOST_TX2", gpio = 10},
+  {name = "HOST_TX3", gpio = 11},
+  {name = "HOST_TX4", gpio = 12},
+  {name = "HOST_TX5", gpio = 13},
+  {name = "HOST_TX6", gpio = 14},
+  {name = "HOST_TX7", gpio = 15},
+  {name = "HOST_RX0", gpio = 16},
+  {name = "HOST_RX1", gpio = 17},
+  {name = "HOST_RX2", gpio = 18},
+  {name = "HOST_RX3", gpio = 19},
+  {name = "HOST_RX4", gpio = 20},
+  {name = "HOST_RX5", gpio = 21},
+  {name = "HOST_RX6", gpio = 22},
+  {name = "HOST_RX7", gpio = 23},
+  {name = "TX", gpio = 24},
+  {name = "TX_FULL", gpio = 25},
+  {name = "RX_AVAIL", gpio = 26},
+  {name = "PUSH_OK", gpio = 27},
+  {name = "POP_OK", gpio = 28},
+  {name = "OVERRUN", gpio = 29},
+  {name = "FRAME_ERR", gpio = 30},
+]
+[clock]
+mode = "timing-equivalent"
+source = "time_ref"
+[timing]
+quantum_sampled = true
+bio_clock_hz = 4915200
+gpio_sync_bypass_mask = 0
+quantum_divider_raw = 33554432
+tolerance_ps = 0

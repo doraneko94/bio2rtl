@@ -1,0 +1,1787 @@
+[
+  {
+    "part": "Baochip-1x",
+    "class": "BIO",
+    "source": "https://github.com/baochip/baochip-1x",
+    "notes": "Native executable. Confirm loader, GPIO mapping, startup contract and pin timing on Baochip.",
+    "max_gpio": 32,
+    "instruction_ram_bytes_per_core": 4096
+  },
+  {
+    "part": "ATtiny402",
+    "class": "MCU",
+    "max_gpio": 6,
+    "source": "https://www.microchip.com/en-us/product/attiny402",
+    "io_mv": [
+      1800,
+      5500
+    ],
+    "notes": "Firmware and peripheral allocation required; confirm package multiplexing, response latency and loaded I/O.",
+    "pwm_timer": {
+      "name": "TCA0",
+      "mode": "SINGLE.WGMODE=SINGLESLOPE; CMPnEN=1; set PORTA.DIR for WO outputs",
+      "pins": [
+        "PA3 (SOIC8 pin 7, WO0)"
+      ],
+      "period_register": "PER",
+      "compare_registers": [
+        "CMP0"
+      ],
+      "bits": 16,
+      "source": "https://ww1.microchip.com/downloads/en/DeviceDoc/ATtiny202-204-402-404-406-DataSheet-DS40002318A.pdf",
+      "reference": "DS40002318A, 8-pin multiplexing and TCA single-slope mode",
+      "clock_setup": "Select CLK_PER = 1 MHz and DIV1, verify the board oscillator"
+    }
+  },
+  {
+    "part": "RP2040",
+    "class": "MCU-PIO",
+    "max_gpio": 30,
+    "source": "https://datasheets.raspberrypi.com/rp2040/rp2040-datasheet.pdf",
+    "notes": "PIO state machine or firmware design required; qualify pad voltage, service latency, reset and clock configuration.",
+    "io_mv": [
+      1800,
+      3300
+    ],
+    "resource": {
+      "model": "pio",
+      "unsigned_field_lane": true,
+      "cpu_core": "cortex-m0plus",
+      "blocks": 2,
+      "sm_per_block": 4,
+      "words_per_block": 32,
+      "reference": "Raspberry Pi datasheet, Programmable I/O and GPIO function select; PIO v0 instruction subset",
+      "pll_clock_hz": 120000000,
+      "pll_setup": "12 MHz XOSC; PLL_SYS REFDIV=1, FBDIV=100, POSTDIV1=5, POSTDIV2=2; wait for lock; switch clk_sys to PLL_SYS",
+      "pico_pwm_gpio_pairs_from_gp0": 8,
+      "sample_pwm": {
+        "slice": 0,
+        "channel": "A",
+        "gpio": 0,
+        "period_counts_max": 65536,
+        "integer_div_max": 255,
+        "source": "https://datasheets.raspberrypi.com/rp2040/rp2040-datasheet.pdf",
+        "reference": "GPIO function select, PWM and PIO WAIT GPIO. Read the PWM-driven pad through the enabled pad input with PIO input synchronization enabled."
+      }
+    },
+    "price_quotes": [
+      {
+        "currency": "USD",
+        "unit_price_micros": 800000,
+        "quantity": 500,
+        "date": "2026-12-09",
+        "package": "QFN56",
+        "order_code": "RP2040",
+        "source": "https://www.raspberrypi.com/news/rp2350-now-available-to-buy-a-high-performance-secure-microcontroller-for-your-next-project/",
+        "basis": "Raspberry Pi published reel pricing at launch",
+        "seller": "Raspberry Pi",
+        "price_type": "manufacturer published",
+        "minimum_order_quantity": 500
+      },
+      {
+        "currency": "USD",
+        "unit_price_micros": 700000,
+        "quantity": 3400,
+        "date": "2026-12-09",
+        "package": "QFN56",
+        "order_code": "RP2040",
+        "source": "https://www.raspberrypi.com/news/rp2350-now-available-to-buy-a-high-performance-secure-microcontroller-for-your-next-project/",
+        "basis": "Raspberry Pi published reel pricing at launch",
+        "seller": "Raspberry Pi",
+        "price_type": "manufacturer published",
+        "minimum_order_quantity": 3400
+      },
+      {
+        "currency": "USD",
+        "unit_price_micros": 760000,
+        "quantity": 100,
+        "date": "2026-12-10",
+        "package": "QFN56",
+        "order_code": "SC0914(13)",
+        "source": "https://www.digikey.com/en/products/detail/raspberry-pi/SC0914-13/14306010",
+        "basis": "DigiKey US cut tape, published tier",
+        "seller": "DigiKey US",
+        "price_type": "distributor listed",
+        "minimum_order_quantity": 1
+      }
+    ],
+    "assembled_module": {
+      "order_code": "SC0915",
+      "quantity": 2400,
+      "unit_price_micros": 4000020,
+      "currency": "USD",
+      "seller": "DigiKey US",
+      "basis": "2400 assembled boards on tape and reel",
+      "retrieved": "2026-12-10",
+      "includes": [
+        "MCU",
+        "QSPI boot flash",
+        "12 MHz crystal and load components",
+        "3.3 V regulator and decoupling",
+        "on-board reset and USB components"
+      ],
+      "excludes": [
+        "carrier PCB",
+        "carrier assembly",
+        "external product power supply",
+        "tax, freight and programming"
+      ],
+      "source": "https://www.digikey.com/en/products/detail/raspberry-pi/SC0915/13684020",
+      "design": "https://datasheets.raspberrypi.com/pico/pico-datasheet.pdf"
+    },
+    "minimum_board": {
+      "parts": {
+        "W25Q128JVSIQ TR": 1,
+        "ABM8-272-T3": 1,
+        "RC0402FR-071KL": 1,
+        "GRM1555C1H150JA01D": 2,
+        "CL05B104KO5NNNC": 10,
+        "CL05A105KO5NNNC": 2
+      },
+      "source": "https://datasheets.raspberrypi.com/rp2040/hardware-design-with-rp2040.pdf",
+      "scope": "Primary QSPI directly wired, populated 16 MiB reference flash, SWD-programmed, regulated 3.3 V input; crystal network and MCU/flash supply passives included. No USB connector or BOOTSEL switch. Board, assembly, taxes, handling and shipping excluded.",
+      "silicon_quote_note": "Listed cut-tape tier from one unit applies at 100; next published break is the 3400-unit reel"
+    }
+  },
+  {
+    "part": "RP2350A",
+    "class": "MCU-PIO",
+    "max_gpio": 30,
+    "source": "https://datasheets.raspberrypi.com/rp2350/rp2350-datasheet.pdf",
+    "notes": "PIO state machine or firmware design required; qualify pad voltage, service latency, reset and clock configuration.",
+    "io_mv": [
+      1800,
+      3300
+    ],
+    "resource": {
+      "model": "pio",
+      "unsigned_field_lane": true,
+      "cpu_core": "cortex-m33",
+      "blocks": 3,
+      "sm_per_block": 4,
+      "words_per_block": 32,
+      "reference": "Raspberry Pi datasheet, Programmable I/O and GPIO function select; PIO v0 instruction subset",
+      "pll_clock_hz": 120000000,
+      "pll_setup": "12 MHz XOSC; PLL_SYS REFDIV=1, FBDIV=100, POSTDIV1=5, POSTDIV2=2; wait for lock; switch clk_sys to PLL_SYS",
+      "pico_pwm_gpio_pairs_from_gp0": 8,
+      "sample_pwm": {
+        "slice": 0,
+        "channel": "A",
+        "gpio": 0,
+        "period_counts_max": 65536,
+        "integer_div_max": 255,
+        "source": "https://datasheets.raspberrypi.com/rp2350/rp2350-datasheet.pdf",
+        "reference": "GPIO function select, PWM and PIO WAIT GPIO. Read the PWM-driven pad through the enabled pad input with PIO input synchronization enabled."
+      }
+    },
+    "price_quotes": [
+      {
+        "currency": "USD",
+        "unit_price_micros": 900000,
+        "quantity": 500,
+        "date": "2026-12-09",
+        "package": "QFN60",
+        "order_code": "RP2350A",
+        "source": "https://www.raspberrypi.com/news/rp2350-now-available-to-buy-a-high-performance-secure-microcontroller-for-your-next-project/",
+        "basis": "Raspberry Pi published reel pricing at launch",
+        "seller": "Raspberry Pi",
+        "price_type": "manufacturer published",
+        "minimum_order_quantity": 500
+      },
+      {
+        "currency": "USD",
+        "unit_price_micros": 800000,
+        "quantity": 3400,
+        "date": "2026-12-09",
+        "package": "QFN60",
+        "order_code": "RP2350A",
+        "source": "https://www.raspberrypi.com/news/rp2350-now-available-to-buy-a-high-performance-secure-microcontroller-for-your-next-project/",
+        "basis": "Raspberry Pi published reel pricing at launch",
+        "seller": "Raspberry Pi",
+        "price_type": "manufacturer published",
+        "minimum_order_quantity": 3400
+      },
+      {
+        "currency": "USD",
+        "unit_price_micros": 1112400,
+        "quantity": 100,
+        "date": "2026-12-10",
+        "package": "QFN60",
+        "order_code": "SC1509(13)",
+        "source": "https://www.digikey.com/en/products/detail/raspberry-pi/SC1509-13/26241107",
+        "basis": "DigiKey US cut tape, published tier",
+        "seller": "DigiKey US",
+        "price_type": "distributor listed",
+        "minimum_order_quantity": 1
+      }
+    ],
+    "assembled_module": {
+      "order_code": "SC1631",
+      "quantity": 2400,
+      "unit_price_micros": 5000000,
+      "currency": "USD",
+      "seller": "DigiKey US",
+      "basis": "2400 assembled boards on tape and reel",
+      "retrieved": "2026-12-10",
+      "includes": [
+        "MCU",
+        "QSPI boot flash",
+        "12 MHz crystal and load components",
+        "3.3 V regulator and decoupling",
+        "on-board reset and USB components"
+      ],
+      "excludes": [
+        "carrier PCB",
+        "carrier assembly",
+        "external product power supply",
+        "tax, freight and programming"
+      ],
+      "source": "https://www.digikey.com/en/products/detail/raspberry-pi/SC1631/24627136",
+      "design": "https://datasheets.raspberrypi.com/pico/pico-2-datasheet.pdf"
+    },
+    "minimum_board": {
+      "parts": {
+        "W25Q128JVSIQ TR": 1,
+        "ABM8-272-T3": 1,
+        "RC0402FR-071KL": 1,
+        "GRM1555C1H150JA01D": 2,
+        "CL05B104KO5NNNC": 11,
+        "GRM155R60J475ME47D": 3,
+        "AOTA-B201610S3R3-101-T": 1,
+        "RC0402FR-0733RL": 1
+      },
+      "source": "https://datasheets.raspberrypi.com/rp2350/hardware-design-with-rp2350.pdf",
+      "scope": "Primary QSPI directly wired, populated 16 MiB reference flash, SWD-programmed, regulated 3.3 V input; crystal network and MCU/flash supply passives included. No USB connector or BOOTSEL switch. Board, assembly, taxes, handling and shipping excluded."
+    }
+  },
+  {
+    "part": "TCA9534",
+    "reset_register_bytes": {
+      "1": 255,
+      "2": 0,
+      "3": 255
+    },
+    "register_reference": "TI SCPS197D, Tables 5–7, reset Output Port, Polarity Inversion and Configuration",
+    "class": "fixed-function",
+    "source": "https://www.ti.com/product/TCA9534",
+    "interface": "I2C; 8 GPIO; input, output, polarity and configuration registers",
+    "io_mv": [
+      1650,
+      5500
+    ],
+    "properties": {
+      "address_7bit": [
+        32,
+        33,
+        34,
+        35,
+        36,
+        37,
+        38,
+        39
+      ],
+      "direction_register": [
+        3
+      ],
+      "output_register": [
+        1
+      ],
+      "input_register": [
+        0
+      ],
+      "id_register": [],
+      "reset_direction": [
+        "inputs"
+      ]
+    },
+    "adaptation": "Compare address straps A0–A2 and the host address, then check register offsets and power-up directions against the TCA9534 register map.",
+    "max_bus_hz": 400000,
+    "adaptable_properties": [
+      "address_7bit",
+      "direction_register",
+      "output_register",
+      "input_register",
+      "id_register",
+      "reset_direction"
+    ],
+    "direction_controlled_gpio": 8,
+    "fixed_signal_pins": 14,
+    "pinout_source": "https://www.ti.com/lit/ds/symlink/tca9534.pdf",
+    "behavior_family": "i2c-target"
+  },
+  {
+    "part": "MCP23008",
+    "reset_register_bytes": {
+      "0": 255,
+      "1": 0,
+      "2": 0,
+      "3": 0
+    },
+    "register_reference": "Microchip DS20001919F, Tables 1-2 and 1-3, reset IODIR, IPOL, GPINTEN and DEFVAL",
+    "class": "fixed-function",
+    "source": "https://www.microchip.com/en-us/product/MCP23008",
+    "interface": "I2C; 8 GPIO; device-specific register map",
+    "io_mv": [
+      1800,
+      5500
+    ],
+    "properties": {
+      "address_7bit": [
+        32,
+        33,
+        34,
+        35,
+        36,
+        37,
+        38,
+        39
+      ],
+      "direction_register": [
+        0
+      ],
+      "output_register": [
+        10
+      ],
+      "input_register": [
+        9
+      ],
+      "id_register": [],
+      "reset_direction": [
+        "inputs"
+      ]
+    },
+    "adaptation": "Compare address straps A0–A2 and the host address, then check GPIO/OLAT register accesses and reset behavior against the MCP23008 register map.",
+    "max_bus_hz": 1700000,
+    "notes": "1.7 MHz is a family ceiling subject to supply and datasheet conditions.",
+    "adaptable_properties": [
+      "address_7bit",
+      "direction_register",
+      "output_register",
+      "input_register",
+      "id_register",
+      "reset_direction"
+    ],
+    "direction_controlled_gpio": 8,
+    "fixed_signal_pins": 15,
+    "pinout_source": "https://ww1.microchip.com/downloads/en/DeviceDoc/MCP23008-MCP23S08-Data-Sheet-20001919F.pdf#page=2",
+    "behavior_family": "i2c-target"
+  },
+  {
+    "part": "SN74HC393",
+    "class": "fixed-function",
+    "source": "https://www.ti.com/product/SN74HC393",
+    "interface": "Dual binary ripple counter; clock polarity and reset phase require checking",
+    "io_mv": [
+      2000,
+      6000
+    ],
+    "properties": {
+      "divide_by": [
+        2,
+        4,
+        8,
+        16
+      ],
+      "active_edge": [
+        "falling"
+      ],
+      "prefix": [
+        ""
+      ],
+      "reset_output": [
+        0
+      ],
+      "cycle": [
+        "10",
+        "0110",
+        "00011110",
+        "0000000111111110"
+      ],
+      "high_fraction": [
+        "1/2"
+      ]
+    },
+    "adaptation": "Select a counter tap with the required ratio. Check edge polarity, waveform and reset phase before substitution.",
+    "adaptable_properties": [
+      "active_edge",
+      "cycle"
+    ],
+    "direction_controlled_gpio": 0,
+    "fixed_signal_pins": 12,
+    "pinout_source": "https://www.ti.com/lit/ds/symlink/sn74hc393.pdf",
+    "behavior_family": "edge-sequence",
+    "function_description": "dual negative-edge counter",
+    "resource": {
+      "model": "binary_counter",
+      "lanes": 2,
+      "width": 4,
+      "edge": "falling",
+      "reset": "asynchronous active high",
+      "settings": "Clear then release reset",
+      "package": "SOIC",
+      "reference": "Function table, pin configuration and timing requirements",
+      "cascade": {
+        "output_bit": 3,
+        "carry_edge": "falling",
+        "reset_to": 0,
+        "direction": "up",
+        "source": "https://www.ti.com/product/SN74HC393",
+        "scope": "Q_D falls at the 15 to 0 transition. Clock the following negative-edge section directly from Q_D."
+      }
+    }
+  },
+  {
+    "part": "xc7a35ticsg324-1L",
+    "class": "FPGA",
+    "source": "https://digilent.com/reference/programmable-logic/arty-a7/reference-manual",
+    "profile_io_mv": 3300,
+    "notes": "LVCMOS33 evaluation board profile. Other bank supplies or pinouts require a separate build.",
+    "max_gpio": 210,
+    "max_gpio_source": "https://docs.amd.com/api/khub/documents/2LByHkO~nSZXcei2D55fTg/content#page=3"
+  },
+  {
+    "part": "xc7a100tcsg324-1",
+    "class": "FPGA",
+    "source": "https://digilent.com/reference/programmable-logic/arty-a7/reference-manual",
+    "profile_io_mv": 3300,
+    "notes": "LVCMOS33 evaluation board profile. Other bank supplies or pinouts require a separate build.",
+    "max_gpio": 210,
+    "max_gpio_source": "https://docs.amd.com/api/khub/documents/2LByHkO~nSZXcei2D55fTg/content#page=3"
+  },
+  {
+    "part": "LFE5U-85F-6BG381C",
+    "class": "FPGA",
+    "source": "https://www.latticesemi.com/Products/FPGAandCPLD/ECP5",
+    "profile_io_mv": 3300,
+    "notes": "LVCMOS33 evaluation board profile. Other bank supplies or pinouts require a separate build.",
+    "max_gpio": 205,
+    "max_gpio_source": "https://www.latticesemi.com/-/media/LatticeSemi/Documents/DataSheets/ECP5/FPGA-DS-02012-3-0-ECP5-ECP5G-Family-Data-Sheet.ashx?document_id=50461#page=11"
+  },
+  {
+    "part": "TR-1um",
+    "class": "ASIC process",
+    "source": "https://github.com/OpenSUSI/TR-1um",
+    "interface": "Requires pad, reset, physical timing and fabrication signoff",
+    "notes": "Custom fabrication option. Standard-cell area excludes pads, routing, die margin and manufacturing cost."
+  },
+  {
+    "part": "SN74LV393A",
+    "source": "https://www.ti.com/lit/ds/symlink/sn74lv393a.pdf",
+    "manufacturer": "Texas Instruments",
+    "class": "fixed-function",
+    "allocation_only": true,
+    "function_description": "dual negative-edge counter",
+    "resource": {
+      "model": "binary_counter",
+      "lanes": 2,
+      "width": 4,
+      "edge": "falling",
+      "reset": "asynchronous active high",
+      "settings": "Clear then release reset",
+      "package": "SOIC",
+      "reference": "Function table, pin configuration and timing requirements",
+      "max_input_hz": 35000000,
+      "min_high_ns": 5,
+      "min_low_ns": 5,
+      "max_clk_q_ns": 26.5,
+      "threshold_mv_at_3300": [
+        990,
+        2310
+      ],
+      "timing_conditions": "SCLS457E sections 6.3, 6.7 and 6.10; 3.3 V +/-0.3 V, 50 pF, recommended operating temperature",
+      "package_channels": [
+        {
+          "CLK": 1,
+          "CLR": 2,
+          "Q": [
+            3,
+            4,
+            5,
+            6
+          ]
+        },
+        {
+          "CLK": 13,
+          "CLR": 12,
+          "Q": [
+            11,
+            10,
+            9,
+            8
+          ]
+        }
+      ],
+      "ground_pin": 7,
+      "supply_pin": 14,
+      "output_levels_mv_at_3300": [
+        100,
+        3200
+      ],
+      "dc_load_ua": 50,
+      "cascade": {
+        "output_bit": 3,
+        "carry_edge": "falling",
+        "reset_to": 0,
+        "direction": "up",
+        "source": "https://www.ti.com/lit/ds/symlink/sn74lv393a.pdf",
+        "scope": "Q_D falls at the 15 to 0 transition. Clock the following negative-edge section directly from Q_D."
+      },
+      "min_clk_q_ps": 1000
+    },
+    "io_mv": [
+      2000,
+      5500
+    ],
+    "price_quotes": [
+      {
+        "currency": "USD",
+        "unit_price_micros": 407200,
+        "quantity": 100,
+        "date": "2026-12-09",
+        "package": "SOIC14",
+        "order_code": "SN74LV393ADR",
+        "source": "https://www.digikey.com/en/products/detail/texas-instruments/SN74LV393ADR/382192",
+        "basis": "DigiKey US cut tape, published tier",
+        "seller": "DigiKey US",
+        "price_type": "distributor listed",
+        "minimum_order_quantity": 1
+      },
+      {
+        "currency": "USD",
+        "unit_price_micros": 362600,
+        "quantity": 500,
+        "date": "2026-12-09",
+        "package": "SOIC14",
+        "order_code": "SN74LV393ADR",
+        "source": "https://www.digikey.com/en/products/detail/texas-instruments/SN74LV393ADR/382192",
+        "basis": "DigiKey US cut tape, published tier",
+        "seller": "DigiKey US",
+        "price_type": "distributor listed",
+        "minimum_order_quantity": 1
+      },
+      {
+        "currency": "USD",
+        "unit_price_micros": 356800,
+        "quantity": 1000,
+        "date": "2026-12-09",
+        "package": "SOIC14",
+        "order_code": "SN74LV393ADR",
+        "source": "https://www.digikey.com/en/products/detail/texas-instruments/SN74LV393ADR/382192",
+        "basis": "DigiKey US cut tape, published tier",
+        "seller": "DigiKey US",
+        "price_type": "distributor listed",
+        "minimum_order_quantity": 1
+      },
+      {
+        "currency": "USD",
+        "unit_price_micros": 407200,
+        "quantity": 100,
+        "date": "2026-12-10",
+        "package": "SOIC14",
+        "order_code": "SN74LV393ADR",
+        "source": "https://www.digikey.com/en/products/detail/texas-instruments/SN74LV393ADR/382192",
+        "basis": "DigiKey US cut tape, published tier",
+        "seller": "DigiKey US",
+        "price_type": "distributor listed",
+        "minimum_order_quantity": 1
+      }
+    ]
+  },
+  {
+    "part": "SN74HC161",
+    "source": "https://www.ti.com/lit/ds/symlink/sn74hc161.pdf",
+    "manufacturer": "Texas Instruments",
+    "class": "fixed-function",
+    "allocation_only": true,
+    "function_description": "synchronous positive-edge counter",
+    "resource": {
+      "model": "binary_counter",
+      "lanes": 1,
+      "width": 4,
+      "edge": "rising",
+      "reset": "asynchronous active low",
+      "settings": "Keep LOAD_n, ENP and ENT high; tie A..D low; assert then release CLR_n",
+      "package": "SOIC",
+      "reference": "Function table, pin configuration and timing requirements"
+    },
+    "io_mv": [
+      2000,
+      6000
+    ]
+  },
+  {
+    "part": "SN74LV161A",
+    "source": "https://www.ti.com/lit/ds/symlink/sn74lv161a.pdf",
+    "manufacturer": "Texas Instruments",
+    "class": "fixed-function",
+    "allocation_only": true,
+    "function_description": "synchronous positive-edge counter",
+    "resource": {
+      "model": "binary_counter",
+      "lanes": 1,
+      "width": 4,
+      "edge": "rising",
+      "reset": "asynchronous active low",
+      "settings": "Keep LOAD_n, ENP and ENT high; tie A..D low; assert then release CLR_n",
+      "package": "SOIC",
+      "reference": "Function table, pin configuration and timing requirements",
+      "min_high_ns": 5,
+      "min_low_ns": 5,
+      "max_input_hz": 50000000,
+      "max_clk_q_ns": 18.5,
+      "timing_conditions": "SCLS404F p.8 and p.10, SN74LV161A, VCC=3.3 V +/-0.3 V, 50 pF, recommended temperature"
+    },
+    "io_mv": [
+      2000,
+      5500
+    ]
+  },
+  {
+    "part": "SN74LVC1G74",
+    "source": "https://www.ti.com/lit/ds/symlink/sn74lvc1g74.pdf",
+    "manufacturer": "Texas Instruments",
+    "class": "fixed-function",
+    "allocation_only": true,
+    "function_description": "D flip-flop with complementary outputs",
+    "io_mv": [
+      1650,
+      5500
+    ],
+    "resource": {
+      "model": "sample_or_toggle",
+      "lanes": 1,
+      "settings": "Positive CLK, PRE_n high, CLR_n low to initialize Q=0. D samples input or feeds back Q_n.",
+      "reference": "SCES794G, section 5 and function table",
+      "pins": {
+        "CLK": 1,
+        "D": 2,
+        "Q_n": 3,
+        "GND": 4,
+        "Q": 5,
+        "CLR_n": 6,
+        "PRE_n": 7,
+        "VCC": 8
+      },
+      "min_high_ps": 2700,
+      "min_low_ps": 2700,
+      "min_setup_ps": 1300,
+      "min_hold_ps": 1200,
+      "max_clk_q_ps": 8200,
+      "min_clk_q_ps": 2200,
+      "max_clock_hz": 175000000,
+      "timing_conditions": "SCES794G sections 6.6, 6.7 and fig.7-1; 3.3 V +/-0.3 V, 50 pF, -40 to 125 C, worst of Q/Q_n",
+      "orderable_example": "SN74LVC1G74DCUR",
+      "package": "VSSOP8 DCU",
+      "threshold_mv_at_3300": [
+        800,
+        2000
+      ],
+      "output_levels_mv_at_3300": [
+        100,
+        3200
+      ],
+      "dc_load_ua": 100
+    },
+    "price_quotes": [
+      {
+        "currency": "USD",
+        "unit_price_micros": 329800,
+        "quantity": 100,
+        "date": "2026-12-09",
+        "package": "VSSOP8 DCU",
+        "order_code": "SN74LVC1G74DCUR",
+        "source": "https://www.digikey.com/en/products/detail/texas-instruments/SN74LVC1G74DCUR/2195376",
+        "basis": "DigiKey US cut tape, published tier",
+        "seller": "DigiKey US",
+        "price_type": "distributor listed",
+        "minimum_order_quantity": 1
+      },
+      {
+        "currency": "USD",
+        "unit_price_micros": 292840,
+        "quantity": 500,
+        "date": "2026-12-09",
+        "package": "VSSOP8 DCU",
+        "order_code": "SN74LVC1G74DCUR",
+        "source": "https://www.digikey.com/en/products/detail/texas-instruments/SN74LVC1G74DCUR/2195376",
+        "basis": "DigiKey US cut tape, published tier",
+        "seller": "DigiKey US",
+        "price_type": "distributor listed",
+        "minimum_order_quantity": 1
+      },
+      {
+        "currency": "USD",
+        "unit_price_micros": 286110,
+        "quantity": 1000,
+        "date": "2026-12-09",
+        "package": "VSSOP8 DCU",
+        "order_code": "SN74LVC1G74DCUR",
+        "source": "https://www.digikey.com/en/products/detail/texas-instruments/SN74LVC1G74DCUR/2195376",
+        "basis": "DigiKey US cut tape, published tier",
+        "seller": "DigiKey US",
+        "price_type": "distributor listed",
+        "minimum_order_quantity": 1
+      },
+      {
+        "currency": "USD",
+        "unit_price_micros": 329800,
+        "quantity": 100,
+        "date": "2026-12-10",
+        "package": "VSSOP8 DCU",
+        "order_code": "SN74LVC1G74DCUR",
+        "source": "https://www.digikey.com/en/products/detail/texas-instruments/SN74LVC1G74DCUR/2195376",
+        "basis": "DigiKey US cut tape, published tier",
+        "seller": "DigiKey US",
+        "price_type": "distributor listed",
+        "minimum_order_quantity": 1
+      }
+    ]
+  },
+  {
+    "part": "SN74HC165",
+    "source": "https://www.ti.com/lit/ds/symlink/sn74hc165.pdf",
+    "manufacturer": "Texas Instruments",
+    "class": "fixed-function",
+    "allocation_only": true,
+    "function_description": "8-bit parallel-load serial shift register",
+    "io_mv": [
+      2000,
+      6000
+    ],
+    "resource": {
+      "model": "parallel_load_serial_out",
+      "width": 8,
+      "lanes": 1,
+      "load": "low",
+      "reference": "SCLS116H p.1, function table; 3.3 V speed uncharacterized"
+    }
+  },
+  {
+    "part": "SN74LV595A",
+    "source": "https://www.ti.com/lit/ds/symlink/sn74lv595a.pdf",
+    "manufacturer": "Texas Instruments",
+    "class": "fixed-function",
+    "allocation_only": true,
+    "function_description": "8-bit serial shift register and output latch",
+    "io_mv": [
+      2000,
+      5500
+    ],
+    "resource": {
+      "model": "shift_with_storage",
+      "width": 8,
+      "edge": "rising",
+      "lanes": 1,
+      "package": "SOIC16",
+      "pins": {
+        "SER": 14,
+        "RCLK": 12,
+        "SRCLK": 11,
+        "SRCLR_n": 10,
+        "OE_n": 13,
+        "Q": [
+          15,
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7
+        ]
+      },
+      "min_clock_high_ps": 6500,
+      "min_clock_low_ps": 6500,
+      "min_ser_setup_ps": 4500,
+      "reference": "SCLS414T section 6.7 and figure 8-1; 3.3 V +/-0.3 V, -40 to 125 C, tied clocks publish one shift later"
+    }
+  },
+  {
+    "part": "TLC555",
+    "source": "https://www.ti.com/lit/ds/symlink/tlc555.pdf",
+    "manufacturer": "Texas Instruments",
+    "class": "fixed-function",
+    "allocation_only": true,
+    "function_description": "RC oscillator / pulse generator",
+    "io_mv": [
+      2000,
+      15000
+    ],
+    "resource": {
+      "model": "rc_timer",
+      "lanes": 1,
+      "external_parts": [
+        "RA",
+        "RB",
+        "C in astable mode"
+      ],
+      "reference": "TLC555 Rev K p.1 and astable-mode application; 3.3 V RC tolerance and timing guarantee uncharacterized"
+    }
+  },
+  {
+    "part": "SN74LVC1G123",
+    "source": "https://www.ti.com/lit/ds/symlink/sn74lvc1g123.pdf",
+    "manufacturer": "Texas Instruments",
+    "class": "fixed-function",
+    "allocation_only": true,
+    "function_description": "retriggerable monostable",
+    "io_mv": [
+      1650,
+      5500
+    ],
+    "resource": {
+      "model": "retriggerable_one_shot",
+      "lanes": 1,
+      "threshold_mv_at_3300": [
+        800,
+        2000
+      ],
+      "min_trigger_ns": 3,
+      "external_parts": [
+        "Rext",
+        "Cext"
+      ],
+      "reference": "SCES586E sections 5.3, 5.6; 3.3 V +/-0.3 V, -40 to 125 C; RC width tolerance uncharacterized"
+    }
+  },
+  {
+    "part": "SN74LVC1G04",
+    "source": "https://www.ti.com/lit/ds/symlink/sn74lvc1g04.pdf",
+    "manufacturer": "Texas Instruments",
+    "class": "fixed-function",
+    "allocation_only": true,
+    "function_description": "inverter",
+    "io_mv": [
+      1650,
+      5500
+    ],
+    "resource": {
+      "model": "inverter",
+      "lanes": 1
+    }
+  },
+  {
+    "part": "SN74LVC1G08",
+    "source": "https://www.ti.com/lit/ds/symlink/sn74lvc1g08.pdf",
+    "manufacturer": "Texas Instruments",
+    "class": "fixed-function",
+    "allocation_only": true,
+    "function_description": "two-input AND"
+  },
+  {
+    "part": "SN74LVC1G125",
+    "source": "https://www.ti.com/lit/ds/symlink/sn74lvc1g125.pdf",
+    "manufacturer": "Texas Instruments",
+    "class": "fixed-function",
+    "allocation_only": true,
+    "function_description": "three-state buffer"
+  },
+  {
+    "part": "SN74LVC1G07",
+    "source": "https://www.ti.com/lit/ds/symlink/sn74lvc1g07.pdf",
+    "manufacturer": "Texas Instruments",
+    "class": "fixed-function",
+    "allocation_only": true,
+    "function_description": "open-drain buffer"
+  },
+  {
+    "part": "LTC6900",
+    "source": "https://www.analog.com/media/en/technical-documentation/data-sheets/6900fa.pdf",
+    "manufacturer": "Analog Devices",
+    "class": "oscillator",
+    "allocation_only": true,
+    "io_mv": [
+      2700,
+      5500
+    ],
+    "resource": {
+      "model": "resistor_clock",
+      "lanes": 1,
+      "nominal_hz": 100000,
+      "reference": "6900fa pp.1-3; nominal design point. Resistor tolerance, temperature, startup, phase and clock error apply.",
+      "oscillator_hz_ohm": 200000000000,
+      "div_choices": [
+        {
+          "factor": 100,
+          "min_half_cycle_percent": 49,
+          "pin": "V+"
+        },
+        {
+          "factor": 10,
+          "min_half_cycle_percent": 49,
+          "pin": "open"
+        },
+        {
+          "factor": 1,
+          "min_half_cycle_percent": 45,
+          "pin": "GND"
+        }
+      ],
+      "rset_range_ohm": [
+        20000,
+        400000
+      ],
+      "pins": {
+        "VCC": 1,
+        "GND": 2,
+        "SET": 3,
+        "DIV": 4,
+        "OUT": 5
+      }
+    },
+    "price_quotes": [
+      {
+        "currency": "USD",
+        "unit_price_micros": 4358400,
+        "quantity": 100,
+        "date": "2026-12-09",
+        "package": "TSOT-23-5",
+        "order_code": "LTC6900CS5#TRMPBF",
+        "source": "https://www.digikey.com/en/products/detail/analog-devices-inc/LTC6900CS5-TRMPBF/1115937",
+        "basis": "DigiKey US cut tape, published tier",
+        "seller": "DigiKey US",
+        "price_type": "distributor listed",
+        "minimum_order_quantity": 1
+      },
+      {
+        "currency": "USD",
+        "unit_price_micros": 4031000,
+        "quantity": 500,
+        "date": "2026-12-09",
+        "package": "TSOT-23-5",
+        "order_code": "LTC6900CS5#TRMPBF",
+        "source": "https://www.digikey.com/en/products/detail/analog-devices-inc/LTC6900CS5-TRMPBF/1115937",
+        "basis": "DigiKey US tape and reel, published tier",
+        "seller": "DigiKey US",
+        "price_type": "distributor listed",
+        "minimum_order_quantity": 500
+      },
+      {
+        "currency": "USD",
+        "unit_price_micros": 3929630,
+        "quantity": 1000,
+        "date": "2026-12-09",
+        "package": "TSOT-23-5",
+        "order_code": "LTC6900CS5#TRMPBF",
+        "source": "https://www.digikey.com/en/products/detail/analog-devices-inc/LTC6900CS5-TRMPBF/1115937",
+        "basis": "DigiKey US tape and reel, published tier",
+        "seller": "DigiKey US",
+        "price_type": "distributor listed",
+        "minimum_order_quantity": 500
+      },
+      {
+        "currency": "USD",
+        "unit_price_micros": 4358400,
+        "quantity": 100,
+        "date": "2026-12-10",
+        "package": "TSOT-23-5",
+        "order_code": "LTC6900CS5#TRMPBF",
+        "source": "https://www.digikey.com/en/products/detail/analog-devices-inc/LTC6900CS5-TRMPBF/1115937",
+        "basis": "DigiKey US cut tape, published tier",
+        "seller": "DigiKey US",
+        "price_type": "distributor listed",
+        "minimum_order_quantity": 1
+      }
+    ]
+  },
+  {
+    "part": "PCA9685",
+    "source": "https://www.nxp.com/docs/en/data-sheet/PCA9685.pdf",
+    "manufacturer": "NXP",
+    "class": "fixed-function",
+    "allocation_only": true,
+    "function_description": "16 PWM channels share one frequency, 12-bit duty",
+    "io_mv": [
+      2300,
+      5500
+    ],
+    "resource": {
+      "model": "i2c_pwm_controller",
+      "lanes": 16,
+      "width": 12,
+      "shared_period": true,
+      "typical_frequency_hz": [
+        24,
+        1526
+      ],
+      "reference": "NXP PCA9685 general description p.1; range typical, requires I2C initialization"
+    }
+  },
+  {
+    "part": "AVR32DA28",
+    "source": "https://www.microchip.com/en-us/product/avr32da28",
+    "manufacturer": "Microchip",
+    "class": "MCU",
+    "allocation_only": true,
+    "io_mv": [
+      1800,
+      5500
+    ],
+    "pwm_timer": {
+      "name": "TCA0",
+      "mode": "PORTMUX.TCAROUTEA=PORTA; SINGLE.WGMODE=SINGLESLOPE; enable corresponding WO outputs",
+      "pins": [
+        "PA0 (SOIC28 pin 22, WO0)",
+        "PA1 (SOIC28 pin 23, WO1)",
+        "PA2 (SOIC28 pin 24, WO2)"
+      ],
+      "period_register": "PER",
+      "compare_registers": [
+        "CMP0",
+        "CMP1",
+        "CMP2"
+      ],
+      "bits": 16,
+      "reference": "AVR DA datasheet I/O Multiplexing section 3.1 and PORTMUX.TCAROUTEA",
+      "source": "https://onlinedocs.microchip.com/oxy/GUID-16F5E27A-59F0-45F6-A80B-11D134E7327C-en-US-16/GUID-A7F733C9-DB47-4648-90B3-75618ED282E0.html",
+      "clock_setup": "Set CLK_PER to 1 MHz, timer DIV1"
+    },
+    "sample_port": {
+      "backend": "avr_tca",
+      "clock_hz": 4000000,
+      "package": "SOIC28",
+      "pa0_up_pins": [
+        22,
+        23,
+        24,
+        25,
+        26,
+        27,
+        28,
+        1
+      ],
+      "source": "https://onlinedocs.microchip.com/oxy/GUID-16F5E27A-59F0-45F6-A80B-11D134E7327C-en-US-16/GUID-A7F733C9-DB47-4648-90B3-75618ED282E0.html",
+      "supply_pairs_vdd_gnd": [
+        [
+          14,
+          15
+        ],
+        [
+          20,
+          21
+        ]
+      ],
+      "external_components": [
+        {
+          "part": "bypass capacitor",
+          "capacitance_nf": 100,
+          "quantity": 2
+        },
+        {
+          "part": "bypass capacitor",
+          "capacitance_pf": 4700,
+          "quantity": 2
+        }
+      ],
+      "supply_source": "https://ww1.microchip.com/downloads/en/DeviceDoc/AVR32DA28-32-48-Data-Sheet-40002228B.pdf#page=19",
+      "supply_conditions": "Regulated 3.3 V carrier supply within ramp specification, short local bypass paths. Internal oscillator and embedded flash. Programming header, carrier, assembly and optional reset switch excluded."
+    },
+    "price_quotes": [
+      {
+        "currency": "USD",
+        "unit_price_micros": 1170000,
+        "quantity": 100,
+        "date": "2026-12-10",
+        "package": "SOIC28",
+        "order_code": "AVR32DA28-I/SO",
+        "source": "https://www.digikey.com/en/products/detail/microchip-technology/AVR32DA28-I-SO/12396889",
+        "basis": "DigiKey US tube, published tier",
+        "seller": "DigiKey US",
+        "price_type": "distributor listed",
+        "minimum_order_quantity": 1
+      }
+    ]
+  },
+  {
+    "part": "STM32G031K8",
+    "source": "https://www.st.com/en/microcontrollers-microprocessors/stm32g031k8.html",
+    "manufacturer": "STMicroelectronics",
+    "class": "MCU",
+    "allocation_only": true,
+    "io_mv": [
+      1700,
+      3600
+    ],
+    "pulse_capture": {
+      "timer": "TIM2",
+      "pin": "PA0 AF2 TIM2_CH1",
+      "kernel_hz": 16000000,
+      "prescaler_modulus": 65536,
+      "counter_bits": 32,
+      "mode": "Select 16 MHz timer kernel. TI1FP1 rising reset trigger (TS=TI1FP1, SMS=Reset), CC1S=01, CC1P=0, CC2S=10, CC2P=1, IC prescalers DIV1, CC1E=CC2E=CEN=1. Read CCR2 after falling input; capture overrun requires service.",
+      "source": [
+        "https://www.st.com/resource/en/datasheet/stm32g031k8.pdf",
+        "https://www.st.com/resource/en/reference_manual/rm0444-stm32g0x1-advanced-armbased-32bit-mcus-stmicroelectronics.pdf"
+      ]
+    },
+    "pwm_timer": {
+      "name": "TIM3",
+      "mode": "Edge-aligned upcount; PWM mode 1; CCxE=1, active high, AFR=AF1",
+      "pins": [
+        "PA6 (LQFP32, CH1)",
+        "PA7 (LQFP32, CH2)"
+      ],
+      "period_register": "ARR",
+      "compare_registers": [
+        "CCR1",
+        "CCR2"
+      ],
+      "bits": 16,
+      "reference": "DS12992 rev 4, tables 11 and 13; RM0444 general-purpose timers",
+      "source": "https://www.st.com/resource/en/datasheet/stm32g031k8.pdf",
+      "clock_setup": "Select a 16 MHz TIM3 kernel clock; PSC=15 and issue update before launch"
+    },
+    "additional_pwm_timers": [
+      {
+        "name": "TIM1",
+        "mode": "Edge-aligned PWM mode 1, CC1E=1, BDTR.MOE=1; PA8 AF2",
+        "pins": [
+          "PA8 (LQFP32, CH1)"
+        ],
+        "period_register": "ARR",
+        "compare_registers": [
+          "CCR1"
+        ],
+        "bits": 16,
+        "reference": "DS12992 rev 4, table 13 PA8 AF2 TIM1_CH1; RM0444 advanced-control timer",
+        "source": "https://www.st.com/resource/en/datasheet/stm32g031k8.pdf",
+        "clock_setup": "Select 16 MHz TIM1 kernel clock, PSC=15. Generate UG before writing initial CNT."
+      }
+    ],
+    "sample_port": {
+      "backend": "stm32_tim3",
+      "clock_hz": 16000000,
+      "package": "LQFP32",
+      "pa0_up_pins": [
+        7,
+        8,
+        9,
+        10,
+        11,
+        12,
+        13,
+        14
+      ],
+      "source": "https://www.st.com/resource/en/datasheet/stm32g031k8.pdf",
+      "supply_pairs_vdd_gnd": [
+        [
+          4,
+          5
+        ]
+      ],
+      "external_components": [
+        {
+          "part": "bypass capacitor",
+          "capacitance_nf": 100,
+          "quantity": 1
+        },
+        {
+          "part": "bypass capacitor",
+          "capacitance_nf": 4700,
+          "quantity": 1
+        }
+      ],
+      "supply_source": "https://www.st.com/resource/en/datasheet/stm32g031k8.pdf#page=44",
+      "supply_conditions": "Regulated 3.3 V carrier supply within ramp specification, short local bypass paths. Internal oscillator and embedded flash. Programming header, carrier, assembly and optional reset switch excluded."
+    },
+    "price_quotes": [
+      {
+        "currency": "USD",
+        "unit_price_micros": 1524900,
+        "quantity": 100,
+        "date": "2026-12-10",
+        "package": "LQFP32",
+        "order_code": "STM32G031K8T6TR",
+        "source": "https://www.digikey.com/en/products/detail/stmicroelectronics/STM32G031K8T6TR/18085729",
+        "basis": "DigiKey US cut tape, published tier",
+        "seller": "DigiKey US",
+        "price_type": "distributor listed",
+        "minimum_order_quantity": 1
+      }
+    ]
+  },
+  {
+    "part": "SN74LV273A",
+    "manufacturer": "Texas Instruments",
+    "source": "https://www.ti.com/lit/ds/symlink/sn74lv273a.pdf",
+    "allocation_only": true,
+    "io_mv": [
+      2000,
+      5500
+    ],
+    "class": "fixed-function",
+    "resource": {
+      "model": "positive_d_register",
+      "lanes": 8,
+      "package": "PW TSSOP-20",
+      "pins": {
+        "D": [
+          3,
+          4,
+          7,
+          8,
+          13,
+          14,
+          17,
+          18
+        ],
+        "Q": [
+          2,
+          5,
+          6,
+          9,
+          12,
+          15,
+          16,
+          19
+        ],
+        "CLK": 11,
+        "CLR_n": 1,
+        "VCC": 20,
+        "GND": 10
+      },
+      "reference": "SCLS399O sections 5 and 8.3, positive edge, common asynchronous active-low clear, no preset or complementary output. Tie unused D inputs to GND.",
+      "timing": {
+        "conditions": "SCLS399O sections 6.7, 6.10; VCC 3.3 V +/-0.3 V, -40 to 85 C, output load 50 pF",
+        "min_clock_high_low_ps": 6500,
+        "min_clear_low_ps": 6000,
+        "min_setup_ps": 6500,
+        "min_hold_ps": 1000,
+        "clear_release_before_clock_ps": 2500,
+        "min_clk_q_ps": 1000,
+        "max_clk_q_ps": 19500,
+        "max_clock_hz": 45000000
+      }
+    },
+    "price_quotes": [
+      {
+        "currency": "USD",
+        "unit_price_micros": 448900,
+        "quantity": 100,
+        "date": "2026-12-09",
+        "package": "TSSOP20 PW",
+        "order_code": "SN74LV273APWR",
+        "source": "https://www.digikey.com/en/products/detail/texas-instruments/SN74LV273APWR/374718",
+        "basis": "DigiKey US cut tape, published tier",
+        "seller": "DigiKey US",
+        "price_type": "distributor listed",
+        "minimum_order_quantity": 1
+      },
+      {
+        "currency": "USD",
+        "unit_price_micros": 395720,
+        "quantity": 1000,
+        "date": "2026-12-09",
+        "package": "TSSOP20 PW",
+        "order_code": "SN74LV273APWR",
+        "source": "https://www.digikey.com/en/products/detail/texas-instruments/SN74LV273APWR/374718",
+        "basis": "DigiKey US cut tape, published tier",
+        "seller": "DigiKey US",
+        "price_type": "distributor listed",
+        "minimum_order_quantity": 1
+      },
+      {
+        "currency": "USD",
+        "unit_price_micros": 400360,
+        "quantity": 500,
+        "date": "2026-12-09",
+        "package": "TSSOP20 PW",
+        "order_code": "SN74LV273APWR",
+        "source": "https://www.digikey.com/en/products/detail/texas-instruments/SN74LV273APWR/374718",
+        "basis": "DigiKey US cut tape, published tier",
+        "seller": "DigiKey US",
+        "price_type": "distributor listed",
+        "minimum_order_quantity": 1
+      },
+      {
+        "currency": "USD",
+        "unit_price_micros": 448900,
+        "quantity": 100,
+        "date": "2026-12-10",
+        "package": "TSSOP20 PW",
+        "order_code": "SN74LV273APWR",
+        "source": "https://www.digikey.com/en/products/detail/texas-instruments/SN74LV273APWR/374718",
+        "basis": "DigiKey US cut tape, published tier",
+        "seller": "DigiKey US",
+        "price_type": "distributor listed",
+        "minimum_order_quantity": 1
+      }
+    ]
+  },
+  {
+    "part": "SN74LV157A",
+    "manufacturer": "Texas Instruments",
+    "source": "https://www.ti.com/lit/ds/symlink/sn74lv157a.pdf",
+    "allocation_only": true,
+    "io_mv": [
+      2000,
+      5500
+    ],
+    "class": "fixed-function",
+    "resource": {
+      "model": "common_select_mux",
+      "lanes": 4,
+      "package": "D SOIC-16",
+      "pins": {
+        "A": [
+          2,
+          5,
+          11,
+          14
+        ],
+        "B": [
+          3,
+          6,
+          10,
+          13
+        ],
+        "Y": [
+          4,
+          7,
+          9,
+          12
+        ],
+        "select": 1,
+        "enable_n": 15,
+        "VCC": 16,
+        "GND": 8
+      },
+      "max_data_y_ps": 15000,
+      "max_select_y_ps": 19000,
+      "reference": "SCLS397G tables 5-1, 6.7 and 8-1; 3.3 V +/- 0.3 V, -40 to 85 C, 50 pF.",
+      "min_input_y_ps": 1000
+    },
+    "price_quotes": [
+      {
+        "currency": "USD",
+        "unit_price_micros": 550300,
+        "quantity": 100,
+        "date": "2026-12-10",
+        "package": "SOIC16",
+        "order_code": "SN74LV157ADR",
+        "source": "https://www.digikey.com/en/products/detail/texas-instruments/SN74LV157ADR/380099",
+        "basis": "DigiKey US cut tape, published tier",
+        "seller": "DigiKey US",
+        "price_type": "distributor listed",
+        "minimum_order_quantity": 1
+      }
+    ]
+  },
+  {
+    "part": "SN74LVC574A",
+    "class": "fixed-function",
+    "allocation_only": true,
+    "manufacturer": "Texas Instruments",
+    "source": "https://www.ti.com/lit/ds/symlink/sn74lvc574a.pdf",
+    "io_mv": [
+      1650,
+      3600
+    ],
+    "resource": {
+      "model": "tristate_output_register",
+      "lanes": 8,
+      "package": "PW TSSOP20",
+      "pins": {
+        "OE_n": 1,
+        "D": [
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9
+        ],
+        "GND": 10,
+        "CLK": 11,
+        "Q": [
+          19,
+          18,
+          17,
+          16,
+          15,
+          14,
+          13,
+          12
+        ],
+        "VCC": 20
+      },
+      "reference": "SCAS301R, pin functions and function table; positive edge, active-low output enable, no reset.",
+      "timing": {
+        "conditions": "SCAS301R pp. 7-9, 3.3 V +/-0.3 V, -40 to 85 C, CL=50 pF",
+        "min_clock_high_low_ps": 3300,
+        "min_setup_ps": 2000,
+        "min_hold_ps": 1500,
+        "min_clk_q_ps": 2200,
+        "max_clk_q_ps": 7000,
+        "max_oe_q_ps": 7500,
+        "max_clock_hz": 150000000
+      }
+    },
+    "price_quotes": [
+      {
+        "currency": "USD",
+        "unit_price_micros": 478200,
+        "quantity": 100,
+        "date": "2026-12-10",
+        "package": "TSSOP20",
+        "order_code": "SN74LVC574APWR",
+        "source": "https://www.digikey.com/en/products/detail/texas-instruments/SN74LVC574APWR/377531",
+        "basis": "DigiKey US cut tape, published tier",
+        "seller": "DigiKey US",
+        "price_type": "distributor listed",
+        "minimum_order_quantity": 1
+      }
+    ]
+  },
+  {
+    "part": "MCP100T-300I/TT",
+    "class": "supervisor",
+    "allocation_only": true,
+    "manufacturer": "Microchip",
+    "source": "https://ww1.microchip.com/downloads/en/devicedoc/11187f.pdf",
+    "io_mv": [
+      1000,
+      5500
+    ],
+    "resource": {
+      "model": "active_low_por",
+      "package": "TT SOT-23-3",
+      "pins": {
+        "RESET_n": 1,
+        "VCC": 2,
+        "GND": 3
+      },
+      "reference": "DS11187F package diagram and -300 threshold option"
+    },
+    "price_quotes": [
+      {
+        "currency": "USD",
+        "unit_price_micros": 320000,
+        "quantity": 100,
+        "date": "2026-12-10",
+        "package": "SOT-23-3",
+        "order_code": "MCP100T-300I/TT",
+        "source": "https://www.digikey.com/en/products/detail/microchip-technology/MCP100T-300I-TT/319327",
+        "basis": "DigiKey US cut tape, published tier",
+        "seller": "DigiKey US",
+        "price_type": "distributor listed",
+        "minimum_order_quantity": 1
+      }
+    ]
+  },
+  {
+    "part": "885012206046",
+    "source": "https://www.digikey.com/en/products/detail/w%C3%BCrth-elektronik/885012206046/5454592",
+    "allocation_only": true,
+    "class": "passive",
+    "passive": {
+      "capacitance_nf": 100
+    },
+    "price_quotes": [
+      {
+        "currency": "USD",
+        "unit_price_micros": 20200,
+        "quantity": 100,
+        "date": "2026-12-10",
+        "package": "0603",
+        "order_code": "885012206046",
+        "source": "https://www.digikey.com/en/products/detail/w%C3%BCrth-elektronik/885012206046/5454592",
+        "basis": "DigiKey US cut tape, published tier",
+        "seller": "DigiKey US",
+        "price_type": "distributor listed",
+        "minimum_order_quantity": 1
+      }
+    ]
+  },
+  {
+    "part": "RC0603FR-0720KL",
+    "source": "https://www.digikey.com/en/products/detail/yageo/RC0603FR-0720KL/729987",
+    "allocation_only": true,
+    "class": "passive",
+    "passive": {
+      "resistance_ohm": 20000
+    },
+    "price_quotes": [
+      {
+        "currency": "USD",
+        "unit_price_micros": 12200,
+        "quantity": 100,
+        "date": "2026-12-10",
+        "package": "0603",
+        "order_code": "RC0603FR-0720KL",
+        "source": "https://www.digikey.com/en/products/detail/yageo/RC0603FR-0720KL/729987",
+        "basis": "DigiKey US cut tape, published tier",
+        "seller": "DigiKey US",
+        "price_type": "distributor listed",
+        "minimum_order_quantity": 1
+      }
+    ]
+  },
+  {
+    "part": "C2012X7R1C475K125AB",
+    "class": "passive",
+    "passive": {
+      "capacitance_nf": 4700
+    },
+    "price_quotes": [
+      {
+        "currency": "USD",
+        "unit_price_micros": 113800,
+        "quantity": 100,
+        "date": "2026-12-10",
+        "package": "0805",
+        "order_code": "C2012X7R1C475K125AB",
+        "source": "https://www.digikey.com/en/products/detail/tdk/C2012X7R1C475K125AB/2619221",
+        "basis": "DigiKey US cut tape, published tier",
+        "seller": "DigiKey US",
+        "price_type": "distributor listed",
+        "minimum_order_quantity": 1
+      }
+    ],
+    "allocation_only": true,
+    "source": "https://www.digikey.com/en/products/detail/tdk/C2012X7R1C475K125AB/2619221"
+  },
+  {
+    "part": "GCJ188R71H472KA01D",
+    "class": "passive",
+    "passive": {
+      "capacitance_pf": 4700
+    },
+    "price_quotes": [
+      {
+        "currency": "USD",
+        "unit_price_micros": 44500,
+        "quantity": 100,
+        "date": "2026-12-10",
+        "package": "0603",
+        "order_code": "GCJ188R71H472KA01D",
+        "source": "https://www.digikey.com/en/products/detail/murata-electronics/GCJ188R71H472KA01D/2782209",
+        "basis": "DigiKey US cut tape, published tier",
+        "seller": "DigiKey US",
+        "price_type": "distributor listed",
+        "minimum_order_quantity": 1
+      }
+    ],
+    "allocation_only": true,
+    "source": "https://www.digikey.com/en/products/detail/murata-electronics/GCJ188R71H472KA01D/2782209"
+  },
+  {
+    "part": "W25Q16JVSNIQ TR",
+    "allocation_only": true,
+    "class": "assembly component",
+    "source": "https://www.mouser.com/catalog/specsheets/Winbond%20Electronics%20Corporation_08-25-2025_W25Q16JV.pdf",
+    "boot_flash": {
+      "interface": "W25Q-JV 3.3 V 24-bit QSPI 03h/EBh",
+      "bytes": 2097152,
+      "sector_bytes": 4096,
+      "package_note": "Use the SN 150-mil SOIC footprint. The SRAM service clock and crystal network are unchanged."
+    },
+    "price_quotes": [
+      {
+        "currency": "USD",
+        "unit_price_micros": 1640100,
+        "quantity": 100,
+        "date": "2026-12-10",
+        "package": "SOIC-8 150 mil",
+        "order_code": "W25Q16JVSNIQ TR",
+        "source": "https://www.digikey.com/en/products/detail/winbond-electronics/W25Q16JVSNIQ-TR/6193780",
+        "basis": "DigiKey US cut tape, published tier",
+        "seller": "DigiKey US",
+        "price_type": "distributor listed",
+        "minimum_order_quantity": 1
+      }
+    ]
+  },
+  {
+    "part": "W25Q128JVSIQ TR",
+    "boot_flash": {"interface": "W25Q-JV 3.3 V 24-bit QSPI 03h/EBh", "bytes": 16777216, "sector_bytes": 4096},
+    "allocation_only": true,
+    "class": "assembly component",
+    "source": "https://www.digikey.com/en/products/detail/winbond-electronics/W25Q128JVSIQ-TR/5803944",
+    "price_quotes": [
+      {
+        "currency": "USD",
+        "unit_price_micros": 3405500,
+        "quantity": 100,
+        "date": "2026-12-10",
+        "package": "SOIC-8",
+        "order_code": "W25Q128JVSIQ TR",
+        "source": "https://www.digikey.com/en/products/detail/winbond-electronics/W25Q128JVSIQ-TR/5803944",
+        "basis": "DigiKey US cut tape, published tier",
+        "seller": "DigiKey US",
+        "price_type": "distributor listed",
+        "minimum_order_quantity": 1
+      }
+    ]
+  },
+  {
+    "part": "ABM8-272-T3",
+    "allocation_only": true,
+    "class": "assembly component",
+    "source": "https://www.digikey.com/en/products/detail/abracon-llc/ABM8-272-T3/22472366",
+    "price_quotes": [
+      {
+        "currency": "USD",
+        "unit_price_micros": 522300,
+        "quantity": 100,
+        "date": "2026-12-10",
+        "package": "3.2 x 2.5 mm",
+        "order_code": "ABM8-272-T3",
+        "source": "https://www.digikey.com/en/products/detail/abracon-llc/ABM8-272-T3/22472366",
+        "basis": "DigiKey US cut tape, published tier",
+        "seller": "DigiKey US",
+        "price_type": "distributor listed",
+        "minimum_order_quantity": 1
+      }
+    ]
+  },
+  {
+    "part": "GRM1555C1H150JA01D",
+    "allocation_only": true,
+    "class": "assembly component",
+    "source": "https://www.digikey.com/en/products/detail/murata-electronics/GRM1555C1H150JA01D/2791374",
+    "price_quotes": [
+      {
+        "currency": "USD",
+        "unit_price_micros": 12900,
+        "quantity": 100,
+        "date": "2026-12-10",
+        "package": "0402",
+        "order_code": "GRM1555C1H150JA01D",
+        "source": "https://www.digikey.com/en/products/detail/murata-electronics/GRM1555C1H150JA01D/2791374",
+        "basis": "DigiKey US cut tape, published tier",
+        "seller": "DigiKey US",
+        "price_type": "distributor listed",
+        "minimum_order_quantity": 1
+      }
+    ]
+  },
+  {
+    "part": "RC0402FR-071KL",
+    "allocation_only": true,
+    "class": "assembly component",
+    "source": "https://www.digikey.com/en/products/detail/yageo/RC0402FR-071KL/729460",
+    "price_quotes": [
+      {
+        "currency": "USD",
+        "unit_price_micros": 9700,
+        "quantity": 100,
+        "date": "2026-12-10",
+        "package": "0402",
+        "order_code": "RC0402FR-071KL",
+        "source": "https://www.digikey.com/en/products/detail/yageo/RC0402FR-071KL/729460",
+        "basis": "DigiKey US cut tape, published tier",
+        "seller": "DigiKey US",
+        "price_type": "distributor listed",
+        "minimum_order_quantity": 1
+      }
+    ]
+  },
+  {
+    "part": "CL05B104KO5NNNC",
+    "allocation_only": true,
+    "class": "assembly component",
+    "source": "https://www.digikey.com/en/products/detail/samsung-electro-mechanics/CL05B104KO5NNNC/3889087",
+    "price_quotes": [
+      {
+        "currency": "USD",
+        "unit_price_micros": 11500,
+        "quantity": 100,
+        "date": "2026-12-10",
+        "package": "0402",
+        "order_code": "CL05B104KO5NNNC",
+        "source": "https://www.digikey.com/en/products/detail/samsung-electro-mechanics/CL05B104KO5NNNC/3889087",
+        "basis": "DigiKey US cut tape, published tier",
+        "seller": "DigiKey US",
+        "price_type": "distributor listed",
+        "minimum_order_quantity": 1
+      }
+    ]
+  },
+  {
+    "part": "CL05A105KO5NNNC",
+    "allocation_only": true,
+    "class": "assembly component",
+    "source": "https://www.digikey.com/en/products/detail/samsung-electro-mechanics/CL05A105KO5NNNC/3889153",
+    "price_quotes": [
+      {
+        "currency": "USD",
+        "unit_price_micros": 24800,
+        "quantity": 100,
+        "date": "2026-12-10",
+        "package": "0402",
+        "order_code": "CL05A105KO5NNNC",
+        "source": "https://www.digikey.com/en/products/detail/samsung-electro-mechanics/CL05A105KO5NNNC/3889153",
+        "basis": "DigiKey US cut tape, published tier",
+        "seller": "DigiKey US",
+        "price_type": "distributor listed",
+        "minimum_order_quantity": 1
+      }
+    ]
+  },
+  {
+    "part": "GRM155R60J475ME47D",
+    "allocation_only": true,
+    "class": "assembly component",
+    "source": "https://www.digikey.com/en/products/detail/murata-electronics/GRM155R60J475ME47D/3719860",
+    "price_quotes": [
+      {
+        "currency": "USD",
+        "unit_price_micros": 32000,
+        "quantity": 100,
+        "date": "2026-12-10",
+        "package": "0402",
+        "order_code": "GRM155R60J475ME47D",
+        "source": "https://www.digikey.com/en/products/detail/murata-electronics/GRM155R60J475ME47D/3719860",
+        "basis": "DigiKey US cut tape, published tier",
+        "seller": "DigiKey US",
+        "price_type": "distributor listed",
+        "minimum_order_quantity": 1
+      }
+    ]
+  },
+  {
+    "part": "AOTA-B201610S3R3-101-T",
+    "allocation_only": true,
+    "class": "assembly component",
+    "source": "https://www.digikey.com/en/products/detail/abracon-llc/AOTA-B201610S3R3-101-T/25621527",
+    "price_quotes": [
+      {
+        "currency": "USD",
+        "unit_price_micros": 153900,
+        "quantity": 100,
+        "date": "2026-12-10",
+        "package": "0806",
+        "order_code": "AOTA-B201610S3R3-101-T",
+        "source": "https://www.digikey.com/en/products/detail/abracon-llc/AOTA-B201610S3R3-101-T/25621527",
+        "basis": "DigiKey US cut tape, published tier",
+        "seller": "DigiKey US",
+        "price_type": "distributor listed",
+        "minimum_order_quantity": 1
+      }
+    ]
+  },
+  {
+    "part": "RC0402FR-0733RL",
+    "allocation_only": true,
+    "class": "assembly component",
+    "source": "https://www.digikey.com/en/products/detail/yageo/RC0402FR-0733RL/726593",
+    "price_quotes": [
+      {
+        "currency": "USD",
+        "unit_price_micros": 9700,
+        "quantity": 100,
+        "date": "2026-12-10",
+        "package": "0402",
+        "order_code": "RC0402FR-0733RL",
+        "source": "https://www.digikey.com/en/products/detail/yageo/RC0402FR-0733RL/726593",
+        "basis": "DigiKey US cut tape, published tier",
+        "seller": "DigiKey US",
+        "price_type": "distributor listed",
+        "minimum_order_quantity": 1
+      }
+    ]
+  }
+]

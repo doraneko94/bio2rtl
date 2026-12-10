@@ -1,0 +1,481 @@
+{
+  "python_reference": "dfd4404c62a69fbb31668eb59855832d518548c9",
+  "reference_archive_sha256": "b947584967dbc0fad3254a8530cd6bf6c383d0c0e6080a8cc8390a89427004c8",
+  "native_frontend_sha256": "fbcef664d6e515a672a6024e1762738b6d028de0c7a9bfc213b7218166eebed4",
+  "budget_per_cli_stage": {
+    "timeout_s": 1800,
+    "virtual_memory_bytes_per_process": 8589934592
+  },
+  "migration_stage": "Native storage load and hold recurrence and minimum enable predicate verification",
+  "release_regression": {
+    "elapsed_s": 72.24,
+    "peak_rss_kib": 138504
+  },
+  "c_builds_and_signals": {
+    "elapsed_s": 71.51,
+    "peak_rss_kib": 138500
+  },
+  "timing_note": "The two corpora ran concurrently. Timings and Linux wait4 peak RSS were collected for compile-workspace and final verification separately. The outer 1800 s/8 GiB cap applies to each complete CLI build.",
+  "examples": {
+    "clock_divider_by4": {
+      "shipped_files_byte_identical": 19,
+      "mapped_core": {
+        "count": 12,
+        "by_type": {
+          "AND2_X1": 4,
+          "DEL4": 1,
+          "DFFR": 3,
+          "INV_X1": 1,
+          "NOR2": 1,
+          "OR2": 2
+        },
+        "area_um2": 42862.22
+      },
+      "with_support": {
+        "count": 16,
+        "by_type": {
+          "AND2_X1": 5,
+          "BUF_X4": 1,
+          "DEL4": 1,
+          "DFFR": 3,
+          "INV_X1": 1,
+          "INV_X2": 1,
+          "NAND2": 1,
+          "NOR2": 1,
+          "OR2": 2
+        },
+        "area_um2": 51526.06
+      },
+      "resources": {
+        "compile-workspace": {
+          "elapsed_s": 0.571708,
+          "peak_rss_kib": 23096
+        },
+        "verify-fullchip": {
+          "elapsed_s": 0.003051,
+          "peak_rss_kib": 9356
+        }
+      },
+      "c_generated": {
+        "same_input_reference_files_compared": 19,
+        "same_input_reference_files_with_byte_differences": [],
+        "resources": {
+          "compile-workspace": {
+            "elapsed_s": 0.587485,
+            "peak_rss_kib": 23100
+          },
+          "verify-fullchip": {
+            "elapsed_s": 0.002871,
+            "peak_rss_kib": 9360
+          }
+        },
+        "python_stage_output_sha256": {
+          "stage5_semantic_report.json": "e6b2d9dfbe76ec9b95f2b16ee74443268df819a636acda2e6488d83c60e13f26",
+          "semantic/corrected_relation.json": "c0facf2e4e9700b6065d6687cdc20b58176529f727edaffe63dd61372552c2f7",
+          "semantic/phase40.raw.json": "da77c3e77cfd609685049010a44f8b4032809e76825a5e5bc3f185e0fe8fe9bf",
+          "semantic/phase40.ir.json": "ce246b5c6707ca0bab79a64d56515d4c585bcb0a260e140d257699857b8f6c50",
+          "semantic/phase40.sv": "f9c0cc0693f61ce16cdcd292ea678f1a49d88d3d5219872601d3c17542fd740f",
+          "semantic/behavioral_quotient.json": "6faf2920fff4e28003da8470fde54b0aa098d8ca4bc975d102051bcc54052407",
+          "semantic/directfsm_table.json": "6dc749068865bb466430c226c26328ff4807c064d355d8a1ec3bc610a053cdc8",
+          "semantic/directed_reference_ir.json": "3e9537e6e7a938ae633133136a4015d8499de3aaed2b3c246d5f682dd98816f3",
+          "semantic/counter_ownership_proof.json": "d08bb2e3d3d4d42b6fdf7ead77fd191e0f6252fd10ba48d33a32978545b8221b",
+          "semantic/counter_ownership_proof.txt": "3059b4413bdbc2eb8d9a0d690296aec7042e867f3515a664375ef0d99842b397",
+          "semantic/legal_product.json": "357e36acd05077e349a7f274e927c2123eaa3e1378214f4f5436ae3cead082e0",
+          "generated_certificates/load_hold_semantic_recurrence.json": "45ecd1de29be892e17d160c5fbe5801dc2eaa7730dab5bbe7931528c3f5033d7"
+        }
+      },
+      "python_stage_output_sha256": {
+        "stage5_semantic_report.json": "1b1996da67fd5fd6447ceb1e87b518d6ab1ad6b98a37db03f88d06fa8b962dc7",
+        "semantic/corrected_relation.json": "c0facf2e4e9700b6065d6687cdc20b58176529f727edaffe63dd61372552c2f7",
+        "semantic/phase40.raw.json": "da77c3e77cfd609685049010a44f8b4032809e76825a5e5bc3f185e0fe8fe9bf",
+        "semantic/phase40.ir.json": "ce246b5c6707ca0bab79a64d56515d4c585bcb0a260e140d257699857b8f6c50",
+        "semantic/phase40.sv": "f9c0cc0693f61ce16cdcd292ea678f1a49d88d3d5219872601d3c17542fd740f",
+        "semantic/behavioral_quotient.json": "6faf2920fff4e28003da8470fde54b0aa098d8ca4bc975d102051bcc54052407",
+        "semantic/directfsm_table.json": "6dc749068865bb466430c226c26328ff4807c064d355d8a1ec3bc610a053cdc8",
+        "semantic/directed_reference_ir.json": "3e9537e6e7a938ae633133136a4015d8499de3aaed2b3c246d5f682dd98816f3",
+        "semantic/counter_ownership_proof.json": "d08bb2e3d3d4d42b6fdf7ead77fd191e0f6252fd10ba48d33a32978545b8221b",
+        "semantic/counter_ownership_proof.txt": "3059b4413bdbc2eb8d9a0d690296aec7042e867f3515a664375ef0d99842b397",
+        "semantic/legal_product.json": "357e36acd05077e349a7f274e927c2123eaa3e1378214f4f5436ae3cead082e0",
+        "generated_certificates/load_hold_semantic_recurrence.json": "8de74e552961c0544b4eb5a1ace5a804d40629dd22b7211f3d7a8ec4da432638"
+      }
+    },
+    "clock_divider_by4_75pct": {
+      "shipped_files_byte_identical": 19,
+      "mapped_core": {
+        "count": 11,
+        "by_type": {
+          "AND2_X1": 3,
+          "DEL4": 1,
+          "DFFR": 3,
+          "INV_X1": 2,
+          "NOR2": 1,
+          "OR2": 1
+        },
+        "area_um2": 40351.96
+      },
+      "with_support": {
+        "count": 15,
+        "by_type": {
+          "AND2_X1": 4,
+          "BUF_X4": 1,
+          "DEL4": 1,
+          "DFFR": 3,
+          "INV_X1": 2,
+          "INV_X2": 1,
+          "NAND2": 1,
+          "NOR2": 1,
+          "OR2": 1
+        },
+        "area_um2": 49015.8
+      },
+      "resources": {
+        "compile-workspace": {
+          "elapsed_s": 0.582157,
+          "peak_rss_kib": 23080
+        },
+        "verify-fullchip": {
+          "elapsed_s": 0.002814,
+          "peak_rss_kib": 9232
+        }
+      },
+      "c_generated": {
+        "same_input_reference_files_compared": 19,
+        "same_input_reference_files_with_byte_differences": [],
+        "resources": {
+          "compile-workspace": {
+            "elapsed_s": 0.576588,
+            "peak_rss_kib": 22948
+          },
+          "verify-fullchip": {
+            "elapsed_s": 0.002764,
+            "peak_rss_kib": 9168
+          }
+        },
+        "python_stage_output_sha256": {
+          "stage5_semantic_report.json": "4991aabe7ed997aa8bf46a322e5c2f9cd906c2caf76695aa4ba989e14e319679",
+          "semantic/corrected_relation.json": "53c360b0c9617425cf53918c0ce7f4916d1d37af2bbdaa92af7ec17a70694580",
+          "semantic/phase40.raw.json": "91c1723dcc5d962ccef59ae58a12ca3174ee55ae2d635da2bfec7f05248e8803",
+          "semantic/phase40.ir.json": "aede42644e31947378d43d795fe648ed11b4dfc8b6c5aafdb2c0a4ae76ab3c58",
+          "semantic/phase40.sv": "291c8f69edd78fa8260594ce747ae44032f17dbe8f22f772193786178a969b4e",
+          "semantic/behavioral_quotient.json": "41f8809a1019f75697d227fc565030f907dd4e3e7487660678083de7d68d041c",
+          "semantic/directfsm_table.json": "052398d0187af8c39c8329acb737d4ad55c8969a2065480349fb1c9029c90621",
+          "semantic/directed_reference_ir.json": "dc68e77ac739552cfaa6ce0435f9ae7d147b36e937a53d815d36650f9c901044",
+          "semantic/counter_ownership_proof.json": "60fe43fb8e23f17e04656e12faf1b7125f34861bdbcdc7a3d46f77b3b8ae0b7c",
+          "semantic/counter_ownership_proof.txt": "3059b4413bdbc2eb8d9a0d690296aec7042e867f3515a664375ef0d99842b397",
+          "semantic/legal_product.json": "80ee983a9fbbc19d1f983715a4faf711f936d4a0c94e7d6edbd024d3c8b4bf08",
+          "generated_certificates/load_hold_semantic_recurrence.json": "d517dbe0a3c8bb10a28f35caa040977996407fadc60f443b1aa2bca1d7d8e0e8"
+        }
+      },
+      "python_stage_output_sha256": {
+        "stage5_semantic_report.json": "3965312ad113600bf2184a57f372c5bd56447f47944026983f0282c584fe9776",
+        "semantic/corrected_relation.json": "53c360b0c9617425cf53918c0ce7f4916d1d37af2bbdaa92af7ec17a70694580",
+        "semantic/phase40.raw.json": "91c1723dcc5d962ccef59ae58a12ca3174ee55ae2d635da2bfec7f05248e8803",
+        "semantic/phase40.ir.json": "aede42644e31947378d43d795fe648ed11b4dfc8b6c5aafdb2c0a4ae76ab3c58",
+        "semantic/phase40.sv": "291c8f69edd78fa8260594ce747ae44032f17dbe8f22f772193786178a969b4e",
+        "semantic/behavioral_quotient.json": "41f8809a1019f75697d227fc565030f907dd4e3e7487660678083de7d68d041c",
+        "semantic/directfsm_table.json": "052398d0187af8c39c8329acb737d4ad55c8969a2065480349fb1c9029c90621",
+        "semantic/directed_reference_ir.json": "dc68e77ac739552cfaa6ce0435f9ae7d147b36e937a53d815d36650f9c901044",
+        "semantic/counter_ownership_proof.json": "60fe43fb8e23f17e04656e12faf1b7125f34861bdbcdc7a3d46f77b3b8ae0b7c",
+        "semantic/counter_ownership_proof.txt": "3059b4413bdbc2eb8d9a0d690296aec7042e867f3515a664375ef0d99842b397",
+        "semantic/legal_product.json": "80ee983a9fbbc19d1f983715a4faf711f936d4a0c94e7d6edbd024d3c8b4bf08",
+        "generated_certificates/load_hold_semantic_recurrence.json": "e4684ff30c3c509efd98326092c9e5af78601ac9d8e1fa6c3b3c2f5828910d2a"
+      }
+    },
+    "i2c_gpio_2bit": {
+      "shipped_files_byte_identical": 21,
+      "mapped_core": {
+        "count": 122,
+        "by_type": {
+          "AND2_X1": 16,
+          "AND3_X1": 14,
+          "AND4_X1": 14,
+          "CLKBUF_X4": 1,
+          "DEL4": 4,
+          "DFFR": 21,
+          "INV_X1": 3,
+          "INV_X4": 1,
+          "MUX2": 15,
+          "NAND2": 2,
+          "NAND3": 3,
+          "NAND4": 1,
+          "NOR2": 1,
+          "NOR3": 5,
+          "OR2": 10,
+          "OR3": 4,
+          "OR4": 1,
+          "XNOR2": 1,
+          "XOR2": 5
+        },
+        "area_um2": 422625.12
+      },
+      "with_support": {
+        "count": 135,
+        "by_type": {
+          "AND2_X1": 18,
+          "AND3_X1": 14,
+          "AND4_X1": 14,
+          "BUF_X1": 3,
+          "BUF_X2": 3,
+          "BUF_X4": 2,
+          "CLKBUF_X4": 1,
+          "DEL4": 4,
+          "DFFR": 21,
+          "INV_X1": 3,
+          "INV_X2": 1,
+          "INV_X4": 1,
+          "MUX2": 15,
+          "NAND2": 4,
+          "NAND3": 3,
+          "NAND4": 1,
+          "NOR2": 1,
+          "NOR3": 5,
+          "OR2": 10,
+          "OR3": 4,
+          "OR4": 1,
+          "XNOR2": 1,
+          "XOR2": 5
+        },
+        "area_um2": 450094.0
+      },
+      "resources": {
+        "compile-workspace": {
+          "elapsed_s": 65.080748,
+          "peak_rss_kib": 138504
+        },
+        "verify-fullchip": {
+          "elapsed_s": 0.009987,
+          "peak_rss_kib": 15744
+        }
+      },
+      "c_generated": {
+        "same_input_reference_files_compared": 21,
+        "same_input_reference_files_with_byte_differences": [
+          "i2c_gpio_2bit.structural.v",
+          "physical_dhir_v18_stage7.json",
+          "GLOBAL_SEMANTIC_MAP_PROOF.json",
+          "SELECTED_PHYSICAL_MAP_PROOF.json",
+          "spice/i2c_gpio_2bit_core.spice",
+          "xschem/i2c_gpio_2bit_core.sch"
+        ],
+        "resources": {
+          "compile-workspace": {
+            "elapsed_s": 65.512844,
+            "peak_rss_kib": 138500
+          },
+          "verify-fullchip": {
+            "elapsed_s": 0.01054,
+            "peak_rss_kib": 15616
+          }
+        },
+        "i2c_control_equivalence": {
+          "status": "PASS",
+          "transitions": 6144,
+          "identical_contracts": 7
+        },
+        "python_stage_output_sha256": {
+          "stage5_semantic_report.json": "a5736dda5c9c2ffd554d190ffbb9dd8df390f4ef0b643abefa6b61029d11d651",
+          "semantic/corrected_relation.json": "4e89fd513c1eddaf86c72b572f17c260e280445f83768b8a520d9bba45b912cf",
+          "semantic/phase40.raw.json": "ef45805275ba27ed6e10ae59ac48a457d4c078140e745979990b9fd9e8dc021c",
+          "semantic/phase40.ir.json": "e188b46204f79e8c3505708f73538d9e0a3eee6d5f5069e9a58455781eb25abb",
+          "semantic/phase40.sv": "4970b4b9087e6edf6de2c9596a5b57c620b048619fe8c73feda9fb00ccbd6b57",
+          "semantic/behavioral_quotient.json": "84ee31fb432a29cdd4c5e94307c575ee189c2377b66404101e0e724e948d45a6",
+          "semantic/directfsm_table.json": "d0f2ac00d89ee7be0ce167a7c9bdbf643823d1b76eac4a8b7ef40526bf64fa47",
+          "semantic/directed_reference_ir.json": "37e92f558b95d8341062fa0d94631c59e4217ba521c10568a3c50710622fddf9",
+          "semantic/counter_ownership_proof.json": "16e63dfd4e402de80c10fde513c5306f92a8e84cde0d967fad8e9639bf4581c4",
+          "semantic/counter_ownership_proof.txt": "aba93f07b9f1fabd799b867b62c6a2a84333ad8d882bd5a957dc414a44fc8f18",
+          "semantic/legal_product.json": "5bc4ec70e5b3f5bcb7e3864fda6c7d52a02e32f17a318110bcfa5b33bc8a9e8b",
+          "generated_certificates/load_hold_semantic_recurrence.json": "f2d72e220b95ce3647caeefa7ea23b5c8a5362236e52f1759448efe75fee5deb"
+        }
+      },
+      "python_stage_output_sha256": {
+        "stage5_semantic_report.json": "1127b2af5ac21fb2e6bc59c8548dd81d0c14eb1f7f7390623c25ad58c6531c89",
+        "semantic/corrected_relation.json": "4e89fd513c1eddaf86c72b572f17c260e280445f83768b8a520d9bba45b912cf",
+        "semantic/phase40.raw.json": "ef45805275ba27ed6e10ae59ac48a457d4c078140e745979990b9fd9e8dc021c",
+        "semantic/phase40.ir.json": "e188b46204f79e8c3505708f73538d9e0a3eee6d5f5069e9a58455781eb25abb",
+        "semantic/phase40.sv": "4970b4b9087e6edf6de2c9596a5b57c620b048619fe8c73feda9fb00ccbd6b57",
+        "semantic/behavioral_quotient.json": "84ee31fb432a29cdd4c5e94307c575ee189c2377b66404101e0e724e948d45a6",
+        "semantic/directfsm_table.json": "d0f2ac00d89ee7be0ce167a7c9bdbf643823d1b76eac4a8b7ef40526bf64fa47",
+        "semantic/directed_reference_ir.json": "37e92f558b95d8341062fa0d94631c59e4217ba521c10568a3c50710622fddf9",
+        "semantic/counter_ownership_proof.json": "16e63dfd4e402de80c10fde513c5306f92a8e84cde0d967fad8e9639bf4581c4",
+        "semantic/counter_ownership_proof.txt": "aba93f07b9f1fabd799b867b62c6a2a84333ad8d882bd5a957dc414a44fc8f18",
+        "semantic/legal_product.json": "5bc4ec70e5b3f5bcb7e3864fda6c7d52a02e32f17a318110bcfa5b33bc8a9e8b",
+        "generated_certificates/load_hold_semantic_recurrence.json": "f2d72e220b95ce3647caeefa7ea23b5c8a5362236e52f1759448efe75fee5deb"
+      }
+    },
+    "serial_pattern_1101": {
+      "shipped_files_byte_identical": 19,
+      "mapped_core": {
+        "count": 29,
+        "by_type": {
+          "AND2_X1": 11,
+          "AND3_X1": 1,
+          "DEL4": 1,
+          "DFFR": 7,
+          "INV_X1": 2,
+          "NAND2": 1,
+          "NOR2": 3,
+          "OR2": 2,
+          "OR3": 1
+        },
+        "area_um2": 95521.34
+      },
+      "with_support": {
+        "count": 33,
+        "by_type": {
+          "AND2_X1": 12,
+          "AND3_X1": 1,
+          "BUF_X4": 1,
+          "DEL4": 1,
+          "DFFR": 7,
+          "INV_X1": 2,
+          "INV_X2": 1,
+          "NAND2": 2,
+          "NOR2": 3,
+          "OR2": 2,
+          "OR3": 1
+        },
+        "area_um2": 104185.18
+      },
+      "resources": {
+        "compile-workspace": {
+          "elapsed_s": 0.565273,
+          "peak_rss_kib": 22828
+        },
+        "verify-fullchip": {
+          "elapsed_s": 0.002639,
+          "peak_rss_kib": 9160
+        }
+      },
+      "c_generated": {
+        "same_input_reference_files_compared": 19,
+        "same_input_reference_files_with_byte_differences": [],
+        "resources": {
+          "compile-workspace": {
+            "elapsed_s": 0.529082,
+            "peak_rss_kib": 22828
+          },
+          "verify-fullchip": {
+            "elapsed_s": 0.002549,
+            "peak_rss_kib": 9416
+          }
+        },
+        "python_stage_output_sha256": {
+          "stage5_semantic_report.json": "40f01eef152971b6596578e8c854af96e2b475c8c152093c0e293afd3f5b68fc",
+          "semantic/corrected_relation.json": "f67c2c37032eaae09c795f3875750f7cfefb062fa8038515a16cdf013329fad0",
+          "semantic/phase40.raw.json": "8e4462fd2ddc23997ea414354b0bf7b0ef8bcd81a5a2c72c7772a311aea52a4a",
+          "semantic/phase40.ir.json": "e3d490ccc5726564a3121064b662175e6a6ca6052e71db0a5f617681efaf9abe",
+          "semantic/phase40.sv": "c2af25c606ef67c224daa54a75addf4cfd8ec34aac08cafb926abf5da15d36a2",
+          "semantic/behavioral_quotient.json": "bd1e9ca9f3b411a0b02e2f21dd86f91c6c1eb32bcc54cdc9b08b1f331a9ed63c",
+          "semantic/directfsm_table.json": "722fc76224615bb1b72d4c6e5c5827d7a489a41d4a2a9e6aa79a6eb8b9f196d6",
+          "semantic/directed_reference_ir.json": "588dcdbf267830cc694ada44f57ff0cbb033f0e0f93e188cd6330a2a7373cb7a",
+          "semantic/counter_ownership_proof.json": "bffd4d918860e415ac8ab3d725d59a4a58fb65057981f3f339454807598cabd2",
+          "semantic/counter_ownership_proof.txt": "3059b4413bdbc2eb8d9a0d690296aec7042e867f3515a664375ef0d99842b397",
+          "semantic/legal_product.json": "130f95f258585df217457b4f8bed4d26f88e3603a6991178007136d6b2a02cd2",
+          "generated_certificates/load_hold_semantic_recurrence.json": "fb33f5c578929f686a9f6112e76b21f132d9103f06b63f77c25651db1f985a22"
+        }
+      },
+      "python_stage_output_sha256": {
+        "stage5_semantic_report.json": "97633c155c48149d6a70f77b51695b41da37eac1ce5abe69b84b08db78943e95",
+        "semantic/corrected_relation.json": "f67c2c37032eaae09c795f3875750f7cfefb062fa8038515a16cdf013329fad0",
+        "semantic/phase40.raw.json": "8e4462fd2ddc23997ea414354b0bf7b0ef8bcd81a5a2c72c7772a311aea52a4a",
+        "semantic/phase40.ir.json": "e3d490ccc5726564a3121064b662175e6a6ca6052e71db0a5f617681efaf9abe",
+        "semantic/phase40.sv": "c2af25c606ef67c224daa54a75addf4cfd8ec34aac08cafb926abf5da15d36a2",
+        "semantic/behavioral_quotient.json": "bd1e9ca9f3b411a0b02e2f21dd86f91c6c1eb32bcc54cdc9b08b1f331a9ed63c",
+        "semantic/directfsm_table.json": "722fc76224615bb1b72d4c6e5c5827d7a489a41d4a2a9e6aa79a6eb8b9f196d6",
+        "semantic/directed_reference_ir.json": "588dcdbf267830cc694ada44f57ff0cbb033f0e0f93e188cd6330a2a7373cb7a",
+        "semantic/counter_ownership_proof.json": "bffd4d918860e415ac8ab3d725d59a4a58fb65057981f3f339454807598cabd2",
+        "semantic/counter_ownership_proof.txt": "3059b4413bdbc2eb8d9a0d690296aec7042e867f3515a664375ef0d99842b397",
+        "semantic/legal_product.json": "130f95f258585df217457b4f8bed4d26f88e3603a6991178007136d6b2a02cd2",
+        "generated_certificates/load_hold_semantic_recurrence.json": "14869cbe92edd792cd6c3d25227d3b4d7636d74dad77a934b86a05dfaca60607"
+      }
+    },
+    "set_after_3_rises": {
+      "shipped_files_byte_identical": 19,
+      "mapped_core": {
+        "count": 16,
+        "by_type": {
+          "AND2_X1": 5,
+          "AND3_X1": 1,
+          "DEL4": 1,
+          "DFFR": 3,
+          "INV_X1": 2,
+          "NOR2": 1,
+          "OR2": 2,
+          "OR3": 1
+        },
+        "area_um2": 51870.36
+      },
+      "with_support": {
+        "count": 20,
+        "by_type": {
+          "AND2_X1": 6,
+          "AND3_X1": 1,
+          "BUF_X4": 1,
+          "DEL4": 1,
+          "DFFR": 3,
+          "INV_X1": 2,
+          "INV_X2": 1,
+          "NAND2": 1,
+          "NOR2": 1,
+          "OR2": 2,
+          "OR3": 1
+        },
+        "area_um2": 60534.2
+      },
+      "resources": {
+        "compile-workspace": {
+          "elapsed_s": 0.58257,
+          "peak_rss_kib": 23048
+        },
+        "verify-fullchip": {
+          "elapsed_s": 0.002737,
+          "peak_rss_kib": 9128
+        }
+      },
+      "c_generated": {
+        "same_input_reference_files_compared": 19,
+        "same_input_reference_files_with_byte_differences": [],
+        "resources": {
+          "compile-workspace": {
+            "elapsed_s": 0.524484,
+            "peak_rss_kib": 23052
+          },
+          "verify-fullchip": {
+            "elapsed_s": 0.002172,
+            "peak_rss_kib": 9356
+          }
+        },
+        "python_stage_output_sha256": {
+          "stage5_semantic_report.json": "622b618cc199af01aa7bced3207674ff6a2596ada5e6753575d6c890f145965e",
+          "semantic/corrected_relation.json": "13c09d9a9db5ae7bb548902abd2eecc535f904683313c695963dc053a36ffb8a",
+          "semantic/phase40.raw.json": "e45ec448deeeb18696cd8dd564a4a8f50e78db6a8edbb8a06f04fce5e2db3980",
+          "semantic/phase40.ir.json": "056ea8b9dc2dd0d86b54ae3d37ca052458cf56ec698d175b6c3c9dc2f3a59132",
+          "semantic/phase40.sv": "c65e97cfe5d085391b8c112504b6b75f495306ddb3a384b46537b72f1f52a780",
+          "semantic/behavioral_quotient.json": "0c19b726c39e0e295fc85e230d2b2ffda1bfa63b8027453e5582c17b6b874818",
+          "semantic/directfsm_table.json": "b86ec62f0148d59274385f8ddac7963a4c47188dd2ef9d7258706033d300cbc3",
+          "semantic/directed_reference_ir.json": "ae55779d4de467269fa60d6997b24f1a54dc67524ba30ec5d2a9b73c63ce7257",
+          "semantic/counter_ownership_proof.json": "005b1c8449d012ed25dd45450c7721ed1f07a2d161cec5ae2ce0d92c6e0061b1",
+          "semantic/counter_ownership_proof.txt": "3059b4413bdbc2eb8d9a0d690296aec7042e867f3515a664375ef0d99842b397",
+          "semantic/legal_product.json": "b996386e51e331af37452e3f7cda1d5fa50b3db4667338641fb65b91ea6ccd71",
+          "generated_certificates/load_hold_semantic_recurrence.json": "31d0b898b2337a813f3980a6b375e522aeb3a7b58b18263d6ccb458cb35125f2"
+        }
+      },
+      "python_stage_output_sha256": {
+        "stage5_semantic_report.json": "bcf49f9cfdd1f5ddd72048e6e365e645d286b81eb41c43e7752d1b93ffca42d5",
+        "semantic/corrected_relation.json": "13c09d9a9db5ae7bb548902abd2eecc535f904683313c695963dc053a36ffb8a",
+        "semantic/phase40.raw.json": "e45ec448deeeb18696cd8dd564a4a8f50e78db6a8edbb8a06f04fce5e2db3980",
+        "semantic/phase40.ir.json": "056ea8b9dc2dd0d86b54ae3d37ca052458cf56ec698d175b6c3c9dc2f3a59132",
+        "semantic/phase40.sv": "c65e97cfe5d085391b8c112504b6b75f495306ddb3a384b46537b72f1f52a780",
+        "semantic/behavioral_quotient.json": "0c19b726c39e0e295fc85e230d2b2ffda1bfa63b8027453e5582c17b6b874818",
+        "semantic/directfsm_table.json": "b86ec62f0148d59274385f8ddac7963a4c47188dd2ef9d7258706033d300cbc3",
+        "semantic/directed_reference_ir.json": "ae55779d4de467269fa60d6997b24f1a54dc67524ba30ec5d2a9b73c63ce7257",
+        "semantic/counter_ownership_proof.json": "005b1c8449d012ed25dd45450c7721ed1f07a2d161cec5ae2ce0d92c6e0061b1",
+        "semantic/counter_ownership_proof.txt": "3059b4413bdbc2eb8d9a0d690296aec7042e867f3515a664375ef0d99842b397",
+        "semantic/legal_product.json": "b996386e51e331af37452e3f7cda1d5fa50b3db4667338641fb65b91ea6ccd71",
+        "generated_certificates/load_hold_semantic_recurrence.json": "8fcc5ced665311427a1f023d781e2e503a957a03633a73b30f685cc323abdd2b"
+      }
+    }
+  },
+  "shipped_signal_results": "byte-identical",
+  "c_signal_results": "identical"
+}

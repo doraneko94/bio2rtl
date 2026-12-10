@@ -71,6 +71,8 @@ export BIO2RTL_XSCHEM_DIR="$PWD/build/xschem"
 
 `PDK_ROOT` normally names the directory containing `TR-1um`. For compatibility, pointing `PDK_ROOT` directly at the `TR-1um` directory is also accepted.
 
+If the image has the older IP62 symbol directory names, follow the project-local link setup in the [TR-1um demo](../README.md#demo-asic).
+
 Then:
 
 ```bash

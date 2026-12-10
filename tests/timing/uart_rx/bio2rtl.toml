@@ -1,0 +1,25 @@
+schema = "bio2rtl-project-v1.1"
+name = "uart_rx"
+program = "program.dis"
+io = [
+  {name = "RX", gpio = 0},
+  {name = "BYTE0", gpio = 16},
+  {name = "BYTE1", gpio = 17},
+  {name = "BYTE2", gpio = 18},
+  {name = "BYTE3", gpio = 19},
+  {name = "BYTE4", gpio = 20},
+  {name = "BYTE5", gpio = 21},
+  {name = "BYTE6", gpio = 22},
+  {name = "BYTE7", gpio = 23},
+  {name = "VALID", gpio = 24},
+  {name = "FRAME_ERROR", gpio = 25},
+]
+[clock]
+mode = "timing-equivalent"
+source = "time_ref"
+[timing]
+quantum_sampled = true
+bio_clock_hz = 1200000
+gpio_sync_bypass_mask = 0
+quantum_divider_raw = 8192000
+tolerance_ps = 0

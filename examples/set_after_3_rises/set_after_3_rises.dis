@@ -1,22 +1,24 @@
-set_after_3_rises.o: file format elf32-littleriscv
+
+zig-out/set_after_3_rises_bio.o:     file format elf32-littleriscv
+
 
 Disassembly of section .text:
 
-00000000 <start>:
-   0: 00000013  li x6,0x10000
-   4: 00000013  li x7,0x40000
-   8: 00000013  li x8,0
-   c: 00000013  li x9,0
-  10: 00000013  mv dirout,x7
-00000014 <loop>:
-  14: 00000013  mv x5,gpio
-  18: 00000013  and x5,x5,x6
-  1c: 00000013  beq x5,x8,14 <loop>
-  20: 00000013  mv x8,x5
-  24: 00000013  beqz x5,14 <loop>
-  28: 00000013  addi x9,x9,1
-  2c: 00000013  li x10,3
-  30: 00000013  bne x9,x10,14 <loop>
-  34: 00000013  mv gpset,x7
-00000038 <done>:
-  38: 0000006f  j 38 <done>
+00000000 <BM_SET_AFTER_3_RISES_BIO_START>:
+   0:	00001137          	lui	x2,0x1
+   4:	a009                	j	6 <BM_SET_AFTER_3_RISES_BIO_START+0x6>
+   6:	6341                	lui	x6,0x10
+   8:	000403b7          	lui	x7,0x40
+   c:	4401                	li	x8,0
+   e:	4481                	li	x9,0
+  10:	8c1e                	mv	dirout,x7
+  12:	82d6                	mv	x5,gpio
+  14:	0062f2b3          	and	x5,x5,x6
+  18:	fe828de3          	beq	x5,x8,12 <BM_SET_AFTER_3_RISES_BIO_START+0x12>
+  1c:	8416                	mv	x8,x5
+  1e:	fe028ae3          	beqz	x5,12 <BM_SET_AFTER_3_RISES_BIO_START+0x12>
+  22:	0485                	addi	x9,x9,1
+  24:	450d                	li	x10,3
+  26:	fea496e3          	bne	x9,x10,12 <BM_SET_AFTER_3_RISES_BIO_START+0x12>
+  2a:	8b1e                	mv	gpset,x7
+  2c:	a001                	j	2c <BM_SET_AFTER_3_RISES_BIO_START+0x2c>

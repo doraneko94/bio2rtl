@@ -1,0 +1,436 @@
+{
+  "schema": "bio2rtl-cycle-gpio-regression-v1",
+  "area_library_sha256": "1cc8163c44cfb08dbce0cdd145ec3cefe2ae51e9c8093b2a95e077f12bd3111c",
+  "budget": {
+    "seconds_per_build": 1800,
+    "address_space_per_process_bytes": 8589934592
+  },
+  "cases": {
+    "sync1": {
+      "project": "clocked_counter",
+      "mode": "cycle-equivalent",
+      "input_sha256": "fab1a507f7e6f18ac15e42e2c4ef97e135a8a1e619d510a4ad54a3da4f0100e1",
+      "config_sha256": "e63625cde71e71e31f7e3b59a98c0fbb9d21f741a5cf7196c0562d6b4706cd51",
+      "firmware_sha256": "f1fe082e675946c5945181bf377ed91b6c34c64658e91dd77255c901a0e447b6",
+      "mapped_core": {
+        "area_um2": 1990861.54,
+        "by_type": {
+          "AND2_X1": 59,
+          "DFFR": 23,
+          "INV_X1": 3,
+          "MUX2": 426,
+          "OR2": 13,
+          "XOR2": 10
+        },
+        "count": 534
+      },
+      "proof": {
+        "cold_boot_half_clocks": 1400,
+        "components": {
+          "cold_boot_timer": {
+            "area_um2": 121644.32,
+            "cells": 32
+          },
+          "cycle_state_and_timing": {
+            "area_um2": 56678.04,
+            "cells": 9
+          },
+          "falling_sample": {
+            "area_um2": 8119.22,
+            "cells": 2
+          },
+          "gpio_output": {
+            "area_um2": 12595.12,
+            "cells": 2
+          },
+          "transition_logic": {
+            "area_um2": 1791824.84,
+            "cells": 489
+          }
+        },
+        "contract": {
+          "bio_clock_hz": 1000000,
+          "cycle_gpio": {
+            "host": "core0_apb_boot_then_idle",
+            "input": "TICK",
+            "output": "LATCH"
+          },
+          "gpio_sync_bypass_mask": 65536,
+          "inputs": {},
+          "output_max_delay_ps": null,
+          "quantum_divider_raw": null,
+          "tolerance_ps": 0
+        },
+        "driven_pin_feedback": true,
+        "excluded": "Host writes after start, different clock relationships, extra external GPIOs, analog and physical timing.",
+        "external_undriven_other_inputs": 0,
+        "fclk_hz": 1000000,
+        "fclk_to_pclk_frequency_ratio": 8,
+        "firmware_sha256": "f1fe082e675946c5945181bf377ed91b6c34c64658e91dd77255c901a0e447b6",
+        "input_gpio": 16,
+        "mapped_product_states": 8030,
+        "mapped_product_transitions": 32120,
+        "mapped_proof_seconds": 2.675612126,
+        "mode": "cycle-equivalent",
+        "observable_half_clock_classes": 2193,
+        "output_gpio": 18,
+        "reference": "baochip/bio-sim 7e9c9615e1c900c7ddae1c4645a87078b217abc3",
+        "reference_bridge_sha256": "9b093f82cbe3ba744df6dad00483d7ad03a76477fe3e32859875a10a73b53e0f",
+        "reference_states": 604261,
+        "reference_transitions": 2397298,
+        "rising_states": 1096,
+        "schema": "bio2rtl-clocked-gpio-proof-v1",
+        "scope": "Two-state digital pads, cold power-on, upstream reset/load/configure/start on core 0, then an idle host. Either external input level before every half-clock, including boot. Either chip reset level before every half-clock after boot. Compare drive enables and driven values before and after both edges, indefinitely.",
+        "status": "PASS",
+        "synthesis": {
+          "direct": {
+            "area_um2": 2259108.8,
+            "cells": 610
+          },
+          "selected": "separate_timer",
+          "separate_timer": {
+            "area_um2": 1990861.54,
+            "body_states": 396,
+            "cells": 534,
+            "delay_rising_edges": 700
+          }
+        },
+        "verilog_sha256": "7b96382b70acf9502aa8e55455ab323fd432131beb82ad906345089f19963dca"
+      },
+      "resources": {
+        "artifact_verification": {
+          "elapsed_s": 0.003709094,
+          "exit_code": 0,
+          "peak_rss_kib": 10220,
+          "stage": "verify-core"
+        },
+        "compile_including_proof": {
+          "elapsed_s": 146.222916011,
+          "exit_code": 0,
+          "peak_rss_kib": 257004,
+          "stage": "compile-workspace"
+        },
+        "mapped_proof_seconds": 2.675612126,
+        "peak_stage_rss_kib": 257004,
+        "whole_build": {
+          "wall_seconds": 146.23,
+          "peak_rss_kib": 257004
+        }
+      },
+      "three_pulse_checks": [
+        "phase 0 three short pulses 2 three slow pulses 3",
+        "phase 1 three short pulses 2 three slow pulses 3"
+      ],
+      "continuous_official_simulation": {
+        "status": "PASS",
+        "traces": 12,
+        "half_clock_steps": 65952,
+        "reference_bridge_sha256": "9b093f82cbe3ba744df6dad00483d7ad03a76477fe3e32859875a10a73b53e0f",
+        "scope": "Finite direct APB runs without checkpoint restoration or state projection. Complements the unbounded structural proof."
+      }
+    },
+    "sync2": {
+      "project": "clocked_counter",
+      "mode": "cycle-equivalent",
+      "input_sha256": "fab1a507f7e6f18ac15e42e2c4ef97e135a8a1e619d510a4ad54a3da4f0100e1",
+      "config_sha256": "9b5fc927f5bf7e0d0f593020db25bbe6c8fd1380616b6c49d54c9945cd178c7b",
+      "firmware_sha256": "f1fe082e675946c5945181bf377ed91b6c34c64658e91dd77255c901a0e447b6",
+      "mapped_core": {
+        "area_um2": 1132709.44,
+        "by_type": {
+          "AND2_X1": 52,
+          "DFFR": 22,
+          "INV_X1": 3,
+          "MUX2": 213,
+          "OR2": 9,
+          "XOR2": 10
+        },
+        "count": 309
+      },
+      "proof": {
+        "cold_boot_half_clocks": 1400,
+        "components": {
+          "cold_boot_timer": {
+            "area_um2": 121644.32,
+            "cells": 32
+          },
+          "cycle_state_and_timing": {
+            "area_um2": 50380.48,
+            "cells": 8
+          },
+          "falling_sample": {
+            "area_um2": 8119.22,
+            "cells": 2
+          },
+          "gpio_output": {
+            "area_um2": 12595.12,
+            "cells": 2
+          },
+          "transition_logic": {
+            "area_um2": 939970.3,
+            "cells": 265
+          }
+        },
+        "contract": {
+          "bio_clock_hz": 1000000,
+          "cycle_gpio": {
+            "host": "core0_apb_boot_then_idle",
+            "input": "TICK",
+            "output": "LATCH"
+          },
+          "gpio_sync_bypass_mask": 0,
+          "inputs": {},
+          "output_max_delay_ps": null,
+          "quantum_divider_raw": null,
+          "tolerance_ps": 0
+        },
+        "driven_pin_feedback": true,
+        "excluded": "Host writes after start, different clock relationships, extra external GPIOs, analog and physical timing.",
+        "external_undriven_other_inputs": 0,
+        "fclk_hz": 1000000,
+        "fclk_to_pclk_frequency_ratio": 8,
+        "firmware_sha256": "f1fe082e675946c5945181bf377ed91b6c34c64658e91dd77255c901a0e447b6",
+        "input_gpio": 16,
+        "mapped_product_states": 7021,
+        "mapped_product_transitions": 28084,
+        "mapped_proof_seconds": 2.4909367,
+        "mode": "cycle-equivalent",
+        "observable_half_clock_classes": 1853,
+        "output_gpio": 18,
+        "reference": "baochip/bio-sim 7e9c9615e1c900c7ddae1c4645a87078b217abc3",
+        "reference_bridge_sha256": "9b093f82cbe3ba744df6dad00483d7ad03a76477fe3e32859875a10a73b53e0f",
+        "reference_states": 612825,
+        "reference_transitions": 2430922,
+        "rising_states": 926,
+        "schema": "bio2rtl-clocked-gpio-proof-v1",
+        "scope": "Two-state digital pads, cold power-on, upstream reset/load/configure/start on core 0, then an idle host. Either external input level before every half-clock, including boot. Either chip reset level before every half-clock after boot. Compare drive enables and driven values before and after both edges, indefinitely.",
+        "status": "PASS",
+        "synthesis": {
+          "direct": {
+            "area_um2": 1348641.88,
+            "cells": 368
+          },
+          "selected": "separate_timer",
+          "separate_timer": {
+            "area_um2": 1132709.44,
+            "body_states": 226,
+            "cells": 309,
+            "delay_rising_edges": 700
+          }
+        },
+        "verilog_sha256": "e232327a31dead9b938f13fed24022c48b66e75552c97de88280b4ba82625b3d"
+      },
+      "resources": {
+        "artifact_verification": {
+          "elapsed_s": 0.002879392,
+          "exit_code": 0,
+          "peak_rss_kib": 9988,
+          "stage": "verify-core"
+        },
+        "compile_including_proof": {
+          "elapsed_s": 150.050584467,
+          "exit_code": 0,
+          "peak_rss_kib": 256772,
+          "stage": "compile-workspace"
+        },
+        "mapped_proof_seconds": 2.4909367,
+        "peak_stage_rss_kib": 256772,
+        "whole_build": {
+          "wall_seconds": 150.06,
+          "peak_rss_kib": 256772
+        }
+      },
+      "three_pulse_checks": [
+        "phase 0 three short pulses 2 three slow pulses 3",
+        "phase 1 three short pulses 2 three slow pulses 3"
+      ],
+      "continuous_official_simulation": {
+        "status": "PASS",
+        "traces": 12,
+        "half_clock_steps": 65952,
+        "reference_bridge_sha256": "9b093f82cbe3ba744df6dad00483d7ad03a76477fe3e32859875a10a73b53e0f",
+        "scope": "Finite direct APB runs without checkpoint restoration or state projection. Complements the unbounded structural proof."
+      }
+    },
+    "divider": {
+      "project": "clocked_divider",
+      "mode": "cycle-equivalent",
+      "input_sha256": "2b9e716aa0f85041089dde80ad4c01a970a64b1dae58cf59224172aaca485a49",
+      "config_sha256": "052d3bebae03038c7bb58b96d15c612686138f76d96af0e709706070a2b08ed0",
+      "firmware_sha256": "df0f0399b3d4580861a1b88b9827ed78f4092cda5faa9608635904049efc0d79",
+      "mapped_core": {
+        "area_um2": 1563629.06,
+        "by_type": {
+          "AND2_X1": 59,
+          "DFFR": 23,
+          "INV_X1": 3,
+          "MUX2": 320,
+          "OR2": 6,
+          "XOR2": 10
+        },
+        "count": 421
+      },
+      "proof": {
+        "cold_boot_half_clocks": 1592,
+        "components": {
+          "cold_boot_timer": {
+            "area_um2": 121644.32,
+            "cells": 32
+          },
+          "cycle_state_and_timing": {
+            "area_um2": 56678.04,
+            "cells": 9
+          },
+          "falling_sample": {
+            "area_um2": 8119.22,
+            "cells": 2
+          },
+          "gpio_output": {
+            "area_um2": 12595.12,
+            "cells": 2
+          },
+          "transition_logic": {
+            "area_um2": 1364592.36,
+            "cells": 376
+          }
+        },
+        "contract": {
+          "bio_clock_hz": 1000000,
+          "cycle_gpio": {
+            "host": "core0_apb_boot_then_idle",
+            "input": "TICK",
+            "output": "DIV"
+          },
+          "gpio_sync_bypass_mask": 0,
+          "inputs": {},
+          "output_max_delay_ps": null,
+          "quantum_divider_raw": null,
+          "tolerance_ps": 0
+        },
+        "driven_pin_feedback": true,
+        "excluded": "Host writes after start, different clock relationships, extra external GPIOs, analog and physical timing.",
+        "external_undriven_other_inputs": 0,
+        "fclk_hz": 1000000,
+        "fclk_to_pclk_frequency_ratio": 8,
+        "firmware_sha256": "df0f0399b3d4580861a1b88b9827ed78f4092cda5faa9608635904049efc0d79",
+        "input_gpio": 16,
+        "mapped_product_states": 8983,
+        "mapped_product_transitions": 35932,
+        "mapped_proof_seconds": 2.386853951,
+        "mode": "cycle-equivalent",
+        "observable_half_clock_classes": 2441,
+        "output_gpio": 18,
+        "reference": "baochip/bio-sim 7e9c9615e1c900c7ddae1c4645a87078b217abc3",
+        "reference_bridge_sha256": "9b093f82cbe3ba744df6dad00483d7ad03a76477fe3e32859875a10a73b53e0f",
+        "reference_states": 1977825,
+        "reference_transitions": 7887850,
+        "rising_states": 1220,
+        "schema": "bio2rtl-clocked-gpio-proof-v1",
+        "scope": "Two-state digital pads, cold power-on, upstream reset/load/configure/start on core 0, then an idle host. Either external input level before every half-clock, including boot. Either chip reset level before every half-clock after boot. Compare drive enables and driven values before and after both edges, indefinitely.",
+        "status": "PASS",
+        "synthesis": {
+          "direct": {
+            "area_um2": 1846537.24,
+            "cells": 499
+          },
+          "selected": "separate_timer",
+          "separate_timer": {
+            "area_um2": 1563629.06,
+            "body_states": 424,
+            "cells": 421,
+            "delay_rising_edges": 796
+          }
+        },
+        "verilog_sha256": "a52e80e5cb6def2793a1d3665c4a61aa68ad7c514d5c9cca11ed375a71d5d3af"
+      },
+      "resources": {
+        "artifact_verification": {
+          "elapsed_s": 0.003389168,
+          "exit_code": 0,
+          "peak_rss_kib": 9648,
+          "stage": "verify-core"
+        },
+        "compile_including_proof": {
+          "elapsed_s": 435.753912697,
+          "exit_code": 0,
+          "peak_rss_kib": 990328,
+          "stage": "compile-workspace"
+        },
+        "mapped_proof_seconds": 2.386853951,
+        "peak_stage_rss_kib": 990328,
+        "whole_build": {
+          "wall_seconds": 435.76,
+          "peak_rss_kib": 990328
+        }
+      },
+      "eight_pulse_checks": [
+        "rising input 1 driven value 1",
+        "rising input 2 driven value 0",
+        "rising input 3 driven value 0",
+        "rising input 4 driven value 1",
+        "rising input 5 driven value 1",
+        "rising input 6 driven value 0",
+        "rising input 7 driven value 0",
+        "rising input 8 driven value 1"
+      ],
+      "continuous_official_simulation": {
+        "status": "PASS",
+        "traces": 12,
+        "half_clock_steps": 68256,
+        "reference_bridge_sha256": "9b093f82cbe3ba744df6dad00483d7ad03a76477fe3e32859875a10a73b53e0f",
+        "scope": "Finite direct APB runs without checkpoint restoration or state projection. Complements the unbounded structural proof."
+      }
+    }
+  },
+  "negative_controls": {
+    "inverted": {
+      "status": "FAIL",
+      "expected_pad": 2,
+      "observed_pad": 3,
+      "before": "before 0 expected 0",
+      "half_clocks": 1471,
+      "input_encoding": "bit 0 = GPIO level, bit 1 = runtime chip reset",
+      "run_lengths": [
+        [
+          0,
+          1401
+        ],
+        [
+          2,
+          1
+        ],
+        [
+          0,
+          69
+        ]
+      ]
+    },
+    "ignore_reset": {
+      "status": "FAIL",
+      "expected_pad": 2,
+      "observed_pad": 0,
+      "before": "before 0 expected 0",
+      "half_clocks": 1471,
+      "input_encoding": "bit 0 = GPIO level, bit 1 = runtime chip reset",
+      "run_lengths": [
+        [
+          0,
+          1401
+        ],
+        [
+          2,
+          1
+        ],
+        [
+          0,
+          69
+        ]
+      ]
+    }
+  },
+  "counter_operand_guard": {
+    "program": "addi x5,x31,0; jump to start",
+    "result": "UNSUPPORTED: core 0 clock counter selected",
+    "reference_bridge_sha256": "9b093f82cbe3ba744df6dad00483d7ad03a76477fe3e32859875a10a73b53e0f"
+  }
+}

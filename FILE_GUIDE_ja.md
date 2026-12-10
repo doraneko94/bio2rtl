@@ -1,6 +1,6 @@
 # bio2rtl ファイルガイド
 
-このファイルは、公開repositoryに残した **295ファイルすべて** の役割を説明します。
+コンパイラの入口、サンプル、セル情報、検証ツールの配置を説明します。
 
 ## まず何を見ればよいか
 
@@ -13,9 +13,7 @@
 - `tools/setup_bio2rtl_env.sh` — 標準環境の準備
 - `tools/run_bio_sim_example.py` — C sourceから回路までのdemo
 
-`bio2rtl/`は公開compiler本体です。`semantic_frontend/bio2rtl/`は、RISC-V `.dis`を正確なevent/state semanticsへ変換するために**別process・別Python namespaceで実行する低レベル解析engine**です。同じ`bio2rtl`というpackage名が二つあるのは意図的で、通常ユーザーが後者を直接import/実行する必要はありません。
-
-今回の整理では、過去の探索・audit・release evidence・旧mapper等を削除し、production pathから必要なものを中心に **635ファイルから295ファイル**へ削減しました。
+Rustコンパイラは `src/` にあります。`bio2rtl/` は、既存のPythonプログラムから呼び出すための互換パッケージです。
 
 ## GitHub / CI
 | File | Role |
@@ -127,131 +125,9 @@
 | `examples/clock_divider_by4_75pct/bio_sim/main.c` | `clock_divider_by4_75pct`のBaochip BIO用C source。bio-simで`.dis`へcompileする。 |
 | `examples/clock_divider_by4_75pct/clock_divider_by4_75pct.dis` | `clock_divider_by4_75pct`のRISC-V disassembly。bio2rtlのsemantic入力としてそのまま使える。 |
 
-## Low-level semantic engine (`semantic_frontend/bio2rtl/`)
-| File | Role |
-|---|---|
-| `semantic_frontend/bio2rtl/__init__.py` |   init  に関するsemantic frontend内部処理。通常ユーザーが直接実行するファイルではない。 |
-| `semantic_frontend/bio2rtl/analysis.py` | RISC-V命令列から基本的なsemantic解析を開始し、各解析結果をまとめる。 |
-| `semantic_frontend/bio2rtl/barrier_retime_analysis.py` | barrier retimingを解析し、後段の縮約・architecture recoveryに使う情報を生成する。 |
-| `semantic_frontend/bio2rtl/bitwidth.py` | 値とstateの必要bit幅を推定・縮約する。 |
-| `semantic_frontend/bio2rtl/boundary_range_analysis.py` | boundary rangeを解析し、後段の縮約・architecture recoveryに使う情報を生成する。 |
-| `semantic_frontend/bio2rtl/boundary_state_prune.py` | boundary stateから不要/到達不能部分を削減する。 |
-| `semantic_frontend/bio2rtl/canonical_event_analysis.py` | canonical eventを解析し、後段の縮約・architecture recoveryに使う情報を生成する。 |
-| `semantic_frontend/bio2rtl/canonical_phase_analysis.py` | canonical phaseを解析し、後段の縮約・architecture recoveryに使う情報を生成する。 |
-| `semantic_frontend/bio2rtl/carrier_update.py` | 値carrier updateに関するsemantic frontend内部処理。通常ユーザーが直接実行するファイルではない。 |
-| `semantic_frontend/bio2rtl/cfg.py` | 命令列からcontrol-flow graphを構築する。 |
-| `semantic_frontend/bio2rtl/cli.py` | semantic frontend専用CLI。root CLIから隔離subprocessとして呼ばれる。 |
-| `semantic_frontend/bio2rtl/control_automaton_analysis.py` | control automatonを解析し、後段の縮約・architecture recoveryに使う情報を生成する。 |
-| `semantic_frontend/bio2rtl/control_expr.py` | controlのBoolean/算術式表現を扱う。 |
-| `semantic_frontend/bio2rtl/control_netlist.py` | control netlistに関するsemantic frontend内部処理。通常ユーザーが直接実行するファイルではない。 |
-| `semantic_frontend/bio2rtl/control_phase_analysis.py` | control phaseを解析し、後段の縮約・architecture recoveryに使う情報を生成する。 |
-| `semantic_frontend/bio2rtl/control_predicate_analysis.py` | control predicateを解析し、後段の縮約・architecture recoveryに使う情報を生成する。 |
-| `semantic_frontend/bio2rtl/dedicated_event_abstract_storage.py` | 専用event model abstract storageに関するsemantic frontend内部処理。通常ユーザーが直接実行するファイルではない。 |
-| `semantic_frontend/bio2rtl/dedicated_event_bit_update_minimization.py` | 専用event model bit updateを等価性を保ちながら最小化する。 |
-| `semantic_frontend/bio2rtl/dedicated_event_conservative_storage.py` | 専用event model conservative storageに関するsemantic frontend内部処理。通常ユーザーが直接実行するファイルではない。 |
-| `semantic_frontend/bio2rtl/dedicated_event_derived_state.py` | 専用event model derived stateに関するsemantic frontend内部処理。通常ユーザーが直接実行するファイルではない。 |
-| `semantic_frontend/bio2rtl/dedicated_event_event_semantic_minimization.py` | 専用event model event semanticを等価性を保ちながら最小化する。 |
-| `semantic_frontend/bio2rtl/dedicated_event_event_semantic_simulator.py` | 専用event model event semanticを直接simulationしてtransition/出力を評価する。 |
-| `semantic_frontend/bio2rtl/dedicated_event_expression_minimization.py` | 専用event model expressionを等価性を保ちながら最小化する。 |
-| `semantic_frontend/bio2rtl/dedicated_event_expression_minimization_verifier.py` | 専用event model expression minimization変換/最適化が元semanticsと一致するか検証する。 |
-| `semantic_frontend/bio2rtl/dedicated_event_guard_minimization.py` | 専用event model guardを等価性を保ちながら最小化する。 |
-| `semantic_frontend/bio2rtl/dedicated_event_guard_minimization_verifier.py` | 専用event model guard minimization変換/最適化が元semanticsと一致するか検証する。 |
-| `semantic_frontend/bio2rtl/dedicated_event_joint_control_domain.py` | 専用event model joint control domainに関するsemantic frontend内部処理。通常ユーザーが直接実行するファイルではない。 |
-| `semantic_frontend/bio2rtl/dedicated_event_materializer.py` | 抽象event relationを具体的なstate/update relationへ展開する。 |
-| `semantic_frontend/bio2rtl/dedicated_event_reachability.py` | event駆動semantic modelの到達可能状態を列挙・検証する。 |
-| `semantic_frontend/bio2rtl/dedicated_event_relation_verifier.py` | 専用event model relation変換/最適化が元semanticsと一致するか検証する。 |
-| `semantic_frontend/bio2rtl/dedicated_event_semantic_guard_minimization.py` | 専用event model semantic guardを等価性を保ちながら最小化する。 |
-| `semantic_frontend/bio2rtl/dedicated_event_semantic_guard_minimization_verifier.py` | 専用event model semantic guard minimization変換/最適化が元semanticsと一致するか検証する。 |
-| `semantic_frontend/bio2rtl/dedicated_event_simulator.py` | 専用event modelを直接simulationしてtransition/出力を評価する。 |
-| `semantic_frontend/bio2rtl/dedicated_event_state_minimization.py` | 専用event model stateを等価性を保ちながら最小化する。 |
-| `semantic_frontend/bio2rtl/dedicated_event_sv_emitter.py` | 専用event modelをSystemVerilogとして出力する。 |
-| `semantic_frontend/bio2rtl/dedicated_hardware_ir.py` | dedicated hardwareを表すfrontend内部IRデータ構造。 |
-| `semantic_frontend/bio2rtl/dedicated_hardware_report.py` | dedicated hardwareの解析結果をreport形式へまとめる。 |
-| `semantic_frontend/bio2rtl/dedicated_transition_core_ir.py` | dedicated transition coreを表すfrontend内部IRデータ構造。 |
-| `semantic_frontend/bio2rtl/definition_guard_analysis.py` | definition guardを解析し、後段の縮約・architecture recoveryに使う情報を生成する。 |
-| `semantic_frontend/bio2rtl/definition_schedule_analysis.py` | definition scheduleを解析し、後段の縮約・architecture recoveryに使う情報を生成する。 |
-| `semantic_frontend/bio2rtl/definition_site_analysis.py` | 値の定義位置を解析し、後段の縮約・architecture recoveryに使う情報を生成する。 |
-| `semantic_frontend/bio2rtl/definition_site_equivalence.py` | 値の定義位置 equivalenceに関するsemantic frontend内部処理。通常ユーザーが直接実行するファイルではない。 |
-| `semantic_frontend/bio2rtl/definition_site_ir.py` | 値の定義位置を表すfrontend内部IRデータ構造。 |
-| `semantic_frontend/bio2rtl/dff_candidates.py` | DFF candidatesに関するsemantic frontend内部処理。通常ユーザーが直接実行するファイルではない。 |
-| `semantic_frontend/bio2rtl/dff_width_infer.py` | DFF bit幅 inferに関するsemantic frontend内部処理。通常ユーザーが直接実行するファイルではない。 |
-| `semantic_frontend/bio2rtl/edge_event_analysis.py` | edge eventを解析し、後段の縮約・architecture recoveryに使う情報を生成する。 |
-| `semantic_frontend/bio2rtl/edge_state.py` | edge stateに関するsemantic frontend内部処理。通常ユーザーが直接実行するファイルではない。 |
-| `semantic_frontend/bio2rtl/edge_state_semantics.py` | edge state semanticsに関するsemantic frontend内部処理。通常ユーザーが直接実行するファイルではない。 |
-| `semantic_frontend/bio2rtl/epsilon_transition_analysis.py` | eventを消費しないε transitionを解析し、後段の縮約・architecture recoveryに使う情報を生成する。 |
-| `semantic_frontend/bio2rtl/event_boundary_abstract_storage_analysis.py` | event境界 abstract storageを解析し、後段の縮約・architecture recoveryに使う情報を生成する。 |
-| `semantic_frontend/bio2rtl/event_boundary_state_analysis.py` | event境界 stateを解析し、後段の縮約・architecture recoveryに使う情報を生成する。 |
-| `semantic_frontend/bio2rtl/event_domain_analysis.py` | event domainを解析し、後段の縮約・architecture recoveryに使う情報を生成する。 |
-| `semantic_frontend/bio2rtl/event_effect_analysis.py` | event effectを解析し、後段の縮約・architecture recoveryに使う情報を生成する。 |
-| `semantic_frontend/bio2rtl/event_hardware_predicate_analysis.py` | event hardware predicateを解析し、後段の縮約・architecture recoveryに使う情報を生成する。 |
-| `semantic_frontend/bio2rtl/event_liveness_analysis.py` | event livenessを解析し、後段の縮約・architecture recoveryに使う情報を生成する。 |
-| `semantic_frontend/bio2rtl/event_macro_full_analysis.py` | event macro fullを解析し、後段の縮約・architecture recoveryに使う情報を生成する。 |
-| `semantic_frontend/bio2rtl/event_macro_transition_analysis.py` | event macro transitionを解析し、後段の縮約・architecture recoveryに使う情報を生成する。 |
-| `semantic_frontend/bio2rtl/event_phase_composition.py` | event phase compositionに関するsemantic frontend内部処理。通常ユーザーが直接実行するファイルではない。 |
-| `semantic_frontend/bio2rtl/event_phase_proof.py` | event phase proofに関するsemantic frontend内部処理。通常ユーザーが直接実行するファイルではない。 |
-| `semantic_frontend/bio2rtl/event_transition_ir.py` | event transitionを表すfrontend内部IRデータ構造。 |
-| `semantic_frontend/bio2rtl/event_transition_report.py` | event transitionの解析結果をreport形式へまとめる。 |
-| `semantic_frontend/bio2rtl/event_vector_analysis.py` | 同時event vectorを解析し、後段の縮約・architecture recoveryに使う情報を生成する。 |
-| `semantic_frontend/bio2rtl/event_vector_decision_dag.py` | 同時event vector decision dagに関するsemantic frontend内部処理。通常ユーザーが直接実行するファイルではない。 |
-| `semantic_frontend/bio2rtl/event_vector_predicate_analysis.py` | 同時event vector predicateを解析し、後段の縮約・architecture recoveryに使う情報を生成する。 |
-| `semantic_frontend/bio2rtl/event_vector_sequence_dag.py` | 同時event vector sequence dagに関するsemantic frontend内部処理。通常ユーザーが直接実行するファイルではない。 |
-| `semantic_frontend/bio2rtl/event_vector_transition_analysis.py` | 同時event vector transitionを解析し、後段の縮約・architecture recoveryに使う情報を生成する。 |
-| `semantic_frontend/bio2rtl/feasible_event_relation_simulator.py` | feasible event relationを直接simulationしてtransition/出力を評価する。 |
-| `semantic_frontend/bio2rtl/feasible_symbolic_executor.py` | 分岐条件を追跡し、実行可能なpath/eventだけをsymbolic executionする。 |
-| `semantic_frontend/bio2rtl/feasible_transition_core.py` | 実行可能pathからcanonical transition relationの中心部分を構築する。 |
-| `semantic_frontend/bio2rtl/final_state.py` | frontend解析結果から最終的なpersistent state集合をまとめる。 |
-| `semantic_frontend/bio2rtl/fsm_ir.py` | FSMを表すfrontend内部IRデータ構造。 |
-| `semantic_frontend/bio2rtl/functions.py` | function境界やcall graphに関する解析utility。 |
-| `semantic_frontend/bio2rtl/gpio_effect.py` | BIO GPIO special register操作を外部pinへのeffectとして解析する。 |
-| `semantic_frontend/bio2rtl/hardware_behavior_ir.py` | hardware behaviorを表すfrontend内部IRデータ構造。 |
-| `semantic_frontend/bio2rtl/hardware_behavior_report.py` | hardware behaviorの解析結果をreport形式へまとめる。 |
-| `semantic_frontend/bio2rtl/hardware_enable_analysis.py` | hardware enableを解析し、後段の縮約・architecture recoveryに使う情報を生成する。 |
-| `semantic_frontend/bio2rtl/hardware_event_partition_analysis.py` | hardware event partitionを解析し、後段の縮約・architecture recoveryに使う情報を生成する。 |
-| `semantic_frontend/bio2rtl/hardware_event_transition_analysis.py` | hardware event transitionを解析し、後段の縮約・architecture recoveryに使う情報を生成する。 |
-| `semantic_frontend/bio2rtl/hardware_object_analysis.py` | hardware objectを解析し、後段の縮約・architecture recoveryに使う情報を生成する。 |
-| `semantic_frontend/bio2rtl/hardware_pattern.py` | hardware patternに関するsemantic frontend内部処理。通常ユーザーが直接実行するファイルではない。 |
-| `semantic_frontend/bio2rtl/hardware_predicate_analysis.py` | hardware predicateを解析し、後段の縮約・architecture recoveryに使う情報を生成する。 |
-| `semantic_frontend/bio2rtl/hardware_temporal_region.py` | hardware temporal regionに関するsemantic frontend内部処理。通常ユーザーが直接実行するファイルではない。 |
-| `semantic_frontend/bio2rtl/inline_calls.py` | 小さな関数callをsemantic解析しやすい形へinline化する。 |
-| `semantic_frontend/bio2rtl/ir.py` | frontendで共通使用する基本IRデータ構造。 |
-| `semantic_frontend/bio2rtl/liveout_hoist_analysis.py` | live-out hoistを解析し、後段の縮約・architecture recoveryに使う情報を生成する。 |
-| `semantic_frontend/bio2rtl/logical_state.py` | 論理state表現とstate bitの役割を扱う。 |
-| `semantic_frontend/bio2rtl/loop_bound.py` | loopの解析可能なbound/反復構造を推定する。 |
-| `semantic_frontend/bio2rtl/lower.py` | parseした命令をfrontend内部IRへloweringする。 |
-| `semantic_frontend/bio2rtl/next_state_expr.py` | next stateのBoolean/算術式表現を扱う。 |
-| `semantic_frontend/bio2rtl/observable_cone.py` | 外部観測coneに関するsemantic frontend内部処理。通常ユーザーが直接実行するファイルではない。 |
-| `semantic_frontend/bio2rtl/observation_storage_specialization.py` | 観測 storage specializationに関するsemantic frontend内部処理。通常ユーザーが直接実行するファイルではない。 |
-| `semantic_frontend/bio2rtl/optimization_cache.py` | optimization cacheに関するsemantic frontend内部処理。通常ユーザーが直接実行するファイルではない。 |
-| `semantic_frontend/bio2rtl/parser.py` | objdump形式のRISC-V `.dis`を命令・label・operandへparseする。 |
-| `semantic_frontend/bio2rtl/physical_state_diagnostic.py` | physical state diagnosticに関するsemantic frontend内部処理。通常ユーザーが直接実行するファイルではない。 |
-| `semantic_frontend/bio2rtl/polling_phase_event_analysis.py` | polling phase eventを解析し、後段の縮約・architecture recoveryに使う情報を生成する。 |
-| `semantic_frontend/bio2rtl/proven_hoist_plan.py` | proven hoist planに関するsemantic frontend内部処理。通常ユーザーが直接実行するファイルではない。 |
-| `semantic_frontend/bio2rtl/reachable_control.py` | reachable controlに関するsemantic frontend内部処理。通常ユーザーが直接実行するファイルではない。 |
-| `semantic_frontend/bio2rtl/register_ssa.py` | registerをSSA形式へ変換・整理する。 |
-| `semantic_frontend/bio2rtl/riscv.py` | bio2rtlが扱うRISC-V命令とBIO special registerの基本semanticsを定義する。 |
-| `semantic_frontend/bio2rtl/rtl_ir.py` | RTL出力前の中間表現を定義する。 |
-| `semantic_frontend/bio2rtl/sample_barrier_analysis.py` | sample barrierを解析し、後段の縮約・architecture recoveryに使う情報を生成する。 |
-| `semantic_frontend/bio2rtl/sample_barrier_fusion_analysis.py` | sample barrier fusionを解析し、後段の縮約・architecture recoveryに使う情報を生成する。 |
-| `semantic_frontend/bio2rtl/scheduler_recovery.py` | CPUのpolling/control flowから外部event境界のscheduler構造を復元する。 |
-| `semantic_frontend/bio2rtl/selective_hoist_analysis.py` | 選択的hoistを解析し、後段の縮約・architecture recoveryに使う情報を生成する。 |
-| `semantic_frontend/bio2rtl/semantic_boundary.py` | semantic boundaryに関するsemantic frontend内部処理。通常ユーザーが直接実行するファイルではない。 |
-| `semantic_frontend/bio2rtl/semantic_microstate.py` | semantic microstateに関するsemantic frontend内部処理。通常ユーザーが直接実行するファイルではない。 |
-| `semantic_frontend/bio2rtl/semantic_next_state.py` | semantic next stateに関するsemantic frontend内部処理。通常ユーザーが直接実行するファイルではない。 |
-| `semantic_frontend/bio2rtl/semantic_reach.py` | semantic reachに関するsemantic frontend内部処理。通常ユーザーが直接実行するファイルではない。 |
-| `semantic_frontend/bio2rtl/semantic_ssa.py` | semanticをSSA形式へ変換・整理する。 |
-| `semantic_frontend/bio2rtl/semantic_state_role_analysis.py` | semantic state roleを解析し、後段の縮約・architecture recoveryに使う情報を生成する。 |
-| `semantic_frontend/bio2rtl/semantic_systemverilog.py` | semantic reference modelのSystemVerilogを生成する。 |
-| `semantic_frontend/bio2rtl/semantic_transition.py` | semantic transitionに関するsemantic frontend内部処理。通常ユーザーが直接実行するファイルではない。 |
-| `semantic_frontend/bio2rtl/ssa_opt.py` | ssaにgenericな最適化を適用する。 |
-| `semantic_frontend/bio2rtl/stack_lowering.py` | stack loweringに関するsemantic frontend内部処理。通常ユーザーが直接実行するファイルではない。 |
-| `semantic_frontend/bio2rtl/stack_ssa.py` | stackをSSA形式へ変換・整理する。 |
-| `semantic_frontend/bio2rtl/state_extract.py` | state extractに関するsemantic frontend内部処理。通常ユーザーが直接実行するファイルではない。 |
-| `semantic_frontend/bio2rtl/state_opt.py` | stateにgenericな最適化を適用する。 |
-| `semantic_frontend/bio2rtl/state_ssa.py` | stateをSSA形式へ変換・整理する。 |
-| `semantic_frontend/bio2rtl/structural_netlist.py` | frontend側で構造netlist表現を構築する。 |
-| `semantic_frontend/bio2rtl/wait_poll_elimination_analysis.py` | wait poll eliminationを解析し、後段の縮約・architecture recoveryに使う情報を生成する。 |
-| `semantic_frontend/bio2rtl/width_trace.py` | bit幅 traceに関するsemantic frontend内部処理。通常ユーザーが直接実行するファイルではない。 |
-| `semantic_frontend/bio2rtl/write_guard_analysis.py` | write guardを解析し、後段の縮約・architecture recoveryに使う情報を生成する。 |
+## 低レベルの意味解析
+
+命令列と状態の解析は `src/cli.rs`、単独フロントエンドと診断は `src/edge_model/frontend.rs`、段階別ビルドの実行は `src/production/` から追えます。`semantic_frontend/bio2rtl/` には従来のPython起動コマンドと、解析結果を受け取るためのデータ型があります。比較試験用の旧Python実装はコミット `dfd4404` に保存しています。
 
 ## Production semantic pipeline tools (`semantic_frontend/tools/`)
 | File | Role |
@@ -260,7 +136,7 @@
 | `semantic_frontend/tools/analyze_corrected_abstract_storage.py` | production pipeline内で`corrected abstract storage`を解析し、次の変換候補/証明入力を作る。 |
 | `semantic_frontend/tools/analyze_correlated_state_groups.py` | production pipeline内で`correlated state groups`を解析し、次の変換候補/証明入力を作る。 |
 | `semantic_frontend/tools/analyze_dedicated_event_derived_state_parallel.py` | production pipeline内で`dedicated event derived state parallel`を解析し、次の変換候補/証明入力を作る。 |
-| `semantic_frontend/tools/analyze_full_boolean_sv_resub.py` | production pipeline内で`full boolean sv resub`を解析し、次の変換候補/証明入力を作る。 |
+| `semantic_frontend/tools/analyze_full_boolean_sv_resub.py` | 論理式をTR-1umの1セルで置き換えられる候補をRustコマンドで列挙する。 |
 | `semantic_frontend/tools/analyze_history_coalescing.py` | production pipeline内で`history coalescing`を解析し、次の変換候補/証明入力を作る。 |
 | `semantic_frontend/tools/analyze_joint_control_domain.py` | production pipeline内で`joint control domain`を解析し、次の変換候補/証明入力を作る。 |
 | `semantic_frontend/tools/analyze_observation_local_packed_bit_specialization.py` | production pipeline内で`observation local packed bit specialization`を解析し、次の変換候補/証明入力を作る。 |
@@ -290,9 +166,9 @@
 | `semantic_frontend/tools/emit_dedicated_event_storage_opt_sv.py` | `dedicated event storage opt sv`を後段が読める形式で出力する。 |
 | `semantic_frontend/tools/factor_shift_clear_recurrence_sv.py` | `shift clear recurrence sv`の論理を因数分解しcell数削減候補を作る。 |
 | `semantic_frontend/tools/map_tr1um_structural_generic.py` | `tr1um structural generic`として論理をstandard-cell構造へmappingするproduction補助script。 |
-| `semantic_frontend/tools/map_tr1um_structural_sv.py` | `tr1um structural sv`として論理をstandard-cell構造へmappingするproduction補助script。 |
-| `semantic_frontend/tools/map_tr1um_structural_sv_v2.py` | `tr1um structural sv v2`として論理をstandard-cell構造へmappingするproduction補助script。 |
-| `semantic_frontend/tools/map_tr1um_structural_sv_v3.py` | `tr1um structural sv v3`として論理をstandard-cell構造へmappingするproduction補助script。 |
+| `semantic_frontend/tools/map_tr1um_structural_sv.py` | 旧インターフェース用のTR-1umマッピングをRustコマンド `map-tr1um-structural-sv` で実行する。 |
+| `semantic_frontend/tools/map_tr1um_structural_sv_v2.py` | 旧インターフェース用のTR-1umマッピングをRustコマンド `map-tr1um-structural-sv-v2` で実行する。 |
+| `semantic_frontend/tools/map_tr1um_structural_sv_v3.py` | 旧インターフェース用のTR-1umマッピングをRustコマンド `map-tr1um-structural-sv-v3` で実行する。 |
 | `semantic_frontend/tools/materialize_complete_with_storage_plan.py` | 抽象relation/planから`complete with storage plan`を具体的なIR/transitionへ展開する。 |
 | `semantic_frontend/tools/materialize_corrected_dedicated_event.py` | 抽象relation/planから`corrected dedicated event`を具体的なIR/transitionへ展開する。 |
 | `semantic_frontend/tools/minimize_corrected_dedicated_event_guards.py` | `corrected dedicated event guards`をsemantic equivalenceを保ちながら縮約する。 |

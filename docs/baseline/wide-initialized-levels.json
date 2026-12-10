@@ -1,0 +1,810 @@
+{
+  "official_bio_sim": "7e9c9615e1c900c7ddae1c4645a87078b217abc3",
+  "mode": "initialized event equivalence",
+  "levels": {
+    "L1": "Machine code, ordinary Rust build and TR-1um map",
+    "L2": "Unbounded all-word arithmetic, storage, hold and readout",
+    "L3": "Unbounded initialized external behavior; each host observes only its own settled pins",
+    "L4": "Power-on, host load and startup through unbounded transactions"
+  },
+  "vocabulary": [
+    "PASS",
+    "FAIL",
+    "TIMEOUT",
+    "UNKNOWN",
+    "UNSUPPORTED",
+    "ERROR",
+    "NOT_TESTED"
+  ],
+  "historical_count32_snapshot": "wide-count32-composition.json",
+  "legacy_failures": 5,
+  "levels_pass_counts": {
+    "L1": 10,
+    "L2": 10,
+    "L3": 10,
+    "L4": 0
+  },
+  "initialized_reachability": "For all ten cases the specified initialized state has an official finite positive witness. Establishment under all allowed cold starts remains open.",
+  "regressions": {
+    "rust_passed": 111,
+    "rust_ignored": 0,
+    "areas": "unchanged for 10 legacy, 25 data-region, 3 cycle and 5 full wide core comparisons"
+  },
+  "cases": [
+    {
+      "program": "count32",
+      "layout": "full-bank",
+      "levels": {
+        "L1": "PASS",
+        "L2": "PASS",
+        "L3": "PASS",
+        "L4": "UNKNOWN"
+      },
+      "initialized_relation": {
+        "ack_gpio": 24,
+        "live_words": [
+          "x3",
+          "x11",
+          "pad_data",
+          "pad_oe",
+          "gpio_mask"
+        ],
+        "ready_pc": 36,
+        "request_gpio": 0,
+        "scope": "Initialized official program at its ready boundary and settled pins; corresponding mapped storage after reset release, synchronized request Low, no pending handshake, correct immutable image, other cores quiet, no further host configuration, input synchronization on and Quantum output snap off. GPR indices 1..15, pad data/OE/mask at indices 16..18; only live slots constrain the relation.",
+        "values": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          4278190079,
+          0,
+          0,
+          0,
+          0,
+          0,
+          33488896,
+          4294967295
+        ]
+      },
+      "initialized_witness": "PASS (one official reset, complete readback, two ready visits and 308 transactions)",
+      "whole_init_for_all": "UNKNOWN",
+      "legacy_startup": "FAIL",
+      "cpu_sites": 37,
+      "mapped": {
+        "area_um2": 1027992.16,
+        "cells": 281
+      },
+      "cpu_sha256": "252fb40c48214bf2066048678b2e2211bc4792321049e9de4d6c7728029cb5df",
+      "physical_sha256": "362530e5175a1570f87477c3cf662f64ee2753f67c3f3785d9c9d5f99e37b154",
+      "measurement_seconds_and_peak_KiB": {
+        "build": [
+          4.03,
+          61248
+        ],
+        "pin_induction": [
+          12.12,
+          229520
+        ],
+        "retirement": [
+          3.94,
+          74496
+        ],
+        "composition": [
+          74.59,
+          960256
+        ],
+        "finite_execution": [
+          2.79,
+          9608
+        ]
+      }
+    },
+    {
+      "program": "count32",
+      "layout": "dabao-console",
+      "levels": {
+        "L1": "PASS",
+        "L2": "PASS",
+        "L3": "PASS",
+        "L4": "UNKNOWN"
+      },
+      "initialized_relation": {
+        "ack_gpio": 24,
+        "live_words": [
+          "x3",
+          "x11",
+          "pad_data",
+          "pad_oe",
+          "gpio_mask"
+        ],
+        "ready_pc": 36,
+        "request_gpio": 0,
+        "scope": "Initialized official program at its ready boundary and settled pins; corresponding mapped storage after reset release, synchronized request Low, no pending handshake, correct immutable image, other cores quiet, no further host configuration, input synchronization on and Quantum output snap off. GPR indices 1..15, pad data/OE/mask at indices 16..18; only live slots constrain the relation.",
+        "values": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          4278190079,
+          0,
+          0,
+          0,
+          0,
+          0,
+          33488896,
+          4294967295
+        ]
+      },
+      "initialized_witness": "PASS (one official reset, complete readback, two ready visits and 308 transactions)",
+      "whole_init_for_all": "UNKNOWN",
+      "legacy_startup": "FAIL",
+      "cpu_sites": 37,
+      "mapped": {
+        "area_um2": 1027992.16,
+        "cells": 281
+      },
+      "cpu_sha256": "7997256e4c2d572445ca590b9795d5bb6fa1e8a4277a134cba09e1c5aad6905b",
+      "physical_sha256": "362530e5175a1570f87477c3cf662f64ee2753f67c3f3785d9c9d5f99e37b154",
+      "measurement_seconds_and_peak_KiB": {
+        "build": [
+          4.03,
+          61248
+        ],
+        "pin_induction": [
+          12.12,
+          229520
+        ],
+        "retirement": [
+          4.03,
+          73600
+        ],
+        "composition": [
+          60.78,
+          939388
+        ],
+        "finite_execution": [
+          2.87,
+          9676
+        ]
+      }
+    },
+    {
+      "program": "count64",
+      "layout": "full-bank",
+      "levels": {
+        "L1": "PASS",
+        "L2": "PASS",
+        "L3": "PASS",
+        "L4": "UNKNOWN"
+      },
+      "initialized_relation": {
+        "ack_gpio": 24,
+        "live_words": [
+          "x3",
+          "x4",
+          "x11",
+          "pad_data",
+          "pad_oe",
+          "gpio_mask"
+        ],
+        "ready_pc": 36,
+        "request_gpio": 0,
+        "scope": "Initialized official program at its ready boundary and settled pins; corresponding mapped storage after reset release, synchronized request Low, no pending handshake, correct immutable image, other cores quiet, no further host configuration, input synchronization on and Quantum output snap off. GPR indices 1..15, pad data/OE/mask at indices 16..18; only live slots constrain the relation.",
+        "values": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          4278190079,
+          0,
+          0,
+          0,
+          0,
+          0,
+          33488896,
+          4294967295
+        ]
+      },
+      "initialized_witness": "PASS (one official reset, complete readback, two ready visits and 308 transactions)",
+      "whole_init_for_all": "UNKNOWN",
+      "legacy_startup": "FAIL",
+      "cpu_sites": 43,
+      "mapped": {
+        "area_um2": 2228578.78,
+        "cells": 618
+      },
+      "cpu_sha256": "9b5ca1a23defc748d6407c0ae8f3c4010a4e98897d3267e1ab2dab25d8f9e36d",
+      "physical_sha256": "6473a4c664ad5a79f5ef2f4ff5c7c116025a5f329d28c27b51e80216b709b5b1",
+      "measurement_seconds_and_peak_KiB": {
+        "build": [
+          14.77,
+          78136
+        ],
+        "pin_induction": [
+          34.89,
+          384404
+        ],
+        "retirement": [
+          4.22,
+          73344
+        ],
+        "composition": [
+          74.85,
+          951468
+        ],
+        "finite_execution": [
+          2.39,
+          9804
+        ]
+      }
+    },
+    {
+      "program": "count64",
+      "layout": "dabao-console",
+      "levels": {
+        "L1": "PASS",
+        "L2": "PASS",
+        "L3": "PASS",
+        "L4": "UNKNOWN"
+      },
+      "initialized_relation": {
+        "ack_gpio": 24,
+        "live_words": [
+          "x3",
+          "x4",
+          "x11",
+          "pad_data",
+          "pad_oe",
+          "gpio_mask"
+        ],
+        "ready_pc": 36,
+        "request_gpio": 0,
+        "scope": "Initialized official program at its ready boundary and settled pins; corresponding mapped storage after reset release, synchronized request Low, no pending handshake, correct immutable image, other cores quiet, no further host configuration, input synchronization on and Quantum output snap off. GPR indices 1..15, pad data/OE/mask at indices 16..18; only live slots constrain the relation.",
+        "values": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          4278190079,
+          0,
+          0,
+          0,
+          0,
+          0,
+          33488896,
+          4294967295
+        ]
+      },
+      "initialized_witness": "PASS (one official reset, complete readback, two ready visits and 308 transactions)",
+      "whole_init_for_all": "UNKNOWN",
+      "legacy_startup": "FAIL",
+      "cpu_sites": 43,
+      "mapped": {
+        "area_um2": 2228578.78,
+        "cells": 618
+      },
+      "cpu_sha256": "92e2fd74f2ae8d048f4a40a13627bfbcb6f4bb723fa5f9673f5ce730a2d421ce",
+      "physical_sha256": "6473a4c664ad5a79f5ef2f4ff5c7c116025a5f329d28c27b51e80216b709b5b1",
+      "measurement_seconds_and_peak_KiB": {
+        "build": [
+          14.77,
+          78136
+        ],
+        "pin_induction": [
+          34.89,
+          384404
+        ],
+        "retirement": [
+          4.23,
+          75904
+        ],
+        "composition": [
+          64.1,
+          983300
+        ],
+        "finite_execution": [
+          2.31,
+          9740
+        ]
+      }
+    },
+    {
+      "program": "count4x8",
+      "layout": "full-bank",
+      "levels": {
+        "L1": "PASS",
+        "L2": "PASS",
+        "L3": "PASS",
+        "L4": "UNKNOWN"
+      },
+      "initialized_relation": {
+        "ack_gpio": 24,
+        "live_words": [
+          "x3",
+          "x4",
+          "x5",
+          "x6",
+          "x11",
+          "pad_data",
+          "pad_oe",
+          "gpio_mask"
+        ],
+        "ready_pc": 36,
+        "request_gpio": 0,
+        "scope": "Initialized official program at its ready boundary and settled pins; corresponding mapped storage after reset release, synchronized request Low, no pending handshake, correct immutable image, other cores quiet, no further host configuration, input synchronization on and Quantum output snap off. GPR indices 1..15, pad data/OE/mask at indices 16..18; only live slots constrain the relation.",
+        "values": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          4278190079,
+          0,
+          0,
+          0,
+          0,
+          0,
+          33488896,
+          4294967295
+        ]
+      },
+      "initialized_witness": "PASS (one official reset, complete readback, two ready visits and 308 transactions)",
+      "whole_init_for_all": "UNKNOWN",
+      "legacy_startup": "FAIL",
+      "cpu_sites": 63,
+      "mapped": {
+        "area_um2": 1132121.0,
+        "cells": 310
+      },
+      "cpu_sha256": "b73364e6f2ac5809f7e4779051ea7e2966b87abcc3dfe11243e1a0b950a7093b",
+      "physical_sha256": "2ab88628ce09f6ba374c4b906955fd6c04455518447b17e6dcacfe37056361a8",
+      "measurement_seconds_and_peak_KiB": {
+        "build": [
+          5.2,
+          62512
+        ],
+        "pin_induction": [
+          13.55,
+          259476
+        ],
+        "retirement": [
+          6.64,
+          74112
+        ],
+        "composition": [
+          82.79,
+          939792
+        ],
+        "finite_execution": [
+          2.7,
+          9748
+        ]
+      }
+    },
+    {
+      "program": "count4x8",
+      "layout": "dabao-console",
+      "levels": {
+        "L1": "PASS",
+        "L2": "PASS",
+        "L3": "PASS",
+        "L4": "UNKNOWN"
+      },
+      "initialized_relation": {
+        "ack_gpio": 24,
+        "live_words": [
+          "x3",
+          "x4",
+          "x5",
+          "x6",
+          "x11",
+          "pad_data",
+          "pad_oe",
+          "gpio_mask"
+        ],
+        "ready_pc": 36,
+        "request_gpio": 0,
+        "scope": "Initialized official program at its ready boundary and settled pins; corresponding mapped storage after reset release, synchronized request Low, no pending handshake, correct immutable image, other cores quiet, no further host configuration, input synchronization on and Quantum output snap off. GPR indices 1..15, pad data/OE/mask at indices 16..18; only live slots constrain the relation.",
+        "values": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          4278190079,
+          0,
+          0,
+          0,
+          0,
+          0,
+          33488896,
+          4294967295
+        ]
+      },
+      "initialized_witness": "PASS (one official reset, complete readback, two ready visits and 308 transactions)",
+      "whole_init_for_all": "UNKNOWN",
+      "legacy_startup": "FAIL",
+      "cpu_sites": 63,
+      "mapped": {
+        "area_um2": 1132121.0,
+        "cells": 310
+      },
+      "cpu_sha256": "9550700d68dd502f39a7930e9232ac3b1ceee4a2384bd4d748a91ba3ddba16e0",
+      "physical_sha256": "2ab88628ce09f6ba374c4b906955fd6c04455518447b17e6dcacfe37056361a8",
+      "measurement_seconds_and_peak_KiB": {
+        "build": [
+          5.2,
+          62512
+        ],
+        "pin_induction": [
+          13.55,
+          259476
+        ],
+        "retirement": [
+          7.0,
+          76544
+        ],
+        "composition": [
+          72.92,
+          966940
+        ],
+        "finite_execution": [
+          2.65,
+          9740
+        ]
+      }
+    },
+    {
+      "program": "shift32",
+      "layout": "full-bank",
+      "levels": {
+        "L1": "PASS",
+        "L2": "PASS",
+        "L3": "PASS",
+        "L4": "UNKNOWN"
+      },
+      "initialized_relation": {
+        "ack_gpio": 24,
+        "live_words": [
+          "x3",
+          "x11",
+          "pad_data",
+          "pad_oe",
+          "gpio_mask"
+        ],
+        "ready_pc": 36,
+        "request_gpio": 0,
+        "scope": "Initialized official program at its ready boundary and settled pins; corresponding mapped storage after reset release, synchronized request Low, no pending handshake, correct immutable image, other cores quiet, no further host configuration, input synchronization on and Quantum output snap off. GPR indices 1..15, pad data/OE/mask at indices 16..18; only live slots constrain the relation.",
+        "values": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          4278190079,
+          0,
+          0,
+          0,
+          0,
+          0,
+          33488896,
+          4294967295
+        ]
+      },
+      "initialized_witness": "PASS (one official reset, complete readback, two ready visits and 308 transactions)",
+      "whole_init_for_all": "UNKNOWN",
+      "legacy_startup": "FAIL",
+      "cpu_sites": 40,
+      "mapped": {
+        "area_um2": 824016.32,
+        "cells": 197
+      },
+      "cpu_sha256": "f309cfbc36014e1ea63207cf5673517eb1dacf3f78e81ec3f3326e93e7e8f095",
+      "physical_sha256": "a70b2f4d58b52b35a808c0ce60208ba79e4096993187ed72f7034f2aeed04572",
+      "measurement_seconds_and_peak_KiB": {
+        "build": [
+          2.89,
+          57412
+        ],
+        "pin_induction": [
+          8.19,
+          209300
+        ],
+        "retirement": [
+          6.2,
+          75648
+        ],
+        "composition": [
+          74.11,
+          939116
+        ],
+        "finite_execution": [
+          3.08,
+          9740
+        ]
+      }
+    },
+    {
+      "program": "shift32",
+      "layout": "dabao-console",
+      "levels": {
+        "L1": "PASS",
+        "L2": "PASS",
+        "L3": "PASS",
+        "L4": "UNKNOWN"
+      },
+      "initialized_relation": {
+        "ack_gpio": 24,
+        "live_words": [
+          "x3",
+          "x11",
+          "pad_data",
+          "pad_oe",
+          "gpio_mask"
+        ],
+        "ready_pc": 36,
+        "request_gpio": 0,
+        "scope": "Initialized official program at its ready boundary and settled pins; corresponding mapped storage after reset release, synchronized request Low, no pending handshake, correct immutable image, other cores quiet, no further host configuration, input synchronization on and Quantum output snap off. GPR indices 1..15, pad data/OE/mask at indices 16..18; only live slots constrain the relation.",
+        "values": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          4278190079,
+          0,
+          0,
+          0,
+          0,
+          0,
+          33488896,
+          4294967295
+        ]
+      },
+      "initialized_witness": "PASS (one official reset, complete readback, two ready visits and 308 transactions)",
+      "whole_init_for_all": "UNKNOWN",
+      "legacy_startup": "FAIL",
+      "cpu_sites": 40,
+      "mapped": {
+        "area_um2": 824016.32,
+        "cells": 197
+      },
+      "cpu_sha256": "01c4dcf14228d24257b94fb35fcca859bdce8afc81cfc1234bbf8c9e4580f8c7",
+      "physical_sha256": "a70b2f4d58b52b35a808c0ce60208ba79e4096993187ed72f7034f2aeed04572",
+      "measurement_seconds_and_peak_KiB": {
+        "build": [
+          2.89,
+          57412
+        ],
+        "pin_induction": [
+          8.19,
+          209300
+        ],
+        "retirement": [
+          5.73,
+          74752
+        ],
+        "composition": [
+          62.77,
+          937188
+        ],
+        "finite_execution": [
+          3.02,
+          9740
+        ]
+      }
+    },
+    {
+      "program": "crc32",
+      "layout": "full-bank",
+      "levels": {
+        "L1": "PASS",
+        "L2": "PASS",
+        "L3": "PASS",
+        "L4": "UNKNOWN"
+      },
+      "initialized_relation": {
+        "ack_gpio": 24,
+        "live_words": [
+          "x3",
+          "x11",
+          "x12",
+          "pad_data",
+          "pad_oe",
+          "gpio_mask"
+        ],
+        "ready_pc": 44,
+        "request_gpio": 0,
+        "scope": "Initialized official program at its ready boundary and settled pins; corresponding mapped storage after reset release, synchronized request Low, no pending handshake, correct immutable image, other cores quiet, no further host configuration, input synchronization on and Quantum output snap off. GPR indices 1..15, pad data/OE/mask at indices 16..18; only live slots constrain the relation.",
+        "values": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          4278190079,
+          79764919,
+          0,
+          0,
+          0,
+          0,
+          33488896,
+          4294967295
+        ]
+      },
+      "initialized_witness": "PASS (one official reset, complete readback, two ready visits and 308 transactions)",
+      "whole_init_for_all": "UNKNOWN",
+      "legacy_startup": "FAIL",
+      "cpu_sites": 45,
+      "mapped": {
+        "area_um2": 996698.42,
+        "cells": 247
+      },
+      "cpu_sha256": "47e557467ce04377f3efe6041bbeaecad66cc56455fc84c26d237e9717db9226",
+      "physical_sha256": "11f36e4fea65c5411fb779deae11296697d13b8a04f33e64162fc163cfc86a5d",
+      "measurement_seconds_and_peak_KiB": {
+        "build": [
+          3.72,
+          59848
+        ],
+        "pin_induction": [
+          11.26,
+          217684
+        ],
+        "retirement": [
+          4.66,
+          75776
+        ],
+        "composition": [
+          76.35,
+          953036
+        ],
+        "finite_execution": [
+          2.63,
+          9804
+        ]
+      }
+    },
+    {
+      "program": "crc32",
+      "layout": "dabao-console",
+      "levels": {
+        "L1": "PASS",
+        "L2": "PASS",
+        "L3": "PASS",
+        "L4": "UNKNOWN"
+      },
+      "initialized_relation": {
+        "ack_gpio": 24,
+        "live_words": [
+          "x3",
+          "x11",
+          "x12",
+          "pad_data",
+          "pad_oe",
+          "gpio_mask"
+        ],
+        "ready_pc": 44,
+        "request_gpio": 0,
+        "scope": "Initialized official program at its ready boundary and settled pins; corresponding mapped storage after reset release, synchronized request Low, no pending handshake, correct immutable image, other cores quiet, no further host configuration, input synchronization on and Quantum output snap off. GPR indices 1..15, pad data/OE/mask at indices 16..18; only live slots constrain the relation.",
+        "values": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          4278190079,
+          79764919,
+          0,
+          0,
+          0,
+          0,
+          33488896,
+          4294967295
+        ]
+      },
+      "initialized_witness": "PASS (one official reset, complete readback, two ready visits and 308 transactions)",
+      "whole_init_for_all": "UNKNOWN",
+      "legacy_startup": "FAIL",
+      "cpu_sites": 45,
+      "mapped": {
+        "area_um2": 996698.42,
+        "cells": 247
+      },
+      "cpu_sha256": "eec59cf8f63e64a707437929f166137258497413d71ed65a32443c5f52d0bb81",
+      "physical_sha256": "11f36e4fea65c5411fb779deae11296697d13b8a04f33e64162fc163cfc86a5d",
+      "measurement_seconds_and_peak_KiB": {
+        "build": [
+          3.72,
+          59848
+        ],
+        "pin_induction": [
+          11.26,
+          217684
+        ],
+        "retirement": [
+          4.52,
+          73984
+        ],
+        "composition": [
+          61.26,
+          926952
+        ],
+        "finite_execution": [
+          3.37,
+          9740
+        ]
+      }
+    }
+  ],
+  "evidence": {
+    "file": "wide-initialized-levels-evidence.tar.xz",
+    "sha256": "27a8c193d1be93c90a27d186ccabc2fe69bb0e05e1b0f3ad781559c98942b6c3",
+    "members": 643
+  }
+}

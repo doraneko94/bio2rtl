@@ -1,0 +1,117 @@
+"""Check the numbered package netlist against the full sampled word recurrence.
+
+The pin oracle is independent of the catalog. POR and oscillator are ideal
+sources. A reset sample precedes comparisons; pad delay and oscillator accuracy
+are outside this proof. Save the counterexample for a swapped feedback wire.
+"""
+import argparse
+import json
+from pathlib import Path
+import re
+import subprocess
+
+def miter(packages, mutate, state_width):
+    top = ["module m(input clk, rst, input [31:0] x, output ok);",
+           f"wire [{state_width-1}:0] ref_state; wire [31:0] expected,oe; bio_sampled ref0(clk,rst,1'b1,x,expected,oe,ref_state);",
+           "reg initialized=0; always @(posedge clk) if (rst) initialized <= 1; reg active; always @(posedge clk) active <= !rst;"]
+    driven = set()
+    checks = []
+    changed = False
+    def get(name):
+        if name == "3V3": return "1'b1"
+        if name == "GND": return "1'b0"
+        if name == "sample": return "clk"
+        if name == "reset_n": return "!rst"
+        if name.startswith("GPIO"): return f"x[{int(name[4:])}]"
+        assert re.fullmatch(r"[a-z][a-z0-9]*", name), name
+        return "n_" + name
+    def drive(name, expr, clock=False):
+        if name == "NC": return
+        assert name not in driven
+        driven.add(name)
+        dest = "n_" + name
+        top.append(f"reg {dest}; always @(posedge clk) {dest} <= {expr};" if clock
+                   else f"wire {dest} = {expr};")
+    for unit in packages:
+        part, pins = unit["part"], unit["pins"]
+        name = lambda i: pins[str(i)]
+        net = lambda i: get(name(i))
+        if part == "SN74LV157A":
+            assert name(8) == "GND" and name(16) == "3V3"
+            for a,b,y in [(2,3,4),(5,6,7),(11,10,9),(14,13,12)]:
+                if mutate and not changed and name(y) != "NC" and name(a)!=name(b):
+                    a,b = b,a
+                    changed = True
+                drive(name(y), f"~{net(15)} & ({net(1)} ? {net(b)} : {net(a)})")
+        elif part == "SN74LV273A":
+            assert [name(i) for i in (1,10,11,20)] == ["reset_n","GND","sample","3V3"]
+            for d,q in [(3,2),(4,5),(7,6),(8,9),(13,12),(14,15),(17,16),(18,19)]:
+                drive(name(q), f"rst ? 1'b0 : {net(d)}", True)
+        elif part == "SN74LVC574A":
+            assert [name(i) for i in (10,11,20)] == ["GND","sample","3V3"]
+            for i in range(8):
+                dest = name(19-i)
+                if dest == "NC": continue
+                bit = int(dest.removeprefix("GPIO"))
+                drive(dest, net(2+i), True)
+                checks.append((bit, f"~{net(1)}"))
+        elif part == "SN74LVC1G74":
+            assert [name(i) for i in (1,2,4,5,6,7,8)] == ["sample","3V3","GND","NC","reset_n","3V3","3V3"]
+            drive(name(3), "rst", True)
+        elif part == "LTC6900":
+            assert [name(i) for i in (1,2,3,5)] == ["3V3","GND","rset","sample"]
+        elif part == "MCP100T-300I/TT":
+            assert [name(i) for i in (1,2,3)] == ["reset_n","3V3","GND"]
+        else:
+            raise ValueError(part)
+    assert checks and (not mutate or changed)
+    mask = sum(1 << b for b, _ in checks)
+    terms = [f"(active ? (oe == 32'h{mask:08x}) : 1'b1)"]
+    # Strengthen induction with the state relation. Both base and step prove
+    # this relation, including reset and arbitrary future pin combinations.
+    for signal in sorted(driven):
+        lane = re.fullmatch(r"state(\d+)b(\d+)",signal)
+        if lane:
+            bit = 32*int(lane[1])+int(lane[2])
+            terms.append(f"(n_{signal} == ref_state[{bit}])")
+    for bit, enable in checks:
+        terms.append(f"(({enable}) == active && (!active || n_GPIO{bit} == expected[{bit}]))")
+    top.append("assign ok = !initialized || (" + " && ".join(terms) + "); endmodule")
+    return "\n".join(top)+"\n"
+
+def main():
+    p = argparse.ArgumentParser()
+    p.add_argument("yosys", type=Path)
+    p.add_argument("reports", type=Path, nargs="+")
+    a = p.parse_args()
+    for case in a.reports:
+        cfgs = json.loads((case/"report.json").read_text())["allocation"]["configurations"]
+        options = [c for c in cfgs if c.get("external_components") and c.get("logical_scope")]
+        assert options
+        reference=(case/"sampled-circuits.sv").read_text()
+        width=int(re.search(r"reg \[(\d+):0\] state;",reference)[1])+1
+        declaration="pad_data, pad_oe);"
+        assert reference.count(declaration)==1
+        reference=reference.replace(declaration,f"pad_data, pad_oe, output [{width-1}:0] ref_state);")
+        reference=reference.replace("bio_cut_step evaluate", "assign ref_state=state;\nbio_cut_step evaluate")
+        (case/"package-reference.sv").write_text(reference)
+        for c in options:
+            if c.get("timing_variant"):
+                original = next(o for o in options if o["implementation"] == c["implementation"] and not o.get("timing_variant"))
+                assert original["package_paths"]["max_capture_minus_launch_skew_ps_for_hold"] < 0
+                assert c["package_paths"]["max_capture_minus_launch_skew_ps_for_hold"] >= 0
+                assert c["package_paths"]["maximum_estimated_sampling_hz"] > 0
+                assert c["devices"] != original["devices"]
+            for mutant in [False,True]:
+                stem = ("package-mutant" if mutant else "package-proof")+("-dag" if c["implementation"]=="Observable logic in shared-select packages" else "")
+                if c.get("timing_variant"): stem += "-buffered"
+                (case/f"{stem}.sv").write_text(miter(c["assignments"], mutant,width))
+                run = (f"-seq 10 -falsify -dump_vcd {stem}.vcd" if mutant else
+                       "-seq 4 -tempinduct -maxsteps 12 -verify")
+                script = f"read_verilog -sv package-reference.sv {stem}.sv; prep -top m -flatten; sat {run} -set-at 1 rst 1 -prove ok 1 -show x"
+                output = subprocess.run([a.yosys.resolve(), "-p",script],cwd=case, stdout=subprocess.PIPE, stderr=subprocess.STDOUT)
+                (case/f"{stem}.log").write_bytes(output.stdout)
+                assert output.returncode == 0 and (b"FAIL" if mutant else b"SUCCESS") in output.stdout, output.stdout[-2000:]
+        print(case, "induction PASS, feedback mutation detected")
+if __name__ == "__main__":
+    main()

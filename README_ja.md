@@ -1,290 +1,232 @@
 # bio2rtl
 
-English: [README.md](README.md)
+[English](README.md)
 
-ファイル構成: [FILE_GUIDE_ja.md](FILE_GUIDE_ja.md) / [English](FILE_GUIDE.md)
+**Baochipで試作し、量産に使う半導体を選びます。** bio2rtlは実行可能なBIOプログラムからFPGA・ASIC向けの専用回路を生成します。bio2specは同じ機械語から機能と必要性能を抽出し、市販ICやMCUで実現できる構成を探索します。
 
-bio2rtlは、**Baochip BIOで実行するプログラムの`.dis`を解析し、同じ外部I/O動作を行うTR-1um標準セル回路を生成するコンパイラ**です。生成する回路にはBIOのCPUを含めません。
+## チップ選定のクイックスタート
 
-入力はBaochip公式`bio-sim`が生成した`.dis`と`bio2rtl.toml`です。標準のbuildでは、TR-1um standard-cell netlistとXschem coreを生成します。`[physical_support]`を指定した場合は、PORとI/O support回路を接続したfull-chip schematicも生成します。
+```sh
+git clone --single-branch --branch feat/bio2spec-resource-allocation https://github.com/doraneko94/bio2rtl.git
+cd bio2rtl
+cargo build --release --locked --bin bio2rtl
+target/release/bio2rtl spec tests/spec/parallel.dis
+```
 
-## Quick demo
+`build/spec/report.html` をブラウザで開きます。機械可読な選定結果は同じ場所の `report.json` です。自分のBIOを調べるときは `tests/spec/parallel.dis` をその逆アセンブルに置き換えます。出力先は `-o DIR` で変更できます。ビルドにはRustとホスト用リンカーを使います。完成した実行ファイルは部品データベースを内蔵し、Python、外部SDK、クロスコンパイラ、EDA環境のない端末でオフライン動作します。
 
-TR-1um開発の標準環境には、ISHI会の[`OpenEDA-PDK_SetupScript`](https://github.com/ishi-kai/OpenEDA-PDK_SetupScript)で配布されている**OpenSUSI-TR10用WSLイメージ**を使用します。
+レポートには回路数、ビット幅、エッジ、リセット、出力公開条件、機能間接続、割り当てた回路とピンが載ります。専用IC、RP2040・RP2350AのPIOやPWM、STM32・AVRのモデル化した周辺回路を比較し、全体構成と部分割り当てを区別します。入力と対応するホスト設定があればその速度を使います。絶対速度が不明なら周波数帯別の候補と各候補の整数分周条件を示します。価格は購入数量、通貨、必須部品の範囲が揃った構成間で比較し、未見積もりの必須部品は総額未確定として扱います。
 
-### 1. WSLイメージを登録する
+周期出力と独立カウンタ2個の例では、専用IC 5個の構成とMCU・専用ICの混在構成が得られます。可変PWMの**詳細評価**では、10,000、40,000、200,000 sample/sで、見積もり済みの構成から順にAVR32DA28、STM32G031K8、RP2040が選ばれました。パルス幅測定の元BIOは3,906.25 sample/sです。6ビット条件付き保持ではCPU、PWM＋PIO、専用ICの違いを比較できます。[入力・代表レポート・再現方法](docs/chip-selection/README.md)
 
-`OpenEDA-PDK_SetupScript`のREADMEにある **“Image for WSL version of OpenSUSI-TR10 (Tokai Rika)”** を取得し、Windows PowerShellから登録します。
+一部のBIOには未分解の動作が残ります。CPU処理速度の条件付き上限を出すには、対象入力をリンクした詳細評価が必要です。論理検証、起動時の公式RTLとの比較、端子の時間条件、実機計測にはそれぞれ別の判定があります。過去の評価36本中6本で公式RTLとの起動時不一致が残り、移植先の実機試験は **NOT_TESTED** です。[選定条件](docs/BIO2SPEC_SELECTION.md)・[開発者向け検証資料](docs/BIO2SPEC_PRODUCTION.md)
+
+## どのような出力が得られるか
+
+例は、BIOのGPIO16を入力、GPIO18を出力とする4分周器です。3枚の図はいずれも、このプログラムを変換・評価した結果です。
+
+### ASIC回路
+
+標準セルの構造Verilog、SPICE、Xschem回路図、セル数が得られます。図は生成した回路図の一部で、リセット付きフリップフロップを示します。TR-1umのコアは **12セル、42,862.22 µm²**。リセット・I/Oの周辺回路を含めると16セル、51,526.06 µm²です。
+
+![TR-1umのXschem回路図から取り出したリセット付きフリップフロップ](docs/figures/divider-tr1um.svg)
+
+[12セルのコア回路図全体を見る](docs/figures/divider-tr1um-core.svg)
+
+### FPGA回路
+
+合成可能なSystemVerilog、基板用ラッパー、端子制約、書込み用ビットストリームが得られます。ULX3Sでは **3 LUT4・3 FF** を使用。図はリセット解除後の端子のRTLシミュレーションです。Dabaoを信号源としたULX3S実機でも、所有者が分周動作を確認しました。
+
+![シミュレーションの4ミリ秒間のTICKとOUT。入力4周期で出力1周期](docs/figures/divider-rtl-trace.svg)
+
+### チップの置換評価（開発中）
+
+オフラインで読めるHTMLとJSONに、各条件の必要量・部品の能力・判定・出典が並びます。分周器に必要な信号は **2本**、ATtiny402のGPIOは **6本**。同じBIOプログラムでも、製品として **7本** を要求すると、この部品は不適合になります。
+
+![ATtiny402のGPIO上限6本と、解析結果2本・製品要求7本の比較](docs/figures/divider-device-pins.svg)
+
+FPGA使用資源と標準セル面積は、掲載した実装での値です。量産用チップの候補と性能モデルは冒頭の選定例から参照できます。[分周器の結果](docs/release-candidate/divider/report.json)・[I²Cエキスパンダの結果](docs/release-candidate/i2c/report.json)
+
+## 用途に合わせてWSLを選ぶ
+
+| 試す機能 | Windowsで使用する環境 |
+|---|---|
+| [**TR-1umでのASIC回路生成**](#demo-asic) | **必ずISHI会のOpenSUSI-TR10用WSLイメージを使用します。** 対応するPDK、Xschemのライブラリ、EDAツールが入っています。 |
+| [**ULX3SでのFPGA実装**](#demo-fpga) | **一般的なUbuntu 24.04のWSL** にRust、Verilator、ECP5用ツールを入れれば実行できます。 |
+| [**チップの置換評価**](#demo-bio2spec) | **一般的なUbuntuのWSL** にGit、Cリンカー、Rustがあれば実行できます。FPGAボードや合成ツールが手元になくても、ここから始められます。 |
+
+TR-1um用には、ISHI会の配布ページで **Image for WSL version of OpenSUSI-TR10 (Tokai Rika)** を選び、使い続ける場所に展開します。取り出した `ext4.vhdx` のあるディレクトリでPowerShellを開き、初回だけ登録して起動します。登録済みなら既存の登録名とログインを使います。[ISHI会のイメージとログイン手順](https://github.com/ishi-kai/OpenEDA-PDK_SetupScript#wsl-image)
 
 ```powershell
-wsl --import-in-place ubuntu2204_ishi-kai_EDA .\ubuntu2204_ishi-kai_EDA\ext4.vhdx
-wsl -d ubuntu2204_ishi-kai_EDA
+wsl --import-in-place bio2rtl-tr1um .\ext4.vhdx
+wsl -d bio2rtl-tr1um
 ```
 
-### 2. bio2rtlを取得する
+FPGAまたは置換評価には、普段のUbuntu WSLを開きます。これから導入する場合は管理者PowerShellで `wsl --install -d Ubuntu-24.04` を実行し、Ubuntuの初期設定を済ませます。[MicrosoftのWSL導入手順](https://learn.microsoft.com/en-us/windows/wsl/install)
 
-WSL内で実行します。
+選んだWSL内で、共通のRust CLIをビルドします。安定版Rustがなければrustupで導入します。記録したビルドはRust 1.100.1です。以下のデモはすべて**リポジトリ直下**から、新しい出力先を指定して実行してください。2例とも、実行可能なBIO機械語を含む `.dis` と設定を同梱しています。
 
 ```bash
-git clone https://github.com/doraneko94/bio2rtl.git
+sudo apt update
+sudo apt install -y git curl build-essential
+if ! command -v cargo >/dev/null; then
+  curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs | sh -s -- -y
+  . "$HOME/.cargo/env"
+fi
+
+git clone --single-branch --branch feat/bio2spec-resource-allocation https://github.com/doraneko94/bio2rtl.git
 cd bio2rtl
+cargo build --release --locked --bin bio2rtl
 ```
 
-### 3. 開発環境を準備する
+<a id="demo-asic"></a>
+
+## デモ1　TR-1umのASIC回路を生成する
+
+**ISHI会のWSLイメージ内**で、4分周器の命令表記と機械語が一致することを確認し、専用回路を生成します。
 
 ```bash
-bash tools/setup_bio2rtl_env.sh
-source .venv/bin/activate
+target/release/bio2rtl check examples/clock_divider_by4/clock_divider_by4.dis
+target/release/bio2rtl build examples/clock_divider_by4/clock_divider_by4.dis --build-dir build/readme-asic
+ls build/readme-asic/{clock_divider_by4.structural.v,spice/clock_divider_by4_core.spice,xschem/clock_divider_by4_fullchip.sch}
 ```
 
-`setup_bio2rtl_env.sh`はPython virtual environmentを作成し、bio2rtl、RISC-V `objdump`、`ziglang`をセットアップします。`../bio-sim`にBaochip公式`bio-sim`がなければ、その場所へcloneします。
-
-### 4. サンプルを変換する
+全体回路図を開くと、コア、電源投入時のリセット、出力ドライバを確認できます。以下の2つの条件付きリンクは、シンボルのディレクトリが旧名のIP62になっているイメージ用です。リンクは今回生成した回路図のディレクトリ内に作ります。
 
 ```bash
-python tools/run_bio_sim_example.py ../bio-sim set_after_3_rises
+(
+  cd build/readme-asic/xschem
+  root="${PDK_ROOT:-$HOME/pdk}"
+  if [ -d "$root/libs.tech/xschem" ]; then lib="$root/libs.tech/xschem"; else lib="$root/${PDK:-TR-1um}/libs.tech/xschem"; fi
+  if [ -d "$lib/IP62_5_stdcell" ] && [ ! -e "$lib/TR-1um_5_stdcell" ] && [ ! -e TR-1um_5_stdcell ]; then ln -s "$lib/IP62_5_stdcell" TR-1um_5_stdcell; fi
+  if [ -d "$lib/IP62LIB" ] && [ ! -e "$lib/TR-1umLIB" ] && [ ! -e TR-1umLIB ]; then ln -s "$lib/IP62LIB" TR-1umLIB; fi
+  xschem --rcfile xschemrc.bio2rtl clock_divider_by4_fullchip.sch
+)
 ```
 
-このコマンドは次の順に処理します。
+得られるのは設計データです。ASICの製造と実測は未実施です。CソースからBIO機械語も作り直す場合は、TR-1um環境で公式bio-simを使う手順を参照してください。[Cツールチェーンの設定](docs/SETUP.md)・[回路図の構成](docs/XSCHEM_OUTPUTS.md)・[TR-1um PDK](https://github.com/OpenSUSI/TR-1um)
 
-```text
-main.c → bio-sim → .dis → bio2rtl → TR-1um回路
-```
+<a id="demo-fpga"></a>
 
-5つのサンプルをすべて実行する場合は次を使います。
+## デモ2　ULX3S用のビットストリームを生成する
+
+**一般的なUbuntu WSL** にFPGA用ツールを追加します。再現に使用したのはVerilator 5.020と下記バージョンのYoWASPです。Python仮想環境は外部FPGAツールを動かすためのものです。このデモではRustコンパイラ内の論理データを使用し、TR-1um PDKのインストールは不要です。[Verilatorの導入・バージョン指定](https://verilator.org/guide/latest/install.html)・[YoWASPのECP5用ツール](https://pypi.org/project/yowasp-nextpnr-ecp5/)
 
 ```bash
-python tools/run_bio_sim_example.py ../bio-sim --all
-python tools/test_example_signals.py
+sudo apt install -y verilator python3-venv
+verilator --version
+python3 -m venv build/fpga-tools
+. build/fpga-tools/bin/activate
+python -m pip install 'yowasp-yosys==0.71.0.0.post1285' 'yowasp-nextpnr-ecp5==0.11.1.0.post826' 'yowasp-runtime==1.96' 'wasmtime==47.0.1'
+export YOSYS=yowasp-yosys NEXTPNR_ECP5=yowasp-nextpnr-ecp5 ECPPACK=yowasp-ecppack
+export BIO2RTL_PROOF_YOSYS=yowasp-yosys VERILATOR=verilator
+
+tools/reproduce_fpga.sh "$PWD/build/readme-fpga" ulx3s-85
+python3 tests/deploy/verify_reproduction.py build/readme-fpga
 ```
 
-## 同梱サンプル
+このスクリプトは通常のCLIに分周器と2ビットI²C GPIOエキスパンダを入力します。両回路の端子シミュレーションと分周器のイベント等価性証明を行い、**LFE5U-85F-6BG381C** 向けに合成・配置配線して、両方のビットストリームを生成します。検査スクリプトはハッシュ、資源量、タイミング、証明範囲を保存済みの結果と照合します。
 
-| Example | 動作 | v1.2.1の生成結果 |
-|---|---|---:|
-| `set_after_3_rises` | `TICK`の3回目の立上り後に`OUT=1`を保持 | 16 cells |
-| `clock_divider_by4_75pct` | 4周期中3周期をHighにする周期出力 | 11 cells |
-| `serial_pattern_1101` | `1101`のserial patternを出力 | 29 cells |
-| `clock_divider_by4` | 4分周・50% dutyの周期出力 | 12 cells |
-| `i2c_gpio_2bit` | I²Cで制御する2-bit GPIO expander | 122 cells |
-
-各サンプルのBIO Cソースは`examples/<name>/bio_sim/main.c`、同梱`.dis`は`examples/<name>/`にあります。
-
-## 自分のBIOプログラムを変換する
-
-### 1. `bio-sim`で`.dis`を生成する
-
-BIO Cソースを`bio-sim/sw/<module>/main.c`に置きます。
-
-```bash
-cd ../bio-sim/sw
-python -m ziglang build "-Dmodule=<module>"
-```
-
-`my_module`を指定した場合、通常は次のファイルが生成されます。
-
-```text
-../bio-sim/sw/my_module/my_module.dis
-```
-
-bio2rtlリポジトリへ戻ります。
-
-```bash
-cd ../../bio2rtl
-```
-
-### 2. `bio2rtl.toml`で外部I/Oを指定する
-
-bio2rtlは`.dis`から内部動作を解析します。ユーザーは`bio2rtl.toml`で、外部pinとBIO GPIOの対応、状態遷移を進める外部pin、physical supportを使用するかを指定します。
-
-BIO GPIO16を`TICK`、GPIO18を`OUT`として使用し、`TICK`のedgeで状態が進む例は次のとおりです。
-
-```toml
-schema = "bio2rtl-project-v1.1"
-program = "my_module.dis"
-name = "my_project"
-
-[[io]]
-name = "TICK"
-gpio = 16
-support = "direct"
-
-[[io]]
-name = "OUT"
-gpio = 18
-support = "gpio_o"
-
-[clock]
-mode = "io_edges"
-source = "TICK"
-
-[physical_support]
-technology = "TR-1um"
-```
-
-| TOML項目 | 内容 |
-|---|---|
-| `program` | 変換する`.dis`のファイル名 |
-| `name` | project名 |
-| `[[io]].name` | 外部pin名 |
-| `[[io]].gpio` | 対応するBIO GPIO番号 |
-| `[[io]].support` | `auto`、`direct`、`sda_io`、`gpio_io`、`gpio_o`。省略時は`auto` |
-| `[clock].mode` | 現在は`io_edges`を使用 |
-| `[clock].source` | 状態遷移を進める外部I/O |
-| `[physical_support]` | POR/I/O supportを含むfull-chipを生成するときに指定 |
-
-input/outputの方向は`.dis`から推定します。`support=auto`では、推定したI/O用途に対応するsupport回路を選択します。明示したsupportと推定結果が矛盾した場合はbuildを停止します。
-
-`[clock].source`には、BIOプログラムの状態変化を進める実際の外部I/Oを指定します。bio2rtlはCPU pollingだけを根拠にfree-running hardware clockを追加しません。
-
-### 3. `bio2rtl init`でTOMLを生成する
-
-```bash
-bio2rtl init <path-to-program.dis> --io TICK=16 --io OUT=18 --clock TICK -n my_project
-```
-
-coreだけを生成する設定ファイルは`--core-only`で作成できます。
-
-```bash
-bio2rtl init <path-to-program.dis> --io TICK=16 --io OUT=18 --clock TICK -n my_project --core-only
-```
-
-利用可能なオプションは次で確認できます。
-
-```bash
-bio2rtl init --help
-```
-
-### 4. 設定確認とbuild
-
-```bash
-bio2rtl check <path-to-program.dis>
-bio2rtl build <path-to-program.dis>
-```
-
-`check`は`.dis`、TOML、GPIO割当、clock source、support指定の整合性を確認します。`build`はsemantic解析、回路最適化、TR-1um mapping、検証、netlist/Xschem出力まで実行します。
-
-`bio2rtl.toml`を`.dis`と別の場所に置く場合は`-c`で指定します。
-
-```bash
-bio2rtl build <path-to-program.dis> -c path/to/bio2rtl.toml
-```
-
-## 生成物
-
-主な生成物は次のとおりです。
-
-| ファイル | 内容 |
-|---|---|
-| `build/<project>.structural.v` | TR-1um standard cellで構成したstructural Verilog |
-| `build/xschem/<project>_core.sch` | 配線済みのcanonical core schematic |
-| `build/xschem/<project>_core.sym` | core symbol |
-| `build/xschem/<project>_tb.sym` | testbench用symbol |
-| `build/GLOBAL_SEMANTIC_MAP_PROOF.json` | semantic mapping proof |
-| `build/SELECTED_PHYSICAL_MAP_PROOF.json` | 採用したphysical mappingのproof |
-
-`[physical_support]`を指定した場合は、次も生成します。
-
-| ファイル | 内容 |
-|---|---|
-| `build/xschem/<project>_fullchip.sch` | core、POR、I/O supportを接続したschematic |
-| `build/xschem/<project>_fullchip.sym` | full-chip symbol |
-| `build/xschem/support/` | buildで使用したsupport回路 |
-
-v1.2.1では`*_manual.sch`と`*_core_phy.*`を生成しません。TR-1um standard-cell coreは`*_core.sch`に統一しています。
-
-## Core-only build
-
-TOMLから`[physical_support]`を削除すると、TR-1um standard-cell coreだけを生成します。
-
-```toml
-# [physical_support] を記述しない
-```
-
-この設定でもsemantic解析、TR-1um mapping、core schematic生成、mapping proofを実行します。POR、`sda_io`、`gpio_io`、`gpio_o`、full-chip schematicは生成しません。
-
-v1.2.1では、core mappingがphysical-support recipeに依存しないように処理を分離しました。同じ`.dis`とI/O設定を使った場合、physical supportの有無でcanonical coreの論理内容は変わりません。
-
-## TR-1um physical support
-
-次の設定を追加すると、digital coreにPORとI/O supportを接続します。
-
-```toml
-[physical_support]
-technology = "TR-1um"
-```
-
-現在のsupport回路は`technology/tr1um_hand_support_v1/`にあります。
-
-| 回路 | 使用条件 | 主な構成 |
+| `build/readme-fpga/` 内の成果物 | 4分周器 | I²C GPIOエキスパンダ |
 |---|---|---|
-| `por.sch` | power-on reset | RR: W=2.8 µm / L=60 µm ×8、CSIO: 110 × 110 µm ×4、INV_X2、BUF_X4 |
-| `sda_io.sch` | open-drain出力とpin入力が必要 | BUF_X1、BUF_X2、BUF_X4、NMOS: W=30 µm / L=1 µm / m=9 |
-| `gpio_io.sch` | push-pull出力とreadbackの両方が必要 | NAND2、AND2_X1、BUF_X1、BUF_X2、PMOS: W=30 µm / L=1 µm / m=27、NMOS: W=30 µm / L=1 µm / m=9 |
-| `gpio_o.sch` | readback不要のpush-pull出力 | NAND2、AND2_X1、PMOS: W=30 µm / L=1 µm / m=27、NMOS: W=30 µm / L=1 µm / m=9 |
+| メーカー非依存の機能RTL | `divider/core.sv` | `i2c/core.sv` |
+| 書込みファイル | `divider/ulx3s-85/top.bit` | `i2c/ulx3s-85/top.bit` |
+| 論理合成の使用量 | 3 LUT4、3 FF、0 BRAM | 165 LUT4、49 FF、0 BRAM |
+| レポートに収録した実機結果 | 所有者がDabaoを使い機能を確認。書き込んだハッシュと数値の実測は未報告。 | **NOT_TESTED** |
+| オフラインレポート | `divider-report/report.html` | `i2c-report/report.html` |
 
-I/Oごとの接続は次のようになります。
+ボード別のディレクトリにはラッパー `top.sv`、端子制約 `pins.lpf`、工程別の終了結果 `stages.tsv`、配置配線結果 `route.json` もあります。他のFPGAに移すときは、対象に合わせてラッパー、I/Oバッファ、端子、クロック、電気条件を設定して検証します。
 
-| I/O用途 | 接続 |
-|---|---|
-| 通常input | 外部pinをcore inputへ直接接続 |
-| open-drain | `PAD`を外部pin、`IN`をcore入力、`LOW`をdrive-low制御へ接続 |
-| readback付きpush-pull / bidirectional | `gpio_io`を使用し、`INPUT_VALUE`をcoreへ返す |
-| readback不要のpush-pull | `gpio_o`を使用し、`OUT/OUT_B`と`DIR/DIR_B`でoutput dataとoutput-enableを制御 |
+<details>
+<summary>DabaoとULX3Sを使って実機で試す</summary>
 
-`i2c_gpio_2bit`ではSCLに`direct`、SDAに`sda_io`、GPIO0/1に`gpio_io`を使用します。
+ULX3SはFTDI側のUSBを使用し、U1の85K刻印と基板版を確認します。以下の配線はv3.0.8とv3.1.8用です。J1は四角いランドが1番です。配線変更は電源を切って行い、各基板をそれぞれのUSBから給電します。GNDを共通にして、両側のI/Oが3.3 Vであることを確認し、電源端子同士はつなぎません。openFPGALoader 1.2.0はUSB機器にアクセスできる側で実行します。WSLからWindows版を呼ぶ場合は `wslpath -w` で書込みファイルのパスを変換します。[書込みツール](https://trabucayre.github.io/openFPGALoader/guide/install.html)・[ULX3S回路図](https://github.com/emard/ulx3s)・[Dabao端子表](https://baochip.github.io/dabao/pinout/)
 
-現在の`fullchip`が自動生成する範囲はdigital core、POR、I/O supportまでです。ESD回路とpad ringは生成しません。
+| 信号 | Dabaoまたは測定器 | ULX3S |
+|---|---|---|
+| GND | 33番 | J1-4 |
+| TICK / SCL | 分周器は34番（PB4）、I²Cマスターは27番（PB11） | J1-6（B11） |
+| OUT / SDA | 分周器OUTは高インピーダンスのプローブへ、I²Cマスターは26番（PB12） | J1-8（A10） |
+| RESET | 10 kΩでGNDへ。押した間だけULX3Sの3.3 Vにつなぐスイッチ | J1-7（A11）、Highでリセット |
+| GPIO0 / GPIO1 | プローブ、または入力試験用の弱いプルアップ・プルダウン | J1-10（A9）/ J1-12（B9） |
 
-## bio2rtlが行う処理
-
-bio2rtlは`.dis`から外部I/Oの変化と内部状態の関係を解析し、その動作を専用の状態回路と組合せ回路へ変換します。主な処理は次のとおりです。
-
-- **Feasible symbolic execution / event semantics**: 実行可能な分岐とI/O eventを抽出する
-- **Reachable-state reduction**: 到達しない状態を除外する
-- **State quotienting / storage reduction**: 外部動作が同じ状態を統合し、必要なstorageを求める
-- **Architecture recovery**: counter、shift register、FSM、latch、GPIO data/directionなどの構造を抽出する
-- **Boolean minimization**: care/don't-care条件を使って論理式を縮小する
-- **Global logic sharing**: 複数の出力で共通する論理を共有する
-- **Dead-cone elimination**: 保存状態と外部出力のどちらにも影響しない組合せ論理を除去する
-- **TR-1um mapping**: 生成した論理をTR-1um standard cellへ割り当てる
-- **Semantic/physical proof**: 元のsemantic modelとmapping後の回路の対応を検査する
-
-この処理はI²C専用ではありません。同梱例では、edge回数の計数、周期波形、serial pattern、I²C GPIO expanderを同じcompiler flowで処理しています。
-
-## v1.2.1の対応範囲
-
-v1.2.1はBaochip BIOの`.dis`とTR-1umを対象にしています。状態遷移が外部I/O edgeで進む小規模なリアクティブ回路を主な対象としています。
-
-Generic compilerのwhole-equivalence proofは、到達可能なsemantic stateがおおむね`2^20 = 1,048,576`以下のB20範囲を対象とします。この値は物理FF数の上限ではありません。元プログラムのregister幅や生成回路のFF数が20 bitを超えていても、proofが扱う到達可能semantic stateがB20内なら処理対象になります。
-
-未対応命令、I/O用途を一意に決められない設定、proof contradictionを検出した場合はbuildを停止します。
-
-## 検証
-
-v1.2.1のrelease regressionでは、同梱5例について設定検査、full build、mapping proof、Xschem auditを実行します。4つの単純exampleは生成済みstandard-cell netlistから出力列を計算し、期待列と比較します。I²C exampleはdirected transactionでACK、GPIO write/read、連続read、wrong-address NACKを確認し、最終mapping proofも確認します。
-
-リポジトリ内の`.dis`から同じ回帰を実行する場合は次を使います。
+信号ジャンパを開いた状態で基板を検出し、試験する回路のビットストリームをSRAMへ書き込みます。
 
 ```bash
-make release-regression
+openFPGALoader -b ulx3s --detect
+openFPGALoader -b ulx3s -m build/readme-fpga/divider/ulx3s-85/top.bit
 ```
 
-BIO Cソースから`.dis`も作り直す場合は、標準WSL環境で次を実行します。
+**分周器。** `test clock start`・`test clock stop` を備えたDabaoファームウェアを使います。`bio-loader --port PORT --console` で実際のrun-modeポートに接続し、クロックを停止します。PB4をTICKにつなぎ、RESETをかけて解除した後にクロックを開始します。出力4周期の間に入力16周期あることを確認します。入力実測が2 Hzなら期待値は出力0.5 Hz、定常デューティ50%です。停止中にOUTを保持すること、再開後に分周を続けることを確認し、最後に停止して再リセットします。分周器はTICK停止中でもリセットできます。[bio-loader](https://github.com/baochip/bio-loader)
+
+元のBIOプログラムをDabao単体で試すには、電源を切ってFPGAを外し、PB4（34番）をPC0（14番）に接続し、出力プローブをPC2（11番）に移します。`PORT` を実際のシリアルポートに置き換え、次のコマンドで分周器をロードします。同じコンソールでクロックを生成し、入出力の周期数を比較できます。
 
 ```bash
-python tools/run_bio_sim_example.py ../bio-sim --all
-python tools/test_example_signals.py
+bio-loader --port PORT --code build/readme-fpga/divider/program.bin --quantum 1MHz --pads PC0,PC2 --console
 ```
 
-詳細な検証項目は[`docs/VERIFICATION.md`](docs/VERIFICATION.md)にあります。
+**エキスパンダ。** 電源を落として配線を変更し、マスターのSCL・SDAからDabao内のBIOスレーブを切り離します。SCL・SDAをそれぞれ3.3 Vにプルアップします（短い配線なら各4.7 kΩが出発点）。バスのジャンパを開いてSRAMに書き込み、バスを接続して、25 MHzのボードクロックが動作している状態でリセットします。
 
-## 利用方法の例
+```bash
+openFPGALoader -b ulx3s -m build/readme-fpga/i2c/ulx3s-85/top.bit
+```
 
-BIO上でI/O処理をCプログラムとして開発し、動作が確定した段階でbio2rtlを使って同じ外部動作を専用回路へ変換できます。BIOのプログラムを回路仕様の入力として使うため、専用回路化のために別のRTLを最初から書き直す作業を減らすことを目的としています。
+BaoProbeのエキスパンダ試験アプリで `id` の期待値は `0x20` です。`dir 0`、`out 2`、`out`、`in` の順に実行し、無負荷の出力では `0x02` の読戻しを期待します。`test` の出力順は0、1、2、3、0です。バスアナライザではアドレス `0x42`、repeated START、ACK、最後のNACKを確認します。マスターの設定は400 kHzです。2種類のDabao試験アプリは別途用意し、実機を測定したら、書込みファイルのハッシュと測定条件・値を記録します。[BaoProbe](https://github.com/J-IMPACT/baoprobe)・[実機記録形式とレポートへの反映](tests/deploy/hardware)
 
-## License
+実機結果を後から追加するには、該当する記録ファイルをコピーして測定値を記入し、そのファイルと新しい出力先を指定して次のコマンドを実行します。回路の再生成は不要です。
 
-bio2rtlはApache License 2.0で公開しています。
+```bash
+target/release/bio2rtl report-hardware build/readme-fpga/divider \
+  --record tests/deploy/hardware/divider.json -o build/readme-observed
+```
 
-bio2rtlを使用して生成したユーザー回路に、bio2rtlのApache-2.0ライセンスが自動的に適用されるわけではありません。PDKや第三者IPを使用する場合は、それぞれの利用条件を確認してください。
+</details>
+
+<a id="demo-bio2spec"></a>
+
+## デモ3　bio2specで置換候補を調べる（開発中）
+
+この開発ブランチでは、独立したカウンタ2個と周期出力1個を含む実行用BIOを使って試せます。プロジェクト設定も外部EDAツールも不要です。
+
+```bash
+target/release/bio2rtl spec tests/spec/parallel.dis -o build/spec-demo
+```
+
+`build/spec-demo/report.html` と同じディレクトリのJSONに、周期出力1本と独立した4ビットカウンタ2個の抽出結果が載ります。同じBIOから専用IC 5個の構成、RP2040またはRP2350AのPWM0AとPIO 3 SMによる構成、MCUと専用ICの混在構成を生成します。ホスト設定があれば実際のQuantum周期と照合し、機械語だけの場合は設定可能な整数分周値と周期の範囲を示します。生成PIOとPico SDKのコードを同じ場所に出力します。固定位相の波形は複数PWMスライスで同期起動できます。入出力方向が固定のサンプル回路ではCPU用コードも生成できますが、処理期限は未検証です。[Cプログラム・独立評価・実機試験手順](tests/spec/generality/README.md) 代替回路の実機動作は未検証です。[割り当ての手順](docs/BIO2SPEC_ALLOCATION.md)・[試験とタイミングの比較](docs/BIO2SPEC_RESULTS.md)
+
+条件付き保持・シフト・タイマは、他の処理を残したまま部品に割り当てられます。レポートには、各部品の担当範囲とCPU・PIO間の転送量が出ます。シリアル受信例では転送をまとめると1更新48 Bから24 Bになり、全CPU版の転送は0 Bです。[型番・速度・独立評価・再現方法](docs/BIO2SPEC_COVER.md)
+
+通常の選定と任意の詳細性能評価は、同じ資源割り当てと価格比較を利用します。[選定モデル](docs/BIO2SPEC_SELECTION.md)・[開発用の性能評価手順](docs/BIO2SPEC_PRODUCTION.md)
+
+次の `deploy` のデモでは、従来の製品要求との比較を試せます。
+
+**一般的なUbuntu WSL** でRust CLIだけを実行します。生成された `build/readme-spec/report.html` をブラウザで開いてください。先頭の表は1行1型番です。見出しに必要値、各行にチップ側の値と判定（✓ 条件内、× 不足・不一致、? 未確認）が出ます。同じ比較内容をJSONの `candidates[].comparisons` からも読み出せます。
+
+```bash
+target/release/bio2rtl deploy examples/clock_divider_by4/clock_divider_by4.dis \
+  -o build/readme-spec
+printf '%s\n' '{"source":"Product connector","min_signal_pins":7}' > build/divider-7-pins.json
+target/release/bio2rtl deploy examples/clock_divider_by4/clock_divider_by4.dis \
+  --requirements build/divider-7-pins.json -o build/readme-spec-7
+target/release/bio2rtl deploy examples/i2c_gpio_2bit/i2c-gpio-hw.dis \
+  --requirements technology/deployment/io-3v3-400khz.json -o build/readme-spec-i2c
+```
+
+同じコマンドで `--requirements` を省いても、同じ動作が抽出されます。このファイルは通信速度や端子の予備数など、製品側が決める条件にだけ使います。動作は機械語と端子設定から取得します。`function` や `properties` を指定したファイルはエラーになります。
+
+| BIOから得た動作 | ICの仕様との比較 | 判定 |
+|---|---|---|
+| 分周器は立ち上がりごとに `1001` を繰り返し、4周期中2周期がHigh | SN74HC393の4分周出力は立ち下がりで更新し、リセット後は `0110` | 直接置換は不可。立ち下がり・同位相に変更したBIOでは、このICが論理上の候補になりました。 |
+| シリアルパターンは `110` の後にHighを保持。別の3エッジ検出回路は `00` の後にHighを保持 | どちらもSN74HC393の繰り返し波形と異なる | 両方とも除外。ファイル名とプロジェクト名は判定に使いません。 |
+| I²Cモデルに全128アドレスで読み書きを試すと、両方向で応答するのは `0x42` だけ | TCA9534とMCP23008が応答するのは `0x20–0x27` | 両方とも直接置換不可。レジスタの互換性と実端子のタイミングは未確認です。 |
+| 分周器は信号2本、RP2350AはGPIO 30本 | 端子数は足りる。保存済みのdeployレポートには、このBIOをRP2350Aで実装した証跡がない | **Needs data（判定材料不足）**。必要端子数を7本にすると、GPIOが6本のATtiny402は除外されます。 |
+
+1入力・常時駆動の1出力では、入力を保持すると状態が変わらず、エッジを繰り返すとイベントモデルの全状態が元に戻ることを確認します。リセット時の出力、出力が変わるエッジ、初期出力列と繰り返し列を記録します。データ線がオープンドレインの2線式インターフェースにはI²Cアドレス試験を適用できます。それ以外の独自動作は未判定になり得ます。独立したspecコマンドでは、回路マッピング工程で止まった4例からも0x20、0x21、0x41、0x43を抽出できました。セレクタ0〜3の初期値、書込みACK、repeated START読出し、外部入力の読戻しを試験し、レジスタの相違を表示します。通信全体の等価性は未証明です。論理的に一致した部品は調査候補です。`Qualified` は同じ設計・製品条件にひも付いた機能、端子タイミング、電気条件、実機の合格記録を要求します。[部品仕様と出典](technology/deployment/devices.json)・[選定コード](src/deploy/selection.rs)・[RP2350データシート](https://datasheets.raspberrypi.com/rp2350/rp2350-datasheet.pdf)
+
+## 検証範囲と自作プログラムへの適用
+
+分周器の機能RTLはイベント等価性証明に合格しています。保存されたBIO比較では、状態の一部を取り出した参照モデルを使い、初期化後、1 MHzのコア1基、GPIOの2段同期、その後のホスト操作なし、入力High・Low各128 µs以上を条件としています。状態の省略が公式RTL全体で妥当かについては一部未証明です。起動を含む比較はFAILです。I²CではACK、SDAの解放、バスタイミングを端子シミュレーションで検査しました。公式BIOとの任意長等価性とI²C実機試験は未確認です。FPGA配置配線後の形式等価性、端子の物理的な最高速度、ASICの実測タイミングも未確認です。広幅プログラムの起動込み証明（L4）は `UNKNOWN` で、一部のBIO命令は必要な証明が未完了です。[証明の範囲・ハッシュ](docs/release-candidate/qualification.json)・[検証ガイド](docs/VERIFICATION.md)
+
+自分のBIOプログラムでは、実行可能な逆アセンブルと同じ場所にプロジェクトTOMLを置き、外部GPIOとイベント源または時間基準を宣言して、同じコマンドに入力します。ISHI会イメージでは `make release-regression` で同梱のイベント回路5例を確認できます。Rustの全テストは `cargo test --all-features --all-targets --locked` です。[プロジェクト設定](docs/TOML.md)・[CLI](docs/CLI.md)・[サンプル](examples)・[Apache-2.0ライセンス](LICENSE)
+
+`bio2rtl spec 入力.dis --cpu-paths -o build/spec` は、生成した更新処理を対象CPU用にコンパイルし、命令経路の長さを出力します。公式シミュレータの起動ファイルを渡すと、複数BIOコアの入出力と共有資源も調べられます。12本の独立評価、部品候補、処理速度の検証範囲、再現手順を記録しています。[評価結果と再現手順](docs/BIO2SPEC_DECOMPOSITION.md)

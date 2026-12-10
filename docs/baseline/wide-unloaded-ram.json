@@ -1,0 +1,363 @@
+{
+  "official_revision": "7e9c9615e1c900c7ddae1c4645a87078b217abc3",
+  "reference_model": "Official full RTL with standard APB driver at 1 MHz, default clock/synchronizer configuration, zero-initialized inactive cores in both runs. After the official time-zero RAM initial block and before the first clock choose one X word outside the loaded image. No later internal assignment. All input pins and host transactions are identical.",
+  "full_original_result": {
+    "status": "FAIL",
+    "scope": "All five original firmwares with arbitrary initial unloaded instruction RAM",
+    "mutation_of_reachable_code": false,
+    "host_input": "identical",
+    "initial_next_word": "01450ab3",
+    "observed": "unsolicited second ACK while REQ remains low",
+    "default_trace_reproduced": true,
+    "published_tr1um_ack_while_req_low": "SAT: driven low for every state"
+  },
+  "counterexample_traces_sha256": "53b34e2d102dc7181bae92a08fa9cdeb12d52c66cd1d12af3ae055d6af9be6bd",
+  "post_reset_default_and_arbitrary_length": "NOT_PROVED",
+  "guard_generation": "Additional ELF images append an assembled 32-bit NOP without changing any original byte or data width; they require a different load image.",
+  "guard_cpu_proof": "Inductive at every instruction boundary with arbitrary words outside the guard-extended image, external DMA data/grants, register read data; assumes one advancing CPU clock, idle local memory-read tracking after reset. Whole APB/gated reset/other cores/synchronizer-to-protocol composition remains open.",
+  "count32_operand_observations": {
+    "pc_hex": "0x24",
+    "linked_instruction": "mv x7,x21",
+    "default_cycle_rd_rs1_rs2": [
+      546,
+      7,
+      21,
+      0
+    ],
+    "outside_word_cycle_rd_rs1_rs2": [
+      545,
+      21,
+      10,
+      20
+    ],
+    "outside_word": "01450ab3 = add x21,x10,x20",
+    "pin_cause": "This program has x10=0x01ff0000 and x20 reads zero. At cycle 548 ACK and all eight result pins rise with REQ low."
+  },
+  "cases": {
+    "count32": {
+      "original_program_sha256": "d266feadf283a3287430538d97311c606e2f290da49eebe67baa666b23e3d6c1",
+      "input_sha256": "384214d07b513f270486fec98e304595bfc5181add9763b53a630fef94904b3e",
+      "first_unloaded_word_address": 148,
+      "first_extra_ack_cycle": 548,
+      "next_default_ack_cycle": 887,
+      "phase": "REQ low, after first request has been released and before the second request",
+      "oe_hex": "01ff0000",
+      "fault_data_hex": "01ff0000",
+      "tr1um_ack_proof": {
+        "seconds": 0.15,
+        "peak_rss_kib": 14720
+      },
+      "guarded_image_sha256": "b1b75f9072441e9f1d285113484c4d34b41bc94eef436754bff31f08c80d0506",
+      "guarded_cpu_cutpoints": 37,
+      "guarded_cpu_elaboration": {
+        "seconds": 8.67,
+        "peak_rss_kib": 71524
+      },
+      "guarded_cpu_proof": {
+        "seconds": 3.48,
+        "peak_rss_kib": 74240
+      },
+      "guarded_finite_reference": {
+        "firmware_sha256": "b1b75f9072441e9f1d285113484c4d34b41bc94eef436754bff31f08c80d0506",
+        "pins_sha256": "2a3a7b279d20945da6f8482886da9540edba2e488d2e918cbdde8636bfc15d2b",
+        "program": "count32",
+        "sampled_cycles": 160416,
+        "scope": "finite official BIO waveform, 1 MHz; post-initialization handshakes",
+        "status": "PASS",
+        "transactions": 308
+      },
+      "guarded_finite_reference_resources": {
+        "seconds": 1.0,
+        "peak_rss_kib": 8728
+      },
+      "guarded_mapped_core": {
+        "area_um2": 1027992.16,
+        "by_type": {
+          "AND2_X1": 59,
+          "DFFR": 40,
+          "INV_X1": 8,
+          "MUX2": 136,
+          "OR2": 5,
+          "XOR2": 33
+        },
+        "count": 281
+      },
+      "guarded_build": {
+        "seconds": 4.69,
+        "peak_rss_kib": 61380
+      },
+      "guarded_pin_proof": {
+        "seconds": 14.0,
+        "peak_rss_kib": 230620
+      },
+      "published_scalar_verilog_sha256": "362530e5175a1570f87477c3cf662f64ee2753f67c3f3785d9c9d5f99e37b154",
+      "original_suspect_fetches": [
+        {
+          "instruction_pc": 144,
+          "word_address": 148
+        }
+      ],
+      "guard_suspect_fetches": []
+    },
+    "count64": {
+      "original_program_sha256": "61b4c4f633cb8b4cdb8d63d83c36f9a6d7c57a0890e3b87bbf94f44840b7b223",
+      "input_sha256": "384214d07b513f270486fec98e304595bfc5181add9763b53a630fef94904b3e",
+      "first_unloaded_word_address": 172,
+      "first_extra_ack_cycle": 558,
+      "next_default_ack_cycle": 892,
+      "phase": "REQ low, after first request has been released and before the second request",
+      "oe_hex": "01ff0000",
+      "fault_data_hex": "01ff0000",
+      "tr1um_ack_proof": {
+        "seconds": 0.26,
+        "peak_rss_kib": 19840
+      },
+      "guarded_image_sha256": "28c9ae39acd79e9ffb4a33ba10c8ebf2117c583920a1543d0be5bfe11af2991a",
+      "guarded_cpu_cutpoints": 43,
+      "guarded_cpu_elaboration": {
+        "seconds": 8.95,
+        "peak_rss_kib": 71832
+      },
+      "guarded_cpu_proof": {
+        "seconds": 3.98,
+        "peak_rss_kib": 73216
+      },
+      "guarded_finite_reference": {
+        "firmware_sha256": "28c9ae39acd79e9ffb4a33ba10c8ebf2117c583920a1543d0be5bfe11af2991a",
+        "pins_sha256": "9c699f4bcd77ffba2a5b7f0940c939d909416d4c373b774db549e517d4cec5e1",
+        "program": "count64",
+        "sampled_cycles": 160416,
+        "scope": "finite official BIO waveform, 1 MHz; post-initialization handshakes",
+        "status": "PASS",
+        "transactions": 308
+      },
+      "guarded_finite_reference_resources": {
+        "seconds": 0.94,
+        "peak_rss_kib": 8664
+      },
+      "guarded_mapped_core": {
+        "area_um2": 2228578.78,
+        "by_type": {
+          "AND2_X1": 115,
+          "DFFR": 72,
+          "INV_X1": 9,
+          "MUX2": 320,
+          "OR2": 37,
+          "XOR2": 65
+        },
+        "count": 618
+      },
+      "guarded_build": {
+        "seconds": 15.14,
+        "peak_rss_kib": 78904
+      },
+      "guarded_pin_proof": {
+        "seconds": 33.39,
+        "peak_rss_kib": 378744
+      },
+      "published_scalar_verilog_sha256": "6473a4c664ad5a79f5ef2f4ff5c7c116025a5f329d28c27b51e80216b709b5b1",
+      "original_suspect_fetches": [
+        {
+          "instruction_pc": 168,
+          "word_address": 172
+        }
+      ],
+      "guard_suspect_fetches": []
+    },
+    "count4x8": {
+      "original_program_sha256": "2bba54aa5321cc5186f2444a5cf046bebd2f68e725ec4152570680120ef3cf93",
+      "input_sha256": "384214d07b513f270486fec98e304595bfc5181add9763b53a630fef94904b3e",
+      "first_unloaded_word_address": 252,
+      "first_extra_ack_cycle": 550,
+      "next_default_ack_cycle": 932,
+      "phase": "REQ low, after first request has been released and before the second request",
+      "oe_hex": "01ff0000",
+      "fault_data_hex": "01ff0000",
+      "tr1um_ack_proof": {
+        "seconds": 0.17,
+        "peak_rss_kib": 15064
+      },
+      "guarded_image_sha256": "af4ea11bef3ff7bfd19b8b730f75b99fd53b10b821e100c58be5383bc9c09b53",
+      "guarded_cpu_cutpoints": 63,
+      "guarded_cpu_elaboration": {
+        "seconds": 9.96,
+        "peak_rss_kib": 76332
+      },
+      "guarded_cpu_proof": {
+        "seconds": 6.37,
+        "peak_rss_kib": 76416
+      },
+      "guarded_finite_reference": {
+        "firmware_sha256": "af4ea11bef3ff7bfd19b8b730f75b99fd53b10b821e100c58be5383bc9c09b53",
+        "pins_sha256": "de249f0831cf7d1ed529c356d2b1a7f2f7ac3fe9178cad00524e0798883212f9",
+        "program": "count4x8",
+        "sampled_cycles": 160416,
+        "scope": "finite official BIO waveform, 1 MHz; post-initialization handshakes",
+        "status": "PASS",
+        "transactions": 308
+      },
+      "guarded_finite_reference_resources": {
+        "seconds": 0.89,
+        "peak_rss_kib": 8664
+      },
+      "guarded_mapped_core": {
+        "area_um2": 1132121.0,
+        "by_type": {
+          "AND2_X1": 49,
+          "DFFR": 40,
+          "INV_X1": 10,
+          "MUX2": 160,
+          "OR2": 17,
+          "XOR2": 34
+        },
+        "count": 310
+      },
+      "guarded_build": {
+        "seconds": 5.95,
+        "peak_rss_kib": 63044
+      },
+      "guarded_pin_proof": {
+        "seconds": 15.66,
+        "peak_rss_kib": 255848
+      },
+      "published_scalar_verilog_sha256": "2ab88628ce09f6ba374c4b906955fd6c04455518447b17e6dcacfe37056361a8",
+      "original_suspect_fetches": [
+        {
+          "instruction_pc": 248,
+          "word_address": 252
+        }
+      ],
+      "guard_suspect_fetches": []
+    },
+    "shift32": {
+      "original_program_sha256": "bfdaf2d242fc8a8e9b939630ec973ede3051fdf3dc976821f91bd48a9be69e48",
+      "input_sha256": "384214d07b513f270486fec98e304595bfc5181add9763b53a630fef94904b3e",
+      "first_unloaded_word_address": 160,
+      "first_extra_ack_cycle": 560,
+      "next_default_ack_cycle": 896,
+      "phase": "REQ low, after first request has been released and before the second request",
+      "oe_hex": "01ff0000",
+      "fault_data_hex": "01ff0000",
+      "tr1um_ack_proof": {
+        "seconds": 0.14,
+        "peak_rss_kib": 13436
+      },
+      "guarded_image_sha256": "9a54e2d32218806531108acd56464adfe5b6a8e18c1607f3200af2d6506d2f87",
+      "guarded_cpu_cutpoints": 40,
+      "guarded_cpu_elaboration": {
+        "seconds": 9.86,
+        "peak_rss_kib": 72532
+      },
+      "guarded_cpu_proof": {
+        "seconds": 3.61,
+        "peak_rss_kib": 73984
+      },
+      "guarded_finite_reference": {
+        "firmware_sha256": "9a54e2d32218806531108acd56464adfe5b6a8e18c1607f3200af2d6506d2f87",
+        "pins_sha256": "79e5a68a98aca8b478abdf02fb3704c028695eacb3cb6bb06ae81e0a3e578427",
+        "program": "shift32",
+        "sampled_cycles": 160416,
+        "scope": "finite official BIO waveform, 1 MHz; post-initialization handshakes",
+        "status": "PASS",
+        "transactions": 308
+      },
+      "guarded_finite_reference_resources": {
+        "seconds": 0.91,
+        "peak_rss_kib": 8540
+      },
+      "guarded_mapped_core": {
+        "area_um2": 824016.32,
+        "by_type": {
+          "AND2_X1": 7,
+          "DFFR": 40,
+          "INV_X1": 8,
+          "MUX2": 136,
+          "OR2": 5,
+          "XOR2": 1
+        },
+        "count": 197
+      },
+      "guarded_build": {
+        "seconds": 3.25,
+        "peak_rss_kib": 57304
+      },
+      "guarded_pin_proof": {
+        "seconds": 13.15,
+        "peak_rss_kib": 212960
+      },
+      "published_scalar_verilog_sha256": "a70b2f4d58b52b35a808c0ce60208ba79e4096993187ed72f7034f2aeed04572",
+      "original_suspect_fetches": [
+        {
+          "instruction_pc": 156,
+          "word_address": 160
+        }
+      ],
+      "guard_suspect_fetches": []
+    },
+    "crc32": {
+      "original_program_sha256": "18c1f88b62dc82d3f148097f4509858f7facc140d9faf221119615b8e3db6569",
+      "input_sha256": "384214d07b513f270486fec98e304595bfc5181add9763b53a630fef94904b3e",
+      "first_unloaded_word_address": 180,
+      "first_extra_ack_cycle": 549,
+      "next_default_ack_cycle": 896,
+      "phase": "REQ low, after first request has been released and before the second request",
+      "oe_hex": "01ff0000",
+      "fault_data_hex": "01ff0000",
+      "tr1um_ack_proof": {
+        "seconds": 0.16,
+        "peak_rss_kib": 14208
+      },
+      "guarded_image_sha256": "86002ce08e639c47d29e98e70e029f2eb4ea7b4a6b3e6aff610e282922fb2a93",
+      "guarded_cpu_cutpoints": 45,
+      "guarded_cpu_elaboration": {
+        "seconds": 10.31,
+        "peak_rss_kib": 73596
+      },
+      "guarded_cpu_proof": {
+        "seconds": 4.13,
+        "peak_rss_kib": 74240
+      },
+      "guarded_finite_reference": {
+        "firmware_sha256": "86002ce08e639c47d29e98e70e029f2eb4ea7b4a6b3e6aff610e282922fb2a93",
+        "pins_sha256": "5645ffffeeda2acbc8c9f61865c37092f7ca5aea9ea4f7847f4af07edf60b64e",
+        "program": "crc32",
+        "sampled_cycles": 160416,
+        "scope": "finite official BIO waveform, 1 MHz; post-initialization handshakes",
+        "status": "PASS",
+        "transactions": 308
+      },
+      "guarded_finite_reference_resources": {
+        "seconds": 1.01,
+        "peak_rss_kib": 8664
+      },
+      "guarded_mapped_core": {
+        "area_um2": 996698.42,
+        "by_type": {
+          "AND2_X1": 9,
+          "DFFR": 40,
+          "INV_X1": 9,
+          "MUX2": 168,
+          "OR2": 6,
+          "XOR2": 15
+        },
+        "count": 247
+      },
+      "guarded_build": {
+        "seconds": 4.35,
+        "peak_rss_kib": 59372
+      },
+      "guarded_pin_proof": {
+        "seconds": 12.08,
+        "peak_rss_kib": 218556
+      },
+      "published_scalar_verilog_sha256": "11f36e4fea65c5411fb779deae11296697d13b8a04f33e64162fc163cfc86a5d",
+      "original_suspect_fetches": [
+        {
+          "instruction_pc": 176,
+          "word_address": 180
+        }
+      ],
+      "guard_suspect_fetches": []
+    }
+  }
+}

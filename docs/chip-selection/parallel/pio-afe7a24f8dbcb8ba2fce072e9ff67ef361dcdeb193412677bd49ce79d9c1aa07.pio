@@ -1,0 +1,9 @@
+.program strobed_toggle
+.wrap_target
+start:
+wait 0 gpio 0
+wait 1 gpio 0
+nop
+mov pins, y
+mov y, ~y
+.wrap

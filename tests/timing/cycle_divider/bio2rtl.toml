@@ -1,0 +1,15 @@
+schema = "bio2rtl-project-v1.1"
+name = "clocked_divider"
+program = "clock_divider_by4.dis"
+io = [{name="TICK", gpio=16}, {name="DIV", gpio=18}]
+[clock]
+mode = "cycle-equivalent"
+source = "fclk"
+[timing]
+bio_clock_hz = 1000000
+gpio_sync_bypass_mask = 0
+tolerance_ps = 0
+[timing.cycle_gpio]
+input = "TICK"
+output = "DIV"
+host = "core0_apb_boot_then_idle"

@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+- Generate portable SystemVerilog and ULX3S bitstreams from BIO machine code.
+- Experimental bio2spec screens parts from executable behavior (edge sequences and I²C address probes). Only external limits can be supplied in product requirements. MCU feasibility requires target-specific implementation evidence.
+- Reproduce the ASIC, FPGA and chip-selection examples in the [README](README.md) or [日本語版](README_ja.md).
+
 ## 1.2.1
 
 - Emit one canonical routing-aware `*_core.sch` only; remove generated `*_manual.sch`, `*_core_phy.sch`, `*_core_phy.sym`, and `core_phy_placement.json`.

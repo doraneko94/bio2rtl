@@ -1,0 +1,20 @@
+schema = "bio2rtl-project-v1.1"
+name = "pulse_width"
+program = "meter.dis"
+io = [
+  {name = "PULSE", gpio = 0}, {name = "SEL0", gpio = 1},
+  {name = "SEL1", gpio = 2}, {name = "CLEAR", gpio = 3},
+  {name = "RESULT0", gpio = 16}, {name = "RESULT1", gpio = 17},
+  {name = "RESULT2", gpio = 18}, {name = "RESULT3", gpio = 19},
+  {name = "RESULT4", gpio = 20}, {name = "RESULT5", gpio = 21},
+  {name = "RESULT6", gpio = 22}, {name = "RESULT7", gpio = 23}
+]
+[clock]
+mode = "timing-equivalent"
+source = "time_ref"
+[timing]
+quantum_sampled = true
+bio_clock_hz = 1000000
+gpio_sync_bypass_mask = 0
+quantum_divider_raw = 16777216
+tolerance_ps = 0

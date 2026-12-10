@@ -1,0 +1,1736 @@
+{
+  "schema": "bio2rtl-wide-c-official-v1",
+  "official_bio_sim": "7e9c9615e1c900c7ddae1c4645a87078b217abc3",
+  "source_of_area_counts": "wide-c-variants.json",
+  "scope": "Event equivalence from the initialized ready boundary. Arbitrary words, transaction counts, and indefinitely stalled hosts under the local four-phase REQ/ACK rules. Advancing clock and cooperating host for progress. No cold-start or physical timing guarantee. The stored cell counts cover the mapped core.",
+  "area_library": "tr1um-cell-area-v1",
+  "timing_requirements": {
+    "acknowledge": "ACK",
+    "bio_clock_hz": 1000000,
+    "gpio_sync_bypass_mask": 0,
+    "inputs": {},
+    "output_max_delay_ps": null,
+    "quantum_divider_raw": null,
+    "tolerance_ps": null
+  },
+  "variant_io": {
+    "O2": [
+      {
+        "bio_gpio": 1,
+        "electrical_kind": "external input",
+        "name": "EN0"
+      },
+      {
+        "bio_gpio": 2,
+        "electrical_kind": "external input",
+        "name": "EN1"
+      },
+      {
+        "bio_gpio": 3,
+        "electrical_kind": "external input",
+        "name": "EN2"
+      },
+      {
+        "bio_gpio": 4,
+        "electrical_kind": "external input",
+        "name": "EN3"
+      },
+      {
+        "bio_gpio": 5,
+        "electrical_kind": "external input",
+        "name": "DIN"
+      },
+      {
+        "bio_gpio": 6,
+        "electrical_kind": "external input",
+        "name": "CLEAR"
+      },
+      {
+        "bio_gpio": 7,
+        "electrical_kind": "external input",
+        "name": "SEL0"
+      },
+      {
+        "bio_gpio": 8,
+        "electrical_kind": "external input",
+        "name": "SEL1"
+      },
+      {
+        "bio_gpio": 9,
+        "electrical_kind": "external input",
+        "name": "SEL2"
+      },
+      {
+        "bio_gpio": 10,
+        "electrical_kind": "external input",
+        "name": "REQ"
+      },
+      {
+        "bio_gpio": 16,
+        "electrical_kind": "data and active-high output enable",
+        "name": "RESULT0"
+      },
+      {
+        "bio_gpio": 17,
+        "electrical_kind": "data and active-high output enable",
+        "name": "RESULT1"
+      },
+      {
+        "bio_gpio": 18,
+        "electrical_kind": "data and active-high output enable",
+        "name": "RESULT2"
+      },
+      {
+        "bio_gpio": 19,
+        "electrical_kind": "data and active-high output enable",
+        "name": "RESULT3"
+      },
+      {
+        "bio_gpio": 20,
+        "electrical_kind": "data and active-high output enable",
+        "name": "RESULT4"
+      },
+      {
+        "bio_gpio": 21,
+        "electrical_kind": "data and active-high output enable",
+        "name": "RESULT5"
+      },
+      {
+        "bio_gpio": 22,
+        "electrical_kind": "data and active-high output enable",
+        "name": "RESULT6"
+      },
+      {
+        "bio_gpio": 23,
+        "electrical_kind": "data and active-high output enable",
+        "name": "RESULT7"
+      },
+      {
+        "bio_gpio": 24,
+        "electrical_kind": "data and active-high output enable",
+        "name": "ACK"
+      }
+    ],
+    "Os": [
+      {
+        "bio_gpio": 1,
+        "electrical_kind": "external input",
+        "name": "EN0"
+      },
+      {
+        "bio_gpio": 2,
+        "electrical_kind": "external input",
+        "name": "EN1"
+      },
+      {
+        "bio_gpio": 3,
+        "electrical_kind": "external input",
+        "name": "EN2"
+      },
+      {
+        "bio_gpio": 4,
+        "electrical_kind": "external input",
+        "name": "EN3"
+      },
+      {
+        "bio_gpio": 5,
+        "electrical_kind": "external input",
+        "name": "DIN"
+      },
+      {
+        "bio_gpio": 6,
+        "electrical_kind": "external input",
+        "name": "CLEAR"
+      },
+      {
+        "bio_gpio": 7,
+        "electrical_kind": "external input",
+        "name": "SEL0"
+      },
+      {
+        "bio_gpio": 8,
+        "electrical_kind": "external input",
+        "name": "SEL1"
+      },
+      {
+        "bio_gpio": 9,
+        "electrical_kind": "external input",
+        "name": "SEL2"
+      },
+      {
+        "bio_gpio": 10,
+        "electrical_kind": "external input",
+        "name": "REQ"
+      },
+      {
+        "bio_gpio": 16,
+        "electrical_kind": "data and active-high output enable",
+        "name": "RESULT0"
+      },
+      {
+        "bio_gpio": 17,
+        "electrical_kind": "data and active-high output enable",
+        "name": "RESULT1"
+      },
+      {
+        "bio_gpio": 18,
+        "electrical_kind": "data and active-high output enable",
+        "name": "RESULT2"
+      },
+      {
+        "bio_gpio": 19,
+        "electrical_kind": "data and active-high output enable",
+        "name": "RESULT3"
+      },
+      {
+        "bio_gpio": 20,
+        "electrical_kind": "data and active-high output enable",
+        "name": "RESULT4"
+      },
+      {
+        "bio_gpio": 21,
+        "electrical_kind": "data and active-high output enable",
+        "name": "RESULT5"
+      },
+      {
+        "bio_gpio": 22,
+        "electrical_kind": "data and active-high output enable",
+        "name": "RESULT6"
+      },
+      {
+        "bio_gpio": 23,
+        "electrical_kind": "data and active-high output enable",
+        "name": "RESULT7"
+      },
+      {
+        "bio_gpio": 24,
+        "electrical_kind": "data and active-high output enable",
+        "name": "ACK"
+      }
+    ],
+    "O3": [
+      {
+        "bio_gpio": 1,
+        "electrical_kind": "external input",
+        "name": "EN0"
+      },
+      {
+        "bio_gpio": 2,
+        "electrical_kind": "external input",
+        "name": "EN1"
+      },
+      {
+        "bio_gpio": 3,
+        "electrical_kind": "external input",
+        "name": "EN2"
+      },
+      {
+        "bio_gpio": 4,
+        "electrical_kind": "external input",
+        "name": "EN3"
+      },
+      {
+        "bio_gpio": 5,
+        "electrical_kind": "external input",
+        "name": "DIN"
+      },
+      {
+        "bio_gpio": 6,
+        "electrical_kind": "external input",
+        "name": "CLEAR"
+      },
+      {
+        "bio_gpio": 7,
+        "electrical_kind": "external input",
+        "name": "SEL0"
+      },
+      {
+        "bio_gpio": 8,
+        "electrical_kind": "external input",
+        "name": "SEL1"
+      },
+      {
+        "bio_gpio": 9,
+        "electrical_kind": "external input",
+        "name": "SEL2"
+      },
+      {
+        "bio_gpio": 11,
+        "electrical_kind": "external input",
+        "name": "REQ"
+      },
+      {
+        "bio_gpio": 16,
+        "electrical_kind": "data and active-high output enable",
+        "name": "RESULT0"
+      },
+      {
+        "bio_gpio": 17,
+        "electrical_kind": "data and active-high output enable",
+        "name": "RESULT1"
+      },
+      {
+        "bio_gpio": 18,
+        "electrical_kind": "data and active-high output enable",
+        "name": "RESULT2"
+      },
+      {
+        "bio_gpio": 19,
+        "electrical_kind": "data and active-high output enable",
+        "name": "RESULT3"
+      },
+      {
+        "bio_gpio": 20,
+        "electrical_kind": "data and active-high output enable",
+        "name": "RESULT4"
+      },
+      {
+        "bio_gpio": 21,
+        "electrical_kind": "data and active-high output enable",
+        "name": "RESULT5"
+      },
+      {
+        "bio_gpio": 22,
+        "electrical_kind": "data and active-high output enable",
+        "name": "RESULT6"
+      },
+      {
+        "bio_gpio": 23,
+        "electrical_kind": "data and active-high output enable",
+        "name": "RESULT7"
+      },
+      {
+        "bio_gpio": 24,
+        "electrical_kind": "data and active-high output enable",
+        "name": "ACK"
+      }
+    ]
+  },
+  "cases": {
+    "O2/count32": {
+      "firmware_sha256": "ad7f61c8b5e52ac09dcad9e1b73a4d2bad239750d36d334516b86b8c68f6c695",
+      "listing_sha256": "d4c68c6e2c086d89413108f3e5af78dca02df51c342513e4cbd49ea2b2e4aed0",
+      "mapped_core": {
+        "area_um2": 678433.76,
+        "by_type": {
+          "AND2_X1": 88,
+          "DFFR": 40,
+          "INV_X1": 4,
+          "MUX2": 32,
+          "OR2": 2,
+          "XOR2": 35
+        },
+        "count": 201
+      },
+      "independent_mapped_induction": "PASS",
+      "per_layout": {
+        "full-bank": {
+          "image_sha256": "e0d21038eb458d0014e2735a66f0cff86689aed230ace15e835fdba69ac491c9",
+          "official_retirement": "UNSUPPORTED",
+          "cpu_elaboration": {
+            "seconds": 17.83,
+            "peak_rss_kib": 73028,
+            "exit": 0
+          },
+          "cpu_proof": {
+            "seconds": 0.24,
+            "peak_rss_kib": 73984,
+            "exit": 1
+          },
+          "reason": "memory write",
+          "pc": 2,
+          "word": 50694,
+          "levels": {
+            "L1": "PASS",
+            "L2": "NOT_TESTED",
+            "L3": "UNSUPPORTED",
+            "L4": "NOT_TESTED"
+          }
+        },
+        "dabao-console": {
+          "image_sha256": "4be8c467159b1393f8d086e19f6bcf5fc127ac29d77f518ffffb0283f0135d91",
+          "official_retirement": "UNSUPPORTED",
+          "cpu_elaboration": {
+            "seconds": 16.81,
+            "peak_rss_kib": 70688,
+            "exit": 0
+          },
+          "cpu_proof": {
+            "seconds": 0.23,
+            "peak_rss_kib": 73344,
+            "exit": 1
+          },
+          "reason": "memory write",
+          "pc": 2,
+          "word": 50694,
+          "levels": {
+            "L1": "PASS",
+            "L2": "NOT_TESTED",
+            "L3": "UNSUPPORTED",
+            "L4": "NOT_TESTED"
+          }
+        }
+      },
+      "regenerated": {
+        "structural_verilog_sha256": "a0342ab162a3798a05cc86ae4716f9cc5e85f3700f620d3744fd445b3def3213",
+        "cells_identical_to_previous": true,
+        "compile": {
+          "seconds": 1.45,
+          "peak_rss_kib": 30164,
+          "exit": 0
+        },
+        "all_pin_induction": {
+          "seconds": 8.89,
+          "peak_rss_kib": 186732,
+          "exit": 0
+        }
+      }
+    },
+    "O2/count64": {
+      "firmware_sha256": "ba249835ba3a0e544187a8fa8d8406319026c0ebc682cb187647b0ed40853d1d",
+      "listing_sha256": "5bb8b0a8c166b63c25149fdb4d1356b9aeda0aab0b71839c2dd2e9be105f2727",
+      "mapped_core": {
+        "area_um2": 1378132.74,
+        "by_type": {
+          "AND2_X1": 208,
+          "DFFR": 72,
+          "INV_X1": 35,
+          "MUX2": 56,
+          "OR2": 2,
+          "XOR2": 66
+        },
+        "count": 439
+      },
+      "independent_mapped_induction": "PASS",
+      "per_layout": {
+        "full-bank": {
+          "image_sha256": "11ad652a8a409610a922d893ebd27eb8839de4e34f841bbb8de363fb9dc97a4e",
+          "official_retirement": "UNSUPPORTED",
+          "cpu_elaboration": {
+            "seconds": 16.96,
+            "peak_rss_kib": 70872,
+            "exit": 0
+          },
+          "cpu_proof": {
+            "seconds": 0.21,
+            "peak_rss_kib": 73088,
+            "exit": 1
+          },
+          "reason": "memory write",
+          "pc": 2,
+          "word": 50694,
+          "levels": {
+            "L1": "PASS",
+            "L2": "NOT_TESTED",
+            "L3": "UNSUPPORTED",
+            "L4": "NOT_TESTED"
+          }
+        },
+        "dabao-console": {
+          "image_sha256": "e4d5037e1649a2db64d982b4643c7eb34ed8afbedb6e811171f1171b725ea6a2",
+          "official_retirement": "UNSUPPORTED",
+          "cpu_elaboration": {
+            "seconds": 18.55,
+            "peak_rss_kib": 71820,
+            "exit": 0
+          },
+          "cpu_proof": {
+            "seconds": 0.25,
+            "peak_rss_kib": 74240,
+            "exit": 1
+          },
+          "reason": "memory write",
+          "pc": 2,
+          "word": 50694,
+          "levels": {
+            "L1": "PASS",
+            "L2": "NOT_TESTED",
+            "L3": "UNSUPPORTED",
+            "L4": "NOT_TESTED"
+          }
+        }
+      },
+      "regenerated": {
+        "structural_verilog_sha256": "59301e09efd36d032d6b440acd0e9e4a11dc301d74659312388239698e8998ec",
+        "cells_identical_to_previous": true,
+        "compile": {
+          "seconds": 1.83,
+          "peak_rss_kib": 37664,
+          "exit": 0
+        },
+        "all_pin_induction": {
+          "seconds": 26.82,
+          "peak_rss_kib": 280908,
+          "exit": 0
+        }
+      }
+    },
+    "O2/count4x8": {
+      "firmware_sha256": "03f88d3b86dab8ae1572112013d723b6452bfa0d206cb8a4f7a73ca0b6db9aff",
+      "listing_sha256": "450631f998507fd4bac163f175824b003e8d8bbbe78cd790779d62d5a6c8844b",
+      "mapped_core": {
+        "area_um2": 641612.44,
+        "by_type": {
+          "AND2_X1": 71,
+          "DFFR": 40,
+          "INV_X1": 4,
+          "MUX2": 32,
+          "OR2": 2,
+          "XOR2": 35
+        },
+        "count": 184
+      },
+      "independent_mapped_induction": "PASS",
+      "per_layout": {
+        "full-bank": {
+          "image_sha256": "99d46acb654e51f5b46d24d762e2d3bda83633473a00df3529a7accc90fa98f6",
+          "official_retirement": "UNSUPPORTED",
+          "cpu_elaboration": {
+            "seconds": 17.69,
+            "peak_rss_kib": 74200,
+            "exit": 0
+          },
+          "cpu_proof": {
+            "seconds": 0.25,
+            "peak_rss_kib": 74752,
+            "exit": 1
+          },
+          "reason": "memory write",
+          "pc": 2,
+          "word": 50694,
+          "levels": {
+            "L1": "PASS",
+            "L2": "NOT_TESTED",
+            "L3": "UNSUPPORTED",
+            "L4": "NOT_TESTED"
+          }
+        },
+        "dabao-console": {
+          "image_sha256": "19dc222ee493bde736131bbc8a5e1b9e088c1a5f7e6d32c6ffa0be344503de4f",
+          "official_retirement": "UNSUPPORTED",
+          "cpu_elaboration": {
+            "seconds": 18.47,
+            "peak_rss_kib": 74416,
+            "exit": 0
+          },
+          "cpu_proof": {
+            "seconds": 0.25,
+            "peak_rss_kib": 73856,
+            "exit": 1
+          },
+          "reason": "memory write",
+          "pc": 2,
+          "word": 50694,
+          "levels": {
+            "L1": "PASS",
+            "L2": "NOT_TESTED",
+            "L3": "UNSUPPORTED",
+            "L4": "NOT_TESTED"
+          }
+        }
+      },
+      "regenerated": {
+        "structural_verilog_sha256": "3c50ec1a409e24c5f966a71785605b0caff29858aed7d4ff9f9d4ef8929f5fc9",
+        "cells_identical_to_previous": true,
+        "compile": {
+          "seconds": 1.83,
+          "peak_rss_kib": 34516,
+          "exit": 0
+        },
+        "all_pin_induction": {
+          "seconds": 9.99,
+          "peak_rss_kib": 197040,
+          "exit": 0
+        }
+      }
+    },
+    "O2/shift32": {
+      "firmware_sha256": "c3c66837d4594c00a60fdd4c8d1b929fcb79cee2d5b94ac199542eb3a7edc01e",
+      "listing_sha256": "2cdf57c3f831052520c927b116fbc158aeab2f28b1801f1f3fc282f0e92ec7a3",
+      "mapped_core": {
+        "area_um2": 596690.68,
+        "by_type": {
+          "AND2_X1": 35,
+          "DFFR": 40,
+          "INV_X1": 4,
+          "MUX2": 64,
+          "OR2": 2,
+          "XOR2": 3
+        },
+        "count": 148
+      },
+      "independent_mapped_induction": "PASS",
+      "per_layout": {
+        "full-bank": {
+          "image_sha256": "d96e93b2188db0794e6ea479b348b08b1758d4559e994dca14d01df8b8868c2a",
+          "official_retirement": "UNSUPPORTED",
+          "cpu_elaboration": {
+            "seconds": 17.24,
+            "peak_rss_kib": 70724,
+            "exit": 0
+          },
+          "cpu_proof": {
+            "seconds": 0.23,
+            "peak_rss_kib": 73088,
+            "exit": 1
+          },
+          "reason": "memory write",
+          "pc": 2,
+          "word": 50694,
+          "levels": {
+            "L1": "PASS",
+            "L2": "NOT_TESTED",
+            "L3": "UNSUPPORTED",
+            "L4": "NOT_TESTED"
+          }
+        },
+        "dabao-console": {
+          "image_sha256": "f9b51a3d454a40963326fc8979b64d74ea096af52488b2e0c4d2fb387ae95c66",
+          "official_retirement": "UNSUPPORTED",
+          "cpu_elaboration": {
+            "seconds": 18.95,
+            "peak_rss_kib": 72156,
+            "exit": 0
+          },
+          "cpu_proof": {
+            "seconds": 0.26,
+            "peak_rss_kib": 74368,
+            "exit": 1
+          },
+          "reason": "memory write",
+          "pc": 2,
+          "word": 50694,
+          "levels": {
+            "L1": "PASS",
+            "L2": "NOT_TESTED",
+            "L3": "UNSUPPORTED",
+            "L4": "NOT_TESTED"
+          }
+        }
+      },
+      "regenerated": {
+        "structural_verilog_sha256": "c1acd6834abfd4031b1ae6d357fc31d59682bcda94e54604543e08a364f8012c",
+        "cells_identical_to_previous": true,
+        "compile": {
+          "seconds": 1.64,
+          "peak_rss_kib": 31656,
+          "exit": 0
+        },
+        "all_pin_induction": {
+          "seconds": 7.76,
+          "peak_rss_kib": 169840,
+          "exit": 0
+        }
+      }
+    },
+    "O2/crc32": {
+      "firmware_sha256": "0b10f947b98b948d33205517bb51c56253d835eb248b5b66696fc963b1053db4",
+      "listing_sha256": "7ac1868b38af7deaa0ef48d1bc50e5c17a1f59ec730daff7a9cf4696f0dbcb58",
+      "mapped_core": {
+        "area_um2": 641330.74,
+        "by_type": {
+          "AND2_X1": 35,
+          "DFFR": 40,
+          "INV_X1": 5,
+          "MUX2": 64,
+          "OR2": 2,
+          "XOR2": 18
+        },
+        "count": 164
+      },
+      "independent_mapped_induction": "PASS",
+      "per_layout": {
+        "full-bank": {
+          "image_sha256": "82be27e7bee2e3f3b4812af5824d2dc0f5ae666fd0ca302f813fc3601ad5bda6",
+          "official_retirement": "UNSUPPORTED",
+          "cpu_elaboration": {
+            "seconds": 22.44,
+            "peak_rss_kib": 70056,
+            "exit": 0
+          },
+          "cpu_proof": {
+            "seconds": 0.26,
+            "peak_rss_kib": 72064,
+            "exit": 1
+          },
+          "reason": "memory write",
+          "pc": 2,
+          "word": 50694,
+          "levels": {
+            "L1": "PASS",
+            "L2": "NOT_TESTED",
+            "L3": "UNSUPPORTED",
+            "L4": "NOT_TESTED"
+          }
+        },
+        "dabao-console": {
+          "image_sha256": "8da9aa38734d87cd15a7445d3a49a16d681f4cc670bb11f1e34adbf58fed173b",
+          "official_retirement": "UNSUPPORTED",
+          "cpu_elaboration": {
+            "seconds": 20.53,
+            "peak_rss_kib": 73928,
+            "exit": 0
+          },
+          "cpu_proof": {
+            "seconds": 0.25,
+            "peak_rss_kib": 74496,
+            "exit": 1
+          },
+          "reason": "memory write",
+          "pc": 2,
+          "word": 50694,
+          "levels": {
+            "L1": "PASS",
+            "L2": "NOT_TESTED",
+            "L3": "UNSUPPORTED",
+            "L4": "NOT_TESTED"
+          }
+        }
+      },
+      "regenerated": {
+        "structural_verilog_sha256": "859378507102e6a0a7f490162f5ffb38e5955c9de772bdb0eb463e58244ed097",
+        "cells_identical_to_previous": true,
+        "compile": {
+          "seconds": 1.73,
+          "peak_rss_kib": 33432,
+          "exit": 0
+        },
+        "all_pin_induction": {
+          "seconds": 9.19,
+          "peak_rss_kib": 197732,
+          "exit": 0
+        }
+      }
+    },
+    "Os/count32": {
+      "firmware_sha256": "af1db2f77c9413865d9efeeeb6c45be46cbbdcaee3311928479793e17d1629f0",
+      "listing_sha256": "f41272802a9de3b20fecb5b7f63bbde80ee50d08845960e224d5a00cbfc6a4b0",
+      "mapped_core": {
+        "area_um2": 678433.76,
+        "by_type": {
+          "AND2_X1": 88,
+          "DFFR": 40,
+          "INV_X1": 4,
+          "MUX2": 32,
+          "OR2": 2,
+          "XOR2": 35
+        },
+        "count": 201
+      },
+      "independent_mapped_induction": "PASS",
+      "per_layout": {
+        "full-bank": {
+          "image_sha256": "90a155a96da00e8e94085cd30c64cdfa85b0a009cf641d83da13d3ff8a771a2a",
+          "official_retirement": "PASS",
+          "cpu_elaboration": {
+            "seconds": 16.37,
+            "peak_rss_kib": 69612,
+            "exit": 0
+          },
+          "cpu_proof": {
+            "seconds": 3.13,
+            "peak_rss_kib": 72960,
+            "exit": 0
+          },
+          "levels": {
+            "L1": "PASS",
+            "L2": "PASS",
+            "L3": "PASS",
+            "L4": "UNKNOWN"
+          },
+          "instruction_boundaries": 33,
+          "composition": {
+            "seconds": 108.62,
+            "peak_rss_kib": 1016856,
+            "exit": 0
+          },
+          "core_clock_bounds": {
+            "first_read_from_effective_reset": 35,
+            "max_clocks_until_next_read_by_read_pc": {
+              "22": 78,
+              "78": 19
+            },
+            "scope": "Upper bounds in advancing core clocks between actual operand-read boundaries of instructions using GPIO x21. Maximum over all closed instruction exits, including infeasible combinations. Null means the graph does not establish a finite bound. Excludes host startup, gated-clock stalls, pin synchronizer delay and ACK publication."
+          }
+        },
+        "dabao-console": {
+          "image_sha256": "85f2ed60022ea37adea61de5a3068f23a2f69a34e343e6e6070a82f574b305c0",
+          "official_retirement": "PASS",
+          "cpu_elaboration": {
+            "seconds": 19.14,
+            "peak_rss_kib": 71824,
+            "exit": 0
+          },
+          "cpu_proof": {
+            "seconds": 3.18,
+            "peak_rss_kib": 74112,
+            "exit": 0
+          },
+          "levels": {
+            "L1": "PASS",
+            "L2": "PASS",
+            "L3": "PASS",
+            "L4": "UNKNOWN"
+          },
+          "instruction_boundaries": 33,
+          "composition": {
+            "seconds": 109.91,
+            "peak_rss_kib": 1035056,
+            "exit": 0
+          },
+          "core_clock_bounds": {
+            "first_read_from_effective_reset": 35,
+            "max_clocks_until_next_read_by_read_pc": {
+              "22": 78,
+              "78": 19
+            },
+            "scope": "Upper bounds in advancing core clocks between actual operand-read boundaries of instructions using GPIO x21. Maximum over all closed instruction exits, including infeasible combinations. Null means the graph does not establish a finite bound. Excludes host startup, gated-clock stalls, pin synchronizer delay and ACK publication."
+          }
+        }
+      },
+      "regenerated": {
+        "structural_verilog_sha256": "2314eaf92173e6808e05b38a99c91ef8302d96b9166dae3e7350c3773052e489",
+        "cells_identical_to_previous": true,
+        "compile": {
+          "seconds": 1.44,
+          "peak_rss_kib": 30136,
+          "exit": 0
+        },
+        "all_pin_induction": {
+          "seconds": 8.9,
+          "peak_rss_kib": 185324,
+          "exit": 0
+        }
+      }
+    },
+    "Os/count64": {
+      "firmware_sha256": "5b8b31b4e7441914697af3c9a4958000f54b311a24d0bf8c9aa8193714f67539",
+      "listing_sha256": "cb9ade368c730b8dbf6ef7c4f0dfdbd0d95a6d92dd03c55a5b1b3e156c95ec1b",
+      "mapped_core": {
+        "area_um2": 1378132.74,
+        "by_type": {
+          "AND2_X1": 208,
+          "DFFR": 72,
+          "INV_X1": 35,
+          "MUX2": 56,
+          "OR2": 2,
+          "XOR2": 66
+        },
+        "count": 439
+      },
+      "independent_mapped_induction": "PASS",
+      "per_layout": {
+        "full-bank": {
+          "image_sha256": "7cdca2886c26b807222ed61ad6423cd0c89dd938bec0b2821e93671df3e2d5fb",
+          "official_retirement": "PASS",
+          "cpu_elaboration": {
+            "seconds": 16.85,
+            "peak_rss_kib": 71784,
+            "exit": 0
+          },
+          "cpu_proof": {
+            "seconds": 3.24,
+            "peak_rss_kib": 73856,
+            "exit": 0
+          },
+          "levels": {
+            "L1": "PASS",
+            "L2": "PASS",
+            "L3": "PASS",
+            "L4": "UNKNOWN"
+          },
+          "instruction_boundaries": 37,
+          "composition": {
+            "seconds": 111.84,
+            "peak_rss_kib": 1045872,
+            "exit": 0
+          },
+          "core_clock_bounds": {
+            "first_read_from_effective_reset": 35,
+            "max_clocks_until_next_read_by_read_pc": {
+              "24": 88,
+              "86": 19
+            },
+            "scope": "Upper bounds in advancing core clocks between actual operand-read boundaries of instructions using GPIO x21. Maximum over all closed instruction exits, including infeasible combinations. Null means the graph does not establish a finite bound. Excludes host startup, gated-clock stalls, pin synchronizer delay and ACK publication."
+          }
+        },
+        "dabao-console": {
+          "image_sha256": "8c12e571d22a66e2b36e6b730c3a247d853658e99f86e25164b112605859a892",
+          "official_retirement": "PASS",
+          "cpu_elaboration": {
+            "seconds": 17.59,
+            "peak_rss_kib": 70340,
+            "exit": 0
+          },
+          "cpu_proof": {
+            "seconds": 4.14,
+            "peak_rss_kib": 73088,
+            "exit": 0
+          },
+          "levels": {
+            "L1": "PASS",
+            "L2": "PASS",
+            "L3": "PASS",
+            "L4": "UNKNOWN"
+          },
+          "instruction_boundaries": 37,
+          "composition": {
+            "seconds": 103.91,
+            "peak_rss_kib": 1049348,
+            "exit": 0
+          },
+          "core_clock_bounds": {
+            "first_read_from_effective_reset": 35,
+            "max_clocks_until_next_read_by_read_pc": {
+              "24": 88,
+              "86": 19
+            },
+            "scope": "Upper bounds in advancing core clocks between actual operand-read boundaries of instructions using GPIO x21. Maximum over all closed instruction exits, including infeasible combinations. Null means the graph does not establish a finite bound. Excludes host startup, gated-clock stalls, pin synchronizer delay and ACK publication."
+          }
+        }
+      },
+      "regenerated": {
+        "structural_verilog_sha256": "59301e09efd36d032d6b440acd0e9e4a11dc301d74659312388239698e8998ec",
+        "cells_identical_to_previous": true,
+        "compile": {
+          "seconds": 1.82,
+          "peak_rss_kib": 37428,
+          "exit": 0
+        },
+        "all_pin_induction": {
+          "seconds": 28.86,
+          "peak_rss_kib": 276456,
+          "exit": 0
+        }
+      }
+    },
+    "Os/count4x8": {
+      "firmware_sha256": "612855ed856819b8bf811890228b982b11ad69c2143c954adb4f595bcff2270b",
+      "listing_sha256": "c0b138a3f2ed8514144ade3d25e3898529ad429658abe23e2fff8daffebf4979",
+      "mapped_core": {
+        "area_um2": 641612.44,
+        "by_type": {
+          "AND2_X1": 71,
+          "DFFR": 40,
+          "INV_X1": 4,
+          "MUX2": 32,
+          "OR2": 2,
+          "XOR2": 35
+        },
+        "count": 184
+      },
+      "independent_mapped_induction": "PASS",
+      "per_layout": {
+        "full-bank": {
+          "image_sha256": "cde5587d951acf5f81bdcf9b2e6f734ce9a3280a5846c8b8b895114cc59d66a0",
+          "official_retirement": "UNSUPPORTED",
+          "cpu_elaboration": {
+            "seconds": 10.35,
+            "peak_rss_kib": 73192,
+            "exit": 0
+          },
+          "cpu_proof": {
+            "seconds": 0.17,
+            "peak_rss_kib": 73472,
+            "exit": 1
+          },
+          "reason": "memory write",
+          "pc": 2,
+          "word": 50722,
+          "levels": {
+            "L1": "PASS",
+            "L2": "NOT_TESTED",
+            "L3": "UNSUPPORTED",
+            "L4": "NOT_TESTED"
+          }
+        },
+        "dabao-console": {
+          "image_sha256": "3c58b1f6edbaaad11ea0c1ade04643d02f1ecb348f9c27928898516be19af8f0",
+          "official_retirement": "UNSUPPORTED",
+          "cpu_elaboration": {
+            "seconds": 9.94,
+            "peak_rss_kib": 73832,
+            "exit": 0
+          },
+          "cpu_proof": {
+            "seconds": 0.17,
+            "peak_rss_kib": 75008,
+            "exit": 1
+          },
+          "reason": "memory write",
+          "pc": 2,
+          "word": 50722,
+          "levels": {
+            "L1": "PASS",
+            "L2": "NOT_TESTED",
+            "L3": "UNSUPPORTED",
+            "L4": "NOT_TESTED"
+          }
+        }
+      },
+      "regenerated": {
+        "structural_verilog_sha256": "3c50ec1a409e24c5f966a71785605b0caff29858aed7d4ff9f9d4ef8929f5fc9",
+        "cells_identical_to_previous": true,
+        "compile": {
+          "seconds": 1.7,
+          "peak_rss_kib": 34516,
+          "exit": 0
+        },
+        "all_pin_induction": {
+          "seconds": 10.04,
+          "peak_rss_kib": 196908,
+          "exit": 0
+        }
+      }
+    },
+    "Os/shift32": {
+      "firmware_sha256": "437b89d6cb5e9efbc3e1d83f468dbaa3c02016f5debac48a94f19864071c645b",
+      "listing_sha256": "b3601aa095c6c794d2f07f1ae479da3e1ab47d11e65514651e36986b96923c7e",
+      "mapped_core": {
+        "area_um2": 596690.68,
+        "by_type": {
+          "AND2_X1": 35,
+          "DFFR": 40,
+          "INV_X1": 4,
+          "MUX2": 64,
+          "OR2": 2,
+          "XOR2": 3
+        },
+        "count": 148
+      },
+      "independent_mapped_induction": "PASS",
+      "per_layout": {
+        "full-bank": {
+          "image_sha256": "df446cd6a606b44430956f0bdcba1ef96eedd094585110f60e4beb487b3e37d3",
+          "official_retirement": "PASS",
+          "cpu_elaboration": {
+            "seconds": 11.11,
+            "peak_rss_kib": 71600,
+            "exit": 0
+          },
+          "cpu_proof": {
+            "seconds": 2.62,
+            "peak_rss_kib": 73984,
+            "exit": 0
+          },
+          "levels": {
+            "L1": "PASS",
+            "L2": "PASS",
+            "L3": "PASS",
+            "L4": "UNKNOWN"
+          },
+          "instruction_boundaries": 36,
+          "composition": {
+            "seconds": 79.24,
+            "peak_rss_kib": 1029352,
+            "exit": 0
+          },
+          "core_clock_bounds": {
+            "first_read_from_effective_reset": 35,
+            "max_clocks_until_next_read_by_read_pc": {
+              "22": 90,
+              "86": 19
+            },
+            "scope": "Upper bounds in advancing core clocks between actual operand-read boundaries of instructions using GPIO x21. Maximum over all closed instruction exits, including infeasible combinations. Null means the graph does not establish a finite bound. Excludes host startup, gated-clock stalls, pin synchronizer delay and ACK publication."
+          },
+          "finite_replay": {
+            "firmware_sha256": "437b89d6cb5e9efbc3e1d83f468dbaa3c02016f5debac48a94f19864071c645b",
+            "load_image_sha256": "df446cd6a606b44430956f0bdcba1ef96eedd094585110f60e4beb487b3e37d3",
+            "pins_sha256": "3428b75ba9d3193f5ca572448dcd52a20c096382388b912c400a7bf98c85c50e",
+            "program": "shift32",
+            "sampled_cycles": 160416,
+            "scope": "finite official BIO waveform, 1 MHz; post-initialization handshakes",
+            "status": "PASS",
+            "transactions": 308,
+            "resources": {
+              "seconds": 1.2,
+              "peak_rss_kib": 9492,
+              "exit": 0
+            }
+          },
+          "alu_mutants": {
+            "fault-mask": {
+              "status": "FAIL",
+              "pc": 24,
+              "resources": {
+                "seconds": 1.09,
+                "peak_rss_kib": 73216,
+                "exit": 1
+              },
+              "witness_sha256": "9fa9fe54293f8d77c2a0771cc1021891b6de7c44644e72f143b54aec470f49df"
+            },
+            "fault-shift": {
+              "status": "FAIL",
+              "pc": 36,
+              "resources": {
+                "seconds": 1.6,
+                "peak_rss_kib": 73728,
+                "exit": 1
+              },
+              "witness_sha256": "eb2a6c24ae177f1c45f27bd6a2559c63266485043a96562654a2bf2e758c9268"
+            }
+          }
+        },
+        "dabao-console": {
+          "image_sha256": "45cf3a5d8246d29890abfccdb5ac02cab375f4bb375147fb038e4dead04a92f4",
+          "official_retirement": "PASS",
+          "cpu_elaboration": {
+            "seconds": 10.16,
+            "peak_rss_kib": 70688,
+            "exit": 0
+          },
+          "cpu_proof": {
+            "seconds": 2.61,
+            "peak_rss_kib": 73344,
+            "exit": 0
+          },
+          "levels": {
+            "L1": "PASS",
+            "L2": "PASS",
+            "L3": "PASS",
+            "L4": "UNKNOWN"
+          },
+          "instruction_boundaries": 36,
+          "composition": {
+            "seconds": 79.64,
+            "peak_rss_kib": 1040180,
+            "exit": 0
+          },
+          "core_clock_bounds": {
+            "first_read_from_effective_reset": 35,
+            "max_clocks_until_next_read_by_read_pc": {
+              "22": 90,
+              "86": 19
+            },
+            "scope": "Upper bounds in advancing core clocks between actual operand-read boundaries of instructions using GPIO x21. Maximum over all closed instruction exits, including infeasible combinations. Null means the graph does not establish a finite bound. Excludes host startup, gated-clock stalls, pin synchronizer delay and ACK publication."
+          },
+          "finite_replay": {
+            "firmware_sha256": "437b89d6cb5e9efbc3e1d83f468dbaa3c02016f5debac48a94f19864071c645b",
+            "load_image_sha256": "45cf3a5d8246d29890abfccdb5ac02cab375f4bb375147fb038e4dead04a92f4",
+            "pins_sha256": "cf8d2e3710d5b58d1c68131efb467d4ee3fe62abee815931b9b7253dfcffa1ec",
+            "program": "shift32",
+            "sampled_cycles": 160416,
+            "scope": "finite official BIO waveform, 1 MHz; post-initialization handshakes",
+            "status": "PASS",
+            "transactions": 308,
+            "resources": {
+              "seconds": 1.12,
+              "peak_rss_kib": 9740,
+              "exit": 0
+            }
+          },
+          "alu_mutants": {
+            "fault-mask": {
+              "status": "FAIL",
+              "pc": 24,
+              "resources": {
+                "seconds": 0.96,
+                "peak_rss_kib": 74496,
+                "exit": 1
+              },
+              "witness_sha256": "9fa9fe54293f8d77c2a0771cc1021891b6de7c44644e72f143b54aec470f49df"
+            },
+            "fault-shift": {
+              "status": "FAIL",
+              "pc": 36,
+              "resources": {
+                "seconds": 1.51,
+                "peak_rss_kib": 73088,
+                "exit": 1
+              },
+              "witness_sha256": "eb2a6c24ae177f1c45f27bd6a2559c63266485043a96562654a2bf2e758c9268"
+            }
+          }
+        }
+      },
+      "regenerated": {
+        "structural_verilog_sha256": "49d6dd0170338423a751aec675d0e3dd4e9ca2c141b70909d6b05024d4961ed9",
+        "cells_identical_to_previous": true,
+        "compile": {
+          "seconds": 3.71,
+          "peak_rss_kib": 31716,
+          "exit": 0
+        },
+        "all_pin_induction": {
+          "seconds": 7.53,
+          "peak_rss_kib": 168692,
+          "exit": 0
+        }
+      }
+    },
+    "Os/crc32": {
+      "firmware_sha256": "1e2827c26c66b7f65e79dca1e51bf2ea017a4d5ec73a924c1312ee8bc488ce79",
+      "listing_sha256": "935ffe6d4e472b4d5ed07afd2c9b1f53712c3b738d0562bd1809df9ef0e1a46c",
+      "mapped_core": {
+        "area_um2": 641330.74,
+        "by_type": {
+          "AND2_X1": 35,
+          "DFFR": 40,
+          "INV_X1": 5,
+          "MUX2": 64,
+          "OR2": 2,
+          "XOR2": 18
+        },
+        "count": 164
+      },
+      "independent_mapped_induction": "PASS",
+      "per_layout": {
+        "full-bank": {
+          "image_sha256": "4ec0917ecadc9ddc7d2daca20b754f0b4419cbe83cff13849fce0239037b47c3",
+          "official_retirement": "PASS",
+          "cpu_elaboration": {
+            "seconds": 11.28,
+            "peak_rss_kib": 72780,
+            "exit": 0
+          },
+          "cpu_proof": {
+            "seconds": 3.04,
+            "peak_rss_kib": 74112,
+            "exit": 0
+          },
+          "levels": {
+            "L1": "PASS",
+            "L2": "PASS",
+            "L3": "PASS",
+            "L4": "UNKNOWN"
+          },
+          "instruction_boundaries": 42,
+          "composition": {
+            "seconds": 80.42,
+            "peak_rss_kib": 1039856,
+            "exit": 0
+          },
+          "core_clock_bounds": {
+            "first_read_from_effective_reset": 44,
+            "max_clocks_until_next_read_by_read_pc": {
+              "104": 19,
+              "30": 106
+            },
+            "scope": "Upper bounds in advancing core clocks between actual operand-read boundaries of instructions using GPIO x21. Maximum over all closed instruction exits, including infeasible combinations. Null means the graph does not establish a finite bound. Excludes host startup, gated-clock stalls, pin synchronizer delay and ACK publication."
+          },
+          "finite_replay": {
+            "firmware_sha256": "1e2827c26c66b7f65e79dca1e51bf2ea017a4d5ec73a924c1312ee8bc488ce79",
+            "load_image_sha256": "4ec0917ecadc9ddc7d2daca20b754f0b4419cbe83cff13849fce0239037b47c3",
+            "pins_sha256": "8753768afa06525020899961cd272479e73e462d2d1305ebc7690ef97674789d",
+            "program": "crc32",
+            "sampled_cycles": 160416,
+            "scope": "finite official BIO waveform, 1 MHz; post-initialization handshakes",
+            "status": "PASS",
+            "transactions": 308,
+            "resources": {
+              "seconds": 1.24,
+              "peak_rss_kib": 9488,
+              "exit": 0
+            }
+          },
+          "alu_mutants": {
+            "fault-mask": {
+              "status": "FAIL",
+              "pc": 32,
+              "resources": {
+                "seconds": 1.14,
+                "peak_rss_kib": 73344,
+                "exit": 1
+              },
+              "witness_sha256": "9fa9fe54293f8d77c2a0771cc1021891b6de7c44644e72f143b54aec470f49df"
+            },
+            "fault-shift": {
+              "status": "FAIL",
+              "pc": 44,
+              "resources": {
+                "seconds": 1.63,
+                "peak_rss_kib": 73856,
+                "exit": 1
+              },
+              "witness_sha256": "eb2a6c24ae177f1c45f27bd6a2559c63266485043a96562654a2bf2e758c9268"
+            }
+          }
+        },
+        "dabao-console": {
+          "image_sha256": "b4378a4aef9c40b557e97fc849e271b2e480c46f285628a08f330b742f4c9b59",
+          "official_retirement": "PASS",
+          "cpu_elaboration": {
+            "seconds": 10.48,
+            "peak_rss_kib": 71008,
+            "exit": 0
+          },
+          "cpu_proof": {
+            "seconds": 2.77,
+            "peak_rss_kib": 73472,
+            "exit": 0
+          },
+          "levels": {
+            "L1": "PASS",
+            "L2": "PASS",
+            "L3": "PASS",
+            "L4": "UNKNOWN"
+          },
+          "instruction_boundaries": 42,
+          "composition": {
+            "seconds": 78.6,
+            "peak_rss_kib": 1054264,
+            "exit": 0
+          },
+          "core_clock_bounds": {
+            "first_read_from_effective_reset": 44,
+            "max_clocks_until_next_read_by_read_pc": {
+              "104": 19,
+              "30": 106
+            },
+            "scope": "Upper bounds in advancing core clocks between actual operand-read boundaries of instructions using GPIO x21. Maximum over all closed instruction exits, including infeasible combinations. Null means the graph does not establish a finite bound. Excludes host startup, gated-clock stalls, pin synchronizer delay and ACK publication."
+          },
+          "finite_replay": {
+            "firmware_sha256": "1e2827c26c66b7f65e79dca1e51bf2ea017a4d5ec73a924c1312ee8bc488ce79",
+            "load_image_sha256": "b4378a4aef9c40b557e97fc849e271b2e480c46f285628a08f330b742f4c9b59",
+            "pins_sha256": "18d010f4c10030ede81bebfb411f2369daadefa019977728e3219469ce2d1c8e",
+            "program": "crc32",
+            "sampled_cycles": 160416,
+            "scope": "finite official BIO waveform, 1 MHz; post-initialization handshakes",
+            "status": "PASS",
+            "transactions": 308,
+            "resources": {
+              "seconds": 1.16,
+              "peak_rss_kib": 9616,
+              "exit": 0
+            }
+          },
+          "alu_mutants": {
+            "fault-mask": {
+              "status": "FAIL",
+              "pc": 32,
+              "resources": {
+                "seconds": 1.15,
+                "peak_rss_kib": 74624,
+                "exit": 1
+              },
+              "witness_sha256": "9fa9fe54293f8d77c2a0771cc1021891b6de7c44644e72f143b54aec470f49df"
+            },
+            "fault-shift": {
+              "status": "FAIL",
+              "pc": 44,
+              "resources": {
+                "seconds": 1.5,
+                "peak_rss_kib": 73344,
+                "exit": 1
+              },
+              "witness_sha256": "eb2a6c24ae177f1c45f27bd6a2559c63266485043a96562654a2bf2e758c9268"
+            }
+          }
+        }
+      },
+      "regenerated": {
+        "structural_verilog_sha256": "859378507102e6a0a7f490162f5ffb38e5955c9de772bdb0eb463e58244ed097",
+        "cells_identical_to_previous": true,
+        "compile": {
+          "seconds": 3.44,
+          "peak_rss_kib": 33444,
+          "exit": 0
+        },
+        "all_pin_induction": {
+          "seconds": 9.18,
+          "peak_rss_kib": 197608,
+          "exit": 0
+        }
+      }
+    },
+    "O3/count32": {
+      "firmware_sha256": "5683cf65a93ed28ba053bcd212d812dbad6d208a6d5e90d986a8e8b7f512f028",
+      "listing_sha256": "444bec462064b24893b9d6de72f9deaadfa58bb2fe76d0cab95218caf7621867",
+      "mapped_core": {
+        "area_um2": 678433.76,
+        "by_type": {
+          "AND2_X1": 88,
+          "DFFR": 40,
+          "INV_X1": 4,
+          "MUX2": 32,
+          "OR2": 2,
+          "XOR2": 35
+        },
+        "count": 201
+      },
+      "independent_mapped_induction": "PASS",
+      "per_layout": {
+        "full-bank": {
+          "image_sha256": "1df8af47128ad2c5e5fefdb814b5e6770382975ff81f983982d5da0f017cc769",
+          "official_retirement": "UNSUPPORTED",
+          "cpu_elaboration": {
+            "seconds": 16.87,
+            "peak_rss_kib": 72144,
+            "exit": 0
+          },
+          "cpu_proof": {
+            "seconds": 0.23,
+            "peak_rss_kib": 73984,
+            "exit": 1
+          },
+          "reason": "memory write",
+          "pc": 2,
+          "word": 50694,
+          "levels": {
+            "L1": "PASS",
+            "L2": "NOT_TESTED",
+            "L3": "UNSUPPORTED",
+            "L4": "NOT_TESTED"
+          }
+        },
+        "dabao-console": {
+          "image_sha256": "24ad24c49ca20cc8b5ed47da7ac3c23b22775f8c999f545e9104f37ac53a4d25",
+          "official_retirement": "UNSUPPORTED",
+          "cpu_elaboration": {
+            "seconds": 17.49,
+            "peak_rss_kib": 72352,
+            "exit": 0
+          },
+          "cpu_proof": {
+            "seconds": 0.3,
+            "peak_rss_kib": 74240,
+            "exit": 1
+          },
+          "reason": "memory write",
+          "pc": 2,
+          "word": 50694,
+          "levels": {
+            "L1": "PASS",
+            "L2": "NOT_TESTED",
+            "L3": "UNSUPPORTED",
+            "L4": "NOT_TESTED"
+          }
+        }
+      },
+      "regenerated": {
+        "structural_verilog_sha256": "24431a5eb4cf954ee384af4e90bc9e9a3db7d943ea0722af24428fe35d8ffdd8",
+        "cells_identical_to_previous": true,
+        "compile": {
+          "seconds": 1.52,
+          "peak_rss_kib": 30464,
+          "exit": 0
+        },
+        "all_pin_induction": {
+          "seconds": 8.88,
+          "peak_rss_kib": 187124,
+          "exit": 0
+        }
+      }
+    },
+    "O3/count64": {
+      "firmware_sha256": "6d6b6cd127d3d8b141d68b46ff07c8d62fc4c1e8befeb4d6dd61682f66eae25e",
+      "listing_sha256": "acfda43d63d9324d9186fcad2f3c199e92d2cbbc4d38231fbf2f2932a396af9c",
+      "mapped_core": {
+        "area_um2": 1378132.74,
+        "by_type": {
+          "AND2_X1": 208,
+          "DFFR": 72,
+          "INV_X1": 35,
+          "MUX2": 56,
+          "OR2": 2,
+          "XOR2": 66
+        },
+        "count": 439
+      },
+      "independent_mapped_induction": "PASS",
+      "per_layout": {
+        "full-bank": {
+          "image_sha256": "aca1f062b46231ae75654e2b013459be5e69623cf1bf11c09037a44bfe9d6ad7",
+          "official_retirement": "UNSUPPORTED",
+          "cpu_elaboration": {
+            "seconds": 17.16,
+            "peak_rss_kib": 73488,
+            "exit": 0
+          },
+          "cpu_proof": {
+            "seconds": 0.21,
+            "peak_rss_kib": 74112,
+            "exit": 1
+          },
+          "reason": "memory write",
+          "pc": 2,
+          "word": 50694,
+          "levels": {
+            "L1": "PASS",
+            "L2": "NOT_TESTED",
+            "L3": "UNSUPPORTED",
+            "L4": "NOT_TESTED"
+          }
+        },
+        "dabao-console": {
+          "image_sha256": "a386972c402f7cf1ae5129040544926e79ca12e05c0fa6047351639c7b72988d",
+          "official_retirement": "UNSUPPORTED",
+          "cpu_elaboration": {
+            "seconds": 18.13,
+            "peak_rss_kib": 73008,
+            "exit": 0
+          },
+          "cpu_proof": {
+            "seconds": 0.27,
+            "peak_rss_kib": 74368,
+            "exit": 1
+          },
+          "reason": "memory write",
+          "pc": 2,
+          "word": 50694,
+          "levels": {
+            "L1": "PASS",
+            "L2": "NOT_TESTED",
+            "L3": "UNSUPPORTED",
+            "L4": "NOT_TESTED"
+          }
+        }
+      },
+      "regenerated": {
+        "structural_verilog_sha256": "ec5734f9e5ab20badac5eb60b423b2b34f9e7c6792be68efa196c7bb20843366",
+        "cells_identical_to_previous": true,
+        "compile": {
+          "seconds": 1.74,
+          "peak_rss_kib": 37384,
+          "exit": 0
+        },
+        "all_pin_induction": {
+          "seconds": 29.26,
+          "peak_rss_kib": 277384,
+          "exit": 0
+        }
+      }
+    },
+    "O3/count4x8": {
+      "firmware_sha256": "a9429f9e3f53b146d3fdb237cb60943d323165578d155d6426f9a8933eea2477",
+      "listing_sha256": "17c1fcab0a1171c2c2683dfecf4b691595ecb963fd7341e5b6e53d39808285ae",
+      "mapped_core": {
+        "area_um2": 641612.44,
+        "by_type": {
+          "AND2_X1": 71,
+          "DFFR": 40,
+          "INV_X1": 4,
+          "MUX2": 32,
+          "OR2": 2,
+          "XOR2": 35
+        },
+        "count": 184
+      },
+      "independent_mapped_induction": "PASS",
+      "per_layout": {
+        "full-bank": {
+          "image_sha256": "ee8c8575bf8a67a684594ede87825221b64ad19fce5c5716ae31fd681994552c",
+          "official_retirement": "UNSUPPORTED",
+          "cpu_elaboration": {
+            "seconds": 18.02,
+            "peak_rss_kib": 74100,
+            "exit": 0
+          },
+          "cpu_proof": {
+            "seconds": 0.22,
+            "peak_rss_kib": 74752,
+            "exit": 1
+          },
+          "reason": "memory write",
+          "pc": 2,
+          "word": 50694,
+          "levels": {
+            "L1": "PASS",
+            "L2": "NOT_TESTED",
+            "L3": "UNSUPPORTED",
+            "L4": "NOT_TESTED"
+          }
+        },
+        "dabao-console": {
+          "image_sha256": "d685a6d47c2e1317643f64b0dd7e74da677700fca987d4cc7965ed0e89196b84",
+          "official_retirement": "UNSUPPORTED",
+          "cpu_elaboration": {
+            "seconds": 18.89,
+            "peak_rss_kib": 74388,
+            "exit": 0
+          },
+          "cpu_proof": {
+            "seconds": 0.27,
+            "peak_rss_kib": 73856,
+            "exit": 1
+          },
+          "reason": "memory write",
+          "pc": 2,
+          "word": 50694,
+          "levels": {
+            "L1": "PASS",
+            "L2": "NOT_TESTED",
+            "L3": "UNSUPPORTED",
+            "L4": "NOT_TESTED"
+          }
+        }
+      },
+      "regenerated": {
+        "structural_verilog_sha256": "ff2a583a701a4dc06ce94966eb32e7ccd46ee66b2aeeb40f2e9d8e6197bdd486",
+        "cells_identical_to_previous": true,
+        "compile": {
+          "seconds": 1.74,
+          "peak_rss_kib": 35252,
+          "exit": 0
+        },
+        "all_pin_induction": {
+          "seconds": 9.29,
+          "peak_rss_kib": 198516,
+          "exit": 0
+        }
+      }
+    },
+    "O3/shift32": {
+      "firmware_sha256": "7f773ffe6093471000e421c1dc610fac0014dd6fd05518c78558f51898b2429b",
+      "listing_sha256": "59b0409dcb4aa33f248ce68c06b71791853069ab8f07143de8b8a3104986ce84",
+      "mapped_core": {
+        "area_um2": 596690.68,
+        "by_type": {
+          "AND2_X1": 35,
+          "DFFR": 40,
+          "INV_X1": 4,
+          "MUX2": 64,
+          "OR2": 2,
+          "XOR2": 3
+        },
+        "count": 148
+      },
+      "independent_mapped_induction": "PASS",
+      "per_layout": {
+        "full-bank": {
+          "image_sha256": "c29454d0d2ec3b3ababea88fff393180076a5af6750b805904915a3e241287d5",
+          "official_retirement": "UNSUPPORTED",
+          "cpu_elaboration": {
+            "seconds": 17.23,
+            "peak_rss_kib": 70948,
+            "exit": 0
+          },
+          "cpu_proof": {
+            "seconds": 0.26,
+            "peak_rss_kib": 73088,
+            "exit": 1
+          },
+          "reason": "memory write",
+          "pc": 2,
+          "word": 50694,
+          "levels": {
+            "L1": "PASS",
+            "L2": "NOT_TESTED",
+            "L3": "UNSUPPORTED",
+            "L4": "NOT_TESTED"
+          }
+        },
+        "dabao-console": {
+          "image_sha256": "071358be3d0c01618aec888f555c6d498e08563aa2c001b84b9bae53d72e6f1a",
+          "official_retirement": "UNSUPPORTED",
+          "cpu_elaboration": {
+            "seconds": 22.48,
+            "peak_rss_kib": 71820,
+            "exit": 0
+          },
+          "cpu_proof": {
+            "seconds": 0.4,
+            "peak_rss_kib": 74240,
+            "exit": 1
+          },
+          "reason": "memory write",
+          "pc": 2,
+          "word": 50694,
+          "levels": {
+            "L1": "PASS",
+            "L2": "NOT_TESTED",
+            "L3": "UNSUPPORTED",
+            "L4": "NOT_TESTED"
+          }
+        }
+      },
+      "regenerated": {
+        "structural_verilog_sha256": "c1acd6834abfd4031b1ae6d357fc31d59682bcda94e54604543e08a364f8012c",
+        "cells_identical_to_previous": true,
+        "compile": {
+          "seconds": 1.59,
+          "peak_rss_kib": 32264,
+          "exit": 0
+        },
+        "all_pin_induction": {
+          "seconds": 7.64,
+          "peak_rss_kib": 168180,
+          "exit": 0
+        }
+      }
+    },
+    "O3/crc32": {
+      "firmware_sha256": "9fd88a0dded317a865372a62d07698a2cc120d63636550ee40b5a315bd1dfcf7",
+      "listing_sha256": "9ee569caad9d406ef5067da34e2079355d7dc04d4f71e7b67728faeaec54078d",
+      "mapped_core": {
+        "area_um2": 641330.74,
+        "by_type": {
+          "AND2_X1": 35,
+          "DFFR": 40,
+          "INV_X1": 5,
+          "MUX2": 64,
+          "OR2": 2,
+          "XOR2": 18
+        },
+        "count": 164
+      },
+      "independent_mapped_induction": "PASS",
+      "per_layout": {
+        "full-bank": {
+          "image_sha256": "c2383978b3a933d0a752344434c6ce8a0b665892ae900d287a84ef8b6c9c00ec",
+          "official_retirement": "UNSUPPORTED",
+          "cpu_elaboration": {
+            "seconds": 21.63,
+            "peak_rss_kib": 72124,
+            "exit": 0
+          },
+          "cpu_proof": {
+            "seconds": 0.34,
+            "peak_rss_kib": 74368,
+            "exit": 1
+          },
+          "reason": "memory write",
+          "pc": 2,
+          "word": 50694,
+          "levels": {
+            "L1": "PASS",
+            "L2": "NOT_TESTED",
+            "L3": "UNSUPPORTED",
+            "L4": "NOT_TESTED"
+          }
+        },
+        "dabao-console": {
+          "image_sha256": "8f992186c9650a64856b710a8616a89c5c2c980861e90e84bf08d5af7602bfd8",
+          "official_retirement": "UNSUPPORTED",
+          "cpu_elaboration": {
+            "seconds": 21.13,
+            "peak_rss_kib": 72348,
+            "exit": 0
+          },
+          "cpu_proof": {
+            "seconds": 0.25,
+            "peak_rss_kib": 73344,
+            "exit": 1
+          },
+          "reason": "memory write",
+          "pc": 2,
+          "word": 50694,
+          "levels": {
+            "L1": "PASS",
+            "L2": "NOT_TESTED",
+            "L3": "UNSUPPORTED",
+            "L4": "NOT_TESTED"
+          }
+        }
+      },
+      "regenerated": {
+        "structural_verilog_sha256": "859378507102e6a0a7f490162f5ffb38e5955c9de772bdb0eb463e58244ed097",
+        "cells_identical_to_previous": true,
+        "compile": {
+          "seconds": 1.74,
+          "peak_rss_kib": 33684,
+          "exit": 0
+        },
+        "all_pin_induction": {
+          "seconds": 9.17,
+          "peak_rss_kib": 192728,
+          "exit": 0
+        }
+      }
+    }
+  },
+  "official_L3_counts": {
+    "UNSUPPORTED": 22,
+    "PASS": 8
+  }
+}

@@ -1,0 +1,284 @@
+[
+  {
+    "id": 1,
+    "purpose": "windowed peak pressure",
+    "opt": "-Os",
+    "units": [
+      "larger",
+      "peak"
+    ],
+    "probes": [
+      {
+        "name": "larger",
+        "bits": 1,
+        "kind": "ltu"
+      },
+      {
+        "name": "peak",
+        "bits": 8,
+        "kind": "enabled_register"
+      }
+    ]
+  },
+  {
+    "id": 2,
+    "purpose": "twelve-position serial receiver",
+    "opt": "-O2",
+    "units": [
+      "rising",
+      "left shift",
+      "modulo twelve"
+    ],
+    "probes": [
+      {
+        "name": "rising",
+        "bits": 1,
+        "kind": "rising"
+      },
+      {
+        "name": "left shift",
+        "bits": 8,
+        "kind": "serial_shift:left"
+      },
+      {
+        "name": "modulo twelve",
+        "bits": 4,
+        "kind": "modulo_counter"
+      }
+    ]
+  },
+  {
+    "id": 3,
+    "purpose": "slew limited actuator",
+    "opt": "-O1",
+    "units": [
+      "upward comparison",
+      "downward comparison",
+      "slew state"
+    ],
+    "probes": [
+      {
+        "name": "upward comparison",
+        "bits": 1,
+        "kind": "ltu"
+      },
+      {
+        "name": "downward comparison",
+        "bits": 1,
+        "kind": "ltu"
+      },
+      {
+        "name": "slew state",
+        "bits": 8,
+        "kind": "up_down_counter"
+      }
+    ]
+  },
+  {
+    "id": 4,
+    "purpose": "contact persistence",
+    "opt": "-Os",
+    "units": [
+      "contact history",
+      "persistent high"
+    ],
+    "probes": [
+      {
+        "name": "contact history",
+        "bits": 4,
+        "kind": "serial_shift:left"
+      },
+      {
+        "name": "persistent high",
+        "bits": 1,
+        "kind": "eq"
+      }
+    ]
+  },
+  {
+    "id": 5,
+    "purpose": "acknowledged event tally",
+    "opt": "-O2",
+    "units": [
+      "falling",
+      "saturated tally"
+    ],
+    "probes": [
+      {
+        "name": "falling",
+        "bits": 1,
+        "kind": "falling"
+      },
+      {
+        "name": "saturated tally",
+        "bits": 5,
+        "kind": "saturating_counter"
+      }
+    ]
+  },
+  {
+    "id": 6,
+    "purpose": "calibrated difference",
+    "opt": "-O1",
+    "units": [
+      "load command",
+      "offset store",
+      "correction"
+    ],
+    "probes": [
+      {
+        "name": "load command",
+        "bits": 1,
+        "kind": "eq"
+      },
+      {
+        "name": "offset store",
+        "bits": 8,
+        "kind": "enabled_register"
+      },
+      {
+        "name": "correction",
+        "bits": 8,
+        "kind": "sub"
+      }
+    ]
+  },
+  {
+    "id": 7,
+    "purpose": "asymmetric blanking",
+    "opt": "-Os",
+    "units": [
+      "phase",
+      "low window",
+      "high window"
+    ],
+    "probes": [
+      {
+        "name": "phase",
+        "bits": 5,
+        "kind": "wrapping_up"
+      },
+      {
+        "name": "low window",
+        "bits": 1,
+        "kind": "ltu"
+      },
+      {
+        "name": "high window",
+        "bits": 1,
+        "kind": "window_compare"
+      }
+    ]
+  },
+  {
+    "id": 8,
+    "purpose": "rounded envelope",
+    "opt": "-O2",
+    "units": [
+      "weighted sum",
+      "rounded history"
+    ],
+    "probes": [
+      {
+        "name": "weighted sum",
+        "bits": 10,
+        "kind": "weighted_sum"
+      },
+      {
+        "name": "rounded history",
+        "bits": 8,
+        "kind": "rounded_filter"
+      }
+    ]
+  },
+  {
+    "id": 9,
+    "purpose": "two-credit inventory",
+    "opt": "-O1",
+    "units": [
+      "insertion enable",
+      "dispense enable",
+      "credit tally"
+    ],
+    "probes": [
+      {
+        "name": "insertion enable",
+        "bits": 1,
+        "kind": "both"
+      },
+      {
+        "name": "dispense enable",
+        "bits": 1,
+        "kind": "both"
+      },
+      {
+        "name": "credit tally",
+        "bits": 8,
+        "kind": "weighted_counter"
+      }
+    ]
+  },
+  {
+    "id": 10,
+    "purpose": "invalid symbol latch",
+    "opt": "-Os",
+    "units": [
+      "invalid word",
+      "alarm memory"
+    ],
+    "probes": [
+      {
+        "name": "invalid word",
+        "bits": 1,
+        "kind": "either"
+      },
+      {
+        "name": "alarm memory",
+        "bits": 1,
+        "kind": "enabled_register"
+      }
+    ]
+  },
+  {
+    "id": 11,
+    "purpose": "paired window extrema",
+    "opt": "-O2",
+    "units": [
+      "minimum",
+      "maximum"
+    ],
+    "probes": [
+      {
+        "name": "minimum",
+        "bits": 6,
+        "kind": "min_hold"
+      },
+      {
+        "name": "maximum",
+        "bits": 6,
+        "kind": "max_hold"
+      }
+    ]
+  },
+  {
+    "id": 12,
+    "purpose": "muted warning stretcher",
+    "opt": "-O1",
+    "units": [
+      "retrigger count",
+      "active"
+    ],
+    "probes": [
+      {
+        "name": "retrigger count",
+        "bits": 3,
+        "kind": "reload_countdown"
+      },
+      {
+        "name": "active",
+        "bits": 1,
+        "kind": "ne"
+      }
+    ]
+  }
+]

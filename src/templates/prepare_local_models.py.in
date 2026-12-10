@@ -1,0 +1,10 @@
+#!/usr/bin/env python3
+"""Compatibility launcher for the Rust SPICE model exporter."""
+import os
+from pathlib import Path
+
+compiler = os.environ.get("BIO2RTL_RUST_FRONTEND") or "bio2rtl"
+args = [compiler, "prepare-local-models", "--directory", str(Path(__file__).resolve().parent)]
+for cell in @CELL_LIST@:
+    args.extend(["--cell", cell])
+os.execvp(compiler, args)

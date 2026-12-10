@@ -1,0 +1,576 @@
+{
+  "counterexample_encoding": {
+    "input_runs": "Pairs of external GPIO level and duration in half-clocks. Start at edge 1 after APB start.",
+    "pads": {
+      "0": "high impedance",
+      "2": "driven Low",
+      "3": "driven High"
+    }
+  },
+  "area_library_sha256": "1cc8163c44cfb08dbce0cdd145ec3cefe2ae51e9c8093b2a95e077f12bd3111c",
+  "compiler_sha256": "7c116484ba21b75c9751a74758b7d077694011f3e00395182c3a353929b6ffee",
+  "cases": {
+    "three": {
+      "project": "noise_filter",
+      "config_sha256": "f59b21ccafb534241d6e6b2356e806cd701c4479e67db78e646a007b8eff741e",
+      "input_sha256": "51266d0a240253cf6693d5cca49dbfcb439c0c5902174b67c5692c972b982a9d",
+      "mode": "timing-equivalent",
+      "firmware_sha256": "fe68b9f66fe85444332aa0461e241352b97590f7ac27220ac023b020f2f428fb",
+      "proof": {
+        "components": {
+          "input_synchronizer": {
+            "area_um2": 12595.12,
+            "cells": 2
+          },
+          "sample_filter": {
+            "area_um2": 60822.16,
+            "cells": 16
+          },
+          "time_counter": {
+            "area_um2": 95665.32,
+            "cells": 27
+          }
+        },
+        "contract": {
+          "bio_clock_hz": 1000000,
+          "gpio_sync_bypass_mask": 0,
+          "inputs": {},
+          "output_max_delay_ps": null,
+          "quantum_divider_raw": 8388608,
+          "sample_filter": {
+            "consecutive_samples": 3,
+            "first_drive_by_cycles": 256,
+            "input": "RAW",
+            "output": "CLEAN"
+          },
+          "tolerance_ps": 0
+        },
+        "driven_pin_feedback": true,
+        "excluded": "Additional external inputs, host transactions or chip reset after start, analog and physical timing.",
+        "external_undriven_other_inputs": 0,
+        "fclk_hz": 1000000,
+        "fclk_to_pclk_frequency_ratio": 8,
+        "firmware_sha256": "fe68b9f66fe85444332aa0461e241352b97590f7ac27220ac023b020f2f428fb",
+        "input_gpio": 16,
+        "mapped_product_states": 26323,
+        "mapped_product_transitions": 52646,
+        "mapped_proof_seconds": 6.494618207,
+        "mode": "timing-equivalent",
+        "observable_half_clock_classes": 2361,
+        "output_gpio": 18,
+        "reference": "baochip/bio-sim 7e9c9615e1c900c7ddae1c4645a87078b217abc3",
+        "reference_bridge_sha256": "4298a19bbd0a96c4beaa33410a187803294533f9b7c70e3c321cf882e58a0b0e",
+        "reference_states": 47685,
+        "reference_transitions": 95370,
+        "schema": "bio2rtl-clocked-gpio-proof-v1",
+        "scope": "Core 0 after official reset, load, fixed integer Quantum, snapped input and output, and APB start. External inputs are zero during boot. From start the designated pin can take either value before every half-clock. Compare all drive enables and driven values indefinitely. Low drive arms the filter. Each Quantum samples the input from two rising edges earlier. N consecutive equal samples update the output on the next boundary.",
+        "status": "PASS",
+        "synthesis": {
+          "contract_product_states": 47685,
+          "contract_product_transitions": 95370,
+          "first_drive_cycle": 147,
+          "mapping_candidates": {
+            "consecutive_count": {
+              "area_um2": 177990.58,
+              "cells": 48
+            },
+            "sample_history": {
+              "area_um2": 169082.6,
+              "cells": 45
+            },
+            "selected": "sample_history"
+          },
+          "method": "external clock phase counter with verified consecutive samples",
+          "sample_period_cycles": 128,
+          "startup_quantum_cycles": [
+            18,
+            147
+          ]
+        },
+        "verilog_sha256": "2bd856262e321760dd2064c3dd6044f2dec7c566d08556eb874ec7e4962a9b07"
+      },
+      "mapped_core": {
+        "area_um2": 169082.6,
+        "by_type": {
+          "AND2_X1": 15,
+          "AND3_X1": 2,
+          "DFFR": 15,
+          "INV_X1": 1,
+          "MUX2": 3,
+          "OR2": 3,
+          "XOR2": 6
+        },
+        "count": 45
+      },
+      "resources": {
+        "artifact_verification": {
+          "elapsed_s": 0.004264762,
+          "exit_code": 0,
+          "peak_rss_kib": 9344,
+          "stage": "verify-core"
+        },
+        "compile_including_proof": {
+          "elapsed_s": 27.898031721,
+          "exit_code": 0,
+          "peak_rss_kib": 257092,
+          "stage": "compile-workspace"
+        },
+        "mapped_proof_seconds": 6.494618207,
+        "peak_stage_rss_kib": 257092,
+        "whole_build": {
+          "wall_seconds": 27.91,
+          "peak_rss_kib": 257092,
+          "exit": 0
+        }
+      },
+      "direct_replay": {
+        "traces": 12,
+        "half_clocks": 196608
+      },
+      "phase_tests": [
+        "PASS 2 half-clock pulses, capture offset 0",
+        "PASS 3 half-clock pulses, capture offset 0",
+        "PASS 3 half-clock pulses, capture offset -1",
+        "PASS 3 half-clock pulses, capture offset 1"
+      ]
+    },
+    "four": {
+      "project": "noise_filter",
+      "config_sha256": "12b48b8fedc0aef3ab773bb9924b5a709d5237dfb9c88016dafc349c6ef9d620",
+      "input_sha256": "7dc8756236338a967cdfb0f80675a69d05cd31c601bec279c47ba70f8c506331",
+      "mode": "timing-equivalent",
+      "firmware_sha256": "404cf7794120120ee281183294920b7b783b0884eaaf3272fa11f3423a7f447a",
+      "proof": {
+        "components": {
+          "input_synchronizer": {
+            "area_um2": 12595.12,
+            "cells": 2
+          },
+          "sample_filter": {
+            "area_um2": 69730.14,
+            "cells": 19
+          },
+          "time_counter": {
+            "area_um2": 110482.74,
+            "cells": 34
+          }
+        },
+        "contract": {
+          "bio_clock_hz": 1000000,
+          "gpio_sync_bypass_mask": 0,
+          "inputs": {},
+          "output_max_delay_ps": null,
+          "quantum_divider_raw": 6291456,
+          "sample_filter": {
+            "consecutive_samples": 4,
+            "first_drive_by_cycles": 192,
+            "input": "RAW",
+            "output": "CLEAN"
+          },
+          "tolerance_ps": 0
+        },
+        "driven_pin_feedback": true,
+        "excluded": "Additional external inputs, host transactions or chip reset after start, analog and physical timing.",
+        "external_undriven_other_inputs": 0,
+        "fclk_hz": 1000000,
+        "fclk_to_pclk_frequency_ratio": 8,
+        "firmware_sha256": "404cf7794120120ee281183294920b7b783b0884eaaf3272fa11f3423a7f447a",
+        "input_gpio": 17,
+        "mapped_product_states": 12883,
+        "mapped_product_transitions": 25766,
+        "mapped_proof_seconds": 6.370512918,
+        "mode": "timing-equivalent",
+        "observable_half_clock_classes": 2169,
+        "output_gpio": 19,
+        "reference": "baochip/bio-sim 7e9c9615e1c900c7ddae1c4645a87078b217abc3",
+        "reference_bridge_sha256": "4298a19bbd0a96c4beaa33410a187803294533f9b7c70e3c321cf882e58a0b0e",
+        "reference_states": 67525,
+        "reference_transitions": 135050,
+        "schema": "bio2rtl-clocked-gpio-proof-v1",
+        "scope": "Core 0 after official reset, load, fixed integer Quantum, snapped input and output, and APB start. External inputs are zero during boot. From start the designated pin can take either value before every half-clock. Compare all drive enables and driven values indefinitely. Low drive arms the filter. Each Quantum samples the input from two rising edges earlier. N consecutive equal samples update the output on the next boundary.",
+        "status": "PASS",
+        "synthesis": {
+          "contract_product_states": 67525,
+          "contract_product_transitions": 135050,
+          "first_drive_cycle": 115,
+          "mapping_candidates": {
+            "consecutive_count": {
+              "area_um2": 192808.0,
+              "cells": 55
+            },
+            "sample_history": {
+              "area_um2": 194773.64,
+              "cells": 54
+            },
+            "selected": "consecutive_count"
+          },
+          "method": "external clock phase counter with verified consecutive samples",
+          "sample_period_cycles": 96,
+          "startup_quantum_cycles": [
+            18,
+            115
+          ]
+        },
+        "verilog_sha256": "5f7b9e20b05bb806f1631a1402cc5fa0820bcaf9f78c1f35c20477e0db587181"
+      },
+      "mapped_core": {
+        "area_um2": 192808.0,
+        "by_type": {
+          "AND2_X1": 24,
+          "DFFR": 15,
+          "INV_X1": 2,
+          "MUX2": 4,
+          "OR2": 2,
+          "XOR2": 8
+        },
+        "count": 55
+      },
+      "resources": {
+        "artifact_verification": {
+          "elapsed_s": 0.006444812,
+          "exit_code": 0,
+          "peak_rss_kib": 9344,
+          "stage": "verify-core"
+        },
+        "compile_including_proof": {
+          "elapsed_s": 31.602266082,
+          "exit_code": 0,
+          "peak_rss_kib": 256972,
+          "stage": "compile-workspace"
+        },
+        "mapped_proof_seconds": 6.370512918,
+        "peak_stage_rss_kib": 256972,
+        "whole_build": {
+          "wall_seconds": 31.62,
+          "peak_rss_kib": 256972,
+          "exit": 0
+        }
+      },
+      "direct_replay": {
+        "traces": 12,
+        "half_clocks": 196608
+      },
+      "phase_tests": [
+        "PASS 3 half-clock pulses, capture offset 0",
+        "PASS 4 half-clock pulses, capture offset 0",
+        "PASS 4 half-clock pulses, capture offset -1",
+        "PASS 4 half-clock pulses, capture offset 1"
+      ]
+    },
+    "sixteen": {
+      "project": "noise_filter",
+      "config_sha256": "f9d133dd81b5e16e5e0c5b28580730b325af7ace69383ad79adfee6d89f74bc1",
+      "input_sha256": "c4887fc614601bdadd934315e1441ef9129b52c4ee50439c048c86b8decd6252",
+      "mode": "timing-equivalent",
+      "firmware_sha256": "09f096845912509143421ca47fc5946c3fb368e07add47ed374a6bd1a9ec4b95",
+      "proof": {
+        "components": {
+          "input_synchronizer": {
+            "area_um2": 12595.12,
+            "cells": 2
+          },
+          "sample_filter": {
+            "area_um2": 105506.04,
+            "cells": 29
+          },
+          "time_counter": {
+            "area_um2": 95665.32,
+            "cells": 27
+          }
+        },
+        "contract": {
+          "bio_clock_hz": 1000000,
+          "gpio_sync_bypass_mask": 0,
+          "inputs": {},
+          "output_max_delay_ps": null,
+          "quantum_divider_raw": 8388608,
+          "sample_filter": {
+            "consecutive_samples": 16,
+            "first_drive_by_cycles": 256,
+            "input": "RAW",
+            "output": "CLEAN"
+          },
+          "tolerance_ps": 0
+        },
+        "driven_pin_feedback": true,
+        "excluded": "Additional external inputs, host transactions or chip reset after start, analog and physical timing.",
+        "external_undriven_other_inputs": 0,
+        "fclk_hz": 1000000,
+        "fclk_to_pclk_frequency_ratio": 8,
+        "firmware_sha256": "09f096845912509143421ca47fc5946c3fb368e07add47ed374a6bd1a9ec4b95",
+        "input_gpio": 16,
+        "mapped_product_states": 53971,
+        "mapped_product_transitions": 107942,
+        "mapped_proof_seconds": 5.527821793,
+        "mode": "timing-equivalent",
+        "observable_half_clock_classes": 9017,
+        "output_gpio": 18,
+        "reference": "baochip/bio-sim 7e9c9615e1c900c7ddae1c4645a87078b217abc3",
+        "reference_bridge_sha256": "4298a19bbd0a96c4beaa33410a187803294533f9b7c70e3c321cf882e58a0b0e",
+        "reference_states": 89861,
+        "reference_transitions": 179722,
+        "schema": "bio2rtl-clocked-gpio-proof-v1",
+        "scope": "Core 0 after official reset, load, fixed integer Quantum, snapped input and output, and APB start. External inputs are zero during boot. From start the designated pin can take either value before every half-clock. Compare all drive enables and driven values indefinitely. Low drive arms the filter. Each Quantum samples the input from two rising edges earlier. N consecutive equal samples update the output on the next boundary.",
+        "status": "PASS",
+        "synthesis": {
+          "contract_product_states": 89861,
+          "contract_product_transitions": 179722,
+          "first_drive_cycle": 147,
+          "mapping_candidates": {
+            "consecutive_count": {
+              "area_um2": 213766.48,
+              "cells": 58
+            },
+            "sample_history": {
+              "area_um2": 325012.94,
+              "cells": 79
+            },
+            "selected": "consecutive_count"
+          },
+          "method": "external clock phase counter with verified consecutive samples",
+          "sample_period_cycles": 128,
+          "startup_quantum_cycles": [
+            18,
+            147
+          ]
+        },
+        "verilog_sha256": "e91e1587a06d8446a40f5ecf790d0bc94dc2ac1c90835634a9bbe18fc47c7a67"
+      },
+      "mapped_core": {
+        "area_um2": 213766.48,
+        "by_type": {
+          "AND2_X1": 20,
+          "AND3_X1": 1,
+          "AND4_X1": 1,
+          "DFFR": 17,
+          "INV_X1": 1,
+          "MUX2": 6,
+          "OR2": 2,
+          "XOR2": 10
+        },
+        "count": 58
+      },
+      "resources": {
+        "artifact_verification": {
+          "elapsed_s": 0.005108707,
+          "exit_code": 0,
+          "peak_rss_kib": 9236,
+          "stage": "verify-core"
+        },
+        "compile_including_proof": {
+          "elapsed_s": 36.919913826,
+          "exit_code": 0,
+          "peak_rss_kib": 257212,
+          "stage": "compile-workspace"
+        },
+        "mapped_proof_seconds": 5.527821793,
+        "peak_stage_rss_kib": 257212,
+        "whole_build": {
+          "wall_seconds": 36.94,
+          "peak_rss_kib": 257212,
+          "exit": 0
+        }
+      },
+      "direct_replay": {
+        "traces": 12,
+        "half_clocks": 196608
+      },
+      "phase_tests": [
+        "PASS 15 half-clock pulses, capture offset 0",
+        "PASS 16 half-clock pulses, capture offset 0",
+        "PASS 16 half-clock pulses, capture offset -1",
+        "PASS 16 half-clock pulses, capture offset 1"
+      ]
+    }
+  },
+  "negative_controls": {
+    "wrong_threshold": {
+      "consecutive_samples": 2,
+      "contract": "consecutive_samples",
+      "expected_pad": 3,
+      "first_drive_cycle": 147,
+      "half_clock": 805,
+      "official_pad": 2,
+      "period_cycles": 128,
+      "status": "FAIL",
+      "input_runs": [
+        [
+          0,
+          288
+        ],
+        [
+          1,
+          1
+        ],
+        [
+          0,
+          255
+        ],
+        [
+          1,
+          1
+        ],
+        [
+          0,
+          260
+        ]
+      ],
+      "case": "three",
+      "config_sha256": "74009ab8a768b5b5612bdced088caabae138bb7619946a16f6db37dad76686e8"
+    },
+    "inverted_exported_data": {
+      "half_clock": 293,
+      "expected_pad": 2,
+      "actual_pad": 3,
+      "input_runs": [
+        [
+          0,
+          293
+        ]
+      ],
+      "case": "three",
+      "mutant_verilog_sha256": "454d20d39739f506be3ed9c1259bdb3babae253a388c951a2c5d471c98d12be6"
+    },
+    "one_stage_input_mutant": {
+      "half_clock": 4389,
+      "expected_pad": 2,
+      "actual_pad": 3,
+      "input_runs": [
+        [
+          0,
+          290
+        ],
+        [
+          1,
+          1
+        ],
+        [
+          0,
+          255
+        ],
+        [
+          1,
+          1
+        ],
+        [
+          0,
+          255
+        ],
+        [
+          1,
+          1
+        ],
+        [
+          0,
+          255
+        ],
+        [
+          1,
+          1
+        ],
+        [
+          0,
+          255
+        ],
+        [
+          1,
+          1
+        ],
+        [
+          0,
+          255
+        ],
+        [
+          1,
+          1
+        ],
+        [
+          0,
+          255
+        ],
+        [
+          1,
+          1
+        ],
+        [
+          0,
+          255
+        ],
+        [
+          1,
+          1
+        ],
+        [
+          0,
+          255
+        ],
+        [
+          1,
+          1
+        ],
+        [
+          0,
+          255
+        ],
+        [
+          1,
+          1
+        ],
+        [
+          0,
+          255
+        ],
+        [
+          1,
+          1
+        ],
+        [
+          0,
+          255
+        ],
+        [
+          1,
+          1
+        ],
+        [
+          0,
+          255
+        ],
+        [
+          1,
+          1
+        ],
+        [
+          0,
+          255
+        ],
+        [
+          1,
+          1
+        ],
+        [
+          0,
+          255
+        ],
+        [
+          1,
+          1
+        ],
+        [
+          0,
+          255
+        ],
+        [
+          1,
+          1
+        ],
+        [
+          0,
+          258
+        ]
+      ],
+      "case": "sixteen",
+      "mutant_verilog_sha256": "065dfa12083a2585890f81d6bf79a56e2dbf5ed0b7e6cf0f49d73e716f914635"
+    }
+  }
+}

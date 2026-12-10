@@ -1,0 +1,180 @@
+use super::*;
+use crate::xschem::write_file;
+use serde_json::json;
+use std::fmt::Write;
+
+const HEADER: &str = "v {xschem version=3.4.8RC file_version=1.3}\nG {}\n";
+const SECTIONS: &str = "V {}\nS {}\nF {}\nE {}\n";
+
+fn symbol(c: &Circuit) -> Result<String, String> {
+    let inputs: Vec<_> = c
+        .ports
+        .iter()
+        .filter(|p| p.direction == "input")
+        .map(|p| p.name.as_str())
+        .collect();
+    let outputs: Vec<_> = c
+        .ports
+        .iter()
+        .filter(|p| p.direction == "output")
+        .map(|p| p.name.as_str())
+        .collect();
+    let height = 180.max(20 * ((inputs.len() + 2).max(outputs.len()) as i32 + 2));
+    let top = -height / 2;
+    let bot = height / 2;
+    let mut s = format!(
+        "{HEADER}K {{type=subcircuit\nformat=\"@name @pinlist {}_core\"\ntemplate=\"name=x1\"\n}}\n{SECTIONS}P 4 5 -130 {top} 130 {top} 130 {bot} -130 {bot} -130 {top} {{}}\n",
+        c.module
+    );
+    let left: Vec<_> = ["VDD"].into_iter().chain(inputs).chain(["VSS"]).collect();
+    let mut loc = BTreeMap::new();
+    for (x, pins) in [(-150, left), (150, outputs)] {
+        for (i, n) in pins.into_iter().enumerate() {
+            loc.insert(n, (x, top + 20 + 20 * i as i32));
+        }
+    }
+    for (i, n) in c
+        .ports
+        .iter()
+        .map(|p| p.name.as_str())
+        .chain(["VDD", "VSS"])
+        .enumerate()
+    {
+        let &(x, y) = loc
+            .get(n)
+            .ok_or_else(|| format!("cannot place symbol pin {n}"))?;
+        let (x1, x2, tx, flip, dir) = if x < 0 {
+            (-150, -130, -125, 0, "in")
+        } else {
+            (130, 150, 125, 1, "out")
+        };
+        let (fx, fy) = (f64::from(x), f64::from(y));
+        let num = i + 1;
+        writeln!(
+            s,
+            "B 5 {} {} {} {} {{name={n} dir={dir} sim_pinnumber={num}}}",
+            fx - 2.5,
+            fy - 2.5,
+            fx + 2.5,
+            fy + 2.5
+        )
+        .unwrap();
+        writeln!(
+            s,
+            "L 4 {x1} {y} {x2} {y} {{}}\nT {{{n}}} {tx} {} 0 {flip} 0.2 0.2 {{}}",
+            y - 4
+        )
+        .unwrap();
+    }
+    Ok(s)
+}
+
+fn schematic(c: &Circuit, p: &Placement, r: &Routed) -> String {
+    let mut s = format!(
+        "{HEADER}K {{}}\n{SECTIONS}T {{TR-1um routed core: generic row placement, M1-horizontal / M2-vertical intent}} 300 120 0 0 0.3 0.3 {{}}\nT {{Topology explicit; grid10; wire/pin clearance >=10; no internal lab_pin remote connections}} 300 160 0 0 0.2 0.2 {{}}\n"
+    );
+    for row in p.positions.iter().map(|p| p[2]).collect::<BTreeSet<_>>() {
+        writeln!(
+            s,
+            "T {{ROW {row}}} 220 {} 0 0 0.14 0.14 {{}}",
+            r.tracks.y(row) - 90
+        )
+        .unwrap();
+    }
+    for (_, seg) in &r.wires {
+        let [x, y, u, v] = seg.0;
+        writeln!(s, "N {x} {y} {u} {v} {{}}").unwrap();
+    }
+    for (cell, [x, y, _, _]) in c.cells.iter().zip(&p.positions) {
+        writeln!(
+            s,
+            "C {{TR-1um_5_stdcell/{}.sym}} {x} {y} 0 0 {{name=x{}}}",
+            cell.kind, cell.name
+        )
+        .unwrap();
+    }
+    let mut number = 0;
+    let mut port = |sym: &str, n: &str, (x, y): Point| {
+        number += 1;
+        writeln!(
+            s,
+            "C {{devices/{sym}.sym}} {x} {y} 0 0 {{name=p{number} lab={n} sim_pinnumber={number}}}"
+        )
+        .unwrap();
+    };
+    for e in &r.ends.all[r.ends.cell_pins..] {
+        port(if e.output { "opin" } else { "ipin" }, &e.pin, e.xy);
+    }
+    for &(n, xy) in &r.power {
+        port("ipin", n, xy);
+    }
+    for (i, id) in r.nc_order.iter().enumerate() {
+        let (x, y) = r.ends.all[*id].xy;
+        writeln!(
+            s,
+            "C {{devices/noconn.sym}} {x} {y} 0 0 {{name=NC{}}}",
+            i + 1
+        )
+        .unwrap();
+    }
+    s
+}
+
+pub(super) fn write(
+    root: &Path,
+    c: &Circuit,
+    p: &Placement,
+    r: &Routed,
+    mut audit: Value,
+) -> Result<String, String> {
+    let build = root.join("build");
+    let dir = build.join("xschem");
+    let name = &c.module;
+    let audit_path = build.join("routed_xschem_export_audit.json");
+    let pretty = |v: &Value| {
+        serde_json::to_string_pretty(v)
+            .map(|s| s + "\n")
+            .map_err(|e| e.to_string())
+    };
+    if audit["status"] != "PASS" {
+        let text = pretty(&audit)?;
+        write_file(&audit_path, &text)?;
+        return Err(text);
+    }
+    std::fs::create_dir_all(&dir).map_err(|e| e.to_string())?;
+    let sym = symbol(c)?;
+    write_file(&dir.join(format!("{name}_core.sch")), &schematic(c, p, r))?;
+    for suffix in ["_core.sym", "_tb.sym"] {
+        write_file(&dir.join(format!("{name}{suffix}")), &sym)?;
+    }
+    let local = dir.join("cells");
+    if local.is_dir() {
+        std::fs::remove_dir_all(&local).map_err(|e| format!("{}: {e}", local.display()))?;
+    }
+    let cells:Vec<_>=c.cells.iter().zip(&p.positions).map(|(c,[x,y,row,ord])|json!({"instance":c.name,"cell_type":c.kind,"x":x,"y":y,"row":row,"order":ord})).collect();
+    let segs: Vec<_> = r
+        .wires
+        .iter()
+        .map(|(n, s)| {
+            let [x1, y1, x2, y2] = s.0;
+            json!({"net":n,"x1":x1,"y1":y1,"x2":x2,"y2":y2,"orientation":if y1==y2{"H"}else{"V"},
+        "corridor":if x1==x2&&(x1<=r.tracks.left||x1>=r.tracks.right){"outer"}else{"local"}})
+        })
+        .collect();
+    let guide = json!({"version":"bio2rtl-route-guide-v1","grid":GRID,"layer_intent":{"horizontal":"M1","vertical":"M2"},"cells":cells,"segments":segs,"long_net_outer_trunks":r.tracks.trunks,"audit_status":audit["status"]});
+    write_file(
+        &build.join(format!("{name}.route_guide.json")),
+        &pretty(&guide)?,
+    )?;
+    let mut histogram = BTreeMap::new();
+    for cell in &c.cells {
+        *histogram.entry(&cell.kind).or_insert(0) += 1;
+    }
+    audit["canonical_core_schematic"] = json!(format!("build/xschem/{name}_core.sch"));
+    audit["core_symbol"] = json!(format!("build/xschem/{name}_core.sym"));
+    audit["route_guide"] = json!(format!("build/{name}.route_guide.json"));
+    audit["cell_histogram"] = json!(histogram);
+    let text = pretty(&audit)?;
+    write_file(&audit_path, &text)?;
+    Ok(text)
+}

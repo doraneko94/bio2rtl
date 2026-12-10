@@ -1,0 +1,16 @@
+schema = "bio2rtl-project-v1.1"
+name = "onewire_master"
+program = "program.dis"
+io = [
+ {name="REQ",gpio=0}, {name="CMD0",gpio=1}, {name="CMD1",gpio=2},
+ {name="DQ",gpio=3}, {name="DONE",gpio=16}, {name="RESULT",gpio=17},
+]
+[clock]
+mode = "timing-equivalent"
+source = "time_ref"
+[timing]
+quantum_sampled = true
+bio_clock_hz = 100000000
+gpio_sync_bypass_mask = 0
+quantum_divider_raw = 13107200
+tolerance_ps = 0

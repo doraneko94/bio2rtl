@@ -1,0 +1,15 @@
+schema = "bio2rtl-project-v1.1"
+name = "clocked_counter"
+program = "set_after_3_rises.dis"
+io = [{name="TICK", gpio=16}, {name="LATCH", gpio=18}]
+[clock]
+mode = "cycle-equivalent"
+source = "fclk"
+[timing]
+bio_clock_hz = 1000000
+gpio_sync_bypass_mask = 0
+tolerance_ps = 0
+[timing.cycle_gpio]
+input = "TICK"
+output = "LATCH"
+host = "core0_apb_boot_then_idle"

@@ -1,0 +1,975 @@
+{
+  "python_reference": "dfd4404c62a69fbb31668eb59855832d518548c9",
+  "reference_archive_sha256": "b947584967dbc0fad3254a8530cd6bf6c383d0c0e6080a8cc8390a89427004c8",
+  "native_frontend_sha256": "836acff87ea6429fae0142d4e4b250c88d82d5d6b196e9fdd889e57847b01cc2",
+  "budget_per_cli_stage": {
+    "timeout_s": 1800,
+    "virtual_memory_bytes_per_process": 8589934592
+  },
+  "migration_stage": "Native component contracts and predicate APIs with per-compilation semantic and guard reuse",
+  "release_regression": {
+    "elapsed_s": 19.76,
+    "peak_rss_kib": 139964
+  },
+  "c_builds_and_signals": {
+    "elapsed_s": 6.25,
+    "peak_rss_kib": 139832
+  },
+  "timing_note": "The two corpora ran concurrently. Timings and Linux wait4 peak RSS were collected for compile-workspace and final verification separately. The outer 1800 s/8 GiB cap applies to each complete CLI build.",
+  "examples": {
+    "clock_divider_by4": {
+      "shipped_files_byte_identical": 19,
+      "mapped_core": {
+        "count": 12,
+        "by_type": {
+          "AND2_X1": 4,
+          "DEL4": 1,
+          "DFFR": 3,
+          "INV_X1": 1,
+          "NOR2": 1,
+          "OR2": 2
+        },
+        "area_um2": 42862.22
+      },
+      "with_support": {
+        "count": 16,
+        "by_type": {
+          "AND2_X1": 5,
+          "BUF_X4": 1,
+          "DEL4": 1,
+          "DFFR": 3,
+          "INV_X1": 1,
+          "INV_X2": 1,
+          "NAND2": 1,
+          "NOR2": 1,
+          "OR2": 2
+        },
+        "area_um2": 51526.06
+      },
+      "resources": {
+        "compile-workspace": {
+          "elapsed_s": 0.185777,
+          "peak_rss_kib": 14972
+        },
+        "verify-fullchip": {
+          "elapsed_s": 0.002528,
+          "peak_rss_kib": 10232
+        }
+      },
+      "c_generated": {
+        "same_input_reference_files_compared": 19,
+        "same_input_reference_files_with_byte_differences": [],
+        "resources": {
+          "compile-workspace": {
+            "elapsed_s": 0.197838,
+            "peak_rss_kib": 15232
+          },
+          "verify-fullchip": {
+            "elapsed_s": 0.002918,
+            "peak_rss_kib": 10356
+          }
+        },
+        "matched_additional_stage_outputs": 21,
+        "stage00_files_byte_identical": 11
+      },
+      "matched_additional_stage_outputs": 21,
+      "stage00_files_byte_identical": 11
+    },
+    "clock_divider_by4_75pct": {
+      "shipped_files_byte_identical": 19,
+      "mapped_core": {
+        "count": 11,
+        "by_type": {
+          "AND2_X1": 3,
+          "DEL4": 1,
+          "DFFR": 3,
+          "INV_X1": 2,
+          "NOR2": 1,
+          "OR2": 1
+        },
+        "area_um2": 40351.96
+      },
+      "with_support": {
+        "count": 15,
+        "by_type": {
+          "AND2_X1": 4,
+          "BUF_X4": 1,
+          "DEL4": 1,
+          "DFFR": 3,
+          "INV_X1": 2,
+          "INV_X2": 1,
+          "NAND2": 1,
+          "NOR2": 1,
+          "OR2": 1
+        },
+        "area_um2": 49015.8
+      },
+      "resources": {
+        "compile-workspace": {
+          "elapsed_s": 0.189231,
+          "peak_rss_kib": 15104
+        },
+        "verify-fullchip": {
+          "elapsed_s": 0.002865,
+          "peak_rss_kib": 10228
+        }
+      },
+      "c_generated": {
+        "same_input_reference_files_compared": 19,
+        "same_input_reference_files_with_byte_differences": [],
+        "resources": {
+          "compile-workspace": {
+            "elapsed_s": 0.202717,
+            "peak_rss_kib": 15096
+          },
+          "verify-fullchip": {
+            "elapsed_s": 0.002792,
+            "peak_rss_kib": 10232
+          }
+        },
+        "matched_additional_stage_outputs": 21,
+        "stage00_files_byte_identical": 11
+      },
+      "matched_additional_stage_outputs": 21,
+      "stage00_files_byte_identical": 11
+    },
+    "i2c_gpio_2bit": {
+      "shipped_files_byte_identical": 21,
+      "mapped_core": {
+        "count": 122,
+        "by_type": {
+          "AND2_X1": 16,
+          "AND3_X1": 14,
+          "AND4_X1": 14,
+          "CLKBUF_X4": 1,
+          "DEL4": 4,
+          "DFFR": 21,
+          "INV_X1": 3,
+          "INV_X4": 1,
+          "MUX2": 15,
+          "NAND2": 2,
+          "NAND3": 3,
+          "NAND4": 1,
+          "NOR2": 1,
+          "NOR3": 5,
+          "OR2": 10,
+          "OR3": 4,
+          "OR4": 1,
+          "XNOR2": 1,
+          "XOR2": 5
+        },
+        "area_um2": 422625.12
+      },
+      "with_support": {
+        "count": 135,
+        "by_type": {
+          "AND2_X1": 18,
+          "AND3_X1": 14,
+          "AND4_X1": 14,
+          "BUF_X1": 3,
+          "BUF_X2": 3,
+          "BUF_X4": 2,
+          "CLKBUF_X4": 1,
+          "DEL4": 4,
+          "DFFR": 21,
+          "INV_X1": 3,
+          "INV_X2": 1,
+          "INV_X4": 1,
+          "MUX2": 15,
+          "NAND2": 4,
+          "NAND3": 3,
+          "NAND4": 1,
+          "NOR2": 1,
+          "NOR3": 5,
+          "OR2": 10,
+          "OR3": 4,
+          "OR4": 1,
+          "XNOR2": 1,
+          "XOR2": 5
+        },
+        "area_um2": 450094.0
+      },
+      "resources": {
+        "compile-workspace": {
+          "elapsed_s": 5.546301,
+          "peak_rss_kib": 139964
+        },
+        "verify-fullchip": {
+          "elapsed_s": 0.010168,
+          "peak_rss_kib": 16128
+        }
+      },
+      "c_generated": {
+        "same_input_reference_files_compared": 21,
+        "same_input_reference_files_with_byte_differences": [
+          "i2c_gpio_2bit.structural.v",
+          "physical_dhir_v18_stage7.json",
+          "GLOBAL_SEMANTIC_MAP_PROOF.json",
+          "SELECTED_PHYSICAL_MAP_PROOF.json",
+          "spice/i2c_gpio_2bit_core.spice",
+          "xschem/i2c_gpio_2bit_core.sch"
+        ],
+        "resources": {
+          "compile-workspace": {
+            "elapsed_s": 5.235314,
+            "peak_rss_kib": 139832
+          },
+          "verify-fullchip": {
+            "elapsed_s": 0.009901,
+            "peak_rss_kib": 16000
+          }
+        },
+        "i2c_control_equivalence": {
+          "status": "PASS",
+          "transitions": 6144,
+          "identical_contracts": 7
+        },
+        "matched_additional_stage_outputs": 26,
+        "stage00_files_byte_identical": 11
+      },
+      "matched_additional_stage_outputs": 26,
+      "stage00_files_byte_identical": 11
+    },
+    "serial_pattern_1101": {
+      "shipped_files_byte_identical": 19,
+      "mapped_core": {
+        "count": 29,
+        "by_type": {
+          "AND2_X1": 11,
+          "AND3_X1": 1,
+          "DEL4": 1,
+          "DFFR": 7,
+          "INV_X1": 2,
+          "NAND2": 1,
+          "NOR2": 3,
+          "OR2": 2,
+          "OR3": 1
+        },
+        "area_um2": 95521.34
+      },
+      "with_support": {
+        "count": 33,
+        "by_type": {
+          "AND2_X1": 12,
+          "AND3_X1": 1,
+          "BUF_X4": 1,
+          "DEL4": 1,
+          "DFFR": 7,
+          "INV_X1": 2,
+          "INV_X2": 1,
+          "NAND2": 2,
+          "NOR2": 3,
+          "OR2": 2,
+          "OR3": 1
+        },
+        "area_um2": 104185.18
+      },
+      "resources": {
+        "compile-workspace": {
+          "elapsed_s": 0.189739,
+          "peak_rss_kib": 16124
+        },
+        "verify-fullchip": {
+          "elapsed_s": 0.002577,
+          "peak_rss_kib": 10400
+        }
+      },
+      "c_generated": {
+        "same_input_reference_files_compared": 19,
+        "same_input_reference_files_with_byte_differences": [],
+        "resources": {
+          "compile-workspace": {
+            "elapsed_s": 0.195166,
+            "peak_rss_kib": 15868
+          },
+          "verify-fullchip": {
+            "elapsed_s": 0.002707,
+            "peak_rss_kib": 10276
+          }
+        },
+        "matched_additional_stage_outputs": 21,
+        "stage00_files_byte_identical": 11
+      },
+      "matched_additional_stage_outputs": 21,
+      "stage00_files_byte_identical": 11
+    },
+    "set_after_3_rises": {
+      "shipped_files_byte_identical": 19,
+      "mapped_core": {
+        "count": 16,
+        "by_type": {
+          "AND2_X1": 5,
+          "AND3_X1": 1,
+          "DEL4": 1,
+          "DFFR": 3,
+          "INV_X1": 2,
+          "NOR2": 1,
+          "OR2": 2,
+          "OR3": 1
+        },
+        "area_um2": 51870.36
+      },
+      "with_support": {
+        "count": 20,
+        "by_type": {
+          "AND2_X1": 6,
+          "AND3_X1": 1,
+          "BUF_X4": 1,
+          "DEL4": 1,
+          "DFFR": 3,
+          "INV_X1": 2,
+          "INV_X2": 1,
+          "NAND2": 1,
+          "NOR2": 1,
+          "OR2": 2,
+          "OR3": 1
+        },
+        "area_um2": 60534.2
+      },
+      "resources": {
+        "compile-workspace": {
+          "elapsed_s": 0.198393,
+          "peak_rss_kib": 15228
+        },
+        "verify-fullchip": {
+          "elapsed_s": 0.002919,
+          "peak_rss_kib": 10104
+        }
+      },
+      "c_generated": {
+        "same_input_reference_files_compared": 19,
+        "same_input_reference_files_with_byte_differences": [],
+        "resources": {
+          "compile-workspace": {
+            "elapsed_s": 0.19332,
+            "peak_rss_kib": 15488
+          },
+          "verify-fullchip": {
+            "elapsed_s": 0.002733,
+            "peak_rss_kib": 10364
+          }
+        },
+        "matched_additional_stage_outputs": 21,
+        "stage00_files_byte_identical": 11
+      },
+      "matched_additional_stage_outputs": 21,
+      "stage00_files_byte_identical": 11
+    }
+  },
+  "shipped_signal_results": "byte-identical",
+  "c_signal_results": "identical",
+  "python_object_api": {
+    "fixed_python": "dfd4404c62a69fbb31668eb59855832d518548c9",
+    "cases": {
+      "bio_sim_demo-clock_divider_by4": {
+        "identical": 21,
+        "matching_rejections": 13,
+        "reference_sha256": "f84060acfa1e9c13e395b3499a0c0c66c626ef25e893c84ea72e9838dd0e2ec2",
+        "candidate_sha256": "f84060acfa1e9c13e395b3499a0c0c66c626ef25e893c84ea72e9838dd0e2ec2"
+      },
+      "bio_sim_demo-clock_divider_by4_75pct": {
+        "identical": 21,
+        "matching_rejections": 13,
+        "reference_sha256": "cb41be64ba7aef0440ea812da1bf64ccf01d2fbc2f08bc99ebaa7b51a118c68e",
+        "candidate_sha256": "cb41be64ba7aef0440ea812da1bf64ccf01d2fbc2f08bc99ebaa7b51a118c68e"
+      },
+      "bio_sim_demo-i2c_gpio_2bit": {
+        "identical": 19,
+        "matching_rejections": 7,
+        "clock_bank_equivalent": 2,
+        "reference_sha256": "dc8d8db7bc722278f5e7d0757c84a8a6bbdb631c28adc1077db9bd383a7c79c7",
+        "candidate_sha256": "9e0b32afdfaa905b8fa550132bac6dfadb03f70e9bb91b457df4aa8bcc3cb2e2"
+      },
+      "bio_sim_demo-serial_pattern_1101": {
+        "identical": 21,
+        "matching_rejections": 13,
+        "reference_sha256": "cf0bdd8e72b792eb89999b15fba430448e4d4f796b0c249ccf177988129b3dc6",
+        "candidate_sha256": "cf0bdd8e72b792eb89999b15fba430448e4d4f796b0c249ccf177988129b3dc6"
+      },
+      "bio_sim_demo-set_after_3_rises": {
+        "identical": 21,
+        "matching_rejections": 13,
+        "reference_sha256": "229394db765fdfcaccb8f129dd7a5a353a8be599df729ff788aa422547c2e940",
+        "candidate_sha256": "229394db765fdfcaccb8f129dd7a5a353a8be599df729ff788aa422547c2e940"
+      },
+      "predicates-bio_sim_demo-clock_divider_by4": {
+        "identical": 10,
+        "matching_rejections": 0,
+        "reference_sha256": "10c58fa24d62a31fe6ce2cdbd17ec24e85d84fd62db7e2b2024b7bd010bce139",
+        "candidate_sha256": "10c58fa24d62a31fe6ce2cdbd17ec24e85d84fd62db7e2b2024b7bd010bce139"
+      },
+      "predicates-bio_sim_demo-clock_divider_by4_75pct": {
+        "identical": 11,
+        "matching_rejections": 0,
+        "reference_sha256": "eea8bccbee351613cda4126c76daf8571276922572a0ec663a0741e300d8c8a7",
+        "candidate_sha256": "eea8bccbee351613cda4126c76daf8571276922572a0ec663a0741e300d8c8a7"
+      },
+      "predicates-bio_sim_demo-i2c_gpio_2bit": {
+        "identical": 39,
+        "matching_rejections": 0,
+        "truth_equivalent": 2,
+        "reference_sha256": "e18d66e64c39371c08d174295a361e0bbe21a1508b222dcba2d9a51cf4ad4fd7",
+        "candidate_sha256": "2a760d83c79469142d666d2849bf08e46a62cbb4862df74b8f88d5c1d10a3e34"
+      },
+      "predicates-bio_sim_demo-serial_pattern_1101": {
+        "identical": 11,
+        "matching_rejections": 0,
+        "reference_sha256": "246506ac3d3b382762ac4bdbe0166b3a99f8c7631d3aca475841f7e5a5bf2f78",
+        "candidate_sha256": "246506ac3d3b382762ac4bdbe0166b3a99f8c7631d3aca475841f7e5a5bf2f78"
+      },
+      "predicates-bio_sim_demo-set_after_3_rises": {
+        "identical": 10,
+        "matching_rejections": 0,
+        "reference_sha256": "b3fc2e6beeba0118e8f7031a22aa480fec819adc074d95470ac964713fdb2002",
+        "candidate_sha256": "b3fc2e6beeba0118e8f7031a22aa480fec819adc074d95470ac964713fdb2002"
+      },
+      "predicates-release_regression-clock_divider_by4": {
+        "identical": 10,
+        "matching_rejections": 0,
+        "reference_sha256": "10c58fa24d62a31fe6ce2cdbd17ec24e85d84fd62db7e2b2024b7bd010bce139",
+        "candidate_sha256": "10c58fa24d62a31fe6ce2cdbd17ec24e85d84fd62db7e2b2024b7bd010bce139"
+      },
+      "predicates-release_regression-clock_divider_by4_75pct": {
+        "identical": 11,
+        "matching_rejections": 0,
+        "reference_sha256": "eea8bccbee351613cda4126c76daf8571276922572a0ec663a0741e300d8c8a7",
+        "candidate_sha256": "eea8bccbee351613cda4126c76daf8571276922572a0ec663a0741e300d8c8a7"
+      },
+      "predicates-release_regression-i2c_gpio_2bit": {
+        "identical": 39,
+        "matching_rejections": 0,
+        "truth_equivalent": 2,
+        "reference_sha256": "e18d66e64c39371c08d174295a361e0bbe21a1508b222dcba2d9a51cf4ad4fd7",
+        "candidate_sha256": "2a760d83c79469142d666d2849bf08e46a62cbb4862df74b8f88d5c1d10a3e34"
+      },
+      "predicates-release_regression-serial_pattern_1101": {
+        "identical": 11,
+        "matching_rejections": 0,
+        "reference_sha256": "246506ac3d3b382762ac4bdbe0166b3a99f8c7631d3aca475841f7e5a5bf2f78",
+        "candidate_sha256": "246506ac3d3b382762ac4bdbe0166b3a99f8c7631d3aca475841f7e5a5bf2f78"
+      },
+      "predicates-release_regression-set_after_3_rises": {
+        "identical": 10,
+        "matching_rejections": 0,
+        "reference_sha256": "b3fc2e6beeba0118e8f7031a22aa480fec819adc074d95470ac964713fdb2002",
+        "candidate_sha256": "b3fc2e6beeba0118e8f7031a22aa480fec819adc074d95470ac964713fdb2002"
+      },
+      "release_regression-clock_divider_by4": {
+        "identical": 21,
+        "matching_rejections": 13,
+        "reference_sha256": "f84060acfa1e9c13e395b3499a0c0c66c626ef25e893c84ea72e9838dd0e2ec2",
+        "candidate_sha256": "f84060acfa1e9c13e395b3499a0c0c66c626ef25e893c84ea72e9838dd0e2ec2"
+      },
+      "release_regression-clock_divider_by4_75pct": {
+        "identical": 21,
+        "matching_rejections": 13,
+        "reference_sha256": "cb41be64ba7aef0440ea812da1bf64ccf01d2fbc2f08bc99ebaa7b51a118c68e",
+        "candidate_sha256": "cb41be64ba7aef0440ea812da1bf64ccf01d2fbc2f08bc99ebaa7b51a118c68e"
+      },
+      "release_regression-i2c_gpio_2bit": {
+        "identical": 19,
+        "matching_rejections": 7,
+        "clock_bank_equivalent": 2,
+        "reference_sha256": "dc8d8db7bc722278f5e7d0757c84a8a6bbdb631c28adc1077db9bd383a7c79c7",
+        "candidate_sha256": "9e0b32afdfaa905b8fa550132bac6dfadb03f70e9bb91b457df4aa8bcc3cb2e2"
+      },
+      "release_regression-serial_pattern_1101": {
+        "identical": 21,
+        "matching_rejections": 13,
+        "reference_sha256": "cf0bdd8e72b792eb89999b15fba430448e4d4f796b0c249ccf177988129b3dc6",
+        "candidate_sha256": "cf0bdd8e72b792eb89999b15fba430448e4d4f796b0c249ccf177988129b3dc6"
+      },
+      "release_regression-set_after_3_rises": {
+        "identical": 21,
+        "matching_rejections": 13,
+        "reference_sha256": "229394db765fdfcaccb8f129dd7a5a353a8be599df729ff788aa422547c2e940",
+        "candidate_sha256": "229394db765fdfcaccb8f129dd7a5a353a8be599df729ff788aa422547c2e940"
+      },
+      "variants-bio_sim_demo-clock_divider_by4": {
+        "identical": 4,
+        "matching_rejections": 1,
+        "reference_sha256": "866dba5d4f10611fb8b6639f9e35ca9c6422432633e97110f01b74395227efd3",
+        "candidate_sha256": "866dba5d4f10611fb8b6639f9e35ca9c6422432633e97110f01b74395227efd3"
+      },
+      "variants-bio_sim_demo-i2c_gpio_2bit": {
+        "identical": 7,
+        "matching_rejections": 0,
+        "reference_sha256": "274900f90bf060227b03883099ceec9786f55395046508c097b15937827a42af",
+        "candidate_sha256": "274900f90bf060227b03883099ceec9786f55395046508c097b15937827a42af"
+      },
+      "variants-release_regression-clock_divider_by4": {
+        "identical": 4,
+        "matching_rejections": 1,
+        "reference_sha256": "866dba5d4f10611fb8b6639f9e35ca9c6422432633e97110f01b74395227efd3",
+        "candidate_sha256": "866dba5d4f10611fb8b6639f9e35ca9c6422432633e97110f01b74395227efd3"
+      },
+      "variants-release_regression-i2c_gpio_2bit": {
+        "identical": 7,
+        "matching_rejections": 0,
+        "reference_sha256": "274900f90bf060227b03883099ceec9786f55395046508c097b15937827a42af",
+        "candidate_sha256": "274900f90bf060227b03883099ceec9786f55395046508c097b15937827a42af"
+      }
+    },
+    "totals": {
+      "identical": 390,
+      "truth_equivalent": 4,
+      "clock_bank_equivalent": 4,
+      "matching_rejections": 120
+    },
+    "alternative_boolean_covers": {
+      "programs": {
+        "release_regression": {
+          "python": "e4236f39ac75cc6ce86846a5e089dbab34342f0bdbcb2b7c924258a9f5845cd5",
+          "rust": "4c858996b4dbfa476c234d73f2b05c2edf0bdc764eb22e9062b1a7a991802702"
+        },
+        "bio_sim_demo": {
+          "python": "e4236f39ac75cc6ce86846a5e089dbab34342f0bdbcb2b7c924258a9f5845cd5",
+          "rust": "4c858996b4dbfa476c234d73f2b05c2edf0bdc764eb22e9062b1a7a991802702"
+        }
+      },
+      "proof": {
+        "changed_contract": "phase_factorized_control.json",
+        "clock_inverter": {
+          "implementation_class": "X4",
+          "input": "scl",
+          "input_expr": [
+            "VAR",
+            "scl"
+          ],
+          "kind": "clock_inverter",
+          "output": "scl_n",
+          "semantic": "clock_path_inversion_and_drive_preserved"
+        },
+        "free_inputs": [
+          "p08_0_n",
+          "p08_1_n",
+          "pc0",
+          "pc1",
+          "pc2",
+          "rxq0",
+          "rxq1",
+          "rxq2",
+          "sda_in"
+        ],
+        "identical_contracts": 7,
+        "q_bits_lsb_first": [
+          "ctrl_r0",
+          "ctrl_r1",
+          "ctrl_f0",
+          "ctrl_f1"
+        ],
+        "reachable_state_and_next_clock": [
+          [
+            0,
+            "scl"
+          ],
+          [
+            0,
+            "scl_n"
+          ],
+          [
+            1,
+            "scl"
+          ],
+          [
+            1,
+            "scl_n"
+          ],
+          [
+            2,
+            "scl_n"
+          ],
+          [
+            3,
+            "scl_n"
+          ],
+          [
+            4,
+            "scl_n"
+          ],
+          [
+            5,
+            "scl"
+          ],
+          [
+            5,
+            "scl_n"
+          ],
+          [
+            7,
+            "scl"
+          ],
+          [
+            8,
+            "scl_n"
+          ],
+          [
+            10,
+            "scl"
+          ]
+        ],
+        "reset_net": "proto_reset",
+        "reset_state": 0,
+        "status": "PASS",
+        "transition_checks": 6144
+      },
+      "projected_predicate": {
+        "predicates-bio_sim_demo-i2c_gpio_2bit": {
+          "expressions": [
+            [
+              "OR",
+              [
+                [
+                  "AND",
+                  [
+                    [
+                      "NOT",
+                      [
+                        "VAR",
+                        "rxq0"
+                      ]
+                    ],
+                    [
+                      "VAR",
+                      "rxq2"
+                    ]
+                  ]
+                ],
+                [
+                  "AND",
+                  [
+                    [
+                      "NOT",
+                      [
+                        "VAR",
+                        "rxq1"
+                      ]
+                    ],
+                    [
+                      "NOT",
+                      [
+                        "VAR",
+                        "rxq2"
+                      ]
+                    ]
+                  ]
+                ],
+                [
+                  "AND",
+                  [
+                    [
+                      "VAR",
+                      "rxq0"
+                    ],
+                    [
+                      "VAR",
+                      "rxq1"
+                    ]
+                  ]
+                ]
+              ]
+            ],
+            [
+              "OR",
+              [
+                [
+                  "AND",
+                  [
+                    [
+                      "NOT",
+                      [
+                        "VAR",
+                        "rxq0"
+                      ]
+                    ],
+                    [
+                      "NOT",
+                      [
+                        "VAR",
+                        "rxq1"
+                      ]
+                    ]
+                  ]
+                ],
+                [
+                  "AND",
+                  [
+                    [
+                      "NOT",
+                      [
+                        "VAR",
+                        "rxq2"
+                      ]
+                    ],
+                    [
+                      "VAR",
+                      "rxq0"
+                    ]
+                  ]
+                ],
+                [
+                  "AND",
+                  [
+                    [
+                      "VAR",
+                      "rxq1"
+                    ],
+                    [
+                      "VAR",
+                      "rxq2"
+                    ]
+                  ]
+                ]
+              ]
+            ]
+          ],
+          "fixed_python_exhaustive_result": {
+            "equivalent": true,
+            "variables": [
+              "rxq0",
+              "rxq1",
+              "rxq2"
+            ],
+            "checks": 8
+          }
+        },
+        "predicates-release_regression-i2c_gpio_2bit": {
+          "expressions": [
+            [
+              "OR",
+              [
+                [
+                  "AND",
+                  [
+                    [
+                      "NOT",
+                      [
+                        "VAR",
+                        "rxq0"
+                      ]
+                    ],
+                    [
+                      "VAR",
+                      "rxq2"
+                    ]
+                  ]
+                ],
+                [
+                  "AND",
+                  [
+                    [
+                      "NOT",
+                      [
+                        "VAR",
+                        "rxq1"
+                      ]
+                    ],
+                    [
+                      "NOT",
+                      [
+                        "VAR",
+                        "rxq2"
+                      ]
+                    ]
+                  ]
+                ],
+                [
+                  "AND",
+                  [
+                    [
+                      "VAR",
+                      "rxq0"
+                    ],
+                    [
+                      "VAR",
+                      "rxq1"
+                    ]
+                  ]
+                ]
+              ]
+            ],
+            [
+              "OR",
+              [
+                [
+                  "AND",
+                  [
+                    [
+                      "NOT",
+                      [
+                        "VAR",
+                        "rxq0"
+                      ]
+                    ],
+                    [
+                      "NOT",
+                      [
+                        "VAR",
+                        "rxq1"
+                      ]
+                    ]
+                  ]
+                ],
+                [
+                  "AND",
+                  [
+                    [
+                      "NOT",
+                      [
+                        "VAR",
+                        "rxq2"
+                      ]
+                    ],
+                    [
+                      "VAR",
+                      "rxq0"
+                    ]
+                  ]
+                ],
+                [
+                  "AND",
+                  [
+                    [
+                      "VAR",
+                      "rxq1"
+                    ],
+                    [
+                      "VAR",
+                      "rxq2"
+                    ]
+                  ]
+                ]
+              ]
+            ]
+          ],
+          "fixed_python_exhaustive_result": {
+            "equivalent": true,
+            "variables": [
+              "rxq0",
+              "rxq1",
+              "rxq2"
+            ],
+            "checks": 8
+          }
+        }
+      }
+    }
+  },
+  "mapper_benchmark": {
+    "before_commit": "8defa0f",
+    "sha256": {
+      "before": "ccb2b15ce6ac982daaac1146faf0b567010a1640e906129c7f18322dc77d47b4",
+      "after": "836acff87ea6429fae0142d4e4b250c88d82d5d6b196e9fdd889e57847b01cc2"
+    },
+    "units": [
+      "seconds",
+      "peak_rss_kib"
+    ],
+    "programs": {
+      "i2c_gpio_2bit": {
+        "reports_and_stdout_compared": 41,
+        "results_sha256": "43576437885bc61ff23557aed3aa90fd01d24cc1f43463b5c05a201965b3ee96",
+        "samples": {
+          "before": [
+            [
+              0.969747,
+              107816
+            ],
+            [
+              1.027102,
+              107060
+            ],
+            [
+              0.958164,
+              107568
+            ],
+            [
+              0.971191,
+              107456
+            ]
+          ],
+          "after": [
+            [
+              0.297613,
+              79800
+            ],
+            [
+              0.297253,
+              79796
+            ],
+            [
+              0.296141,
+              79928
+            ],
+            [
+              0.296273,
+              79800
+            ]
+          ]
+        },
+        "medians": {
+          "before": [
+            0.970469,
+            107512.0
+          ],
+          "after": [
+            0.296763,
+            79800.0
+          ]
+        }
+      },
+      "clock_divider_by4": {
+        "reports_and_stdout_compared": 30,
+        "results_sha256": "1aef5fd0997d0846f6d9b495439f3c8fbee3d158baaf0be88d418c74fcaa50e9",
+        "samples": {
+          "before": [
+            [
+              0.007514,
+              14208
+            ],
+            [
+              0.007613,
+              14172
+            ],
+            [
+              0.008723,
+              14264
+            ],
+            [
+              0.007404,
+              14208
+            ]
+          ],
+          "after": [
+            [
+              0.007977,
+              14188
+            ],
+            [
+              0.006062,
+              14184
+            ],
+            [
+              0.006616,
+              14188
+            ],
+            [
+              0.006737,
+              13936
+            ]
+          ]
+        },
+        "medians": {
+          "before": [
+            0.0075635,
+            14208.0
+          ],
+          "after": [
+            0.0066765,
+            14186.0
+          ]
+        }
+      }
+    }
+  }
+}

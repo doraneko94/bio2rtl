@@ -1,0 +1,23 @@
+.program strobed_counter_falling
+.wrap_target
+low:
+wait 0 gpio 0
+wait 1 gpio 0
+jmp pin low_one
+mov pins, ~x
+jmp low
+low_one:
+mov pins, ~x
+jmp high
+high:
+wait 0 gpio 0
+wait 1 gpio 0
+jmp pin high_one
+mov pins, ~x
+jmp x-- high_inc
+high_inc:
+jmp low
+high_one:
+mov pins, ~x
+jmp high
+.wrap

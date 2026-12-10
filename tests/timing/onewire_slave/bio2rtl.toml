@@ -1,0 +1,33 @@
+schema = "bio2rtl-project-v1.1"
+name = "onewire_slave"
+program = "program.dis"
+io = [
+ {name="TX_MODE",gpio=0},
+ {name="DQ",gpio=3},
+ {name="BYTE_DONE",gpio=16},
+ {name="TX0",gpio=8},
+ {name="TX1",gpio=9},
+ {name="TX2",gpio=10},
+ {name="TX3",gpio=11},
+ {name="TX4",gpio=12},
+ {name="TX5",gpio=13},
+ {name="TX6",gpio=14},
+ {name="TX7",gpio=15},
+ {name="RX0",gpio=24},
+ {name="RX1",gpio=25},
+ {name="RX2",gpio=26},
+ {name="RX3",gpio=27},
+ {name="RX4",gpio=28},
+ {name="RX5",gpio=29},
+ {name="RX6",gpio=30},
+ {name="RX7",gpio=31},
+]
+[clock]
+mode = "timing-equivalent"
+source = "time_ref"
+[timing]
+quantum_sampled = true
+bio_clock_hz = 100000000
+gpio_sync_bypass_mask = 0
+quantum_divider_raw = 13107200
+tolerance_ps = 0

@@ -1,0 +1,20 @@
+.program bio_parallel_capture
+previous_low:
+wait 0 gpio 0
+wait 1 gpio 0
+mov osr, pins
+mov pins, x
+out y, 1
+jmp !y previous_low
+jmp previous_high
+previous_high:
+wait 0 gpio 0
+wait 1 gpio 0
+mov osr, pins
+mov pins, x
+out y, 1
+jmp !y fell
+jmp previous_high
+fell:
+mov x, osr
+jmp previous_low

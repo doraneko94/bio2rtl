@@ -1,0 +1,11 @@
+.program bio_hold
+.wrap_target
+pull block
+mov y, osr
+pull block
+jmp !y held
+mov x, osr
+held:
+mov isr, x
+push block
+.wrap

@@ -1,0 +1,940 @@
+{
+  "date": "2026-12-04",
+  "official": {
+    "bio-sim": "7e9c9615e1c900c7ddae1c4645a87078b217abc3",
+    "xous-core": "96ea02190b47568068e36793f96078f8274b035a",
+    "bio-loader": "a827a3c944c44c1b507e4eab55c76fc67871a8ca"
+  },
+  "mode": "Initialized event equivalence with the original wide GPIO four-phase contract, 1 MHz, normal digital operation. Physical timing unmeasured.",
+  "measurements": "GNU time wall seconds and peak KiB per invocation, not the sum of concurrent proofs.",
+  "complete_whole_contracts": 0,
+  "required_whole_contracts": 10,
+  "evidence": {
+    "file": "wide-count32-composition-evidence.tar.xz",
+    "members": 198,
+    "sha256": "ee1b28430dc382b9726789e61ad781f466638265131104360c822ddd6a89cd63"
+  },
+  "common": {
+    "host/result.json": {
+      "status": "PASS",
+      "host_silence_alone_implies_no_write_at_transfer": "FAIL on bank interface with unconstrained CPU port; CPU reachability is a separate obligation",
+      "normal_macro_path": "PASS for clock, chip/write enable, all 32 write-mask and data bits, address and synchronous readback through the official BIST mux with both test modes off; all test drivers arbitrary. Observations at effective RAM clocks.",
+      "ownership": "In normal registered RAM mode only this bank host strobe or this bank local CPU store can write. Four idle ACLKs drain the APB strobe. At and after handover a CPU valid local store still needs to be excluded.",
+      "scope": "Disabled bank APB port through registered-RAM instance pins; arbitrary sync flops before eight idle edges, stable address/data through eight setup and eight access edges. Exactly one intended full-word write; reads and unselected banks have zero writes after drain. At the end of read access each of four bank selections returns the full word through the official capture and priority mux given the proved synchronous RAM read. Includes all input addresses and data; excludes gate/DFT timing and physical CDC."
+    },
+    "ram/result.json": {
+      "status": "PASS",
+      "initial_memory": "arbitrary",
+      "words": 1024,
+      "bits_per_word": 32,
+      "verified_prefix_words": [
+        960,
+        1024
+      ],
+      "scope": "At effective macro clocks complete ordered writes establish the selected prefix from any memory, preserve the unwritten suffix, and a following read or deselected cycle preserves every word. Synchronous readback matches. The handover from host to CPU requires its own no-write proof.",
+      "dropped_write_bit": "counterexample"
+    },
+    "start/apb-result.json": {
+      "status": "PASS",
+      "host_idle_suffix": "After the APB command and its restart bits drain, no new run command occurs in a continuing idle period (every phase of PCLK checked). Under no further commands disabled banks keep enable zero and their clock gates closed.",
+      "stronger_claims_in_clock_cone": {
+        "first_core_edge_is_reset": "FAIL",
+        "two_consecutive_reset_edges": "FAIL"
+      },
+      "ownership": "At least one ACLK samples CPU ownership at or before the first advancing core edge and the first reset-qualified edge after the start command. Synchronous CPU reset clears mem_valid after its effective edge.",
+      "scope": "From unknown SFR, CDC, enable and gate flops, an APB start with core-0 enable/restart/divider restart (other core fields free, includes 0x111 and 0xfff) after chip reset delivers at least one effective CPU reset rising edge and later leaves enable asserted and reset released. One symmetric bank, ratio 8, internal undivided Quantum, unconstrained FIFO status and raw Quantum. No claim for read-response state, other clock ratios or hardware timing."
+    },
+    "cones/gpio-sampling/result.json": {
+      "status": "PASS",
+      "bits": 32,
+      "ports": [
+        1,
+        2
+      ],
+      "scope": "Digital pad at each ACLK through inverter, synchronization, unsnapped mux and both official x21 operand ports. All initial flop values and all sampled pad vectors. With bypass=0 the operand is the vector two ACLK observations earlier. Does not establish polling progress, I/O startup or physical CDC.",
+      "wrong_sample_age": "FAIL"
+    },
+    "cones/gpio-writes/result.json": {
+      "status": "PASS",
+      "scope": "Single active register bus to masked GPIO data, direction, mask and delayed publication. Arbitrary writes and resets at sampled edges. Two read ports for GPIO and mask. Other cores have no valid GPIO writes, snap and inversions off. Does not prove CPU retirement, host configuration, inactive-core valid signals or whole-program equivalence.",
+      "gpr_words": 15,
+      "gpr_read_ports": 2,
+      "gpr_write_and_hold": "PASS",
+      "gpr_mutant": "wrong physical destination detected",
+      "adapter_combinations": 256,
+      "mutant": "clear polarity detected"
+    }
+  },
+  "common_measurements": {
+    "ram/model.tsv": {
+      "elapsed_seconds": 0.32,
+      "peak_rss_KiB": 14796,
+      "exit_code": 0
+    },
+    "ram/prefix.tsv": {
+      "elapsed_seconds": 0.08,
+      "peak_rss_KiB": 33152,
+      "exit_code": 0
+    },
+    "host/proof.tsv": {
+      "elapsed_seconds": 6.39,
+      "peak_rss_KiB": 131004,
+      "exit_code": 0
+    },
+    "start/apb.tsv": {
+      "elapsed_seconds": 7.27,
+      "peak_rss_KiB": 722220,
+      "exit_code": 0
+    },
+    "start/proof.tsv": {
+      "elapsed_seconds": 2.27,
+      "peak_rss_KiB": 162940,
+      "exit_code": 0
+    },
+    "start/silent.tsv": {
+      "elapsed_seconds": 0.8,
+      "peak_rss_KiB": 109916,
+      "exit_code": 0
+    },
+    "cones/gpio-sampling/proof.tsv": {
+      "elapsed_seconds": 1.34,
+      "peak_rss_KiB": 71528,
+      "exit_code": 0
+    },
+    "cones/gpio-writes/proof.tsv": {
+      "elapsed_seconds": 5.0,
+      "peak_rss_KiB": 94676,
+      "exit_code": 0
+    }
+  },
+  "startup_join": "Host silence and a successful prefix readback do not prove quiet CPU strobes through ownership handover, idle RAM response at the first applicable CPU reset, or the required inactive-core/initial GPIO conditions. Standard two-state simulation reaches the count32 boundary on each layout. Arbitrary physical startup and the handover-to-pin implication remain unproved.",
+  "negative_controls": "Forcing the polling segments to report no visible change is rejected by SAT. Disconnecting the real mapped D input is also rejected.",
+  "regression": {
+    "cargo_all_targets_all_features_locked": {
+      "passed": 110,
+      "failed": 0,
+      "ignored": 0
+    },
+    "release_regression": "PASS",
+    "unchanged_cells_and_area": {
+      "existing_and_io": 10,
+      "wide_data_parts": 25,
+      "cycle_circuits": 3,
+      "complete_wide_gpio": 5
+    }
+  },
+  "cases": {
+    "count32": {
+      "original_unloaded_ram_and_unused_core": "FAIL",
+      "normal_cli_to_mapped": "PASS",
+      "cells": 281,
+      "area_um2": 1027992.16,
+      "build": {
+        "elapsed_seconds": 4.24,
+        "peak_rss_KiB": 61504,
+        "exit_code": 0
+      },
+      "physical_verilog_sha256": "362530e5175a1570f87477c3cf662f64ee2753f67c3f3785d9c9d5f99e37b154",
+      "independent_all_bit_pin_sat": "PASS",
+      "pin_check": {
+        "elapsed_seconds": 11.96,
+        "peak_rss_KiB": 230748,
+        "exit_code": 0
+      },
+      "loads": {
+        "full-bank": {
+          "finite_official_replay": {
+            "firmware_sha256": "d266feadf283a3287430538d97311c606e2f290da49eebe67baa666b23e3d6c1",
+            "load_image_sha256": "d481b6c3b225055b4c63afa45819f4bb337050104937f3ac5708c7f504f6b258",
+            "pins_sha256": "71cdc563830f4025243422fa29cf2f4b377a27be5f9616e5d2fe7de72b74c3c3",
+            "program": "count32",
+            "sampled_cycles": 160416,
+            "scope": "finite official BIO waveform, 1 MHz; post-initialization handshakes",
+            "status": "PASS",
+            "transactions": 308
+          },
+          "finite_readback": {
+            "status": "PASS",
+            "core": 0,
+            "bytes_checked": 4096,
+            "scope": "one finite full-image APB readback in official bio-sim"
+          },
+          "macro_load_and_readback": "PASS",
+          "ram_retention_through_host_start": "NOT_PROVED",
+          "cpu_initialized_from_all_host_starts": "NOT_PROVED",
+          "official_operand_sampling": "PASS, shared fixed RTL cone",
+          "cpu_after_effective_reset": "PASS",
+          "mapped_data_and_control": "PASS",
+          "host_to_cpu_to_transaction": "NOT_PROVED",
+          "whole_circuit_unbounded": "NOT_PROVED",
+          "cpu_proof_sha256": "94b9ec3a44cf20e0ec1462f842dcfebd9bcc262ab10da8e4c3b846c4036b073b",
+          "loaded_extent_for_all_accesses": {
+            "loaded_bytes": 4096,
+            "scope": "From the admitted effective reset through every microcycle of the closed instruction graph: every valid registered RAM access selects a loaded word, including lookahead fetched through a valid transfer. No local stores or external requests. Outside data and initial read data are unrestricted except under the separately identified uniform-bank readback lemma.",
+            "status": "PASS"
+          },
+          "official_retirement_to_event_segments": {
+            "composition": "Retired official CPU instruction rules and checked GPIO writes to compiled polling segments, all 15 GPRs, data, OE, mask, observed pad changes and next PC for all 32-bit samples. Conditional on reaching the CPU proof's initial boundary and supplying the physical register/pad semantics.",
+            "control_clock_bounds": {
+              "first_read_from_effective_reset": 41,
+              "max_clocks_until_next_read_by_read_pc": {
+                "128": 23,
+                "36": 87
+              },
+              "scope": "Upper bounds in advancing core clocks between actual operand-read boundaries of instructions using GPIO x21. Maximum over all closed instruction exits, including infeasible combinations. Null means the graph does not establish a finite bound. Excludes host startup, gated-clock stalls, pin synchronizer delay and ACK publication."
+            },
+            "cpu_proof_sha256": "94b9ec3a44cf20e0ec1462f842dcfebd9bcc262ab10da8e4c3b846c4036b073b",
+            "firmware_sha256": "d266feadf283a3287430538d97311c606e2f290da49eebe67baa666b23e3d6c1",
+            "gpio_rules_sha256": "eee3cc6cd8ab84430f0c7b86048519abdbb60ae343585312a8e0634c6b2540c6",
+            "inputs": {
+              "decoded_control_and_gate_induction": "d39022ad127e4e6319c2a23176ce1f406a52ab53c0f461a656e76406ae1a3c18",
+              "independent_pin_proof": "a668f39dda5a611621ef1dcff62b1fed14bd1f4bc1cb82a01fcd7ea4e42176b7",
+              "peripheral_read": "64775f942f1776fa3362ad12278c8dc060dfc70bcbd45673ed08ecde386d0dec",
+              "peripheral_write": "e364b5fe2c615390c6e6d92a30cf523f9209ba2bdedf19b3e2b8a308872043bf",
+              "published_netlist_proof": "dd6f285131f870f491e23dd7c02d86ce4c5dbcf41dc5339c5d200c477ba037dc"
+            },
+            "load": "full-bank",
+            "mapped_gpio_verilog_sha256": "2bf6e96c8252fcd07fb464f8ebea763e7bfa3138baef2aee04a86cdc98e4375b",
+            "physical_verilog_sha256": "362530e5175a1570f87477c3cf662f64ee2753f67c3f3785d9c9d5f99e37b154",
+            "proved_sites": 37,
+            "reset_to_first_fetch": {
+              "arbitrary_response_reaches_first_pc_with_clean_prefix": "PASS",
+              "arbitrary_response_to_entry_cube": "FAIL",
+              "fixed_flop_bits": 388,
+              "idle_response_to_entry_cube": "PASS",
+              "model_steps": 12,
+              "pending_clear_dead_arbitrary_to_entry_cube": "PASS",
+              "scope": "Initial CPU flops, RAM output and response bits free before a clocked reset; advancing common clock and retained ROM. Checks PC zero and exactly one stack initialization before first instruction, no trap, store, external request or FIFO/event strobe on this prefix. Fixed Q bits are compared to the independently closed invariant. A cube mismatch is not a whole-circuit pin counterexample."
+            },
+            "starts": [
+              0,
+              36,
+              128
+            ],
+            "status": "PASS",
+            "transfers_sha256": "9a5aa790ed6020c2fd8eb3f1cf7fd7fc8ad3da8212252cff1c83de5e358fff13",
+            "transport": {
+              "choices_checked": 84,
+              "reachable_control_states": 11,
+              "scope": "From initialized Low REQ, sync stages and ACK. Arbitrary-length four-phase transport; each external edge consumed once and in order, word identity at acceptance, no unsolicited pad publication. Payload identity is invalidated on any allowed host change, independently of its width or value. Host may delay forever. Given advancing sample clock and recurrent polls and pad publication opportunities, each held request or release is eventually acknowledged. No wall-time bound.",
+              "status": "PASS",
+              "two_complete_transactions_and_repeatable_idle": true
+            },
+            "whole_program": "NOT_PROVED",
+            "whole_startup": "NOT_PROVED"
+          },
+          "default_host_prefix": {
+            "active_clock_gaps_since_last_reset": 0,
+            "all_gpio_changes": [
+              {
+                "data": 0,
+                "oe": 0,
+                "tick_ps": 500000
+              },
+              {
+                "data": 0,
+                "oe": 33488896,
+                "tick_ps": 65879500000
+              }
+            ],
+            "fclk_rises": 66076,
+            "first_two_ready_visits": [
+              {
+                "data": 0,
+                "oe": 33488896,
+                "tick_ps": 65879500000
+              },
+              {
+                "data": 0,
+                "oe": 33488896,
+                "tick_ps": 65894500000
+              }
+            ],
+            "inactive_core_clock_edges": 0,
+            "inactive_core_states": [
+              0,
+              0,
+              0
+            ],
+            "kind": "finite reachable prefix, default two-state simulator",
+            "ram_write_commands_after_readback": 0,
+            "readback_complete_ps": 65788000000,
+            "readback_words": 1024,
+            "ready_pc": 36,
+            "ready_visits": 14,
+            "reset_edges": [
+              {
+                "dead": false,
+                "pending": false,
+                "tick_ps": 65823500000
+              },
+              {
+                "dead": false,
+                "pending": false,
+                "tick_ps": 65824500000
+              },
+              {
+                "dead": false,
+                "pending": false,
+                "tick_ps": 65825500000
+              },
+              {
+                "dead": false,
+                "pending": false,
+                "tick_ps": 65826500000
+              },
+              {
+                "dead": false,
+                "pending": false,
+                "tick_ps": 65827500000
+              },
+              {
+                "dead": false,
+                "pending": false,
+                "tick_ps": 65828500000
+              },
+              {
+                "dead": false,
+                "pending": false,
+                "tick_ps": 65829500000
+              },
+              {
+                "dead": false,
+                "pending": false,
+                "tick_ps": 65830500000
+              },
+              {
+                "dead": false,
+                "pending": false,
+                "tick_ps": 65831500000
+              },
+              {
+                "dead": false,
+                "pending": false,
+                "tick_ps": 65832500000
+              },
+              {
+                "dead": false,
+                "pending": false,
+                "tick_ps": 65833500000
+              },
+              {
+                "dead": false,
+                "pending": false,
+                "tick_ps": 65834500000
+              },
+              {
+                "dead": false,
+                "pending": false,
+                "tick_ps": 65835500000
+              },
+              {
+                "dead": false,
+                "pending": false,
+                "tick_ps": 65836500000
+              },
+              {
+                "dead": false,
+                "pending": false,
+                "tick_ps": 65837500000
+              },
+              {
+                "dead": false,
+                "pending": false,
+                "tick_ps": 65838500000
+              }
+            ],
+            "status": "PASS",
+            "unused_cores_started": false
+          },
+          "same_execution_after_verified_prefix": {
+            "firmware_sha256": "d266feadf283a3287430538d97311c606e2f290da49eebe67baa666b23e3d6c1",
+            "load_image_sha256": "d481b6c3b225055b4c63afa45819f4bb337050104937f3ac5708c7f504f6b258",
+            "pins_sha256": "1a8e03613572adb19093feb0d385d0d20d59d3ca99ae22de5a841ac683132e42",
+            "program": "count32",
+            "sampled_cycles": 160416,
+            "scope": "finite official BIO waveform, 1 MHz; post-initialization handshakes",
+            "status": "PASS",
+            "transactions": 308
+          },
+          "resources": {
+            "full/count32/elaboration.tsv": {
+              "elapsed_seconds": 10.16,
+              "peak_rss_KiB": 71484,
+              "exit_code": 0
+            },
+            "full/count32/resources.tsv": {
+              "elapsed_seconds": 4.1,
+              "peak_rss_KiB": 74624,
+              "exit_code": 0
+            },
+            "segments-full/resources.tsv": {
+              "elapsed_seconds": 53.95,
+              "peak_rss_KiB": 960288,
+              "exit_code": 0
+            },
+            "segments-full/prove_control.tsv": {
+              "elapsed_seconds": 0.52,
+              "peak_rss_KiB": 31764,
+              "exit_code": 0
+            },
+            "segments-full/mapped_induction.tsv": {
+              "elapsed_seconds": 0.37,
+              "peak_rss_KiB": 22104,
+              "exit_code": 0
+            },
+            "prefix-full/resources.tsv": {
+              "elapsed_seconds": 1.2,
+              "peak_rss_KiB": 9680,
+              "exit_code": 0
+            }
+          }
+        },
+        "dabao-console": {
+          "finite_official_replay": {
+            "firmware_sha256": "d266feadf283a3287430538d97311c606e2f290da49eebe67baa666b23e3d6c1",
+            "load_image_sha256": "bed1b36d39512a32d6db1dec82dc12af3bb4d3accc4c186eb504391c518951e2",
+            "pins_sha256": "5cb99c06e1908a1e0ab1bbeeec18f2ef408eb64d68c929d58e426b8c93cdf04e",
+            "program": "count32",
+            "sampled_cycles": 160416,
+            "scope": "finite official BIO waveform, 1 MHz; post-initialization handshakes",
+            "status": "PASS",
+            "transactions": 308
+          },
+          "finite_readback": {
+            "status": "PASS",
+            "core": 0,
+            "bytes_checked": 3840,
+            "scope": "one finite full-image APB readback in official bio-sim"
+          },
+          "macro_load_and_readback": "PASS",
+          "ram_retention_through_host_start": "NOT_PROVED",
+          "cpu_initialized_from_all_host_starts": "NOT_PROVED",
+          "official_operand_sampling": "PASS, shared fixed RTL cone",
+          "cpu_after_effective_reset": "PASS",
+          "mapped_data_and_control": "PASS",
+          "host_to_cpu_to_transaction": "NOT_PROVED",
+          "whole_circuit_unbounded": "NOT_PROVED",
+          "cpu_proof_sha256": "3e602819c495eafa7585da5c05301aaac92d4b72f887cb1aebdb100f4eaaf67d",
+          "loaded_extent_for_all_accesses": {
+            "loaded_bytes": 3840,
+            "scope": "From the admitted effective reset through every microcycle of the closed instruction graph: every valid registered RAM access selects a loaded word, including lookahead fetched through a valid transfer. No local stores or external requests. Outside data and initial read data are unrestricted except under the separately identified uniform-bank readback lemma.",
+            "status": "PASS"
+          },
+          "official_retirement_to_event_segments": {
+            "composition": "Retired official CPU instruction rules and checked GPIO writes to compiled polling segments, all 15 GPRs, data, OE, mask, observed pad changes and next PC for all 32-bit samples. Conditional on reaching the CPU proof's initial boundary and supplying the physical register/pad semantics.",
+            "control_clock_bounds": {
+              "first_read_from_effective_reset": 41,
+              "max_clocks_until_next_read_by_read_pc": {
+                "128": 23,
+                "36": 87
+              },
+              "scope": "Upper bounds in advancing core clocks between actual operand-read boundaries of instructions using GPIO x21. Maximum over all closed instruction exits, including infeasible combinations. Null means the graph does not establish a finite bound. Excludes host startup, gated-clock stalls, pin synchronizer delay and ACK publication."
+            },
+            "cpu_proof_sha256": "3e602819c495eafa7585da5c05301aaac92d4b72f887cb1aebdb100f4eaaf67d",
+            "firmware_sha256": "d266feadf283a3287430538d97311c606e2f290da49eebe67baa666b23e3d6c1",
+            "gpio_rules_sha256": "eee3cc6cd8ab84430f0c7b86048519abdbb60ae343585312a8e0634c6b2540c6",
+            "inputs": {
+              "decoded_control_and_gate_induction": "d39022ad127e4e6319c2a23176ce1f406a52ab53c0f461a656e76406ae1a3c18",
+              "independent_pin_proof": "a668f39dda5a611621ef1dcff62b1fed14bd1f4bc1cb82a01fcd7ea4e42176b7",
+              "peripheral_read": "64775f942f1776fa3362ad12278c8dc060dfc70bcbd45673ed08ecde386d0dec",
+              "peripheral_write": "e364b5fe2c615390c6e6d92a30cf523f9209ba2bdedf19b3e2b8a308872043bf",
+              "published_netlist_proof": "dd6f285131f870f491e23dd7c02d86ce4c5dbcf41dc5339c5d200c477ba037dc"
+            },
+            "load": "dabao-console",
+            "mapped_gpio_verilog_sha256": "2bf6e96c8252fcd07fb464f8ebea763e7bfa3138baef2aee04a86cdc98e4375b",
+            "physical_verilog_sha256": "362530e5175a1570f87477c3cf662f64ee2753f67c3f3785d9c9d5f99e37b154",
+            "proved_sites": 37,
+            "reset_to_first_fetch": {
+              "arbitrary_response_reaches_first_pc_with_clean_prefix": "PASS",
+              "arbitrary_response_to_entry_cube": "FAIL",
+              "fixed_flop_bits": 388,
+              "idle_response_to_entry_cube": "PASS",
+              "model_steps": 12,
+              "pending_clear_dead_arbitrary_to_entry_cube": "PASS",
+              "scope": "Initial CPU flops, RAM output and response bits free before a clocked reset; advancing common clock and retained ROM. Checks PC zero and exactly one stack initialization before first instruction, no trap, store, external request or FIFO/event strobe on this prefix. Fixed Q bits are compared to the independently closed invariant. A cube mismatch is not a whole-circuit pin counterexample."
+            },
+            "starts": [
+              0,
+              36,
+              128
+            ],
+            "status": "PASS",
+            "transfers_sha256": "9a5aa790ed6020c2fd8eb3f1cf7fd7fc8ad3da8212252cff1c83de5e358fff13",
+            "transport": {
+              "choices_checked": 84,
+              "reachable_control_states": 11,
+              "scope": "From initialized Low REQ, sync stages and ACK. Arbitrary-length four-phase transport; each external edge consumed once and in order, word identity at acceptance, no unsolicited pad publication. Payload identity is invalidated on any allowed host change, independently of its width or value. Host may delay forever. Given advancing sample clock and recurrent polls and pad publication opportunities, each held request or release is eventually acknowledged. No wall-time bound.",
+              "status": "PASS",
+              "two_complete_transactions_and_repeatable_idle": true
+            },
+            "whole_program": "NOT_PROVED",
+            "whole_startup": "NOT_PROVED"
+          },
+          "default_host_prefix": {
+            "active_clock_gaps_since_last_reset": 0,
+            "all_gpio_changes": [
+              {
+                "data": 0,
+                "oe": 0,
+                "tick_ps": 500000
+              },
+              {
+                "data": 0,
+                "oe": 33488896,
+                "tick_ps": 61783500000
+              }
+            ],
+            "fclk_rises": 61980,
+            "first_two_ready_visits": [
+              {
+                "data": 0,
+                "oe": 33488896,
+                "tick_ps": 61783500000
+              },
+              {
+                "data": 0,
+                "oe": 33488896,
+                "tick_ps": 61798500000
+              }
+            ],
+            "inactive_core_clock_edges": 0,
+            "inactive_core_states": [
+              0,
+              0,
+              0
+            ],
+            "kind": "finite reachable prefix, default two-state simulator",
+            "ram_write_commands_after_readback": 0,
+            "readback_complete_ps": 61692000000,
+            "readback_words": 960,
+            "ready_pc": 36,
+            "ready_visits": 14,
+            "reset_edges": [
+              {
+                "dead": false,
+                "pending": false,
+                "tick_ps": 61727500000
+              },
+              {
+                "dead": false,
+                "pending": false,
+                "tick_ps": 61728500000
+              },
+              {
+                "dead": false,
+                "pending": false,
+                "tick_ps": 61729500000
+              },
+              {
+                "dead": false,
+                "pending": false,
+                "tick_ps": 61730500000
+              },
+              {
+                "dead": false,
+                "pending": false,
+                "tick_ps": 61731500000
+              },
+              {
+                "dead": false,
+                "pending": false,
+                "tick_ps": 61732500000
+              },
+              {
+                "dead": false,
+                "pending": false,
+                "tick_ps": 61733500000
+              },
+              {
+                "dead": false,
+                "pending": false,
+                "tick_ps": 61734500000
+              },
+              {
+                "dead": false,
+                "pending": false,
+                "tick_ps": 61735500000
+              },
+              {
+                "dead": false,
+                "pending": false,
+                "tick_ps": 61736500000
+              },
+              {
+                "dead": false,
+                "pending": false,
+                "tick_ps": 61737500000
+              },
+              {
+                "dead": false,
+                "pending": false,
+                "tick_ps": 61738500000
+              },
+              {
+                "dead": false,
+                "pending": false,
+                "tick_ps": 61739500000
+              },
+              {
+                "dead": false,
+                "pending": false,
+                "tick_ps": 61740500000
+              },
+              {
+                "dead": false,
+                "pending": false,
+                "tick_ps": 61741500000
+              },
+              {
+                "dead": false,
+                "pending": false,
+                "tick_ps": 61742500000
+              }
+            ],
+            "status": "PASS",
+            "unused_cores_started": false
+          },
+          "same_execution_after_verified_prefix": {
+            "firmware_sha256": "d266feadf283a3287430538d97311c606e2f290da49eebe67baa666b23e3d6c1",
+            "load_image_sha256": "bed1b36d39512a32d6db1dec82dc12af3bb4d3accc4c186eb504391c518951e2",
+            "pins_sha256": "3fc12b9de89b5779b5c27341270633324f3582d551caa8f89c6e6be08f156b85",
+            "program": "count32",
+            "sampled_cycles": 160416,
+            "scope": "finite official BIO waveform, 1 MHz; post-initialization handshakes",
+            "status": "PASS",
+            "transactions": 308
+          },
+          "resources": {
+            "console/count32/elaboration.tsv": {
+              "elapsed_seconds": 10.24,
+              "peak_rss_KiB": 72092,
+              "exit_code": 0
+            },
+            "console/count32/resources.tsv": {
+              "elapsed_seconds": 3.92,
+              "peak_rss_KiB": 73472,
+              "exit_code": 0
+            },
+            "segments-console/resources.tsv": {
+              "elapsed_seconds": 51.99,
+              "peak_rss_KiB": 939616,
+              "exit_code": 0
+            },
+            "segments-console/prove_control.tsv": {
+              "elapsed_seconds": 0.57,
+              "peak_rss_KiB": 31864,
+              "exit_code": 0
+            },
+            "segments-console/mapped_induction.tsv": {
+              "elapsed_seconds": 0.39,
+              "peak_rss_KiB": 22180,
+              "exit_code": 0
+            },
+            "prefix-console/resources.tsv": {
+              "elapsed_seconds": 1.1,
+              "peak_rss_KiB": 9740,
+              "exit_code": 0
+            }
+          }
+        }
+      }
+    },
+    "count64": {
+      "original_unloaded_ram_and_unused_core": "FAIL",
+      "normal_cli_to_mapped": "PASS",
+      "cells": 618,
+      "area_um2": 2228578.78,
+      "build": {
+        "elapsed_seconds": 17.39,
+        "peak_rss_KiB": 78764,
+        "exit_code": 0
+      },
+      "physical_verilog_sha256": "6473a4c664ad5a79f5ef2f4ff5c7c116025a5f329d28c27b51e80216b709b5b1",
+      "independent_all_bit_pin_sat": "PASS",
+      "pin_check": {
+        "elapsed_seconds": 31.07,
+        "peak_rss_KiB": 378372,
+        "exit_code": 0
+      },
+      "loads": {
+        "full-bank": {
+          "finite_official_replay": {
+            "firmware_sha256": "61b4c4f633cb8b4cdb8d63d83c36f9a6d7c57a0890e3b87bbf94f44840b7b223",
+            "load_image_sha256": "5f0c4f830885df44ece906bed1fea7fc9972bdd65f4c3f3758da0fd6a925bae5",
+            "pins_sha256": "026c883c9311d2bfdac0884d964962df5f877361cf24dec5072498e7a9a1d2ed",
+            "program": "count64",
+            "sampled_cycles": 160416,
+            "scope": "finite official BIO waveform, 1 MHz; post-initialization handshakes",
+            "status": "PASS",
+            "transactions": 308
+          },
+          "finite_readback": {
+            "status": "PASS",
+            "core": 1,
+            "bytes_checked": 4096,
+            "scope": "one finite full-image APB readback in official bio-sim"
+          },
+          "macro_load_and_readback": "PASS",
+          "ram_retention_through_host_start": "NOT_PROVED",
+          "cpu_initialized_from_all_host_starts": "NOT_PROVED",
+          "official_operand_sampling": "PASS, shared fixed RTL cone",
+          "cpu_after_effective_reset": "PASS",
+          "mapped_data_and_control": "PASS",
+          "host_to_cpu_to_transaction": "NOT_PROVED",
+          "whole_circuit_unbounded": "NOT_PROVED",
+          "official_retirement_to_event_segments": "NOT_RUN, awaiting count32 whole proof"
+        },
+        "dabao-console": {
+          "finite_official_replay": {
+            "firmware_sha256": "61b4c4f633cb8b4cdb8d63d83c36f9a6d7c57a0890e3b87bbf94f44840b7b223",
+            "load_image_sha256": "39ea310677c33e8d4ec57fd849d1ff030b9fca241f45b221ab4273051aa68a30",
+            "pins_sha256": "4cf925486662466bb8182364ac7416a7e9c0c80bb655b63c4ef4e4d980b75f2e",
+            "program": "count64",
+            "sampled_cycles": 160416,
+            "scope": "finite official BIO waveform, 1 MHz; post-initialization handshakes",
+            "status": "PASS",
+            "transactions": 308
+          },
+          "finite_readback": {
+            "status": "PASS",
+            "core": 1,
+            "bytes_checked": 3840,
+            "scope": "one finite full-image APB readback in official bio-sim"
+          },
+          "macro_load_and_readback": "PASS",
+          "ram_retention_through_host_start": "NOT_PROVED",
+          "cpu_initialized_from_all_host_starts": "NOT_PROVED",
+          "official_operand_sampling": "PASS, shared fixed RTL cone",
+          "cpu_after_effective_reset": "PASS",
+          "mapped_data_and_control": "PASS",
+          "host_to_cpu_to_transaction": "NOT_PROVED",
+          "whole_circuit_unbounded": "NOT_PROVED",
+          "official_retirement_to_event_segments": "NOT_RUN, awaiting count32 whole proof"
+        }
+      }
+    },
+    "count4x8": {
+      "original_unloaded_ram_and_unused_core": "FAIL",
+      "normal_cli_to_mapped": "PASS",
+      "cells": 310,
+      "area_um2": 1132121.0,
+      "build": {
+        "elapsed_seconds": 5.88,
+        "peak_rss_KiB": 62448,
+        "exit_code": 0
+      },
+      "physical_verilog_sha256": "2ab88628ce09f6ba374c4b906955fd6c04455518447b17e6dcacfe37056361a8",
+      "independent_all_bit_pin_sat": "PASS",
+      "pin_check": {
+        "elapsed_seconds": 15.09,
+        "peak_rss_KiB": 255448,
+        "exit_code": 0
+      },
+      "loads": {
+        "full-bank": {
+          "finite_official_replay": {
+            "firmware_sha256": "2bba54aa5321cc5186f2444a5cf046bebd2f68e725ec4152570680120ef3cf93",
+            "load_image_sha256": "a6e62855a15f863cd6bcb51d6c50609d24c96f3f5e0f860935e87833caddafc9",
+            "pins_sha256": "fd788afdc62436c3156b7bfc1b7b23604be1007e1eb4816a797555309d78423a",
+            "program": "count4x8",
+            "sampled_cycles": 160416,
+            "scope": "finite official BIO waveform, 1 MHz; post-initialization handshakes",
+            "status": "PASS",
+            "transactions": 308
+          },
+          "finite_readback": {
+            "status": "PASS",
+            "core": 2,
+            "bytes_checked": 4096,
+            "scope": "one finite full-image APB readback in official bio-sim"
+          },
+          "macro_load_and_readback": "PASS",
+          "ram_retention_through_host_start": "NOT_PROVED",
+          "cpu_initialized_from_all_host_starts": "NOT_PROVED",
+          "official_operand_sampling": "PASS, shared fixed RTL cone",
+          "cpu_after_effective_reset": "PASS",
+          "mapped_data_and_control": "PASS",
+          "host_to_cpu_to_transaction": "NOT_PROVED",
+          "whole_circuit_unbounded": "NOT_PROVED",
+          "official_retirement_to_event_segments": "NOT_RUN, awaiting count32 whole proof"
+        },
+        "dabao-console": {
+          "finite_official_replay": {
+            "firmware_sha256": "2bba54aa5321cc5186f2444a5cf046bebd2f68e725ec4152570680120ef3cf93",
+            "load_image_sha256": "59462c339a152825d779a360622c31f0638ef3ac5e996ff196f175f0ea6019ff",
+            "pins_sha256": "6e392e8e4fdf6ea536032be04af44c3074f93bf62dd334e6093697bba4d3925c",
+            "program": "count4x8",
+            "sampled_cycles": 160416,
+            "scope": "finite official BIO waveform, 1 MHz; post-initialization handshakes",
+            "status": "PASS",
+            "transactions": 308
+          },
+          "finite_readback": {
+            "status": "PASS",
+            "core": 2,
+            "bytes_checked": 3840,
+            "scope": "one finite full-image APB readback in official bio-sim"
+          },
+          "macro_load_and_readback": "PASS",
+          "ram_retention_through_host_start": "NOT_PROVED",
+          "cpu_initialized_from_all_host_starts": "NOT_PROVED",
+          "official_operand_sampling": "PASS, shared fixed RTL cone",
+          "cpu_after_effective_reset": "PASS",
+          "mapped_data_and_control": "PASS",
+          "host_to_cpu_to_transaction": "NOT_PROVED",
+          "whole_circuit_unbounded": "NOT_PROVED",
+          "official_retirement_to_event_segments": "NOT_RUN, awaiting count32 whole proof"
+        }
+      }
+    },
+    "shift32": {
+      "original_unloaded_ram_and_unused_core": "FAIL",
+      "normal_cli_to_mapped": "PASS",
+      "cells": 197,
+      "area_um2": 824016.32,
+      "build": {
+        "elapsed_seconds": 3.31,
+        "peak_rss_KiB": 57668,
+        "exit_code": 0
+      },
+      "physical_verilog_sha256": "a70b2f4d58b52b35a808c0ce60208ba79e4096993187ed72f7034f2aeed04572",
+      "independent_all_bit_pin_sat": "PASS",
+      "pin_check": {
+        "elapsed_seconds": 9.12,
+        "peak_rss_KiB": 212828,
+        "exit_code": 0
+      },
+      "loads": {
+        "full-bank": {
+          "finite_official_replay": {
+            "firmware_sha256": "bfdaf2d242fc8a8e9b939630ec973ede3051fdf3dc976821f91bd48a9be69e48",
+            "load_image_sha256": "c9760f38a94dab8854537e7ced105cca2132e683025cf74e4dcc73f568877d33",
+            "pins_sha256": "10f3083024e6674f8667c423df3a9ae9cb8620c91a0f3f635befca2cc1d79116",
+            "program": "shift32",
+            "sampled_cycles": 160416,
+            "scope": "finite official BIO waveform, 1 MHz; post-initialization handshakes",
+            "status": "PASS",
+            "transactions": 308
+          },
+          "finite_readback": {
+            "status": "PASS",
+            "core": 3,
+            "bytes_checked": 4096,
+            "scope": "one finite full-image APB readback in official bio-sim"
+          },
+          "macro_load_and_readback": "PASS",
+          "ram_retention_through_host_start": "NOT_PROVED",
+          "cpu_initialized_from_all_host_starts": "NOT_PROVED",
+          "official_operand_sampling": "PASS, shared fixed RTL cone",
+          "cpu_after_effective_reset": "PASS",
+          "mapped_data_and_control": "PASS",
+          "host_to_cpu_to_transaction": "NOT_PROVED",
+          "whole_circuit_unbounded": "NOT_PROVED",
+          "official_retirement_to_event_segments": "NOT_RUN, awaiting count32 whole proof"
+        },
+        "dabao-console": {
+          "finite_official_replay": {
+            "firmware_sha256": "bfdaf2d242fc8a8e9b939630ec973ede3051fdf3dc976821f91bd48a9be69e48",
+            "load_image_sha256": "61a4e29cd16a4cf382d0455eecd6de89ab5fef7db41e8b866fc64bda527a3e6d",
+            "pins_sha256": "6f337c45387f7f40cd6d4d39f398492183d018581fe1c9268d96be00dd00d4c6",
+            "program": "shift32",
+            "sampled_cycles": 160416,
+            "scope": "finite official BIO waveform, 1 MHz; post-initialization handshakes",
+            "status": "PASS",
+            "transactions": 308
+          },
+          "finite_readback": {
+            "status": "PASS",
+            "core": 3,
+            "bytes_checked": 3840,
+            "scope": "one finite full-image APB readback in official bio-sim"
+          },
+          "macro_load_and_readback": "PASS",
+          "ram_retention_through_host_start": "NOT_PROVED",
+          "cpu_initialized_from_all_host_starts": "NOT_PROVED",
+          "official_operand_sampling": "PASS, shared fixed RTL cone",
+          "cpu_after_effective_reset": "PASS",
+          "mapped_data_and_control": "PASS",
+          "host_to_cpu_to_transaction": "NOT_PROVED",
+          "whole_circuit_unbounded": "NOT_PROVED",
+          "official_retirement_to_event_segments": "NOT_RUN, awaiting count32 whole proof"
+        }
+      }
+    },
+    "crc32": {
+      "original_unloaded_ram_and_unused_core": "FAIL",
+      "normal_cli_to_mapped": "PASS",
+      "cells": 247,
+      "area_um2": 996698.42,
+      "build": {
+        "elapsed_seconds": 4.6,
+        "peak_rss_KiB": 60228,
+        "exit_code": 0
+      },
+      "physical_verilog_sha256": "11f36e4fea65c5411fb779deae11296697d13b8a04f33e64162fc163cfc86a5d",
+      "independent_all_bit_pin_sat": "PASS",
+      "pin_check": {
+        "elapsed_seconds": 11.29,
+        "peak_rss_KiB": 218680,
+        "exit_code": 0
+      },
+      "loads": {
+        "full-bank": {
+          "finite_official_replay": {
+            "firmware_sha256": "18c1f88b62dc82d3f148097f4509858f7facc140d9faf221119615b8e3db6569",
+            "load_image_sha256": "3063b3037f5787398ed2885e6d811a13525c2d28ac3ad48313df4afc446a0c5b",
+            "pins_sha256": "9cfc9a3bb88cc6fef9d839fd981a88fadee958e9e14def3ef054a1df8a44c872",
+            "program": "crc32",
+            "sampled_cycles": 160416,
+            "scope": "finite official BIO waveform, 1 MHz; post-initialization handshakes",
+            "status": "PASS",
+            "transactions": 308
+          },
+          "finite_readback": {
+            "status": "PASS",
+            "core": 0,
+            "bytes_checked": 4096,
+            "scope": "one finite full-image APB readback in official bio-sim"
+          },
+          "macro_load_and_readback": "PASS",
+          "ram_retention_through_host_start": "NOT_PROVED",
+          "cpu_initialized_from_all_host_starts": "NOT_PROVED",
+          "official_operand_sampling": "PASS, shared fixed RTL cone",
+          "cpu_after_effective_reset": "PASS",
+          "mapped_data_and_control": "PASS",
+          "host_to_cpu_to_transaction": "NOT_PROVED",
+          "whole_circuit_unbounded": "NOT_PROVED",
+          "official_retirement_to_event_segments": "NOT_RUN, awaiting count32 whole proof"
+        },
+        "dabao-console": {
+          "finite_official_replay": {
+            "firmware_sha256": "18c1f88b62dc82d3f148097f4509858f7facc140d9faf221119615b8e3db6569",
+            "load_image_sha256": "5b37c5bcc9b0dc344488e50bdccabcaa47131732a2e30da4c1f8874057691fd5",
+            "pins_sha256": "72cab76c919521019431932ddf586ae27de05163c43d8d8f30fee38d5edeef9f",
+            "program": "crc32",
+            "sampled_cycles": 160416,
+            "scope": "finite official BIO waveform, 1 MHz; post-initialization handshakes",
+            "status": "PASS",
+            "transactions": 308
+          },
+          "finite_readback": {
+            "status": "PASS",
+            "core": 0,
+            "bytes_checked": 3840,
+            "scope": "one finite full-image APB readback in official bio-sim"
+          },
+          "macro_load_and_readback": "PASS",
+          "ram_retention_through_host_start": "NOT_PROVED",
+          "cpu_initialized_from_all_host_starts": "NOT_PROVED",
+          "official_operand_sampling": "PASS, shared fixed RTL cone",
+          "cpu_after_effective_reset": "PASS",
+          "mapped_data_and_control": "PASS",
+          "host_to_cpu_to_transaction": "NOT_PROVED",
+          "whole_circuit_unbounded": "NOT_PROVED",
+          "official_retirement_to_event_segments": "NOT_RUN, awaiting count32 whole proof"
+        }
+      }
+    }
+  }
+}

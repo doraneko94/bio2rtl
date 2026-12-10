@@ -1,0 +1,471 @@
+{
+  "python_reference": "dfd4404c62a69fbb31668eb59855832d518548c9",
+  "reference_archive_sha256": "b947584967dbc0fad3254a8530cd6bf6c383d0c0e6080a8cc8390a89427004c8",
+  "native_frontend_sha256": "e8a4974b13e56ac81c6c109d33497b5c0a7db6299cdd59a716ce08c3a32eb05d",
+  "budget_per_cli_stage": {
+    "timeout_s": 1800,
+    "virtual_memory_bytes_per_process": 8589934592
+  },
+  "migration_stage": "Native phase-local state elimination analysis and SystemVerilog/storage lowering",
+  "release_regression": {
+    "elapsed_s": 319.42,
+    "peak_rss_kib": 131456
+  },
+  "c_builds_and_signals": {
+    "elapsed_s": 316.98,
+    "peak_rss_kib": 131456
+  },
+  "timing_note": "The two corpora ran concurrently. Timings and Linux wait4 peak RSS were collected for compile-workspace and final verification separately. The outer 1800 s/8 GiB cap applies to each complete CLI build.",
+  "examples": {
+    "clock_divider_by4": {
+      "shipped_files_byte_identical": 19,
+      "mapped_core": {
+        "count": 12,
+        "by_type": {
+          "AND2_X1": 4,
+          "DEL4": 1,
+          "DFFR": 3,
+          "INV_X1": 1,
+          "NOR2": 1,
+          "OR2": 2
+        },
+        "area_um2": 42862.22
+      },
+      "with_support": {
+        "count": 16,
+        "by_type": {
+          "AND2_X1": 5,
+          "BUF_X4": 1,
+          "DEL4": 1,
+          "DFFR": 3,
+          "INV_X1": 1,
+          "INV_X2": 1,
+          "NAND2": 1,
+          "NOR2": 1,
+          "OR2": 2
+        },
+        "area_um2": 51526.06
+      },
+      "resources": {
+        "compile-workspace": {
+          "elapsed_s": 3.874002,
+          "peak_rss_kib": 23424
+        },
+        "verify-fullchip": {
+          "elapsed_s": 0.011275,
+          "peak_rss_kib": 7924
+        }
+      },
+      "c_generated": {
+        "same_input_reference_files_compared": 19,
+        "same_input_reference_files_with_byte_differences": [],
+        "resources": {
+          "compile-workspace": {
+            "elapsed_s": 3.638347,
+            "peak_rss_kib": 23424
+          },
+          "verify-fullchip": {
+            "elapsed_s": 0.00497,
+            "peak_rss_kib": 7928
+          }
+        },
+        "python_stage_output_sha256": {
+          "25_phase40_analysis": {
+            "analysis.json": "7c11490f1e8ada800b4a1549ebb3dfbb41a3cc609b5286e2d4d84e3a5daa9b3c",
+            "stdout.log": "ffa3518ff0110a55a9787666c9c0526a907b036d6695d9e13d8a5dddc45677cf"
+          },
+          "26_phase40_apply": {
+            "phase40.sv": "f9c0cc0693f61ce16cdcd292ea678f1a49d88d3d5219872601d3c17542fd740f",
+            "phase40.ir.json": "da77c3e77cfd609685049010a44f8b4032809e76825a5e5bc3f185e0fe8fe9bf",
+            "meta.json": "a18109c9e2a3149aa3cbb0d865556c0b78069b705ebf5045d855431017a18e5c",
+            "report.txt": "3f7da57618b20060bca7ad97d4d3795883103de9ac69fcd18598cf3ab82a8141",
+            "stdout.log": "3f7da57618b20060bca7ad97d4d3795883103de9ac69fcd18598cf3ab82a8141"
+          }
+        }
+      },
+      "python_stage_output_sha256": {
+        "25_phase40_analysis": {
+          "analysis.json": "7c11490f1e8ada800b4a1549ebb3dfbb41a3cc609b5286e2d4d84e3a5daa9b3c",
+          "stdout.log": "ffa3518ff0110a55a9787666c9c0526a907b036d6695d9e13d8a5dddc45677cf"
+        },
+        "26_phase40_apply": {
+          "phase40.sv": "f9c0cc0693f61ce16cdcd292ea678f1a49d88d3d5219872601d3c17542fd740f",
+          "phase40.ir.json": "da77c3e77cfd609685049010a44f8b4032809e76825a5e5bc3f185e0fe8fe9bf",
+          "meta.json": "a18109c9e2a3149aa3cbb0d865556c0b78069b705ebf5045d855431017a18e5c",
+          "report.txt": "3f7da57618b20060bca7ad97d4d3795883103de9ac69fcd18598cf3ab82a8141",
+          "stdout.log": "3f7da57618b20060bca7ad97d4d3795883103de9ac69fcd18598cf3ab82a8141"
+        }
+      }
+    },
+    "clock_divider_by4_75pct": {
+      "shipped_files_byte_identical": 19,
+      "mapped_core": {
+        "count": 11,
+        "by_type": {
+          "AND2_X1": 3,
+          "DEL4": 1,
+          "DFFR": 3,
+          "INV_X1": 2,
+          "NOR2": 1,
+          "OR2": 1
+        },
+        "area_um2": 40351.96
+      },
+      "with_support": {
+        "count": 15,
+        "by_type": {
+          "AND2_X1": 4,
+          "BUF_X4": 1,
+          "DEL4": 1,
+          "DFFR": 3,
+          "INV_X1": 2,
+          "INV_X2": 1,
+          "NAND2": 1,
+          "NOR2": 1,
+          "OR2": 1
+        },
+        "area_um2": 49015.8
+      },
+      "resources": {
+        "compile-workspace": {
+          "elapsed_s": 3.569926,
+          "peak_rss_kib": 23424
+        },
+        "verify-fullchip": {
+          "elapsed_s": 0.004601,
+          "peak_rss_kib": 7804
+        }
+      },
+      "c_generated": {
+        "same_input_reference_files_compared": 19,
+        "same_input_reference_files_with_byte_differences": [],
+        "resources": {
+          "compile-workspace": {
+            "elapsed_s": 3.648236,
+            "peak_rss_kib": 23552
+          },
+          "verify-fullchip": {
+            "elapsed_s": 0.004787,
+            "peak_rss_kib": 7936
+          }
+        },
+        "python_stage_output_sha256": {
+          "25_phase40_analysis": {
+            "analysis.json": "7c11490f1e8ada800b4a1549ebb3dfbb41a3cc609b5286e2d4d84e3a5daa9b3c",
+            "stdout.log": "ffa3518ff0110a55a9787666c9c0526a907b036d6695d9e13d8a5dddc45677cf"
+          },
+          "26_phase40_apply": {
+            "phase40.sv": "291c8f69edd78fa8260594ce747ae44032f17dbe8f22f772193786178a969b4e",
+            "phase40.ir.json": "91c1723dcc5d962ccef59ae58a12ca3174ee55ae2d635da2bfec7f05248e8803",
+            "meta.json": "a18109c9e2a3149aa3cbb0d865556c0b78069b705ebf5045d855431017a18e5c",
+            "report.txt": "3f7da57618b20060bca7ad97d4d3795883103de9ac69fcd18598cf3ab82a8141",
+            "stdout.log": "3f7da57618b20060bca7ad97d4d3795883103de9ac69fcd18598cf3ab82a8141"
+          }
+        }
+      },
+      "python_stage_output_sha256": {
+        "25_phase40_analysis": {
+          "analysis.json": "7c11490f1e8ada800b4a1549ebb3dfbb41a3cc609b5286e2d4d84e3a5daa9b3c",
+          "stdout.log": "ffa3518ff0110a55a9787666c9c0526a907b036d6695d9e13d8a5dddc45677cf"
+        },
+        "26_phase40_apply": {
+          "phase40.sv": "291c8f69edd78fa8260594ce747ae44032f17dbe8f22f772193786178a969b4e",
+          "phase40.ir.json": "91c1723dcc5d962ccef59ae58a12ca3174ee55ae2d635da2bfec7f05248e8803",
+          "meta.json": "a18109c9e2a3149aa3cbb0d865556c0b78069b705ebf5045d855431017a18e5c",
+          "report.txt": "3f7da57618b20060bca7ad97d4d3795883103de9ac69fcd18598cf3ab82a8141",
+          "stdout.log": "3f7da57618b20060bca7ad97d4d3795883103de9ac69fcd18598cf3ab82a8141"
+        }
+      }
+    },
+    "i2c_gpio_2bit": {
+      "shipped_files_byte_identical": 21,
+      "mapped_core": {
+        "count": 122,
+        "by_type": {
+          "AND2_X1": 16,
+          "AND3_X1": 14,
+          "AND4_X1": 14,
+          "CLKBUF_X4": 1,
+          "DEL4": 4,
+          "DFFR": 21,
+          "INV_X1": 3,
+          "INV_X4": 1,
+          "MUX2": 15,
+          "NAND2": 2,
+          "NAND3": 3,
+          "NAND4": 1,
+          "NOR2": 1,
+          "NOR3": 5,
+          "OR2": 10,
+          "OR3": 4,
+          "OR4": 1,
+          "XNOR2": 1,
+          "XOR2": 5
+        },
+        "area_um2": 422625.12
+      },
+      "with_support": {
+        "count": 135,
+        "by_type": {
+          "AND2_X1": 18,
+          "AND3_X1": 14,
+          "AND4_X1": 14,
+          "BUF_X1": 3,
+          "BUF_X2": 3,
+          "BUF_X4": 2,
+          "CLKBUF_X4": 1,
+          "DEL4": 4,
+          "DFFR": 21,
+          "INV_X1": 3,
+          "INV_X2": 1,
+          "INV_X4": 1,
+          "MUX2": 15,
+          "NAND2": 4,
+          "NAND3": 3,
+          "NAND4": 1,
+          "NOR2": 1,
+          "NOR3": 5,
+          "OR2": 10,
+          "OR3": 4,
+          "OR4": 1,
+          "XNOR2": 1,
+          "XOR2": 5
+        },
+        "area_um2": 450094.0
+      },
+      "resources": {
+        "compile-workspace": {
+          "elapsed_s": 298.927169,
+          "peak_rss_kib": 131456
+        },
+        "verify-fullchip": {
+          "elapsed_s": 0.02788,
+          "peak_rss_kib": 14208
+        }
+      },
+      "c_generated": {
+        "same_input_reference_files_compared": 21,
+        "same_input_reference_files_with_byte_differences": [
+          "i2c_gpio_2bit.structural.v",
+          "physical_dhir_v18_stage7.json",
+          "GLOBAL_SEMANTIC_MAP_PROOF.json",
+          "SELECTED_PHYSICAL_MAP_PROOF.json",
+          "spice/i2c_gpio_2bit_core.spice",
+          "xschem/i2c_gpio_2bit_core.sch"
+        ],
+        "resources": {
+          "compile-workspace": {
+            "elapsed_s": 301.490872,
+            "peak_rss_kib": 131456
+          },
+          "verify-fullchip": {
+            "elapsed_s": 0.026233,
+            "peak_rss_kib": 14208
+          }
+        },
+        "i2c_control_equivalence": {
+          "status": "PASS",
+          "transitions": 6144,
+          "identical_contracts": 7
+        },
+        "python_stage_output_sha256": {
+          "25_phase40_analysis": {
+            "analysis.json": "82b77da8031a35b6b03df249bc64a767abba963386ea9cbbc5544f5d0f1e9a30",
+            "stdout.log": "d866eaeba5f3a88c28f776b0aa7f5beea67cb5e12f4a28d283ad9c3468edd9de"
+          },
+          "26_phase40_apply": {
+            "phase40.sv": "4970b4b9087e6edf6de2c9596a5b57c620b048619fe8c73feda9fb00ccbd6b57",
+            "phase40.ir.json": "ef45805275ba27ed6e10ae59ac48a457d4c078140e745979990b9fd9e8dc021c",
+            "meta.json": "96f27d2b2eef334363b76d4f7f155d91a5abd92a2586d9115facbbe8b6e890b8",
+            "report.txt": "3446010f67b2c8d2528dae0fbce26d8036934c7a8e3d35522e6b75509487f5b1",
+            "stdout.log": "3446010f67b2c8d2528dae0fbce26d8036934c7a8e3d35522e6b75509487f5b1"
+          }
+        }
+      },
+      "python_stage_output_sha256": {
+        "25_phase40_analysis": {
+          "analysis.json": "82b77da8031a35b6b03df249bc64a767abba963386ea9cbbc5544f5d0f1e9a30",
+          "stdout.log": "d866eaeba5f3a88c28f776b0aa7f5beea67cb5e12f4a28d283ad9c3468edd9de"
+        },
+        "26_phase40_apply": {
+          "phase40.sv": "4970b4b9087e6edf6de2c9596a5b57c620b048619fe8c73feda9fb00ccbd6b57",
+          "phase40.ir.json": "ef45805275ba27ed6e10ae59ac48a457d4c078140e745979990b9fd9e8dc021c",
+          "meta.json": "96f27d2b2eef334363b76d4f7f155d91a5abd92a2586d9115facbbe8b6e890b8",
+          "report.txt": "3446010f67b2c8d2528dae0fbce26d8036934c7a8e3d35522e6b75509487f5b1",
+          "stdout.log": "3446010f67b2c8d2528dae0fbce26d8036934c7a8e3d35522e6b75509487f5b1"
+        }
+      }
+    },
+    "serial_pattern_1101": {
+      "shipped_files_byte_identical": 19,
+      "mapped_core": {
+        "count": 29,
+        "by_type": {
+          "AND2_X1": 11,
+          "AND3_X1": 1,
+          "DEL4": 1,
+          "DFFR": 7,
+          "INV_X1": 2,
+          "NAND2": 1,
+          "NOR2": 3,
+          "OR2": 2,
+          "OR3": 1
+        },
+        "area_um2": 95521.34
+      },
+      "with_support": {
+        "count": 33,
+        "by_type": {
+          "AND2_X1": 12,
+          "AND3_X1": 1,
+          "BUF_X4": 1,
+          "DEL4": 1,
+          "DFFR": 7,
+          "INV_X1": 2,
+          "INV_X2": 1,
+          "NAND2": 2,
+          "NOR2": 3,
+          "OR2": 2,
+          "OR3": 1
+        },
+        "area_um2": 104185.18
+      },
+      "resources": {
+        "compile-workspace": {
+          "elapsed_s": 3.420082,
+          "peak_rss_kib": 23296
+        },
+        "verify-fullchip": {
+          "elapsed_s": 0.00428,
+          "peak_rss_kib": 7992
+        }
+      },
+      "c_generated": {
+        "same_input_reference_files_compared": 19,
+        "same_input_reference_files_with_byte_differences": [],
+        "resources": {
+          "compile-workspace": {
+            "elapsed_s": 3.500048,
+            "peak_rss_kib": 23424
+          },
+          "verify-fullchip": {
+            "elapsed_s": 0.006999,
+            "peak_rss_kib": 7988
+          }
+        },
+        "python_stage_output_sha256": {
+          "25_phase40_analysis": {
+            "analysis.json": "20362075dd9806b39e078b9096f4a6fa6eb779cd872ee1996ebe1a856333e5a8",
+            "stdout.log": "214bc703f0f0c8819725fe0d105f5b931bb9255c9300e00e2e7ef85b8e10d39b"
+          },
+          "26_phase40_apply": {
+            "phase40.sv": "c2af25c606ef67c224daa54a75addf4cfd8ec34aac08cafb926abf5da15d36a2",
+            "phase40.ir.json": "8e4462fd2ddc23997ea414354b0bf7b0ef8bcd81a5a2c72c7772a311aea52a4a",
+            "meta.json": "15b3cbdecfa23e9d87b7a28cc67dac2e8b5ea6d78c92d1051c1f4cea1567b7c6",
+            "report.txt": "3f7da57618b20060bca7ad97d4d3795883103de9ac69fcd18598cf3ab82a8141",
+            "stdout.log": "3f7da57618b20060bca7ad97d4d3795883103de9ac69fcd18598cf3ab82a8141"
+          }
+        }
+      },
+      "python_stage_output_sha256": {
+        "25_phase40_analysis": {
+          "analysis.json": "20362075dd9806b39e078b9096f4a6fa6eb779cd872ee1996ebe1a856333e5a8",
+          "stdout.log": "214bc703f0f0c8819725fe0d105f5b931bb9255c9300e00e2e7ef85b8e10d39b"
+        },
+        "26_phase40_apply": {
+          "phase40.sv": "c2af25c606ef67c224daa54a75addf4cfd8ec34aac08cafb926abf5da15d36a2",
+          "phase40.ir.json": "8e4462fd2ddc23997ea414354b0bf7b0ef8bcd81a5a2c72c7772a311aea52a4a",
+          "meta.json": "15b3cbdecfa23e9d87b7a28cc67dac2e8b5ea6d78c92d1051c1f4cea1567b7c6",
+          "report.txt": "3f7da57618b20060bca7ad97d4d3795883103de9ac69fcd18598cf3ab82a8141",
+          "stdout.log": "3f7da57618b20060bca7ad97d4d3795883103de9ac69fcd18598cf3ab82a8141"
+        }
+      }
+    },
+    "set_after_3_rises": {
+      "shipped_files_byte_identical": 19,
+      "mapped_core": {
+        "count": 16,
+        "by_type": {
+          "AND2_X1": 5,
+          "AND3_X1": 1,
+          "DEL4": 1,
+          "DFFR": 3,
+          "INV_X1": 2,
+          "NOR2": 1,
+          "OR2": 2,
+          "OR3": 1
+        },
+        "area_um2": 51870.36
+      },
+      "with_support": {
+        "count": 20,
+        "by_type": {
+          "AND2_X1": 6,
+          "AND3_X1": 1,
+          "BUF_X4": 1,
+          "DEL4": 1,
+          "DFFR": 3,
+          "INV_X1": 2,
+          "INV_X2": 1,
+          "NAND2": 1,
+          "NOR2": 1,
+          "OR2": 2,
+          "OR3": 1
+        },
+        "area_um2": 60534.2
+      },
+      "resources": {
+        "compile-workspace": {
+          "elapsed_s": 3.65398,
+          "peak_rss_kib": 23296
+        },
+        "verify-fullchip": {
+          "elapsed_s": 0.005142,
+          "peak_rss_kib": 7936
+        }
+      },
+      "c_generated": {
+        "same_input_reference_files_compared": 19,
+        "same_input_reference_files_with_byte_differences": [],
+        "resources": {
+          "compile-workspace": {
+            "elapsed_s": 3.498369,
+            "peak_rss_kib": 23296
+          },
+          "verify-fullchip": {
+            "elapsed_s": 0.005138,
+            "peak_rss_kib": 7936
+          }
+        },
+        "python_stage_output_sha256": {
+          "25_phase40_analysis": {
+            "analysis.json": "20362075dd9806b39e078b9096f4a6fa6eb779cd872ee1996ebe1a856333e5a8",
+            "stdout.log": "214bc703f0f0c8819725fe0d105f5b931bb9255c9300e00e2e7ef85b8e10d39b"
+          },
+          "26_phase40_apply": {
+            "phase40.sv": "c65e97cfe5d085391b8c112504b6b75f495306ddb3a384b46537b72f1f52a780",
+            "phase40.ir.json": "e45ec448deeeb18696cd8dd564a4a8f50e78db6a8edbb8a06f04fce5e2db3980",
+            "meta.json": "acd489cfcb8e3a0a1b9b7163c57106e188e66a78c8c8d04beb26167cc386ab3f",
+            "report.txt": "3f7da57618b20060bca7ad97d4d3795883103de9ac69fcd18598cf3ab82a8141",
+            "stdout.log": "3f7da57618b20060bca7ad97d4d3795883103de9ac69fcd18598cf3ab82a8141"
+          }
+        }
+      },
+      "python_stage_output_sha256": {
+        "25_phase40_analysis": {
+          "analysis.json": "20362075dd9806b39e078b9096f4a6fa6eb779cd872ee1996ebe1a856333e5a8",
+          "stdout.log": "214bc703f0f0c8819725fe0d105f5b931bb9255c9300e00e2e7ef85b8e10d39b"
+        },
+        "26_phase40_apply": {
+          "phase40.sv": "c65e97cfe5d085391b8c112504b6b75f495306ddb3a384b46537b72f1f52a780",
+          "phase40.ir.json": "e45ec448deeeb18696cd8dd564a4a8f50e78db6a8edbb8a06f04fce5e2db3980",
+          "meta.json": "acd489cfcb8e3a0a1b9b7163c57106e188e66a78c8c8d04beb26167cc386ab3f",
+          "report.txt": "3f7da57618b20060bca7ad97d4d3795883103de9ac69fcd18598cf3ab82a8141",
+          "stdout.log": "3f7da57618b20060bca7ad97d4d3795883103de9ac69fcd18598cf3ab82a8141"
+        }
+      }
+    }
+  },
+  "shipped_signal_results": "byte-identical",
+  "c_signal_results": "identical"
+}

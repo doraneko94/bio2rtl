@@ -1,0 +1,615 @@
+{
+  "official_revision": "7e9c9615e1c900c7ddae1c4645a87078b217abc3",
+  "host_preparation": {
+    "status": "PASS",
+    "scope": "Finite independent official pin replay after separate four-core APB preparation; 308 transactions in each of two initializations per wide image with a loaded guard word. No arbitrary-state startup proof.",
+    "programs": 5,
+    "transactions_per_run": 308,
+    "initial_states": [
+      "quiet core1",
+      "core1 pending direction write"
+    ],
+    "clocks_after_starting_prelude": 256,
+    "clocks_after_disabling_cores": 64
+  },
+  "prelude_sha256": "af6916959e8276a8621cc25a5964224293f4feed024c539c74974e91f637aea5",
+  "prelude_bytes": 24,
+  "cpu_proof": {
+    "scope": "Inductive overapproximation of control at instruction read boundaries on an advancing CPU clock with registered local ROM. Data inputs free. Branch choice ranges over all Boolean comparator values admitted by the cube. Checks progress, possible next PCs and each architectural write strobe/address. Each closed boundary also has a SAT obligation for written data and the successor selected by the actual comparator.",
+    "environment": "BIO registered fetch/DMA mux and register-file side effects, initially idle local transaction flops; clock advancing, all DMA data and grant arbitrary. ROM padding policy is recorded by the invoking suite.",
+    "parking": {
+      "max_advancing_clocks_from_core_reset_to_quiescent_loop": 21,
+      "quiescent_self_loops": [
+        16
+      ],
+      "scope": "In the closed loop, any microcycle can be frozen: GPIO, FIFO, events, and Quantum strobes are zero for every admitted state and arbitrary external data. The host must establish the clocked reset and advancing-clock premises."
+    },
+    "data": {
+      "proved_instruction_boundaries": 5,
+      "seconds": 0.252895592,
+      "status": "PASS"
+    },
+    "edges": {
+      "0": [
+        {
+          "branch_choices": [
+            2,
+            2,
+            2,
+            2
+          ],
+          "clocks": 4,
+          "memory_holds": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "to": 4,
+          "writes": [
+            1
+          ]
+        }
+      ],
+      "12": [
+        {
+          "branch_choices": [
+            2,
+            2,
+            2,
+            2
+          ],
+          "clocks": 4,
+          "memory_holds": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "to": 16,
+          "writes": [
+            21
+          ]
+        }
+      ],
+      "16": [
+        {
+          "branch_choices": [
+            2,
+            2,
+            2,
+            2
+          ],
+          "clocks": 4,
+          "memory_holds": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "to": 16,
+          "writes": []
+        }
+      ],
+      "4": [
+        {
+          "branch_choices": [
+            2,
+            2,
+            2,
+            2
+          ],
+          "clocks": 4,
+          "memory_holds": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "to": 8,
+          "writes": [
+            26
+          ]
+        }
+      ],
+      "8": [
+        {
+          "branch_choices": [
+            2,
+            2,
+            2,
+            2
+          ],
+          "clocks": 4,
+          "memory_holds": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "to": 12,
+          "writes": [
+            25
+          ]
+        }
+      ]
+    },
+    "resources": {
+      "seconds": 0.83,
+      "peak_rss_kib": 74880
+    },
+    "elaboration": {
+      "seconds": 10.81,
+      "peak_rss_kib": 69608
+    },
+    "one_clock_negative": "Error: \"a quiet loop within 1 advancing clocks was not established\""
+  },
+  "clocked_reset": {
+    "gpio_fifo_event_reset_strobes": "SAT proved zero under asserted core reset, all previous internal states",
+    "quanta_halt": "Possible even under reset; clock advance also depends on quantum and enable.",
+    "witness": {
+      "signal": [
+        {
+          "name": "resetn",
+          "wave": "04"
+        },
+        {
+          "name": "quanta_halt",
+          "wave": "14"
+        },
+        {
+          "name": "decoded_rs2",
+          "wave": "=4",
+          "data": [
+            "10100",
+            ""
+          ]
+        },
+        {
+          "name": "decoded_rs1",
+          "wave": "=4",
+          "data": [
+            "11110",
+            ""
+          ]
+        }
+      ],
+      "config": {
+        "hscale": 1.25
+      }
+    }
+  },
+  "cases": {
+    "count32": {
+      "quiet": {
+        "official": {
+          "firmware_sha256": "b1b75f9072441e9f1d285113484c4d34b41bc94eef436754bff31f08c80d0506",
+          "pins_sha256": "095a4652a80d57992cf070e3e01b627e118d73a69456d61e4570fd7661cfafbf",
+          "program": "count32",
+          "sampled_cycles": 160416,
+          "scope": "finite official BIO waveform, 1 MHz; post-initialization handshakes",
+          "status": "PASS",
+          "transactions": 308
+        },
+        "clock_counts_core_reset_advancing_stopped_while_enabled": [
+          [
+            0,
+            16,
+            264,
+            0
+          ],
+          [
+            1,
+            16,
+            264,
+            0
+          ],
+          [
+            2,
+            16,
+            264,
+            0
+          ],
+          [
+            3,
+            16,
+            264,
+            0
+          ]
+        ],
+        "resources": {
+          "seconds": 0.99,
+          "peak_rss_kib": 8668
+        },
+        "pins_sha256": "d06be667c443b799f0167979e76345a43fefe261d9f0dc4ce60285f59ae742f2"
+      },
+      "pending": {
+        "official": {
+          "firmware_sha256": "b1b75f9072441e9f1d285113484c4d34b41bc94eef436754bff31f08c80d0506",
+          "pins_sha256": "095a4652a80d57992cf070e3e01b627e118d73a69456d61e4570fd7661cfafbf",
+          "program": "count32",
+          "sampled_cycles": 160416,
+          "scope": "finite official BIO waveform, 1 MHz; post-initialization handshakes",
+          "status": "PASS",
+          "transactions": 308
+        },
+        "clock_counts_core_reset_advancing_stopped_while_enabled": [
+          [
+            0,
+            16,
+            264,
+            0
+          ],
+          [
+            1,
+            16,
+            264,
+            0
+          ],
+          [
+            2,
+            16,
+            264,
+            0
+          ],
+          [
+            3,
+            16,
+            264,
+            0
+          ]
+        ],
+        "resources": {
+          "seconds": 0.86,
+          "peak_rss_kib": 8540
+        },
+        "pins_sha256": "d06be667c443b799f0167979e76345a43fefe261d9f0dc4ce60285f59ae742f2"
+      }
+    },
+    "count64": {
+      "quiet": {
+        "official": {
+          "firmware_sha256": "28c9ae39acd79e9ffb4a33ba10c8ebf2117c583920a1543d0be5bfe11af2991a",
+          "pins_sha256": "0eadb13769234a60658b756b93566d8bf1dd4d9e636c32d7daa0f07d771f8ca5",
+          "program": "count64",
+          "sampled_cycles": 160416,
+          "scope": "finite official BIO waveform, 1 MHz; post-initialization handshakes",
+          "status": "PASS",
+          "transactions": 308
+        },
+        "clock_counts_core_reset_advancing_stopped_while_enabled": [
+          [
+            0,
+            16,
+            264,
+            0
+          ],
+          [
+            1,
+            16,
+            264,
+            0
+          ],
+          [
+            2,
+            16,
+            264,
+            0
+          ],
+          [
+            3,
+            16,
+            264,
+            0
+          ]
+        ],
+        "resources": {
+          "seconds": 0.99,
+          "peak_rss_kib": 8532
+        },
+        "pins_sha256": "29a6859757d1e180b03b72173fe78ca82b7d9e645bfc55fe3d49de76316449f3"
+      },
+      "pending": {
+        "official": {
+          "firmware_sha256": "28c9ae39acd79e9ffb4a33ba10c8ebf2117c583920a1543d0be5bfe11af2991a",
+          "pins_sha256": "0eadb13769234a60658b756b93566d8bf1dd4d9e636c32d7daa0f07d771f8ca5",
+          "program": "count64",
+          "sampled_cycles": 160416,
+          "scope": "finite official BIO waveform, 1 MHz; post-initialization handshakes",
+          "status": "PASS",
+          "transactions": 308
+        },
+        "clock_counts_core_reset_advancing_stopped_while_enabled": [
+          [
+            0,
+            16,
+            264,
+            0
+          ],
+          [
+            1,
+            16,
+            264,
+            0
+          ],
+          [
+            2,
+            16,
+            264,
+            0
+          ],
+          [
+            3,
+            16,
+            264,
+            0
+          ]
+        ],
+        "resources": {
+          "seconds": 0.94,
+          "peak_rss_kib": 8604
+        },
+        "pins_sha256": "29a6859757d1e180b03b72173fe78ca82b7d9e645bfc55fe3d49de76316449f3"
+      }
+    },
+    "count4x8": {
+      "quiet": {
+        "official": {
+          "firmware_sha256": "af4ea11bef3ff7bfd19b8b730f75b99fd53b10b821e100c58be5383bc9c09b53",
+          "pins_sha256": "0d65839c6d7ac3e197bb179e2d814eefd364c1ecce8b9cdd7994dc6b6e33fd09",
+          "program": "count4x8",
+          "sampled_cycles": 160416,
+          "scope": "finite official BIO waveform, 1 MHz; post-initialization handshakes",
+          "status": "PASS",
+          "transactions": 308
+        },
+        "clock_counts_core_reset_advancing_stopped_while_enabled": [
+          [
+            0,
+            16,
+            264,
+            0
+          ],
+          [
+            1,
+            16,
+            264,
+            0
+          ],
+          [
+            2,
+            16,
+            264,
+            0
+          ],
+          [
+            3,
+            16,
+            264,
+            0
+          ]
+        ],
+        "resources": {
+          "seconds": 1.09,
+          "peak_rss_kib": 8664
+        },
+        "pins_sha256": "ebb2dea50c7ec71e9655c55847bd0514ff4cde45742658c37606d178380471ec"
+      },
+      "pending": {
+        "official": {
+          "firmware_sha256": "af4ea11bef3ff7bfd19b8b730f75b99fd53b10b821e100c58be5383bc9c09b53",
+          "pins_sha256": "0d65839c6d7ac3e197bb179e2d814eefd364c1ecce8b9cdd7994dc6b6e33fd09",
+          "program": "count4x8",
+          "sampled_cycles": 160416,
+          "scope": "finite official BIO waveform, 1 MHz; post-initialization handshakes",
+          "status": "PASS",
+          "transactions": 308
+        },
+        "clock_counts_core_reset_advancing_stopped_while_enabled": [
+          [
+            0,
+            16,
+            264,
+            0
+          ],
+          [
+            1,
+            16,
+            264,
+            0
+          ],
+          [
+            2,
+            16,
+            264,
+            0
+          ],
+          [
+            3,
+            16,
+            264,
+            0
+          ]
+        ],
+        "resources": {
+          "seconds": 0.95,
+          "peak_rss_kib": 8540
+        },
+        "pins_sha256": "ebb2dea50c7ec71e9655c55847bd0514ff4cde45742658c37606d178380471ec"
+      }
+    },
+    "shift32": {
+      "quiet": {
+        "official": {
+          "firmware_sha256": "9a54e2d32218806531108acd56464adfe5b6a8e18c1607f3200af2d6506d2f87",
+          "pins_sha256": "6ee667a6bf5c2ea58f94ddf8a06465b4770ac70d6e7d0870947f4f9d683e9efc",
+          "program": "shift32",
+          "sampled_cycles": 160416,
+          "scope": "finite official BIO waveform, 1 MHz; post-initialization handshakes",
+          "status": "PASS",
+          "transactions": 308
+        },
+        "clock_counts_core_reset_advancing_stopped_while_enabled": [
+          [
+            0,
+            16,
+            264,
+            0
+          ],
+          [
+            1,
+            16,
+            264,
+            0
+          ],
+          [
+            2,
+            16,
+            264,
+            0
+          ],
+          [
+            3,
+            16,
+            264,
+            0
+          ]
+        ],
+        "resources": {
+          "seconds": 1.0,
+          "peak_rss_kib": 8600
+        },
+        "pins_sha256": "86a47fcdcb1bc95b5970921605baead9cc0014352d52ec437a860066114a0ece"
+      },
+      "pending": {
+        "official": {
+          "firmware_sha256": "9a54e2d32218806531108acd56464adfe5b6a8e18c1607f3200af2d6506d2f87",
+          "pins_sha256": "6ee667a6bf5c2ea58f94ddf8a06465b4770ac70d6e7d0870947f4f9d683e9efc",
+          "program": "shift32",
+          "sampled_cycles": 160416,
+          "scope": "finite official BIO waveform, 1 MHz; post-initialization handshakes",
+          "status": "PASS",
+          "transactions": 308
+        },
+        "clock_counts_core_reset_advancing_stopped_while_enabled": [
+          [
+            0,
+            16,
+            264,
+            0
+          ],
+          [
+            1,
+            16,
+            264,
+            0
+          ],
+          [
+            2,
+            16,
+            264,
+            0
+          ],
+          [
+            3,
+            16,
+            264,
+            0
+          ]
+        ],
+        "resources": {
+          "seconds": 1.04,
+          "peak_rss_kib": 8532
+        },
+        "pins_sha256": "86a47fcdcb1bc95b5970921605baead9cc0014352d52ec437a860066114a0ece"
+      }
+    },
+    "crc32": {
+      "quiet": {
+        "official": {
+          "firmware_sha256": "86002ce08e639c47d29e98e70e029f2eb4ea7b4a6b3e6aff610e282922fb2a93",
+          "pins_sha256": "2b5f12ae8e6f36b880c73d63c10c23523f737ce69d09724db8388d94c35f8bf7",
+          "program": "crc32",
+          "sampled_cycles": 160416,
+          "scope": "finite official BIO waveform, 1 MHz; post-initialization handshakes",
+          "status": "PASS",
+          "transactions": 308
+        },
+        "clock_counts_core_reset_advancing_stopped_while_enabled": [
+          [
+            0,
+            16,
+            264,
+            0
+          ],
+          [
+            1,
+            16,
+            264,
+            0
+          ],
+          [
+            2,
+            16,
+            264,
+            0
+          ],
+          [
+            3,
+            16,
+            264,
+            0
+          ]
+        ],
+        "resources": {
+          "seconds": 1.02,
+          "peak_rss_kib": 8540
+        },
+        "pins_sha256": "5686d38803712077ece205a280a1c5daf854e1eee59780bfdf1b654add7f17b6"
+      },
+      "pending": {
+        "official": {
+          "firmware_sha256": "86002ce08e639c47d29e98e70e029f2eb4ea7b4a6b3e6aff610e282922fb2a93",
+          "pins_sha256": "2b5f12ae8e6f36b880c73d63c10c23523f737ce69d09724db8388d94c35f8bf7",
+          "program": "crc32",
+          "sampled_cycles": 160416,
+          "scope": "finite official BIO waveform, 1 MHz; post-initialization handshakes",
+          "status": "PASS",
+          "transactions": 308
+        },
+        "clock_counts_core_reset_advancing_stopped_while_enabled": [
+          [
+            0,
+            16,
+            264,
+            0
+          ],
+          [
+            1,
+            16,
+            264,
+            0
+          ],
+          [
+            2,
+            16,
+            264,
+            0
+          ],
+          [
+            3,
+            16,
+            264,
+            0
+          ]
+        ],
+        "resources": {
+          "seconds": 1.06,
+          "peak_rss_kib": 8536
+        },
+        "pins_sha256": "5686d38803712077ece205a280a1c5daf854e1eee59780bfdf1b654add7f17b6"
+      }
+    }
+  },
+  "whole_chip_arbitrary_length": "NOT_PROVED under this alternative host procedure. Proved loop entry from a clocked core reset and uninterrupted execution with idle memory handshake. Ten complete chip replays exercise the actual external reset/load/start. The original two independent startup conditions remain FAIL."
+}

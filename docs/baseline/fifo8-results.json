@@ -1,0 +1,183 @@
+{
+  "official_bio_sim": "7e9c9615e1c900c7ddae1c4645a87078b217abc3",
+  "physical_timing": "NOT_TESTED",
+  "scope": "Initialized sampled operation, no power-on equivalence. Analog timing not characterized. RSS is peak per command tree as reported by GNU time.",
+  "cases": {
+    "fifo8-indexed": {
+      "program_sha256": "00d42260901c2cb34dcec569cc445e2f2d46e5f4eefe7522c12a210adc0b5b33",
+      "cells": 5099,
+      "area_um2": 16968255.84,
+      "sample_period_clocks": 512,
+      "reference_hz": 1000000,
+      "compile": {
+        "seconds": 97.98,
+        "peak_rss_kib": 318036
+      },
+      "per_layout": {
+        "full-bank": {
+          "levels": {
+            "L1": "PASS",
+            "L2": "PASS",
+            "L3": "PASS",
+            "L4": "UNKNOWN"
+          },
+          "wait_bound": 309,
+          "loop_pcs": 102,
+          "cpu_proof": {
+            "seconds": 14.78,
+            "peak_rss_kib": 77056
+          },
+          "composition": {
+            "seconds": 156.69,
+            "peak_rss_kib": 239120
+          },
+          "finite_simulation": {
+            "blocked_pop": 165,
+            "blocked_push": 204,
+            "pops": 286,
+            "pushes": 294,
+            "samples": 900,
+            "simultaneous_full": 198,
+            "status": "PASS"
+          },
+          "simulation_cost": {
+            "seconds": 3.63,
+            "peak_rss_kib": 5376
+          }
+        },
+        "dabao-console": {
+          "levels": {
+            "L1": "PASS",
+            "L2": "PASS",
+            "L3": "PASS",
+            "L4": "UNKNOWN"
+          },
+          "wait_bound": 309,
+          "loop_pcs": 102,
+          "cpu_proof": {
+            "seconds": 13.37,
+            "peak_rss_kib": 77440
+          },
+          "composition": {
+            "seconds": 116.71,
+            "peak_rss_kib": 237968
+          },
+          "finite_simulation": {
+            "blocked_pop": 165,
+            "blocked_push": 204,
+            "pops": 286,
+            "pushes": 294,
+            "samples": 900,
+            "simultaneous_full": 198,
+            "status": "PASS"
+          },
+          "simulation_cost": {
+            "seconds": 3.58,
+            "peak_rss_kib": 5316
+          }
+        }
+      },
+      "area_comparison": {
+        "generated": {
+          "area_um2": 16968255.84,
+          "by_destination": {
+            "functional_state": {
+              "area_um2": 7181421.92,
+              "count": 1877
+            },
+            "gpio": {
+              "area_um2": 208301.5,
+              "count": 55
+            },
+            "sample_timebase": {
+              "area_um2": 81649.18,
+              "count": 28
+            },
+            "shared": {
+              "area_um2": 6845610.48,
+              "count": 2718
+            },
+            "storage": {
+              "area_um2": 2651272.76,
+              "count": 421
+            }
+          },
+          "by_type": {
+            "AND2_X1": 843,
+            "DFFR": 421,
+            "INV_X1": 17,
+            "MUX2": 2153,
+            "OR2": 962,
+            "XOR2": 703
+          },
+          "count": 5099,
+          "netlist_sha256": "43c6f196d01cfa30527f16327233cd97520fe3e90b68bfa2e40e4a63898afeb4"
+        },
+        "handwritten": {
+          "area_um2": 7520732.7,
+          "by_destination": {
+            "functional_state": {
+              "area_um2": 3471270.16,
+              "count": 901
+            },
+            "gpio": {
+              "area_um2": 203969.58,
+              "count": 53
+            },
+            "sample_timebase": {
+              "area_um2": 46662.04,
+              "count": 19
+            },
+            "shared": {
+              "area_um2": 1323889.84,
+              "count": 554
+            },
+            "storage": {
+              "area_um2": 2474941.08,
+              "count": 393
+            }
+          },
+          "by_type": {
+            "AND2_X1": 245,
+            "DFFR": 393,
+            "INV_X1": 9,
+            "MUX2": 996,
+            "OR2": 238,
+            "XOR2": 39
+          },
+          "count": 1920,
+          "netlist_sha256": "d896395de1cd28530b1e738516711eac94cf17c0e0e36fd492c5d22e22ab50ca"
+        },
+        "scope": "Same vector GPIO, output enables, external reset/time reference, synth -noabc and TR-1um techmap. Sequential cells are storage, including embedded reset. Combinational cells are attributed to the register D or pad output cones they feed. Shared logic counted once; functional_state includes arithmetic and protocol logic."
+      },
+      "native_fifo_component": {
+        "status": "PASS",
+        "scope": "official regfifo component at effective clock edges",
+        "ram_words": 8,
+        "word_bits": 32,
+        "max_accepted_unread": 9,
+        "reset_base": "UNSAT",
+        "control_induction": "UNSAT",
+        "arbitrary_old_position_induction": "UNSAT",
+        "new_tail_induction": "UNSAT",
+        "wrong_head": "SAT",
+        "reach_full_wrap_and_drain": "SAT"
+      },
+      "native_fifo_smt_cost": {
+        "seconds": 0.33,
+        "peak_rss_kib": 41996
+      },
+      "logical_rank_induction": {
+        "status": "PASS",
+        "solver": {
+          "seconds": 1.93,
+          "peak_rss_kib": 45284
+        },
+        "data_bits": 32,
+        "storage_bits": 256,
+        "successful_queries": 2,
+        "wrong_rank": "SAT"
+      }
+    }
+  }
+}

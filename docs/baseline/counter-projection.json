@@ -1,0 +1,277 @@
+{
+  "compared_output_ports": 323,
+  "count_bits": 30,
+  "elaboration_seconds": 3.43258024,
+  "elaboration_sha256": "22244b1f000f09082f0b7deb49be78a4f69c2fe2d4f7cfee783ee4b7adfb1c2a",
+  "guard_witness": {
+    "signal": [
+      {
+        "name": "selected",
+        "wave": "14"
+      },
+      {
+        "name": "safe",
+        "wave": "14"
+      },
+      {
+        "name": "different",
+        "wave": "04"
+      },
+      {
+        "name": "B",
+        "wave": "=4",
+        "data": [
+          "000000000000000000000000000000",
+          ""
+        ]
+      },
+      {
+        "name": "A",
+        "wave": "=4",
+        "data": [
+          "000000000000000000000000000001",
+          ""
+        ]
+      }
+    ],
+    "config": {
+      "hscale": 7.5
+    }
+  },
+  "miter_sha256": "09e78cd94a4bfa2ac108ef3f131abc8170265ed932a5628852e855c69e57c017",
+  "official_revision": "7e9c9615e1c900c7ddae1c4645a87078b217abc3",
+  "property": "For arbitrary common current storage and external inputs admitted by the bridge guard, arbitrary x31 counts agree on every exposed combinational output and every retained flop input, clock and reset of the elaborated core.",
+  "sat_seconds": 5.9172964,
+  "scope": "Pinned two-state picorv32 and BIO register file. Stopped-core checkpoint keys, host state, whole-chip reset and raw pad canonicalization need separate proofs.",
+  "shared_input_ports": 154,
+  "solver": "Yosys 0.9 (git sha1 1979e0b)",
+  "status": "PASS",
+  "unguarded_difference": {
+    "signal": [
+      {
+        "name": "selected",
+        "wave": "14"
+      },
+      {
+        "name": "safe",
+        "wave": "04"
+      },
+      {
+        "name": "different",
+        "wave": "14"
+      },
+      {
+        "name": "B",
+        "wave": "=4",
+        "data": [
+          "000000000000000000000000000000",
+          ""
+        ]
+      },
+      {
+        "name": "A",
+        "wave": "=4",
+        "data": [
+          "000000000000000000000000000001",
+          ""
+        ]
+      }
+    ],
+    "config": {
+      "hscale": 7.5
+    }
+  },
+  "wall_seconds": 9.56,
+  "peak_rss_kib": 47272,
+  "solver_exit": 0,
+  "bridge_sha256": "fdf2f8b4edc9a4c901d99fd8745eb6c7727ce71928e51d0886614b3995bc81fe",
+  "projected_gpio_regressions": {
+    "sync1": {
+      "status": "PASS",
+      "firmware_sha256": "f1fe082e675946c5945181bf377ed91b6c34c64658e91dd77255c901a0e447b6",
+      "reference_bridge_sha256": "4298a19bbd0a96c4beaa33410a187803294533f9b7c70e3c321cf882e58a0b0e",
+      "reference_states": 604261,
+      "reference_transitions": 2397298,
+      "quotient_check": {
+        "constant_low_period_half_clocks": 144,
+        "constant_low_prefix_half_clocks": 1501,
+        "observable_classes": 2193,
+        "reachable_checkpoints": 604261,
+        "transition_slots_checked": 2417044
+      },
+      "stage_seconds": {
+        "mapped_product": 19.782936567,
+        "partition_refinement": 0.973164627,
+        "quotient_check": 0.089854831,
+        "reference_startup_and_exploration": 515.455527065,
+        "specialization_and_cell_mapping": 0.067363732
+      },
+      "mapped_product_transitions": 32120,
+      "full_rtl_projection_proof": "NOT_PROVED",
+      "direct_replay": "DIRECT PASS 12 65952",
+      "wall_seconds": 538.3,
+      "peak_rss_kib": 256868.0,
+      "exit_code": 0.0
+    },
+    "sync2": {
+      "status": "PASS",
+      "firmware_sha256": "f1fe082e675946c5945181bf377ed91b6c34c64658e91dd77255c901a0e447b6",
+      "reference_bridge_sha256": "4298a19bbd0a96c4beaa33410a187803294533f9b7c70e3c321cf882e58a0b0e",
+      "reference_states": 612825,
+      "reference_transitions": 2430922,
+      "quotient_check": {
+        "constant_low_period_half_clocks": 144,
+        "constant_low_prefix_half_clocks": 1501,
+        "observable_classes": 1853,
+        "reachable_checkpoints": 612825,
+        "transition_slots_checked": 2451300
+      },
+      "stage_seconds": {
+        "mapped_product": 11.147758166,
+        "partition_refinement": 0.413502569,
+        "quotient_check": 0.040916982,
+        "reference_startup_and_exploration": 524.233694397,
+        "specialization_and_cell_mapping": 0.014869356
+      },
+      "mapped_product_transitions": 28084,
+      "full_rtl_projection_proof": "NOT_PROVED",
+      "direct_replay": "DIRECT PASS 12 65952",
+      "wall_seconds": 536.78,
+      "peak_rss_kib": 256772.0,
+      "exit_code": 0.0
+    },
+    "divider": {
+      "status": "PASS",
+      "firmware_sha256": "df0f0399b3d4580861a1b88b9827ed78f4092cda5faa9608635904049efc0d79",
+      "reference_bridge_sha256": "4298a19bbd0a96c4beaa33410a187803294533f9b7c70e3c321cf882e58a0b0e",
+      "reference_states": 1977825,
+      "reference_transitions": 7887850,
+      "quotient_check": {
+        "constant_low_period_half_clocks": 32,
+        "constant_low_prefix_half_clocks": 1709,
+        "observable_classes": 2441,
+        "reachable_checkpoints": 1977825,
+        "transition_slots_checked": 7911300
+      },
+      "stage_seconds": {
+        "mapped_product": 4.8227056059999995,
+        "partition_refinement": 0.981955378,
+        "quotient_check": 0.171653537,
+        "reference_startup_and_exploration": 1240.584812887,
+        "specialization_and_cell_mapping": 0.015093914
+      },
+      "mapped_product_transitions": 35932,
+      "full_rtl_projection_proof": "NOT_PROVED",
+      "direct_replay": "DIRECT PASS 12 68256",
+      "wall_seconds": 1247.31,
+      "peak_rss_kib": 989604.0,
+      "exit_code": 0.0
+    },
+    "three": {
+      "status": "PASS",
+      "firmware_sha256": "fe68b9f66fe85444332aa0461e241352b97590f7ac27220ac023b020f2f428fb",
+      "reference_bridge_sha256": "4298a19bbd0a96c4beaa33410a187803294533f9b7c70e3c321cf882e58a0b0e",
+      "reference_states": 47685,
+      "reference_transitions": 95370,
+      "quotient_check": {
+        "constant_low_period_half_clocks": 512,
+        "constant_low_prefix_half_clocks": 293,
+        "observable_classes": 2361,
+        "reachable_checkpoints": 47685,
+        "transition_slots_checked": 190740
+      },
+      "stage_seconds": {
+        "mapped_product": 8.111222277,
+        "partition_refinement": 0.027432324,
+        "quotient_check": 0.001774658,
+        "reference_startup_and_exploration": 20.863159439,
+        "specialization_and_cell_mapping": 0.018556836
+      },
+      "mapped_product_transitions": 52646,
+      "full_rtl_projection_proof": "NOT_PROVED",
+      "direct_replay": "DIRECT PASS 12 196608",
+      "wall_seconds": 29.08,
+      "peak_rss_kib": 257160.0,
+      "exit_code": 0.0
+    },
+    "four": {
+      "status": "PASS",
+      "firmware_sha256": "404cf7794120120ee281183294920b7b783b0884eaaf3272fa11f3423a7f447a",
+      "reference_bridge_sha256": "4298a19bbd0a96c4beaa33410a187803294533f9b7c70e3c321cf882e58a0b0e",
+      "reference_states": 67525,
+      "reference_transitions": 135050,
+      "quotient_check": {
+        "constant_low_period_half_clocks": 384,
+        "constant_low_prefix_half_clocks": 229,
+        "observable_classes": 2169,
+        "reachable_checkpoints": 67525,
+        "transition_slots_checked": 270100
+      },
+      "stage_seconds": {
+        "mapped_product": 8.00750322,
+        "partition_refinement": 0.040277124,
+        "quotient_check": 0.003119388,
+        "reference_startup_and_exploration": 27.067408675,
+        "specialization_and_cell_mapping": 0.047844592
+      },
+      "mapped_product_transitions": 25766,
+      "full_rtl_projection_proof": "NOT_PROVED",
+      "direct_replay": "DIRECT PASS 12 196608",
+      "wall_seconds": 35.23,
+      "peak_rss_kib": 256932.0,
+      "exit_code": 0.0
+    },
+    "sixteen": {
+      "status": "PASS",
+      "firmware_sha256": "09f096845912509143421ca47fc5946c3fb368e07add47ed374a6bd1a9ec4b95",
+      "reference_bridge_sha256": "4298a19bbd0a96c4beaa33410a187803294533f9b7c70e3c321cf882e58a0b0e",
+      "reference_states": 89861,
+      "reference_transitions": 179722,
+      "quotient_check": {
+        "constant_low_period_half_clocks": 512,
+        "constant_low_prefix_half_clocks": 293,
+        "observable_classes": 9017,
+        "reachable_checkpoints": 89861,
+        "transition_slots_checked": 359444
+      },
+      "stage_seconds": {
+        "mapped_product": 17.968741889,
+        "partition_refinement": 0.261212473,
+        "quotient_check": 0.019031077,
+        "reference_startup_and_exploration": 45.588465504,
+        "specialization_and_cell_mapping": 0.193646891
+      },
+      "mapped_product_transitions": 107942,
+      "full_rtl_projection_proof": "NOT_PROVED",
+      "direct_replay": "DIRECT PASS 12 196608",
+      "wall_seconds": 64.15,
+      "peak_rss_kib": 256004.0,
+      "exit_code": 0.0
+    }
+  },
+  "shared_guard_divider_replay": {
+    "status": "PASS",
+    "firmware_sha256": "df0f0399b3d4580861a1b88b9827ed78f4092cda5faa9608635904049efc0d79",
+    "reference_bridge_sha256": "fdf2f8b4edc9a4c901d99fd8745eb6c7727ce71928e51d0886614b3995bc81fe",
+    "reference_states": 1977825,
+    "reference_transitions": 7887850,
+    "stage_seconds": {
+      "mapped_product": 5.682269938,
+      "partition_refinement": 0.774292561,
+      "quotient_check": 0.159933205,
+      "reference_startup_and_exploration": 1086.426073398,
+      "specialization_and_cell_mapping": 0.016744239
+    },
+    "full_rtl_projection_proof": "NOT_PROVED",
+    "verilog_sha256": "a52e80e5cb6def2793a1d3665c4a61aa68ad7c514d5c9cca11ed375a71d5d3af",
+    "quotient_check": {
+      "constant_low_period_half_clocks": 32,
+      "constant_low_prefix_half_clocks": 1709,
+      "observable_classes": 2441,
+      "reachable_checkpoints": 1977825,
+      "transition_slots_checked": 7911300
+    },
+    "wall_seconds": 1094.0,
+    "peak_rss_kib": 989320
+  }
+}

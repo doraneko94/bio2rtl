@@ -1,0 +1,1067 @@
+{
+  "schema": "bio2rtl-corrected-startup-pins-v1",
+  "official_revision": "7e9c9615e1c900c7ddae1c4645a87078b217abc3",
+  "historical_baseline": "bio-pin-counterexamples.json",
+  "observation": "Every sampled fclk after the original start APB transaction. High impedance is an undriven output enable. Values under OE=0 are ignored.",
+  "corrected_cases": {
+    "clock_divider_by4/tick-1-100MHz": {
+      "bio_fclk_hz": 100000000,
+      "comparison": "digital GPIO output enable and driven value sampled after every fclk",
+      "final_sample": {
+        "bio": {
+          "gpio_oe": 262144,
+          "gpio_out": 262144
+        },
+        "different_gpio_mask": 0,
+        "external_levels": 0,
+        "fclk_cycle_after_start_apb": 260000,
+        "mapped": {
+          "gpio_oe": 262144,
+          "gpio_out": 262144
+        }
+      },
+      "firmware_sha256": "df0f0399b3d4580861a1b88b9827ed78f4092cda5faa9608635904049efc0d79",
+      "first_difference": {
+        "bio": {
+          "gpio_oe": 0,
+          "gpio_out": 0
+        },
+        "different_gpio_mask": 262144,
+        "external_levels": 0,
+        "fclk_cycle_after_start_apb": 1,
+        "mapped": {
+          "gpio_oe": 262144,
+          "gpio_out": 0
+        }
+      },
+      "first_value_difference_while_both_driving": {
+        "bio": {
+          "gpio_oe": 262144,
+          "gpio_out": 0
+        },
+        "different_gpio_mask": 262144,
+        "external_levels": 65536,
+        "fclk_cycle_after_start_apb": 125601,
+        "mapped": {
+          "gpio_oe": 262144,
+          "gpio_out": 262144
+        }
+      },
+      "historical_listing": false,
+      "input_dis_sha256": "2b9e716aa0f85041089dde80ad4c01a970a64b1dae58cf59224172aaca485a49",
+      "mismatch_samples": 216,
+      "observed_mask": 327680,
+      "pad_bindings_sha256": "1658ec3dbe4de168ee83e770fcfd01051f1eee73ed55f62959f9178d4a437f2f",
+      "project": "clock_divider_by4",
+      "reference_executable_sha256": "b4e428377bfa1b5266dedd41ddfadc946af66fe6d79c51a88e27e2a7eb808c8d",
+      "sample_period_ps": 10000,
+      "samples_compared": 260000,
+      "status": "FAIL",
+      "stimulus_sha256": "3f85bb4cf6e014fe03af95ed6d2ca71ea006c8ef59470061e463033c27516932",
+      "structural_v_sha256": "fee5c5ac12b1f97752ef211ba852a96932603d7c18f6d43fa830f4a052da597d",
+      "trace_csv_sha256": "3297c86726bed9245ff4bd98612fb6288bfe2d637a85db977e8612fa5967cd98",
+      "zero_filled_image_ranges": [],
+      "direction_mismatch_cycles": 57,
+      "value_mismatch_cycles_while_both_driving": 159,
+      "wall_seconds": 3.36,
+      "peak_rss_kib": 256984
+    },
+    "clock_divider_by4/tick-1-1MHz": {
+      "bio_fclk_hz": 1000000,
+      "comparison": "digital GPIO output enable and driven value sampled after every fclk",
+      "final_sample": {
+        "bio": {
+          "gpio_oe": 262144,
+          "gpio_out": 262144
+        },
+        "different_gpio_mask": 0,
+        "external_levels": 0,
+        "fclk_cycle_after_start_apb": 2600,
+        "mapped": {
+          "gpio_oe": 262144,
+          "gpio_out": 262144
+        }
+      },
+      "firmware_sha256": "df0f0399b3d4580861a1b88b9827ed78f4092cda5faa9608635904049efc0d79",
+      "first_difference": {
+        "bio": {
+          "gpio_oe": 0,
+          "gpio_out": 0
+        },
+        "different_gpio_mask": 262144,
+        "external_levels": 0,
+        "fclk_cycle_after_start_apb": 1,
+        "mapped": {
+          "gpio_oe": 262144,
+          "gpio_out": 0
+        }
+      },
+      "first_value_difference_while_both_driving": {
+        "bio": {
+          "gpio_oe": 262144,
+          "gpio_out": 0
+        },
+        "different_gpio_mask": 262144,
+        "external_levels": 65536,
+        "fclk_cycle_after_start_apb": 1257,
+        "mapped": {
+          "gpio_oe": 262144,
+          "gpio_out": 262144
+        }
+      },
+      "historical_listing": false,
+      "input_dis_sha256": "2b9e716aa0f85041089dde80ad4c01a970a64b1dae58cf59224172aaca485a49",
+      "mismatch_samples": 613,
+      "observed_mask": 327680,
+      "pad_bindings_sha256": "1658ec3dbe4de168ee83e770fcfd01051f1eee73ed55f62959f9178d4a437f2f",
+      "project": "clock_divider_by4",
+      "reference_executable_sha256": "b4e428377bfa1b5266dedd41ddfadc946af66fe6d79c51a88e27e2a7eb808c8d",
+      "sample_period_ps": 1000000,
+      "samples_compared": 2600,
+      "status": "FAIL",
+      "stimulus_sha256": "3f85bb4cf6e014fe03af95ed6d2ca71ea006c8ef59470061e463033c27516932",
+      "structural_v_sha256": "fee5c5ac12b1f97752ef211ba852a96932603d7c18f6d43fa830f4a052da597d",
+      "trace_csv_sha256": "645c8255ff13321f27ba35b2da9cf754e90d546befc66b7c97b6bf8c44fcd80b",
+      "zero_filled_image_ranges": [],
+      "direction_mismatch_cycles": 57,
+      "value_mismatch_cycles_while_both_driving": 556,
+      "wall_seconds": 2.54,
+      "peak_rss_kib": 256748
+    },
+    "clock_divider_by4/tick-128-1MHz": {
+      "bio_fclk_hz": 1000000,
+      "comparison": "digital GPIO output enable and driven value sampled after every fclk",
+      "final_sample": {
+        "bio": {
+          "gpio_oe": 262144,
+          "gpio_out": 262144
+        },
+        "different_gpio_mask": 0,
+        "external_levels": 0,
+        "fclk_cycle_after_start_apb": 2600,
+        "mapped": {
+          "gpio_oe": 262144,
+          "gpio_out": 262144
+        }
+      },
+      "firmware_sha256": "df0f0399b3d4580861a1b88b9827ed78f4092cda5faa9608635904049efc0d79",
+      "first_difference": {
+        "bio": {
+          "gpio_oe": 0,
+          "gpio_out": 0
+        },
+        "different_gpio_mask": 262144,
+        "external_levels": 0,
+        "fclk_cycle_after_start_apb": 1,
+        "mapped": {
+          "gpio_oe": 262144,
+          "gpio_out": 0
+        }
+      },
+      "first_value_difference_while_both_driving": {
+        "bio": {
+          "gpio_oe": 262144,
+          "gpio_out": 0
+        },
+        "different_gpio_mask": 262144,
+        "external_levels": 65536,
+        "fclk_cycle_after_start_apb": 1257,
+        "mapped": {
+          "gpio_oe": 262144,
+          "gpio_out": 262144
+        }
+      },
+      "historical_listing": false,
+      "input_dis_sha256": "2b9e716aa0f85041089dde80ad4c01a970a64b1dae58cf59224172aaca485a49",
+      "mismatch_samples": 208,
+      "observed_mask": 327680,
+      "pad_bindings_sha256": "1658ec3dbe4de168ee83e770fcfd01051f1eee73ed55f62959f9178d4a437f2f",
+      "project": "clock_divider_by4",
+      "reference_executable_sha256": "b4e428377bfa1b5266dedd41ddfadc946af66fe6d79c51a88e27e2a7eb808c8d",
+      "sample_period_ps": 1000000,
+      "samples_compared": 2600,
+      "status": "FAIL",
+      "stimulus_sha256": "9f8c5f40322d1c3b5d87b4e14ce795f101c73818547069a63e57ebec2baa4275",
+      "structural_v_sha256": "fee5c5ac12b1f97752ef211ba852a96932603d7c18f6d43fa830f4a052da597d",
+      "trace_csv_sha256": "70cfc9548e6c21e417833c454d22cfe1cb1d0d5a874a654f9c20c3b6b9fb33e2",
+      "zero_filled_image_ranges": [],
+      "direction_mismatch_cycles": 57,
+      "value_mismatch_cycles_while_both_driving": 151,
+      "wall_seconds": 2.33,
+      "peak_rss_kib": 257208
+    },
+    "clock_divider_by4_75pct/tick-1-100MHz": {
+      "bio_fclk_hz": 100000000,
+      "comparison": "digital GPIO output enable and driven value sampled after every fclk",
+      "final_sample": {
+        "bio": {
+          "gpio_oe": 262144,
+          "gpio_out": 262144
+        },
+        "different_gpio_mask": 0,
+        "external_levels": 0,
+        "fclk_cycle_after_start_apb": 260000,
+        "mapped": {
+          "gpio_oe": 262144,
+          "gpio_out": 262144
+        }
+      },
+      "firmware_sha256": "b5904131d9986c328642ccef7013ee0bed2494fcf77997e47bfa9f9b53eff280",
+      "first_difference": {
+        "bio": {
+          "gpio_oe": 0,
+          "gpio_out": 0
+        },
+        "different_gpio_mask": 262144,
+        "external_levels": 0,
+        "fclk_cycle_after_start_apb": 1,
+        "mapped": {
+          "gpio_oe": 262144,
+          "gpio_out": 0
+        }
+      },
+      "first_value_difference_while_both_driving": {
+        "bio": {
+          "gpio_oe": 262144,
+          "gpio_out": 0
+        },
+        "different_gpio_mask": 262144,
+        "external_levels": 65536,
+        "fclk_cycle_after_start_apb": 151201,
+        "mapped": {
+          "gpio_oe": 262144,
+          "gpio_out": 262144
+        }
+      },
+      "historical_listing": false,
+      "input_dis_sha256": "f26d34f34aff3840cb1770803952c32c901ed1708e3c00386a040473d414b5ac",
+      "mismatch_samples": 110,
+      "observed_mask": 327680,
+      "pad_bindings_sha256": "1658ec3dbe4de168ee83e770fcfd01051f1eee73ed55f62959f9178d4a437f2f",
+      "project": "clock_divider_by4_75pct",
+      "reference_executable_sha256": "b4e428377bfa1b5266dedd41ddfadc946af66fe6d79c51a88e27e2a7eb808c8d",
+      "sample_period_ps": 10000,
+      "samples_compared": 260000,
+      "status": "FAIL",
+      "stimulus_sha256": "3f85bb4cf6e014fe03af95ed6d2ca71ea006c8ef59470061e463033c27516932",
+      "structural_v_sha256": "5914fdd5353e9c191460d6fb9409950f6aef667295d5f1ee16b8eef5b35ffb6d",
+      "trace_csv_sha256": "68ae36cd2276205eea0c01a481cf4c1b21ec38638b1f412c24a9790653f9edb9",
+      "zero_filled_image_ranges": [],
+      "direction_mismatch_cycles": 57,
+      "value_mismatch_cycles_while_both_driving": 53,
+      "wall_seconds": 2.91,
+      "peak_rss_kib": 256960
+    },
+    "clock_divider_by4_75pct/tick-1-1MHz": {
+      "bio_fclk_hz": 1000000,
+      "comparison": "digital GPIO output enable and driven value sampled after every fclk",
+      "final_sample": {
+        "bio": {
+          "gpio_oe": 262144,
+          "gpio_out": 0
+        },
+        "different_gpio_mask": 262144,
+        "external_levels": 0,
+        "fclk_cycle_after_start_apb": 2600,
+        "mapped": {
+          "gpio_oe": 262144,
+          "gpio_out": 262144
+        }
+      },
+      "firmware_sha256": "b5904131d9986c328642ccef7013ee0bed2494fcf77997e47bfa9f9b53eff280",
+      "first_difference": {
+        "bio": {
+          "gpio_oe": 0,
+          "gpio_out": 0
+        },
+        "different_gpio_mask": 262144,
+        "external_levels": 0,
+        "fclk_cycle_after_start_apb": 1,
+        "mapped": {
+          "gpio_oe": 262144,
+          "gpio_out": 0
+        }
+      },
+      "first_value_difference_while_both_driving": {
+        "bio": {
+          "gpio_oe": 262144,
+          "gpio_out": 0
+        },
+        "different_gpio_mask": 262144,
+        "external_levels": 65536,
+        "fclk_cycle_after_start_apb": 1513,
+        "mapped": {
+          "gpio_oe": 262144,
+          "gpio_out": 262144
+        }
+      },
+      "historical_listing": false,
+      "input_dis_sha256": "f26d34f34aff3840cb1770803952c32c901ed1708e3c00386a040473d414b5ac",
+      "mismatch_samples": 1145,
+      "observed_mask": 327680,
+      "pad_bindings_sha256": "1658ec3dbe4de168ee83e770fcfd01051f1eee73ed55f62959f9178d4a437f2f",
+      "project": "clock_divider_by4_75pct",
+      "reference_executable_sha256": "b4e428377bfa1b5266dedd41ddfadc946af66fe6d79c51a88e27e2a7eb808c8d",
+      "sample_period_ps": 1000000,
+      "samples_compared": 2600,
+      "status": "FAIL",
+      "stimulus_sha256": "3f85bb4cf6e014fe03af95ed6d2ca71ea006c8ef59470061e463033c27516932",
+      "structural_v_sha256": "5914fdd5353e9c191460d6fb9409950f6aef667295d5f1ee16b8eef5b35ffb6d",
+      "trace_csv_sha256": "5bccc995f76ca103db0feab5c4706e25cadeb3e15d4b166e4917c1696b44f792",
+      "zero_filled_image_ranges": [],
+      "direction_mismatch_cycles": 57,
+      "value_mismatch_cycles_while_both_driving": 1088,
+      "wall_seconds": 2.24,
+      "peak_rss_kib": 257100
+    },
+    "clock_divider_by4_75pct/tick-128-1MHz": {
+      "bio_fclk_hz": 1000000,
+      "comparison": "digital GPIO output enable and driven value sampled after every fclk",
+      "final_sample": {
+        "bio": {
+          "gpio_oe": 262144,
+          "gpio_out": 262144
+        },
+        "different_gpio_mask": 0,
+        "external_levels": 0,
+        "fclk_cycle_after_start_apb": 2600,
+        "mapped": {
+          "gpio_oe": 262144,
+          "gpio_out": 262144
+        }
+      },
+      "firmware_sha256": "b5904131d9986c328642ccef7013ee0bed2494fcf77997e47bfa9f9b53eff280",
+      "first_difference": {
+        "bio": {
+          "gpio_oe": 0,
+          "gpio_out": 0
+        },
+        "different_gpio_mask": 262144,
+        "external_levels": 0,
+        "fclk_cycle_after_start_apb": 1,
+        "mapped": {
+          "gpio_oe": 262144,
+          "gpio_out": 0
+        }
+      },
+      "first_value_difference_while_both_driving": {
+        "bio": {
+          "gpio_oe": 262144,
+          "gpio_out": 0
+        },
+        "different_gpio_mask": 262144,
+        "external_levels": 65536,
+        "fclk_cycle_after_start_apb": 1513,
+        "mapped": {
+          "gpio_oe": 262144,
+          "gpio_out": 262144
+        }
+      },
+      "historical_listing": false,
+      "input_dis_sha256": "f26d34f34aff3840cb1770803952c32c901ed1708e3c00386a040473d414b5ac",
+      "mismatch_samples": 102,
+      "observed_mask": 327680,
+      "pad_bindings_sha256": "1658ec3dbe4de168ee83e770fcfd01051f1eee73ed55f62959f9178d4a437f2f",
+      "project": "clock_divider_by4_75pct",
+      "reference_executable_sha256": "b4e428377bfa1b5266dedd41ddfadc946af66fe6d79c51a88e27e2a7eb808c8d",
+      "sample_period_ps": 1000000,
+      "samples_compared": 2600,
+      "status": "FAIL",
+      "stimulus_sha256": "9f8c5f40322d1c3b5d87b4e14ce795f101c73818547069a63e57ebec2baa4275",
+      "structural_v_sha256": "5914fdd5353e9c191460d6fb9409950f6aef667295d5f1ee16b8eef5b35ffb6d",
+      "trace_csv_sha256": "a89b574487af6c5a6013cd167f5a1f029a1a427d35e7b6ab5939ebd6716da657",
+      "zero_filled_image_ranges": [],
+      "direction_mismatch_cycles": 57,
+      "value_mismatch_cycles_while_both_driving": 45,
+      "wall_seconds": 2.15,
+      "peak_rss_kib": 257100
+    },
+    "i2c_gpio_2bit/i2c-address-100MHz": {
+      "bio_fclk_hz": 100000000,
+      "comparison": "digital GPIO output enable and driven value sampled after every fclk",
+      "final_sample": {
+        "bio": {
+          "gpio_oe": 786432,
+          "gpio_out": 0
+        },
+        "different_gpio_mask": 0,
+        "external_levels": 196608,
+        "fclk_cycle_after_start_apb": 2325600,
+        "mapped": {
+          "gpio_oe": 786432,
+          "gpio_out": 0
+        }
+      },
+      "firmware_sha256": "f3fd2af98a72a9fe0a6e023d137071927e122db3f9a99fe921aaad1558162f37",
+      "first_difference": {
+        "bio": {
+          "gpio_oe": 0,
+          "gpio_out": 0
+        },
+        "different_gpio_mask": 786432,
+        "external_levels": 196608,
+        "fclk_cycle_after_start_apb": 1,
+        "mapped": {
+          "gpio_oe": 786432,
+          "gpio_out": 0
+        }
+      },
+      "first_value_difference_while_both_driving": null,
+      "historical_listing": false,
+      "input_dis_sha256": "9c5ee3001209008e5ae935b12a53264a27627c03deda115673b62e72c23a5d75",
+      "mismatch_samples": 651,
+      "observed_mask": 983040,
+      "pad_bindings_sha256": "bbc41c9989f57cba57ee578cf60c636f57282789ca207d6da62c2a42f5cf1d86",
+      "project": "i2c_gpio_2bit",
+      "reference_executable_sha256": "b4e428377bfa1b5266dedd41ddfadc946af66fe6d79c51a88e27e2a7eb808c8d",
+      "sample_period_ps": 10000,
+      "samples_compared": 2325600,
+      "status": "FAIL",
+      "stimulus_sha256": "55e9e157bc8921e929bd37bc91a1c691c95aafb2ce56b3fa21fb4c9485a05a6d",
+      "structural_v_sha256": "2505640a75b00acbd5077c0e5920a5a3c6baeda5776f342ef89d726bc4fc8061",
+      "trace_csv_sha256": "32e2ce7a3834f98d7eb9849e85bd91b6427774ef0f7d71b2a99da7cadcc5e927",
+      "zero_filled_image_ranges": [],
+      "direction_mismatch_cycles": 651,
+      "value_mismatch_cycles_while_both_driving": 0,
+      "wall_seconds": 25.24,
+      "peak_rss_kib": 256924,
+      "SDA_drive_events_cycle_and_level": {
+        "BIO": [
+          [
+            1,
+            "release"
+          ],
+          [
+            1825790,
+            "drive_low"
+          ],
+          [
+            2025893,
+            "release"
+          ]
+        ],
+        "mapped": [
+          [
+            1,
+            "release"
+          ],
+          [
+            1825601,
+            "drive_low"
+          ],
+          [
+            2025601,
+            "release"
+          ]
+        ]
+      }
+    },
+    "i2c_gpio_2bit/i2c-address-1MHz": {
+      "bio_fclk_hz": 1000000,
+      "comparison": "digital GPIO output enable and driven value sampled after every fclk",
+      "final_sample": {
+        "bio": {
+          "gpio_oe": 786432,
+          "gpio_out": 0
+        },
+        "different_gpio_mask": 0,
+        "external_levels": 196608,
+        "fclk_cycle_after_start_apb": 23256,
+        "mapped": {
+          "gpio_oe": 786432,
+          "gpio_out": 0
+        }
+      },
+      "firmware_sha256": "f3fd2af98a72a9fe0a6e023d137071927e122db3f9a99fe921aaad1558162f37",
+      "first_difference": {
+        "bio": {
+          "gpio_oe": 0,
+          "gpio_out": 0
+        },
+        "different_gpio_mask": 786432,
+        "external_levels": 196608,
+        "fclk_cycle_after_start_apb": 1,
+        "mapped": {
+          "gpio_oe": 786432,
+          "gpio_out": 0
+        }
+      },
+      "first_value_difference_while_both_driving": null,
+      "historical_listing": false,
+      "input_dis_sha256": "9c5ee3001209008e5ae935b12a53264a27627c03deda115673b62e72c23a5d75",
+      "mismatch_samples": 715,
+      "observed_mask": 983040,
+      "pad_bindings_sha256": "bbc41c9989f57cba57ee578cf60c636f57282789ca207d6da62c2a42f5cf1d86",
+      "project": "i2c_gpio_2bit",
+      "reference_executable_sha256": "b4e428377bfa1b5266dedd41ddfadc946af66fe6d79c51a88e27e2a7eb808c8d",
+      "sample_period_ps": 1000000,
+      "samples_compared": 23256,
+      "status": "FAIL",
+      "stimulus_sha256": "55e9e157bc8921e929bd37bc91a1c691c95aafb2ce56b3fa21fb4c9485a05a6d",
+      "structural_v_sha256": "2505640a75b00acbd5077c0e5920a5a3c6baeda5776f342ef89d726bc4fc8061",
+      "trace_csv_sha256": "10bddc095af8d78eedf959f842d24c4157204dc8befcf6c1cc23bf1cc02bd87e",
+      "zero_filled_image_ranges": [],
+      "direction_mismatch_cycles": 715,
+      "value_mismatch_cycles_while_both_driving": 0,
+      "wall_seconds": 15.37,
+      "peak_rss_kib": 256712,
+      "SDA_drive_events_cycle_and_level": {
+        "BIO": [
+          [
+            1,
+            "release"
+          ],
+          [
+            18509,
+            "drive_low"
+          ],
+          [
+            20550,
+            "release"
+          ]
+        ],
+        "mapped": [
+          [
+            1,
+            "release"
+          ],
+          [
+            18257,
+            "drive_low"
+          ],
+          [
+            20257,
+            "release"
+          ]
+        ]
+      }
+    },
+    "serial_pattern_1101/tick-1-100MHz": {
+      "bio_fclk_hz": 100000000,
+      "comparison": "digital GPIO output enable and driven value sampled after every fclk",
+      "final_sample": {
+        "bio": {
+          "gpio_oe": 262144,
+          "gpio_out": 262144
+        },
+        "different_gpio_mask": 0,
+        "external_levels": 0,
+        "fclk_cycle_after_start_apb": 260000,
+        "mapped": {
+          "gpio_oe": 262144,
+          "gpio_out": 262144
+        }
+      },
+      "firmware_sha256": "29b74fd5d4e955faeb36b12422ad9f94aedcc48248eb08aa46de7a5c202747fa",
+      "first_difference": {
+        "bio": {
+          "gpio_oe": 0,
+          "gpio_out": 0
+        },
+        "different_gpio_mask": 262144,
+        "external_levels": 0,
+        "fclk_cycle_after_start_apb": 1,
+        "mapped": {
+          "gpio_oe": 262144,
+          "gpio_out": 0
+        }
+      },
+      "first_value_difference_while_both_driving": {
+        "bio": {
+          "gpio_oe": 262144,
+          "gpio_out": 0
+        },
+        "different_gpio_mask": 262144,
+        "external_levels": 65536,
+        "fclk_cycle_after_start_apb": 125601,
+        "mapped": {
+          "gpio_oe": 262144,
+          "gpio_out": 262144
+        }
+      },
+      "historical_listing": false,
+      "input_dis_sha256": "f16dc8c89b9d67e8acef0a28f367bbde9ffe99065a18039c320f9a01d9b73e76",
+      "mismatch_samples": 184,
+      "observed_mask": 327680,
+      "pad_bindings_sha256": "1658ec3dbe4de168ee83e770fcfd01051f1eee73ed55f62959f9178d4a437f2f",
+      "project": "serial_pattern_1101",
+      "reference_executable_sha256": "b4e428377bfa1b5266dedd41ddfadc946af66fe6d79c51a88e27e2a7eb808c8d",
+      "sample_period_ps": 10000,
+      "samples_compared": 260000,
+      "status": "FAIL",
+      "stimulus_sha256": "3f85bb4cf6e014fe03af95ed6d2ca71ea006c8ef59470061e463033c27516932",
+      "structural_v_sha256": "7c026a447a4c57a64aff177a27bcd49a16621cd3da55795d6f998790809df4cc",
+      "trace_csv_sha256": "94ae2c9bb5f3cdefe5a3a53f595cc533072f27532dd184fcf1c1f2d09950b29f",
+      "zero_filled_image_ranges": [],
+      "direction_mismatch_cycles": 61,
+      "value_mismatch_cycles_while_both_driving": 123,
+      "wall_seconds": 3.46,
+      "peak_rss_kib": 257044
+    },
+    "serial_pattern_1101/tick-1-1MHz": {
+      "bio_fclk_hz": 1000000,
+      "comparison": "digital GPIO output enable and driven value sampled after every fclk",
+      "final_sample": {
+        "bio": {
+          "gpio_oe": 262144,
+          "gpio_out": 0
+        },
+        "different_gpio_mask": 262144,
+        "external_levels": 0,
+        "fclk_cycle_after_start_apb": 2600,
+        "mapped": {
+          "gpio_oe": 262144,
+          "gpio_out": 262144
+        }
+      },
+      "firmware_sha256": "29b74fd5d4e955faeb36b12422ad9f94aedcc48248eb08aa46de7a5c202747fa",
+      "first_difference": {
+        "bio": {
+          "gpio_oe": 0,
+          "gpio_out": 0
+        },
+        "different_gpio_mask": 262144,
+        "external_levels": 0,
+        "fclk_cycle_after_start_apb": 1,
+        "mapped": {
+          "gpio_oe": 262144,
+          "gpio_out": 0
+        }
+      },
+      "first_value_difference_while_both_driving": {
+        "bio": {
+          "gpio_oe": 262144,
+          "gpio_out": 0
+        },
+        "different_gpio_mask": 262144,
+        "external_levels": 65536,
+        "fclk_cycle_after_start_apb": 1257,
+        "mapped": {
+          "gpio_oe": 262144,
+          "gpio_out": 262144
+        }
+      },
+      "historical_listing": false,
+      "input_dis_sha256": "f16dc8c89b9d67e8acef0a28f367bbde9ffe99065a18039c320f9a01d9b73e76",
+      "mismatch_samples": 1149,
+      "observed_mask": 327680,
+      "pad_bindings_sha256": "1658ec3dbe4de168ee83e770fcfd01051f1eee73ed55f62959f9178d4a437f2f",
+      "project": "serial_pattern_1101",
+      "reference_executable_sha256": "b4e428377bfa1b5266dedd41ddfadc946af66fe6d79c51a88e27e2a7eb808c8d",
+      "sample_period_ps": 1000000,
+      "samples_compared": 2600,
+      "status": "FAIL",
+      "stimulus_sha256": "3f85bb4cf6e014fe03af95ed6d2ca71ea006c8ef59470061e463033c27516932",
+      "structural_v_sha256": "7c026a447a4c57a64aff177a27bcd49a16621cd3da55795d6f998790809df4cc",
+      "trace_csv_sha256": "c3134044912e6f2b962ee7878f60f36b72c5ce8328f0d5254eb7eb646a8266e6",
+      "zero_filled_image_ranges": [],
+      "direction_mismatch_cycles": 61,
+      "value_mismatch_cycles_while_both_driving": 1088,
+      "wall_seconds": 2.69,
+      "peak_rss_kib": 256964
+    },
+    "serial_pattern_1101/tick-128-1MHz": {
+      "bio_fclk_hz": 1000000,
+      "comparison": "digital GPIO output enable and driven value sampled after every fclk",
+      "final_sample": {
+        "bio": {
+          "gpio_oe": 262144,
+          "gpio_out": 262144
+        },
+        "different_gpio_mask": 0,
+        "external_levels": 0,
+        "fclk_cycle_after_start_apb": 2600,
+        "mapped": {
+          "gpio_oe": 262144,
+          "gpio_out": 262144
+        }
+      },
+      "firmware_sha256": "29b74fd5d4e955faeb36b12422ad9f94aedcc48248eb08aa46de7a5c202747fa",
+      "first_difference": {
+        "bio": {
+          "gpio_oe": 0,
+          "gpio_out": 0
+        },
+        "different_gpio_mask": 262144,
+        "external_levels": 0,
+        "fclk_cycle_after_start_apb": 1,
+        "mapped": {
+          "gpio_oe": 262144,
+          "gpio_out": 0
+        }
+      },
+      "first_value_difference_while_both_driving": {
+        "bio": {
+          "gpio_oe": 262144,
+          "gpio_out": 0
+        },
+        "different_gpio_mask": 262144,
+        "external_levels": 65536,
+        "fclk_cycle_after_start_apb": 1257,
+        "mapped": {
+          "gpio_oe": 262144,
+          "gpio_out": 262144
+        }
+      },
+      "historical_listing": false,
+      "input_dis_sha256": "f16dc8c89b9d67e8acef0a28f367bbde9ffe99065a18039c320f9a01d9b73e76",
+      "mismatch_samples": 184,
+      "observed_mask": 327680,
+      "pad_bindings_sha256": "1658ec3dbe4de168ee83e770fcfd01051f1eee73ed55f62959f9178d4a437f2f",
+      "project": "serial_pattern_1101",
+      "reference_executable_sha256": "b4e428377bfa1b5266dedd41ddfadc946af66fe6d79c51a88e27e2a7eb808c8d",
+      "sample_period_ps": 1000000,
+      "samples_compared": 2600,
+      "status": "FAIL",
+      "stimulus_sha256": "9f8c5f40322d1c3b5d87b4e14ce795f101c73818547069a63e57ebec2baa4275",
+      "structural_v_sha256": "7c026a447a4c57a64aff177a27bcd49a16621cd3da55795d6f998790809df4cc",
+      "trace_csv_sha256": "74e288182125f6a787320f939781cebbfaf0646e6212344a07852c3ee3da6ec7",
+      "zero_filled_image_ranges": [],
+      "direction_mismatch_cycles": 61,
+      "value_mismatch_cycles_while_both_driving": 123,
+      "wall_seconds": 2.9,
+      "peak_rss_kib": 257032
+    },
+    "set_after_3_rises/tick-1-100MHz": {
+      "bio_fclk_hz": 100000000,
+      "comparison": "digital GPIO output enable and driven value sampled after every fclk",
+      "final_sample": {
+        "bio": {
+          "gpio_oe": 262144,
+          "gpio_out": 262144
+        },
+        "different_gpio_mask": 0,
+        "external_levels": 0,
+        "fclk_cycle_after_start_apb": 260000,
+        "mapped": {
+          "gpio_oe": 262144,
+          "gpio_out": 262144
+        }
+      },
+      "firmware_sha256": "f1fe082e675946c5945181bf377ed91b6c34c64658e91dd77255c901a0e447b6",
+      "first_difference": {
+        "bio": {
+          "gpio_oe": 0,
+          "gpio_out": 0
+        },
+        "different_gpio_mask": 262144,
+        "external_levels": 0,
+        "fclk_cycle_after_start_apb": 1,
+        "mapped": {
+          "gpio_oe": 262144,
+          "gpio_out": 0
+        }
+      },
+      "first_value_difference_while_both_driving": {
+        "bio": {
+          "gpio_oe": 262144,
+          "gpio_out": 0
+        },
+        "different_gpio_mask": 262144,
+        "external_levels": 65536,
+        "fclk_cycle_after_start_apb": 176801,
+        "mapped": {
+          "gpio_oe": 262144,
+          "gpio_out": 262144
+        }
+      },
+      "historical_listing": false,
+      "input_dis_sha256": "fab1a507f7e6f18ac15e42e2c4ef97e135a8a1e619d510a4ad54a3da4f0100e1",
+      "mismatch_samples": 103,
+      "observed_mask": 327680,
+      "pad_bindings_sha256": "1658ec3dbe4de168ee83e770fcfd01051f1eee73ed55f62959f9178d4a437f2f",
+      "project": "set_after_3_rises",
+      "reference_executable_sha256": "b4e428377bfa1b5266dedd41ddfadc946af66fe6d79c51a88e27e2a7eb808c8d",
+      "sample_period_ps": 10000,
+      "samples_compared": 260000,
+      "status": "FAIL",
+      "stimulus_sha256": "3f85bb4cf6e014fe03af95ed6d2ca71ea006c8ef59470061e463033c27516932",
+      "structural_v_sha256": "e369504e59ac7c3eae56442f61306e503d972c1216f089310c1af132b6133b6f",
+      "trace_csv_sha256": "44cd8c727c00f3a9dae831f5495514b3ab512e7415ced33ea609599af2b5c082",
+      "zero_filled_image_ranges": [],
+      "direction_mismatch_cycles": 50,
+      "value_mismatch_cycles_while_both_driving": 53,
+      "wall_seconds": 3.58,
+      "peak_rss_kib": 257192
+    },
+    "set_after_3_rises/tick-1-1MHz": {
+      "bio_fclk_hz": 1000000,
+      "comparison": "digital GPIO output enable and driven value sampled after every fclk",
+      "final_sample": {
+        "bio": {
+          "gpio_oe": 262144,
+          "gpio_out": 0
+        },
+        "different_gpio_mask": 262144,
+        "external_levels": 0,
+        "fclk_cycle_after_start_apb": 2600,
+        "mapped": {
+          "gpio_oe": 262144,
+          "gpio_out": 262144
+        }
+      },
+      "firmware_sha256": "f1fe082e675946c5945181bf377ed91b6c34c64658e91dd77255c901a0e447b6",
+      "first_difference": {
+        "bio": {
+          "gpio_oe": 0,
+          "gpio_out": 0
+        },
+        "different_gpio_mask": 262144,
+        "external_levels": 0,
+        "fclk_cycle_after_start_apb": 1,
+        "mapped": {
+          "gpio_oe": 262144,
+          "gpio_out": 0
+        }
+      },
+      "first_value_difference_while_both_driving": {
+        "bio": {
+          "gpio_oe": 262144,
+          "gpio_out": 0
+        },
+        "different_gpio_mask": 262144,
+        "external_levels": 65536,
+        "fclk_cycle_after_start_apb": 1769,
+        "mapped": {
+          "gpio_oe": 262144,
+          "gpio_out": 262144
+        }
+      },
+      "historical_listing": false,
+      "input_dis_sha256": "fab1a507f7e6f18ac15e42e2c4ef97e135a8a1e619d510a4ad54a3da4f0100e1",
+      "mismatch_samples": 882,
+      "observed_mask": 327680,
+      "pad_bindings_sha256": "1658ec3dbe4de168ee83e770fcfd01051f1eee73ed55f62959f9178d4a437f2f",
+      "project": "set_after_3_rises",
+      "reference_executable_sha256": "b4e428377bfa1b5266dedd41ddfadc946af66fe6d79c51a88e27e2a7eb808c8d",
+      "sample_period_ps": 1000000,
+      "samples_compared": 2600,
+      "status": "FAIL",
+      "stimulus_sha256": "3f85bb4cf6e014fe03af95ed6d2ca71ea006c8ef59470061e463033c27516932",
+      "structural_v_sha256": "e369504e59ac7c3eae56442f61306e503d972c1216f089310c1af132b6133b6f",
+      "trace_csv_sha256": "f64fd1d6b89cea0b2f61e34b9ba4efbeec7fd68fc5e155a43edfde5db208c07e",
+      "zero_filled_image_ranges": [],
+      "direction_mismatch_cycles": 50,
+      "value_mismatch_cycles_while_both_driving": 832,
+      "wall_seconds": 2.94,
+      "peak_rss_kib": 257076
+    },
+    "set_after_3_rises/tick-128-1MHz": {
+      "bio_fclk_hz": 1000000,
+      "comparison": "digital GPIO output enable and driven value sampled after every fclk",
+      "final_sample": {
+        "bio": {
+          "gpio_oe": 262144,
+          "gpio_out": 262144
+        },
+        "different_gpio_mask": 0,
+        "external_levels": 0,
+        "fclk_cycle_after_start_apb": 2600,
+        "mapped": {
+          "gpio_oe": 262144,
+          "gpio_out": 262144
+        }
+      },
+      "firmware_sha256": "f1fe082e675946c5945181bf377ed91b6c34c64658e91dd77255c901a0e447b6",
+      "first_difference": {
+        "bio": {
+          "gpio_oe": 0,
+          "gpio_out": 0
+        },
+        "different_gpio_mask": 262144,
+        "external_levels": 0,
+        "fclk_cycle_after_start_apb": 1,
+        "mapped": {
+          "gpio_oe": 262144,
+          "gpio_out": 0
+        }
+      },
+      "first_value_difference_while_both_driving": {
+        "bio": {
+          "gpio_oe": 262144,
+          "gpio_out": 0
+        },
+        "different_gpio_mask": 262144,
+        "external_levels": 65536,
+        "fclk_cycle_after_start_apb": 1769,
+        "mapped": {
+          "gpio_oe": 262144,
+          "gpio_out": 262144
+        }
+      },
+      "historical_listing": false,
+      "input_dis_sha256": "fab1a507f7e6f18ac15e42e2c4ef97e135a8a1e619d510a4ad54a3da4f0100e1",
+      "mismatch_samples": 103,
+      "observed_mask": 327680,
+      "pad_bindings_sha256": "1658ec3dbe4de168ee83e770fcfd01051f1eee73ed55f62959f9178d4a437f2f",
+      "project": "set_after_3_rises",
+      "reference_executable_sha256": "b4e428377bfa1b5266dedd41ddfadc946af66fe6d79c51a88e27e2a7eb808c8d",
+      "sample_period_ps": 1000000,
+      "samples_compared": 2600,
+      "status": "FAIL",
+      "stimulus_sha256": "9f8c5f40322d1c3b5d87b4e14ce795f101c73818547069a63e57ebec2baa4275",
+      "structural_v_sha256": "e369504e59ac7c3eae56442f61306e503d972c1216f089310c1af132b6133b6f",
+      "trace_csv_sha256": "0c954b8456092c67f9f056643bac5d91cc1fc0479824efe18a51357a1f008bc5",
+      "zero_filled_image_ranges": [],
+      "direction_mismatch_cycles": 50,
+      "value_mismatch_cycles_while_both_driving": 53,
+      "wall_seconds": 2.72,
+      "peak_rss_kib": 257080
+    }
+  },
+  "historical_case_correspondence": [
+    {
+      "previous_input": "frozen",
+      "corrected_case": "clock_divider_by4/tick-1-1MHz",
+      "previous_mismatch_cycles": 2600,
+      "corrected_mismatch_cycles": 613,
+      "same_firmware": false,
+      "identical_pin_trace": false
+    },
+    {
+      "previous_input": "frozen",
+      "corrected_case": "clock_divider_by4_75pct/tick-1-1MHz",
+      "previous_mismatch_cycles": 2600,
+      "corrected_mismatch_cycles": 1145,
+      "same_firmware": false,
+      "identical_pin_trace": false
+    },
+    {
+      "previous_input": "frozen",
+      "corrected_case": "i2c_gpio_2bit/i2c-address-1MHz",
+      "previous_mismatch_cycles": 715,
+      "corrected_mismatch_cycles": 715,
+      "same_firmware": true,
+      "identical_pin_trace": true
+    },
+    {
+      "previous_input": "frozen",
+      "corrected_case": "serial_pattern_1101/tick-1-1MHz",
+      "previous_mismatch_cycles": 2600,
+      "corrected_mismatch_cycles": 1149,
+      "same_firmware": false,
+      "identical_pin_trace": false
+    },
+    {
+      "previous_input": "frozen",
+      "corrected_case": "set_after_3_rises/tick-1-1MHz",
+      "previous_mismatch_cycles": 2600,
+      "corrected_mismatch_cycles": 882,
+      "same_firmware": false,
+      "identical_pin_trace": false
+    },
+    {
+      "previous_input": "source",
+      "corrected_case": "clock_divider_by4/tick-1-100MHz",
+      "previous_mismatch_cycles": 216,
+      "corrected_mismatch_cycles": 216,
+      "same_firmware": true,
+      "identical_pin_trace": true
+    },
+    {
+      "previous_input": "source",
+      "corrected_case": "clock_divider_by4/tick-1-1MHz",
+      "previous_mismatch_cycles": 613,
+      "corrected_mismatch_cycles": 613,
+      "same_firmware": true,
+      "identical_pin_trace": true
+    },
+    {
+      "previous_input": "source",
+      "corrected_case": "clock_divider_by4/tick-128-1MHz",
+      "previous_mismatch_cycles": 208,
+      "corrected_mismatch_cycles": 208,
+      "same_firmware": true,
+      "identical_pin_trace": true
+    },
+    {
+      "previous_input": "source",
+      "corrected_case": "clock_divider_by4_75pct/tick-1-100MHz",
+      "previous_mismatch_cycles": 110,
+      "corrected_mismatch_cycles": 110,
+      "same_firmware": true,
+      "identical_pin_trace": true
+    },
+    {
+      "previous_input": "source",
+      "corrected_case": "clock_divider_by4_75pct/tick-1-1MHz",
+      "previous_mismatch_cycles": 1145,
+      "corrected_mismatch_cycles": 1145,
+      "same_firmware": true,
+      "identical_pin_trace": true
+    },
+    {
+      "previous_input": "source",
+      "corrected_case": "clock_divider_by4_75pct/tick-128-1MHz",
+      "previous_mismatch_cycles": 102,
+      "corrected_mismatch_cycles": 102,
+      "same_firmware": true,
+      "identical_pin_trace": true
+    },
+    {
+      "previous_input": "source",
+      "corrected_case": "i2c_gpio_2bit/i2c-address-100MHz",
+      "previous_mismatch_cycles": 651,
+      "corrected_mismatch_cycles": 651,
+      "same_firmware": true,
+      "identical_pin_trace": true
+    },
+    {
+      "previous_input": "source",
+      "corrected_case": "i2c_gpio_2bit/i2c-address-1MHz",
+      "previous_mismatch_cycles": 715,
+      "corrected_mismatch_cycles": 715,
+      "same_firmware": true,
+      "identical_pin_trace": true
+    },
+    {
+      "previous_input": "source",
+      "corrected_case": "serial_pattern_1101/tick-1-100MHz",
+      "previous_mismatch_cycles": 184,
+      "corrected_mismatch_cycles": 184,
+      "same_firmware": true,
+      "identical_pin_trace": true
+    },
+    {
+      "previous_input": "source",
+      "corrected_case": "serial_pattern_1101/tick-1-1MHz",
+      "previous_mismatch_cycles": 1149,
+      "corrected_mismatch_cycles": 1149,
+      "same_firmware": true,
+      "identical_pin_trace": true
+    },
+    {
+      "previous_input": "source",
+      "corrected_case": "serial_pattern_1101/tick-128-1MHz",
+      "previous_mismatch_cycles": 184,
+      "corrected_mismatch_cycles": 184,
+      "same_firmware": true,
+      "identical_pin_trace": true
+    },
+    {
+      "previous_input": "source",
+      "corrected_case": "set_after_3_rises/tick-1-100MHz",
+      "previous_mismatch_cycles": 103,
+      "corrected_mismatch_cycles": 103,
+      "same_firmware": true,
+      "identical_pin_trace": true
+    },
+    {
+      "previous_input": "source",
+      "corrected_case": "set_after_3_rises/tick-1-1MHz",
+      "previous_mismatch_cycles": 882,
+      "corrected_mismatch_cycles": 882,
+      "same_firmware": true,
+      "identical_pin_trace": true
+    },
+    {
+      "previous_input": "source",
+      "corrected_case": "set_after_3_rises/tick-128-1MHz",
+      "previous_mismatch_cycles": 103,
+      "corrected_mismatch_cycles": 103,
+      "same_firmware": true,
+      "identical_pin_trace": true
+    }
+  ],
+  "archive_sha256": "571b143ef03c454dbe3717a18249fdb909df5cd4f0b3efc2f48a1c82f8e63deb"
+}

@@ -1,0 +1,1340 @@
+{
+  "official_revision": "7e9c9615e1c900c7ddae1c4645a87078b217abc3",
+  "wrapper_sha256": "40c0e91f5d55050c6f029da52b155959560bb1b4268b9bd7f7a63bb85b8d2ecd",
+  "core_sha256": "e6429e05c7e4e0914d6c577d38c67cdc04b393f5bc6fddb535ab651234f80b6a",
+  "gpio_writes": {
+    "status": "PASS",
+    "scope": "Single active register bus to masked GPIO data, direction, mask and delayed publication. Arbitrary writes and resets at sampled edges. Two read ports for GPIO and mask. Other cores have no valid GPIO writes, snap and inversions off. Does not prove CPU retirement, host configuration, inactive-core valid signals or whole-program equivalence.",
+    "adapter_combinations": 256,
+    "mutant": "clear polarity detected"
+  },
+  "gpio_write_rules_sha256": "eee3cc6cd8ab84430f0c7b86048519abdbb60ae343585312a8e0634c6b2540c6",
+  "gpio_write_proof_resources": "1.21 75956 0",
+  "gpio_write_counterexample": {
+    "signal": [
+      {
+        "name": "wen",
+        "wave": "410"
+      },
+      {
+        "name": "value",
+        "wave": "4==",
+        "data": [
+          "",
+          "10111100000000010100000000000000",
+          "00001000000001101110101101110111"
+        ]
+      },
+      {
+        "name": "reset_n",
+        "wave": "41."
+      },
+      {
+        "name": "ren2",
+        "wave": "40."
+      },
+      {
+        "name": "ren1",
+        "wave": "40."
+      },
+      {
+        "name": "rb",
+        "wave": "4==",
+        "data": [
+          "",
+          "001000",
+          "101111"
+        ]
+      },
+      {
+        "name": "ra",
+        "wave": "4==",
+        "data": [
+          "",
+          "100010",
+          "101111"
+        ]
+      },
+      {
+        "name": "pins",
+        "wave": "4==",
+        "data": [
+          "",
+          "01111111111111111111111111101111",
+          "11111111111111111111111111111111"
+        ]
+      },
+      {
+        "name": "inactive_wires",
+        "wave": "4=.",
+        "data": [
+          "",
+          "000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000"
+        ]
+      },
+      {
+        "name": "f3",
+        "wave": "4=.",
+        "data": [
+          "",
+          "00000000000000000000000000000000"
+        ]
+      },
+      {
+        "name": "f2",
+        "wave": "4=.",
+        "data": [
+          "",
+          "00000000000000000000000000000000"
+        ]
+      },
+      {
+        "name": "f1",
+        "wave": "4=.",
+        "data": [
+          "",
+          "00000000000000000000000000000000"
+        ]
+      },
+      {
+        "name": "f0",
+        "wave": "4=.",
+        "data": [
+          "",
+          "00000000000000000000000000000000"
+        ]
+      },
+      {
+        "name": "events",
+        "wave": "4=.",
+        "data": [
+          "",
+          "00000000000000000000000000000000"
+        ]
+      },
+      {
+        "name": "count",
+        "wave": "4=.",
+        "data": [
+          "",
+          "000000000000000000000000000000"
+        ]
+      },
+      {
+        "name": "core",
+        "wave": "4=.",
+        "data": [
+          "",
+          "00"
+        ]
+      },
+      {
+        "name": "addr",
+        "wave": "4==",
+        "data": [
+          "",
+          "010101",
+          "010110"
+        ]
+      },
+      {
+        "name": "aclk",
+        "wave": "40."
+      },
+      {
+        "name": "$memory\regs.regs$rdmux[1][3][7]$b$4749",
+        "wave": "4=.",
+        "data": [
+          "",
+          "00000000000000000000000000000000"
+        ]
+      },
+      {
+        "name": "$memory\regs.regs$rdmux[0][3][7]$b$4704",
+        "wave": "4=.",
+        "data": [
+          "",
+          "00000000000000000000000000000000"
+        ]
+      },
+      {
+        "name": "regs.regs[9]",
+        "wave": "=44",
+        "data": [
+          "00000000000000000000000000000000",
+          "",
+          ""
+        ]
+      },
+      {
+        "name": "regs.regs[8]",
+        "wave": "=44",
+        "data": [
+          "00000000000000000000000000000000",
+          "",
+          ""
+        ]
+      },
+      {
+        "name": "regs.regs[7]",
+        "wave": "=44",
+        "data": [
+          "00000000000000000000000000000000",
+          "",
+          ""
+        ]
+      },
+      {
+        "name": "regs.regs[6]",
+        "wave": "=44",
+        "data": [
+          "00000000000000000000000000000000",
+          "",
+          ""
+        ]
+      },
+      {
+        "name": "regs.regs[5]",
+        "wave": "=44",
+        "data": [
+          "00000000000000000000000000000000",
+          "",
+          ""
+        ]
+      },
+      {
+        "name": "regs.regs[4]",
+        "wave": "=44",
+        "data": [
+          "00000000000000000000000000000000",
+          "",
+          ""
+        ]
+      },
+      {
+        "name": "regs.regs[3]",
+        "wave": "=44",
+        "data": [
+          "00000000000000000000000000000000",
+          "",
+          ""
+        ]
+      },
+      {
+        "name": "regs.regs[2]",
+        "wave": "=44",
+        "data": [
+          "00000000000000000000000000000000",
+          "",
+          ""
+        ]
+      },
+      {
+        "name": "regs.regs[1]",
+        "wave": "=44",
+        "data": [
+          "00000000000000000000000000000000",
+          "",
+          ""
+        ]
+      },
+      {
+        "name": "regs.regs[14]",
+        "wave": "=44",
+        "data": [
+          "00000000000000000000000000000000",
+          "",
+          ""
+        ]
+      },
+      {
+        "name": "regs.regs[13]",
+        "wave": "=44",
+        "data": [
+          "00000000000000000000000000000000",
+          "",
+          ""
+        ]
+      },
+      {
+        "name": "regs.regs[12]",
+        "wave": "=44",
+        "data": [
+          "00000000000000000000000000000000",
+          "",
+          ""
+        ]
+      },
+      {
+        "name": "regs.regs[11]",
+        "wave": "=44",
+        "data": [
+          "00000000000000000000000000000000",
+          "",
+          ""
+        ]
+      },
+      {
+        "name": "regs.regs[10]",
+        "wave": "=44",
+        "data": [
+          "00000000000000000000000000000000",
+          "",
+          ""
+        ]
+      },
+      {
+        "name": "regs.regs[0]",
+        "wave": "=44",
+        "data": [
+          "00000000000000000000000000000000",
+          "",
+          ""
+        ]
+      },
+      {
+        "name": "published_o",
+        "wave": "=44",
+        "data": [
+          "00000000000000000000000000000000",
+          "",
+          ""
+        ]
+      },
+      {
+        "name": "published_d",
+        "wave": "=44",
+        "data": [
+          "00000000000000000000000000000000",
+          "",
+          ""
+        ]
+      },
+      {
+        "name": "gpio_out",
+        "wave": "=44",
+        "data": [
+          "00000000000000000000000000000000",
+          "",
+          ""
+        ]
+      },
+      {
+        "name": "gpio_dir",
+        "wave": "=44",
+        "data": [
+          "00000000000000000000000000000000",
+          "",
+          ""
+        ]
+      },
+      {
+        "name": "$auto$async2sync.cc:104:execute$7017",
+        "wave": "=44",
+        "data": [
+          "01111111111111111111111111111011",
+          "",
+          ""
+        ]
+      },
+      {
+        "name": "$auto$async2sync.cc:104:execute$7013",
+        "wave": "=44",
+        "data": [
+          "00000000000000000000000000000000",
+          "",
+          ""
+        ]
+      },
+      {
+        "name": "$auto$async2sync.cc:104:execute$7009",
+        "wave": "144"
+      },
+      {
+        "name": "$auto$async2sync.cc:104:execute$7005",
+        "wave": "044"
+      },
+      {
+        "name": "$auto$async2sync.cc:104:execute$7001",
+        "wave": "144"
+      },
+      {
+        "name": "$auto$async2sync.cc:104:execute$6997",
+        "wave": "044"
+      },
+      {
+        "name": "$auto$async2sync.cc:104:execute$6993",
+        "wave": "044"
+      },
+      {
+        "name": "$auto$async2sync.cc:104:execute$6989",
+        "wave": "044"
+      },
+      {
+        "name": "$auto$async2sync.cc:104:execute$6985",
+        "wave": "044"
+      },
+      {
+        "name": "$auto$async2sync.cc:104:execute$6981",
+        "wave": "044"
+      },
+      {
+        "name": "$auto$async2sync.cc:104:execute$6977",
+        "wave": "044"
+      },
+      {
+        "name": "$auto$async2sync.cc:104:execute$6973",
+        "wave": "044"
+      },
+      {
+        "name": "$auto$async2sync.cc:104:execute$6969",
+        "wave": "044"
+      },
+      {
+        "name": "$auto$async2sync.cc:104:execute$6965",
+        "wave": "044"
+      },
+      {
+        "name": "$auto$async2sync.cc:104:execute$6961",
+        "wave": "044"
+      },
+      {
+        "name": "$auto$async2sync.cc:104:execute$6957",
+        "wave": "044"
+      },
+      {
+        "name": "$auto$async2sync.cc:104:execute$6953",
+        "wave": "144"
+      },
+      {
+        "name": "$auto$async2sync.cc:104:execute$6949",
+        "wave": "044"
+      },
+      {
+        "name": "$auto$async2sync.cc:104:execute$6945",
+        "wave": "144"
+      },
+      {
+        "name": "$auto$async2sync.cc:104:execute$6941",
+        "wave": "044"
+      },
+      {
+        "name": "$auto$async2sync.cc:104:execute$6937",
+        "wave": "044"
+      },
+      {
+        "name": "$auto$async2sync.cc:104:execute$6933",
+        "wave": "044"
+      },
+      {
+        "name": "$auto$async2sync.cc:104:execute$6929",
+        "wave": "044"
+      },
+      {
+        "name": "$auto$async2sync.cc:104:execute$6925",
+        "wave": "044"
+      },
+      {
+        "name": "$auto$async2sync.cc:104:execute$6921",
+        "wave": "044"
+      },
+      {
+        "name": "$auto$async2sync.cc:104:execute$6917",
+        "wave": "044"
+      },
+      {
+        "name": "$auto$async2sync.cc:104:execute$6913",
+        "wave": "044"
+      },
+      {
+        "name": "$auto$async2sync.cc:104:execute$6909",
+        "wave": "044"
+      },
+      {
+        "name": "$auto$async2sync.cc:104:execute$6905",
+        "wave": "144"
+      },
+      {
+        "name": "$auto$async2sync.cc:104:execute$6901",
+        "wave": "144"
+      },
+      {
+        "name": "$auto$async2sync.cc:104:execute$6897",
+        "wave": "144"
+      },
+      {
+        "name": "$auto$async2sync.cc:104:execute$6893",
+        "wave": "144"
+      },
+      {
+        "name": "$auto$async2sync.cc:104:execute$6889",
+        "wave": "044"
+      },
+      {
+        "name": "$auto$async2sync.cc:104:execute$6885",
+        "wave": "144"
+      },
+      {
+        "name": "$auto$async2sync.cc:104:execute$6881",
+        "wave": "144"
+      },
+      {
+        "name": "$auto$async2sync.cc:104:execute$6877",
+        "wave": "144"
+      },
+      {
+        "name": "$auto$async2sync.cc:104:execute$6873",
+        "wave": "144"
+      },
+      {
+        "name": "$auto$async2sync.cc:104:execute$6869",
+        "wave": "144"
+      },
+      {
+        "name": "$auto$async2sync.cc:104:execute$6865",
+        "wave": "144"
+      },
+      {
+        "name": "$auto$async2sync.cc:104:execute$6861",
+        "wave": "144"
+      },
+      {
+        "name": "$auto$async2sync.cc:104:execute$6857",
+        "wave": "144"
+      },
+      {
+        "name": "$auto$async2sync.cc:104:execute$6853",
+        "wave": "144"
+      },
+      {
+        "name": "$auto$async2sync.cc:104:execute$6849",
+        "wave": "144"
+      },
+      {
+        "name": "$auto$async2sync.cc:104:execute$6845",
+        "wave": "144"
+      },
+      {
+        "name": "$auto$async2sync.cc:104:execute$6841",
+        "wave": "144"
+      },
+      {
+        "name": "$auto$async2sync.cc:104:execute$6837",
+        "wave": "144"
+      },
+      {
+        "name": "$auto$async2sync.cc:104:execute$6833",
+        "wave": "144"
+      },
+      {
+        "name": "$auto$async2sync.cc:104:execute$6829",
+        "wave": "144"
+      },
+      {
+        "name": "$auto$async2sync.cc:104:execute$6825",
+        "wave": "144"
+      },
+      {
+        "name": "$auto$async2sync.cc:104:execute$6821",
+        "wave": "144"
+      },
+      {
+        "name": "$auto$async2sync.cc:104:execute$6817",
+        "wave": "144"
+      },
+      {
+        "name": "$auto$async2sync.cc:104:execute$6813",
+        "wave": "144"
+      },
+      {
+        "name": "$auto$async2sync.cc:104:execute$6809",
+        "wave": "144"
+      },
+      {
+        "name": "$auto$async2sync.cc:104:execute$6805",
+        "wave": "144"
+      },
+      {
+        "name": "$auto$async2sync.cc:104:execute$6801",
+        "wave": "144"
+      },
+      {
+        "name": "$auto$async2sync.cc:104:execute$6797",
+        "wave": "144"
+      },
+      {
+        "name": "$auto$async2sync.cc:104:execute$6793",
+        "wave": "144"
+      },
+      {
+        "name": "$auto$async2sync.cc:104:execute$6789",
+        "wave": "144"
+      },
+      {
+        "name": "$auto$async2sync.cc:104:execute$6785",
+        "wave": "144"
+      },
+      {
+        "name": "$auto$async2sync.cc:104:execute$6781",
+        "wave": "144"
+      },
+      {
+        "name": "$auto$async2sync.cc:104:execute$6777",
+        "wave": "144"
+      },
+      {
+        "name": "$auto$async2sync.cc:104:execute$6773",
+        "wave": "144"
+      },
+      {
+        "name": "$auto$async2sync.cc:104:execute$6769",
+        "wave": "144"
+      },
+      {
+        "name": "$auto$async2sync.cc:104:execute$6765",
+        "wave": "144"
+      },
+      {
+        "name": "$auto$async2sync.cc:104:execute$6761",
+        "wave": "144"
+      },
+      {
+        "name": "$auto$async2sync.cc:104:execute$6757",
+        "wave": "144"
+      },
+      {
+        "name": "$auto$async2sync.cc:104:execute$6753",
+        "wave": "=44",
+        "data": [
+          "10111100000000010100000000000101",
+          "",
+          ""
+        ]
+      },
+      {
+        "name": "$auto$async2sync.cc:104:execute$6749",
+        "wave": "=44",
+        "data": [
+          "11111111111111111111111111111111",
+          "",
+          ""
+        ]
+      },
+      {
+        "name": "$auto$async2sync.cc:104:execute$6745",
+        "wave": "=44",
+        "data": [
+          "01111111111111111111111111111011",
+          "",
+          ""
+        ]
+      }
+    ],
+    "config": {
+      "hscale": 96.0
+    }
+  },
+  "projected_core": {
+    "compared_output_ports": 323,
+    "count_bits": 30,
+    "elaboration_seconds": 0.848298882,
+    "elaboration_sha256": "22244b1f000f09082f0b7deb49be78a4f69c2fe2d4f7cfee783ee4b7adfb1c2a",
+    "guard_witness": "admitted.json",
+    "miter_sha256": "09e78cd94a4bfa2ac108ef3f131abc8170265ed932a5628852e855c69e57c017",
+    "official_revision": "7e9c9615e1c900c7ddae1c4645a87078b217abc3",
+    "parked_control": {
+      "active_write_witness": "parked-active-write.json",
+      "scope": "After a clocked CPU reset, fetch with destination x2 cannot present GPIO, FIFO or event strobes for any register data while the core remains frozen. Enable sequencing and initial control in a core that never receives a reset edge are separate obligations.",
+      "seconds": 0.766681091,
+      "status": "PASS"
+    },
+    "property": "For arbitrary common current storage and external inputs admitted by the bridge guard, arbitrary x31 counts agree on every exposed combinational output and every retained flop input, clock and reset of the elaborated core.",
+    "sat_seconds": 1.563584091,
+    "scope": "Pinned two-state picorv32 and BIO register file. Stopped-core checkpoint keys, host state, whole-chip reset and raw pad canonicalization need separate proofs.",
+    "shared_input_ports": 154,
+    "solver": "Yosys 0.9 (git sha1 1979e0b)",
+    "status": "PASS",
+    "unguarded_difference": "unguarded.json"
+  },
+  "parked_write_counterexample": {
+    "signal": [
+      {
+        "name": "resetn",
+        "wave": "14"
+      },
+      {
+        "name": "latched_rd.q",
+        "wave": "=4",
+        "data": [
+          "10101",
+          ""
+        ]
+      },
+      {
+        "name": "gpio_set_valid",
+        "wave": "14"
+      },
+      {
+        "name": "cpu_state",
+        "wave": "=4",
+        "data": [
+          "01000000",
+          ""
+        ]
+      }
+    ],
+    "config": {
+      "hscale": 2.0
+    }
+  },
+  "general_register_file": {
+    "proof": {
+      "status": "PASS",
+      "scope": "Single active register bus to masked GPIO data, direction, mask and delayed publication. Arbitrary writes and resets at sampled edges. Two read ports for GPIO and mask. Other cores have no valid GPIO writes, snap and inversions off. Does not prove CPU retirement, host configuration, inactive-core valid signals or whole-program equivalence.",
+      "gpr_words": 15,
+      "gpr_read_ports": 2,
+      "gpr_write_and_hold": "PASS",
+      "gpr_mutant": "wrong physical destination detected",
+      "adapter_combinations": 256,
+      "mutant": "clear polarity detected"
+    },
+    "seconds_peak_rss_kib_exit": "1.87 94676 0",
+    "mutant": {
+      "signal": [
+        {
+          "name": "wen",
+          "wave": "41."
+        },
+        {
+          "name": "value",
+          "wave": "4==",
+          "data": [
+            "",
+            "00000000000000000000000000000000",
+            "11110111111111111111111111111111"
+          ]
+        },
+        {
+          "name": "addr",
+          "wave": "4==",
+          "data": [
+            "",
+            "001001",
+            "100010"
+          ]
+        },
+        {
+          "name": "regs.regs[9]",
+          "wave": "=44",
+          "data": [
+            "10000000000000000000000000000000",
+            "",
+            ""
+          ]
+        },
+        {
+          "name": "regs.regs[8]",
+          "wave": "=44",
+          "data": [
+            "00000000000000000000000000000000",
+            "",
+            ""
+          ]
+        },
+        {
+          "name": "regs.regs[7]",
+          "wave": "=44",
+          "data": [
+            "00000000000000000000000000000000",
+            "",
+            ""
+          ]
+        },
+        {
+          "name": "regs.regs[6]",
+          "wave": "=44",
+          "data": [
+            "00000000000000000000000000000000",
+            "",
+            ""
+          ]
+        },
+        {
+          "name": "regs.regs[5]",
+          "wave": "=44",
+          "data": [
+            "00000000000000000000000000000000",
+            "",
+            ""
+          ]
+        },
+        {
+          "name": "regs.regs[4]",
+          "wave": "=44",
+          "data": [
+            "00000000000000000000000000000000",
+            "",
+            ""
+          ]
+        },
+        {
+          "name": "regs.regs[3]",
+          "wave": "=44",
+          "data": [
+            "00000000000000000000000000000000",
+            "",
+            ""
+          ]
+        },
+        {
+          "name": "regs.regs[2]",
+          "wave": "=44",
+          "data": [
+            "00000000000000000000000000000000",
+            "",
+            ""
+          ]
+        },
+        {
+          "name": "regs.regs[1]",
+          "wave": "=44",
+          "data": [
+            "00000000000000000000000000000000",
+            "",
+            ""
+          ]
+        },
+        {
+          "name": "regs.regs[14]",
+          "wave": "=44",
+          "data": [
+            "00000000000000000000000000000000",
+            "",
+            ""
+          ]
+        },
+        {
+          "name": "regs.regs[13]",
+          "wave": "=44",
+          "data": [
+            "00000000000000000000000000000000",
+            "",
+            ""
+          ]
+        },
+        {
+          "name": "regs.regs[12]",
+          "wave": "=44",
+          "data": [
+            "00000000000000000000000000000000",
+            "",
+            ""
+          ]
+        },
+        {
+          "name": "regs.regs[11]",
+          "wave": "=44",
+          "data": [
+            "00000000000000000000000000000000",
+            "",
+            ""
+          ]
+        },
+        {
+          "name": "regs.regs[10]",
+          "wave": "=44",
+          "data": [
+            "00000000000000000000000000000000",
+            "",
+            ""
+          ]
+        },
+        {
+          "name": "regs.regs[0]",
+          "wave": "=44",
+          "data": [
+            "00000000000000000000000000000000",
+            "",
+            ""
+          ]
+        },
+        {
+          "name": "published_o",
+          "wave": "=44",
+          "data": [
+            "00100110000011111111111111111111",
+            "",
+            ""
+          ]
+        },
+        {
+          "name": "published_d",
+          "wave": "=44",
+          "data": [
+            "11011111111111011111111111010110",
+            "",
+            ""
+          ]
+        },
+        {
+          "name": "gpr_check[9].expected",
+          "wave": "=44",
+          "data": [
+            "00000100100110111001001001001001",
+            "",
+            ""
+          ]
+        },
+        {
+          "name": "gpr_check[8].expected",
+          "wave": "=44",
+          "data": [
+            "11111111111000110011111111111110",
+            "",
+            ""
+          ]
+        },
+        {
+          "name": "gpr_check[7].expected",
+          "wave": "=44",
+          "data": [
+            "11111011111000111111111111111111",
+            "",
+            ""
+          ]
+        },
+        {
+          "name": "gpr_check[6].expected",
+          "wave": "=44",
+          "data": [
+            "01111111111111111111111111111111",
+            "",
+            ""
+          ]
+        },
+        {
+          "name": "gpr_check[5].expected",
+          "wave": "=44",
+          "data": [
+            "11111111111111111111111111111111",
+            "",
+            ""
+          ]
+        },
+        {
+          "name": "gpr_check[4].expected",
+          "wave": "=44",
+          "data": [
+            "11111100001111111111111111111100",
+            "",
+            ""
+          ]
+        },
+        {
+          "name": "gpr_check[3].expected",
+          "wave": "=44",
+          "data": [
+            "11111111110100111111111111111111",
+            "",
+            ""
+          ]
+        },
+        {
+          "name": "gpr_check[2].expected",
+          "wave": "=44",
+          "data": [
+            "11111111111111111111111111111111",
+            "",
+            ""
+          ]
+        },
+        {
+          "name": "gpr_check[1].expected",
+          "wave": "=44",
+          "data": [
+            "11111111111111111111111111111111",
+            "",
+            ""
+          ]
+        },
+        {
+          "name": "gpr_check[15].expected",
+          "wave": "=44",
+          "data": [
+            "11111111111111111111111111111011",
+            "",
+            ""
+          ]
+        },
+        {
+          "name": "gpr_check[14].expected",
+          "wave": "=44",
+          "data": [
+            "11111110111111111111111111111111",
+            "",
+            ""
+          ]
+        },
+        {
+          "name": "gpr_check[13].expected",
+          "wave": "=44",
+          "data": [
+            "11011111110111111111111111111111",
+            "",
+            ""
+          ]
+        },
+        {
+          "name": "gpr_check[12].expected",
+          "wave": "=44",
+          "data": [
+            "11101111111111111111111111110110",
+            "",
+            ""
+          ]
+        },
+        {
+          "name": "gpr_check[11].expected",
+          "wave": "=44",
+          "data": [
+            "10111011011111111011011111111111",
+            "",
+            ""
+          ]
+        },
+        {
+          "name": "gpr_check[10].expected",
+          "wave": "=44",
+          "data": [
+            "11111111111111111111111111111111",
+            "",
+            ""
+          ]
+        },
+        {
+          "name": "gpio_out",
+          "wave": "=44",
+          "data": [
+            "00000000000000000000000000000001",
+            "",
+            ""
+          ]
+        },
+        {
+          "name": "gpio_dir",
+          "wave": "=44",
+          "data": [
+            "11011001011100000000000000000000",
+            "",
+            ""
+          ]
+        },
+        {
+          "name": "$auto$async2sync.cc:104:execute$7919",
+          "wave": "=44",
+          "data": [
+            "11110101111111111111111111111111",
+            "",
+            ""
+          ]
+        },
+        {
+          "name": "$auto$async2sync.cc:104:execute$7915",
+          "wave": "=44",
+          "data": [
+            "00000000000000000000000000000000",
+            "",
+            ""
+          ]
+        },
+        {
+          "name": "$auto$async2sync.cc:104:execute$7911",
+          "wave": "144"
+        },
+        {
+          "name": "$auto$async2sync.cc:104:execute$7907",
+          "wave": "044"
+        },
+        {
+          "name": "$auto$async2sync.cc:104:execute$7903",
+          "wave": "044"
+        },
+        {
+          "name": "$auto$async2sync.cc:104:execute$7899",
+          "wave": "044"
+        },
+        {
+          "name": "$auto$async2sync.cc:104:execute$7895",
+          "wave": "044"
+        },
+        {
+          "name": "$auto$async2sync.cc:104:execute$7891",
+          "wave": "044"
+        },
+        {
+          "name": "$auto$async2sync.cc:104:execute$7887",
+          "wave": "044"
+        },
+        {
+          "name": "$auto$async2sync.cc:104:execute$7883",
+          "wave": "044"
+        },
+        {
+          "name": "$auto$async2sync.cc:104:execute$7879",
+          "wave": "044"
+        },
+        {
+          "name": "$auto$async2sync.cc:104:execute$7875",
+          "wave": "144"
+        },
+        {
+          "name": "$auto$async2sync.cc:104:execute$7871",
+          "wave": "144"
+        },
+        {
+          "name": "$auto$async2sync.cc:104:execute$7867",
+          "wave": "144"
+        },
+        {
+          "name": "$auto$async2sync.cc:104:execute$7863",
+          "wave": "044"
+        },
+        {
+          "name": "$auto$async2sync.cc:104:execute$7859",
+          "wave": "044"
+        },
+        {
+          "name": "$auto$async2sync.cc:104:execute$7855",
+          "wave": "044"
+        },
+        {
+          "name": "$auto$async2sync.cc:104:execute$7851",
+          "wave": "044"
+        },
+        {
+          "name": "$auto$async2sync.cc:104:execute$7847",
+          "wave": "144"
+        },
+        {
+          "name": "$auto$async2sync.cc:104:execute$7843",
+          "wave": "144"
+        },
+        {
+          "name": "$auto$async2sync.cc:104:execute$7839",
+          "wave": "044"
+        },
+        {
+          "name": "$auto$async2sync.cc:104:execute$7835",
+          "wave": "144"
+        },
+        {
+          "name": "$auto$async2sync.cc:104:execute$7831",
+          "wave": "044"
+        },
+        {
+          "name": "$auto$async2sync.cc:104:execute$7827",
+          "wave": "044"
+        },
+        {
+          "name": "$auto$async2sync.cc:104:execute$7823",
+          "wave": "144"
+        },
+        {
+          "name": "$auto$async2sync.cc:104:execute$7819",
+          "wave": "144"
+        },
+        {
+          "name": "$auto$async2sync.cc:104:execute$7815",
+          "wave": "044"
+        },
+        {
+          "name": "$auto$async2sync.cc:104:execute$7811",
+          "wave": "044"
+        },
+        {
+          "name": "$auto$async2sync.cc:104:execute$7807",
+          "wave": "044"
+        },
+        {
+          "name": "$auto$async2sync.cc:104:execute$7803",
+          "wave": "044"
+        },
+        {
+          "name": "$auto$async2sync.cc:104:execute$7799",
+          "wave": "144"
+        },
+        {
+          "name": "$auto$async2sync.cc:104:execute$7795",
+          "wave": "044"
+        },
+        {
+          "name": "$auto$async2sync.cc:104:execute$7791",
+          "wave": "044"
+        },
+        {
+          "name": "$auto$async2sync.cc:104:execute$7787",
+          "wave": "044"
+        },
+        {
+          "name": "$auto$async2sync.cc:104:execute$7783",
+          "wave": "044"
+        },
+        {
+          "name": "$auto$async2sync.cc:104:execute$7779",
+          "wave": "044"
+        },
+        {
+          "name": "$auto$async2sync.cc:104:execute$7775",
+          "wave": "044"
+        },
+        {
+          "name": "$auto$async2sync.cc:104:execute$7771",
+          "wave": "044"
+        },
+        {
+          "name": "$auto$async2sync.cc:104:execute$7767",
+          "wave": "044"
+        },
+        {
+          "name": "$auto$async2sync.cc:104:execute$7763",
+          "wave": "044"
+        },
+        {
+          "name": "$auto$async2sync.cc:104:execute$7759",
+          "wave": "044"
+        },
+        {
+          "name": "$auto$async2sync.cc:104:execute$7755",
+          "wave": "044"
+        },
+        {
+          "name": "$auto$async2sync.cc:104:execute$7751",
+          "wave": "044"
+        },
+        {
+          "name": "$auto$async2sync.cc:104:execute$7747",
+          "wave": "044"
+        },
+        {
+          "name": "$auto$async2sync.cc:104:execute$7743",
+          "wave": "044"
+        },
+        {
+          "name": "$auto$async2sync.cc:104:execute$7739",
+          "wave": "044"
+        },
+        {
+          "name": "$auto$async2sync.cc:104:execute$7735",
+          "wave": "044"
+        },
+        {
+          "name": "$auto$async2sync.cc:104:execute$7731",
+          "wave": "044"
+        },
+        {
+          "name": "$auto$async2sync.cc:104:execute$7727",
+          "wave": "144"
+        },
+        {
+          "name": "$auto$async2sync.cc:104:execute$7723",
+          "wave": "044"
+        },
+        {
+          "name": "$auto$async2sync.cc:104:execute$7719",
+          "wave": "144"
+        },
+        {
+          "name": "$auto$async2sync.cc:104:execute$7715",
+          "wave": "044"
+        },
+        {
+          "name": "$auto$async2sync.cc:104:execute$7711",
+          "wave": "144"
+        },
+        {
+          "name": "$auto$async2sync.cc:104:execute$7707",
+          "wave": "044"
+        },
+        {
+          "name": "$auto$async2sync.cc:104:execute$7703",
+          "wave": "044"
+        },
+        {
+          "name": "$auto$async2sync.cc:104:execute$7699",
+          "wave": "044"
+        },
+        {
+          "name": "$auto$async2sync.cc:104:execute$7695",
+          "wave": "044"
+        },
+        {
+          "name": "$auto$async2sync.cc:104:execute$7691",
+          "wave": "044"
+        },
+        {
+          "name": "$auto$async2sync.cc:104:execute$7687",
+          "wave": "044"
+        },
+        {
+          "name": "$auto$async2sync.cc:104:execute$7683",
+          "wave": "044"
+        },
+        {
+          "name": "$auto$async2sync.cc:104:execute$7679",
+          "wave": "044"
+        },
+        {
+          "name": "$auto$async2sync.cc:104:execute$7675",
+          "wave": "044"
+        },
+        {
+          "name": "$auto$async2sync.cc:104:execute$7671",
+          "wave": "044"
+        },
+        {
+          "name": "$auto$async2sync.cc:104:execute$7667",
+          "wave": "044"
+        },
+        {
+          "name": "$auto$async2sync.cc:104:execute$7663",
+          "wave": "044"
+        },
+        {
+          "name": "$auto$async2sync.cc:104:execute$7659",
+          "wave": "044"
+        },
+        {
+          "name": "$auto$async2sync.cc:104:execute$7655",
+          "wave": "=44",
+          "data": [
+            "00000000100000000000000000100000",
+            "",
+            ""
+          ]
+        },
+        {
+          "name": "$auto$async2sync.cc:104:execute$7651",
+          "wave": "=44",
+          "data": [
+            "01000000100000000000000010000000",
+            "",
+            ""
+          ]
+        },
+        {
+          "name": "$auto$async2sync.cc:104:execute$7647",
+          "wave": "=44",
+          "data": [
+            "00001010000000000000000000000000",
+            "",
+            ""
+          ]
+        }
+      ],
+      "config": {
+        "hscale": 8.0
+      }
+    },
+    "scope": "Physical GPR words x1 through x15. Both reads and every write or hold from an arbitrary initial word; includes reset cycles, since the GPR storage has no reset. GPIO and GPR proof metrics include all positive SAT queries together."
+  }
+}

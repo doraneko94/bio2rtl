@@ -1,0 +1,107 @@
+[package]
+name = "bio2rtl"
+version = "1.2.1"
+edition = "2024"
+publish = false
+default-run = "bio2rtl"
+
+[[bin]]
+name = "bio2rtl-rs"
+path = "src/main.rs"
+
+[[bin]]
+name = "bio2rtl"
+path = "src/bin/bio2rtl.rs"
+
+[target.'cfg(target_os = "linux")'.dependencies]
+libc = "0.2"
+
+[dependencies]
+clap = { version = "4", features = ["derive"] }
+indexmap = { version = "2", features = ["serde"] }
+num-bigint = "0.4"
+num-traits = "0.2"
+regex = "1"
+serde = { version = "1", features = ["derive"] }
+serde_json = { version = "1", features = ["arbitrary_precision"] }
+sha2 = "0.10"
+toml = { version = "0.8", features = ["preserve_order"] }
+
+[[example]]
+name = "compare-mapped"
+path = "tools/compare_mapped.rs"
+
+[[example]]
+name = "check-bio-pins"
+path = "tools/bio_reference/check.rs"
+
+[[example]]
+name = "compare-clock-bank-covers"
+path = "tools/clock_bank_covers/main.rs"
+
+[[example]]
+name = "compare-certificates"
+path = "tools/certificate_parity/main.rs"
+
+[[example]]
+name = "compare-stages"
+path = "tools/stage_parity/main.rs"
+
+[[example]]
+name = "compare-components"
+path = "tools/component_parity/main.rs"
+
+[[example]]
+name = "compare-lowering"
+path = "tools/lowering_parity/main.rs"
+
+[[example]]
+name = "prove-bio-events"
+path = "tools/bio_reference/prove_events.rs"
+
+[features]
+historical-fixtures = []
+
+[dev-dependencies]
+roxmltree = "0.20"
+
+[[example]]
+name = "historical-text-regression"
+path = "tools/historical_text_regression.rs"
+required-features = ["historical-fixtures"]
+
+[[example]]
+name = "prove-counter-projection"
+path = "tools/bio_reference/counter_projection/main.rs"
+
+[[example]]
+name = "check-wide-firmware"
+path = "tools/check_wide_firmware.rs"
+
+[[example]]
+name = "check-compressed"
+path = "tools/check_compressed.rs"
+
+[[example]]
+name = "check-raw-gpio-projection"
+path = "tools/bio_reference/raw_gpio/main.rs"
+
+[[example]]
+name = "check-wide-pins"
+path = "tools/check_wide_pins.rs"
+
+[[example]]
+name = "check-retirements"
+path = "tools/bio_reference/retirement/main.rs"
+
+[[example]]
+name = "check-retirement-control"
+path = "tools/bio_reference/retirement/control.rs"
+
+[[example]]
+name = "check-gpio-composition"
+path = "tools/bio_reference/composition/main.rs"
+
+[[example]]
+name = "compare-sampled-area"
+path = "tools/compare_sampled_area.rs"

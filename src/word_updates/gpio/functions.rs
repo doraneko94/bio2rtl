@@ -1,0 +1,240 @@
+//! Bit functions at a shared Quantum transfer boundary. Register numbers are
+//! leaves of the compiler's word DAG. No machine instructions are decoded here.
+use super::{DATA, OE, SAMPLE, WORDS, cone::Cone, sampled};
+use crate::{disassembly::Disassembly, structural_sv::bdd::Bdd, word_updates::expressions::Expr};
+
+type Word = [usize; 32];
+pub(crate) struct Sample {
+    pub bdd: Bdd,
+    pub net_bits: Vec<Word>,
+    pub guard_functions: std::collections::BTreeMap<usize, usize>,
+    pub word_kernel: Option<super::WordKernel>,
+    pub live: std::collections::BTreeSet<usize>,
+    pub transfer: serde_json::Value,
+    pub current: Vec<Word>,
+    pub next: Vec<Word>,
+    pub input: Word,
+    pub data: Word,
+    pub oe: Word,
+    pub initial: [u32; WORDS],
+    pub initial_data: u32,
+    pub initial_oe: u32,
+    pub read_pc: u64,
+    pub wait_pc: u64,
+    pub instructions: usize,
+}
+/// Inverse of the bit-interleaved BDD variable order used by inspect.
+pub(crate) fn sample_variable(index: usize) -> (usize, usize, bool) {
+    let stride = usize::from(SAMPLE) + 1;
+    let word = index % stride;
+    (word, index / stride, word == usize::from(SAMPLE))
+}
+fn bits(n: u32) -> Word {
+    std::array::from_fn(|i| ((n >> i) & 1) as usize)
+}
+fn binary(b: &mut Bdd, op: &str, x: Word, y: Word, mask: u32) -> Result<Word, String> {
+    let mut carry = usize::from(op == "sub");
+    let mut value = [0; 32];
+    match op {
+        "add" | "sub" => {
+            for i in 0..(32 - mask.leading_zeros()) as usize {
+                let k = if op == "sub" { b.not(y[i]) } else { y[i] };
+                let xy = b.xor(x[i], k);
+                value[i] = b.xor(xy, carry);
+                if mask >> i > 1 {
+                    carry = b.mux(xy, carry, x[i]);
+                }
+            }
+        }
+        "and" | "or" | "xor" => {
+            for i in 0..32 {
+                if mask >> i & 1 == 0 {
+                    continue;
+                }
+                value[i] = match op {
+                    "and" => b.and(x[i], y[i]),
+                    "or" => b.or(x[i], y[i]),
+                    _ => b.xor(x[i], y[i]),
+                };
+            }
+        }
+        "shr" | "sar" | "shl" => {
+            value = x;
+            for (i, &selector) in y.iter().take(5).enumerate() {
+                let shift = 1 << i;
+                let prev = value;
+                for (j, v) in value.iter_mut().enumerate() {
+                    let k = if op == "shl" {
+                        j.checked_sub(shift)
+                    } else {
+                        j.checked_add(shift)
+                    };
+                    let moved = k
+                        .and_then(|k| prev.get(k))
+                        .copied()
+                        .unwrap_or(if op == "sar" { prev[31] } else { 0 });
+                    *v = b.mux(selector, moved, prev[j]);
+                }
+            }
+        }
+        "either" | "both" => {
+            let left = x.into_iter().fold(0, |v, k| b.or(v, k));
+            let right = y.into_iter().fold(0, |v, k| b.or(v, k));
+            value[0] = if op == "both" {
+                b.and(left, right)
+            } else {
+                b.or(left, right)
+            };
+        }
+        "eq" | "ne" | "lts" | "ltu" => {
+            let mut result = 0;
+            for i in 0..32 {
+                let diff = b.xor(x[i], y[i]);
+                result = if matches!(op, "eq" | "ne") {
+                    b.or(result, diff)
+                } else {
+                    b.mux(
+                        diff,
+                        if op == "lts" && i == 31 { x[i] } else { y[i] },
+                        result,
+                    )
+                };
+            }
+            value[0] = if op == "eq" { b.not(result) } else { result };
+        }
+        _ => return Err(format!("No bit function for word operator {op}")),
+    }
+    Ok(value)
+}
+fn serialized(t: &sampled::SampledTransfer) -> serde_json::Value {
+    serde_json::json!({"implicit_quantum_wait_sites_before_first_sample":t.boot_wait_sites,"nodes": t.step.graph.nodes, "next_word_indices":t.step.end.words,"initial":t.seed,"invariant":t.bounds,"inputs":"x0..x15, pad_data, pad_oe, gpio_mask, sampled_gpio"})
+}
+fn function_transfer(
+    dis: &Disassembly,
+    single_tick: bool,
+) -> Result<sampled::SampledTransfer, String> {
+    let mut t = sampled::transfer_at_reads(dis, single_tick).map_err(|e| e.to_string())?;
+    let (graph, ids) = t.step.graph.normalized();
+    t.step.graph = graph;
+    for root in &mut t.step.end.words {
+        *root = ids[*root];
+    }
+    t.step.end.changes = ids[t.step.end.changes];
+    t.step.end.enable = ids[t.step.end.enable];
+    t.step.next = ids[t.step.next];
+    for (_, enable, data, oe) in &mut t.step.writes {
+        *enable = ids[*enable];
+        *data = ids[*data];
+        *oe = ids[*oe];
+    }
+    Ok(t)
+}
+/// Keep the already decoded word-level result when bit-function construction
+/// reaches its budget. Both reports are built from the very same transfer.
+pub(crate) fn inspect_or_words<T>(
+    dis: &Disassembly,
+    single_tick: bool,
+    full: impl FnOnce(Sample, super::cuts::Circuits) -> T,
+    partial: impl FnOnce(String, serde_json::Value, super::cuts::Circuits) -> T,
+) -> Result<T, String> {
+    let t = function_transfer(dis, single_tick)?;
+    let cone = Cone::new(&t);
+    let cuts = super::cuts::Circuits::extract(&t);
+    Ok(match bit_functions(&t, &cone, &cuts) {
+        Ok(sample) => full(sample, cuts),
+        Err(reason) => partial(
+            reason,
+            serde_json::json!({"word_resources":cone.inventory(&t),"word_transfer":serialized(&t),"live_words":t.live,"wait_pc":t.wait,"read_pc":t.read,"max_retired_instructions_per_iteration":t.step.end.longest,"initial_output_enable":t.seed[OE],"initial_output_data":t.seed[DATA]}),
+            cuts,
+        ),
+    })
+}
+
+#[cfg(test)]
+pub(crate) fn inspect(dis: &Disassembly) -> Result<Sample, String> {
+    let t = function_transfer(dis, true)?;
+    let cone = Cone::new(&t);
+    bit_functions(&t, &cone, &super::cuts::Circuits::extract(&t))
+}
+
+fn bit_functions(
+    t: &sampled::SampledTransfer,
+    cone: &Cone,
+    cuts: &super::cuts::Circuits,
+) -> Result<Sample, String> {
+    let mut bdd = Bdd::new((0..32).flat_map(|i| (0..=SAMPLE).map(move |r| format!("{r}.{i}"))));
+    let current: Vec<Word> = t
+        .bounds
+        .iter()
+        .enumerate()
+        .map(|(r, v)| {
+            std::array::from_fn(|i| {
+                if (v.possible ^ v.ones) >> i & 1 == 0 {
+                    ((v.ones >> i) & 1) as usize
+                } else {
+                    bdd.vars[&format!("{r}.{i}")]
+                }
+            })
+        })
+        .collect();
+    let mut nodes = vec![[0; 32]; t.step.graph.nodes.len()];
+    for (index, n) in t.step.graph.nodes.iter().enumerate() {
+        let mask = cone.variable(index);
+        let fixed = cone.constant(index);
+        if mask == 0 {
+            nodes[index] = bits(fixed);
+            continue;
+        }
+        if bdd.len() > 160_000 {
+            return Err(format!(
+                "Bit-function node budget exceeded after {} BDD nodes at word {index}; retained word transfer",
+                bdd.len()
+            ));
+        }
+        nodes[index] = match *n {
+            Expr::Constant(x) => bits(x),
+            Expr::Register(r) => current[r as usize],
+            Expr::Binary(op, l, r) => binary(&mut bdd, op, nodes[l], nodes[r], mask)?,
+            Expr::Select(c, t, f) => {
+                let cond = nodes[c].into_iter().fold(0, |a, x| bdd.or(a, x));
+                std::array::from_fn(|i| bdd.mux(cond, nodes[t][i], nodes[f][i]))
+            }
+        };
+        for (bit, v) in nodes[index].iter_mut().enumerate() {
+            if mask >> bit & 1 == 0 {
+                *v = ((fixed >> bit) & 1) as usize;
+            }
+        }
+    }
+    let next: Vec<_> = t.step.end.words.iter().map(|&n| nodes[n]).collect();
+    let mut transfer = serialized(t);
+    transfer["resources"] = cone.inventory(t);
+    transfer["bit_function_nodes"] = bdd.len().into();
+    Ok(Sample {
+        guard_functions: cuts
+            .nets
+            .iter()
+            .filter_map(|(id, n)| (n.op == "select").then_some((*id, n)))
+            .map(|(_, n)| n.inputs[0])
+            .collect::<std::collections::BTreeSet<_>>()
+            .into_iter()
+            .map(|id| (id, nodes[id].iter().fold(0, |g, &b| bdd.or(g, b))))
+            .collect(),
+        net_bits: nodes,
+        word_kernel: cuts.kernel(&Default::default()),
+        live: t.live.clone(),
+        transfer,
+        bdd,
+        input: current[SAMPLE as usize],
+        data: next[DATA],
+        oe: next[OE],
+        current,
+        next,
+        initial: t.seed,
+        initial_data: t.seed[DATA],
+        initial_oe: t.seed[OE],
+        read_pc: t.read,
+        wait_pc: t.wait,
+        instructions: t.step.end.longest,
+    })
+}

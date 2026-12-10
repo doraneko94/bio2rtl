@@ -1,0 +1,233 @@
+{
+  "reference": {
+    "repository": "https://github.com/baochip/bio-sim",
+    "commit": "7e9c9615e1c900c7ddae1c4645a87078b217abc3",
+    "verilator": "5.020",
+    "observer_sha256": "bdfc69318ddbff433d9c39d1f48f18ed06023e680aecba6db90aff91da4711eb",
+    "cell_models_sha256": "86a85954935888ba899196c27026f83a6e8e9c5ec181b9cd6e433089dc5a4861",
+    "picosecond_precision": true
+  },
+  "compiler_revision": "1929865",
+  "budget_per_case": {
+    "seconds": 1800,
+    "address_space_bytes": 8589934592
+  },
+  "measurement": "wall seconds and peak KiB for mapped Verilator compilation and both simulations, two concurrent cases",
+  "frozen_inputs": "For four small fixtures the instruction texts and machine words disagree. Only C-built .bin cases validate the intended executable. Missing listing bytes are zero-filled and logged.",
+  "results": [
+    {
+      "input": "frozen",
+      "project": "clock_divider_by4",
+      "stimulus": "tick-1",
+      "bio_fclk_hz": 1000000,
+      "status": "FAIL",
+      "samples": 2600,
+      "mismatch_samples": 2600,
+      "elapsed_s": 2.71,
+      "peak_rss_kib": 257088
+    },
+    {
+      "input": "frozen",
+      "project": "clock_divider_by4_75pct",
+      "stimulus": "tick-1",
+      "bio_fclk_hz": 1000000,
+      "status": "FAIL",
+      "samples": 2600,
+      "mismatch_samples": 2600,
+      "elapsed_s": 3.33,
+      "peak_rss_kib": 257088
+    },
+    {
+      "input": "frozen",
+      "project": "i2c_gpio_2bit",
+      "stimulus": "i2c-address",
+      "bio_fclk_hz": 1000000,
+      "status": "FAIL",
+      "samples": 23256,
+      "mismatch_samples": 715,
+      "elapsed_s": 20.69,
+      "peak_rss_kib": 257188
+    },
+    {
+      "input": "frozen",
+      "project": "serial_pattern_1101",
+      "stimulus": "tick-1",
+      "bio_fclk_hz": 1000000,
+      "status": "FAIL",
+      "samples": 2600,
+      "mismatch_samples": 2600,
+      "elapsed_s": 3.5,
+      "peak_rss_kib": 257220
+    },
+    {
+      "input": "frozen",
+      "project": "set_after_3_rises",
+      "stimulus": "tick-1",
+      "bio_fclk_hz": 1000000,
+      "status": "FAIL",
+      "samples": 2600,
+      "mismatch_samples": 2600,
+      "elapsed_s": 4.12,
+      "peak_rss_kib": 257196
+    },
+    {
+      "input": "source",
+      "project": "clock_divider_by4",
+      "stimulus": "tick-1-100MHz",
+      "bio_fclk_hz": 100000000,
+      "status": "FAIL",
+      "samples": 260000,
+      "mismatch_samples": 216,
+      "elapsed_s": 4.53,
+      "peak_rss_kib": 257080
+    },
+    {
+      "input": "source",
+      "project": "clock_divider_by4",
+      "stimulus": "tick-1",
+      "bio_fclk_hz": 1000000,
+      "status": "FAIL",
+      "samples": 2600,
+      "mismatch_samples": 613,
+      "elapsed_s": 2.38,
+      "peak_rss_kib": 256964
+    },
+    {
+      "input": "source",
+      "project": "clock_divider_by4",
+      "stimulus": "tick-128",
+      "bio_fclk_hz": 1000000,
+      "status": "FAIL",
+      "samples": 2600,
+      "mismatch_samples": 208,
+      "elapsed_s": 3.69,
+      "peak_rss_kib": 257228
+    },
+    {
+      "input": "source",
+      "project": "clock_divider_by4_75pct",
+      "stimulus": "tick-1-100MHz",
+      "bio_fclk_hz": 100000000,
+      "status": "FAIL",
+      "samples": 260000,
+      "mismatch_samples": 110,
+      "elapsed_s": 4.42,
+      "peak_rss_kib": 257200
+    },
+    {
+      "input": "source",
+      "project": "clock_divider_by4_75pct",
+      "stimulus": "tick-1",
+      "bio_fclk_hz": 1000000,
+      "status": "FAIL",
+      "samples": 2600,
+      "mismatch_samples": 1145,
+      "elapsed_s": 3.24,
+      "peak_rss_kib": 257080
+    },
+    {
+      "input": "source",
+      "project": "clock_divider_by4_75pct",
+      "stimulus": "tick-128",
+      "bio_fclk_hz": 1000000,
+      "status": "FAIL",
+      "samples": 2600,
+      "mismatch_samples": 102,
+      "elapsed_s": 3.95,
+      "peak_rss_kib": 257076
+    },
+    {
+      "input": "source",
+      "project": "i2c_gpio_2bit",
+      "stimulus": "i2c-address-100MHz",
+      "bio_fclk_hz": 100000000,
+      "status": "FAIL",
+      "samples": 2325600,
+      "mismatch_samples": 651,
+      "elapsed_s": 27.89,
+      "peak_rss_kib": 257088
+    },
+    {
+      "input": "source",
+      "project": "i2c_gpio_2bit",
+      "stimulus": "i2c-address",
+      "bio_fclk_hz": 1000000,
+      "status": "FAIL",
+      "samples": 23256,
+      "mismatch_samples": 715,
+      "elapsed_s": 22.56,
+      "peak_rss_kib": 257088
+    },
+    {
+      "input": "source",
+      "project": "serial_pattern_1101",
+      "stimulus": "tick-1-100MHz",
+      "bio_fclk_hz": 100000000,
+      "status": "FAIL",
+      "samples": 260000,
+      "mismatch_samples": 184,
+      "elapsed_s": 4.32,
+      "peak_rss_kib": 257340
+    },
+    {
+      "input": "source",
+      "project": "serial_pattern_1101",
+      "stimulus": "tick-1",
+      "bio_fclk_hz": 1000000,
+      "status": "FAIL",
+      "samples": 2600,
+      "mismatch_samples": 1149,
+      "elapsed_s": 3.33,
+      "peak_rss_kib": 257216
+    },
+    {
+      "input": "source",
+      "project": "serial_pattern_1101",
+      "stimulus": "tick-128",
+      "bio_fclk_hz": 1000000,
+      "status": "FAIL",
+      "samples": 2600,
+      "mismatch_samples": 184,
+      "elapsed_s": 3.25,
+      "peak_rss_kib": 256976
+    },
+    {
+      "input": "source",
+      "project": "set_after_3_rises",
+      "stimulus": "tick-1-100MHz",
+      "bio_fclk_hz": 100000000,
+      "status": "FAIL",
+      "samples": 260000,
+      "mismatch_samples": 103,
+      "elapsed_s": 4.27,
+      "peak_rss_kib": 256952
+    },
+    {
+      "input": "source",
+      "project": "set_after_3_rises",
+      "stimulus": "tick-1",
+      "bio_fclk_hz": 1000000,
+      "status": "FAIL",
+      "samples": 2600,
+      "mismatch_samples": 882,
+      "elapsed_s": 3.32,
+      "peak_rss_kib": 257200
+    },
+    {
+      "input": "source",
+      "project": "set_after_3_rises",
+      "stimulus": "tick-128",
+      "bio_fclk_hz": 1000000,
+      "status": "FAIL",
+      "samples": 2600,
+      "mismatch_samples": 103,
+      "elapsed_s": 3.22,
+      "peak_rss_kib": 257160
+    }
+  ],
+  "archive": {
+    "name": "bio-pin-counterexamples.tar.xz",
+    "sha256": "af96f3a58f5ff90192372166c1662ff5ab6676abf067a9f742d4a72bbbdc6313",
+    "contents": "Complete per-case reports, hashes of inputs, firmware, circuit, pad bindings and transition-compressed pin traces."
+  }
+}

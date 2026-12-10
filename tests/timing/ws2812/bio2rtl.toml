@@ -1,0 +1,41 @@
+schema = "bio2rtl-project-v1.1"
+name = "ws2812"
+program = "program.dis"
+io = [
+ {name="REQ",gpio=0},
+ {name="DOUT",gpio=1},
+ {name="DONE",gpio=2},
+ {name="B0",gpio=8},
+ {name="B1",gpio=9},
+ {name="B2",gpio=10},
+ {name="B3",gpio=11},
+ {name="B4",gpio=12},
+ {name="B5",gpio=13},
+ {name="B6",gpio=14},
+ {name="B7",gpio=15},
+ {name="R0",gpio=16},
+ {name="R1",gpio=17},
+ {name="R2",gpio=18},
+ {name="R3",gpio=19},
+ {name="R4",gpio=20},
+ {name="R5",gpio=21},
+ {name="R6",gpio=22},
+ {name="R7",gpio=23},
+ {name="G0",gpio=24},
+ {name="G1",gpio=25},
+ {name="G2",gpio=26},
+ {name="G3",gpio=27},
+ {name="G4",gpio=28},
+ {name="G5",gpio=29},
+ {name="G6",gpio=30},
+ {name="G7",gpio=31},
+]
+[clock]
+mode = "timing-equivalent"
+source = "time_ref"
+[timing]
+quantum_sampled = true
+bio_clock_hz = 350000000
+gpio_sync_bypass_mask = 0
+quantum_divider_raw = 8585216
+tolerance_ps = 0

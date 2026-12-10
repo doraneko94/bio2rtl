@@ -1,0 +1,39 @@
+{
+  "firmware_sha256": "09d4f6f8982ab11604013eeac7ac46beb6c52e0c00340ccbe7b0ee4f2c46f680",
+  "reference_commit": "7e9c9615e1c900c7ddae1c4645a87078b217abc3",
+  "architectural_operand_reads": [
+    {
+      "gpio": 17,
+      "pc": 94,
+      "taken_on_change": true
+    },
+    {
+      "gpio": 16,
+      "pc": 114,
+      "taken_on_change": false
+    }
+  ],
+  "solver": {
+    "logic": "QF_BV",
+    "domain": "two independent 32-bit GPIO words",
+    "disagreement_with_both_machine_predicates": "unsat",
+    "both_taken": "sat",
+    "both_not_taken": "sat",
+    "first_branch_wrong_pin_mutation": "sat"
+  },
+  "scope": "The branch predicate when executed, for consecutive architectural GPIO reads. All-path CFG joins discard inconsistent bit provenance. This does not establish that the bus edges are seen or that ACK, pad direction, timing or startup match the mapped circuit.",
+  "per_layout": {
+    "full-bank": {
+      "L1": "UNSUPPORTED",
+      "L2": "NOT_TESTED",
+      "L3": "NOT_TESTED",
+      "L4": "NOT_TESTED"
+    },
+    "dabao-console": {
+      "L1": "UNSUPPORTED",
+      "L2": "NOT_TESTED",
+      "L3": "NOT_TESTED",
+      "L4": "NOT_TESTED"
+    }
+  }
+}

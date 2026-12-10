@@ -22,6 +22,6 @@ All five bundled sources have been verified end-to-end in the ISHI-kai OpenSUSI-
 
 - `i2c_gpio_2bit` contains the readable C implementation used for the I2C benchmark.
 - The four small regression examples use compact C + explicit RISC-V inline assembly to keep BIO special-register operations and control flow stable across compiler optimization changes.
-- Checked-in `.dis` files are frozen release-regression inputs. Source-generated `.dis` files are kept separate because toolchain updates may emit a different instruction sequence.
+- Checked-in listings come from these five C sources built with baochip/bio-sim commit `7e9c9615e1c900c7ddae1c4645a87078b217abc3` and Zig 0.16.0. The compiler checks the displayed instruction against the linked machine word. The C build also compares the reconstructed image with the linked binary. Original mnemonic-only regression listings are in `tests/fixtures/python-listings`. Run `bash tools/check_historical_listings.sh` to replay the old optimizer inputs.
 
 Use `--prepare-only` to copy the bundled sources into an existing bio-sim checkout without building them.

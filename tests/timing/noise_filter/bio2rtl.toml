@@ -1,0 +1,17 @@
+schema = "bio2rtl-project-v1.1"
+name = "noise_filter"
+program = "filter.dis"
+io = [{ name = "RAW", gpio = 16 }, { name = "CLEAN", gpio = 18 }]
+[clock]
+mode = "timing-equivalent"
+source = "time_ref"
+[timing]
+bio_clock_hz = 1000000
+gpio_sync_bypass_mask = 0
+quantum_divider_raw = 8388608
+tolerance_ps = 0
+[timing.sample_filter]
+input = "RAW"
+output = "CLEAN"
+consecutive_samples = 3
+first_drive_by_cycles = 256

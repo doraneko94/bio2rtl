@@ -1,0 +1,39 @@
+`timescale 1ns/1ps
+module pad_trace;
+    logic reset;
+    logic [31:0] external_levels;
+    wire [31:0] oe, data;
+    wire [31:0] pads = (external_levels & ~oe) | (oe & data);
+    @DUT@
+    assign oe = @OE@;
+    assign data = @DATA@;
+    string stimulus;
+    int fd, rc, freq_mhz;
+    longint unsigned cycle = 0;
+    logic [31:0] old_oe, old_data;
+    realtime period_ns;
+    logic [31:0] word_in;
+    initial begin
+        if (!$value$plusargs("STIMULUS=%s", stimulus)) $fatal;
+        if (!$value$plusargs("MHZ=%d", freq_mhz) || freq_mhz <= 0) $fatal;
+        period_ns = 1000.0 / freq_mhz;
+        fd = $fopen(stimulus, "r");
+        if (fd == 0 || $fscanf(fd, "%h", word_in) != 1) $fatal;
+        external_levels = word_in;
+        #1; reset = 1;
+        #1000; reset = 0;
+        while ((rc = $fscanf(fd, "%h", word_in)) == 1) begin
+            external_levels = word_in;
+            repeat (freq_mhz) begin
+                #(period_ns);
+                cycle++;
+                if (cycle == 1 || oe != old_oe || data != old_data)
+                    $display("PAD %0d %08x %08x", cycle, oe, data);
+                old_oe = oe;
+                old_data = data;
+            end
+        end
+        $display("SAMPLES %0d", cycle);
+        $finish;
+    end
+endmodule

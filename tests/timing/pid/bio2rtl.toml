@@ -1,0 +1,44 @@
+schema = "bio2rtl-project-v1.1"
+name = "pid"
+program = "program.dis"
+io = [
+  {name = "SET0", gpio = 0},
+  {name = "SET1", gpio = 1},
+  {name = "SET2", gpio = 2},
+  {name = "SET3", gpio = 3},
+  {name = "SET4", gpio = 4},
+  {name = "SET5", gpio = 5},
+  {name = "SET6", gpio = 6},
+  {name = "SET7", gpio = 7},
+  {name = "MEAS0", gpio = 8},
+  {name = "MEAS1", gpio = 9},
+  {name = "MEAS2", gpio = 10},
+  {name = "MEAS3", gpio = 11},
+  {name = "MEAS4", gpio = 12},
+  {name = "MEAS5", gpio = 13},
+  {name = "MEAS6", gpio = 14},
+  {name = "MEAS7", gpio = 15},
+  {name = "VALID", gpio = 16},
+  {name = "CLEAR", gpio = 17},
+  {name = "OUT0", gpio = 20},
+  {name = "OUT1", gpio = 21},
+  {name = "OUT2", gpio = 22},
+  {name = "OUT3", gpio = 23},
+  {name = "OUT4", gpio = 24},
+  {name = "OUT5", gpio = 25},
+  {name = "OUT6", gpio = 26},
+  {name = "OUT7", gpio = 27},
+  {name = "OUT8", gpio = 28},
+  {name = "OUT9", gpio = 29},
+  {name = "OUT10", gpio = 30},
+  {name = "OUT11", gpio = 31},
+]
+[clock]
+mode = "timing-equivalent"
+source = "time_ref"
+[timing]
+quantum_sampled = true
+bio_clock_hz = 1000000
+gpio_sync_bypass_mask = 0
+quantum_divider_raw = 16777216
+tolerance_ps = 0

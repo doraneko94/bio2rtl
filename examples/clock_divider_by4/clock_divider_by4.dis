@@ -1,26 +1,29 @@
-clock_divider_by4.o: file format elf32-littleriscv
+
+zig-out/clock_divider_by4_bio.o:     file format elf32-littleriscv
+
 
 Disassembly of section .text:
 
-00000000 <start>:
-   0: 00000013  li x6,0x10000
-   4: 00000013  li x7,0x40000
-   8: 00000013  li x11,0xfffbffff
-   c: 00000013  li x8,0
-  10: 00000013  li x9,0
-  14: 00000013  mv dirout,x7
-00000018 <loop>:
-  18: 00000013  mv x5,gpio
-  1c: 00000013  and x5,x5,x6
-  20: 00000013  beq x5,x8,18 <loop>
-  24: 00000013  mv x8,x5
-  28: 00000013  beqz x5,18 <loop>
-  2c: 00000013  addi x9,x9,1
-  30: 00000013  andi x9,x9,3
-  34: 00000013  li x10,2
-  38: 00000013  bltu x9,x10,44 <high>
-  3c: 00000013  mv gpclrn,x11
-  40: 00000013  j 18 <loop>
-00000044 <high>:
-  44: 00000013  mv gpset,x7
-  48: 00000013  j 18 <loop>
+00000000 <BM_CLOCK_DIVIDER_BY4_BIO_START>:
+   0:	00001137          	lui	x2,0x1
+   4:	a009                	j	6 <BM_CLOCK_DIVIDER_BY4_BIO_START+0x6>
+   6:	6341                	lui	x6,0x10
+   8:	000403b7          	lui	x7,0x40
+   c:	fffc05b7          	lui	x11,0xfffc0
+  10:	15fd                	addi	x11,x11,-1 # fffbffff <__bio_postlink_code_end+0xfffbffc5>
+  12:	4401                	li	x8,0
+  14:	4481                	li	x9,0
+  16:	8c1e                	mv	dirout,x7
+  18:	82d6                	mv	x5,gpio
+  1a:	0062f2b3          	and	x5,x5,x6
+  1e:	fe828de3          	beq	x5,x8,18 <BM_CLOCK_DIVIDER_BY4_BIO_START+0x18>
+  22:	8416                	mv	x8,x5
+  24:	fe028ae3          	beqz	x5,18 <BM_CLOCK_DIVIDER_BY4_BIO_START+0x18>
+  28:	0485                	addi	x9,x9,1
+  2a:	888d                	andi	x9,x9,3
+  2c:	4509                	li	x10,2
+  2e:	00a4e463          	bltu	x9,x10,36 <BM_CLOCK_DIVIDER_BY4_BIO_START+0x36>
+  32:	8bae                	mv	gpclrn,x11
+  34:	b7d5                	j	18 <BM_CLOCK_DIVIDER_BY4_BIO_START+0x18>
+  36:	8b1e                	mv	gpset,x7
+  38:	b7c5                	j	18 <BM_CLOCK_DIVIDER_BY4_BIO_START+0x18>

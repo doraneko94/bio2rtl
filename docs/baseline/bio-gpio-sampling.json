@@ -1,0 +1,175 @@
+{
+  "schema": "bio2rtl-gpio-sampling-regression-v1",
+  "budget": "1800 seconds, 8 GiB address-space limit per process. Four independent reference runs were launched concurrently.",
+  "cases": [
+    {
+      "bridge_sha256": "284a0ff8d5f5a2bfa553f3e684eaa3a56e54bda3277b70b6abc1c9ec2e7995ac",
+      "fclk_hz": 1000000,
+      "firmware_sha256": "df0f0399b3d4580861a1b88b9827ed78f4092cda5faa9608635904049efc0d79",
+      "first_read_from_start": {
+        "arbitrarily_delayed_next_read": false,
+        "can_remain_without_another_read_forever": false,
+        "max_finite_half_cycles": 117,
+        "min_half_cycles": 117
+      },
+      "gpio_sync_bypass_mask": 0,
+      "half_clock_transitions": 97134,
+      "input_contract": "Core 0, upstream reset/load/start, fixed sync setting and idle host. External pin can take either value at every half-clock including the first, other external inputs are zero. Driven pins loop back.",
+      "input_gpio": 16,
+      "listing_sha256": "2b9e716aa0f85041089dde80ad4c01a970a64b1dae58cf59224172aaca485a49",
+      "next_read_by_previous_pc": {
+        "24": {
+          "arbitrarily_delayed_next_read": false,
+          "can_remain_without_another_read_forever": false,
+          "max_finite_half_cycles": 94,
+          "min_half_cycles": 32
+        }
+      },
+      "property": "Exact interval analysis of the official register-file GPIO read enables sampled on gated clock rising edges. Includes all binary GPIO input histories following APB start.",
+      "reachable_official_states": 48567,
+      "reference": "baochip/bio-sim 7e9c9615e1c900c7ddae1c4645a87078b217abc3",
+      "schema": "bio2rtl-clocked-gpio-sampling-v1",
+      "status": "PASS",
+      "units": "half fclk cycles (500 ns). Successful register reads do not by themselves establish pad pulse-detection or functional circuit equivalence.",
+      "uncompressed_reference_run": {
+        "seconds": 47.16,
+        "peak_rss_kib": 1513596,
+        "source_bridge_sha256": "77cf9dc51965daab9543357ac349b68f2a09ec10030cf5e242bbf3d3ca15909d"
+      },
+      "resources": {
+        "seconds": 60.51,
+        "peak_rss_kib": 104308
+      }
+    },
+    {
+      "bridge_sha256": "284a0ff8d5f5a2bfa553f3e684eaa3a56e54bda3277b70b6abc1c9ec2e7995ac",
+      "fclk_hz": 1000000,
+      "firmware_sha256": "df0f0399b3d4580861a1b88b9827ed78f4092cda5faa9608635904049efc0d79",
+      "first_read_from_start": {
+        "arbitrarily_delayed_next_read": false,
+        "can_remain_without_another_read_forever": false,
+        "max_finite_half_cycles": 117,
+        "min_half_cycles": 117
+      },
+      "gpio_sync_bypass_mask": 65536,
+      "half_clock_transitions": 48766,
+      "input_contract": "Core 0, upstream reset/load/start, fixed sync setting and idle host. External pin can take either value at every half-clock including the first, other external inputs are zero. Driven pins loop back.",
+      "input_gpio": 16,
+      "listing_sha256": "2b9e716aa0f85041089dde80ad4c01a970a64b1dae58cf59224172aaca485a49",
+      "next_read_by_previous_pc": {
+        "24": {
+          "arbitrarily_delayed_next_read": false,
+          "can_remain_without_another_read_forever": false,
+          "max_finite_half_cycles": 94,
+          "min_half_cycles": 32
+        }
+      },
+      "property": "Exact interval analysis of the official register-file GPIO read enables sampled on gated clock rising edges. Includes all binary GPIO input histories following APB start.",
+      "reachable_official_states": 24383,
+      "reference": "baochip/bio-sim 7e9c9615e1c900c7ddae1c4645a87078b217abc3",
+      "schema": "bio2rtl-clocked-gpio-sampling-v1",
+      "status": "PASS",
+      "units": "half fclk cycles (500 ns). Successful register reads do not by themselves establish pad pulse-detection or functional circuit equivalence.",
+      "resources": {
+        "seconds": 26.59,
+        "peak_rss_kib": 55040
+      }
+    },
+    {
+      "bridge_sha256": "284a0ff8d5f5a2bfa553f3e684eaa3a56e54bda3277b70b6abc1c9ec2e7995ac",
+      "fclk_hz": 1000000,
+      "firmware_sha256": "f1fe082e675946c5945181bf377ed91b6c34c64658e91dd77255c901a0e447b6",
+      "first_read_from_start": {
+        "arbitrarily_delayed_next_read": false,
+        "can_remain_without_another_read_forever": false,
+        "max_finite_half_cycles": 101,
+        "min_half_cycles": 101
+      },
+      "gpio_sync_bypass_mask": 0,
+      "half_clock_transitions": 66190,
+      "input_contract": "Core 0, upstream reset/load/start, fixed sync setting and idle host. External pin can take either value at every half-clock including the first, other external inputs are zero. Driven pins loop back.",
+      "input_gpio": 16,
+      "listing_sha256": "fab1a507f7e6f18ac15e42e2c4ef97e135a8a1e619d510a4ad54a3da4f0100e1",
+      "next_read_by_previous_pc": {
+        "18": {
+          "arbitrarily_delayed_next_read": false,
+          "can_remain_without_another_read_forever": true,
+          "max_finite_half_cycles": 70,
+          "min_half_cycles": 36
+        }
+      },
+      "property": "Exact interval analysis of the official register-file GPIO read enables sampled on gated clock rising edges. Includes all binary GPIO input histories following APB start.",
+      "reachable_official_states": 33095,
+      "reference": "baochip/bio-sim 7e9c9615e1c900c7ddae1c4645a87078b217abc3",
+      "schema": "bio2rtl-clocked-gpio-sampling-v1",
+      "status": "PASS",
+      "units": "half fclk cycles (500 ns). Successful register reads do not by themselves establish pad pulse-detection or functional circuit equivalence.",
+      "uncompressed_reference_run": {
+        "seconds": 33.24,
+        "peak_rss_kib": 1033088,
+        "source_bridge_sha256": "77cf9dc51965daab9543357ac349b68f2a09ec10030cf5e242bbf3d3ca15909d"
+      },
+      "resources": {
+        "seconds": 37.57,
+        "peak_rss_kib": 70912
+      }
+    },
+    {
+      "bridge_sha256": "284a0ff8d5f5a2bfa553f3e684eaa3a56e54bda3277b70b6abc1c9ec2e7995ac",
+      "fclk_hz": 1000000,
+      "firmware_sha256": "f1fe082e675946c5945181bf377ed91b6c34c64658e91dd77255c901a0e447b6",
+      "first_read_from_start": {
+        "arbitrarily_delayed_next_read": false,
+        "can_remain_without_another_read_forever": false,
+        "max_finite_half_cycles": 101,
+        "min_half_cycles": 101
+      },
+      "gpio_sync_bypass_mask": 65536,
+      "half_clock_transitions": 33294,
+      "input_contract": "Core 0, upstream reset/load/start, fixed sync setting and idle host. External pin can take either value at every half-clock including the first, other external inputs are zero. Driven pins loop back.",
+      "input_gpio": 16,
+      "listing_sha256": "fab1a507f7e6f18ac15e42e2c4ef97e135a8a1e619d510a4ad54a3da4f0100e1",
+      "next_read_by_previous_pc": {
+        "18": {
+          "arbitrarily_delayed_next_read": false,
+          "can_remain_without_another_read_forever": true,
+          "max_finite_half_cycles": 70,
+          "min_half_cycles": 36
+        }
+      },
+      "property": "Exact interval analysis of the official register-file GPIO read enables sampled on gated clock rising edges. Includes all binary GPIO input histories following APB start.",
+      "reachable_official_states": 16647,
+      "reference": "baochip/bio-sim 7e9c9615e1c900c7ddae1c4645a87078b217abc3",
+      "schema": "bio2rtl-clocked-gpio-sampling-v1",
+      "status": "PASS",
+      "units": "half fclk cycles (500 ns). Successful register reads do not by themselves establish pad pulse-detection or functional circuit equivalence.",
+      "resources": {
+        "seconds": 17.99,
+        "peak_rss_kib": 38784
+      }
+    }
+  ],
+  "negative_control": {
+    "status": "FAIL",
+    "firmware_sha256": "f1fe082e675946c5945181bf377ed91b6c34c64658e91dd77255c901a0e447b6",
+    "gpio_sync_bypass_mask": 65536,
+    "property": "next_read_by_previous_pc",
+    "specified": {
+      "18": {
+        "arbitrarily_delayed_next_read": false,
+        "can_remain_without_another_read_forever": true,
+        "max_finite_half_cycles": 68,
+        "min_half_cycles": 36
+      }
+    },
+    "proved": {
+      "18": {
+        "arbitrarily_delayed_next_read": false,
+        "can_remain_without_another_read_forever": true,
+        "max_finite_half_cycles": 70,
+        "min_half_cycles": 36
+      }
+    },
+    "verifier_exit_code": 1
+  }
+}

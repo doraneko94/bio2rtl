@@ -1,9 +1,8 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-# Prepare the standard bio2rtl environment inside the ISHI-kai
-# OpenSUSI-TR10 WSL image (ubuntu2204_ishi-kai_EDA).
-# This environment is for normal bio2rtl development/use, not only demos.
+# Prepare the optional BIO C toolchain for the TR-1um flow in the
+# ISHI-kai OpenSUSI-TR10 WSL image. For FPGA or chip selection, see README.md.
 
 ROOT=$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)
 BIO_SIM=${BIO_SIM:-"$ROOT/../bio-sim"}
@@ -17,7 +16,12 @@ run_root() {
 }
 
 if [ -r /proc/sys/kernel/osrelease ] && ! grep -qi microsoft /proc/sys/kernel/osrelease; then
-    echo "NOTE: the standard bio2rtl environment is the ISHI-kai OpenSUSI-TR10 WSL image."
+    echo "NOTE: use the ISHI-kai OpenSUSI-TR10 WSL image for the TR-1um demo."
+fi
+
+if ! command -v cargo >/dev/null; then
+    echo "Install stable Rust (rustc and cargo) before running this script." >&2
+    exit 1
 fi
 
 run_root apt-get update
@@ -37,7 +41,9 @@ fi
 
 VENV_PY="$ROOT/.venv/bin/python"
 "$VENV_PY" -m pip install -U pip
-"$VENV_PY" -m pip install -e . "ziglang==0.16.0"
+"$VENV_PY" -m pip install "ziglang==0.16.0"
+# Replace the prior editable-package launcher when upgrading an existing environment.
+cargo install --locked --path . --root "$ROOT/.venv" --bin bio2rtl --force
 
 ZIG_VERSION=$("$VENV_PY" -m ziglang version)
 
@@ -64,5 +70,5 @@ echo ""
 echo "bio2rtl environment: PASS"
 echo "Activate later with: source $ROOT/.venv/bin/activate"
 echo "bio-sim: $BIO_SIM"
-"$VENV_PY" -m bio2rtl --version
-echo "Quick demo: $VENV_PY tools/run_bio_sim_example.py $BIO_SIM set_after_3_rises"
+"$ROOT/.venv/bin/bio2rtl" --version
+echo "Quick demo: source .venv/bin/activate && bio2rtl run-bio-sim-example $BIO_SIM set_after_3_rises"

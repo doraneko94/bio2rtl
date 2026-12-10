@@ -1,0 +1,306 @@
+{
+  "schema": "bio2rtl-hackathon-results-v1",
+  "date": "2026-12-07",
+  "base": "b3a8bd0",
+  "owner_reported_boards": [
+    "Arty A7-100T PB200-319 Rev E",
+    "CS-ULX3S-03 v3.1.8"
+  ],
+  "programs": {
+    "divider": {
+      "firmware_sha256": "df0f0399b3d4580861a1b88b9827ed78f4092cda5faa9608635904049efc0d79",
+      "listing_sha256": "2b9e716aa0f85041089dde80ad4c01a970a64b1dae58cf59224172aaca485a49",
+      "config_sha256": "9dd916fdfca3f99f6d6ec5ad4fcb1383ec6def0d3a33e4a716636a399ce2c99a",
+      "portable_sha256": "713da07d33e869321cabbce01c7a96eb4aabe3fe19a6188c6fb4daad4095c52b",
+      "tr1um": {
+        "core": {
+          "area_um2": 42862.22,
+          "by_type": {
+            "AND2_X1": 4,
+            "DEL4": 1,
+            "DFFR": 3,
+            "INV_X1": 1,
+            "NOR2": 1,
+            "OR2": 2
+          },
+          "count": 12
+        },
+        "including_support": {
+          "area_um2": 51526.06,
+          "by_type": {
+            "AND2_X1": 5,
+            "BUF_X4": 1,
+            "DEL4": 1,
+            "DFFR": 3,
+            "INV_X1": 1,
+            "INV_X2": 1,
+            "NAND2": 1,
+            "NOR2": 1,
+            "OR2": 2
+          },
+          "count": 16
+        },
+        "library": "tr1um-cell-area-v1"
+      },
+      "event_proof": "PASS",
+      "historical_official": {
+        "contract_sha256": "9acdcc7b646cae9ffa884f8ffbb57676e7f37c031d422dd8aaf228f78b810acf",
+        "firmware_sha256": "df0f0399b3d4580861a1b88b9827ed78f4092cda5faa9608635904049efc0d79",
+        "mapped_sha256": "fee5c5ac12b1f97752ef211ba852a96932603d7c18f6d43fa830f4a052da597d",
+        "max_response_half_cycles": 120,
+        "min_half_cycles": 120,
+        "origin": "archived projected official BIO vs TR-1um",
+        "proof_basis": "Unbounded on the projected official digital checkpoint model under the stated contract. The bridge guards removal of x31. Independent formal equivalence of every omitted RTL state bit remains unproved.",
+        "reference": "baochip/bio-sim 7e9c9615e1c900c7ddae1c4645a87078b217abc3",
+        "scope": "Initial Low at least 128 us, one 1 MHz core, fixed two-stage GPIO synchronizer, no later host traffic. Digital input changes on any half-clock edge. Stores the historical startup verdict separately.",
+        "source": "docs/baseline/bio-event-dwell.json",
+        "startup": "FAIL",
+        "steady_128us": "PASS"
+      },
+      "boards": {
+        "ulx3s-85": {
+          "target": "LFE5U-85F-6BG381C",
+          "synthesis": "PASS",
+          "place_route": "PASS",
+          "timing": "PASS",
+          "bitstream": "PASS",
+          "hardware": "NOT_TESTED",
+          "simulation": "PASS",
+          "formal": "PASS",
+          "bitstream_sha256": "c524a9ef555e70cb37d80c82000680ebd9602908258c2490dfec3738afb57f9b",
+          "independent_build_bit_identical": true,
+          "mapped_primitives": {
+            "$_TBUF_": 1,
+            "$scopeinfo": 1,
+            "DCCA": 1,
+            "LUT4": 3,
+            "TRELLIS_FF": 3
+          },
+          "clock_MHz": {
+            "event_clk": {
+              "achieved": 568.8281860351562,
+              "constraint": 1
+            }
+          },
+          "routed_cells": {
+            "DCCA": 1,
+            "TRELLIS_COMB": 6,
+            "TRELLIS_FF": 3,
+            "TRELLIS_IO": 3
+          }
+        },
+        "arty-a7-100": {
+          "target": "xc7a100tcsg324-1",
+          "synthesis": "NOT_TESTED",
+          "place_route": "NOT_TESTED",
+          "timing": "NOT_TESTED",
+          "bitstream": "NOT_TESTED",
+          "hardware": "NOT_TESTED",
+          "simulation": "PASS",
+          "formal": "PASS",
+          "xc7_family_synthesis": "PASS",
+          "xc7_synthesis_cells": {
+            "BUFG": 1,
+            "FDCE": 3,
+            "IBUF": 2,
+            "INV": 2,
+            "LUT2": 2,
+            "OBUFT": 1,
+            "bio2rtl_generated": 1
+          }
+        }
+      },
+      "full_report": "divider/report.json",
+      "external_signal_pins_with_reset": 3
+    },
+    "i2c": {
+      "firmware_sha256": "f3fd2af98a72a9fe0a6e023d137071927e122db3f9a99fe921aaad1558162f37",
+      "listing_sha256": "9c5ee3001209008e5ae935b12a53264a27627c03deda115673b62e72c23a5d75",
+      "config_sha256": "e1ac1ac4802aeb33a49e930d7380b7fd2c12e38f20675044402e398d4b207d61",
+      "portable_sha256": "4970b4b9087e6edf6de2c9596a5b57c620b048619fe8c73feda9fb00ccbd6b57",
+      "tr1um": {
+        "core": {
+          "area_um2": 422625.12,
+          "by_type": {
+            "AND2_X1": 16,
+            "AND3_X1": 14,
+            "AND4_X1": 14,
+            "CLKBUF_X4": 1,
+            "DEL4": 4,
+            "DFFR": 21,
+            "INV_X1": 3,
+            "INV_X4": 1,
+            "MUX2": 15,
+            "NAND2": 2,
+            "NAND3": 3,
+            "NAND4": 1,
+            "NOR2": 1,
+            "NOR3": 5,
+            "OR2": 10,
+            "OR3": 4,
+            "OR4": 1,
+            "XNOR2": 1,
+            "XOR2": 5
+          },
+          "count": 122
+        },
+        "including_support": {
+          "area_um2": 450094.0,
+          "by_type": {
+            "AND2_X1": 18,
+            "AND3_X1": 14,
+            "AND4_X1": 14,
+            "BUF_X1": 3,
+            "BUF_X2": 3,
+            "BUF_X4": 2,
+            "CLKBUF_X4": 1,
+            "DEL4": 4,
+            "DFFR": 21,
+            "INV_X1": 3,
+            "INV_X2": 1,
+            "INV_X4": 1,
+            "MUX2": 15,
+            "NAND2": 4,
+            "NAND3": 3,
+            "NAND4": 1,
+            "NOR2": 1,
+            "NOR3": 5,
+            "OR2": 10,
+            "OR3": 4,
+            "OR4": 1,
+            "XNOR2": 1,
+            "XOR2": 5
+          },
+          "count": 135
+        },
+        "library": "tr1um-cell-area-v1"
+      },
+      "event_proof": "NOT_TESTED",
+      "historical_official": {
+        "scope": "no matching continuous-dwell proof for this executable and mapping",
+        "status": "NOT_TESTED"
+      },
+      "boards": {
+        "ulx3s-85": {
+          "target": "LFE5U-85F-6BG381C",
+          "synthesis": "PASS",
+          "place_route": "PASS",
+          "timing": "PASS",
+          "bitstream": "PASS",
+          "hardware": "NOT_TESTED",
+          "simulation": "PASS",
+          "formal": "NOT_TESTED",
+          "bitstream_sha256": "f940e3a1e1713ea06fe048c3e0cb7ec36d46620c3b1891ff7c85365e86698891",
+          "independent_build_bit_identical": true,
+          "mapped_primitives": {
+            "$_TBUF_": 3,
+            "$scopeinfo": 1,
+            "L6MUX21": 22,
+            "LUT4": 165,
+            "PFUMX": 59,
+            "TRELLIS_FF": 49
+          },
+          "clock_MHz": {
+            "$glbnet$clk$TRELLIS_IO_IN": {
+              "achieved": 184.87705993652344,
+              "constraint": 25
+            }
+          },
+          "routed_cells": {
+            "DCCA": 1,
+            "TRELLIS_COMB": 169,
+            "TRELLIS_FF": 49,
+            "TRELLIS_IO": 6
+          }
+        },
+        "arty-a7-100": {
+          "target": "xc7a100tcsg324-1",
+          "synthesis": "NOT_TESTED",
+          "place_route": "NOT_TESTED",
+          "timing": "NOT_TESTED",
+          "bitstream": "NOT_TESTED",
+          "hardware": "NOT_TESTED",
+          "simulation": "PASS",
+          "formal": "NOT_TESTED",
+          "xc7_family_synthesis": "PASS",
+          "xc7_synthesis_cells": {
+            "BUFG": 1,
+            "CARRY4": 1,
+            "FDCE": 35,
+            "FDPE": 6,
+            "FDRE": 8,
+            "IBUF": 3,
+            "INV": 5,
+            "IOBUF": 3,
+            "LUT2": 12,
+            "LUT3": 15,
+            "LUT4": 24,
+            "LUT5": 16,
+            "LUT6": 9,
+            "bio2rtl_generated": 1
+          }
+        }
+      },
+      "full_report": "i2c/report.json",
+      "external_signal_pins_with_reset": 5
+    }
+  },
+  "hardware": "NOT_TESTED",
+  "full_BIO_startup": "previous L4 UNKNOWN and historical FAIL retained",
+  "comparison": "same firmware, event mode, library, I/O and area method as frozen regression",
+  "vendor_tools": {
+    "vivado": "not detected in Windows PATH or WSL",
+    "programmer": "not detected in WSL",
+    "xc7": "Yosys family synthesis only",
+    "simulation": "Verilator 5.020",
+    "formal": "Yosys 0.9",
+    "ecp5": "Yosys 0.71, nextpnr 0.11.1, Project Trellis 1.4-82-g3afe7b5"
+  },
+  "regression": {
+    "cargo_tests_passed": 118,
+    "failed": 0,
+    "ignored": 0,
+    "baseline_cargo_tests": 117,
+    "signal_cases": 5,
+    "tr1um_area_comparisons": 10,
+    "portable_cli_cases": 12,
+    "wrong_expected_waveform": "FAIL",
+    "missing_tool": "ERROR",
+    "synthesis_deliberate_failure_exit": 37,
+    "unobserved_output_contract": "REJECTED",
+    "wide_timed_c_cycle": "Archived proofs from b3a8bd0; machine decoder, compiler, proof engines and technology libraries unchanged.",
+    "path_without_external_tools": "PASS (portable core and unbuilt projects for both boards)"
+  },
+  "pin_sources": {
+    "ulx3s_v318": {
+      "url": "https://github.com/ulx3s/ulx3s/blob/master/ulx3s.kicad_pcb",
+      "sha256": "2f5850722361fa5c2bf92bad8fc51ac2f0821b6951124ca7e1ef743cecc9e606",
+      "J1": {
+        "4": "GND",
+        "6": "GP0 B11",
+        "7": "GN1 A11",
+        "8": "GP1 A10",
+        "10": "GP2 A9",
+        "12": "GP3 B9"
+      }
+    },
+    "arty_100T": "https://github.com/Digilent/digilent-xdc/blob/master/Arty-A7-100-Master.xdc",
+    "dabao": "https://github.com/baochip/dabao/blob/main/dabao_v3c.pdf",
+    "dabao_pdf_sha256": "a8d5447eb4fa79dd66b2e9133fb9cdec2d306599a1a37745035c6bad7e5301b4"
+  },
+  "hardware_test_assets": {
+    "divider_historical_bytes_match": true,
+    "loader_commit": "de7134320c791cccd7c1b7f49b2bc16be8ba3400",
+    "custom_dabao_console_firmware_hash": null,
+    "baoprobe_i2c_source_supplied_by_owner": true,
+    "baoprobe_linked_image_verified": false,
+    "replayed_user_led_latch_values": [
+      0,
+      1,
+      2,
+      3,
+      0
+    ]
+  },
+  "portable_only_positive_build": "ULX3S divider alone exited 0; its bitstream SHA-256 matched the combined build"
+}

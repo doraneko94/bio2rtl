@@ -1,0 +1,394 @@
+//! Read and validate the user-facing project TOML with the BIO v1.1 schema.
+use crate::event_relation::quoted_name;
+use regex::Regex;
+use std::collections::BTreeSet;
+use std::fs;
+use std::path::{Path, PathBuf};
+use std::sync::LazyLock;
+use toml::{Table, Value};
+
+pub const SCHEMA: &str = "bio2rtl-project-v1.1";
+pub const CLOCK_MODE: &str = "io_edges";
+pub const TECHNOLOGY: &str = "TR-1um";
+const SUPPORT: [&str; 5] = ["auto", "direct", "gpio_io", "gpio_o", "sda_io"];
+static PIN_NAME: LazyLock<Regex> =
+    LazyLock::new(|| Regex::new(r"^[A-Za-z_][A-Za-z0-9_]*\z").unwrap());
+static DECIMAL: LazyLock<Regex> =
+    LazyLock::new(|| Regex::new(r"^[+-]?[0-9](?:_?[0-9])*\z").unwrap());
+
+pub struct Io {
+    pub name: String,
+    pub gpio: u8,
+    pub support: String,
+}
+
+pub struct Project {
+    pub name: String,
+    pub program: Option<String>,
+    pub io: Vec<Io>,
+    pub clock_source: String,
+    pub mode: crate::timing::Mode,
+    pub timing: crate::timing::Requirements,
+    pub physical_support: bool,
+}
+
+fn identifier(v: &Value) -> String {
+    match v {
+        Value::String(s) => s.clone(),
+        Value::Boolean(true) => "True".into(),
+        Value::Boolean(false) => "False".into(),
+        _ => v.to_string(),
+    }
+}
+
+pub fn valid_pin(name: &str) -> bool {
+    PIN_NAME.is_match(name)
+}
+
+pub fn gpio_number(s: &str) -> Option<i64> {
+    let s = s.trim();
+    DECIMAL
+        .is_match(s)
+        .then(|| s.replace('_', "").parse().ok())
+        .flatten()
+}
+
+fn gpio(v: &Value) -> Option<i64> {
+    match v {
+        Value::String(s) => gpio_number(s),
+        Value::Integer(n) => Some(*n),
+        Value::Boolean(b) => Some(i64::from(*b)),
+        Value::Float(n) if n.is_finite() => Some(n.trunc() as i64),
+        _ => None,
+    }
+}
+
+fn supported_keys(table: &Table, keys: &[&str], scope: &str) -> Result<(), String> {
+    let extra: BTreeSet<_> = table
+        .keys()
+        .filter(|k| !keys.contains(&k.as_str()))
+        .collect();
+    if extra.is_empty() {
+        Ok(())
+    } else {
+        let fields = extra
+            .into_iter()
+            .map(|s| quoted_name(s))
+            .collect::<Vec<_>>()
+            .join(", ");
+        Err(format!("unsupported {scope} keys: [{fields}]"))
+    }
+}
+
+fn nonempty(s: Option<&Value>) -> Option<&str> {
+    s?.as_str().filter(|s| !s.trim().is_empty())
+}
+
+impl Project {
+    pub fn parse(cfg: &Table) -> Result<Self, String> {
+        if cfg.get("schema").and_then(Value::as_str) != Some(SCHEMA) {
+            return Err(format!("schema must be '{SCHEMA}'"));
+        }
+        supported_keys(
+            cfg,
+            &[
+                "schema",
+                "program",
+                "name",
+                "io",
+                "clock",
+                "timing",
+                "physical_support",
+            ],
+            "top-level config",
+        )?;
+        let name = nonempty(cfg.get("name")).ok_or("name must be a non-empty string")?;
+        let program = cfg
+            .get("program")
+            .map(|v| nonempty(Some(v)).ok_or("program must be a non-empty string when present"))
+            .transpose()?;
+        let rows = cfg
+            .get("io")
+            .and_then(Value::as_array)
+            .filter(|v| !v.is_empty())
+            .ok_or("at least one [[io]] entry is required")?;
+        let mut io = Vec::new();
+        let mut names = BTreeSet::new();
+        let mut gpios = BTreeSet::new();
+        for (i, v) in rows.iter().enumerate() {
+            let row = v
+                .as_table()
+                .filter(|r| {
+                    r.contains_key("name")
+                        && r.contains_key("gpio")
+                        && r.keys()
+                            .all(|k| matches!(k.as_str(), "name" | "gpio" | "support"))
+                })
+                .ok_or_else(|| {
+                    format!("[[io]] entry {i} must contain name/gpio and may contain support")
+                })?;
+            let name = identifier(&row["name"]);
+            if !valid_pin(&name) {
+                return Err(format!(
+                    "[[io]] name '{name}' must match [A-Za-z_][A-Za-z0-9_]*"
+                ));
+            }
+            if !names.insert(name.clone()) {
+                return Err(format!("duplicate [[io]] name '{name}'"));
+            }
+            let n = gpio(&row["gpio"])
+                .ok_or_else(|| format!("[[io]] '{name}' gpio must be an integer"))?;
+            if !(0..=31).contains(&n) {
+                return Err(format!(
+                    "[[io]] '{name}' GPIO{n} is outside the supported BIO GPIO range 0..31"
+                ));
+            }
+            if !gpios.insert(n) {
+                return Err(format!("BIO GPIO{n} is assigned to more than one [[io]]"));
+            }
+            let support = row
+                .get("support")
+                .map(identifier)
+                .unwrap_or_else(|| "auto".into());
+            if !SUPPORT.contains(&support.as_str()) {
+                let choices = SUPPORT.map(quoted_name).join(", ");
+                return Err(format!(
+                    "[[io]] '{name}' support must be one of [{choices}], got '{support}'"
+                ));
+            }
+            io.push(Io {
+                name,
+                gpio: n as u8,
+                support,
+            });
+        }
+        let clock = cfg
+            .get("clock")
+            .and_then(Value::as_table)
+            .ok_or("[clock] is required")?;
+        supported_keys(clock, &["mode", "source"], "[clock]")?;
+        let mode = crate::timing::Mode::parse(clock.get("mode").and_then(Value::as_str))?;
+        let timing = crate::timing::Requirements::parse(cfg.get("timing"), &names)?;
+        let source = clock
+            .get("source")
+            .map(identifier)
+            .filter(|s| !s.is_empty())
+            .ok_or("[clock].source is required")?;
+        if !valid_pin(&source) {
+            return Err(format!("invalid clock source {source}"));
+        }
+        if mode == crate::timing::Mode::EventEquivalent && !names.contains(&source) {
+            return Err(format!(
+                "[clock].source '{source}' is not declared by [[io]]"
+            ));
+        }
+        if let Some(v) = cfg.get("physical_support") {
+            let ps = v.as_table().ok_or("[physical_support] must be a table")?;
+            supported_keys(ps, &["technology"], "[physical_support]")?;
+            if ps.get("technology").and_then(Value::as_str) != Some(TECHNOLOGY) {
+                return Err(format!(
+                    "[physical_support].technology currently supports only '{TECHNOLOGY}'"
+                ));
+            }
+        }
+        Ok(Self {
+            name: name.into(),
+            program: program.map(str::to_owned),
+            io,
+            mode,
+            timing,
+            clock_source: source,
+            physical_support: cfg.contains_key("physical_support"),
+        })
+    }
+}
+
+pub fn load(path: &Path) -> Result<(Table, Project), String> {
+    if !path.is_file() {
+        return Err(format!("project config not found: {}", path.display()));
+    }
+    let input = fs::read_to_string(path).map_err(|e| format!("{}: {e}", path.display()))?;
+    let table = toml::from_str(&input).map_err(|e| format!("{}: {e}", path.display()))?;
+    let cfg = Project::parse(&table).map_err(|e| format!("{}: {e}", path.display()))?;
+    Ok((table, cfg))
+}
+
+pub fn absolute(path: &Path) -> Result<PathBuf, String> {
+    let mut expanded = path.to_owned();
+    if let Ok(rest) = path.strip_prefix("~")
+        && let Some(home) = std::env::var_os("HOME")
+    {
+        expanded = PathBuf::from(home).join(rest);
+    }
+    let path = std::path::absolute(expanded).map_err(|e| e.to_string())?;
+    if path.exists() {
+        return fs::canonicalize(path).map_err(|e| e.to_string());
+    }
+    let mut result = PathBuf::new();
+    for part in path.components() {
+        if part == std::path::Component::ParentDir {
+            result.pop();
+        } else {
+            result.push(part.as_os_str());
+        }
+        if result.is_symlink() {
+            result = fs::canonicalize(&result).map_err(|e| e.to_string())?;
+        }
+    }
+    Ok(result)
+}
+
+pub fn disassembly(path: &Path) -> Result<PathBuf, String> {
+    let p = absolute(path)?;
+    if !p.is_file() {
+        return Err(format!("input .dis not found: {}", p.display()));
+    }
+    if !p
+        .extension()
+        .is_some_and(|ext| ext.eq_ignore_ascii_case("dis"))
+    {
+        return Err(format!("input must be a .dis file: {}", p.display()));
+    }
+    Ok(p)
+}
+
+pub fn config_for(dis: &Path, explicit: Option<&Path>) -> Result<PathBuf, String> {
+    if let Some(p) = explicit {
+        return absolute(p);
+    }
+    let beside = dis.with_file_name("bio2rtl.toml");
+    absolute(if beside.is_file() {
+        &beside
+    } else {
+        Path::new("bio2rtl.toml")
+    })
+}
+
+pub fn validate_pair(dis: &Path, path: &Path) -> Result<Project, String> {
+    let (_, cfg) = load(path)?;
+    if let Some(program) = &cfg.program
+        && Path::new(program).file_name() != dis.file_name()
+    {
+        return Err(format!(
+            "config program={program:?} does not match input {:?}; update bio2rtl.toml or pass the matching .dis file",
+            dis.file_name().unwrap_or_default()
+        ));
+    }
+    Ok(cfg)
+}
+
+fn workspace_override(root: &Path, key: &str) -> Result<Option<PathBuf>, String> {
+    let Some(value) = std::env::var_os(key).filter(|s| !s.is_empty()) else {
+        return Ok(None);
+    };
+    let p = Path::new(&value);
+    let path = if p.starts_with("~") {
+        absolute(p)?
+    } else {
+        absolute(&root.join(p))?
+    };
+    if !path.is_file() {
+        return Err(format!("{key} not found: {}", path.display()));
+    }
+    Ok(Some(path))
+}
+
+pub fn workspace_config(root: &Path) -> Result<PathBuf, String> {
+    Ok(workspace_override(root, "BIO2RTL_WORKSPACE_CONFIG")?
+        .unwrap_or_else(|| root.join("input/bio2rtl.toml")))
+}
+
+pub fn workspace_dis(root: &Path) -> Result<PathBuf, String> {
+    if let Some(path) = workspace_override(root, "BIO2RTL_WORKSPACE_DIS")? {
+        return Ok(path);
+    }
+    let config = workspace_config(root)?;
+    let (_, project) = load(&config)?;
+    configured_dis(root, &config, project.program.as_deref())
+}
+
+pub(crate) fn configured_dis(
+    root: &Path,
+    config: &Path,
+    program: Option<&str>,
+) -> Result<PathBuf, String> {
+    if let Some(program) = program {
+        let path = config.with_file_name(program);
+        if path.is_file() {
+            return absolute(&path);
+        }
+    }
+    let input = root.join("input");
+    let mut candidates = Vec::new();
+    match fs::read_dir(&input) {
+        Ok(entries) => {
+            for entry in entries {
+                let path = entry.map_err(|e| e.to_string())?.path();
+                if path.extension().is_some_and(|e| e == "dis") {
+                    candidates.push(path);
+                }
+            }
+        }
+        Err(e) if e.kind() == std::io::ErrorKind::NotFound => (),
+        Err(e) => return Err(format!("{}: {e}", input.display())),
+    }
+    if let [only] = candidates.as_slice() {
+        return absolute(only);
+    }
+    candidates.sort();
+    let paths = candidates
+        .iter()
+        .map(|p| format!("PosixPath({})", quoted_name(&p.to_string_lossy())))
+        .collect::<Vec<_>>()
+        .join(", ");
+    Err(match program {
+        Some(name) => format!(
+            "config program={} not found beside {}; .dis candidates=[{paths}]",
+            quoted_name(name),
+            config.display()
+        ),
+        None => format!(
+            "cannot resolve BIO .dis; expected config program or exactly one input/*.dis, got [{paths}]"
+        ),
+    })
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    const BASE: &str = r#"
+schema="bio2rtl-project-v1.1"
+name="counter"
+io=[{name="CK",gpio="0_7"},{name="OUT",gpio=2.75,support="gpio_o"}]
+clock={mode="io_edges",source="CK"}
+"#;
+
+    #[test]
+    fn reads_legacy_gpio_encodings_and_preserves_config_values() {
+        let table: Table = toml::from_str(BASE).unwrap();
+        let project = Project::parse(&table).unwrap();
+        assert_eq!(project.io[0].gpio, 7);
+        assert_eq!(project.io[1].gpio, 2);
+        assert_eq!(project.io[0].support, "auto");
+        assert!(!project.physical_support);
+        assert_eq!(table["io"][0]["gpio"].as_str(), Some("0_7"));
+    }
+
+    #[test]
+    fn rejects_conflicting_pins_and_unsupported_user_boundaries() {
+        for input in [
+            BASE.replace("2.75", "7"),
+            BASE.replace("gpio_o", "gpio_invalid"),
+            BASE.replace("source=\"CK\"", "source=\"TICK\""),
+            BASE.replace("io_edges", "internal_clock"),
+            BASE.replace("gpio=2.75", "net='q',gpio=2"),
+            format!("{BASE}\n[physical_support]\ntechnology='other'\n"),
+        ] {
+            assert!(
+                Project::parse(&toml::from_str(&input).unwrap()).is_err(),
+                "{input}"
+            );
+        }
+    }
+}

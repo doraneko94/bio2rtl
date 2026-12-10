@@ -1,0 +1,108 @@
+use serde_json::Value;
+use std::{fs, process::Command};
+#[test]
+fn standalone_spec_accepts_machine_only_and_never_invokes_a_tool_on_path() {
+    let root = std::env::temp_dir().join(format!("bio2rtl-spec-cli-{}", std::process::id()));
+    fs::create_dir_all(&root).unwrap();
+    let image = root.join("unknown-purpose.dis");
+    fs::write(
+        &image,
+        include_str!("spec/parallel.dis").replace("tick", "elsewhere"),
+    )
+    .unwrap();
+    let invoke = || {
+        Command::new(env!("CARGO_BIN_EXE_bio2rtl"))
+            .env("PATH", "")
+            .arg("spec")
+            .arg(&image)
+            .arg("-o")
+            .arg(&root)
+            .output()
+            .unwrap()
+    };
+    let result = invoke();
+    assert!(
+        result.status.success(),
+        "{}",
+        String::from_utf8_lossy(&result.stderr)
+    );
+    let report: Value =
+        serde_json::from_slice(&fs::read(root.join("report.json")).unwrap()).unwrap();
+    let features = report["functions"]["features"].as_object().unwrap();
+    assert_eq!(features.len(), 3);
+    let all = report["allocation"]["configurations"].as_array().unwrap();
+    let pi = all.iter().find(|v| v["devices"]["RP2040"] == 1).unwrap();
+    assert_eq!(pi["assignments"].as_array().unwrap().len(), 3);
+    assert_eq!(pi["block_words_used"], 15);
+    assert!(all.iter().any(|v| v["devices"]["SN74LV393A"] == 1
+        && v["devices"]["SN74LVC1G74"] == 12
+        && v["status"] == "CONDITIONAL MATCH"));
+    assert!(report["clock"].is_null());
+    fs::write(&image, "0: 00000013  mv gpset,x7\n").unwrap();
+    assert!(!invoke().status.success());
+    fs::remove_dir_all(root).unwrap();
+}
+
+#[test]
+fn associated_host_clock_preserves_publication_deadline_and_cycle_contract() {
+    let root = std::env::temp_dir().join(format!("bio2rtl-spec-host-{}", std::process::id()));
+    fs::create_dir_all(&root).unwrap();
+    let image = root.join("image.dis");
+    fs::write(&image, include_str!("spec/parallel.dis")).unwrap();
+    let project = include_str!("timing/pulse_width/bio2rtl.toml").replace("meter.dis", "image.dis");
+    let run = |config: &str| {
+        fs::write(root.join("bio2rtl.toml"), config).unwrap();
+        let result = Command::new(env!("CARGO_BIN_EXE_bio2rtl"))
+            .env("PATH", "")
+            .arg("spec")
+            .arg(&image)
+            .arg("-o")
+            .arg(&root)
+            .output()
+            .unwrap();
+        assert!(
+            result.status.success(),
+            "{}",
+            String::from_utf8_lossy(&result.stderr)
+        );
+        let report: Value =
+            serde_json::from_slice(&fs::read(root.join("report.json")).unwrap()).unwrap();
+        let pi = report["allocation"]["configurations"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .find(|row| row["devices"]["RP2040"] == 1)
+            .unwrap()
+            .clone();
+        (report, pi)
+    };
+    let (r, pi) = run(&project);
+    assert_eq!(r["clock"]["bio_clock_hz"], 1_000_000);
+    assert_eq!(pi["status"], "NO MATCH");
+    let fast = r["allocation"]["configurations"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .find(|c| {
+            c["devices"]["RP2040"] == 1
+                && c["implementation"] == "PWM sample strobe and full-speed PIO"
+        })
+        .unwrap();
+    assert_eq!(fast["status"], "PARTIAL MATCH");
+    assert_eq!(fast["timing"]["settings"]["TOP"], 30719);
+    assert_eq!(
+        fast["timing"]["logical_sample_to_publication_ps"]["denominator"],
+        120_000_000
+    );
+    assert_eq!(fast["timing"]["uniform_period_match"], "EXACT");
+    let relaxed = project.replace("tolerance_ps = 0", "");
+    let (_, pi) = run(&relaxed);
+    assert_eq!(pi["status"], "CONDITIONAL MATCH");
+    assert_eq!(pi["required_clkdiv"]["integer_clkdiv"], "6144");
+    assert_eq!(pi["clk_sys_hz_proposed"], 120_000_000);
+    let (_, pi) = run(&relaxed.replace("timing-equivalent", "cycle-equivalent"));
+    assert_eq!(pi["status"], "PARTIAL MATCH");
+    let (r, _) = run(&relaxed.replace("image.dis", "unrelated/image.dis"));
+    assert!(r["clock"].is_null());
+    fs::remove_dir_all(root).unwrap();
+}

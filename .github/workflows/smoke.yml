@@ -25,50 +25,105 @@ jobs:
       - run: bio2rtl check examples/clock_divider_by4/clock_divider_by4.dis
       - run: python -m compileall -q bio2rtl semantic_frontend tools
       - run: PYTHONPATH=. python tools/test_generic_pass_manager.py
+      - name: Check the packaged Python launcher on full-chip and core-only builds
+        if: matrix.python-version == '3.11'
+        run: |
+          cargo build --release --locked --bin bio2rtl
+          BIO2RTL_RUST_FRONTEND="$PWD/target/release/bio2rtl" make BIO2RTL=bio2rtl release-regression
 
-  full-build:
+  rust-migration:
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 30
+    env:
+      PYTHONHASHSEED: "0"
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-python@v7
         with:
           python-version: '3.10'
-      - run: python -m pip install -e .
-      - run: bio2rtl build examples/set_after_3_rises/set_after_3_rises.dis --build-dir build-ci-counter
-      - name: Build the same design in core-only mode
+      - run: python -m pip install -e . -r requirements.txt
+      - run: rustup update stable && rustup default stable
+      - run: rustup component add rustfmt clippy
+      - run: cargo fmt --check && cargo clippy --all-features --all-targets --locked -- -D warnings
+      - run: cargo test --all-features --all-targets --locked && cargo build --release --locked
+      - run: target/release/bio2rtl --version && target/release/bio2rtl check examples/i2c_gpio_2bit/i2c-gpio-hw.dis
+      - name: Install the native compiler and verify it outside the source checkout
         run: |
-          python - <<'PY'
-          from pathlib import Path
-          src = Path('examples/set_after_3_rises/bio2rtl.toml').read_text()
-          src = src.split('\n[physical_support]')[0] + '\n'
-          Path('core-only.toml').write_text(src)
-          PY
-          bio2rtl build examples/set_after_3_rises/set_after_3_rises.dis             -c core-only.toml --build-dir build-ci-core-only
-          ! test -e build-ci-core-only/xschem/set_after_3_rises_fullchip.sch
-          ! test -e build-ci-core-only/physical_support_inferred.json
-          cmp build-ci-counter/set_after_3_rises.structural.v build-ci-core-only/set_after_3_rises.structural.v
-          cmp build-ci-counter/physical_dhir_v18_stage7.json build-ci-core-only/physical_dhir_v18_stage7.json
-          cmp build-ci-counter/xschem/set_after_3_rises_core.sch build-ci-core-only/xschem/set_after_3_rises_core.sch
-      - name: Check PDK-independent generated paths
+          mkdir -p "$RUNNER_TEMP/bio2rtl-src" "$RUNNER_TEMP/standalone"
+          git archive HEAD Cargo.toml Cargo.lock build.rs src tools technology examples README.md docs/baseline/bio-event-dwell.json docs/baseline/bio2spec-startup-observations.json | tar -x -C "$RUNNER_TEMP/bio2rtl-src"
+          cargo install --locked --path "$RUNNER_TEMP/bio2rtl-src" --bin bio2rtl --root "$RUNNER_TEMP/bio2rtl-install" --target-dir "$PWD/target"
+          mv "$RUNNER_TEMP/bio2rtl-src" "$RUNNER_TEMP/build-source-saved"
+          cd "$RUNNER_TEMP/standalone"
+          PATH=/nonexistent "$RUNNER_TEMP/bio2rtl-install/bin/bio2rtl" build "$GITHUB_WORKSPACE/examples/set_after_3_rises/set_after_3_rises.dis" --build-dir circuit
+          PATH=/nonexistent "$RUNNER_TEMP/bio2rtl-install/bin/bio2rtl" deploy "$GITHUB_WORKSPACE/examples/clock_divider_by4/clock_divider_by4.dis" -o fpga --board arty-a7-100 --board ulx3s-85
+          test -s fpga/core.sv && test -s fpga/report.html
+          PATH=/nonexistent "$RUNNER_TEMP/bio2rtl-install/bin/bio2rtl" spec "$GITHUB_WORKSPACE/tests/spec/parallel.dis"
+          test -s build/spec/report.json && test -s build/spec/report.html
+      - name: Check portable RTL, independent event contracts and rejected inputs
         run: |
-          ! grep -R '/root/pdk' build-ci-counter/xschem build-ci-counter/spice
-          grep -q 'TR-1um_5_stdcell/' build-ci-counter/xschem/set_after_3_rises_core.sch
-          ! test -e build-ci-counter/xschem/set_after_3_rises_manual.sch
-          ! test -e build-ci-counter/xschem/set_after_3_rises_core_phy.sch
-          ! test -e build-ci-counter/xschem/set_after_3_rises_core_phy.sym
-          python - <<'PY'
-          import json
-          report = json.load(open('build-ci-counter/stage7_declarative_mapper_report.json'))
-          assert report['total_cells'] == 16, report['total_cells']
-          assert report['selected_connectivity_audit']['dangling_comb_outputs'] == []
-          liveness = report['semantic_liveness']
-          assert liveness['pruned_combinational_outputs'] == ['evt_hevt001'], liveness
-          routed = json.load(open('build-ci-counter/routed_xschem_export_audit.json'))
-          assert routed['noconn_count'] == 0, routed.get('noconn_pins')
-          PY
-          mkdir -p "$RUNNER_TEMP/nonroot-home/pdk/TR-1um"
-          HOME="$RUNNER_TEMP/nonroot-home" env -u PDK_ROOT -u PDK \
-            python build-ci-counter/spice/prepare_local_models.py
-          grep -q "$RUNNER_TEMP/nonroot-home/pdk/TR-1um" \
-            build-ci-counter/spice/tr1um_local_models.inc
+          sudo apt-get update && sudo apt-get install -y yosys
+          bash tests/deploy/regression.sh target/release/bio2rtl "$RUNNER_TEMP"
+          bash tests/deploy/qualification.sh target/release/bio2rtl "$RUNNER_TEMP/deploy-qualification"
+          python tests/deploy/hardware/check.py target/release/bio2rtl
+      - name: Verify the installed Rust CLI on full-chip and core-only builds
+        timeout-minutes: 15
+        run: BIO2RTL_RUST_FRONTEND="$RUNNER_TEMP/bio2rtl-install/bin/bio2rtl" make release-regression
+      - name: Fetch the fixed Python compiler and the archived frontend differential checker
+        run: git fetch --no-tags --depth=1 origin dfd4404c62a69fbb31668eb59855832d518548c9 53185d1ad946fff159cd335170c736bd0bf81087
+      - name: Rebuild the archived mnemonic-only optimizer fixtures
+        run: bash tools/check_historical_listings.sh
+      - name: Compare executable listing hashes and both TR-1um sizes
+        run: cargo run --locked --example compare-mapped -- build/release_regression --executable-listings
+      - name: Run unchanged Python release tests against the native results
+        run: |
+          oracle="$RUNNER_TEMP/bio2rtl-python-reference"
+          mkdir -p "$oracle"
+          git archive dfd4404c62a69fbb31668eb59855832d518548c9 tools semantic_frontend technology examples | tar -x -C "$oracle"
+          export BIO2RTL_RUST_FRONTEND="$RUNNER_TEMP/bio2rtl-install/bin/bio2rtl" PYTHONPATH="$PWD"
+          python "$oracle/tools/test_gpio_o_support.py"
+          python "$oracle/tools/test_generic_pass_manager.py"
+          python "$oracle/tools/test_example_signals.py" --build-root build/release_regression --trace-dir "$RUNNER_TEMP/python-traces" --json-out "$RUNNER_TEMP/python-signals.json"
+          cmp "$RUNNER_TEMP/python-signals.json" build/release_regression/example_signal_regression.json
+      - run: cargo run --locked --example compare-certificates -- architecture target/release/bio2rtl-rs build/release_regression
+      - name: Replay storage, control, behavioral and cache regressions against the fixed Python source
+        run: cargo run --locked --example compare-stages -- all "$RUNNER_TEMP/bio2rtl-install/bin/bio2rtl" build/release_regression --require-native --check-cache-with target/release/bio2rtl-rs
+      - run: cargo run --locked --example compare-certificates -- dynamic target/release/bio2rtl-rs build/release_regression
+      - run: cargo run --locked --example compare-components -- all target/release/bio2rtl-rs build/release_regression
+      - name: Compare all stages, outputs, proof reports and TR-1um sizes with the frozen Python build
+        run: cargo run --locked --example compare-mapped -- build/historical-regression --python-all --signal-traces build/historical-traces --storage-passes target/release/bio2rtl-rs
+      - name: Check PDK-independent paths on the verified counter export
+        run: |
+          counter=build/release_regression/set_after_3_rises
+          if grep -rF '/root/pdk' "$counter/xschem" "$counter/spice"; then exit 1; fi
+          grep -qF 'TR-1um_5_stdcell/' "$counter/xschem/set_after_3_rises_core.sch"
+          test ! -e "$counter/xschem/set_after_3_rises_manual.sch"
+          test ! -e "$counter/xschem/set_after_3_rises_core_phy.sch"
+          test ! -e "$counter/xschem/set_after_3_rises_core_phy.sym"
+          mkdir -p "$RUNNER_TEMP/nonroot-home/pdk/TR-1um" "$RUNNER_TEMP/spice"
+          cp "$counter/spice/prepare_local_models.py" "$counter/spice/set_after_3_rises_core.spice" "$RUNNER_TEMP/spice/"
+          BIO2RTL_RUST_FRONTEND="$PWD/target/release/bio2rtl" HOME="$RUNNER_TEMP/nonroot-home" env -u PDK_ROOT -u PDK python "$RUNNER_TEMP/spice/prepare_local_models.py"
+          mv "$RUNNER_TEMP/spice/tr1um_local_models.inc" "$RUNNER_TEMP/legacy-models.inc"
+          HOME="$RUNNER_TEMP/nonroot-home" env -u PDK_ROOT -u PDK target/release/bio2rtl prepare-local-models "$RUNNER_TEMP/spice/set_after_3_rises_core.spice"
+          cmp "$RUNNER_TEMP/legacy-models.inc" "$RUNNER_TEMP/spice/tr1um_local_models.inc"
+          grep -qF "$RUNNER_TEMP/nonroot-home/pdk/TR-1um" "$RUNNER_TEMP/spice/tr1um_local_models.inc"
+      - name: Check the reachable I2C control states against the C-generated Python reference
+        run: >-
+          cargo run --locked --example compare-clock-bank-covers -- docs/baseline/python-c-i2c-contracts.tar.xz
+          build/release_regression/i2c_gpio_2bit/semantic_neutral_contracts
+      - name: Fetch the pinned BIO toolchain for the example C sources
+        uses: actions/checkout@v7
+        with:
+          repository: baochip/bio-sim
+          ref: 7e9c9615e1c900c7ddae1c4645a87078b217abc3
+          path: build/official-bio-sim
+      - name: Verify the C-generated circuits and compare their I2C control logic with Python
+        env:
+          BIO2RTL_RUST_FRONTEND: ${{ github.workspace }}/target/release/bio2rtl-rs
+        run: |
+          sudo apt-get update && sudo apt-get install -y binutils-riscv64-linux-gnu
+          python -m pip install ziglang==0.16.0
+          "$BIO2RTL_RUST_FRONTEND" run-bio-sim-example build/official-bio-sim --all
+          cargo run --locked --example compare-lowering -- target/release/examples/historical-text-regression tests/fixtures/python-listings/*/*.dis build/official-bio-sim/sw/*/*.dis
+          for dis in examples/*/*.dis; do stem=$(basename "$dis" .dis); cmp "$dis" "build/official-bio-sim/sw/$stem/$stem.dis"; done
+          "$BIO2RTL_RUST_FRONTEND" check-example-signals --build-root build/bio_sim_demo
+          cargo run --locked --example compare-clock-bank-covers -- docs/baseline/python-c-i2c-contracts.tar.xz build/bio_sim_demo/i2c_gpio_2bit/semantic_neutral_contracts

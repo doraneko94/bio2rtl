@@ -1,0 +1,557 @@
+{
+  "python_reference": "dfd4404c62a69fbb31668eb59855832d518548c9",
+  "reference_archive_sha256": "b947584967dbc0fad3254a8530cd6bf6c383d0c0e6080a8cc8390a89427004c8",
+  "native_frontend_sha256": "aaf0abcc5297c133caa5cf16abcb81a33ecb00c5dece50092ccec3f360df5dc9",
+  "budget_per_cli_stage": {
+    "timeout_s": 1800,
+    "virtual_memory_bytes_per_process": 8589934592
+  },
+  "migration_stage": "Reuse verified proof prefixes in one native architecture compilation",
+  "release_regression": {
+    "elapsed_s": 35.27,
+    "peak_rss_kib": 139712
+  },
+  "c_builds_and_signals": {
+    "elapsed_s": 7.28,
+    "peak_rss_kib": 139704
+  },
+  "timing_note": "The two corpora ran concurrently. Timings and Linux wait4 peak RSS were collected for compile-workspace and final verification separately. The outer 1800 s/8 GiB cap applies to each complete CLI build. The release job also overlapped with a Rust test build. Use the separate alternating benchmark for the before/after comparison.",
+  "examples": {
+    "clock_divider_by4": {
+      "shipped_files_byte_identical": 19,
+      "mapped_core": {
+        "count": 12,
+        "by_type": {
+          "AND2_X1": 4,
+          "DEL4": 1,
+          "DFFR": 3,
+          "INV_X1": 1,
+          "NOR2": 1,
+          "OR2": 2
+        },
+        "area_um2": 42862.22
+      },
+      "with_support": {
+        "count": 16,
+        "by_type": {
+          "AND2_X1": 5,
+          "BUF_X4": 1,
+          "DEL4": 1,
+          "DFFR": 3,
+          "INV_X1": 1,
+          "INV_X2": 1,
+          "NAND2": 1,
+          "NOR2": 1,
+          "OR2": 2
+        },
+        "area_um2": 51526.06
+      },
+      "resources": {
+        "compile-workspace": {
+          "elapsed_s": 0.187847,
+          "peak_rss_kib": 15100
+        },
+        "verify-fullchip": {
+          "elapsed_s": 0.002598,
+          "peak_rss_kib": 10804
+        }
+      },
+      "c_generated": {
+        "same_input_reference_files_compared": 19,
+        "same_input_reference_files_with_byte_differences": [],
+        "resources": {
+          "compile-workspace": {
+            "elapsed_s": 0.196108,
+            "peak_rss_kib": 15480
+          },
+          "verify-fullchip": {
+            "elapsed_s": 0.002646,
+            "peak_rss_kib": 10168
+          }
+        },
+        "matched_additional_stage_outputs": 21,
+        "stage00_files_byte_identical": 11
+      },
+      "matched_additional_stage_outputs": 21,
+      "stage00_files_byte_identical": 11
+    },
+    "clock_divider_by4_75pct": {
+      "shipped_files_byte_identical": 19,
+      "mapped_core": {
+        "count": 11,
+        "by_type": {
+          "AND2_X1": 3,
+          "DEL4": 1,
+          "DFFR": 3,
+          "INV_X1": 2,
+          "NOR2": 1,
+          "OR2": 1
+        },
+        "area_um2": 40351.96
+      },
+      "with_support": {
+        "count": 15,
+        "by_type": {
+          "AND2_X1": 4,
+          "BUF_X4": 1,
+          "DEL4": 1,
+          "DFFR": 3,
+          "INV_X1": 2,
+          "INV_X2": 1,
+          "NAND2": 1,
+          "NOR2": 1,
+          "OR2": 1
+        },
+        "area_um2": 49015.8
+      },
+      "resources": {
+        "compile-workspace": {
+          "elapsed_s": 0.209845,
+          "peak_rss_kib": 15232
+        },
+        "verify-fullchip": {
+          "elapsed_s": 0.003703,
+          "peak_rss_kib": 10040
+        }
+      },
+      "c_generated": {
+        "same_input_reference_files_compared": 19,
+        "same_input_reference_files_with_byte_differences": [],
+        "resources": {
+          "compile-workspace": {
+            "elapsed_s": 0.19488,
+            "peak_rss_kib": 14976
+          },
+          "verify-fullchip": {
+            "elapsed_s": 0.00355,
+            "peak_rss_kib": 10568
+          }
+        },
+        "matched_additional_stage_outputs": 21,
+        "stage00_files_byte_identical": 11
+      },
+      "matched_additional_stage_outputs": 21,
+      "stage00_files_byte_identical": 11
+    },
+    "i2c_gpio_2bit": {
+      "shipped_files_byte_identical": 21,
+      "mapped_core": {
+        "count": 122,
+        "by_type": {
+          "AND2_X1": 16,
+          "AND3_X1": 14,
+          "AND4_X1": 14,
+          "CLKBUF_X4": 1,
+          "DEL4": 4,
+          "DFFR": 21,
+          "INV_X1": 3,
+          "INV_X4": 1,
+          "MUX2": 15,
+          "NAND2": 2,
+          "NAND3": 3,
+          "NAND4": 1,
+          "NOR2": 1,
+          "NOR3": 5,
+          "OR2": 10,
+          "OR3": 4,
+          "OR4": 1,
+          "XNOR2": 1,
+          "XOR2": 5
+        },
+        "area_um2": 422625.12
+      },
+      "with_support": {
+        "count": 135,
+        "by_type": {
+          "AND2_X1": 18,
+          "AND3_X1": 14,
+          "AND4_X1": 14,
+          "BUF_X1": 3,
+          "BUF_X2": 3,
+          "BUF_X4": 2,
+          "CLKBUF_X4": 1,
+          "DEL4": 4,
+          "DFFR": 21,
+          "INV_X1": 3,
+          "INV_X2": 1,
+          "INV_X4": 1,
+          "MUX2": 15,
+          "NAND2": 4,
+          "NAND3": 3,
+          "NAND4": 1,
+          "NOR2": 1,
+          "NOR3": 5,
+          "OR2": 10,
+          "OR3": 4,
+          "OR4": 1,
+          "XNOR2": 1,
+          "XOR2": 5
+        },
+        "area_um2": 450094.0
+      },
+      "resources": {
+        "compile-workspace": {
+          "elapsed_s": 7.781413,
+          "peak_rss_kib": 139712
+        },
+        "verify-fullchip": {
+          "elapsed_s": 0.016005,
+          "peak_rss_kib": 16640
+        }
+      },
+      "c_generated": {
+        "same_input_reference_files_compared": 21,
+        "same_input_reference_files_with_byte_differences": [
+          "i2c_gpio_2bit.structural.v",
+          "physical_dhir_v18_stage7.json",
+          "GLOBAL_SEMANTIC_MAP_PROOF.json",
+          "SELECTED_PHYSICAL_MAP_PROOF.json",
+          "spice/i2c_gpio_2bit_core.spice",
+          "xschem/i2c_gpio_2bit_core.sch"
+        ],
+        "resources": {
+          "compile-workspace": {
+            "elapsed_s": 6.287348,
+            "peak_rss_kib": 139704
+          },
+          "verify-fullchip": {
+            "elapsed_s": 0.010193,
+            "peak_rss_kib": 16768
+          }
+        },
+        "i2c_control_equivalence": {
+          "status": "PASS",
+          "transitions": 6144,
+          "identical_contracts": 7
+        },
+        "matched_additional_stage_outputs": 26,
+        "stage00_files_byte_identical": 11
+      },
+      "matched_additional_stage_outputs": 26,
+      "stage00_files_byte_identical": 11
+    },
+    "serial_pattern_1101": {
+      "shipped_files_byte_identical": 19,
+      "mapped_core": {
+        "count": 29,
+        "by_type": {
+          "AND2_X1": 11,
+          "AND3_X1": 1,
+          "DEL4": 1,
+          "DFFR": 7,
+          "INV_X1": 2,
+          "NAND2": 1,
+          "NOR2": 3,
+          "OR2": 2,
+          "OR3": 1
+        },
+        "area_um2": 95521.34
+      },
+      "with_support": {
+        "count": 33,
+        "by_type": {
+          "AND2_X1": 12,
+          "AND3_X1": 1,
+          "BUF_X4": 1,
+          "DEL4": 1,
+          "DFFR": 7,
+          "INV_X1": 2,
+          "INV_X2": 1,
+          "NAND2": 2,
+          "NOR2": 3,
+          "OR2": 2,
+          "OR3": 1
+        },
+        "area_um2": 104185.18
+      },
+      "resources": {
+        "compile-workspace": {
+          "elapsed_s": 0.19853,
+          "peak_rss_kib": 15864
+        },
+        "verify-fullchip": {
+          "elapsed_s": 0.002637,
+          "peak_rss_kib": 10112
+        }
+      },
+      "c_generated": {
+        "same_input_reference_files_compared": 19,
+        "same_input_reference_files_with_byte_differences": [],
+        "resources": {
+          "compile-workspace": {
+            "elapsed_s": 0.20439,
+            "peak_rss_kib": 16128
+          },
+          "verify-fullchip": {
+            "elapsed_s": 0.002931,
+            "peak_rss_kib": 10608
+          }
+        },
+        "matched_additional_stage_outputs": 21,
+        "stage00_files_byte_identical": 11
+      },
+      "matched_additional_stage_outputs": 21,
+      "stage00_files_byte_identical": 11
+    },
+    "set_after_3_rises": {
+      "shipped_files_byte_identical": 19,
+      "mapped_core": {
+        "count": 16,
+        "by_type": {
+          "AND2_X1": 5,
+          "AND3_X1": 1,
+          "DEL4": 1,
+          "DFFR": 3,
+          "INV_X1": 2,
+          "NOR2": 1,
+          "OR2": 2,
+          "OR3": 1
+        },
+        "area_um2": 51870.36
+      },
+      "with_support": {
+        "count": 20,
+        "by_type": {
+          "AND2_X1": 6,
+          "AND3_X1": 1,
+          "BUF_X4": 1,
+          "DEL4": 1,
+          "DFFR": 3,
+          "INV_X1": 2,
+          "INV_X2": 1,
+          "NAND2": 1,
+          "NOR2": 1,
+          "OR2": 2,
+          "OR3": 1
+        },
+        "area_um2": 60534.2
+      },
+      "resources": {
+        "compile-workspace": {
+          "elapsed_s": 0.215625,
+          "peak_rss_kib": 15356
+        },
+        "verify-fullchip": {
+          "elapsed_s": 0.003866,
+          "peak_rss_kib": 10812
+        }
+      },
+      "c_generated": {
+        "same_input_reference_files_compared": 19,
+        "same_input_reference_files_with_byte_differences": [],
+        "resources": {
+          "compile-workspace": {
+            "elapsed_s": 0.197466,
+            "peak_rss_kib": 15484
+          },
+          "verify-fullchip": {
+            "elapsed_s": 0.003102,
+            "peak_rss_kib": 10172
+          }
+        },
+        "matched_additional_stage_outputs": 21,
+        "stage00_files_byte_identical": 11
+      },
+      "matched_additional_stage_outputs": 21,
+      "stage00_files_byte_identical": 11
+    }
+  },
+  "shipped_signal_results": "byte-identical",
+  "c_signal_results": "identical",
+  "prefix_benchmark": {
+    "before_commit": "5c9182e",
+    "method": "Same input directories; one warm-up per executable followed by six samples each in alternating ABBA order. Sums of per-pass monotonic timings; peak memory from GNU time. Verified stdout and every intermediate and committed certificate for every run, omitting only measured durations from the manager report.",
+    "results": {
+      "clock_divider_by4": {
+        "verified_files": 2,
+        "samples": {
+          "before": [
+            {
+              "dynamic_passes_s": 0.000601533,
+              "all_six_passes_s": 0.001393861,
+              "peak_rss_kib": 8960
+            },
+            {
+              "dynamic_passes_s": 0.000538909,
+              "all_six_passes_s": 0.001331794,
+              "peak_rss_kib": 8576
+            },
+            {
+              "dynamic_passes_s": 0.000598044,
+              "all_six_passes_s": 0.001327268,
+              "peak_rss_kib": 8960
+            },
+            {
+              "dynamic_passes_s": 0.000565811,
+              "all_six_passes_s": 0.0013629579999999998,
+              "peak_rss_kib": 8960
+            },
+            {
+              "dynamic_passes_s": 0.000593203,
+              "all_six_passes_s": 0.0013657069999999999,
+              "peak_rss_kib": 8960
+            },
+            {
+              "dynamic_passes_s": 0.000575816,
+              "all_six_passes_s": 0.0013411859999999999,
+              "peak_rss_kib": 8960
+            }
+          ],
+          "after": [
+            {
+              "dynamic_passes_s": 0.000181642,
+              "all_six_passes_s": 0.001068129,
+              "peak_rss_kib": 9472
+            },
+            {
+              "dynamic_passes_s": 0.000167209,
+              "all_six_passes_s": 0.000951678,
+              "peak_rss_kib": 9600
+            },
+            {
+              "dynamic_passes_s": 0.000189997,
+              "all_six_passes_s": 0.001048071,
+              "peak_rss_kib": 9472
+            },
+            {
+              "dynamic_passes_s": 0.00017324799999999998,
+              "all_six_passes_s": 0.000971905,
+              "peak_rss_kib": 9344
+            },
+            {
+              "dynamic_passes_s": 0.000178026,
+              "all_six_passes_s": 0.0009970899999999997,
+              "peak_rss_kib": 9472
+            },
+            {
+              "dynamic_passes_s": 0.00018314999999999998,
+              "all_six_passes_s": 0.000988842,
+              "peak_rss_kib": 9472
+            }
+          ]
+        },
+        "medians": {
+          "before": {
+            "dynamic_passes_s": 0.0005845095,
+            "all_six_passes_s": 0.0013520719999999997,
+            "peak_rss_kib": 8960.0
+          },
+          "after": {
+            "dynamic_passes_s": 0.000179834,
+            "all_six_passes_s": 0.0009929659999999999,
+            "peak_rss_kib": 9472.0
+          }
+        }
+      },
+      "i2c_gpio_2bit": {
+        "verified_files": 54,
+        "samples": {
+          "before": [
+            {
+              "dynamic_passes_s": 0.33757538600000003,
+              "all_six_passes_s": 0.673180523,
+              "peak_rss_kib": 94240
+            },
+            {
+              "dynamic_passes_s": 0.33329859500000003,
+              "all_six_passes_s": 0.661081615,
+              "peak_rss_kib": 94496
+            },
+            {
+              "dynamic_passes_s": 0.316313776,
+              "all_six_passes_s": 0.637378348,
+              "peak_rss_kib": 94240
+            },
+            {
+              "dynamic_passes_s": 0.322987089,
+              "all_six_passes_s": 0.6440995300000001,
+              "peak_rss_kib": 94240
+            },
+            {
+              "dynamic_passes_s": 0.327292061,
+              "all_six_passes_s": 0.638579197,
+              "peak_rss_kib": 94496
+            },
+            {
+              "dynamic_passes_s": 0.328725382,
+              "all_six_passes_s": 0.650197139,
+              "peak_rss_kib": 94496
+            }
+          ],
+          "after": [
+            {
+              "dynamic_passes_s": 0.065686237,
+              "all_six_passes_s": 0.38059885800000004,
+              "peak_rss_kib": 93988
+            },
+            {
+              "dynamic_passes_s": 0.067646602,
+              "all_six_passes_s": 0.37877569699999997,
+              "peak_rss_kib": 93732
+            },
+            {
+              "dynamic_passes_s": 0.064097259,
+              "all_six_passes_s": 0.381579593,
+              "peak_rss_kib": 93988
+            },
+            {
+              "dynamic_passes_s": 0.064980576,
+              "all_six_passes_s": 0.37935939799999996,
+              "peak_rss_kib": 93860
+            },
+            {
+              "dynamic_passes_s": 0.06461230800000001,
+              "all_six_passes_s": 0.377128555,
+              "peak_rss_kib": 94120
+            },
+            {
+              "dynamic_passes_s": 0.06981267799999999,
+              "all_six_passes_s": 0.39222718200000006,
+              "peak_rss_kib": 93860
+            }
+          ]
+        },
+        "medians": {
+          "before": {
+            "dynamic_passes_s": 0.32800872150000004,
+            "all_six_passes_s": 0.6471483345,
+            "peak_rss_kib": 94368.0
+          },
+          "after": {
+            "dynamic_passes_s": 0.0653334065,
+            "all_six_passes_s": 0.379979128,
+            "peak_rss_kib": 93924.0
+          }
+        }
+      }
+    }
+  },
+  "alternate_certificate_directory_comparison": [
+    {
+      "case": "missing",
+      "stopped_at": "shared",
+      "alternate_directory_files": 6,
+      "committed_directory_files": 20,
+      "report_sha256": "27427a99c46b5aa949c213c6eaef7854472a22f79da4b34c332fa4bda0c3ad79"
+    },
+    {
+      "case": "alternate-observation",
+      "stopped_at": "snapshot",
+      "alternate_directory_files": 9,
+      "committed_directory_files": 20,
+      "report_sha256": "90b9b5dd92c20ec0ab1dc540a1da061471cc93d555a69186209784a742ce2eb2"
+    },
+    {
+      "case": "normal",
+      "stopped_at": "complete",
+      "alternate_directory_files": 0,
+      "committed_directory_files": 20,
+      "report_sha256": "4ca6d4fe6ed38f7d391a38ef5116dca08ae72a2e9f06f50f901aa4fc0b28faa3"
+    }
+  ],
+  "fixed_python_certificate_suites": {
+    "architecture_parity_inputs": 10,
+    "dynamic_parity_inputs": 10,
+    "timing_check": "Two attempts encountered negative wall-clock elapsed_s in the fixed Python comparison. All shipped inputs passed on a fresh run with the original nonnegative-duration assertion enabled."
+  }
+}
