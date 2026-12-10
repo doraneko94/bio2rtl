@@ -1,5 +1,7 @@
 # Connecting functional cells to a complete package netlist
 
+[Follow-up measurements for event-driven GPIO and partitioned package boards](event-placement/README.md)
+
 The same numbered circuit now drives state feedback, residual combinational consumers and registered GPIO publication. The [per-input results](evaluation.json) include the 44 machine digests, each digital board, the number of distinct connected nets and pin endpoints, search counts, wall time and peak RSS. Unassigned counts measure missing logical connections at the settled post-reset sample. A net can reach several pins. The net counts include supplies and clock/reset distribution.
 
 | Input | Numbered board | ICs | Nets | Pin endpoints | Open digital connections |

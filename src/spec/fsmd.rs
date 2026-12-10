@@ -80,6 +80,12 @@ fn literal(bdd: &mut Bdd, name: &str, polarity: bool) -> Result<usize> {
 /// Group by destination and identical RHS. Distinct enabled writes must agree
 /// under the original relation's conflict check; no new priority is introduced.
 pub(super) fn extract(rel: &Value) -> Result<Value> {
+    let check = &rel["relation_verification"];
+    if check["semantic_pass"] != true || check["structural_pass"] != true {
+        return Err(
+            "the source did not establish coverage and consistency of guarded writes".into(),
+        );
+    }
     let mut words = Words::default();
     let mut predicates = BTreeMap::new();
     let mut observed = BTreeSet::new();

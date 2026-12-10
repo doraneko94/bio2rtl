@@ -25,7 +25,9 @@ target/release/bio2rtl spec tests/spec/parallel.dis
 
 6ビットの最小値・最大値保持の例では、2個のレジスタがサンプルとロード信号を共有し、それぞれの比較結果で前回値を保持するか更新するかを決めます。詳細図では各ポートから元のワード回路までたどれます。別の例では、同じ論理信号を専用ANDゲートの端子とAVR内蔵LUTに割り当てています。[生成した図・レポート・証明範囲](docs/chip-selection/functional-mapping/README.md)
 
-5ビットの立下り飽和カウンタは同期カウンタ2個を含む13 ICで構成できます。6ビットの最小値・最大値保持は比較・帰還・出力公開まで含めて16 IC、丸め付き加重和は10ビットの中間和と8ビットの保持を含めて14 ICです。いずれも番号付き端子から初期化後の等価性を証明しました。4,076バイトのフィルタは、分割検証でGPIO値と出力許可まで確認しました。[配線図・別構成・証明条件](docs/research-questions/functional-mapping/reconstruction/whole/README.md)
+5ビットの立下り飽和カウンタは同期カウンタ2個を含む10 ICで構成できます。6ビットの最小値・最大値保持は比較・帰還・出力公開まで含めて16 IC、丸め付き加重和は10ビットの中間和と8ビットの保持を含めて14 ICです。いずれも番号付き端子から初期化後の等価性を証明しました。4,076バイトのフィルタは、分割検証でGPIO値と出力許可まで確認しました。[配線図・別構成・証明条件](docs/research-questions/functional-mapping/reconstruction/whole/README.md)
+
+分周器とGPIOエキスパンダでは、入力の変化を記憶する回路、状態ごとの書き込み条件、GPIO値と出力許可を図で確認できます。4,076バイトのフィルタは44区画の番号付き端子まで論理検証できました。基板上の動作周波数は未確定です。[イベント回路図・専用IC構成・検証結果](docs/research-questions/functional-mapping/reconstruction/whole/event-placement/README.md)
 
 ## どのような出力が得られるか
 

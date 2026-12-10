@@ -19,7 +19,29 @@ from packages import miter
 TOK=re.compile(r'\b(?:r\d+|digit\d+|n_\w+)\b')
 
 
-def verify(folder,yosys,miswire=False):
+def break_region_connection(cfg):
+    owners={w:i for i,g in enumerate(cfg["combinational_regions"]) for w in g["words"]}
+    buses={}
+    for word,signals in cfg["region_ports"].items():
+        if int(word) not in owners:
+            continue
+        for bit,signal in enumerate(signals):
+            if signal.startswith("expanded"):
+                buses.setdefault(signal,[]).append((int(word),bit))
+    for part in cfg["assignments"]:
+        if part["part"]!="CD74HC283":
+            continue
+        root=part["root"]
+        for pin in ("5","3","14","12","6","2","15","11"):
+            net=part["pins"][pin]
+            for word,bit in buses.get(net,[]):
+                if owners[word] < owners[root]:
+                    part["pins"][pin]="GND"
+                    return dict(source_word=word,bit=bit,consumer_word=root,source_region=owners[word],
+                                sink_region=owners[root],net=net,unit=part["unit"],pin=pin,replacement="GND")
+    raise ValueError("No connected arithmetic input crossing a region")
+
+def verify(folder,yosys,miswire=False,boundary_fault=False):
     r=json.loads((folder/'report.json').read_bytes())
     cfg=next(c for c in r['allocation']['configurations'] if c.get('region_ports') and c.get('combinational_regions'))
     graph=r['functions']['circuits']
@@ -27,12 +49,14 @@ def verify(folder,yosys,miswire=False):
     source=r['implementation_models']['files']['sampled-circuits.sv']
     mapped={int(a):'r'+b for a,b in re.findall(r'// word-cut (\d+) n(\d+)',source)}
     regs={s['word']:s for s in graph['storage']}
-    directory=folder/('region-fault' if miswire else 'region-proof')
+    directory=folder/('region-boundary-fault' if boundary_fault else 'region-fault' if miswire else 'region-proof')
     directory.mkdir(exist_ok=True)
     packages=cfg['assignments']
     aliases=cfg['shared_registers']
+    changed=break_region_connection(cfg) if boundary_fault else None
     if miswire:
         p=next(p for p in packages if p['part']=='CD74HC283' and p['pins']['7'].startswith('expanded'))
+        changed=dict(unit=p['unit'],pin='7',net=p['pins']['7'],replacement='GND')
         p['pins']['7']='GND'
     physical=miter(packages,False,608,aliases=aliases)
     wires={}
@@ -177,6 +201,8 @@ def verify(folder,yosys,miswire=False):
                     checks.append(f'{v} == old_and_input[{32*w+bit}]')
         if not solve('registers-and-publication',checks):status=results[-1]['status']
     result=dict(status=status,scope='Initialized simultaneous state bank and settled published pins on a reset sample followed by active sample edges',obligations=results,report_sha256=sha256((folder/'report.json').read_bytes()).hexdigest())
+    if changed:
+        result['changed_connection']=changed
     (directory/'summary.json').write_text(json.dumps(result,indent=2)+'\n')
     return status
 
@@ -185,8 +211,10 @@ if __name__=='__main__':
     p=argparse.ArgumentParser(description=__doc__)
     p.add_argument('report',type=Path)
     p.add_argument('yosys',type=Path)
-    p.add_argument('--miswire',action='store_true')
+    fault=p.add_mutually_exclusive_group()
+    fault.add_argument('--miswire',action='store_true')
+    fault.add_argument('--boundary-miswire',action='store_true')
     a=p.parse_args()
-    result=verify(a.report,a.yosys.resolve(),a.miswire)
+    result=verify(a.report,a.yosys.resolve(),a.miswire,a.boundary_miswire)
     print(result)
-    sys.exit(result != ('COUNTEREXAMPLE' if a.miswire else 'PASS'))
+    sys.exit(result != ('COUNTEREXAMPLE' if a.miswire or a.boundary_miswire else 'PASS'))

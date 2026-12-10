@@ -17,7 +17,7 @@ def check(folder, yosys):
     if len(boards) == 1 and len(boards[0].get("combinational_regions", [])) > 8:
         # This oracle targets sampled boards with static publication and carry
         # chains. An unsupported model fails the run, never skips a board.
-        for fault in ([], ["--miswire"]):
+        for fault in ([], ["--miswire"], ["--boundary-miswire"]):
             subprocess.run([sys.executable, ROOT/"region_pins.py", folder, yosys, *fault],check=True)
     else:
         subprocess.run([sys.executable, ROOT.parents[1]/"production/packages.py", yosys, folder],check=True)

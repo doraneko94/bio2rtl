@@ -25,7 +25,9 @@ Unknown or partly decoded behavior is reported explicitly. For a complete sample
 
 A six-bit minimum/maximum tracker illustrates the functional netlist. Two registers share a sample and a load signal. Each uses its own comparison and feedback. The report includes both cell equations and their named input ports. A second example binds Boolean control nets to discrete gate pins or an AVR configurable logic block. [Generated diagrams, reports and proof scope](docs/chip-selection/functional-mapping/README.md)
 
-The five-bit falling-edge tally fits in 13 ICs using two synchronous counters. The six-bit minimum/maximum circuit uses 16 ICs, including comparison, feedback and registered publication. The rounded eight-bit history uses 14 ICs and retains the ten-bit intermediate sum. These digital boards pass an independent initialized proof from their numbered pins. The 4,076-byte filter passes a separate partitioned proof through GPIO data and output enable. [Wiring diagrams, alternatives and proof conditions](docs/research-questions/functional-mapping/reconstruction/whole/README.md)
+The five-bit falling-edge tally fits in 10 ICs using two synchronous counters. The six-bit minimum/maximum circuit uses 16 ICs, including comparison, feedback and registered publication. The rounded eight-bit history uses 14 ICs and retains the ten-bit intermediate sum. These digital boards pass an independent initialized proof from their numbered pins. The 4,076-byte filter passes a separate partitioned proof through GPIO data and output enable. [Wiring diagrams, alternatives and proof conditions](docs/research-questions/functional-mapping/reconstruction/whole/README.md)
+
+The clock divider and GPIO expander reports show detector history, shared guarded writes and separate pad data and enable. The 4,076-byte filter closes digitally across 44 regions. Its board timing remains open. [Event diagrams, numbered boards and proof results](docs/research-questions/functional-mapping/reconstruction/whole/event-placement/README.md)
 
 ## What comes out?
 

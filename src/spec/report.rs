@@ -448,7 +448,9 @@ fn event_diagram(net: &Value, pads: &Value) -> Option<String> {
 pub(super) fn write(dir: &Path, mut r: Value, inline: Option<&Path>) -> Result<()> {
     r["architecture"] = architecture::extract(&r["functions"]);
     if let Some(rel) = r["functions"]["evidence"].get("event_relation") {
-        r["architecture"]["fsmd"] = super::fsmd::extract(rel)?;
+        r["architecture"]["fsmd"] = super::fsmd::extract(rel).unwrap_or_else(|err|
+            json!({"status":"UNSUPPORTED","reason":err.to_string(),"scope":"Original qualified-event transfers remain in functions.evidence.event_relation."})
+        );
     }
     r["placements"] = architecture::placements(&r["allocation"]);
     let a = &r["architecture"];
@@ -472,6 +474,13 @@ pub(super) fn write(dir: &Path, mut r: Value, inline: Option<&Path>) -> Result<(
             rows(&rel["state"]).count(),
             rows(&rel["updates"]).count(),
             data(&rel["detectors"])
+        )?;
+    }
+    if let Some(reason) = a["fsmd"]["reason"].as_str() {
+        write!(
+            html,
+            "<p>Controller reconstruction is unsupported. {}</p>",
+            esc(reason)
         )?;
     }
     let mut drawing = drawing;
