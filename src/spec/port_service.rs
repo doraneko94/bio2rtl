@@ -48,7 +48,7 @@ fn target(i: &Ins, avr: bool) -> Result<u64> {
     )?)
 }
 
-fn avr_weight(op: &str) -> Result<usize> {
+pub(super) fn avr_weight(op: &str) -> Result<usize> {
     Ok(match op {
         "push" | "pop" | "adiw" | "sbiw" | "rjmp" => 2,
         "lds" | "sts" | "ldd" | "std" => 3, // up to one extra data-space cycle in this scenario

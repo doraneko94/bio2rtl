@@ -81,7 +81,7 @@ pub(super) fn configuration(
     let n = b.bits.len();
     let r = &d["resource"];
     let pwm = &r["sample_pwm"];
-    if n * 2 + 2 > 23
+    if n * 2 + 2 > d["max_gpio"].as_u64().unwrap_or(0).min(32) as usize
         || pwm["gpio"] != 0
         || r["sm_per_block"].as_u64().unwrap_or(0) == 0
         || r["blocks"].as_u64().unwrap_or(0) == 0
@@ -158,6 +158,6 @@ pub(super) fn configuration(
         pins.insert(dst, output_base + i);
     }
     Ok(Some(
-        json!({"implementation":"PWM strobe and parallel capture register","devices":{d["part"].as_str().unwrap():1},"pico_sdk_startup_c":file,"assignments":[{"peripheral":"PWM0A / GP0 and PIO0 SM0","storage_word":b.state_word,"block":0,"sm":0,"program":program,"entry_offset":entry,"initial_x":b.initial,"gpio_bio_to_pico":pins,"output_base":output_base,"out_count":n,"capture":b}],"timing":timing,"status":status,"unassigned":[],"used_words":words,"cpu_calls_per_sample":0,"qualification":"NOT_TESTED","scope":"Initialized settled sample sequence; host startup, precise aperture and external propagation remain open."}),
+        json!({"implementation":"PWM strobe and parallel capture register","devices":{d["part"].as_str().unwrap():1},"pico_sdk_startup_c":file,"assignments":[{"peripheral":"PWM0A / GP0 and PIO0 SM0","storage_word":b.state_word,"block":0,"sm":0,"program":program,"entry_offset":entry,"initial_x":b.initial,"gpio_bio_to_package":pins,"gpio_bio_to_pico":pins.values().all(|p| cpu::Kernel::exposed_on_board(*p)).then_some(&pins),"output_base":output_base,"out_count":n,"capture":b}],"timing":timing,"status":status,"unassigned":[],"used_words":words,"cpu_calls_per_sample":0,"qualification":"NOT_TESTED","scope":"Initialized settled sample sequence; host startup, precise aperture and external propagation remain open."}),
     ))
 }

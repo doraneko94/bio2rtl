@@ -15,6 +15,7 @@ The normal command starts with the executable BIO listing. The shared compiler m
 | Optional CPU execution models | [Generated updates](../../src/spec/cpu.rs), [instruction paths](../../src/spec/cpu_paths.rs), [RP service loop](../../src/spec/pico_service.rs), [STM32 and AVR service loops](../../src/spec/port_service.rs) |
 | Timing comparison | [BIO clock](../../src/spec/host_clock.rs), [dedicated IC path timing](../../src/spec/package_paths.rs) |
 | BOM and candidate comparison | [Priced BOM](../../src/spec/pricing.rs), [implementation choices](../../src/spec/procurement.rs) |
+| SDK-free CPU scheduling and pin binding | [Workload estimate](../../src/spec/workload.rs), [CPU kernel](../../src/spec/cpu.rs), [validation against linked images](../BIO2SPEC_OFFLINE_CPU.md) |
 | Frequency bands and exact settings | [Operating-frequency selection](../../src/spec/bands.rs) |
 | HTML and JSON | [Shared report writer](../../src/spec/report.rs) |
 

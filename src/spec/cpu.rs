@@ -7,9 +7,11 @@ use std::fmt::Write as _;
 pub(super) struct Kernel {
     body: String,
     pub(super) packages: Option<super::discrete_capture::PackagePlan>,
-    inputs: BTreeSet<usize>,
-    outputs: BTreeSet<usize>,
-    decisions: Option<usize>,
+    pub(super) inputs: BTreeSet<usize>,
+    pub(super) outputs: BTreeSet<usize>,
+    pub(super) decisions: Option<usize>,
+    pub(super) packed_state_bits: usize,
+    pub(super) packed_state_words: usize,
     word_operations: Option<usize>,
 }
 
@@ -22,6 +24,8 @@ impl Kernel {
             inputs: pins(w.inputs),
             outputs: pins(w.outputs),
             decisions: None,
+            packed_state_bits: 0,
+            packed_state_words: 0,
             word_operations: Some(w.operators),
         }
     }
@@ -113,6 +117,8 @@ impl Kernel {
             outputs,
             packages,
             decisions: Some(nodes.len()),
+            packed_state_bits: state.len(),
+            packed_state_words: masks.len(),
             word_operations: None,
         })
     }
@@ -125,31 +131,38 @@ impl Kernel {
     pub(super) fn source(&self) -> &str {
         &self.body
     }
-    fn mapping(&self) -> Option<BTreeMap<usize, usize>> {
-        // Both Pico variants expose GP0..22 and GP26..28 on the header.
-        let pads: Vec<_> = (0..=22).chain(26..=28).collect();
+    pub(super) fn mapping(
+        &self,
+        pads: impl IntoIterator<Item = usize>,
+    ) -> Option<BTreeMap<usize, usize>> {
         let signals = self.signals();
-        (signals.len() <= pads.len()).then(|| signals.into_iter().zip(pads).collect())
+        let pins: BTreeMap<_, _> = signals.iter().copied().zip(pads).collect();
+        (pins.len() == signals.len()).then_some(pins)
+    }
+    pub(super) fn exposed_on_board(pin: usize) -> bool {
+        matches!(pin,0..=22|26..=28)
+    }
+    pub(super) fn board_mapping(&self) -> Option<BTreeMap<usize, usize>> {
+        self.mapping((0..32).filter(|p| Self::exposed_on_board(*p)))
     }
     pub(super) fn configuration(&self, g: &FunctionGraph, d: &Value) -> Option<Value> {
-        let pins = self.mapping()?;
+        let pins = self.mapping(0..usize::try_from(d["max_gpio"].as_u64()?).ok()?.min(32))?;
         Some(
             json!({"devices":{d["part"].as_str()?:1},"implementation":"CPU sampled transfer with PWM wrap polling",
             "status":"PARTIAL MATCH","unassigned":[], "assignments":[{"peripheral":"PWM slice 0, free running; core 0; SIO","functions":g.features.keys().collect::<Vec<_>>(),
             "cpu_core":d["resource"]["cpu_core"],"scope":"Every driven output and its transitive state, including unnamed logic","input_bits":self.inputs,"output_bits":self.outputs,
-            "gpio_bio_to_pico":pins,"boolean_decisions":self.decisions,"word_operations":self.word_operations,"cpu_calls_per_sample":1}],
+            "package_gpio_scope":d["package_gpio_scope"],"gpio_bio_to_package":pins,"gpio_bio_to_pico":self.board_mapping(),"boolean_decisions":self.decisions,"word_operations":self.word_operations,"cpu_calls_per_sample":1}],
             "logic":"Complete initialized sampled digital cone; software WCET and sampling phase unverified.",
             "timing":{"clk_sys_hz":d["resource"]["pll_clock_hz"],"frequency_hz":"clk_sys / (DIV * counts), integer DIV 1..255, counts 2..65536",
             "service_condition":"Poll, sample, publish and compute once before the next wrap. Raw wrap flags coalesce. IRQ, flash and bus stalls affect latency.","wcet_sys_ticks":null,"verified_operating_range_hz":null},
             "qualification":"NOT_TESTED"}),
         )
     }
-    fn wiring(
+    pub(super) fn wire_groups(
         pins: &BTreeMap<usize, usize>,
         bits: &BTreeSet<usize>,
-        name: &str,
         to_board: bool,
-    ) -> String {
+    ) -> BTreeMap<isize, u32> {
         let mut masks = BTreeMap::<isize, u32>::new();
         for &b in bits {
             let p = pins[&b];
@@ -157,6 +170,14 @@ impl Kernel {
             *masks.entry(dst as isize - src as isize).or_default() |= 1u32 << src;
         }
         masks
+    }
+    fn wiring(
+        pins: &BTreeMap<usize, usize>,
+        bits: &BTreeSet<usize>,
+        name: &str,
+        to_board: bool,
+    ) -> String {
+        Self::wire_groups(pins, bits, to_board)
             .into_iter()
             .map(|(shift, mask)| {
                 let field = format!("({name} & 0x{mask:08x}u)");
@@ -170,15 +191,19 @@ impl Kernel {
             .collect::<Vec<_>>()
             .join(" | ")
     }
-    pub(super) fn service_wiring(&self, hz: u64, counts: u64) -> Result<String> {
-        let pins = self.mapping().ok_or("Insufficient exposed GPIO")?;
+    pub(super) fn service_wiring(
+        &self,
+        pins: &BTreeMap<usize, usize>,
+        hz: u64,
+        counts: u64,
+    ) -> Result<String> {
         let mask = |bits: &BTreeSet<usize>| bits.iter().fold(0u32, |m, b| m | (1 << pins[b]));
         Ok(format!(
             "#define INPUT_MASK {}u\n#define OUTPUT_MASK {}u\n#define SERVICE_HZ {hz}u\n#define SAMPLE_COUNTS {counts}u\nstatic inline uint32_t input_wires(uint32_t pads) {{ return {}; }}\nstatic inline uint32_t output_wires(uint32_t result) {{ return {}; }}\n",
             mask(&self.inputs),
             mask(&self.outputs),
-            Self::wiring(&pins, &self.inputs, "pads", false),
-            Self::wiring(&pins, &self.outputs, "result", true)
+            Self::wiring(pins, &self.inputs, "pads", false),
+            Self::wiring(pins, &self.outputs, "result", true)
         ))
     }
     pub(super) fn write(&self, dir: &Path, setup: &Value) -> Result<String> {
@@ -192,7 +217,8 @@ impl Kernel {
         init: &str,
     ) -> Result<String> {
         use sha2::{Digest, Sha256};
-        let pins = self.mapping().ok_or("Insufficient exposed GPIO")?;
+        let pins: BTreeMap<usize, usize> =
+            serde_json::from_value(setup["assignments"][0]["gpio_bio_to_package"].clone())?;
         let mask = |bits: &BTreeSet<usize>| bits.iter().fold(0u32, |m, b| m | (1 << pins[b]));
         let mut code = format!("#include <stdint.h>\n{preamble}{}", self.body);
         writeln!(
@@ -229,8 +255,14 @@ mod tests {
         let k = Kernel::extract(&mut sample).unwrap();
         assert_eq!(k.inputs, BTreeSet::from([0, 1]));
         assert_eq!(k.outputs.len(), 9);
-        let pins = k.mapping().unwrap();
+        let pins = k.board_mapping().unwrap();
         assert_eq!(pins.len(), 11);
         assert_eq!(pins.values().collect::<BTreeSet<_>>().len(), 11);
+        let mut wide = k;
+        wide.inputs = (0..29).collect();
+        wide.outputs = BTreeSet::from([29]);
+        assert!(wide.mapping(0..30).is_some());
+        assert!(wide.board_mapping().is_none());
+        assert!(wide.mapping(0..8).is_none());
     }
 }

@@ -54,6 +54,13 @@ fn recommendations(html: &mut String, r: &Value) -> Result<()> {
     if selection["source_startup_discrepancy"] == true {
         html.push_str("<p>The original startup trace diverged. These placements cover initialized behavior only.</p>");
     }
+    if let Some(scope) = r["source_assessment"]["startup"].as_str() {
+        write!(
+            html,
+            "<p>Reachability from BIO startup: {}. Frequency choices refer to the initialized sampling boundary.</p>",
+            esc(scope)
+        )?;
+    }
     let known = selection["configured_source"].is_object();
     let groups: Vec<_> = if known {
         vec![&selection["configured_source"]]
@@ -197,6 +204,20 @@ fn recommendations(html: &mut String, r: &Value) -> Result<()> {
         "<p>{}</p>",
         esc(selection["source_clock_rule"].as_str().unwrap_or(""))
     )?;
+    for setting in selection["configured_settings"]
+        .as_array()
+        .into_iter()
+        .flatten()
+    {
+        write!(
+            html,
+            "<p>{} at the recovered source period: divider {}, {} {}.</p>",
+            esc(&choice_label(rows, &setting["choice"])),
+            setting["divider"],
+            setting["count"],
+            esc(setting["unit"].as_str().unwrap_or(""))
+        )?;
+    }
     if let Some(q) = selection["quantum_clocks"].as_u64() {
         write!(html, "<p>Recovered divider Q = {q}.</p>")?;
     }
@@ -209,17 +230,24 @@ fn recommendations(html: &mut String, r: &Value) -> Result<()> {
     }
     Ok(())
 }
-pub(super) fn write(dir: &Path, r: &Value) -> Result<()> {
-    let serialized = serde_json::to_string_pretty(r)?;
+pub(super) fn write(dir: &Path, mut r: Value, inline: Option<&Path>) -> Result<()> {
+    let href = |name: &str| {
+        let name = esc(name).replace('\'', "&#39;");
+        if inline.is_some() {
+            format!("#model-{name}")
+        } else {
+            name
+        }
+    };
     let mut html = String::from(
         "<!doctype html><html lang=en><meta charset=utf-8><meta name=viewport content='width=device-width, initial-scale=1'><title>BIO chip allocation</title><style>body{font:16px/1.5 system-ui;margin:auto;max-width:75rem;padding:2rem;color:#162c36}table{border-collapse:collapse;width:100%}th,td{padding:.55rem;text-align:left;border-bottom:1px solid #bbcbd2}th{background:#eef3f4}pre{white-space:pre-wrap;overflow-wrap:anywhere}summary{cursor:pointer}small{color:#41575f}</style><main><h1>BIO chip allocation</h1>",
     );
-    recommendations(&mut html, r)?;
+    recommendations(&mut html, &r)?;
     let startup = &r["historical_source_startup"];
     if startup.is_object() {
         write!(
             html,
-            "<p><b>Source startup discrepancy</b> · Q={} · {}. Prototype comparisons below cover initialized behavior.</p>",
+            "<p><b>Historical source startup discrepancy in the recorded fixture</b> · Q={} · {}. Prototype comparisons below cover initialized behavior.</p>",
             startup["quantum_clocks"],
             esc(startup["first_difference"].as_str().unwrap_or(""))
         )?;
@@ -454,10 +482,7 @@ pub(super) fn write(dir: &Path, r: &Value) -> Result<()> {
                 if name.ends_with(".uf2") || name.ends_with(".elf") {
                     format!(" · locally analyzed image <code>{}</code>", esc(name))
                 } else {
-                    format!(
-                        " · <a href='{}'>implementation model</a>",
-                        esc(name).replace('\'', "&#39;")
-                    )
+                    format!(" · <a href='{}'>implementation model</a>", href(name))
                 }
             });
             let comparison =
@@ -491,7 +516,7 @@ pub(super) fn write(dir: &Path, r: &Value) -> Result<()> {
         write!(
             html,
             "<p>Programmable logic alternative: <a href='{}'>{}</a>. Required board work: {}. ASIC area and cost require a technology mapping run.</p>",
-            esc(template["rtl"].as_str().unwrap()).replace('\'', "&#39;"),
+            href(template["rtl"].as_str().unwrap()),
             esc(template["module"].as_str().unwrap()),
             esc(fabric["unassigned"][0].as_str().unwrap())
         )?;
@@ -631,7 +656,11 @@ pub(super) fn write(dir: &Path, r: &Value) -> Result<()> {
                 s["write_data"]
             )?;
         }
-        html.push_str("</table><p><a href='sampled-circuits.sv'>Reconnected sample RTL</a> · All D inputs use the previous state bank. Outputs publish at the next sample. Absolute pad timing is unmeasured.</p>");
+        write!(
+            html,
+            "</table><p><a href='{}'>Reconnected sample RTL</a> · All D inputs use the previous state bank. Outputs publish at the next sample. Absolute pad timing is unmeasured.</p>",
+            href("sampled-circuits.sv")
+        )?;
     }
     if let Some(entry) = r["functions"]["evidence"].get("sample_entry_reachability") {
         write!(
@@ -720,7 +749,7 @@ pub(super) fn write(dir: &Path, r: &Value) -> Result<()> {
             a["out_count"],
             esc(a["capture"]["edge"].as_str().unwrap()),
             c["used_words"],
-            esc(c["pico_sdk_startup_c"].as_str().unwrap()),
+            href(c["pico_sdk_startup_c"].as_str().unwrap()),
             esc(c["status"].as_str().unwrap())
         )?;
     }
@@ -739,7 +768,32 @@ pub(super) fn write(dir: &Path, r: &Value) -> Result<()> {
             c["work"]["unpartitioned_word_operators"],
             c["work"]["residual_word_operators"],
             c["work"]["peripheral_calls"],
-            esc(c["pico_sdk_startup_c"].as_str().unwrap())
+            href(c["pico_sdk_startup_c"].as_str().unwrap())
+        )?;
+    }
+    for c in configs
+        .iter()
+        .filter(|c| c["internal_cpu_model"].is_object())
+    {
+        let model = &c["internal_cpu_model"];
+        let part = esc(c["devices"].as_object().unwrap().keys().next().unwrap());
+        if model["evidence"] == "UNEVALUATED" {
+            write!(
+                html,
+                "<p>{part} CPU estimate unavailable. {}</p>",
+                esc(model["reason"].as_str().unwrap_or(""))
+            )?;
+            continue;
+        }
+        write!(
+            html,
+            "<details><summary>{part} CPU operation estimate · {} cycles/sample at {} Hz</summary><p>{} {}</p><pre>{}</pre><p>Temporary and state storage: {} bytes. Guaranteed and measured rates are unknown.</p></details>",
+            model["estimated_period_cycles"],
+            model["clock_hz"],
+            esc(model["instruction_fetch_scenario"].as_str().unwrap_or("")),
+            esc(model["conditions"].as_str().unwrap_or("")),
+            data(&model["cycles"]),
+            model["workspace_bytes"]
         )?;
     }
     for c in r["allocation"]["configurations"]
@@ -936,10 +990,52 @@ pub(super) fn write(dir: &Path, r: &Value) -> Result<()> {
         "<pre>{}</pre><h2>PIO source</h2>",
         data(&r["functions"]["residual"])
     )?;
-    for (name, code) in programs {
-        fs::write(dir.join(&name), code)?;
-        write!(html, "<p><a href='{name}'>{name}</a></p>")?;
+    if let Some(root) = inline {
+        // Only text models emitted by our allocators. Event-compiler scratch
+        // and any external tooling trees are outside the public report schema.
+        let mut folders = vec![root.to_path_buf()];
+        for entry in fs::read_dir(root)? {
+            let path = entry?.path();
+            if path.is_dir()
+                && path
+                    .file_name()
+                    .is_some_and(|n| n.to_string_lossy().starts_with("port-"))
+            {
+                folders.push(path);
+            }
+        }
+        for folder in folders {
+            for entry in fs::read_dir(folder)? {
+                let p = entry?.path();
+                if p.is_file()
+                    && matches!(
+                        p.extension().and_then(|s| s.to_str()),
+                        Some("sv" | "c" | "h")
+                    )
+                {
+                    let name = p.strip_prefix(root)?.to_string_lossy().replace('\\', "/");
+                    programs.insert(name, fs::read_to_string(p)?);
+                }
+            }
+        }
+        for (name, code) in &programs {
+            write!(
+                html,
+                "<details id='model-{}'><summary>{}</summary><pre>{}</pre></details>",
+                esc(name),
+                esc(name),
+                esc(code)
+            )?;
+        }
+        r["implementation_models"] = json!({"output":"embedded","files":programs});
+    } else {
+        for (name, code) in programs {
+            fs::write(dir.join(&name), code)?;
+            write!(html, "<p><a href='{name}'>{name}</a></p>")?;
+        }
+        r["implementation_models"] = json!({"output":"sidecars"});
     }
+    let serialized = serde_json::to_string_pretty(&r)?;
     write!(
         html,
         "<details><summary>Full analysis and evidence</summary><pre>{}</pre></details></main></html>",

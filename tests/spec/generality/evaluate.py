@@ -34,7 +34,7 @@ def compile_bio(source, folder, flags):
 
 def analyze(cli, folder):
     with (folder/"spec.log").open("w") as log:
-        run(["/usr/bin/time","-f","%e %M","-o","cost.tsv",cli,"spec","program.dis","-o","analysis"],folder,stdout=log,stderr=log)
+        run(["/usr/bin/time","-f","%e %M","-o","cost.tsv",cli,"spec","--emit-models","program.dis","-o","analysis"],folder,stdout=log,stderr=log)
     r=json.loads((folder/"analysis/report.json").read_text())
     time,rss=(folder/"cost.tsv").read_text().split()
     alloc=r["allocation"]

@@ -11,7 +11,7 @@ The normal command contains the parts database and works offline. A machine imag
 
 [Browse four representative selection reports, inputs and the nine-run summary](chip-selection/README.md). Each report records the mode and input used to obtain its performance figures. The standard command uses the embedded catalog and hardware models. PIO instruction sequences and generated C represent implementation and validation evidence.
 
-Developers can explicitly request linked-image timing for a specific input with `--pico-service` or `--port-packs DIR`. `--cpu-paths` inspects a compiled update kernel. Install the SDKs and tools separately. The normal command launches none of these builds, even if SDK environment variables are set. CPU service rates remain unevaluated until a corresponding image has been analyzed. [Developer setup and performance verification](BIO2SPEC_PRODUCTION.md)
+Developers can explicitly request linked-image timing for a specific input with `--pico-service` or `--port-packs DIR`. `--cpu-paths` inspects a compiled update kernel. Install the SDKs and tools separately. The normal command launches none of these builds, even if SDK environment variables are set. Complete fixed-direction sample cones also receive an SDK-free CPU operation estimate. The default embeds the text models in the two reports. Use `--emit-models` for separate validation files. An input with unresolved timing, an unsupported operation or a crowded port retains its limitation. [CPU model, scope and validation](BIO2SPEC_OFFLINE_CPU.md) [Developer setup and performance verification](BIO2SPEC_PRODUCTION.md)
 
 ## Reading the frequency table
 

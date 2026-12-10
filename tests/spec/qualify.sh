@@ -13,7 +13,7 @@ for file in *.S; do
     riscv64-linux-gnu-as -march=rv32i -mabi=ilp32 -mno-relax "$file" -o "$n.o"
     riscv64-linux-gnu-ld -m elf32lriscv --no-relax -Ttext=0 "$n.o" -o "$n.elf"
     riscv64-linux-gnu-objdump -d -M numeric,no-aliases "$n.elf" > "$n.dis"
-    "$cli" spec "$n.dis" -o "$n"
+    "$cli" spec --emit-models "$n.dis" -o "$n"
 done
 for dir in */; do
     for file in "$dir"*.pio; do

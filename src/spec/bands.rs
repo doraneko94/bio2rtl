@@ -9,16 +9,17 @@ struct Grid {
     div: (u64, u64),
 }
 impl Grid {
-    fn exact(&self, period_num: u64, period_den: u64) -> bool {
+    fn exact(&self, period_num: u64, period_den: u64) -> Option<(u64, u64)> {
         if period_den == 0 {
-            return false;
+            return None;
         }
         let ticks = u128::from(self.clock) * u128::from(period_num);
-        (self.div.0..=self.div.1).any(|div| {
+        (self.div.0..=self.div.1).find_map(|div| {
             let scale = u128::from(period_den) * u128::from(div);
-            ticks.is_multiple_of(scale)
-                && (u128::from(self.counts.0)..=u128::from(self.counts.1))
-                    .contains(&(ticks / scale))
+            let count = ticks / scale;
+            (ticks.is_multiple_of(scale)
+                && (u128::from(self.counts.0)..=u128::from(self.counts.1)).contains(&count))
+            .then_some((div, count as u64))
         })
     }
 }
@@ -51,7 +52,8 @@ fn domains(rows: &[Value]) -> Vec<Choice> {
         let Some(ceiling) = r["modeled_sample_ceiling_hz"].as_u64() else {
             continue;
         };
-        if r["package_paths"]["zero_skew_hold_closed"] == false
+        if r["assessment"]["throughput_screen_eligible"] == false
+            || r["package_paths"]["zero_skew_hold_closed"] == false
             || r["configuration_status"] == "NO MATCH"
             || r["source_period_fit"] == "UNMODELED_QUANTUM"
         {
@@ -188,6 +190,7 @@ pub(super) fn selection(choices: &Value, contract: &Value, startup_discrepancy: 
     let mut settings = Vec::new();
     let mut retuned = Vec::new();
     let mut configured = BTreeSet::new();
+    let mut exact_settings = Vec::new();
     for d in domains.iter().filter(|_| in_scope) {
         let (min, max) = d.bounds();
         if min <= max {
@@ -215,13 +218,22 @@ pub(super) fn selection(choices: &Value, contract: &Value, startup_discrepancy: 
             }
         }
         if let Some((num, den)) = host
-            && d.grid.exact(num, den)
+            && let Some((div, count)) = d.grid.exact(num, den)
             && rows[d.row]["configured_period_meets_conditional_budget"] != false
             && (u128::from(den) <= u128::from(d.ceiling) * u128::from(num)
                 || (!d.resistor_clock
-                    && rows[d.row]["configured_period_meets_conditional_budget"] == true))
+                    && rows[d.row]["estimated_period_cycles"]
+                        .as_u64()
+                        .is_some_and(|cycles| {
+                            u128::from(num) * u128::from(d.grid.clock)
+                                >= u128::from(cycles) * u128::from(den)
+                        })))
         {
             configured.insert(d.row);
+            exact_settings.push(json!({"choice":d.row,"divider":div,"count":count,"unit":if d.resistor_clock {"ohms"} else {"timer ticks"}}));
+        }
+        if min > max {
+            continue;
         }
         settings.push(json!({"choice":d.row,"formula":if d.resistor_clock {"K / (installed R * DIV), nominal"}else{"target clock / (integer DIV * integer counts)"},"numerator":d.grid.clock,"counts_or_fitted_ohms":[d.grid.counts.0,d.grid.counts.1],"divider":[d.grid.div.0,d.grid.div.1],"integer_sample_hz_envelope":[min,max]}));
     }
@@ -249,7 +261,7 @@ pub(super) fn selection(choices: &Value, contract: &Value, startup_discrepancy: 
             .collect();
         bands.push(json!({"unpriced_resistor_retuning":retuning,"sample_hz_min":lo,"sample_hz_max":hi,"bio_clock_hz_at_integer_sample_rates":q.map(|q|json!({"min":lo.checked_mul(q),"max":hi.and_then(|v|v.checked_mul(q)),"step":q})), "objectives":axes(rows,&ids)}));
     }
-    json!({"configured_source":host.map(|_|axes(rows,&configured)),"configured_sample_period_seconds":source,"quantum_clocks":q,"timebase_in_scope":in_scope,"source_startup_discrepancy":startup_discrepancy,"settings":settings,"resistor_tuning_families":retuned,"bands":bands,
+    json!({"configured_settings":exact_settings,"configured_source":host.map(|_|axes(rows,&configured)),"configured_sample_period_seconds":source,"quantum_clocks":q,"timebase_in_scope":in_scope,"source_startup_discrepancy":startup_discrepancy,"settings":settings,"resistor_tuning_families":retuned,"bands":bands,
     "scope":"Integer requested samples/s. Each band lists candidates subject to their exact setting formula. At a known source period the timer divisor is checked exactly. Check initial phase, source retirement, input aperture, output skew and tolerance separately. Oscillator prices cover the fitted resistor. All rates are models; board qualification is NOT_TESTED.",
     "source_clock_rule":"For a single sample per integer Quantum, BIO clock = Q times sample rate. With unknown Q this relation is symbolic."})
 }
@@ -275,13 +287,16 @@ mod tests {
         assert_eq!(best(check(&rows)), json!([1]));
         rows[1]["prices"]["production_bom"] = Value::Null;
         assert_eq!(best(check(&rows)), json!([0]));
+        rows[1]["assessment"]["throughput_screen_eligible"] = json!(false);
+        assert_eq!(check(&rows)["configured_source"]["eligible"], json!([]));
         assert!(
-            !Grid {
+            Grid {
                 clock: 1000,
                 counts: (2, 65536),
                 div: (1, 1)
             }
             .exact(1, 123)
+            .is_none()
         );
     }
 }

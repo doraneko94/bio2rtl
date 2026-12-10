@@ -33,7 +33,7 @@ for name in names:
                 counts["same_quantity_bom_rows"]+=1
         rate=r["modeled_sample_ceiling_hz"]
         if rate is not None:
-            assert rate>0 and r["performance"]["evidence"] in ("IMPLEMENTATION_MODEL","CONDITIONAL_ESTIMATE")
+            assert rate>0 and r["performance"]["evidence"] in ("IMPLEMENTATION_MODEL","CONDITIONAL_ESTIMATE","LINKED_CONDITIONAL_ESTIMATE","OPERATION_ESTIMATE")
             counts["numerical_sample_rate_rows"]+=1
             if r["source_clock_ceiling_hz"] is not None:
                 counts["source_absolute_rate_rows"]+=1

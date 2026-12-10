@@ -19,7 +19,7 @@ bio2spec reports circuit counts, widths, edges, reset and publication conditions
 
 The two-counter example yields a five-IC placement and mixed MCU/discrete alternatives. In the variable-duty PWM **detailed evaluation**, 10,000, 40,000 and 200,000 samples/s select AVR32DA28, STM32G031K8 and RP2040 respectively on the quoted basket. The pulse-width example has a known 3,906.25 samples/s source. The six-bit capture illustrates the trade-off between CPU, clocked PIO and discrete storage. [Inputs, selection reports and reproduction](docs/chip-selection/README.md)
 
-Unknown or partly decoded behavior is reported explicitly. Conditional CPU ceilings require a linked evaluation of that input. Device timing, initialized logic, official-RTL startup comparison and bench observations have independent scopes. Six frozen inputs still disagree with the reference RTL at startup. Replacement hardware is **NOT_TESTED**. [Selection assumptions](docs/BIO2SPEC_SELECTION.md) · [Developer verification](docs/BIO2SPEC_PRODUCTION.md)
+Unknown or partly decoded behavior is reported explicitly. For a complete sampled update the ordinary CLI estimates CPU work from its operations, native word width, data movement, GPIO layout and timer polling. An optional linked evaluation provides a separate instruction-path estimate. Use `--emit-models` to save the C, PIO and RTL evidence alongside the reports. Device timing, initialized logic, official-RTL startup comparison and bench observations have independent scopes. Six frozen inputs still disagree with the reference RTL at startup. Replacement hardware is **NOT_TESTED**. [Selection assumptions](docs/BIO2SPEC_SELECTION.md) · [Developer verification](docs/BIO2SPEC_PRODUCTION.md)
 
 ## What comes out?
 

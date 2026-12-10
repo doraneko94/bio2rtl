@@ -57,7 +57,9 @@ for case in ("hold","hold6","pulse","serial","vote","parallel","pwm","meter","ta
             total = sum(l["units"]*l["unit_price_micros"] for l in quote["lines"])
             assert total == quote["component_subtotal_micros"] and len(quote["lines"]) == 3
             choice = next(x for x in rows if x["method"]==c["implementation"] and x["devices"]==c["devices"])
-            assert choice["component_quote"]["micros"]==total and choice["modeled_sample_ceiling_hz"] == c.get("linked_port",{}).get("conditional",{}).get("maximum_estimated_sampling_hz")
+            expected = c.get("linked_port",{}).get("conditional") or c["internal_cpu_model"]
+            assert choice["component_quote"]["micros"] == total
+            assert choice["modeled_sample_ceiling_hz"] == expected["maximum_estimated_sampling_hz"]
             image = folder/("port-"+device)/"service.elf"
             record = dict(usd_micros=total, price_quantity=quote["purchase_quantity_per_part"], lines=quote["lines"])
             if image.exists():

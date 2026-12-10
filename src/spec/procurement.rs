@@ -7,11 +7,43 @@ fn integer_rate(rate: &Value) -> Option<u64> {
         .checked_div(rate["denominator"].as_u64()?)
 }
 
-pub(super) fn choices(
-    solutions: &Value,
-    contract: &Value,
-    features: &BTreeMap<String, Feature>,
-) -> Vec<Value> {
+pub(super) fn assess(solutions: &mut Value, graph: &FunctionGraph, source: &Value) {
+    for field in ["configurations", "linked_services"] {
+        for c in solutions
+            .get_mut(field)
+            .and_then(Value::as_array_mut)
+            .into_iter()
+            .flatten()
+        {
+            // Residual high-level features can coexist with a complete independently
+            // extracted update cone. Feature-only placements need every output covered.
+            let full_cone = graph.kernel.is_some()
+                && (c["internal_cpu_model"].is_object()
+                    || c["elf"].is_object()
+                    || c["implementation"] == partition::METHOD
+                    || c["logical_scope"].is_string()
+                    || c["assignments"][0]["capture"].is_object());
+            let covered = (source["sampled_semantics_available"] == true && full_cone)
+                || source["all_outputs_recognized"] == true;
+            let assigned =
+                c["unassigned"].as_array().is_some_and(Vec::is_empty) || c["elf"].is_object();
+            let screen = assigned
+                && covered
+                && source["sample_contract_applicable"] == true
+                && c["status"] != "NO MATCH"
+                && c["package_paths"]["zero_skew_hold_closed"] != false;
+            c["assessment"] = json!({"semantic_scope":source["semantic_scope"],"sampled_semantics":source["sampled_semantics_available"],
+                "startup":source["startup"],"initialized_output_coverage":covered && assigned,"resources_assigned":assigned,
+                "throughput_screen_eligible":screen,"period_setting":"See frequency_selection.configured_source for the exact divider test",
+                "electrical":"NOT_TESTED","comparable_priced_bom":c["assembly_components_price"][0]["comparable_basket"].is_string()});
+        }
+    }
+    solutions["best_observed"] =
+        pricing::shortlist(solutions["configurations"].as_array().unwrap()).into();
+}
+
+pub(super) fn choices(solutions: &Value, contract: &Value, graph: &FunctionGraph) -> Vec<Value> {
+    let features = &graph.features;
     let mut rows = Vec::new();
     let configs = solutions["configurations"].as_array().into_iter().flatten();
     for c in solutions["linked_services"]
@@ -27,12 +59,20 @@ pub(super) fn choices(
         let path = c
             .pointer("/linked_port/conditional")
             .unwrap_or(&c["path_analysis"]["conditional"]);
+        let model = &c["internal_cpu_model"];
+        let internal = model["maximum_estimated_sampling_hz"].is_u64()
+            && !path["maximum_estimated_sampling_hz"].is_u64();
         let package = &c["package_paths"];
         let timing = &c["timing"];
         let (rate, timing_basis) = if c["elf"].is_object() {
             (
                 path["maximum_estimated_sampling_hz"].as_u64(),
                 "Linked SRAM service, GPIO and SysTick",
+            )
+        } else if internal {
+            (
+                model["maximum_estimated_sampling_hz"].as_u64(),
+                "SDK-free CPU operation estimate: scheduled work, GPIO and timer polling",
             )
         } else if mode == "Timer-paced CPU on a single GPIO port" {
             (
@@ -107,10 +147,26 @@ pub(super) fn choices(
         let rate_fit = path["under_budget_at_configured_period"]
             .as_bool()
             .filter(|_| origin.is_some() && q.is_some())
-            .or_else(|| Some(bio_limit? >= origin?));
+            .or_else(|| {
+                if internal {
+                    let cycles = model["estimated_period_cycles"].as_u64()?;
+                    Some(
+                        u128::from(q?) * u128::from(model["clock_hz"].as_u64()?)
+                            >= u128::from(origin?) * u128::from(cycles),
+                    )
+                } else {
+                    Some(bio_limit? >= origin?)
+                }
+            });
+        let assessment = &c["assessment"];
+        let screen = assessment["throughput_screen_eligible"] == true;
         let (position, priority) = match (rate_fit, rate) {
             _ if package["zero_skew_hold_closed"] == false => {
                 (4, "Hold closure requires a board change or measured delay")
+            }
+            _ if !screen => (5, "Source scope or implementation constraints unresolved"),
+            _ if timing["source_setting_exact"] == false => {
+                (3, "Recovered period cannot be set on this timer grid")
             }
             (Some(false), _) => (3, "Configured sample rate exceeds modeled capacity"),
             (Some(true), Some(_)) => (0, "Source sample throughput covered"),
@@ -119,6 +175,10 @@ pub(super) fn choices(
         };
         let advice = if package["zero_skew_hold_closed"] == false {
             "Correct the limiting hold path before prototyping at this clock skew"
+        } else if !screen {
+            "Inspect unresolved source coverage, resources and sampling conditions"
+        } else if timing["source_setting_exact"] == false {
+            "Consider a different timebase for the recovered host period"
         } else if rate_fit == Some(false) {
             "This service would miss the configured deadline; inspect faster implementations"
         } else if rate_fit == Some(true) && bytes == Some(0) {
@@ -156,7 +216,7 @@ pub(super) fn choices(
                 .map(|(hz,lim)|json!({"numerator":lim,"denominator":hz})),
             "component_quote":quote,"prices":{"ic_subtotals":c["price"],"production_bom":terms,"partial_board_subtotal":partial_cost,"partial_board_scope":c["listed_board_items_scope"],"prototype_module":c["module_offer"],"outstanding_components":c["production_bom_requirements"]},
             "package_paths":package,"performance":{
-                "sampling_hz":rate,"periodic_outputs":outputs,"evidence":if rate.is_none(){"UNEVALUATED"}else if path.is_object() || package.is_object(){"CONDITIONAL_ESTIMATE"}else{"IMPLEMENTATION_MODEL"},
+                "sampling_hz":rate,"periodic_outputs":outputs,"evidence":if rate.is_none(){"UNEVALUATED"}else if internal{"OPERATION_ESTIMATE"}else if path.is_object(){"LINKED_CONDITIONAL_ESTIMATE"}else if package.is_object(){"CONDITIONAL_ESTIMATE"}else{"IMPLEMENTATION_MODEL"},
                 "same_polarity_event_hz_ideal_upper":rate.map(|v|v/2),
                 "event_limit_scope":"One high and one low observation per cycle. Asynchronous pulses require an aperture and jitter budget.",
                 "configured_max_observation_gap_ticks":c.pointer("/path_analysis/sampling_window/configured_max_input_detection_gap_ticks").cloned().or_else(||Some(json!(timing["counts"].as_u64()?.checked_add(path["minimum_period_clocks"].as_u64()?-1)?))).filter(|_|path["under_budget_at_configured_period"]==true),
@@ -178,10 +238,27 @@ pub(super) fn choices(
             row["digital_publication_delta_ps"] =
                 timing["digital_publication_delta_from_simultaneous_BIO_sample_ps"].clone();
         }
+        if internal {
+            row["configured_period_meets_conditional_budget"] = json!(rate_fit);
+            row["performance"]["period_counts"] = model["counts_range"].clone();
+            row["performance"]["hardware_divider_range"] = model["divider_range"].clone();
+        }
+        row["estimated_period_cycles"] = if internal {
+            model["estimated_period_cycles"].clone()
+        } else {
+            path["minimum_period_clocks"].clone()
+        };
+        row["assessment"] = assessment.clone();
+        row["assessment"]["speed_evidence"] = row["performance"]["evidence"].clone();
+        row["assessment"]["speed_at_source_period"] = json!(rate_fit);
         row["configuration_status"] = c["status"].clone();
         row["source_period_fit"] = timing["uniform_period_match"].clone();
         row["nearest_inexact_setting"] = timing["nearest_inexact_setting"].clone();
-        row["model_conditions"] = path["conditions"].clone();
+        row["model_conditions"] = if internal {
+            model["conditions"].clone()
+        } else {
+            path["conditions"].clone()
+        };
     }
     // Distinct tiers first; within a tier prefer fewer ICs, then the larger
     // modeled sample capacity. Cost comparisons retain their purchasing terms.

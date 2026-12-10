@@ -140,6 +140,7 @@ pub(super) fn analyze(args: Args) -> Result<String> {
         }
         let folder = args.out.join(format!("core-{core}"));
         let (_, sub) = super::analyze(Args {
+            emit_models: args.emit_models,
             cpu_paths: args.cpu_paths,
             pico_service: args.pico_service,
             port_packs: args.port_packs.clone(),
@@ -246,11 +247,13 @@ pub(super) fn analyze(args: Args) -> Result<String> {
         "fclk_mhz":host["fclk_mhz"],"scope":"Clock value from host file; no per-core sample rate inferred. Each core report retains its own clock and resource hypotheses."});
     // An independent block assignment could connect two push-pull outputs.
     // Keep each core's evidence, but do not emit that wiring as a proposal.
+    let scratch = args.model_scratch()?;
+    let model_dir = scratch.as_ref().map(|d| d.path.as_path());
     let mut allocation = if contested {
         json!({"configurations":[],"best_observed":[],"direct_comparisons":[],"search_nodes":0,
             "truncated":false,"scope":"Shared output needs an arbitration model before joint wiring can be proposed."})
     } else {
-        allocation::search(&graph, &Value::Null, &args.out)?
+        allocation::search(&graph, &Value::Null, model_dir.unwrap_or(&args.out))?
     };
     for cfg in allocation["configurations"].as_array_mut().unwrap() {
         if matches!(
@@ -264,7 +267,7 @@ pub(super) fn analyze(args: Args) -> Result<String> {
         pricing::shortlist(allocation["configurations"].as_array().unwrap()).into();
     let report = json!({"schema":"bio2spec-multicore-v1","host_sha256":format!("{:x}",Sha256::digest(source.as_bytes())),
         "io_supply_mv":3300,"functions":graph,"allocation":allocation,"physical_test":"NOT_TESTED","product_qualification":"NOT_TESTED"});
-    report::write(&args.out, &report)?;
+    report::write(&args.out, report, model_dir)?;
     Ok(format!(
         "{} loaded cores, {} function blocks. {}\n",
         cores.len(),

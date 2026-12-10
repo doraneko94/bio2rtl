@@ -198,7 +198,10 @@ pub(super) fn synchronized_pwm(g: &FunctionGraph, clock: &Value, d: &Value) -> O
         return None;
     }
     let resource = &d["resource"];
-    let pairs = resource["pico_pwm_gpio_pairs_from_gp0"].as_u64()?;
+    let pairs = resource
+        .get("pwm_gpio_pairs_from_gp0")
+        .or_else(|| resource.get("pico_pwm_gpio_pairs_from_gp0"))?
+        .as_u64()?;
     let sys = resource["pll_clock_hz"].as_u64()?;
     let div = sys / MODEL_CLOCK_HZ;
     if !(1..=255).contains(&div) || div * MODEL_CLOCK_HZ != sys {

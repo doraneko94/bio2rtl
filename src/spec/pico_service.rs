@@ -48,6 +48,11 @@ pub(super) fn build(
     let core = c["assignments"][0]["cpu_core"]
         .as_str()
         .ok_or("missing CPU")?;
+    let Some(board_pins) = kernel.board_mapping() else {
+        return Ok(
+            json!({"devices":c["devices"],"status":"BOARD_PIN_LIMIT","reason":"The Pico header cannot expose this package configuration."}),
+        );
+    };
     let m0 = core == "cortex-m0plus";
     let board = match core {
         "cortex-m0plus" => "pico",
@@ -89,7 +94,10 @@ pub(super) fn build(
         dir.join(c["pico_sdk_startup_c"].as_str().ok_or("missing update")?),
         work.join("update.c"),
     )?;
-    fs::write(work.join("wiring.h"), kernel.service_wiring(hz, count)?)?;
+    fs::write(
+        work.join("wiring.h"),
+        kernel.service_wiring(&board_pins, hz, count)?,
+    )?;
     let log = run(
         &work,
         "cmake",

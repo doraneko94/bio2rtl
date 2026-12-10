@@ -19,7 +19,7 @@ target/release/bio2rtl spec tests/spec/parallel.dis
 
 周期出力と独立カウンタ2個の例では、専用IC 5個の構成とMCU・専用ICの混在構成が得られます。可変PWMの**詳細評価**では、10,000、40,000、200,000 sample/sで、見積もり済みの構成から順にAVR32DA28、STM32G031K8、RP2040が選ばれました。パルス幅測定の元BIOは3,906.25 sample/sです。6ビット条件付き保持ではCPU、PWM＋PIO、専用ICの違いを比較できます。[入力・代表レポート・再現方法](docs/chip-selection/README.md)
 
-一部のBIOには未分解の動作が残ります。CPU処理速度の条件付き上限を出すには、対象入力をリンクした詳細評価が必要です。論理検証、起動時の公式RTLとの比較、端子の時間条件、実機計測にはそれぞれ別の判定があります。過去の評価36本中6本で公式RTLとの起動時不一致が残り、移植先の実機試験は **NOT_TESTED** です。[選定条件](docs/BIO2SPEC_SELECTION.md)・[開発者向け検証資料](docs/BIO2SPEC_PRODUCTION.md)
+一部のBIOには未分解の動作が残ります。通常CLIは解析済みの状態更新式を使い、演算幅、メモリアクセス、GPIO配置とタイマ処理からCPU速度を概算します。リンク済み命令の経路を使う詳細評価は任意です。通常出力はHTMLとJSONで、検証用にC・PIO・RTLを取り出すときは `--emit-models` を指定します。論理検証、起動時の公式RTLとの比較、端子の時間条件、実機計測にはそれぞれ別の判定があります。過去の評価36本中6本で公式RTLとの起動時不一致が残り、移植先の実機試験は **NOT_TESTED** です。[選定条件](docs/BIO2SPEC_SELECTION.md)・[開発者向け検証資料](docs/BIO2SPEC_PRODUCTION.md)
 
 ## どのような出力が得られるか
 

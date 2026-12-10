@@ -559,7 +559,9 @@ pub(super) fn search(g: &FunctionGraph, clock: &Value, dir: &Path) -> Result<Val
     {
         setups.push(super::pio::assign(g, clock, d));
         setups.extend(super::timer::synchronized_pwm(g, clock, d));
-        if let Some(c) = g.kernel.as_ref().and_then(|k| k.configuration(g, d)) {
+        if let Some(mut c) = g.kernel.as_ref().and_then(|k| k.configuration(g, d)) {
+            let pins = serde_json::from_value(c["assignments"][0]["gpio_bio_to_package"].clone())?;
+            c["internal_cpu_model"] = super::workload::estimate(g, d, &pins);
             setups.push(c);
         }
         if let Some(solution) = super::strobe::assign(g, clock, d) {
@@ -663,7 +665,7 @@ pub(super) fn search(g: &FunctionGraph, clock: &Value, dir: &Path) -> Result<Val
         }
     }
     Ok(
-        json!({"best_observed":super::pricing::shortlist(&setups),"configurations":setups,"direct_comparisons":comparisons,"search_nodes":search.visited,"node_limit":LIMIT,"truncated":search.truncated,
+        json!({"configurations":setups,"direct_comparisons":comparisons,"search_nodes":search.visited,"node_limit":LIMIT,"truncated":search.truncated,
         "catalog_sha256":hash,"catalog_profiles":parts.iter().map(|d|json!({"part":d["part"],"source":d["source"],"model":d["resource"]["model"]})).collect::<Vec<_>>(),
         "discrete_equivalence":"One wiring representative per permutation of independent, identical sampled counter contracts; part counts and lane capacity are preserved.","scope":"Enumerates listed counter channels, shared sample clock and individual sample registers; PWM-strobed PIO proposals place programs across available blocks; the five-cycle schedule uses one block. Search limits apply to discrete enumeration; model coverage does not establish global optimality. Price comparisons require quotations on matching terms."}),
     )

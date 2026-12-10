@@ -110,11 +110,13 @@ pub(super) fn shortlist(configurations: &[Value]) -> Vec<Value> {
             best.1.push(index);
         }
     };
-    for (index, setup) in configurations
-        .iter()
-        .enumerate()
-        .filter(|(_, c)| c["status"] == "CONDITIONAL MATCH")
-    {
+    for (index, setup) in configurations.iter().enumerate().filter(|(_, c)| {
+        c["status"] == "CONDITIONAL MATCH"
+            && c["assessment"]["initialized_output_coverage"] != false
+            && c["package_paths"]["zero_skew_hold_closed"] != false
+            && (c["assessment"]["sampled_semantics"] != true
+                || c["assessment"]["throughput_screen_eligible"] != false)
+    }) {
         let chips = setup["chip_count"].as_u64().unwrap();
         record("Fewest ICs".into(), chips, index);
         if setup["assignments"]

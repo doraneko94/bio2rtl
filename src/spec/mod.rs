@@ -29,6 +29,7 @@ mod search;
 mod service;
 mod strobe;
 mod timer;
+mod workload;
 use crate::{
     deploy::behavior,
     disassembly,
@@ -221,6 +222,9 @@ fn events(dis: &Path, dir: &Path) -> Result<FunctionGraph> {
 #[derive(Parser)]
 #[command(about = "Infer functions and allocate chip resources from BIO machine code")]
 struct Args {
+    /// Also save the C, PIO, RTL and intermediate analysis files used in validation.
+    #[arg(long)]
+    emit_models: bool,
     /// Compile sampled CPU kernels and inspect their Thumb control flow (requires GNU Arm tools).
     #[arg(long)]
     cpu_paths: bool,
@@ -236,6 +240,15 @@ struct Args {
     dis: PathBuf,
     #[arg(short = 'o', long, default_value = "build/spec")]
     out: PathBuf,
+}
+impl Args {
+    fn model_scratch(&self) -> Result<Option<crate::build_cli::TempDir>> {
+        let detailed =
+            self.emit_models || self.cpu_paths || self.pico_service || self.port_packs.is_some();
+        Ok((!detailed)
+            .then(|| crate::build_cli::TempDir::new(&std::env::temp_dir()))
+            .transpose()?)
+    }
 }
 pub(crate) fn run(args: &[OsString]) -> std::result::Result<String, String> {
     let a = Args::parse_from(args);
@@ -253,6 +266,10 @@ fn analyze(a: Args) -> Result<(String, FunctionGraph)> {
     let path = fs::canonicalize(&a.dis)?;
     let dis = disassembly::parse(&fs::read_to_string(&path)?)?;
     fs::create_dir_all(&a.out)?;
+    let scratch = a.model_scratch()?;
+    let models = scratch
+        .as_ref()
+        .map_or(a.out.as_path(), |d| d.path.as_path());
     let timing = crate::timing::analyze_path(&path)?;
     let quantum = dis.instructions.iter().any(|i| {
         u32::from_str_radix(&i.raw_bytes, 16)
@@ -275,7 +292,7 @@ fn analyze(a: Args) -> Result<(String, FunctionGraph)> {
             },
         )
     } else {
-        events(&path, &a.out).map_err(|e| e.to_string())
+        events(&path, models).map_err(|e| e.to_string())
     };
     let mut graph = result.unwrap_or_else(|e| {
         let mut g = FunctionGraph::new("Unresolved machine behavior");
@@ -300,6 +317,7 @@ fn analyze(a: Args) -> Result<(String, FunctionGraph)> {
         }
         g
     });
+    let all_outputs_recognized = !graph.features.is_empty() && graph.residual.is_empty();
     use sha2::{Digest, Sha256};
     let image = disassembly::firmware_image(dis)?;
     let mut clock = Value::Null;
@@ -381,20 +399,21 @@ fn analyze(a: Args) -> Result<(String, FunctionGraph)> {
         });
     }
     if let Some(c) = &graph.circuits {
-        fs::write(a.out.join("sampled-circuits.sv"), c.rtl())?;
+        fs::write(models.join("sampled-circuits.sv"), c.rtl())?;
     }
-    let mut solutions = allocation::search(&graph, &clock, &a.out)?;
+    let mut solutions = allocation::search(&graph, &clock, models)?;
     for setup in solutions["configurations"].as_array_mut().unwrap() {
         if setup["implementation"] == "CPU sampled transfer with PWM wrap polling" {
             setup["pico_sdk_startup_c"] =
-                json!(graph.kernel.as_ref().unwrap().write(&a.out, setup)?);
-        } else if let Some(file) = pico::write(&a.out, setup)? {
+                json!(graph.kernel.as_ref().unwrap().write(models, setup)?);
+        } else if let Some(file) = pico::write(models, setup)? {
             setup["pico_sdk_startup_c"] = json!(file);
         }
         if setup["implementation"] == "Timer-paced CPU on a single GPIO port"
+            && setup["program"].is_string()
             && let Some(packs) = &a.port_packs
         {
-            setup["linked_port"] = port_service::build(&a.out, packs, setup)?;
+            setup["linked_port"] = port_service::build(models, packs, setup)?;
         }
         if a.cpu_paths
             && let (Some(file), Some(core)) = (
@@ -408,7 +427,7 @@ fn analyze(a: Args) -> Result<(String, FunctionGraph)> {
             } else {
                 "compiled_update"
             };
-            let mut paths = cpu_paths::characterize(&a.out, file, core)
+            let mut paths = cpu_paths::characterize(models, file, core)
                 .unwrap_or_else(|e| json!({"status":"ERROR","reason":e.to_string()}));
             if residual {
                 paths["external_calls"]="Peripheral exchange uses external test-ABI calls in this object. Inspect the linked SDK firmware for its MMIO sequence. FIFO backpressure has no bound here.".into();
@@ -428,7 +447,7 @@ fn analyze(a: Args) -> Result<(String, FunctionGraph)> {
             .filter(|v| v["implementation"] == "CPU sampled transfer with PWM wrap polling")
         {
             services.push(pico_service::build(
-                &a.out,
+                models,
                 graph.kernel.as_ref().unwrap(),
                 setup,
                 &graph.evidence["sample_contract"],
@@ -436,14 +455,6 @@ fn analyze(a: Args) -> Result<(String, FunctionGraph)> {
         }
         solutions["linked_services"] = json!(services);
     }
-    solutions["prototype_choices"] = json!(procurement::choices(
-        &solutions,
-        &graph.evidence["sample_contract"],
-        &graph.features,
-    ));
-    solutions["transport_comparison"] = json!(service::transport_ranking(
-        solutions["configurations"].as_array().unwrap()
-    ));
     let machine = format!("{:x}", Sha256::digest(&image.bytes));
     let bench = a
         .bench_result
@@ -454,17 +465,56 @@ fn analyze(a: Args) -> Result<(String, FunctionGraph)> {
         "../../docs/baseline/bio2spec-startup-observations.json"
     ))?;
     let startup = history.into_iter().find(|h| h["machine_sha256"] == machine);
+    let quantum_relation = startup
+        .as_ref()
+        .map(|h| match clock["quantum_divider_raw"].as_u64() {
+            None => "SOURCE_QUANTUM_UNKNOWN",
+            Some(raw)
+                if Some(raw)
+                    == h["quantum_clocks"]
+                        .as_u64()
+                        .and_then(|q| q.checked_mul(65536)) =>
+            {
+                "SAME_QUANTUM"
+            }
+            Some(_) => "DIFFERENT_QUANTUM",
+        });
+    let startup_scope = if quantum_relation == Some("DIFFERENT_QUANTUM") {
+        "UNKNOWN_OTHER_QUANTUM"
+    } else if startup.is_some() {
+        "HISTORICAL_FIXTURE_FAIL"
+    } else if graph.evidence["sample_entry_reachability"].is_object() {
+        "UNRESOLVED_SAMPLE_ENTRY"
+    } else {
+        "UNVERIFIED"
+    };
+    let sampled =
+        graph.evidence["sample_contract"]["gpio_and_state_update_interval_quantum_ticks"] == 1;
+    let source_assessment = json!({"semantic_scope":graph.model,"sampled_semantics_available":sampled,"all_outputs_recognized":all_outputs_recognized,
+        "sample_contract_applicable":sampled && clock["quantum_sampled"]!=false && clock["equivalence"]!="cycle-equivalent",
+        "startup":startup_scope,"historical_quantum_relation":quantum_relation,
+        "fixture_conditions":startup.as_ref().map(|_|json!({"observer":"tests/spec/generality/pads.cpp","reset":"Sim::reset() before core 0 load; other cores not started","load":"core 0, loaded_imem_sha256 in historical_source_startup","io_config":{"sync_bypass":0,"snap_inputs":0,"snap_outputs":0},"stimulus":"Deterministic half-clock input from fixture or observer, observed over 512 Quantum releases"})),
+        "strict_pin_timing":"UNVERIFIED","sample_entry":graph.evidence["sample_entry_reachability"]});
+    procurement::assess(&mut solutions, &graph, &source_assessment);
+    solutions["prototype_choices"] = json!(procurement::choices(
+        &solutions,
+        &graph.evidence["sample_contract"],
+        &graph,
+    ));
+    solutions["transport_comparison"] = json!(service::transport_ranking(
+        solutions["configurations"].as_array().unwrap()
+    ));
     solutions["frequency_selection"] = bands::selection(
         &solutions["prototype_choices"],
         &graph.evidence["sample_contract"],
-        startup.is_some(),
+        startup.is_some() && quantum_relation != Some("DIFFERENT_QUANTUM"),
     );
     let report = json!({"schema":"bio2spec-allocation-v1","machine_sha256":machine,"instrumented_bench":bench,
-        "historical_source_startup":startup,
+        "historical_source_startup":startup,"source_assessment":source_assessment,
         "io_supply_mv":3300,"clock":clock,"functions":graph,"allocation":solutions,"instruction_timing":timing,
         "product_qualification":"NOT_TESTED","physical_test":"NOT_TESTED"});
-    report::write(&a.out, &report)?;
-    let rated: BTreeSet<_> = report["allocation"]["frequency_selection"]["settings"]
+    report::write(&a.out, report, scratch.as_ref().map(|d| d.path.as_path()))?;
+    let rated: BTreeSet<_> = solutions["frequency_selection"]["settings"]
         .as_array()
         .into_iter()
         .flatten()

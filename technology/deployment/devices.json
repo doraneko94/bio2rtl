@@ -35,6 +35,7 @@
   },
   {
     "part": "RP2040",
+    "package_gpio_scope": "QFN-56 user IO bank starts at GP0. max_gpio excludes dedicated QSPI, crystal and supply pins. Alternate functions share pads.",
     "class": "MCU-PIO",
     "max_gpio": 30,
     "source": "https://datasheets.raspberrypi.com/rp2040/rp2040-datasheet.pdf",
@@ -53,7 +54,7 @@
       "reference": "Raspberry Pi datasheet, Programmable I/O and GPIO function select; PIO v0 instruction subset",
       "pll_clock_hz": 120000000,
       "pll_setup": "12 MHz XOSC; PLL_SYS REFDIV=1, FBDIV=100, POSTDIV1=5, POSTDIV2=2; wait for lock; switch clk_sys to PLL_SYS",
-      "pico_pwm_gpio_pairs_from_gp0": 8,
+      "pwm_gpio_pairs_from_gp0": 8,
       "sample_pwm": {
         "slice": 0,
         "channel": "A",
@@ -145,6 +146,7 @@
   },
   {
     "part": "RP2350A",
+    "package_gpio_scope": "QFN-60 user IO bank starts at GP0. max_gpio excludes dedicated QSPI, crystal and supply pins. Alternate functions share pads.",
     "class": "MCU-PIO",
     "max_gpio": 30,
     "source": "https://datasheets.raspberrypi.com/rp2350/rp2350-datasheet.pdf",
@@ -163,7 +165,7 @@
       "reference": "Raspberry Pi datasheet, Programmable I/O and GPIO function select; PIO v0 instruction subset",
       "pll_clock_hz": 120000000,
       "pll_setup": "12 MHz XOSC; PLL_SYS REFDIV=1, FBDIV=100, POSTDIV1=5, POSTDIV2=2; wait for lock; switch clk_sys to PLL_SYS",
-      "pico_pwm_gpio_pairs_from_gp0": 8,
+      "pwm_gpio_pairs_from_gp0": 8,
       "sample_pwm": {
         "slice": 0,
         "channel": "A",
@@ -1037,6 +1039,7 @@
       "clock_setup": "Set CLK_PER to 1 MHz, timer DIV1"
     },
     "sample_port": {
+      "period_counts_max": 65536,
       "backend": "avr_tca",
       "clock_hz": 4000000,
       "package": "SOIC28",
@@ -1149,6 +1152,7 @@
       }
     ],
     "sample_port": {
+      "period_counts_max": 65536,
       "backend": "stm32_tim3",
       "clock_hz": 16000000,
       "package": "LQFP32",
