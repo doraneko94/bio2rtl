@@ -137,36 +137,253 @@ fn realize(s: &mut Sample, c: &mut Circuits, root: usize, e: usize, word: usize)
         return Some(*k);
     }
     let pins: Vec<_> = frontier.into_iter().take(32).collect();
-    for (i, &l) in pins.iter().enumerate() {
-        for &r in &pins[i + 1..] {
-            if s.bdd.and(s.net_bits[l][0], s.net_bits[r][0]) != e {
-                continue;
+    let support = s.bdd.support(e);
+    if support.len() > 8 {
+        return None;
+    }
+    let mut divisors = Vec::new();
+    for &id in &pins {
+        let f = s.net_bits[id][0];
+        if s.bdd.support(f).is_subset(&support) {
+            divisors.push((f, Recipe::Pin(id)));
+        }
+    }
+    let positive = divisors.clone();
+    for (f, p) in &positive {
+        let inverse = s.bdd.not(*f);
+        if !divisors.iter().any(|(k, _)| *k == inverse) {
+            divisors.push((
+                inverse,
+                Recipe::gate("xor", vec![p.clone(), Recipe::Const(1)]),
+            ));
+        }
+    }
+    let mut recipe = divisors.iter().find(|(f, _)| *f == e).map(|x| x.1.clone());
+    'pairs: for op in ["and", "or", "xor"] {
+        if recipe.is_some() {
+            break;
+        }
+        for (i, (a, pa)) in divisors.iter().enumerate() {
+            for (b, pb) in &divisors[i + 1..] {
+                let f = match op {
+                    "and" => s.bdd.and(*a, *b),
+                    "or" => s.bdd.or(*a, *b),
+                    _ => s.bdd.xor(*a, *b),
+                };
+                if f == e {
+                    recipe = Some(Recipe::gate(op, vec![pa.clone(), pb.clone()]));
+                    break 'pairs;
+                }
             }
-            if let Some((&k, _)) = c
-                .nets
-                .iter()
-                .find(|(_, n)| n.op == "and" && n.inputs == [l, r])
-            {
-                return Some(k);
+        }
+    }
+    if recipe.is_none() {
+        let small = &divisors[..divisors.len().min(8)];
+        'muxes: for (sel, ps) in small {
+            for (lo, pl) in small {
+                for (hi, ph) in small {
+                    if lo != hi && s.bdd.mux(*sel, *hi, *lo) == e {
+                        recipe = Some(Recipe::gate(
+                            "select",
+                            vec![ps.clone(), ph.clone(), pl.clone()],
+                        ));
+                        break 'muxes;
+                    }
+                }
             }
-            let id = s.net_bits.len();
-            let mut bits = [0; 32];
-            bits[0] = e;
-            s.net_bits.push(bits);
-            c.nets.insert(
-                id,
-                Net {
-                    op: "and",
-                    inputs: vec![l, r],
-                    value: None,
-                    variable_mask: 1,
-                    fixed_ones: 0,
-                    kind: "logic",
-                    operand_widths: vec![1, 1],
-                },
-            );
-            return Some(id);
+        }
+    }
+    let recipe = recipe.or_else(|| small_cut(&s.bdd, &support, e, &divisors));
+    let recipe = recipe.or_else(|| {
+        // Find actual detector input bits in the word DAG. A wide GPIO/state
+        // leaf gets an explicit unsigned shift and one-bit mask.
+        let mut vars = BTreeMap::new();
+        for v in support {
+            let (w, b, input) = sample_variable(v);
+            let f = if input { s.input[b] } else { s.current[w][b] };
+            let expr = if let Some((_, p)) = divisors.iter().find(|(k, _)| *k == f) {
+                p.clone()
+            } else {
+                let (&id, _) = c.nets.iter().find(|(_, n)| {
+                    (if input {
+                        n.op == "sample"
+                    } else {
+                        n.op == "previous" && n.value == Some(w as u32)
+                    }) && n.variable_mask >> b & 1 != 0
+                })?;
+                let leaf = if b == 0 {
+                    Recipe::Pin(id)
+                } else {
+                    Recipe::gate("shr", vec![Recipe::Pin(id), Recipe::Const(b as u32)])
+                };
+                Recipe::gate("and", vec![leaf, Recipe::Const(1)])
+            };
+            vars.insert(v, expr);
+        }
+        let mut budget = 48;
+        shannon(&s.bdd, e, &divisors, &vars, &mut budget)
+    })?;
+    let start = s.net_bits.len();
+    let id = emit(s, c, &recipe);
+    if s.net_bits[id][0] != e || s.net_bits[id][1..].iter().any(|&b| b != 0) {
+        c.nets.retain(|&id, _| id < start);
+        s.net_bits.truncate(start);
+        return None;
+    }
+    Some(id)
+}
+
+#[derive(Clone)]
+enum Recipe {
+    Pin(usize),
+    Const(u32),
+    Gate(&'static str, Vec<Recipe>),
+}
+impl Recipe {
+    fn gate(op: &'static str, args: Vec<Self>) -> Self {
+        Self::Gate(op, args)
+    }
+}
+
+/// Resubstitute a two-level cut on up to four independent Boolean variables.
+/// Each row is one assignment in the same LSB-first order as library LUTs.
+fn small_cut(
+    bdd: &crate::structural_sv::bdd::Bdd,
+    support: &BTreeSet<usize>,
+    target: usize,
+    divisors: &[(usize, Recipe)],
+) -> Option<Recipe> {
+    if support.len() > 4 {
+        return None;
+    }
+    let positions: BTreeMap<_, _> = support.iter().copied().zip(0..).collect();
+    let table = |root| {
+        let mut truth = 0u16;
+        for row in 0..1usize << support.len() {
+            let mut f = root;
+            while let Some((v, lo, hi)) = bdd.decision(f) {
+                f = if row >> positions[&v] & 1 == 0 {
+                    lo
+                } else {
+                    hi
+                };
+            }
+            truth |= (f as u16) << row;
+        }
+        truth
+    };
+    let goal = table(target);
+    let pins: Vec<_> = divisors
+        .iter()
+        .take(12)
+        .map(|(f, p)| (table(*f), p))
+        .collect();
+    let combine = |a, b| [("and", a & b), ("or", a | b), ("xor", a ^ b)];
+    let mut seen = BTreeSet::new();
+    for (i, &(a, pa)) in pins.iter().enumerate() {
+        for &(b, pb) in &pins[i + 1..] {
+            for (op, middle) in combine(a, b) {
+                if !seen.insert(middle) {
+                    continue;
+                }
+                for &(c, pc) in &pins {
+                    for (outer, result) in combine(middle, c) {
+                        if goal == result {
+                            return Some(Recipe::gate(
+                                outer,
+                                vec![Recipe::gate(op, vec![pa.clone(), pb.clone()]), pc.clone()],
+                            ));
+                        }
+                    }
+                }
+            }
         }
     }
     None
+}
+
+fn shannon(
+    bdd: &crate::structural_sv::bdd::Bdd,
+    f: usize,
+    divisors: &[(usize, Recipe)],
+    vars: &BTreeMap<usize, Recipe>,
+    budget: &mut usize,
+) -> Option<Recipe> {
+    if f < 2 {
+        return Some(Recipe::Const(f as u32));
+    }
+    if let Some((_, p)) = divisors.iter().find(|(k, _)| *k == f) {
+        return Some(p.clone());
+    }
+    *budget = budget.checked_sub(1)?;
+    let (v, lo, hi) = bdd.decision(f)?;
+    let x = vars.get(&v)?.clone();
+    let l = shannon(bdd, lo, divisors, vars, budget)?;
+    let h = shannon(bdd, hi, divisors, vars, budget)?;
+    Some(match (lo, hi) {
+        (0, 1) => x,
+        (0, _) => Recipe::gate("and", vec![x, h]),
+        (_, 1) => Recipe::gate("or", vec![x, l]),
+        _ => Recipe::gate("select", vec![x, h, l]),
+    })
+}
+
+fn emit(s: &mut Sample, c: &mut Circuits, r: &Recipe) -> usize {
+    let (op, args, value, bits) = match r {
+        Recipe::Pin(id) => return *id,
+        Recipe::Const(v) => (
+            "literal",
+            vec![],
+            Some(*v),
+            crate::word_updates::gpio::functions::bits(*v),
+        ),
+        Recipe::Gate(op, children) => {
+            let args: Vec<_> = children.iter().map(|child| emit(s, c, child)).collect();
+            let a = s.net_bits[args[0]];
+            let b = s.net_bits[args[1]];
+            let bits = if *op == "select" {
+                let z = s.net_bits[args[2]];
+                std::array::from_fn(|i| s.bdd.mux(a[0], b[i], z[i]))
+            } else {
+                crate::word_updates::gpio::functions::binary(&mut s.bdd, op, a, b, u32::MAX)
+                    .expect("supported event operation")
+            };
+            (*op, args, None, bits)
+        }
+    };
+    let variable_mask = (0..32).fold(0, |m, b| m | (u32::from(bits[b] > 1) << b));
+    let fixed_ones = (0..32).fold(0, |m, b| m | (u32::from(bits[b] == 1) << b));
+    if let Some((&k, _)) = c.nets.iter().find(|(_, n)| {
+        n.op == op
+            && n.inputs == args
+            && n.value == value
+            && n.variable_mask == variable_mask
+            && n.fixed_ones == fixed_ones
+    }) {
+        return k;
+    }
+    let operand_widths = args
+        .iter()
+        .map(|k| 32 - (c.nets[k].variable_mask | c.nets[k].fixed_ones).leading_zeros())
+        .collect();
+    let id = s.net_bits.len();
+    s.net_bits.push(bits);
+    c.nets.insert(
+        id,
+        Net {
+            op,
+            inputs: args,
+            value,
+            variable_mask,
+            fixed_ones,
+            operand_widths,
+            kind: match op {
+                "select" => "multiplexer",
+                "shr" => "shift",
+                "literal" => "wire",
+                _ => "logic",
+            },
+        },
+    );
+    id
 }

@@ -26,6 +26,44 @@ fn below(g: &Graph, ranges: &[Range], guard: usize, x: usize, depth: u8) -> Opti
         _ => None,
     }
 }
+// Intersect a (possibly wrapped) modular interval with the independent
+// known-bit enclosure before taking its unsigned hull. i64 fits both u32
+// operands and the two extreme sums or differences.
+fn modular(low: i64, high: i64, known: Range) -> Range {
+    const MOD: i64 = 1 << 32;
+    if high - low >= MOD - 1 {
+        return known;
+    }
+    let lo = low.rem_euclid(MOD) as u32;
+    let hi = high.rem_euclid(MOD) as u32;
+    if lo <= hi {
+        return Range(lo, hi);
+    }
+    match (known.0 <= hi, known.1 >= lo) {
+        (true, false) => Range(known.0, hi.min(known.1)),
+        (false, true) => Range(known.0.max(lo), known.1),
+        _ => known,
+    }
+}
+
+// A shared operand denotes the same evaluated old word, including its carry
+// bits. These identities hold modulo 2^32 for every independent register bank.
+fn cancelled(g: &Graph, op: &str, l: usize, r: usize) -> Option<usize> {
+    let remove = |sum, term| match g.nodes[sum] {
+        Expr::Binary("add", x, y) if x == term => Some(y),
+        Expr::Binary("add", x, y) if y == term => Some(x),
+        _ => None,
+    };
+    let restore = |difference, term| match g.nodes[difference] {
+        Expr::Binary("sub", x, y) if y == term => Some(x),
+        _ => None,
+    };
+    match op {
+        "sub" => remove(l, r),
+        "add" => restore(l, r).or_else(|| restore(r, l)),
+        _ => None,
+    }
+}
 fn evaluate(g: &Graph, state: &[Bits]) -> (Vec<Range>, Vec<Bits>) {
     let mut bits = invariant::evaluate(g, state);
     let mut values = Vec::<Range>::with_capacity(g.nodes.len());
@@ -40,6 +78,7 @@ fn evaluate(g: &Graph, state: &[Bits]) -> (Vec<Range>, Vec<Bits>) {
             Expr::Binary(op, l, r) => {
                 let (a, b) = (values[l], values[r]);
                 match op {
+                    _ if let Some(k) = cancelled(g, op, l, r) => values[k],
                     "add" => {
                         let limited = |(x, p): (usize, usize)| {
                             (values[p].1 <= 1)
@@ -50,10 +89,18 @@ fn evaluate(g: &Graph, state: &[Bits]) -> (Vec<Range>, Vec<Bits>) {
                         limited((l, r))
                             .or_else(|| limited((r, l)))
                             .unwrap_or_else(|| {
-                                a.1.checked_add(b.1).map_or(TOP, |hi| Range(a.0 + b.0, hi))
+                                modular(
+                                    i64::from(a.0) + i64::from(b.0),
+                                    i64::from(a.1) + i64::from(b.1),
+                                    bit_range,
+                                )
                             })
                     }
-                    "sub" if a.0 >= b.1 => Range(a.0 - b.1, a.1 - b.0),
+                    "sub" => modular(
+                        i64::from(a.0) - i64::from(b.1),
+                        i64::from(a.1) - i64::from(b.0),
+                        bit_range,
+                    ),
                     "and" => Range(0, a.1.min(b.1)),
                     "shr" | "sar" | "shl" if b.0 == b.1 => {
                         let n = b.0 & 31;
@@ -119,6 +166,32 @@ pub(super) fn refine(
 mod tests {
     use super::*;
     use crate::word_updates::invariant::ANY;
+    #[test]
+    fn wrapped_arcs_and_shared_operands() {
+        assert_eq!(modular(-2, 3, Range(0, 31)), Range(0, 3));
+        assert_eq!(modular(-2, 3, TOP), TOP);
+        assert_eq!(modular(-8, -2, TOP), Range(u32::MAX - 7, u32::MAX - 1));
+        let mut g = Graph::default();
+        let small = g.add(Expr::Register(0));
+        let independent = g.add(Expr::Register(1));
+        let other = g.add(Expr::Register(2));
+        let delta = g.op("sub", small, independent);
+        let restored = g.op("add", independent, delta);
+        let different = g.op("add", other, delta);
+        let (ranges, _) = evaluate(
+            &g,
+            &[
+                Bits {
+                    ones: 0,
+                    possible: 255,
+                },
+                ANY,
+                ANY,
+            ],
+        );
+        assert_eq!(ranges[restored], Range(0, 255));
+        assert_eq!(ranges[different], TOP);
+    }
     #[test]
     fn modular_ranges_contain_all_transfers() {
         let mut g = Graph::default();

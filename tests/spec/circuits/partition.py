@@ -13,7 +13,7 @@ from prove import miter
 from prove_architecture import verilog, publish_proof
 
 
-def checkpoints(r, stride):
+def masked_checkpoints(r, stride):
     source = r["functions"]["evidence"]["word_transfer"]["nodes"]
     nodes = r["architecture"]["functional_netlist"]["nodes"]
     last = 0
@@ -28,6 +28,35 @@ def checkpoints(r, stride):
                 yield idx, mask["args"]
                 last = idx
                 break
+
+
+def checkpoints(r, stride):
+    """Preserve established mask cuts. In a mask-poor graph, seek shared
+    word values in topological windows. A correspondence only proposes a SAT
+    obligation. The unrestricted 32-bit cut makes no assumption on its range.
+    """
+    masked = list(masked_checkpoints(r, stride))
+    if masked:
+        yield from masked
+        return
+    view = r["architecture"]["functional_netlist"]
+    from collections import Counter
+    fanout = Counter(e["from"] for e in view["connections"])
+    ports = {e["from"] for e in view["connections"]
+             if view["nodes"][e["to"]]["kind"] in ("functional cell", "state register")}
+    source = r["functions"]["evidence"]["word_transfer"]["nodes"]
+    for start in range(0, len(source), stride):
+        candidates = []
+        for idx in range(start, min(start + stride, len(source))):
+            key = f"n{idx}"
+            node = source[idx]
+            if key not in view["nodes"] or node["op"] != "Binary":
+                continue
+            arithmetic = node["args"][0] in ("add", "sub", "xor", "shl", "shr", "sar")
+            if fanout[key] > 1 or key in ports or arithmetic:
+                candidates.append((fanout[key] > 1, key in ports, arithmetic, idx))
+        if candidates:
+            yield max(candidates)[-1], 0xffffffff
 
 
 def expose(module, proved, target, iface):
