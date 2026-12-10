@@ -13,7 +13,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "decomposition"))
 from prove_words import module
 
 
-def miter(report):
+def miter(report, word=None, boundary=None, interface=""):
     data = json.loads(report.read_text())
     graph = data["functions"]["circuits"]
     transfer = data["functions"]["evidence"]["word_transfer"]
@@ -21,7 +21,8 @@ def miter(report):
     for s in graph["storage"]:
         i, mask = s["word"], s["retained_mask"]
         retained |= mask << (32*i)
-        tests.append(f"(((cut[{32*i}+:32]^gold[{32*i}+:32]) & 32'h{mask:08x})==0)")
+        if word is None or word == i:
+            tests.append(f"(((cut[{32*i}+:32]^gold[{32*i}+:32]) & 32'h{mask:08x})==0)")
     for i, b in enumerate(transfer["invariant"][:19]):
         constant = (~(b["possible"] ^ b["ones"])) & 0xffffffff
         if not constant:
@@ -30,14 +31,25 @@ def miter(report):
         def test(bus):
             return f"(({bus}[{32*i}+:32] & 32'h{constant:08x})==32'h{b['ones']:08x})"
         member.append(test("s"))
-        closed.append(test("gold"))
+        if word is None or word == i:
+            closed.append(test("gold"))
+    arguments = ""
+    ports = ""
+    if interface:
+        arguments = ", " + interface
+        ports = ", cuts"
+    observations = closed + tests
+    if boundary is not None:
+        observations = ["original_cut == impl_cut", f"(original_cut & ~32'h{boundary:08x}) == 0"]
+    outputs = ", original_cut" if boundary is not None else ""
+    impl_outputs = ", impl_cut" if boundary is not None else ""
     return module(report, "original") + f"""
-module m(input [639:0] s, input [607:0] forgotten, output ok);
-wire [607:0] gold,cut;
+module m(input [639:0] s, input [607:0] forgotten{arguments}, output ok);
+wire [607:0] gold,cut; wire [31:0] original_cut,impl_cut;
 localparam [607:0] keep=608'h{retained:x};
-original reference(s,gold);
-bio_cut_step impl({{s[639:608],(s[607:0]&keep)|(forgotten&~keep)}},cut);
-assign ok=!({' && '.join(member) or '1'}) || ({' && '.join(closed+tests)});
+original reference(s,gold{ports}{outputs});
+bio_cut_step impl({{s[639:608],(s[607:0]&keep)|(forgotten&~keep)}},cut{ports}{impl_outputs});
+assign ok=!({' && '.join(member) or '1'}) || ({' && '.join(observations) or '1'});
 endmodule
 """
 

@@ -95,7 +95,7 @@ def verilog(view):
     return "\n".join(text), inputs, regs
 
 
-def publish_proof(folder, yosys, r, view, prove_ranges=False):
+def publish_proof(folder, yosys, r, view, prove_ranges=False, certified_next=None):
     """Reset base case and inductive step over both physical pad words and the register bank."""
     body, ports, regs = verilog(view)
     files = r.get("implementation_models",{}).get("files",{})
@@ -104,17 +104,33 @@ def publish_proof(folder, yosys, r, view, prove_ranges=False):
         reference = (folder/"sampled-circuits.sv").read_text()
     reference = reference.replace("pad_data, pad_oe);", "pad_data, pad_oe, output [607:0] bank);")
     reference = reference.replace("bio_cut_step evaluate", "assign bank=state; bio_cut_step evaluate")
+    if certified_next is not None:
+        # Caller has proved both concrete step functions have this common D
+        # and preserve the bank invariant for arbitrary initialized old banks.
+        signature = "module bio_sampled(input clk,"
+        port = "bio_cut_step evaluate({sampled_gpio,state},next_state);"
+        assert reference.count(signature)==reference.count(port)==1
+        reference = reference.replace(signature, "module bio_sampled(input [607:0] abstract_d, input clk,")
+        reference = reference.replace(port,"assign next_state=abstract_d;")
     arch = [body.replace("bio_cut_step", "arch_step"),
             "module m(input clk, rst, tick, input [31:0] pins,output ok);",
             "wire [31:0] data0,enable0; wire [607:0] gold,nxt; reg [607:0] bank;",
             "bio_sampled ref0(clk,rst,tick,pins,data0,enable0,gold); arch_step step({pins,bank},nxt);"]
+    if certified_next is not None:
+        arch[1]=arch[1].replace("input clk","input [607:0] arbitrary_d,input clk")
+        keep, fixed=certified_next
+        arch[3]=f"assign nxt=(arbitrary_d & 608'h{keep:x}) | 608'h{fixed:x}; bio_sampled ref0(nxt,clk,rst,tick,pins,data0,enable0,gold);"
     tests = []
     for i in regs:
         slc=f"[{32*i}+:32]"
         value=view["nodes"]["w"+str(i)]["spec"]["initial"]
         arch.append(f"always @(posedge clk) if (rst) bank{slc}<=32'd{value}; else if (tick) bank{slc}<=nxt{slc};")
         tests.append("bank"+slc+"==gold"+slc)
-        if prove_ranges:
+        if certified_next is not None:
+            keep,fixed=certified_next
+            mask=0xffffffff & ~(keep>>(32*i))
+            tests.append(f"(bank{slc} & 32'h{mask:08x}) == 32'h{(fixed>>(32*i)) & mask:08x}")
+        elif prove_ranges:
             # Strengthen the inductive conclusion. Both the reset base and the
             # arbitrary-tick step must prove these bits along with full-bank
             # equality. A held word can otherwise start with unreachable high

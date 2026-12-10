@@ -49,6 +49,11 @@ impl Circuits {
         graph.emit_nodes(&mut v, |r| {
             format!("old_and_input[{} +: 32]", 32 * usize::from(r))
         });
+        // Candidate correspondence for partitioned verification. The checker
+        // proves each pair before it can become a shared symbolic boundary.
+        for (cut, lowered) in ids {
+            writeln!(v, "// word-cut {cut} n{lowered}").unwrap();
+        }
         for r in 0..WORDS {
             let rhs = roots
                 .get(&r)
