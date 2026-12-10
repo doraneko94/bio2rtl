@@ -106,6 +106,8 @@ pub(super) struct SampledTransfer {
     pub(super) live: std::collections::BTreeSet<usize>,
     pub(super) seed: [u32; WORDS],
     pub(super) bounds: [Bits; 20],
+    pub(super) certified_nodes: Option<Vec<Bits>>,
+    pub(super) reductions: Vec<Value>,
     pub(super) read: u64,
     pub(super) wait: u64,
 }
@@ -255,6 +257,8 @@ pub(super) fn transfer_at_reads(
         live,
         seed,
         bounds: input,
+        certified_nodes: None,
+        reductions: Vec::new(),
         read,
         wait: *wait,
     })
@@ -273,6 +277,7 @@ pub(crate) fn compile(root: &Path, cfg: &Project) -> Result<()> {
         bounds: input,
         read,
         wait,
+        ..
     } = transfer(&dis)?;
     if !boot_wait_sites.is_empty() {
         return Err("UNSUPPORTED: initial Quantum stalls require a startup timing proof".into());

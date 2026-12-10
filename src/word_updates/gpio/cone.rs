@@ -16,7 +16,10 @@ pub(crate) struct WordKernel {
 }
 impl Cone {
     pub(super) fn new(t: &SampledTransfer) -> Self {
-        let values = invariant::evaluate(&t.step.graph, &t.bounds);
+        let values = t
+            .certified_nodes
+            .clone()
+            .unwrap_or_else(|| invariant::evaluate(&t.step.graph, &t.bounds));
         let roots = std::array::from_fn(|i| if t.live.contains(&i) { u32::MAX } else { 0 });
         Self {
             masks: Self::demands(t, &values, &roots),
@@ -24,7 +27,10 @@ impl Cone {
         }
     }
     pub(super) fn observable(t: &SampledTransfer) -> (Self, [u32; WORDS]) {
-        let values = invariant::evaluate(&t.step.graph, &t.bounds);
+        let values = t
+            .certified_nodes
+            .clone()
+            .unwrap_or_else(|| invariant::evaluate(&t.step.graph, &t.bounds));
         let mut roots = [0u32; WORDS];
         roots[DATA] = u32::MAX;
         roots[OE] = u32::MAX;

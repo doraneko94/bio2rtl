@@ -3,6 +3,7 @@
 //! branch combinations are never enumerated.
 pub(crate) mod expressions;
 pub(crate) mod gpio;
+mod interval;
 mod invariant;
 mod mapping;
 mod registered;

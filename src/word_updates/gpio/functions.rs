@@ -107,7 +107,7 @@ pub(crate) fn binary(b: &mut Bdd, op: &str, x: Word, y: Word, mask: u32) -> Resu
     Ok(value)
 }
 fn serialized(t: &sampled::SampledTransfer) -> serde_json::Value {
-    serde_json::json!({"implicit_quantum_wait_sites_before_first_sample":t.boot_wait_sites,"nodes": t.step.graph.nodes, "next_word_indices":t.step.end.words,"initial":t.seed,"invariant":t.bounds,"inputs":"x0..x15, pad_data, pad_oe, gpio_mask, sampled_gpio"})
+    serde_json::json!({"implicit_quantum_wait_sites_before_first_sample":t.boot_wait_sites,"proved_width_reductions":t.reductions,"nodes": t.step.graph.nodes, "next_word_indices":t.step.end.words,"initial":t.seed,"invariant":t.bounds,"inputs":"x0..x15, pad_data, pad_oe, gpio_mask, sampled_gpio"})
 }
 fn function_transfer(
     dis: &Disassembly,
@@ -127,6 +127,22 @@ fn function_transfer(
         *data = ids[*data];
         *oe = ids[*oe];
     }
+    let (bounds, nodes) = crate::word_updates::interval::refine(
+        &t.step.graph,
+        &t.step.end.words,
+        &t.seed,
+        &t.live,
+        &t.bounds,
+    );
+    for &word in &t.live {
+        if bounds[word] != t.bounds[word] {
+            t.reductions.push(serde_json::json!({"word":word,"before_possible":t.bounds[word].possible,
+                "possible":bounds[word].possible,"minimum":bounds[word].ones,"maximum":bounds[word].possible,
+                "initial":t.seed[word],"proof":"Simultaneous unsigned interval closure and seed inclusion on the original modular transfer"}));
+            t.bounds[word] = bounds[word];
+        }
+    }
+    t.certified_nodes = Some(nodes);
     Ok(t)
 }
 /// Keep the already decoded word-level result when bit-function construction
