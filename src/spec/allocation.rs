@@ -523,8 +523,7 @@ pub(super) fn search(g: &FunctionGraph, clock: &Value, dir: &Path) -> Result<Val
         .and_then(super::discrete_capture::PackagePlan::capture);
     let general = g.kernel.as_ref().and_then(|k| k.packages.as_ref());
     let mut clock_design = Design::default();
-    if (capture.is_some() || general.is_some()) && catalog.sample_clock(&mut clock_design).is_some()
-    {
+    if catalog.sample_clock(&mut clock_design).is_some() {
         for (plan, name) in [
             (
                 capture.as_ref(),
@@ -597,7 +596,19 @@ pub(super) fn search(g: &FunctionGraph, clock: &Value, dir: &Path) -> Result<Val
     }
     if let Some(c) = &g.circuits {
         setups.extend(super::cover::configurations(c, parts, clock));
-        setups.extend(super::hierarchical::configuration(c, parts));
+        let partial = super::hierarchical::configuration(c, parts);
+        if let Some(clock) = clock_design.assignments.first() {
+            for direct_count in [Some("event_saturating_up"), Some("serial_shift"), None] {
+                setups.extend(super::hierarchical::whole_configuration(
+                    c,
+                    partial.as_ref(),
+                    parts,
+                    clock,
+                    direct_count,
+                ));
+            }
+        }
+        setups.extend(partial);
         setups.extend(super::logic_sites::configurations(c, parts));
     }
     for device in parts

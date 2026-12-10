@@ -31,7 +31,7 @@ pub(super) struct PackagePlan {
     selectors: BTreeMap<String, Vec<(String, String, String)>>,
     // (D, Q) lanes. Common sample edge and clear are checked at the cut.
     pub(super) storage: Vec<(String, String)>,
-    publication: Vec<(String, String)>,
+    pub(super) publication: Vec<(String, String)>,
 }
 
 impl PackagePlan {

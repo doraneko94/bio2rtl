@@ -1225,5 +1225,127 @@
       "semantics": "Compare A and B unsigned; equal digit passes the lower LT, EQ, GT tuple. Least significant cascade is 0,1,0.",
       "reference": "SCHS136F sections 4, 5.2, 5.5 and 7.3. Use HC at 3.3 V. The switching table gives no maximum at exactly 3.3 V; assembled rate remains unknown."
     }
+  },
+  {
+    "part": "CD74HC283",
+    "manufacturer": "Texas Instruments",
+    "class": "fixed-function",
+    "allocation_only": true,
+    "io_mv": [
+      2000,
+      6000
+    ],
+    "source": "https://www.ti.com/lit/ds/symlink/cd74hc283.pdf",
+    "resource": {
+      "model": "binary_full_adder",
+      "package": "D SOIC-16",
+      "lanes": 4,
+      "pins": {
+        "A": [
+          5,
+          3,
+          14,
+          12
+        ],
+        "B": [
+          6,
+          2,
+          15,
+          11
+        ],
+        "sum": [
+          4,
+          1,
+          13,
+          10
+        ],
+        "carry_in": 7,
+        "carry_out": 9,
+        "VCC": 16,
+        "GND": 8
+      },
+      "semantics": "Unsigned A + B + carry_in, four sum outputs and a carry into the next digit.",
+      "reference": "TI SCHS176E sections 4, 5.2 and 6.3. HC recommended at 2 to 6 V. No board propagation bound at 3.3 V."
+    }
+  },
+  {
+    "part": "SN74HC163",
+    "manufacturer": "Texas Instruments",
+    "class": "fixed-function",
+    "allocation_only": true,
+    "io_mv": [
+      2000,
+      6000
+    ],
+    "source": "https://www.ti.com/lit/ds/symlink/sn74hc163.pdf",
+    "resource": {
+      "model": "synchronous_binary_counter",
+      "package": "D SOIC-16",
+      "lanes": 4,
+      "pins": {
+        "CLR_n": 1,
+        "CLK": 2,
+        "D": [
+          3,
+          4,
+          5,
+          6
+        ],
+        "ENP": 7,
+        "GND": 8,
+        "LOAD_n": 9,
+        "ENT": 10,
+        "Q": [
+          14,
+          13,
+          12,
+          11
+        ],
+        "RCO": 15,
+        "VCC": 16
+      },
+      "semantics": "Rising CLK: active-low synchronous clear, then active-low parallel load, then increment if ENP and ENT. RCO = ENT and all four Q outputs.",
+      "reference": "TI SCLS298D pin diagram, function table and recommended operating conditions. Verify carry chain, reset sampling, clock skew and board loading at 3.3 V."
+    }
+  },
+  {
+    "part": "CD74HC194",
+    "manufacturer": "Texas Instruments",
+    "class": "fixed-function",
+    "allocation_only": true,
+    "io_mv": [
+      2000,
+      6000
+    ],
+    "source": "https://www.ti.com/lit/ds/symlink/cd74hc194.pdf",
+    "resource": {
+      "model": "bidirectional_shift_register",
+      "package": "M SOIC-16",
+      "lanes": 4,
+      "pins": {
+        "MR_n": 1,
+        "DSR": 2,
+        "D": [
+          3,
+          4,
+          5,
+          6
+        ],
+        "DSL": 7,
+        "GND": 8,
+        "S0": 9,
+        "S1": 10,
+        "CLK": 11,
+        "Q": [
+          15,
+          14,
+          13,
+          12
+        ],
+        "VCC": 16
+      },
+      "semantics": "Active-low asynchronous master reset. Rising clock S1:S0 = 00 hold, 01 shift DSR into Q0 toward Q3, 10 shift DSL into Q3 toward Q0, 11 load parallel D.",
+      "reference": "TI SCHS164G pin configuration, truth table and HC operating conditions. Clock/shift setup, hold and reset recovery and loading at 3.3 V remain to be qualified."
+    }
   }
 ]

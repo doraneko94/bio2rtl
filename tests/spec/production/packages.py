@@ -10,7 +10,7 @@ from pathlib import Path
 import re
 import subprocess
 
-def miter(packages, mutate, state_width):
+def miter(packages, mutate, state_width, publication_fault=False, aliases=None):
     top = ["module m(input clk, rst, input [31:0] x, output ok);",
            f"wire [{state_width-1}:0] ref_state; wire [31:0] expected,oe; bio_sampled ref0(clk,rst,1'b1,x,expected,oe,ref_state);",
            "reg initialized=0; always @(posedge clk) if (rst) initialized <= 1; reg active; always @(posedge clk) active <= !rst;"]
@@ -36,10 +36,43 @@ def miter(packages, mutate, state_width):
         part, pins = unit["part"], unit["pins"]
         name = lambda i: pins[str(i)]
         net = lambda i: get(name(i))
-        if part == "SN74LV157A":
+        def bus(pins):
+            return "{"+",".join(net(i) for i in reversed(pins))+"}"
+        if part == "CD74HC85":
+            assert (name(8),name(16)) == ("GND","3V3")
+            a,b=bus([10,12,13,15]),bus([9,11,14,1])
+            for op,ci,co in (("<",2,7),("==",3,6),(">",4,5)):
+                drive(name(co),f"({a} == {b}) ? {net(ci)} : ({a} {op} {b})")
+        elif part == "CD74HC194":
+            assert (name(1),name(8),name(11),name(16))==("reset_n","GND","sample","3V3")
+            q=f"shift{len(top)}"
+            parallel=bus([3,4,5,6])
+            top.append(f"reg [3:0] {q}; always @(posedge clk) if (rst) {q}<=0; else case ({{{net(10)},{net(9)}}}) 1: {q}<={{{q}[2:0],{net(2)}}}; 2: {q}<={{{net(7)},{q}[3:1]}}; 3: {q}<={parallel}; endcase")
+            for i,pin in enumerate([15,14,13,12]):
+                drive(name(pin),f"{q}[{i}]")
+        elif part == "SN74HC163":
+            assert (name(2),name(8),name(16)) == ("sample","GND","3V3")
+            q=f"counter{len(top)}"
+            load=bus([3,4,5,6])
+            top.append(f"reg [3:0] {q}; always @(posedge clk) if (!({net(1)})) {q} <= 0; else if (!({net(9)})) {q} <= {load}; else if ({net(7)} && {net(10)}) {q} <= {q}+1'b1;")
+            for i,pin in enumerate([14,13,12,11]):
+                drive(name(pin),f"{q}[{i}]")
+            drive(name(15),f"(&{q}) & {net(10)}")
+        elif part == "CD74HC283":
+            assert (name(8),name(16)) == ("GND","3V3")
+            a,b=bus([5,3,14,12]),bus([6,2,15,11])
+            cin=net(7)
+            if mutate and not publication_fault and not changed:
+                cin=f"(~{cin})"
+                changed=True
+            total=f"digit{len(top)}"
+            top.append(f"wire [4:0] {total} = {a} + {b} + {cin};")
+            for i,pin in enumerate([4,1,13,10,9]):
+                drive(name(pin),f"{total}[{i}]")
+        elif part == "SN74LV157A":
             assert name(8) == "GND" and name(16) == "3V3"
             for a,b,y in [(2,3,4),(5,6,7),(11,10,9),(14,13,12)]:
-                if mutate and not changed and name(y) != "NC" and name(a)!=name(b):
+                if mutate and not publication_fault and not changed and name(y) != "NC" and name(a)!=name(b):
                     a,b = b,a
                     changed = True
                 drive(name(y), f"~{net(15)} & ({net(1)} ? {net(b)} : {net(a)})")
@@ -53,7 +86,11 @@ def miter(packages, mutate, state_width):
                 dest = name(19-i)
                 if dest == "NC": continue
                 bit = int(dest.removeprefix("GPIO"))
-                drive(dest, net(2+i), True)
+                data=net(2+i)
+                if mutate and publication_fault and not changed:
+                    data=f"~({data})"
+                    changed=True
+                drive(dest, data, True)
                 checks.append((bit, f"~{net(1)}"))
         elif part == "SN74LVC1G74":
             assert [name(i) for i in (1,2,4,5,6,7,8)] == ["sample","3V3","GND","NC","reset_n","3V3","3V3"]
@@ -74,6 +111,11 @@ def miter(packages, mutate, state_width):
         if lane:
             bit = 32*int(lane[1])+int(lane[2])
             terms.append(f"(n_{signal} == ref_state[{bit}])")
+    for alias,owner in (aliases or {}).items():
+        lane=re.fullmatch(r"state(\d+)b(\d+)",alias)
+        assert lane and alias not in driven and owner in driven
+        bit=32*int(lane[1])+int(lane[2])
+        terms.append(f"({get(owner)} == ref_state[{bit}])")
     for bit, enable in checks:
         terms.append(f"(({enable}) == active && (!active || n_GPIO{bit} == expected[{bit}]))")
     top.append("assign ok = !initialized || (" + " && ".join(terms) + "); endmodule")
@@ -88,7 +130,9 @@ def main():
         cfgs = json.loads((case/"report.json").read_text())["allocation"]["configurations"]
         options = [c for c in cfgs if c.get("external_components") and c.get("logical_scope")]
         assert options
-        reference=(case/"sampled-circuits.sv").read_text()
+        refpath=case/"sampled-circuits.sv"
+        reference=(refpath.read_text() if refpath.exists() else
+                   json.loads((case/"report.json").read_bytes())["implementation_models"]["files"]["sampled-circuits.sv"])
         width=int(re.search(r"reg \[(\d+):0\] state;",reference)[1])+1
         declaration="pad_data, pad_oe);"
         assert reference.count(declaration)==1
@@ -111,11 +155,15 @@ def main():
                 assert c["devices"] != original["devices"]
             for mutant in [False,True]:
                 stem = ("package-mutant" if mutant else "package-proof")+("-dag" if c["implementation"]=="Observable logic in shared-select packages" else "")
+                if c.get("integrated_state_cells") is not None: stem += "-integrated"
+                if c["implementation"].startswith("Synchronous counter"): stem += "-counter"
                 if c.get("timing_variant"): stem += "-buffered"
-                (case/f"{stem}.sv").write_text(miter(c["assignments"], mutant,width))
+                if c["implementation"].startswith("Shift register with"): stem += "-shift"
+                (case/f"{stem}.sv").write_text(miter(c["assignments"], mutant,width,
+                    publication_fault="integrated_state_cells" in c, aliases=c.get("shared_registers")))
                 run = (f"-seq 10 -falsify -dump_vcd {stem}.vcd" if mutant else
                        "-seq 4 -tempinduct -maxsteps 12 -verify")
-                script = f"read_verilog -sv package-reference.sv {stem}.sv; prep -top m -flatten; sat {run} -set-at 1 rst 1 -prove ok 1 -show x"
+                script = f"read_verilog -sv package-reference.sv {stem}.sv; prep -top m -flatten; check -assert; sat {run} -set-at 1 rst 1 -prove ok 1 -show x"
                 output = subprocess.run([a.yosys.resolve(), "-p",script],cwd=case, stdout=subprocess.PIPE, stderr=subprocess.STDOUT)
                 (case/f"{stem}.log").write_bytes(output.stdout)
                 assert output.returncode == 0 and (b"FAIL" if mutant else b"SUCCESS") in output.stdout, output.stdout[-2000:]

@@ -4,6 +4,9 @@ use super::discrete_capture::{PackagePlan, Wires, bind_core, lanes, pins};
 use super::*;
 use crate::word_updates::gpio::cuts::Circuits;
 
+mod whole;
+pub(super) use whole::configuration as whole_configuration;
+
 type Bus = Vec<String>;
 
 #[derive(Clone, Default)]
@@ -19,6 +22,23 @@ impl Placement {
     fn wire(&mut self) -> String {
         self.serial += 1;
         format!("expanded{}", self.serial)
+    }
+
+    fn select(&mut self, sel: &str, f: String, t: String) -> String {
+        if f == t || sel == "3V3" {
+            return t;
+        }
+        if sel == "GND" {
+            return f;
+        }
+        let key = (sel.to_owned(), f.clone(), t.clone());
+        if let Some(out) = self.selected_bits.get(&key) {
+            return out.clone();
+        }
+        let out = self.wire();
+        self.selected_bits.insert(key, out.clone());
+        self.core.mux(sel, f, t, out.clone());
+        out
     }
 
     fn lower(
@@ -68,20 +88,7 @@ impl Placement {
                         .map(|i| {
                             let t = bit(&y, i);
                             let f = bit(&z, i);
-                            if f == t || sel == "3V3" {
-                                return t;
-                            }
-                            if sel == "GND" {
-                                return f;
-                            }
-                            let key = (sel.to_owned(), f.clone(), t.clone());
-                            if let Some(out) = self.selected_bits.get(&key) {
-                                return out.clone();
-                            }
-                            let out = self.wire();
-                            self.selected_bits.insert(key, out.clone());
-                            self.core.mux(sel, f, t, out.clone());
-                            out
+                            self.select(sel, f, t)
                         })
                         .collect(),
                 )
