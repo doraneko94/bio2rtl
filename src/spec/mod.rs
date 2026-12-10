@@ -157,6 +157,19 @@ fn events(dis: &Path, dir: &Path) -> Result<FunctionGraph> {
     let sim = Simulator::new(&p, None)?;
     let inputs = crate::interface::input_bits(&ir)?;
     let mut graph = FunctionGraph::new("Recovered digital event relation");
+    // Keep the same guarded transitions consumed by the event simulator and
+    // TR-1um lowering. Rows with no architectural write retain old state.
+    let rules = ir["update_rules"]
+        .as_array()
+        .ok_or("missing guarded event rules")?;
+    graph.evidence = json!({"event_relation":{
+        "boundary":"Qualified GPIO events; all enabled transfers read the preceding architectural bank.",
+        "initialization":ir["startup"],"state":ir["architectural_registers"],"detectors":ir["scheduler_detectors"],
+        "classes":ir["event_classes"],"predicates":ir["predicate_basis"],
+        "updates":rules.iter().filter(|r|r["operation"]!="HOLD").map(|r|json!({"event":r["event_class"],"target":r["target"],"guard":r["enable"],"next":r["outcome"],"source_transitions":r["source_transition_ids"]})).collect::<Vec<_>>(),
+        "default_update":"hold previous value","relation_verification":ir["verification"],
+        "sample_tick_equivalence":"NO_SAMPLED_MITER","pin_cycle_equivalence":"UNKNOWN"
+    }});
     if inputs.len() == 1 && sim.oe().count_ones() == 1 {
         let input = *inputs.first().unwrap() as u32;
         let out = sim.oe().trailing_zeros();

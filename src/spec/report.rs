@@ -371,6 +371,25 @@ pub(super) fn write(dir: &Path, mut r: Value, inline: Option<&Path>) -> Result<(
     let show_whole = connected.is_some() || ids.len() <= 16;
     let drawing =
         connected.unwrap_or_else(|| diagram(view, &ids, &ports, "Functional signal connections"));
+    if let Some(rel) = r["functions"]["evidence"].get("event_relation") {
+        write!(
+            html,
+            "<details><summary>Qualified-event transitions</summary><p>{} event classes, {} state words, {} guarded writes. Unwritten words hold their previous value. The JSON report includes each guard and update expression.</p><pre>{}</pre></details>",
+            rows(&rel["classes"]).count(),
+            rows(&rel["state"]).count(),
+            rows(&rel["updates"]).count(),
+            data(&rel["detectors"])
+        )?;
+    }
+    let physical = rows(&r["allocation"]["configurations"])
+        .filter(|c| c["integrated_state_cells"].is_array())
+        .map(|c| format!("{}: {}", label(&c["implementation"]), parts(c)))
+        .collect::<Vec<_>>();
+    let drawing = if physical.is_empty() {
+        drawing
+    } else {
+        drawing.replacen("</title>",&format!("</title><desc>{}. Numbered pin diagrams and residual connections are in report.html.</desc>",esc(&physical.join("; "))),1)
+    };
     fs::write(dir.join("architecture.svg"), &drawing)?;
     write!(
         html,
@@ -482,6 +501,15 @@ pub(super) fn write(dir: &Path, mut r: Value, inline: Option<&Path>) -> Result<(
         if solutions.is_empty() {
             html.push_str("<p>No modeled placement. See the required circuits and unresolved behavior above.</p>");
         }
+        if key == "discrete"
+            && let Some(failures) = r["allocation"].get("integrated_placement_failures")
+        {
+            write!(
+                html,
+                "<details><summary>Unclosed integrated-board trials</summary><pre>{}</pre></details>",
+                data(failures)
+            )?;
+        }
         let mut drawn = BTreeSet::new();
         for entry in solutions {
             let c = &configs[entry["configuration"].as_u64().unwrap() as usize];
@@ -497,6 +525,22 @@ pub(super) fn write(dir: &Path, mut r: Value, inline: Option<&Path>) -> Result<(
                 esc(&label(&entry["scope"])),
                 data(&c["assignments"])
             )?;
+            if let Some(ports) = c.get("event_predicate_ports") {
+                write!(
+                    html,
+                    "<details><summary>Old state inputs and event guard outputs</summary><pre>{}</pre></details>",
+                    data(ports)
+                )?;
+            }
+            if c["integrated_state_cells"].is_array() {
+                write!(
+                    html,
+                    "<p>Every required digital connection is bound at a common sample edge. {} residual word nets were visited. Board delay and reset recovery require separate qualification.</p><details><summary>State ownership and shared register outputs</summary><pre>{}\n{}</pre></details>",
+                    rows(&c["residual_word_nets"]).count(),
+                    data(&c["integrated_state_cells"]),
+                    data(&c["shared_registers"])
+                )?;
+            }
             if key == "microcontrollers" {
                 write!(
                     html,

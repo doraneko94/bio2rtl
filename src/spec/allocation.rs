@@ -398,6 +398,7 @@ pub(super) fn search(g: &FunctionGraph, clock: &Value, dir: &Path) -> Result<Val
         inv: model("inverter"),
         clock,
     };
+    let mut placement_failures = Vec::new();
     let mut setups = Vec::new();
     let mut search = super::search::Search::new(LIMIT);
     let base = Design {
@@ -586,6 +587,12 @@ pub(super) fn search(g: &FunctionGraph, clock: &Value, dir: &Path) -> Result<Val
             setups.push(bank);
         }
     }
+    if let (Some(relation), Some(cmp)) = (
+        g.evidence.get("event_relation"),
+        model("cascaded_unsigned_compare"),
+    ) {
+        setups.extend(super::hierarchical::event_predicates(relation, cmp));
+    }
     if g.circuits.is_some() {
         for device in parts
             .iter()
@@ -605,6 +612,7 @@ pub(super) fn search(g: &FunctionGraph, clock: &Value, dir: &Path) -> Result<Val
                     parts,
                     clock,
                     direct_count,
+                    &mut placement_failures,
                 ));
             }
         }
@@ -685,9 +693,11 @@ pub(super) fn search(g: &FunctionGraph, clock: &Value, dir: &Path) -> Result<Val
                 "compared":checks,"host_changes":d["adaptation"],"scope":"Direct replacement; remaining register behavior, electrical timing and qualification open"}));
         }
     }
-    Ok(
-        json!({"configurations":setups,"direct_comparisons":comparisons,"search_nodes":search.visited,"node_limit":LIMIT,"truncated":search.truncated,
+    let mut result = json!({"configurations":setups,"direct_comparisons":comparisons,"search_nodes":search.visited,"node_limit":LIMIT,"truncated":search.truncated,
         "catalog_sha256":hash,"catalog_profiles":parts.iter().map(|d|json!({"part":d["part"],"source":d["source"],"class":d["class"],"silicon":d["silicon"],"max_gpio":d["max_gpio"],"model":d["resource"]["model"]})).collect::<Vec<_>>(),
-        "discrete_equivalence":"One wiring representative per permutation of independent, identical sampled counter contracts; part counts and lane capacity are preserved.","scope":"Enumerates listed counter channels, shared sample clock and individual sample registers; PWM-strobed PIO proposals place programs across available blocks; the five-cycle schedule uses one block. Search limits apply to discrete enumeration; model coverage does not establish global optimality."}),
-    )
+        "discrete_equivalence":"One wiring representative per permutation of independent, identical sampled counter contracts; part counts and lane capacity are preserved.","scope":"Enumerates listed counter channels, shared sample clock and individual sample registers; PWM-strobed PIO proposals place programs across available blocks; the five-cycle schedule uses one block. Search limits apply to discrete enumeration; model coverage does not establish global optimality."});
+    if !placement_failures.is_empty() {
+        result["integrated_placement_failures"] = json!(placement_failures);
+    }
+    Ok(result)
 }

@@ -169,7 +169,10 @@ pub(crate) fn wait_profile(dis: &crate::disassembly::Disassembly) -> Option<Valu
         .iter()
         .map(|pc| {
             let wait = p.implicit_waits.contains(pc) || p.barriers.contains(pc);
-            json!({"pc":pc,"retired_successors":p.code[pc].successors,"wait_for_quantum":wait,
+            let i=dis.instructions.iter().find(|i|i.address==*pc).expect("decoded program PC");
+            json!({"pc":pc,"opcode":i.opcode,"operands":i.operands,"retired_successors":p.code[pc].successors,"wait_for_quantum":wait,
+            "pad_effect_at_retirement":crate::timing::pad_update(i),
+            "while_stalled":wait.then_some("self-loop: external GPIO and snapped pad state can advance before retirement"),
             "retired_gpio_read":p.reads.contains(pc),"retired_pad_write":writes.contains(pc)})
         })
         .collect();

@@ -212,8 +212,13 @@ pub(crate) fn validate_event_timing(
     check_effects(i, &site(i), reset_event_mask_preserved)
 }
 pub(crate) fn writes_pad(i: &Instruction) -> bool {
-    let s = site(i);
-    s.effects.contains("gpio_data_write") || s.effects.contains("gpio_direction_write")
+    pad_update(i).is_some()
+}
+pub(crate) fn pad_update(i: &Instruction) -> Option<&'static str> {
+    site(i)
+        .effects
+        .into_iter()
+        .find(|s| matches!(*s, "gpio_data_write" | "gpio_direction_write"))
 }
 /// A phantom read of x20 stalls retirement but does not replace the
 /// instruction's architectural operation. All other effects still apply.

@@ -10,6 +10,13 @@ from pathlib import Path
 import re
 import subprocess
 
+def compare_digit(name, net, bus, drive):
+    assert (name(8),name(16)) == ("GND","3V3")
+    a,b=bus([10,12,13,15]),bus([9,11,14,1])
+    for op,ci,co in (("<",2,7),("==",3,6),(">",4,5)):
+        drive(name(co),f"({a} == {b}) ? {net(ci)} : ({a} {op} {b})")
+
+
 def miter(packages, mutate, state_width, publication_fault=False, aliases=None):
     top = ["module m(input clk, rst, input [31:0] x, output ok);",
            f"wire [{state_width-1}:0] ref_state; wire [31:0] expected,oe; bio_sampled ref0(clk,rst,1'b1,x,expected,oe,ref_state);",
@@ -39,10 +46,7 @@ def miter(packages, mutate, state_width, publication_fault=False, aliases=None):
         def bus(pins):
             return "{"+",".join(net(i) for i in reversed(pins))+"}"
         if part == "CD74HC85":
-            assert (name(8),name(16)) == ("GND","3V3")
-            a,b=bus([10,12,13,15]),bus([9,11,14,1])
-            for op,ci,co in (("<",2,7),("==",3,6),(">",4,5)):
-                drive(name(co),f"({a} == {b}) ? {net(ci)} : ({a} {op} {b})")
+            compare_digit(name, net, bus, drive)
         elif part == "CD74HC194":
             assert (name(1),name(8),name(11),name(16))==("reset_n","GND","sample","3V3")
             q=f"shift{len(top)}"

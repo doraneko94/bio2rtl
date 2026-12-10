@@ -362,9 +362,12 @@ pub(in crate::spec) fn configuration(
     parts: &[Value],
     clock: &Value,
     direct: Option<&str>,
+    diagnostics: &mut Vec<Value>,
 ) -> Option<Value> {
-    let mask = c.pad_enable?;
-    if mask == 0 || c.nets.len() > 256 {
+    if c.pad_enable.is_none_or(|mask| mask == 0) || c.nets.len() > 256 {
+        if direct.is_none() {
+            diagnostics.push(json!({"stage":"input contract","constant_output_enable":c.pad_enable,"word_nodes":c.nets.len(),"limit_word_nodes":256}));
+        }
         return None;
     }
     let cuts = partial
@@ -383,18 +386,26 @@ pub(in crate::spec) fn configuration(
             choices.push(BTreeMap::new());
         }
     }
+    let mut failures = Vec::new();
     for (index, choice) in choices.into_iter().enumerate() {
         let omitted: Vec<_> = cuts
             .keys()
             .filter(|k| !choice.contains_key(k))
             .copied()
             .collect();
-        if let Some(mut cfg) = place(c, parts, clock, direct, mask, choice) {
+        let mut stage = Value::Null;
+        if let Some(mut cfg) = place(c, parts, clock, direct, choice, &mut stage) {
             cfg["placement_search"] =
                 json!({"trials":index+1,"expanded_by_residual_instead":omitted});
             return Some(cfg);
         }
+        if direct.is_none() {
+            failures.push(
+                json!({"trial":index+1,"omitted_roots":omitted,"first_unclosed_stage":stage}),
+            );
+        }
     }
+    diagnostics.extend(failures);
     None
 }
 fn place<'a>(
@@ -402,9 +413,10 @@ fn place<'a>(
     parts: &'a [Value],
     clock: &Value,
     direct: Option<&str>,
-    mask: u32,
     cuts: BTreeMap<usize, &'a Value>,
+    stage: &mut Value,
 ) -> Option<Value> {
+    let mask = c.pad_enable?;
     let mut f = Fabric {
         graph: c,
         parts,
@@ -438,6 +450,7 @@ fn place<'a>(
         storage.clone_from(&counter_lanes);
     }
     for st in &c.storage {
+        *stage = json!({"operation":"state binding","word":st.word,"root":st.d,"nodes_visited":f.values.len(),"allocated_signals":f.plan.serial});
         if st.role == "pad_enable" {
             if st.initial != mask || st.variable_mask != 0 || c.nets[&st.d].fixed_ones != mask {
                 return None;
@@ -466,11 +479,13 @@ fn place<'a>(
         }
     }
     // Leaf sample pins outside the read mask were already replaced by rails.
+    *stage = json!({"operation":"pad boundary","input_bits":f.inputs,"output_enable":mask,"bound_outputs":f.plan.core.publication.len()});
     if f.inputs.iter().any(|&i| mask >> i & 1 != 0)
         || f.plan.core.publication.len() != mask.count_ones() as usize
     {
         return None;
     }
+    *stage = json!({"operation":"find a functional product or hierarchy"});
     if f.extra.is_empty() && f.used.is_empty() && f.plan.comparisons.is_empty() {
         return None;
     }
@@ -479,6 +494,7 @@ fn place<'a>(
             .into_iter()
             .filter(|(d, _)| !counter_lanes.contains_key(d)),
     );
+    *stage = json!({"operation":"bind residual register, selector and publication pins","visited_word_nodes":f.values.len(),"allocated_signals":f.plan.serial});
     let mut cfg = super::super::discrete_capture::bind(
         &f.plan.core,
         match direct {
@@ -508,6 +524,7 @@ fn place<'a>(
         package(device(parts, "cascaded_unsigned_compare")?, w, None)?;
     }
     let rows = cfg["assignments"].as_array_mut()?;
+    *stage = json!({"operation":"package count","required":rows.len(),"search_limit":64});
     if rows.len() > 64 {
         return None;
     }
@@ -519,6 +536,7 @@ fn place<'a>(
         }
     }
     let count = rows.len();
+    *stage = json!({"operation":"resolve numbered pins and unique drivers","packages":count});
     validate(rows, parts, &f.inputs, mask)?;
     cfg["external_components"][0]["quantity"] = json!(count);
     cfg["integrated_state_cells"] = json!(f.used);

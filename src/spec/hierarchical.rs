@@ -250,6 +250,64 @@ pub(super) fn configuration(c: &Circuits, parts: &[Value]) -> Option<Value> {
     )
 }
 
+/// A qualified-event guard may use old register words which already have a
+/// width in the verified event relation. Expose these physical boundary
+/// ports even when there is no single-sample program model.
+pub(super) fn event_predicates(rel: &Value, cmp: &Value) -> Option<Value> {
+    let states = rel["state"].as_array()?;
+    let comparator = |operand: &Value| -> Option<Bus> {
+        match operand[0].as_str()? {
+            "CONST" => {
+                let value = crate::event_dependencies::constant(operand).ok()??;
+                Some(
+                    (0..(32 - value.leading_zeros()).max(1))
+                        .map(|i| rail(value >> i & 1))
+                        .collect(),
+                )
+            }
+            "REG" => {
+                let id = operand[1].as_str()?;
+                let width = states.iter().find(|s| s["id"] == id)?["width"].as_u64()?;
+                (1..=32)
+                    .contains(&width)
+                    .then(|| (0..width).map(|i| format!("old_{id}_{i}")).collect())
+            }
+            _ => None,
+        }
+    };
+    let mut plan = Placement::default();
+    let mut outputs = Vec::new();
+    for guard in rel["predicates"].as_array()? {
+        let expr = &guard["expression"];
+        if expr[0] != "ULT" {
+            continue;
+        }
+        let (Some(a), Some(b)) = (comparator(&expr[1]), comparator(&expr[2])) else {
+            continue;
+        };
+        let ports = BTreeMap::from([("a".to_owned(), a), ("b".to_owned(), b)]);
+        let result = plan.lower(&json!(["ltu", "a", "b"]), &ports, Some(cmp), 3)?;
+        outputs.push(
+            json!({"predicate":guard["id"],"expression":expr,"operands":ports,"result":result[0]}),
+        );
+    }
+    if plan.comparisons.is_empty() {
+        return None;
+    }
+    let part = cmp["part"].as_str()?;
+    let count = plan.comparisons.len();
+    let rows: Vec<_> = plan.comparisons.into_iter().enumerate().map(|(i,pins)|
+        json!({"part":part,"unit":format!("{part}#{}", i+1),"role":"unsigned event predicate","pins":pins})
+    ).collect();
+    Some(
+        json!({"implementation":"Qualified event guard comparators","status":"PARTIAL MATCH",
+        "devices":{part:count},"assignments":rows,"event_predicate_ports":outputs,
+        "external_components":[{"part":"bypass capacitor","capacitance_nf":100,"quantity":count}],
+        "unassigned":["Old-state bus drivers, other guard expressions, event control, storage and pad data/OE publication."],
+        "qualification":"NOT_TESTED"}),
+    )
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
