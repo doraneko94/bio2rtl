@@ -1,0 +1,170 @@
+{
+  "assessment": {
+    "electrical": "NOT_TESTED",
+    "initialized_output_coverage": false,
+    "period_setting": "See frequency_selection.configured_source for the exact divider test",
+    "resources_assigned": false,
+    "sampled_semantics": false,
+    "semantic_scope": "Recovered digital event relation",
+    "startup": "UNVERIFIED",
+    "throughput_screen_eligible": false
+  },
+  "assignments": [
+    {
+      "part": "CD74HC85",
+      "pins": {
+        "1": "old_P06_3",
+        "10": "3V3",
+        "11": "old_P06_1",
+        "12": "3V3",
+        "13": "3V3",
+        "14": "old_P06_2",
+        "15": "GND",
+        "16": "3V3",
+        "2": "GND",
+        "3": "3V3",
+        "4": "GND",
+        "5": "expanded3",
+        "6": "expanded2",
+        "7": "expanded1",
+        "8": "GND",
+        "9": "old_P06_0"
+      },
+      "role": "unsigned event predicate",
+      "unit": "CD74HC85#1"
+    },
+    {
+      "part": "CD74HC85",
+      "pins": {
+        "1": "GND",
+        "10": "old_P13_0",
+        "11": "3V3",
+        "12": "old_P13_1",
+        "13": "GND",
+        "14": "GND",
+        "15": "GND",
+        "16": "3V3",
+        "2": "GND",
+        "3": "3V3",
+        "4": "GND",
+        "5": "expanded6",
+        "6": "expanded5",
+        "7": "expanded4",
+        "8": "GND",
+        "9": "GND"
+      },
+      "role": "unsigned event predicate",
+      "unit": "CD74HC85#2"
+    },
+    {
+      "part": "CD74HC85",
+      "pins": {
+        "1": "GND",
+        "10": "old_P14_0",
+        "11": "3V3",
+        "12": "old_P14_1",
+        "13": "GND",
+        "14": "GND",
+        "15": "GND",
+        "16": "3V3",
+        "2": "GND",
+        "3": "3V3",
+        "4": "GND",
+        "5": "expanded9",
+        "6": "expanded8",
+        "7": "expanded7",
+        "8": "GND",
+        "9": "GND"
+      },
+      "role": "unsigned event predicate",
+      "unit": "CD74HC85#3"
+    }
+  ],
+  "devices": {
+    "CD74HC85": 3
+  },
+  "event_predicate_ports": [
+    {
+      "expression": [
+        "ULT",
+        [
+          "CONST",
+          7
+        ],
+        [
+          "REG",
+          "P06"
+        ]
+      ],
+      "operands": {
+        "a": [
+          "3V3",
+          "3V3",
+          "3V3"
+        ],
+        "b": [
+          "old_P06_0",
+          "old_P06_1",
+          "old_P06_2",
+          "old_P06_3"
+        ]
+      },
+      "predicate": "B030",
+      "result": "expanded1"
+    },
+    {
+      "expression": [
+        "ULT",
+        [
+          "REG",
+          "P13"
+        ],
+        [
+          "CONST",
+          2
+        ]
+      ],
+      "operands": {
+        "a": [
+          "old_P13_0",
+          "old_P13_1"
+        ],
+        "b": [
+          "GND",
+          "3V3"
+        ]
+      },
+      "predicate": "B032",
+      "result": "expanded4"
+    },
+    {
+      "expression": [
+        "ULT",
+        [
+          "REG",
+          "P14"
+        ],
+        [
+          "CONST",
+          2
+        ]
+      ],
+      "operands": {
+        "a": [
+          "old_P14_0",
+          "old_P14_1"
+        ],
+        "b": [
+          "GND",
+          "3V3"
+        ]
+      },
+      "predicate": "B033",
+      "result": "expanded7"
+    }
+  ],
+  "machine_sha256": "f3fd2af98a72a9fe0a6e023d137071927e122db3f9a99fe921aaad1558162f37",
+  "unassigned": [
+    "Old-state bus drivers, other guard expressions, event control, storage and pad data/OE publication."
+  ]
+}

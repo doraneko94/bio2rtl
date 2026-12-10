@@ -394,9 +394,33 @@
         "part": "CD74HC85",
         "silicon": null,
         "source": "https://www.ti.com/lit/ds/symlink/cd74hc85.pdf"
+      },
+      {
+        "class": "fixed-function",
+        "max_gpio": null,
+        "model": "binary_full_adder",
+        "part": "CD74HC283",
+        "silicon": null,
+        "source": "https://www.ti.com/lit/ds/symlink/cd74hc283.pdf"
+      },
+      {
+        "class": "fixed-function",
+        "max_gpio": null,
+        "model": "synchronous_binary_counter",
+        "part": "SN74HC163",
+        "silicon": null,
+        "source": "https://www.ti.com/lit/ds/symlink/sn74hc163.pdf"
+      },
+      {
+        "class": "fixed-function",
+        "max_gpio": null,
+        "model": "bidirectional_shift_register",
+        "part": "CD74HC194",
+        "silicon": null,
+        "source": "https://www.ti.com/lit/ds/symlink/cd74hc194.pdf"
       }
     ],
-    "catalog_sha256": "d9f3e973677ff2ba7c98066addbc074fa4ec34a552b33438e249e63d6c89199c",
+    "catalog_sha256": "d157bd44875de1e85573434e3a189ce1360a01d876e72e1c39d84937a6dfa351",
     "configurations": [
       {
         "assessment": {
@@ -3092,6 +3116,1406 @@
       {
         "assessment": {
           "electrical": "NOT_TESTED",
+          "initialized_output_coverage": true,
+          "period_setting": "See frequency_selection.configured_source for the exact divider test",
+          "resources_assigned": true,
+          "sampled_semantics": true,
+          "semantic_scope": "Quantum sample transfer",
+          "startup": "UNVERIFIED",
+          "throughput_screen_eligible": true
+        },
+        "assignments": [
+          {
+            "part": "SN74LV157A",
+            "pins": {
+              "1": "GPIO0",
+              "10": "GND",
+              "11": "GND",
+              "12": "NC",
+              "13": "GND",
+              "14": "GND",
+              "15": "GND",
+              "16": "3V3",
+              "2": "3V3",
+              "3": "GND",
+              "4": "expanded1",
+              "5": "GND",
+              "6": "GND",
+              "7": "NC",
+              "8": "GND",
+              "9": "NC"
+            },
+            "role": "shared select",
+            "unit": "SN74LV157A#1"
+          },
+          {
+            "part": "SN74LV157A",
+            "pins": {
+              "1": "GPIO1",
+              "10": "GND",
+              "11": "GND",
+              "12": "NC",
+              "13": "GND",
+              "14": "GND",
+              "15": "GND",
+              "16": "3V3",
+              "2": "3V3",
+              "3": "GND",
+              "4": "expanded3",
+              "5": "GND",
+              "6": "GND",
+              "7": "NC",
+              "8": "GND",
+              "9": "NC"
+            },
+            "role": "shared select",
+            "unit": "SN74LV157A#2"
+          },
+          {
+            "part": "SN74LV157A",
+            "pins": {
+              "1": "expanded3",
+              "10": "GND",
+              "11": "GND",
+              "12": "NC",
+              "13": "GND",
+              "14": "GND",
+              "15": "GND",
+              "16": "3V3",
+              "2": "GND",
+              "3": "reset_n",
+              "4": "expanded4",
+              "5": "GND",
+              "6": "GND",
+              "7": "NC",
+              "8": "GND",
+              "9": "NC"
+            },
+            "role": "shared select",
+            "unit": "SN74LV157A#3"
+          },
+          {
+            "part": "SN74LV157A",
+            "pins": {
+              "1": "expanded7",
+              "10": "GND",
+              "11": "GND",
+              "12": "NC",
+              "13": "GND",
+              "14": "GND",
+              "15": "GND",
+              "16": "3V3",
+              "2": "expanded2",
+              "3": "GND",
+              "4": "expanded8",
+              "5": "GND",
+              "6": "GND",
+              "7": "NC",
+              "8": "GND",
+              "9": "NC"
+            },
+            "role": "shared select",
+            "unit": "SN74LV157A#4"
+          },
+          {
+            "part": "SN74LV157A",
+            "pins": {
+              "1": "state10b4",
+              "10": "GND",
+              "11": "GND",
+              "12": "NC",
+              "13": "GND",
+              "14": "GND",
+              "15": "GND",
+              "16": "3V3",
+              "2": "GND",
+              "3": "expanded5",
+              "4": "expanded7",
+              "5": "GND",
+              "6": "GND",
+              "7": "NC",
+              "8": "GND",
+              "9": "NC"
+            },
+            "role": "shared select",
+            "unit": "SN74LV157A#5"
+          },
+          {
+            "part": "SN74LV157A",
+            "pins": {
+              "1": "state12b0",
+              "10": "GND",
+              "11": "GND",
+              "12": "NC",
+              "13": "GND",
+              "14": "GND",
+              "15": "GND",
+              "16": "3V3",
+              "2": "GND",
+              "3": "expanded1",
+              "4": "expanded2",
+              "5": "GND",
+              "6": "GND",
+              "7": "NC",
+              "8": "GND",
+              "9": "NC"
+            },
+            "role": "shared select",
+            "unit": "SN74LV157A#6"
+          },
+          {
+            "part": "SN74LV273A",
+            "pins": {
+              "1": "reset_n",
+              "10": "GND",
+              "11": "sample",
+              "12": "NC",
+              "13": "GND",
+              "14": "GND",
+              "15": "NC",
+              "16": "NC",
+              "17": "GND",
+              "18": "GND",
+              "19": "NC",
+              "2": "state12b0",
+              "20": "3V3",
+              "3": "GPIO0",
+              "4": "GND",
+              "5": "NC",
+              "6": "NC",
+              "7": "GND",
+              "8": "GND",
+              "9": "NC"
+            },
+            "role": "sample history and retained data",
+            "unit": "SN74LV273A#1"
+          },
+          {
+            "part": "SN74LVC574A",
+            "pins": {
+              "1": "disable",
+              "10": "GND",
+              "11": "sample",
+              "12": "NC",
+              "13": "NC",
+              "14": "NC",
+              "15": "GPIO20",
+              "16": "GPIO19",
+              "17": "GPIO18",
+              "18": "GPIO17",
+              "19": "GPIO16",
+              "2": "state10b0",
+              "20": "3V3",
+              "3": "state10b1",
+              "4": "state10b2",
+              "5": "state10b3",
+              "6": "state10b4",
+              "7": "GND",
+              "8": "GND",
+              "9": "GND"
+            },
+            "role": "publish previous sample",
+            "unit": "SN74LVC574A#1"
+          },
+          {
+            "part": "SN74LVC1G74",
+            "pins": {
+              "1": "sample",
+              "2": "3V3",
+              "3": "disable",
+              "4": "GND",
+              "5": "NC",
+              "6": "reset_n",
+              "7": "3V3",
+              "8": "3V3"
+            },
+            "role": "drive after first sample",
+            "unit": "SN74LVC1G74#1"
+          },
+          {
+            "part": "LTC6900",
+            "pins": {
+              "1": "3V3",
+              "2": "GND",
+              "3": "rset",
+              "4": "3V3",
+              "5": "sample"
+            },
+            "role": "sample timebase",
+            "unit": "LTC6900#1"
+          },
+          {
+            "part": "MCP100T-300I/TT",
+            "pins": {
+              "1": "reset_n",
+              "2": "3V3",
+              "3": "GND"
+            },
+            "role": "power-on reset",
+            "unit": "MCP100T-300I/TT#1"
+          },
+          {
+            "first_lane_in_cascade": 0,
+            "part": "SN74HC163",
+            "pins": {
+              "1": "expanded4",
+              "10": "3V3",
+              "11": "state10b3",
+              "12": "state10b2",
+              "13": "state10b1",
+              "14": "state10b0",
+              "15": "expanded5",
+              "16": "3V3",
+              "2": "sample",
+              "3": "GND",
+              "4": "GND",
+              "5": "GND",
+              "6": "GND",
+              "7": "expanded8",
+              "8": "GND",
+              "9": "3V3"
+            },
+            "role": "synchronous_binary_counter",
+            "root": 32,
+            "unit": "SN74HC163#1"
+          },
+          {
+            "first_lane_in_cascade": 4,
+            "part": "SN74HC163",
+            "pins": {
+              "1": "expanded4",
+              "10": "expanded5",
+              "11": "NC",
+              "12": "NC",
+              "13": "NC",
+              "14": "state10b4",
+              "15": "expanded6",
+              "16": "3V3",
+              "2": "sample",
+              "3": "GND",
+              "4": "GND",
+              "5": "GND",
+              "6": "GND",
+              "7": "expanded8",
+              "8": "GND",
+              "9": "3V3"
+            },
+            "role": "synchronous_binary_counter",
+            "root": 32,
+            "unit": "SN74HC163#2"
+          }
+        ],
+        "board_parts": {
+          "885012206046": 13,
+          "LTC6900": 1,
+          "MCP100T-300I/TT": 1,
+          "RC0603FR-0720KL": 1,
+          "SN74HC163": 2,
+          "SN74LV157A": 6,
+          "SN74LV273A": 1,
+          "SN74LVC1G74": 1,
+          "SN74LVC574A": 1
+        },
+        "chip_count": 13,
+        "conditions": [
+          "Regulated 3.3 V. Reset release must meet recovery/removal or be synchronized on the carrier.",
+          "Input aperture includes combinational edge and mux propagation, plus D setup/hold. Check fanout, clock skew, output-enable skew and pad load.",
+          "The resistor sets a nominal frequency; independent clocks have no guaranteed phase relationship."
+        ],
+        "cpu_interventions_after_start": 0,
+        "decision_scope": "This configuration and these modeled modes only",
+        "devices": {
+          "LTC6900": 1,
+          "MCP100T-300I/TT": 1,
+          "SN74HC163": 2,
+          "SN74LV157A": 6,
+          "SN74LV273A": 1,
+          "SN74LVC1G74": 1,
+          "SN74LVC574A": 1
+        },
+        "external_components": [
+          {
+            "capacitance_nf": 100,
+            "from": "3V3",
+            "location": "one at each IC",
+            "part": "bypass capacitor",
+            "quantity": 13,
+            "to": "GND"
+          },
+          {
+            "from": "3V3",
+            "ohms": 20000,
+            "part": "RSET",
+            "quantity": 1,
+            "to": "rset"
+          }
+        ],
+        "guaranteed_pad_rate_hz": null,
+        "implementation": "Synchronous counter with wired residual logic",
+        "integrated_state_cells": [
+          {
+            "cell": "event_saturating_up",
+            "enable": "expanded8",
+            "event": [
+              "expanded2"
+            ],
+            "q": [
+              "state10b0",
+              "state10b1",
+              "state10b2",
+              "state10b3",
+              "state10b4"
+            ],
+            "root": 32,
+            "sample": "sample",
+            "state_word": 10,
+            "synchronous_clear_n": "expanded4"
+          }
+        ],
+        "logical_scope": "Observable state closure, registered previous-value publication and startup output enable. Compare after reset at settled sample boundaries.",
+        "package_nets": {
+          "3V3": [
+            "LTC6900#1.1",
+            "LTC6900#1.4",
+            "MCP100T-300I/TT#1.2",
+            "SN74HC163#1.10",
+            "SN74HC163#1.16",
+            "SN74HC163#1.9",
+            "SN74HC163#2.16",
+            "SN74HC163#2.9",
+            "SN74LV157A#1.16",
+            "SN74LV157A#1.2",
+            "SN74LV157A#2.16",
+            "SN74LV157A#2.2",
+            "SN74LV157A#3.16",
+            "SN74LV157A#4.16",
+            "SN74LV157A#5.16",
+            "SN74LV157A#6.16",
+            "SN74LV273A#1.20",
+            "SN74LVC1G74#1.2",
+            "SN74LVC1G74#1.7",
+            "SN74LVC1G74#1.8",
+            "SN74LVC574A#1.20"
+          ],
+          "GND": [
+            "LTC6900#1.2",
+            "MCP100T-300I/TT#1.3",
+            "SN74HC163#1.3",
+            "SN74HC163#1.4",
+            "SN74HC163#1.5",
+            "SN74HC163#1.6",
+            "SN74HC163#1.8",
+            "SN74HC163#2.3",
+            "SN74HC163#2.4",
+            "SN74HC163#2.5",
+            "SN74HC163#2.6",
+            "SN74HC163#2.8",
+            "SN74LV157A#1.10",
+            "SN74LV157A#1.11",
+            "SN74LV157A#1.13",
+            "SN74LV157A#1.14",
+            "SN74LV157A#1.15",
+            "SN74LV157A#1.3",
+            "SN74LV157A#1.5",
+            "SN74LV157A#1.6",
+            "SN74LV157A#1.8",
+            "SN74LV157A#2.10",
+            "SN74LV157A#2.11",
+            "SN74LV157A#2.13",
+            "SN74LV157A#2.14",
+            "SN74LV157A#2.15",
+            "SN74LV157A#2.3",
+            "SN74LV157A#2.5",
+            "SN74LV157A#2.6",
+            "SN74LV157A#2.8",
+            "SN74LV157A#3.10",
+            "SN74LV157A#3.11",
+            "SN74LV157A#3.13",
+            "SN74LV157A#3.14",
+            "SN74LV157A#3.15",
+            "SN74LV157A#3.2",
+            "SN74LV157A#3.5",
+            "SN74LV157A#3.6",
+            "SN74LV157A#3.8",
+            "SN74LV157A#4.10",
+            "SN74LV157A#4.11",
+            "SN74LV157A#4.13",
+            "SN74LV157A#4.14",
+            "SN74LV157A#4.15",
+            "SN74LV157A#4.3",
+            "SN74LV157A#4.5",
+            "SN74LV157A#4.6",
+            "SN74LV157A#4.8",
+            "SN74LV157A#5.10",
+            "SN74LV157A#5.11",
+            "SN74LV157A#5.13",
+            "SN74LV157A#5.14",
+            "SN74LV157A#5.15",
+            "SN74LV157A#5.2",
+            "SN74LV157A#5.5",
+            "SN74LV157A#5.6",
+            "SN74LV157A#5.8",
+            "SN74LV157A#6.10",
+            "SN74LV157A#6.11",
+            "SN74LV157A#6.13",
+            "SN74LV157A#6.14",
+            "SN74LV157A#6.15",
+            "SN74LV157A#6.2",
+            "SN74LV157A#6.5",
+            "SN74LV157A#6.6",
+            "SN74LV157A#6.8",
+            "SN74LV273A#1.10",
+            "SN74LV273A#1.13",
+            "SN74LV273A#1.14",
+            "SN74LV273A#1.17",
+            "SN74LV273A#1.18",
+            "SN74LV273A#1.4",
+            "SN74LV273A#1.7",
+            "SN74LV273A#1.8",
+            "SN74LVC1G74#1.4",
+            "SN74LVC574A#1.10",
+            "SN74LVC574A#1.7",
+            "SN74LVC574A#1.8",
+            "SN74LVC574A#1.9"
+          ],
+          "GPIO0": [
+            "SN74LV157A#1.1",
+            "SN74LV273A#1.3"
+          ],
+          "GPIO1": [
+            "SN74LV157A#2.1"
+          ],
+          "GPIO16": [
+            "SN74LVC574A#1.19"
+          ],
+          "GPIO17": [
+            "SN74LVC574A#1.18"
+          ],
+          "GPIO18": [
+            "SN74LVC574A#1.17"
+          ],
+          "GPIO19": [
+            "SN74LVC574A#1.16"
+          ],
+          "GPIO20": [
+            "SN74LVC574A#1.15"
+          ],
+          "disable": [
+            "SN74LVC1G74#1.3",
+            "SN74LVC574A#1.1"
+          ],
+          "expanded1": [
+            "SN74LV157A#1.4",
+            "SN74LV157A#6.3"
+          ],
+          "expanded2": [
+            "SN74LV157A#4.2",
+            "SN74LV157A#6.4"
+          ],
+          "expanded3": [
+            "SN74LV157A#2.4",
+            "SN74LV157A#3.1"
+          ],
+          "expanded4": [
+            "SN74HC163#1.1",
+            "SN74HC163#2.1",
+            "SN74LV157A#3.4"
+          ],
+          "expanded5": [
+            "SN74HC163#1.15",
+            "SN74HC163#2.10",
+            "SN74LV157A#5.3"
+          ],
+          "expanded6": [
+            "SN74HC163#2.15"
+          ],
+          "expanded7": [
+            "SN74LV157A#4.1",
+            "SN74LV157A#5.4"
+          ],
+          "expanded8": [
+            "SN74HC163#1.7",
+            "SN74HC163#2.7",
+            "SN74LV157A#4.4"
+          ],
+          "reset_n": [
+            "MCP100T-300I/TT#1.1",
+            "SN74LV157A#3.3",
+            "SN74LV273A#1.1",
+            "SN74LVC1G74#1.6"
+          ],
+          "rset": [
+            "LTC6900#1.3"
+          ],
+          "sample": [
+            "LTC6900#1.5",
+            "SN74HC163#1.2",
+            "SN74HC163#2.2",
+            "SN74LV273A#1.11",
+            "SN74LVC1G74#1.1",
+            "SN74LVC574A#1.11"
+          ],
+          "state10b0": [
+            "SN74HC163#1.14",
+            "SN74LVC574A#1.2"
+          ],
+          "state10b1": [
+            "SN74HC163#1.13",
+            "SN74LVC574A#1.3"
+          ],
+          "state10b2": [
+            "SN74HC163#1.12",
+            "SN74LVC574A#1.4"
+          ],
+          "state10b3": [
+            "SN74HC163#1.11",
+            "SN74LVC574A#1.5"
+          ],
+          "state10b4": [
+            "SN74HC163#2.14",
+            "SN74LV157A#5.1",
+            "SN74LVC574A#1.6"
+          ],
+          "state12b0": [
+            "SN74LV157A#6.1",
+            "SN74LV273A#1.2"
+          ]
+        },
+        "package_paths": {
+          "reason": "unsupported clock or package arc: synchronous_binary_counter",
+          "status": "UNKNOWN"
+        },
+        "placement_search": {
+          "expanded_by_residual_instead": [],
+          "trials": 1
+        },
+        "qualification": "NOT_TESTED",
+        "residual_word_nets": [
+          0,
+          1,
+          2,
+          12,
+          14,
+          20,
+          21,
+          22,
+          23,
+          25,
+          28,
+          32,
+          36,
+          37,
+          38,
+          39,
+          41,
+          43,
+          44,
+          48
+        ],
+        "shared_registers": {
+          "state16b16": "state10b0",
+          "state16b17": "state10b1",
+          "state16b18": "state10b2",
+          "state16b19": "state10b3",
+          "state16b20": "state10b4"
+        },
+        "status": "PARTIAL MATCH",
+        "timing": {
+          "nominal_hz": {
+            "denominator": 1,
+            "numerator": 100000
+          },
+          "nominal_rate_family": {
+            "K": 200000000000,
+            "R_ohm": [
+              20000,
+              400000
+            ],
+            "dividers": [
+              {
+                "factor": 100,
+                "min_half_cycle_percent": 49,
+                "pin": "V+"
+              },
+              {
+                "factor": 10,
+                "min_half_cycle_percent": 49,
+                "pin": "open"
+              },
+              {
+                "factor": 1,
+                "min_half_cycle_percent": 45,
+                "pin": "GND"
+              }
+            ],
+            "formula_hz": "K / (DIV * R_ohm)",
+            "scope": "Nominal resistor tuning only; downstream setup and propagation further limit the assembly."
+          },
+          "origin": "candidate operating point; original clock unspecified",
+          "role": "sample timebase",
+          "settings": {
+            "DIV": "V+",
+            "SET_to_Vplus_ohm": 20000,
+            "bypass": "V+ to GND per datasheet",
+            "divider": 100
+          },
+          "tolerance": "Nominal frequency only; resistor availability, tolerance, oscillator error and startup must meet the application contract.",
+          "unit": "LTC6900#1"
+        },
+        "unassigned": []
+      },
+      {
+        "assessment": {
+          "electrical": "NOT_TESTED",
+          "initialized_output_coverage": true,
+          "period_setting": "See frequency_selection.configured_source for the exact divider test",
+          "resources_assigned": true,
+          "sampled_semantics": true,
+          "semantic_scope": "Quantum sample transfer",
+          "startup": "UNVERIFIED",
+          "throughput_screen_eligible": true
+        },
+        "assignments": [
+          {
+            "part": "SN74LV157A",
+            "pins": {
+              "1": "GPIO0",
+              "10": "GND",
+              "11": "GND",
+              "12": "NC",
+              "13": "GND",
+              "14": "GND",
+              "15": "GND",
+              "16": "3V3",
+              "2": "3V3",
+              "3": "GND",
+              "4": "expanded9",
+              "5": "GND",
+              "6": "GND",
+              "7": "NC",
+              "8": "GND",
+              "9": "NC"
+            },
+            "role": "shared select",
+            "unit": "SN74LV157A#1"
+          },
+          {
+            "part": "SN74LV157A",
+            "pins": {
+              "1": "GPIO1",
+              "10": "GND",
+              "11": "GND",
+              "12": "NC",
+              "13": "GND",
+              "14": "GND",
+              "15": "GND",
+              "16": "3V3",
+              "2": "3V3",
+              "3": "GND",
+              "4": "expanded1",
+              "5": "GND",
+              "6": "GND",
+              "7": "NC",
+              "8": "GND",
+              "9": "NC"
+            },
+            "role": "shared select",
+            "unit": "SN74LV157A#2"
+          },
+          {
+            "part": "SN74LV157A",
+            "pins": {
+              "1": "expanded1",
+              "10": "expanded13",
+              "11": "GND",
+              "12": "expanded20",
+              "13": "expanded14",
+              "14": "GND",
+              "15": "GND",
+              "16": "3V3",
+              "2": "GND",
+              "3": "expanded11",
+              "4": "expanded17",
+              "5": "GND",
+              "6": "expanded12",
+              "7": "expanded18",
+              "8": "GND",
+              "9": "expanded19"
+            },
+            "role": "shared select",
+            "unit": "SN74LV157A#3"
+          },
+          {
+            "part": "SN74LV157A",
+            "pins": {
+              "1": "expanded1",
+              "10": "GND",
+              "11": "GND",
+              "12": "NC",
+              "13": "GND",
+              "14": "GND",
+              "15": "GND",
+              "16": "3V3",
+              "2": "GND",
+              "3": "expanded16",
+              "4": "expanded21",
+              "5": "GND",
+              "6": "GND",
+              "7": "NC",
+              "8": "GND",
+              "9": "NC"
+            },
+            "role": "shared select",
+            "unit": "SN74LV157A#4"
+          },
+          {
+            "part": "SN74LV157A",
+            "pins": {
+              "1": "expanded8",
+              "10": "GND",
+              "11": "GND",
+              "12": "NC",
+              "13": "GND",
+              "14": "GND",
+              "15": "GND",
+              "16": "3V3",
+              "2": "GND",
+              "3": "expanded9",
+              "4": "expanded10",
+              "5": "GND",
+              "6": "GND",
+              "7": "NC",
+              "8": "GND",
+              "9": "NC"
+            },
+            "role": "shared select",
+            "unit": "SN74LV157A#5"
+          },
+          {
+            "part": "SN74LV157A",
+            "pins": {
+              "1": "state12b0",
+              "10": "GND",
+              "11": "GND",
+              "12": "NC",
+              "13": "GND",
+              "14": "GND",
+              "15": "GND",
+              "16": "3V3",
+              "2": "GND",
+              "3": "expanded5",
+              "4": "expanded8",
+              "5": "GND",
+              "6": "GND",
+              "7": "NC",
+              "8": "GND",
+              "9": "NC"
+            },
+            "role": "shared select",
+            "unit": "SN74LV157A#6"
+          },
+          {
+            "part": "SN74LV273A",
+            "pins": {
+              "1": "reset_n",
+              "10": "GND",
+              "11": "sample",
+              "12": "state10b3",
+              "13": "expanded20",
+              "14": "expanded21",
+              "15": "state10b4",
+              "16": "NC",
+              "17": "GND",
+              "18": "GND",
+              "19": "NC",
+              "2": "state12b0",
+              "20": "3V3",
+              "3": "GPIO0",
+              "4": "expanded17",
+              "5": "state10b0",
+              "6": "state10b1",
+              "7": "expanded18",
+              "8": "expanded19",
+              "9": "state10b2"
+            },
+            "role": "sample history and retained data",
+            "unit": "SN74LV273A#1"
+          },
+          {
+            "part": "SN74LVC574A",
+            "pins": {
+              "1": "disable",
+              "10": "GND",
+              "11": "sample",
+              "12": "NC",
+              "13": "NC",
+              "14": "NC",
+              "15": "GPIO20",
+              "16": "GPIO19",
+              "17": "GPIO18",
+              "18": "GPIO17",
+              "19": "GPIO16",
+              "2": "state10b0",
+              "20": "3V3",
+              "3": "state10b1",
+              "4": "state10b2",
+              "5": "state10b3",
+              "6": "state10b4",
+              "7": "GND",
+              "8": "GND",
+              "9": "GND"
+            },
+            "role": "publish previous sample",
+            "unit": "SN74LVC574A#1"
+          },
+          {
+            "part": "SN74LVC1G74",
+            "pins": {
+              "1": "sample",
+              "2": "3V3",
+              "3": "disable",
+              "4": "GND",
+              "5": "NC",
+              "6": "reset_n",
+              "7": "3V3",
+              "8": "3V3"
+            },
+            "role": "drive after first sample",
+            "unit": "SN74LVC1G74#1"
+          },
+          {
+            "part": "LTC6900",
+            "pins": {
+              "1": "3V3",
+              "2": "GND",
+              "3": "rset",
+              "4": "3V3",
+              "5": "sample"
+            },
+            "role": "sample timebase",
+            "unit": "LTC6900#1"
+          },
+          {
+            "part": "MCP100T-300I/TT",
+            "pins": {
+              "1": "reset_n",
+              "2": "3V3",
+              "3": "GND"
+            },
+            "role": "power-on reset",
+            "unit": "MCP100T-300I/TT#1"
+          },
+          {
+            "first_lane_in_cascade": 0,
+            "part": "CD74HC283",
+            "pins": {
+              "1": "expanded12",
+              "10": "expanded14",
+              "11": "GND",
+              "12": "state10b3",
+              "13": "expanded13",
+              "14": "state10b2",
+              "15": "GND",
+              "16": "3V3",
+              "2": "GND",
+              "3": "state10b1",
+              "4": "expanded11",
+              "5": "state10b0",
+              "6": "expanded10",
+              "7": "GND",
+              "8": "GND",
+              "9": "expanded15"
+            },
+            "role": "binary_full_adder",
+            "root": 31,
+            "unit": "CD74HC283#1"
+          },
+          {
+            "first_lane_in_cascade": 4,
+            "part": "CD74HC283",
+            "pins": {
+              "1": "NC",
+              "10": "NC",
+              "11": "GND",
+              "12": "GND",
+              "13": "NC",
+              "14": "GND",
+              "15": "GND",
+              "16": "3V3",
+              "2": "GND",
+              "3": "GND",
+              "4": "expanded16",
+              "5": "state10b4",
+              "6": "GND",
+              "7": "expanded15",
+              "8": "GND",
+              "9": "NC"
+            },
+            "role": "binary_full_adder",
+            "root": 31,
+            "unit": "CD74HC283#2"
+          },
+          {
+            "part": "CD74HC85",
+            "pins": {
+              "1": "3V3",
+              "10": "state10b0",
+              "11": "3V3",
+              "12": "state10b1",
+              "13": "state10b2",
+              "14": "3V3",
+              "15": "state10b3",
+              "16": "3V3",
+              "2": "GND",
+              "3": "3V3",
+              "4": "GND",
+              "5": "expanded4",
+              "6": "expanded3",
+              "7": "expanded2",
+              "8": "GND",
+              "9": "3V3"
+            },
+            "role": "cascaded_unsigned_compare",
+            "unit": "CD74HC85#1"
+          },
+          {
+            "part": "CD74HC85",
+            "pins": {
+              "1": "GND",
+              "10": "state10b4",
+              "11": "GND",
+              "12": "GND",
+              "13": "GND",
+              "14": "GND",
+              "15": "GND",
+              "16": "3V3",
+              "2": "expanded2",
+              "3": "expanded3",
+              "4": "expanded4",
+              "5": "expanded7",
+              "6": "expanded6",
+              "7": "expanded5",
+              "8": "GND",
+              "9": "3V3"
+            },
+            "role": "cascaded_unsigned_compare",
+            "unit": "CD74HC85#2"
+          }
+        ],
+        "board_parts": {
+          "885012206046": 15,
+          "CD74HC283": 2,
+          "CD74HC85": 2,
+          "LTC6900": 1,
+          "MCP100T-300I/TT": 1,
+          "RC0603FR-0720KL": 1,
+          "SN74LV157A": 6,
+          "SN74LV273A": 1,
+          "SN74LVC1G74": 1,
+          "SN74LVC574A": 1
+        },
+        "chip_count": 15,
+        "conditions": [
+          "Regulated 3.3 V. Reset release must meet recovery/removal or be synchronized on the carrier.",
+          "Input aperture includes combinational edge and mux propagation, plus D setup/hold. Check fanout, clock skew, output-enable skew and pad load.",
+          "The resistor sets a nominal frequency; independent clocks have no guaranteed phase relationship."
+        ],
+        "cpu_interventions_after_start": 0,
+        "decision_scope": "This configuration and these modeled modes only",
+        "devices": {
+          "CD74HC283": 2,
+          "CD74HC85": 2,
+          "LTC6900": 1,
+          "MCP100T-300I/TT": 1,
+          "SN74LV157A": 6,
+          "SN74LV273A": 1,
+          "SN74LVC1G74": 1,
+          "SN74LVC574A": 1
+        },
+        "external_components": [
+          {
+            "capacitance_nf": 100,
+            "from": "3V3",
+            "location": "one at each IC",
+            "part": "bypass capacitor",
+            "quantity": 15,
+            "to": "GND"
+          },
+          {
+            "from": "3V3",
+            "ohms": 20000,
+            "part": "RSET",
+            "quantity": 1,
+            "to": "rset"
+          }
+        ],
+        "guaranteed_pad_rate_hz": null,
+        "implementation": "Functional cells with wired residual logic",
+        "integrated_state_cells": [],
+        "logical_scope": "Observable state closure, registered previous-value publication and startup output enable. Compare after reset at settled sample boundaries.",
+        "package_nets": {
+          "3V3": [
+            "CD74HC283#1.16",
+            "CD74HC283#2.16",
+            "CD74HC85#1.1",
+            "CD74HC85#1.11",
+            "CD74HC85#1.14",
+            "CD74HC85#1.16",
+            "CD74HC85#1.3",
+            "CD74HC85#1.9",
+            "CD74HC85#2.16",
+            "CD74HC85#2.9",
+            "LTC6900#1.1",
+            "LTC6900#1.4",
+            "MCP100T-300I/TT#1.2",
+            "SN74LV157A#1.16",
+            "SN74LV157A#1.2",
+            "SN74LV157A#2.16",
+            "SN74LV157A#2.2",
+            "SN74LV157A#3.16",
+            "SN74LV157A#4.16",
+            "SN74LV157A#5.16",
+            "SN74LV157A#6.16",
+            "SN74LV273A#1.20",
+            "SN74LVC1G74#1.2",
+            "SN74LVC1G74#1.7",
+            "SN74LVC1G74#1.8",
+            "SN74LVC574A#1.20"
+          ],
+          "GND": [
+            "CD74HC283#1.11",
+            "CD74HC283#1.15",
+            "CD74HC283#1.2",
+            "CD74HC283#1.7",
+            "CD74HC283#1.8",
+            "CD74HC283#2.11",
+            "CD74HC283#2.12",
+            "CD74HC283#2.14",
+            "CD74HC283#2.15",
+            "CD74HC283#2.2",
+            "CD74HC283#2.3",
+            "CD74HC283#2.6",
+            "CD74HC283#2.8",
+            "CD74HC85#1.2",
+            "CD74HC85#1.4",
+            "CD74HC85#1.8",
+            "CD74HC85#2.1",
+            "CD74HC85#2.11",
+            "CD74HC85#2.12",
+            "CD74HC85#2.13",
+            "CD74HC85#2.14",
+            "CD74HC85#2.15",
+            "CD74HC85#2.8",
+            "LTC6900#1.2",
+            "MCP100T-300I/TT#1.3",
+            "SN74LV157A#1.10",
+            "SN74LV157A#1.11",
+            "SN74LV157A#1.13",
+            "SN74LV157A#1.14",
+            "SN74LV157A#1.15",
+            "SN74LV157A#1.3",
+            "SN74LV157A#1.5",
+            "SN74LV157A#1.6",
+            "SN74LV157A#1.8",
+            "SN74LV157A#2.10",
+            "SN74LV157A#2.11",
+            "SN74LV157A#2.13",
+            "SN74LV157A#2.14",
+            "SN74LV157A#2.15",
+            "SN74LV157A#2.3",
+            "SN74LV157A#2.5",
+            "SN74LV157A#2.6",
+            "SN74LV157A#2.8",
+            "SN74LV157A#3.11",
+            "SN74LV157A#3.14",
+            "SN74LV157A#3.15",
+            "SN74LV157A#3.2",
+            "SN74LV157A#3.5",
+            "SN74LV157A#3.8",
+            "SN74LV157A#4.10",
+            "SN74LV157A#4.11",
+            "SN74LV157A#4.13",
+            "SN74LV157A#4.14",
+            "SN74LV157A#4.15",
+            "SN74LV157A#4.2",
+            "SN74LV157A#4.5",
+            "SN74LV157A#4.6",
+            "SN74LV157A#4.8",
+            "SN74LV157A#5.10",
+            "SN74LV157A#5.11",
+            "SN74LV157A#5.13",
+            "SN74LV157A#5.14",
+            "SN74LV157A#5.15",
+            "SN74LV157A#5.2",
+            "SN74LV157A#5.5",
+            "SN74LV157A#5.6",
+            "SN74LV157A#5.8",
+            "SN74LV157A#6.10",
+            "SN74LV157A#6.11",
+            "SN74LV157A#6.13",
+            "SN74LV157A#6.14",
+            "SN74LV157A#6.15",
+            "SN74LV157A#6.2",
+            "SN74LV157A#6.5",
+            "SN74LV157A#6.6",
+            "SN74LV157A#6.8",
+            "SN74LV273A#1.10",
+            "SN74LV273A#1.17",
+            "SN74LV273A#1.18",
+            "SN74LVC1G74#1.4",
+            "SN74LVC574A#1.10",
+            "SN74LVC574A#1.7",
+            "SN74LVC574A#1.8",
+            "SN74LVC574A#1.9"
+          ],
+          "GPIO0": [
+            "SN74LV157A#1.1",
+            "SN74LV273A#1.3"
+          ],
+          "GPIO1": [
+            "SN74LV157A#2.1"
+          ],
+          "GPIO16": [
+            "SN74LVC574A#1.19"
+          ],
+          "GPIO17": [
+            "SN74LVC574A#1.18"
+          ],
+          "GPIO18": [
+            "SN74LVC574A#1.17"
+          ],
+          "GPIO19": [
+            "SN74LVC574A#1.16"
+          ],
+          "GPIO20": [
+            "SN74LVC574A#1.15"
+          ],
+          "disable": [
+            "SN74LVC1G74#1.3",
+            "SN74LVC574A#1.1"
+          ],
+          "expanded1": [
+            "SN74LV157A#2.4",
+            "SN74LV157A#3.1",
+            "SN74LV157A#4.1"
+          ],
+          "expanded10": [
+            "CD74HC283#1.6",
+            "SN74LV157A#5.4"
+          ],
+          "expanded11": [
+            "CD74HC283#1.4",
+            "SN74LV157A#3.3"
+          ],
+          "expanded12": [
+            "CD74HC283#1.1",
+            "SN74LV157A#3.6"
+          ],
+          "expanded13": [
+            "CD74HC283#1.13",
+            "SN74LV157A#3.10"
+          ],
+          "expanded14": [
+            "CD74HC283#1.10",
+            "SN74LV157A#3.13"
+          ],
+          "expanded15": [
+            "CD74HC283#1.9",
+            "CD74HC283#2.7"
+          ],
+          "expanded16": [
+            "CD74HC283#2.4",
+            "SN74LV157A#4.3"
+          ],
+          "expanded17": [
+            "SN74LV157A#3.4",
+            "SN74LV273A#1.4"
+          ],
+          "expanded18": [
+            "SN74LV157A#3.7",
+            "SN74LV273A#1.7"
+          ],
+          "expanded19": [
+            "SN74LV157A#3.9",
+            "SN74LV273A#1.8"
+          ],
+          "expanded2": [
+            "CD74HC85#1.7",
+            "CD74HC85#2.2"
+          ],
+          "expanded20": [
+            "SN74LV157A#3.12",
+            "SN74LV273A#1.13"
+          ],
+          "expanded21": [
+            "SN74LV157A#4.4",
+            "SN74LV273A#1.14"
+          ],
+          "expanded3": [
+            "CD74HC85#1.6",
+            "CD74HC85#2.3"
+          ],
+          "expanded4": [
+            "CD74HC85#1.5",
+            "CD74HC85#2.4"
+          ],
+          "expanded5": [
+            "CD74HC85#2.7",
+            "SN74LV157A#6.3"
+          ],
+          "expanded6": [
+            "CD74HC85#2.6"
+          ],
+          "expanded7": [
+            "CD74HC85#2.5"
+          ],
+          "expanded8": [
+            "SN74LV157A#5.1",
+            "SN74LV157A#6.4"
+          ],
+          "expanded9": [
+            "SN74LV157A#1.4",
+            "SN74LV157A#5.3"
+          ],
+          "reset_n": [
+            "MCP100T-300I/TT#1.1",
+            "SN74LV273A#1.1",
+            "SN74LVC1G74#1.6"
+          ],
+          "rset": [
+            "LTC6900#1.3"
+          ],
+          "sample": [
+            "LTC6900#1.5",
+            "SN74LV273A#1.11",
+            "SN74LVC1G74#1.1",
+            "SN74LVC574A#1.11"
+          ],
+          "state10b0": [
+            "CD74HC283#1.5",
+            "CD74HC85#1.10",
+            "SN74LV273A#1.5",
+            "SN74LVC574A#1.2"
+          ],
+          "state10b1": [
+            "CD74HC283#1.3",
+            "CD74HC85#1.12",
+            "SN74LV273A#1.6",
+            "SN74LVC574A#1.3"
+          ],
+          "state10b2": [
+            "CD74HC283#1.14",
+            "CD74HC85#1.13",
+            "SN74LV273A#1.9",
+            "SN74LVC574A#1.4"
+          ],
+          "state10b3": [
+            "CD74HC283#1.12",
+            "CD74HC85#1.15",
+            "SN74LV273A#1.12",
+            "SN74LVC574A#1.5"
+          ],
+          "state10b4": [
+            "CD74HC283#2.5",
+            "CD74HC85#2.10",
+            "SN74LV273A#1.15",
+            "SN74LVC574A#1.6"
+          ],
+          "state12b0": [
+            "SN74LV157A#6.1",
+            "SN74LV273A#1.2"
+          ]
+        },
+        "package_paths": {
+          "reason": "unsupported clock or package arc: binary_full_adder",
+          "status": "UNKNOWN"
+        },
+        "placement_search": {
+          "expanded_by_residual_instead": [],
+          "trials": 1
+        },
+        "qualification": "NOT_TESTED",
+        "residual_word_nets": [
+          0,
+          1,
+          2,
+          12,
+          14,
+          20,
+          21,
+          22,
+          23,
+          25,
+          26,
+          27,
+          28,
+          29,
+          30,
+          31,
+          32,
+          36,
+          37,
+          38,
+          39,
+          41,
+          43,
+          44
+        ],
+        "shared_registers": {
+          "state16b16": "state10b0",
+          "state16b17": "state10b1",
+          "state16b18": "state10b2",
+          "state16b19": "state10b3",
+          "state16b20": "state10b4"
+        },
+        "status": "PARTIAL MATCH",
+        "timing": {
+          "nominal_hz": {
+            "denominator": 1,
+            "numerator": 100000
+          },
+          "nominal_rate_family": {
+            "K": 200000000000,
+            "R_ohm": [
+              20000,
+              400000
+            ],
+            "dividers": [
+              {
+                "factor": 100,
+                "min_half_cycle_percent": 49,
+                "pin": "V+"
+              },
+              {
+                "factor": 10,
+                "min_half_cycle_percent": 49,
+                "pin": "open"
+              },
+              {
+                "factor": 1,
+                "min_half_cycle_percent": 45,
+                "pin": "GND"
+              }
+            ],
+            "formula_hz": "K / (DIV * R_ohm)",
+            "scope": "Nominal resistor tuning only; downstream setup and propagation further limit the assembly."
+          },
+          "origin": "candidate operating point; original clock unspecified",
+          "role": "sample timebase",
+          "settings": {
+            "DIV": "V+",
+            "SET_to_Vplus_ohm": 20000,
+            "bypass": "V+ to GND per datasheet",
+            "divider": 100
+          },
+          "tolerance": "Nominal frequency only; resistor availability, tolerance, oscillator error and startup must meet the application contract.",
+          "unit": "LTC6900#1"
+        },
+        "unassigned": []
+      },
+      {
+        "assessment": {
+          "electrical": "NOT_TESTED",
           "initialized_output_coverage": false,
           "period_setting": "See frequency_selection.configured_source for the exact divider test",
           "resources_assigned": false,
@@ -4504,7 +5928,7 @@
           "startup": "UNVERIFIED",
           "throughput_screen_eligible": true
         },
-        "configuration_index": 18,
+        "configuration_index": 20,
         "configuration_status": "PARTIAL MATCH",
         "configured_period_counts": 16000,
         "configured_period_meets_conditional_budget": null,
@@ -4584,7 +6008,7 @@
           "startup": "UNVERIFIED",
           "throughput_screen_eligible": true
         },
-        "configuration_index": 17,
+        "configuration_index": 19,
         "configuration_status": "PARTIAL MATCH",
         "configured_period_counts": 4000,
         "configured_period_meets_conditional_budget": null,
@@ -4821,6 +6245,173 @@
         "throughput_margin_ratio": null,
         "timing_basis": "Pin-path setup, hold and oscillator tuning under stated loads",
         "variant": "Buffered publication data"
+      },
+      {
+        "absolute_pad_equivalence": "UNKNOWN",
+        "advice": "Compare the listed resources and outstanding timing conditions",
+        "architecture": "Discrete packages",
+        "assessment": {
+          "electrical": "NOT_TESTED",
+          "initialized_output_coverage": true,
+          "period_setting": "See frequency_selection.configured_source for the exact divider test",
+          "resources_assigned": true,
+          "sampled_semantics": true,
+          "semantic_scope": "Quantum sample transfer",
+          "speed_at_source_period": null,
+          "speed_evidence": "UNEVALUATED",
+          "startup": "UNVERIFIED",
+          "throughput_screen_eligible": true
+        },
+        "configuration_index": 13,
+        "configuration_status": "PARTIAL MATCH",
+        "configured_period_counts": null,
+        "configured_period_meets_conditional_budget": null,
+        "cpu_payload_bytes_per_update": null,
+        "cpu_service_per_sample": 0,
+        "devices": {
+          "LTC6900": 1,
+          "MCP100T-300I/TT": 1,
+          "SN74HC163": 2,
+          "SN74LV157A": 6,
+          "SN74LV273A": 1,
+          "SN74LVC1G74": 1,
+          "SN74LVC574A": 1
+        },
+        "electrical_qualification": "NOT_TESTED",
+        "estimated_period_cycles": null,
+        "firmware": null,
+        "hardware": "NOT_TESTED",
+        "highest_modeled_sample_ceiling_on_this_device": false,
+        "logic_scope": "Initialized sampled recurrence or declared hardware template",
+        "method": "Synchronous counter with wired residual logic",
+        "model_conditions": null,
+        "modeled_sample_ceiling_hz": null,
+        "nearest_inexact_setting": null,
+        "nominal_timebase_hz": {
+          "denominator": 1,
+          "numerator": 100000
+        },
+        "package_paths": {
+          "reason": "unsupported clock or package arc: synchronous_binary_counter",
+          "status": "UNKNOWN"
+        },
+        "performance": {
+          "configured_max_observation_gap_ticks": null,
+          "digital_sample_to_publication_ps": null,
+          "event_limit_scope": "One high and one low observation per cycle. Asynchronous pulses require an aperture and jitter budget.",
+          "evidence": "UNEVALUATED",
+          "external_sample_aperture": {
+            "hold_ps": null,
+            "setup_ps": null
+          },
+          "guaranteed_pad_event_hz": null,
+          "hardware_divider_range": null,
+          "hardware_period_counts_range": null,
+          "minimum_high_low_at_pads_ns": null,
+          "oscillator_or_timer_step": null,
+          "output_skew_measured_ns": null,
+          "period_counts": null,
+          "periodic_outputs": [],
+          "publication_skew_instruction_cycles": null,
+          "published_pad_from_clock_max_ps_under_load": null,
+          "same_polarity_event_hz_ideal_upper": null,
+          "sample_clock_hz": null,
+          "sample_period_step_ticks": null,
+          "sampling_hz": null,
+          "wrap_to_work_complete_ns_upper": null
+        },
+        "resource_scope": "See assignments and pin map",
+        "selection_basis": "Service timing open",
+        "source_clock_ceiling_hz": null,
+        "source_period_fit": null,
+        "source_throughput_ceiling_hz_per_quantum_clock": null,
+        "throughput_margin_ratio": null,
+        "timing_basis": "Package path data incomplete",
+        "variant": null
+      },
+      {
+        "absolute_pad_equivalence": "UNKNOWN",
+        "advice": "Compare the listed resources and outstanding timing conditions",
+        "architecture": "Discrete packages",
+        "assessment": {
+          "electrical": "NOT_TESTED",
+          "initialized_output_coverage": true,
+          "period_setting": "See frequency_selection.configured_source for the exact divider test",
+          "resources_assigned": true,
+          "sampled_semantics": true,
+          "semantic_scope": "Quantum sample transfer",
+          "speed_at_source_period": null,
+          "speed_evidence": "UNEVALUATED",
+          "startup": "UNVERIFIED",
+          "throughput_screen_eligible": true
+        },
+        "configuration_index": 14,
+        "configuration_status": "PARTIAL MATCH",
+        "configured_period_counts": null,
+        "configured_period_meets_conditional_budget": null,
+        "cpu_payload_bytes_per_update": null,
+        "cpu_service_per_sample": 0,
+        "devices": {
+          "CD74HC283": 2,
+          "CD74HC85": 2,
+          "LTC6900": 1,
+          "MCP100T-300I/TT": 1,
+          "SN74LV157A": 6,
+          "SN74LV273A": 1,
+          "SN74LVC1G74": 1,
+          "SN74LVC574A": 1
+        },
+        "electrical_qualification": "NOT_TESTED",
+        "estimated_period_cycles": null,
+        "firmware": null,
+        "hardware": "NOT_TESTED",
+        "highest_modeled_sample_ceiling_on_this_device": false,
+        "logic_scope": "Initialized sampled recurrence or declared hardware template",
+        "method": "Functional cells with wired residual logic",
+        "model_conditions": null,
+        "modeled_sample_ceiling_hz": null,
+        "nearest_inexact_setting": null,
+        "nominal_timebase_hz": {
+          "denominator": 1,
+          "numerator": 100000
+        },
+        "package_paths": {
+          "reason": "unsupported clock or package arc: binary_full_adder",
+          "status": "UNKNOWN"
+        },
+        "performance": {
+          "configured_max_observation_gap_ticks": null,
+          "digital_sample_to_publication_ps": null,
+          "event_limit_scope": "One high and one low observation per cycle. Asynchronous pulses require an aperture and jitter budget.",
+          "evidence": "UNEVALUATED",
+          "external_sample_aperture": {
+            "hold_ps": null,
+            "setup_ps": null
+          },
+          "guaranteed_pad_event_hz": null,
+          "hardware_divider_range": null,
+          "hardware_period_counts_range": null,
+          "minimum_high_low_at_pads_ns": null,
+          "oscillator_or_timer_step": null,
+          "output_skew_measured_ns": null,
+          "period_counts": null,
+          "periodic_outputs": [],
+          "publication_skew_instruction_cycles": null,
+          "published_pad_from_clock_max_ps_under_load": null,
+          "same_polarity_event_hz_ideal_upper": null,
+          "sample_clock_hz": null,
+          "sample_period_step_ticks": null,
+          "sampling_hz": null,
+          "wrap_to_work_complete_ns_upper": null
+        },
+        "resource_scope": "See assignments and pin map",
+        "selection_basis": "Service timing open",
+        "source_clock_ceiling_hz": null,
+        "source_period_fit": null,
+        "source_throughput_ceiling_hz_per_quantum_clock": null,
+        "throughput_margin_ratio": null,
+        "timing_basis": "Package path data incomplete",
+        "variant": null
       },
       {
         "absolute_pad_equivalence": "UNKNOWN",
@@ -9351,6 +10942,16 @@
         "silicon": []
       },
       {
+        "configuration": 13,
+        "scope": "open timing",
+        "silicon": []
+      },
+      {
+        "configuration": 14,
+        "scope": "open timing",
+        "silicon": []
+      },
+      {
         "configuration": 1,
         "scope": "timing limitation",
         "silicon": []
@@ -9376,19 +10977,19 @@
         "silicon": []
       },
       {
-        "configuration": 14,
+        "configuration": 16,
         "scope": "partial or unverified coverage",
         "silicon": []
       },
       {
-        "configuration": 13,
+        "configuration": 15,
         "scope": "partial or unverified coverage",
         "silicon": []
       }
     ],
     "microcontrollers": [
       {
-        "configuration": 17,
+        "configuration": 19,
         "scope": "modeled throughput",
         "silicon": [
           {
@@ -9407,7 +11008,7 @@
         ]
       },
       {
-        "configuration": 18,
+        "configuration": 20,
         "scope": "modeled throughput",
         "silicon": [
           {
@@ -9502,7 +11103,7 @@
         ]
       },
       {
-        "configuration": 15,
+        "configuration": 17,
         "scope": "partial or unverified coverage",
         "silicon": [
           {
@@ -9521,7 +11122,7 @@
         ]
       },
       {
-        "configuration": 16,
+        "configuration": 18,
         "scope": "partial or unverified coverage",
         "silicon": [
           {

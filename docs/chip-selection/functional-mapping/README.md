@@ -1,6 +1,12 @@
 # Functional mapping examples
 
-[Rounded eight-bit history](rounded/functional.svg) · [Report](rounded/report.html) · [Five-bit falling-edge tally](tally/functional.svg) · [18-IC package wiring](tally/packages.svg) · [Both tally configurations](tally/report.html) · [Two extrema registers on 11 packages](extrema/packages.svg) · [Updated verification results](../../research-questions/functional-mapping/reconstruction/README.md)
+| Complete digital implementation | Function graph | Numbered pins | Report |
+|---|---|---|---|
+| Six-bit minimum and maximum, 16 ICs | [Graph](extrema/functional.svg) | [Wiring](extrema/packages.svg) | [HTML](extrema/report.html) |
+| Rounded eight-bit history, 14 ICs | [Graph](rounded/functional.svg) | [Wiring](rounded/packages.svg) | [HTML](rounded/report.html) |
+| Saturating five-bit tally, 13 ICs | [Graph](tally/functional.svg) | [Wiring](tally/packages.svg) | [HTML](tally/report.html) |
+
+[Proof conditions, alternatives and results for all 44 inputs](../../research-questions/functional-mapping/reconstruction/whole/README.md)
 
 [Two six-bit extrema registers · full circuit](extrema/functional.svg) · [HTML](extrema/report.html) · [JSON](extrema/report.json) · [Machine input](extrema/program.dis)
 
