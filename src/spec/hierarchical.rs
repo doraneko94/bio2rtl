@@ -10,6 +10,8 @@ type Bus = Vec<String>;
 struct Placement {
     core: PackagePlan,
     comparisons: Vec<Wires>,
+    less_than: BTreeMap<(Bus, Bus), String>,
+    selected_bits: BTreeMap<(String, String, String), String>,
     serial: usize,
 }
 
@@ -72,7 +74,12 @@ impl Placement {
                             if sel == "GND" {
                                 return f;
                             }
+                            let key = (sel.to_owned(), f.clone(), t.clone());
+                            if let Some(out) = self.selected_bits.get(&key) {
+                                return out.clone();
+                            }
                             let out = self.wire();
+                            self.selected_bits.insert(key, out.clone());
                             self.core.mux(sel, f, t, out.clone());
                             out
                         })
@@ -80,6 +87,14 @@ impl Placement {
                 )
             }
             "ltu" if a.len() == 3 => {
+                if x == y {
+                    return Some(vec![rail(0)]);
+                }
+                let operands = (x, y);
+                if let Some(lt) = self.less_than.get(&operands) {
+                    return Some(vec![lt.clone()]);
+                }
+                let (x, y) = &operands;
                 let cmp = cmp?;
                 let width = usize::try_from(cmp["resource"]["lanes"].as_u64()?)
                     .ok()?
@@ -94,6 +109,11 @@ impl Placement {
                     lanes(cmp, &mut w, "result", &carry, "NC")?;
                     self.comparisons.push(w);
                 }
+                // The same cascade drives both magnitude outputs. Keep their
+                // order explicit when another state cell reverses its operands.
+                self.less_than
+                    .insert((y.clone(), x.clone()), carry[2].clone());
+                self.less_than.insert(operands, carry[0].clone());
                 Some(vec![carry.remove(0)])
             }
             _ => None,
@@ -158,20 +178,41 @@ pub(super) fn configuration(c: &Circuits, parts: &[Value]) -> Option<Value> {
         if mask != st.variable_mask || mask != st.retained_mask || c.nets[&st.d].fixed_ones != 0 {
             continue;
         }
-        let mut trial = plan.clone();
-        let Some(d) = trial.lower(&p["expansion"], &ports, cmp, 12) else {
+        // Try the certified factored form and the original cell equation at
+        // this state boundary. Reuse earlier outputs and count actual packages.
+        // A failed alternative never consumes resources from the incumbent.
+        let mut alternatives = vec![&p["expansion"]];
+        if p["equation"] != p["expansion"] {
+            alternatives.push(&p["equation"]);
+        }
+        let mut best_cost = (usize::MAX, usize::MAX);
+        let mut best = None;
+        for expr in alternatives {
+            let mut trial = plan.clone();
+            let Some(d) = trial.lower(expr, &ports, cmp, 12) else {
+                continue;
+            };
+            if d.iter().skip(q.len()).any(|wire| wire != "GND") {
+                continue;
+            }
+            let next: Bus = (0..q.len()).map(|i| bit(&d, i)).collect();
+            trial
+                .core
+                .storage
+                .extend(next.iter().cloned().zip(q.iter().cloned()));
+            let mut packages = trial.comparisons.len();
+            bind_core(&trial.core, bank, mux, &mut |_, _, _| packages += 1)?;
+            let cost = (packages, trial.selected_bits.len());
+            if cost < best_cost {
+                best_cost = cost;
+                best = Some((trial, next, expr));
+            }
+        }
+        let Some((trial, next, expr)) = best else {
             continue;
         };
-        if d.iter().skip(q.len()).any(|wire| wire != "GND") {
-            continue;
-        }
-        let next: Bus = (0..q.len()).map(|i| bit(&d, i)).collect();
-        trial
-            .core
-            .storage
-            .extend(next.iter().cloned().zip(q.iter().cloned()));
         bindings.push(json!({"root":st.d,"cell":p["cell"],"state_word":word,"ports":ports,"next_bits":next,
-            "expansion":p["expansion"],"width_bits":q.len(),"initial":st.initial,"clock":"sample","clear_n":"reset_n",
+            "expansion":expr,"width_bits":q.len(),"initial":st.initial,"clock":"sample","clear_n":"reset_n",
             "role":"Verified state update; old Q remains available to all residual consumers"}));
         owners.insert(word);
         plan = trial;
@@ -200,4 +241,40 @@ pub(super) fn configuration(c: &Circuits, parts: &[Value]) -> Option<Value> {
         "unassigned":["Supply the listed boundary nets, reset/sample generation, residual word operations and previous-value GPIO data/OE publication."],
         "external_components":[{"part":"bypass capacitor","capacitance_nf":100,"quantity":quantities.values().sum::<usize>()}],"qualification":"NOT_TESTED"}),
     )
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn shared_cascade_feeds_opposite_comparisons_and_multiple_consumers() {
+        let (parts, _) = crate::deploy::selection::catalog(None).unwrap();
+        let cmp = parts
+            .as_array()
+            .unwrap()
+            .iter()
+            .find(|p| p["resource"]["model"] == "cascaded_unsigned_compare")
+            .unwrap();
+        let ports: BTreeMap<_, _> = ["x", "y"]
+            .into_iter()
+            .map(|p| (p.to_string(), (0..6).map(|i| format!("{p}{i}")).collect()))
+            .collect();
+        let mut plan = Placement::default();
+        let less = json!(["ltu", "x", "y"]);
+        let greater = json!(["ltu", "y", "x"]);
+        let lt = plan.lower(&less, &ports, Some(cmp), 12).unwrap();
+        let gt = plan.lower(&greater, &ports, Some(cmp), 12).unwrap();
+        assert_eq!(plan.comparisons.len(), 2);
+        let result_pins = cmp["resource"]["pins"]["result"].as_array().unwrap();
+        let last = plan.comparisons.last().unwrap();
+        assert_eq!(last[&result_pins[0].as_u64().unwrap()], lt[0]);
+        assert_eq!(last[&result_pins[2].as_u64().unwrap()], gt[0]);
+        assert_ne!(lt, gt);
+        let mux = json!(["select", less, "x", "y"]);
+        let first = plan.lower(&mux, &ports, Some(cmp), 12).unwrap();
+        let again = plan.lower(&mux, &ports, Some(cmp), 12).unwrap();
+        assert_eq!(first, again);
+        assert_eq!(plan.selected_bits.len(), 6);
+    }
 }

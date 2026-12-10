@@ -1733,3 +1733,7 @@ The 4,076-byte filter exceeded the original 120-second SAT budget again. The par
 ### Reachable physical cut roots
 
 An independent walk of the numbered logic-site placements found four inputs whose listed residual nets differed from the operations connected to register ports. Their earlier pin proofs used the full graph. The cover and residual traversal now share the actual register input roots for each connection view, including separate clear and enable ports. The physical-site verifier independently follows the reconnected wires and rejects both an unobserved placement and an incorrect residual list.
+
+### Shared comparator outputs and bounded local choices
+
+For a state update with a certified expansion the package planner now evaluates that expansion and the direct cell equation against the occupied layout. It ranks legal alternatives by the actual number of packages and distinct selector lanes. Subsequent updates can use the opposite magnitude output of the same comparator cascade or the output of an identical selector. A six-bit two-output comparator regression verified the LT and GT pins of the last stage, distinct port ownership and MUX reuse. The frozen reports keep their placements. The six inputs with expanded state cells passed independent numbered pin reconstruction for all nine roots. Cargo passed 148 tests, including the new shared comparator case.
