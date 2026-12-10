@@ -1181,5 +1181,49 @@
     "allocation_only": true,
     "class": "assembly component",
     "source": "https://www.digikey.com/en/products/detail/yageo/RC0402FR-0733RL/726593"
+  },
+  {
+    "part": "CD74HC85",
+    "manufacturer": "Texas Instruments",
+    "class": "fixed-function",
+    "allocation_only": true,
+    "io_mv": [
+      2000,
+      6000
+    ],
+    "source": "https://www.ti.com/lit/ds/symlink/cd74hc85.pdf",
+    "resource": {
+      "model": "cascaded_unsigned_compare",
+      "package": "D SOIC-16",
+      "lanes": 4,
+      "pins": {
+        "A": [
+          10,
+          12,
+          13,
+          15
+        ],
+        "B": [
+          9,
+          11,
+          14,
+          1
+        ],
+        "cascade": [
+          2,
+          3,
+          4
+        ],
+        "result": [
+          7,
+          6,
+          5
+        ],
+        "VCC": 16,
+        "GND": 8
+      },
+      "semantics": "Compare A and B unsigned; equal digit passes the lower LT, EQ, GT tuple. Least significant cascade is 0,1,0.",
+      "reference": "SCHS136F sections 4, 5.2, 5.5 and 7.3. Use HC at 3.3 V. The switching table gives no maximum at exactly 3.3 V; assembled rate remains unknown."
+    }
   }
 ]

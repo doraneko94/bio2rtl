@@ -434,6 +434,30 @@ pub(super) fn write(dir: &Path, mut r: Value, inline: Option<&Path>) -> Result<(
         "<h2>Functional requirements</h2><p>Each ID identifies one instance in its view. Counts at different levels overlap. Circuit timebase and publication order:</p><pre>{}</pre>",
         data(&a["sample_contract"])
     )?;
+    let reductions = &r["functions"]["evidence"]["word_transfer"]["proved_width_reductions"];
+    if reductions.as_array().is_some_and(|a| !a.is_empty()) {
+        html.push_str("<h3>Inductive storage bounds</h3><table><tr><th>State word</th><th>Original possible bits</th><th>Certified range</th><th>Storage width</th></tr>");
+        for row in rows(reductions) {
+            let width = |v: &Value| 64 - v.as_u64().unwrap_or(0).leading_zeros();
+            write!(
+                html,
+                "<tr><td>x{}</td><td>{}</td><td>{}–{}</td><td>{} bits</td></tr>",
+                row["word"],
+                width(&row["before_possible"]),
+                row["minimum"],
+                row["maximum"],
+                width(&row["possible"])
+            )?;
+        }
+        html.push_str("</table>");
+    }
+    if a["machine_boundary"]["retirement_events"].is_object() {
+        write!(
+            html,
+            "<details><summary>Instruction retirement and pad publication</summary><pre>{}</pre></details>",
+            data(&a["machine_boundary"]["retirement_events"])
+        )?;
+    }
     requirements(&mut html, &a["block_groups"], "Grouped block inventory")?;
     requirements(&mut html, over, "Recognized functions and external signals")?;
     requirements(&mut html, block, "Functional blocks")?;

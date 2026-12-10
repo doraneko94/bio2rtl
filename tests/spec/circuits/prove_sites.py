@@ -21,7 +21,7 @@ def lut_expression(names, table):
 
 
 def physical_view(report, cfg):
-    view = deepcopy(report["architecture"]["logic"])
+    view = deepcopy(report["architecture"][cfg.get("connection_view","logic")])
     nodes, wires = view["nodes"], view["connections"]
     used, roots = set(), set()
     ((part, quantity),) = cfg["devices"].items()
@@ -63,7 +63,7 @@ def verify(folder, yosys):
             continue
         view = physical_view(r, cfg)
         from shutil import copyfile
-        work=folder/("site-proof-"+next(iter(cfg["devices"])))
+        work=folder/("site-proof-"+next(iter(cfg["devices"]))+"-"+cfg.get("connection_view","logic"))
         work.mkdir(exist_ok=True)
         copyfile(folder/"report.json",work/"report.json")
         if (folder/"sampled-circuits.sv").is_file():

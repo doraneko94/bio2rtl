@@ -2,15 +2,21 @@
 //! Pin numbers come from the selected package, including unused lanes.
 use super::*;
 use crate::word_updates::gpio::cuts::ParallelCapture;
-type Wires = BTreeMap<u64, String>;
+pub(super) type Wires = BTreeMap<u64, String>;
 
-fn pins(d: &Value, roles: &[(&str, &str)]) -> Option<Wires> {
+pub(super) fn pins(d: &Value, roles: &[(&str, &str)]) -> Option<Wires> {
     roles
         .iter()
         .map(|(pin, net)| Some((d["resource"]["pins"][pin].as_u64()?, net.to_string())))
         .collect()
 }
-fn lanes(d: &Value, pins: &mut Wires, role: &str, signals: &[String], unused: &str) -> Option<()> {
+pub(super) fn lanes(
+    d: &Value,
+    pins: &mut Wires,
+    role: &str,
+    signals: &[String],
+    unused: &str,
+) -> Option<()> {
     for (i, p) in d["resource"]["pins"][role].as_array()?.iter().enumerate() {
         pins.insert(
             p.as_u64()?,
@@ -24,12 +30,12 @@ fn lanes(d: &Value, pins: &mut Wires, role: &str, signals: &[String], unused: &s
 pub(super) struct PackagePlan {
     selectors: BTreeMap<String, Vec<(String, String, String)>>,
     // (D, Q) lanes. Common sample edge and clear are checked at the cut.
-    storage: Vec<(String, String)>,
+    pub(super) storage: Vec<(String, String)>,
     publication: Vec<(String, String)>,
 }
 
 impl PackagePlan {
-    fn mux(&mut self, select: &str, a: String, b: String, y: String) {
+    pub(super) fn mux(&mut self, select: &str, a: String, b: String, y: String) {
         self.selectors
             .entry(select.into())
             .or_default()
@@ -138,33 +144,12 @@ impl PackagePlan {
     }
 }
 
-pub(super) fn bind(
+pub(super) fn bind_core(
     plan: &PackagePlan,
-    implementation: &str,
-    parts: &[Value],
-    osc_row: &Value,
-) -> Option<Value> {
-    let model = |m: &str| {
-        parts
-            .iter()
-            .find(|d| allocation::supply(d) && d["resource"]["model"] == m)
-    };
-    let (bank, mux, out, en, osc, por) = (
-        model("positive_d_register")?,
-        model("common_select_mux")?,
-        model("tristate_output_register")?,
-        model("sample_or_toggle")?,
-        model("resistor_clock")?,
-        model("active_low_por")?,
-    );
-    let mut devices = BTreeMap::<String, usize>::new();
-    let mut packages = vec![];
-    let mut place = |d: &Value, role: &str, p: Wires| {
-        let part = d["part"].as_str().unwrap();
-        let unit = devices.entry(part.to_string()).or_default();
-        *unit += 1;
-        packages.push(json!({"part":part,"unit":format!("{part}#{unit}"),"role":role,"pins":p}));
-    };
+    bank: &Value,
+    mux: &Value,
+    place: &mut impl FnMut(&Value, &str, Wires),
+) -> Option<()> {
     let muxes = |sel: &str, a: &[String], v: &[String], y: &[String]| -> Option<Vec<Wires>> {
         let width = mux["resource"]["lanes"].as_u64()? as usize;
         let mut units = vec![];
@@ -194,7 +179,6 @@ pub(super) fn bind(
         }
     }
     let (next, q): (Vec<_>, Vec<_>) = plan.storage.iter().cloned().unzip();
-    let (stored, output): (Vec<_>, Vec<_>) = plan.publication.iter().cloned().unzip();
     let bank_width = bank["resource"]["lanes"].as_u64()? as usize;
     for (d, q) in next.chunks(bank_width).zip(q.chunks(bank_width)) {
         let mut w = pins(
@@ -210,6 +194,38 @@ pub(super) fn bind(
         lanes(bank, &mut w, "Q", q, "NC")?;
         place(bank, "sample history and retained data", w);
     }
+    Some(())
+}
+
+pub(super) fn bind(
+    plan: &PackagePlan,
+    implementation: &str,
+    parts: &[Value],
+    osc_row: &Value,
+) -> Option<Value> {
+    let model = |m: &str| {
+        parts
+            .iter()
+            .find(|d| allocation::supply(d) && d["resource"]["model"] == m)
+    };
+    let (bank, mux, out, en, osc, por) = (
+        model("positive_d_register")?,
+        model("common_select_mux")?,
+        model("tristate_output_register")?,
+        model("sample_or_toggle")?,
+        model("resistor_clock")?,
+        model("active_low_por")?,
+    );
+    let mut devices = BTreeMap::<String, usize>::new();
+    let mut packages = vec![];
+    let mut place = |d: &Value, role: &str, p: Wires| {
+        let part = d["part"].as_str().unwrap();
+        let unit = devices.entry(part.to_string()).or_default();
+        *unit += 1;
+        packages.push(json!({"part":part,"unit":format!("{part}#{unit}"),"role":role,"pins":p}));
+    };
+    bind_core(plan, bank, mux, &mut place)?;
+    let (stored, output): (Vec<_>, Vec<_>) = plan.publication.iter().cloned().unzip();
     let out_width = out["resource"]["lanes"].as_u64()? as usize;
     for (d, q) in stored.chunks(out_width).zip(output.chunks(out_width)) {
         let mut w = pins(

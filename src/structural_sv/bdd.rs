@@ -180,6 +180,22 @@ impl Bdd {
         let mut cache = HashMap::new();
         roots.map(|id| visit(self, id, assignment, &mut cache))
     }
+    /// Existentially abstract the selected variables using Shannon cofactors.
+    pub(crate) fn exists(&mut self, root: Id, quantified: &impl Fn(usize) -> bool) -> Id {
+        fn rec(b: &mut Bdd, n: Id, q: &impl Fn(usize) -> bool, memo: &mut HashMap<Id, Id>) -> Id {
+            let Some((v, l, h)) = b.decision(n) else {
+                return n;
+            };
+            if let Some(&hit) = memo.get(&n) {
+                return hit;
+            }
+            let (a, c) = (rec(b, l, q, memo), rec(b, h, q, memo));
+            let out = if q(v) { b.or(a, c) } else { b.mk(v, a, c) };
+            memo.insert(n, out);
+            out
+        }
+        rec(self, root, quantified, &mut HashMap::new())
+    }
     pub(crate) fn support(&self, root: Id) -> Set<usize> {
         let mut variables = Set::new();
         let mut visited = std::collections::HashSet::new();
@@ -296,5 +312,30 @@ impl word::Logic for Bdd {
         let g = self.and(x, y);
         let p = self.and(c, xy);
         self.or(g, p)
+    }
+}
+
+#[cfg(test)]
+mod abstraction_tests {
+    use super::Bdd;
+
+    #[test]
+    fn projecting_state_preserves_only_separable_events() {
+        let mut b = Bdd::new(["q", "r", "previous", "sample"].map(str::to_owned));
+        let [q, r, p, x] = ["q", "r", "previous", "sample"].map(|k| b.vars[k]);
+        let low = b.not(x);
+        let falling = b.and(p, low);
+        let available = b.not(q);
+        let guard = b.and(available, falling);
+        let event = b.exists(guard, &|v| v < 2);
+        assert_eq!(event, falling);
+        assert_eq!(b.and(available, event), guard);
+        assert_ne!(b.and(q, event), 0); // A second observer sees an edge even at the endpoint.
+        let high = b.not(p);
+        let rising = b.and(x, high);
+        assert_ne!(b.and(available, rising), guard);
+        let mixed = b.and(r, guard);
+        let projected = b.exists(mixed, &|v| v < 2);
+        assert_ne!(b.and(available, projected), mixed);
     }
 }

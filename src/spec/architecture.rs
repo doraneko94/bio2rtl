@@ -256,12 +256,20 @@ fn functional_netlist(logic: &View, c: &Value) -> View {
         n.spec["cell"] = p["cell"].clone();
         n.spec["equation"] = p["equation"].clone();
         n.spec["state_word"] = p["state_word"].clone();
+        if let Some(expansion) = p.get("expansion").filter(|v| v.is_array()) {
+            n.spec["expansion"] = expansion.clone();
+        }
+        if let Some(edge) = p.get("sample_edge").filter(|v| v.is_array()) {
+            n.spec["sample_edge"] = edge.clone();
+        }
         n.spec["members"] = g["member_nets"].clone();
         for (pin, source) in p["bindings"].as_object().unwrap() {
             let source = source_id("n", source);
             let width = v.nodes[&source].width.unwrap();
             let role = match pin.as_str() {
                 "q" => "old_state",
+                "event" => "event",
+                "clear" => "reset_condition",
                 "load" | "sel" | "up" | "down" => "control",
                 p if p.starts_with("enable") => "enable",
                 _ => "data",
@@ -620,7 +628,7 @@ pub(super) fn extract(g: &Value) -> Value {
     };
     let executable = c.zip(logic.as_ref()).map(|(c, v)| functional_netlist(v, c));
     json!({"functional_netlist":executable,"view_semantics":{"overview":"Feature summary","functional_blocks":"Transitive dependencies; intermediate operators can be omitted","block_groups":"Inventory only","logic":"Direct operand connections","functional_netlist":"Direct named cell ports and residual word operators. Zero-extended LSB-first word buses, per-output variable masks and fixed ones; simultaneous old-bank reads and previous-Q GPIO publication. Event domain is the one on the register update port."},"default_view":default_view,"block_groups":overview_groups,"event_expansions":event_views,"feature_state_members":expansions,"overview":overview,"functional_blocks":blocks,"logic":logic,"groups":c.map(|c|&c["groups"]),
-    "sample_contract":g["evidence"]["sample_contract"],"machine_boundary":{"sample_read_pc":g["evidence"]["read_pc"],"wait_pc":g["evidence"]["wait_pc"],"observation":g["evidence"]["observation"]},"semantic_model":g["model"],
+    "sample_contract":g["evidence"]["sample_contract"],"machine_boundary":{"sample_read_pc":g["evidence"]["read_pc"],"wait_pc":g["evidence"]["wait_pc"],"retirement_events":g["evidence"]["wait_paths"],"observation":g["evidence"]["observation"]},"semantic_model":g["model"],
     "scope":"Views describe the same behavior at alternative levels. Block links express dependencies. Logic ports preserve ordered operands, masks, old Q, guards, clear priority and simultaneous state updates. Register widths count variable bits; masks identify their positions."})
 }
 

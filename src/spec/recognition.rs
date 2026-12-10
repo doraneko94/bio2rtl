@@ -415,7 +415,14 @@ pub(super) fn sampled(
         }
     }
     super::sample_bank::recognize(&mut s, &mut cuts, &triggers);
+    let events = super::factored_events::regenerate(&mut s, &mut cuts, &triggers);
     cuts.groups = super::groups::recognize(&mut s, &cuts);
+    if !events.is_empty() {
+        let mut groups = std::mem::take(&mut cuts.groups);
+        groups.extend(events);
+        super::functional::select_cover(&cuts, &mut groups);
+        cuts.groups = groups;
+    }
     graph.circuits = Some(cuts);
     for (trigger, input, edge) in triggers {
         for first in lanes.iter().filter(|l| l.toggles == trigger) {

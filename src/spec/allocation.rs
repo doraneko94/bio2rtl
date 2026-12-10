@@ -597,6 +597,7 @@ pub(super) fn search(g: &FunctionGraph, clock: &Value, dir: &Path) -> Result<Val
     }
     if let Some(c) = &g.circuits {
         setups.extend(super::cover::configurations(c, parts, clock));
+        setups.extend(super::hierarchical::configuration(c, parts));
         setups.extend(super::logic_sites::configurations(c, parts));
     }
     for device in parts
@@ -637,6 +638,7 @@ pub(super) fn search(g: &FunctionGraph, clock: &Value, dir: &Path) -> Result<Val
     for setup in &mut setups {
         if setup["logical_scope"].is_string()
             || setup["package_conditions"].is_object()
+            || setup["cell_bindings"].is_array()
             || setup["implementation"] == "Functional cell pin mapping"
         {
             setup["package_nets"] = super::architecture::package_nets(setup);

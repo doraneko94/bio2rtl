@@ -165,8 +165,18 @@ pub(crate) fn wait_profile(dis: &crate::disassembly::Disassembly) -> Option<Valu
         let i=dis.instructions.iter().find(|i|i.address==*pc)?;
         Some(json!({"pc":pc,"raw":i.raw_bytes,"decoded_opcode":p.code[pc].code.0,"successors":p.code[pc].successors}))
     }).collect::<Option<Vec<_>>>()?;
+    let retired: Vec<_> = order
+        .iter()
+        .map(|pc| {
+            let wait = p.implicit_waits.contains(pc) || p.barriers.contains(pc);
+            json!({"pc":pc,"retired_successors":p.code[pc].successors,"wait_for_quantum":wait,
+            "retired_gpio_read":p.reads.contains(pc),"retired_pad_write":writes.contains(pc)})
+        })
+        .collect();
     Some(
-        json!({"start_gpio_read_pc":read,"explicit_wait_sites":p.barriers,
+        json!({"retirement_graph":retired,"wait_transition":"Without a qualifying enabled edge and completed fetch, the pending instruction can stutter at the same PC while GPIO can change.",
+        "functional_update":"One abstract state transition spans two successive retired reads; follow retired_successors for conditional pad writes. A pad snapshot on Quantum can precede the next retirement.",
+        "liveness":"UNKNOWN","start_gpio_read_pc":read,"explicit_wait_sites":p.barriers,
         "implicit_sites_on_recurrence":implicit,"wait_instruction_visits_between_retired_reads":bounds[&read],
         "implicit_sites_before_first_read":sites(&boot)?,"pad_write_pcs_between_reads":writes,
         "release_behavior":"An asserted operand can gate the core clock until a release. One enabled core edge need not retire the instruction; pad snaps use the divider independently.","registered_imem_fetch":{"condition":"While a gated core holds a local instruction request, the registered BIO memory responder inserts alternating dead cycles on the ungated clock. Even-spaced core enables can repeatedly see ready low; an odd divider can change the phase.","consequence":"An operand wait has no finite retirement bound from the divider period alone.","physical_board_validation":"NOT_TESTED"},"elapsed_quantum_releases":null,"elapsed_core_clocks":null,

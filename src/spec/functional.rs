@@ -15,6 +15,7 @@ struct Cell {
     kind: String,
     patterns: Vec<Value>,
     expression: Value,
+    expansion: Option<Value>,
     state: Option<String>,
     low_mask: Option<String>,
     #[serde(default)]
@@ -114,7 +115,13 @@ fn equation(
     binary(&mut s.bdd, a[0].as_str()?, x, y, u32::MAX).ok()
 }
 
-fn equivalent(s: &mut Sample, c: &Circuits, id: usize, pins: &Binding, expr: &Value) -> bool {
+pub(super) fn equivalent(
+    s: &mut Sample,
+    c: &Circuits,
+    id: usize,
+    pins: &Binding,
+    expr: &Value,
+) -> bool {
     let words = pins
         .iter()
         .map(|(name, &i)| {
@@ -291,7 +298,11 @@ pub(super) fn recognize(s: &mut Sample, c: &Circuits, existing: &mut Vec<Value>)
                     }
                     Some(table)
                 };
-                let params = json!({"cell":cell.id,"bindings":pins,"equation":cell.expression,"state_word":state.map(|r|r.word),
+                let expansion = cell
+                    .expansion
+                    .as_ref()
+                    .filter(|e| equivalent(s, c, id, &pins, e));
+                let params = json!({"cell":cell.id,"bindings":pins,"equation":cell.expression,"expansion":expansion,"state_word":state.map(|r|r.word),
                     "truth_table":truth,"truth_ports_lsb_first":cell.bit_ports,"proof":"ROBDD equality on every retained root bit under the word-transfer invariant; fixed output bits are explicit at the root."});
                 matches.push(super::groups::group(
                     c,
@@ -496,13 +507,31 @@ pub(super) fn select_cover(c: &Circuits, groups: &mut [Value]) {
                     .iter()
                     .map(|n| n.as_u64().unwrap() as usize)
                     .collect();
-                let closed = members
+                // A stateful output may use a shared intermediate. Leave its
+                // externally observable cone live and count only private work.
+                let mut keep = BTreeSet::new();
+                let mut stack: Vec<_> = members
                     .iter()
-                    .all(|k| *k == id || (!roots.contains(k) && users[k].is_subset(&members)));
-                closed.then_some((members.len(), std::cmp::Reverse(i)))
+                    .copied()
+                    .filter(|k| {
+                        *k != id
+                            && (roots.contains(k)
+                                || users.get(k).is_some_and(|u| !u.is_subset(&members)))
+                    })
+                    .collect();
+                while let Some(k) = stack.pop() {
+                    if members.contains(&k) && keep.insert(k) {
+                        stack.extend(&c.nets[&k].inputs);
+                    }
+                }
+                (keep.is_empty() || groups[i]["parameters"]["state_word"].is_u64()).then_some((
+                    members.len() - keep.len(),
+                    keep.is_empty(),
+                    std::cmp::Reverse(i),
+                ))
             })
             .max();
-        if let Some((_, std::cmp::Reverse(i))) = best {
+        if let Some((_, _, std::cmp::Reverse(i))) = best {
             groups[i]["parameters"]["selected"] = true.into();
             pending.extend(
                 groups[i]["boundary_nets"]
