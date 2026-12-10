@@ -631,6 +631,12 @@
   },
   {
     "part": "SN74LVC1G08",
+    "io_mv": [1650, 5500],
+    "logic_sites": {
+      "package": "DBV", "fixed_truth": 8, "replicate_package": true,
+      "sites": [{"name":"AND","inputs":[1,2],"output":4}],
+      "setting":"Power pin 5 at 3.3 V and ground pin 3. Drive A and B from the two bound Boolean nets."
+    },
     "source": "https://www.ti.com/lit/ds/symlink/sn74lvc1g08.pdf",
     "manufacturer": "Texas Instruments",
     "class": "fixed-function",
@@ -724,6 +730,12 @@
   },
   {
     "part": "AVR32DA28",
+    "logic_sites": {
+      "package":"SOIC28", "replicate_package":false,
+      "sites":[{"name":"CCL LUT0","inputs":[22,23,24],"output":25},{"name":"CCL LUT1","inputs":[2,3,4],"output":5}],
+      "setting":"Default PORTMUX CCL route. Select IO for used INSEL inputs and MASK for unused inputs. Disable filter, edge detector and sequencer; set TRUTH, OUTEN and enable LUT and CCL.",
+      "source":"https://onlinedocs.microchip.com/oxy/GUID-16F5E27A-59F0-45F6-A80B-11D134E7327C-en-US-16/GUID-A7F733C9-DB47-4648-90B3-75618ED282E0.html"
+    },
     "silicon": {"cores": 1, "architecture": "AVRxt", "sram_bytes": 4096, "internal_flash_bytes": 32768},
     "alternate_service_clock": {"hz": 16000000, "setting": "OSCHF.FRQSEL=16 MHz, MCLK prescale disabled, TCA DIV1"},
     "source": "https://www.microchip.com/en-us/product/avr32da28",

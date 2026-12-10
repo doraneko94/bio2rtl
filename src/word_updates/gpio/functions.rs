@@ -29,10 +29,10 @@ pub(crate) fn sample_variable(index: usize) -> (usize, usize, bool) {
     let word = index % stride;
     (word, index / stride, word == usize::from(SAMPLE))
 }
-fn bits(n: u32) -> Word {
+pub(crate) fn bits(n: u32) -> Word {
     std::array::from_fn(|i| ((n >> i) & 1) as usize)
 }
-fn binary(b: &mut Bdd, op: &str, x: Word, y: Word, mask: u32) -> Result<Word, String> {
+pub(crate) fn binary(b: &mut Bdd, op: &str, x: Word, y: Word, mask: u32) -> Result<Word, String> {
     let mut carry = usize::from(op == "sub");
     let mut value = [0; 32];
     match op {

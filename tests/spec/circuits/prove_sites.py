@@ -1,0 +1,92 @@
+"""Verify the emitted fixed-gate wiring and programmed LUT contents.
+
+Pin tables in this checker are independent of the production catalog. Return a
+word graph using the physical output at each selected root, for the state and
+pad miters in prove_architecture. All remaining operators are supplied by the
+residual graph, not attributed to the selected part.
+"""
+from copy import deepcopy
+
+SITES = {
+    "SN74LVC1G08": {"AND": ([1, 2], 4)},
+    "AVR32DA28": {"CCL LUT0": ([22, 23, 24], 25), "CCL LUT1": ([2, 3, 4], 5)},
+}
+
+
+def lut_expression(names, table):
+    if not names:
+        return table & 1
+    return ["select", names[-1], lut_expression(names[:-1], table >> (1 << (len(names)-1))),
+            lut_expression(names[:-1], table)]
+
+
+def physical_view(report, cfg):
+    view = deepcopy(report["architecture"]["logic"])
+    nodes, wires = view["nodes"], view["connections"]
+    used, roots = set(), set()
+    ((part, quantity),) = cfg["devices"].items()
+    for assignment in cfg["assignments"]:
+        package, site = assignment["package"], assignment["site"]
+        assert 1 <= package <= quantity and (package, site) not in used
+        used.add((package, site))
+        pins, output = SITES[part][site]
+        assert assignment["output_pin"] == output
+        root = assignment["root"]
+        assert root not in roots
+        roots.add(root)
+        by_pin = {p["pin"]: p["net"] for p in assignment["inputs"]}
+        assert len(by_pin) == len(assignment["inputs"]) and list(by_pin) == pins[:len(by_pin)]
+        numbered=assignment["pins"]
+        assert numbered[str(output)]==f"n{root}"
+        assert numbered=={str(pin):f"n{net}" for pin,net in [*by_pin.items(),(output,root)]}
+        table = assignment["TRUTH"] if part == "AVR32DA28" else 8
+        size = 1 << len(by_pin)
+        for addr in range(1 << len(pins)):
+            assert (table >> addr) & 1 == (assignment["matched_truth_table"] >> (addr % size)) & 1
+        dst = f"n{root}"
+        ports = [f"in{i}" for i in range(len(by_pin))]
+        wires[:] = [e for e in wires if e["to"] != dst]
+        for key, pin in zip(ports, pins):
+            wires.append(dict(to=dst, input=key, output="value", role="data", width=1, **{"from":numbered[str(pin)]}))
+        nodes[dst]["spec"].update(op="functional_cell", equation=lut_expression(ports, table))
+    assert cfg["status"] == "PARTIAL MATCH" and cfg["unassigned"]
+    return view
+
+
+def verify(folder, yosys):
+    import json
+    from prove_architecture import prove
+    r = json.loads((folder/"report.json").read_bytes())
+    count = 0
+    for cfg in r["allocation"]["configurations"]:
+        if cfg.get("implementation") != "Functional cell pin mapping":
+            continue
+        view = physical_view(r, cfg)
+        from shutil import copyfile
+        work=folder/("site-proof-"+next(iter(cfg["devices"])))
+        work.mkdir(exist_ok=True)
+        copyfile(folder/"report.json",work/"report.json")
+        if (folder/"sampled-circuits.sv").is_file():
+            copyfile(folder/"sampled-circuits.sv",work/"sampled-circuits.sv")
+        assert prove(work, yosys, override=view) == "PASS"
+        duplicate = deepcopy(cfg)
+        duplicate["assignments"].append(duplicate["assignments"][0])
+        try:
+            physical_view(r, duplicate)
+        except AssertionError:
+            pass
+        else:
+            raise AssertionError("duplicate resource accepted")
+        count += 1
+    return count
+
+
+if __name__ == "__main__":
+    from argparse import ArgumentParser
+    from pathlib import Path
+    p = ArgumentParser(description=__doc__)
+    p.add_argument("yosys",type=Path)
+    p.add_argument("folders",nargs="+",type=Path)
+    args=p.parse_args()
+    for f in args.folders:
+        print(f, verify(f, args.yosys.resolve()), flush=True)

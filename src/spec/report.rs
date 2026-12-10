@@ -390,6 +390,24 @@ pub(super) fn write(dir: &Path, mut r: Value, inline: Option<&Path>) -> Result<(
             )?;
         }
     }
+    if let Some(net) = a.get("functional_netlist").filter(|v| v.is_object()) {
+        html.push_str("<details><summary>Executable functional circuit · direct port connections</summary><p>The overview can omit intermediate operators. This circuit connects library equations and residual operators to the simultaneous register bank and GPIO publication ports.</p>");
+        let ports = Ports::new(net);
+        let ids = net["nodes"]
+            .as_object()
+            .unwrap()
+            .keys()
+            .map(String::as_str)
+            .collect::<Vec<_>>();
+        if let Some(svg) = connected_diagram(net) {
+            html.push_str(&svg)
+        } else {
+            for chunk in ids.chunks(12) {
+                html.push_str(&diagram(net, chunk, &ports, "Direct functional cell ports"));
+            }
+        }
+        html.push_str("</details>");
+    }
     for (id, expansion) in a["event_expansions"].as_object().into_iter().flatten() {
         if let Some(svg) = connected_diagram(expansion) {
             write!(

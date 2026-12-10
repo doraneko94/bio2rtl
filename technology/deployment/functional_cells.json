@@ -1,0 +1,16 @@
+[
+  {"id":"priority_min","kind":"min_hold","state":"q","patterns":[["select","load","x",["select",["ltu","x","q"],"x","q"]]],"expression":["select","load","x",["select",["ltu","q","x"],"q","x"]]},
+  {"id":"priority_max","kind":"max_hold","state":"q","patterns":[["select","load","x",["select",["ltu","q","x"],"x","q"]]],"expression":["select","load","x",["select",["ltu","x","q"],"q","x"]]},
+  {"id":"enabled_hold","kind":"enabled_register","state":"q","patterns":[["select","load","x","q"]],"expression":["select","load","x","q"]},
+  {"id":"wrapped_increment","kind":"wrapping_up","state":"q","patterns":[["and",["add","q",1],"#mask"]],"low_mask":"mask","expression":["and","mask",["add",1,"q"]]},
+  {"id":"wrapped_decrement","kind":"wrapping_down","state":"q","patterns":[["and",["sub","q",1],"#mask"],["and",["add","q",4294967295],"#mask"]],"low_mask":"mask","expression":["and","mask",["sub","q",1]]},
+  {"id":"masked_compare_equal","kind":"eq","patterns":[["ltu",["add","x","#bias"],1]],"expression":["eq","x",["sub",0,"bias"]]},
+  {"id":"is_zero","kind":"eq","patterns":[["ltu","x",1]],"expression":["eq","x",0]},
+  {"id":"nonzero","kind":"ne","patterns":[["ltu",0,"x"]],"expression":["ne","x",0]},
+  {"id":"unsigned_window","kind":"window_compare","patterns":[["ltu",["add","x","#bias"],"#span"]],"min_parameter":{"span":2},"expression":["ltu",["sub","x",["sub",0,"bias"]],"span"]},
+  {"id":"shift_add_sum","kind":"weighted_sum","patterns":[["add",["add",["shl","x","#shift"],"x"],"y"]],"expression":["add",["add","y","x"],["shl","x","shift"]]},
+  {"id":"boolean_and","kind":"both","bit_ports":["a","b"],"patterns":[["and","a","b"],["both","a","b"]],"expression":["both","a","b"]},
+  {"id":"boolean_or","kind":"either","bit_ports":["a","b"],"patterns":[["or","a","b"],["either","a","b"]],"expression":["either","a","b"]},
+  {"id":"boolean_xor","kind":"xor","bit_ports":["a","b"],"patterns":[["xor","a","b"]],"expression":["xor","a","b"]},
+  {"id":"boolean_mux","kind":"select","bit_ports":["sel","a","b"],"patterns":[["select","sel","a","b"]],"expression":["select","sel","a","b"]}
+]

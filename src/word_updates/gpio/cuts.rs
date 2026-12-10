@@ -28,6 +28,11 @@ pub(crate) struct Storage {
     /// preserved by the ordered path. Other branches feed Q back unchanged.
     pub write_when: Vec<(usize, bool)>,
     pub write_data: usize,
+    /// A shared write bus carries bits outside the projection at d. A
+    /// register-level reconstruction must keep the original enable and data
+    /// pins to reproduce the full physical bank of the sampled wrapper.
+    #[serde(skip_serializing_if = "std::ops::Not::not")]
+    pub preserve_write_bus: bool,
     pub priority_clear: Option<(usize, bool)>,
     pub reload: Option<(usize, bool, usize, u32)>,
     pub feedback: Option<&'static str>,
@@ -184,6 +189,12 @@ impl Circuits {
                     "internal"
                 },
                 write_data: data,
+                preserve_write_bus: data != d
+                    && ((nets[&data].variable_mask
+                        | (nets[&data].fixed_ones ^ nets[&d].fixed_ones))
+                        & !nets[&d].variable_mask
+                        != 0
+                        || priority_clear.is_some() && nets[&d].fixed_ones != 0),
                 priority_clear,
                 write_when: guards,
                 reload: None,

@@ -2,18 +2,18 @@
 //! Views describe alternatives at different granularities; only a single view is counted.
 use super::*;
 
-#[derive(Default, Serialize)]
+#[derive(Clone, Default, Serialize)]
 pub(super) struct View {
     pub nodes: BTreeMap<String, Block>,
     pub connections: Vec<Signal>,
 }
-#[derive(Serialize)]
+#[derive(Clone, Serialize)]
 pub(super) struct Block {
     pub kind: String,
     pub width: Option<u64>,
     pub spec: Value,
 }
-#[derive(Serialize, PartialEq, Eq, PartialOrd, Ord)]
+#[derive(Clone, Serialize, PartialEq, Eq, PartialOrd, Ord)]
 pub(super) struct Signal {
     pub from: String,
     pub output: String,
@@ -226,6 +226,69 @@ fn lower(c: &Value, sampled: bool) -> View {
     {
         v.node(&w, "old state input", Some(32), Value::Null);
     }
+    v
+}
+
+/// Executable cover of every observed next-state word. State lives in one
+/// register bank. A state cell describes the combinational D function of its
+/// bound Q, so two matches can never independently commit the same state.
+fn functional_netlist(logic: &View, c: &Value) -> View {
+    let mut v = logic.clone();
+    for r in arr(&c["storage"]).filter(|r| r["preserve_write_bus"] != true) {
+        let dst = source_id("w", &r["word"]);
+        v.connections.retain(|e| {
+            !(e.to == dst && matches!(e.role.as_str(), "data" | "sync_clear" | "enable"))
+        });
+        let spec = v.nodes.get_mut(&dst).unwrap().spec.as_object_mut().unwrap();
+        for split in ["write_data", "write_when", "priority_clear"] {
+            spec.remove(split);
+        }
+        v.wire(&source_id("n", &r["d"]), "value", &dst, "D", "data", 32);
+    }
+    let selected = arr(&c["groups"]).filter(|g| g["parameters"]["selected"] == true);
+    for g in selected {
+        let dst = source_id("n", &g["root"]);
+        let p = &g["parameters"];
+        v.connections.retain(|e| e.to != dst);
+        let n = v.nodes.get_mut(&dst).unwrap();
+        n.kind = g["kind"].as_str().unwrap().to_owned();
+        n.spec["op"] = "functional_cell".into();
+        n.spec["cell"] = p["cell"].clone();
+        n.spec["equation"] = p["equation"].clone();
+        n.spec["state_word"] = p["state_word"].clone();
+        n.spec["members"] = g["member_nets"].clone();
+        for (pin, source) in p["bindings"].as_object().unwrap() {
+            let source = source_id("n", source);
+            let width = v.nodes[&source].width.unwrap();
+            let role = match pin.as_str() {
+                "q" => "old_state",
+                "load" | "sel" | "up" | "down" => "control",
+                p if p.starts_with("enable") => "enable",
+                _ => "data",
+            };
+            v.wire(&source, "value", &dst, pin, role, width);
+        }
+    }
+    let mut drivers = BTreeMap::<&str, Vec<&str>>::new();
+    for e in &v.connections {
+        drivers.entry(&e.to).or_default().push(&e.from);
+    }
+    let mut pending = v
+        .nodes
+        .keys()
+        .filter(|id| id.starts_with('w') || id.starts_with("pad_"))
+        .map(String::as_str)
+        .collect::<Vec<_>>();
+    let mut live = BTreeSet::new();
+    while let Some(k) = pending.pop() {
+        if live.insert(k.to_owned())
+            && let Some(src) = drivers.get(k)
+        {
+            pending.extend(src);
+        }
+    }
+    v.nodes.retain(|k, _| live.contains(k));
+    v.connections.retain(|e| live.contains(&e.to));
     v
 }
 
@@ -555,7 +618,8 @@ pub(super) fn extract(g: &Value) -> Value {
     } else {
         "functional_blocks"
     };
-    json!({"default_view":default_view,"block_groups":overview_groups,"event_expansions":event_views,"feature_state_members":expansions,"overview":overview,"functional_blocks":blocks,"logic":logic,"groups":c.map(|c|&c["groups"]),
+    let executable = c.zip(logic.as_ref()).map(|(c, v)| functional_netlist(v, c));
+    json!({"functional_netlist":executable,"view_semantics":{"overview":"Feature summary","functional_blocks":"Transitive dependencies; intermediate operators can be omitted","block_groups":"Inventory only","logic":"Direct operand connections","functional_netlist":"Direct named cell ports and residual word operators. Zero-extended LSB-first word buses, per-output variable masks and fixed ones; simultaneous old-bank reads and previous-Q GPIO publication. Event domain is the one on the register update port."},"default_view":default_view,"block_groups":overview_groups,"event_expansions":event_views,"feature_state_members":expansions,"overview":overview,"functional_blocks":blocks,"logic":logic,"groups":c.map(|c|&c["groups"]),
     "sample_contract":g["evidence"]["sample_contract"],"machine_boundary":{"sample_read_pc":g["evidence"]["read_pc"],"wait_pc":g["evidence"]["wait_pc"],"observation":g["evidence"]["observation"]},"semantic_model":g["model"],
     "scope":"Views describe the same behavior at alternative levels. Block links express dependencies. Logic ports preserve ordered operands, masks, old Q, guards, clear priority and simultaneous state updates. Register widths count variable bits; masks identify their positions."})
 }

@@ -6,7 +6,7 @@ use crate::word_updates::gpio::{
     functions::{Sample, sample_variable},
 };
 
-fn cone(c: &Circuits, root: usize, ports: &[usize]) -> BTreeSet<usize> {
+pub(super) fn cone(c: &Circuits, root: usize, ports: &[usize]) -> BTreeSet<usize> {
     let mut nodes = BTreeSet::new();
     let mut stack = vec![root];
     while let Some(i) = stack.pop() {
@@ -16,7 +16,7 @@ fn cone(c: &Circuits, root: usize, ports: &[usize]) -> BTreeSet<usize> {
     }
     nodes
 }
-fn group(
+pub(super) fn group(
     c: &Circuits,
     root: usize,
     kind: &str,
@@ -292,5 +292,6 @@ pub(super) fn recognize(s: &mut Sample, c: &Circuits) -> Vec<Value> {
             }
         }
     }
+    super::functional::recognize(s, c, &mut out);
     out
 }

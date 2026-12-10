@@ -20,12 +20,31 @@ class ProofTimeout(RuntimeError):
     """The solver reached the limit in the named proof stage."""
 
 
+def cell_equation(expr, pins):
+    if isinstance(expr, str):
+        return pins[expr]
+    if isinstance(expr, int):
+        return f"32'd{expr}"
+    op, *args = expr
+    args = [cell_equation(a, pins) for a in args]
+    if op == "select":
+        a, b, c = args
+        return f"({a} ? {b} : {c})"
+    a, b = args
+    if op in ("shl", "shr"):
+        direction = "<<" if op == "shl" else ">>"
+        return f"({a} {direction} ({b} & 32'd31))"
+    return f"({a} {BINARY[op]} {b})"
+
+
 def verilog(view):
     nodes = view["nodes"]
     inputs = defaultdict(dict)
     for wire in view["connections"]:
         dst, src, name = wire["to"], wire["from"], wire["input"]
         assert dst in nodes and src in nodes and name not in inputs[dst] and wire["width"] > 0
+        port = "Q" if src.startswith("w") else "value" if src.startswith("n") else {"start":"seed","Quantum":"tick","retired_read":"tick","gpio_in":"pins"}[src]
+        assert wire["output"] == port
         inputs[dst][name] = src
     text = ["module bio_cut_step(input [639:0] state,output [607:0] result);"]
     regs = {}
@@ -48,7 +67,9 @@ def verilog(view):
             regs[index] = rhs
         elif key.startswith("n"):
             op = spec["op"]
-            if op == "literal":
+            if op == "functional_cell":
+                rhs = cell_equation(spec["equation"], p)
+            elif op == "literal":
                 rhs = f"32'd{spec['value']}"
             elif op == "sample":
                 assert p["sample"] == "gpio_in"
@@ -74,7 +95,7 @@ def verilog(view):
     return "\n".join(text), inputs, regs
 
 
-def publish_proof(folder, yosys, r, view):
+def publish_proof(folder, yosys, r, view, prove_ranges=False):
     """Reset base case and inductive step over both physical pad words and the register bank."""
     body, ports, regs = verilog(view)
     files = r.get("implementation_models",{}).get("files",{})
@@ -93,6 +114,20 @@ def publish_proof(folder, yosys, r, view):
         value=view["nodes"]["w"+str(i)]["spec"]["initial"]
         arch.append(f"always @(posedge clk) if (rst) bank{slc}<=32'd{value}; else if (tick) bank{slc}<=nxt{slc};")
         tests.append("bank"+slc+"==gold"+slc)
+        if prove_ranges:
+            # Strengthen the inductive conclusion. Both the reset base and the
+            # arbitrary-tick step must prove these bits along with full-bank
+            # equality. A held word can otherwise start with unreachable high
+            # bits in both banks, while the exact D bus projects them away.
+            st=next(s for s in r["functions"]["circuits"]["storage"] if s["word"]==i)
+            root=r["functions"]["circuits"]["nets"][str(st["d"])]
+            stable=lambda net: 0xffffffff & ~(net["variable_mask"] | (value ^ net["fixed_ones"]))
+            mask=stable(root)
+            if st.get("preserve_write_bus"):
+                mask &= stable(r["functions"]["circuits"]["nets"][str(st["write_data"])])
+                if st["priority_clear"] is not None:
+                    mask &= ~value
+            tests.append(f"(bank{slc} & 32'h{mask:08x}) == 32'h{value & mask:08x}")
     for pin, ref in [("pad_data","data0"),("pad_enable","enable0")]:
         index=int(ports[pin]["published"][1:])
         value=view["nodes"][pin]["spec"]["initial"]
@@ -111,10 +146,10 @@ def publish_proof(folder, yosys, r, view):
             raise ProofTimeout("pad_induction" if b"no model found: SUCCESS!" in out else "pad_initialization")
         result.check_returncode()
 
-def prove(folder, yosys, mutations=False):
+def prove(folder, yosys, mutations=False, functional=False, override=None):
     report = folder / "report.json"
     r = json.loads(report.read_bytes())
-    view = r["architecture"]["logic"]
+    view = override or r["architecture"]["functional_netlist" if functional else "logic"]
     if not view or not r["functions"].get("circuits"):
         return "no sampled transfer"
     ref = r["functions"]["evidence"]["word_transfer"]
@@ -140,7 +175,7 @@ def prove(folder, yosys, mutations=False):
             raise ProofTimeout("word_transfer")
         assert result.returncode == 0 and (b"SUCCESS!" if positive else b"model found: FAIL") in result.stdout, label
     check(view, "architecture-proof", True)
-    publish_proof(folder, yosys, r, view)
+    publish_proof(folder, yosys, r, view, prove_ranges=functional or override is not None)
     if mutations:
         def inverted_port(e):
             guard = e["input"]
@@ -159,8 +194,8 @@ def prove(folder, yosys, mutations=False):
             for group in r["architecture"]["groups"] or []:
                 if group["kind"]=="serial_shift":
                     for i in group["member_nets"]:
-                        n=v["nodes"]["n"+str(i)]["spec"]
-                        if n["op"] in ("shr","shl"):
+                        n=v["nodes"].get("n"+str(i),{}).get("spec",{})
+                        if n.get("op") in ("shr","shl"):
                             n["op"]="shr" if n["op"]=="shl" else "shl"
                             return True
             return False
@@ -173,6 +208,14 @@ def prove(folder, yosys, mutations=False):
                 net["variable_mask"]=mask&(mask-1)
                 return True
             return False
+        def cell_swap(v):
+            for k, node in v["nodes"].items():
+                spec=node["spec"] or {}
+                if spec.get("cell") in ("priority_max","priority_min"):
+                    spec["equation"][2]="q"
+                    return True
+            return False
+        mutation("priority-load-feedback", cell_swap)
         mutation("narrowed-data", truncate)
         mutation("counter-shift-direction", shift)
         mutation("inverted-capture-enable", lambda v: guard(v, "enable"))
@@ -182,6 +225,7 @@ def prove(folder, yosys, mutations=False):
         altered=deepcopy(view)
         wire=next(e for e in altered["connections"] if e["to"]==dst and e["input"]=="D")
         wire["from"]=dst
+        wire["output"]="Q"
         check(altered, "disconnected-data", False)
         for label in ("missing-register","old-publication"):
             altered=deepcopy(view)
@@ -202,6 +246,7 @@ if __name__=="__main__":
     p.add_argument("yosys",type=Path)
     p.add_argument("folder",nargs="+",type=Path)
     p.add_argument("--mutations", action="store_true")
+    p.add_argument("--functional", action="store_true")
     a=p.parse_args()
     for folder in a.folder:
-        print(folder.name, prove(folder,a.yosys.resolve(),a.mutations),flush=True)
+        print(folder.name, prove(folder,a.yosys.resolve(),a.mutations,a.functional),flush=True)
