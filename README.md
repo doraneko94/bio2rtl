@@ -6,6 +6,8 @@
 
 An eight-bit pulse counter publishes its value on a separate capture edge. The official BIO simulator, ULX3S RTL and three numbered-package models agree at 574 settled observations. [Dabao wiring, console commands, ULX3S bitstream and verification](examples/counter_capture_8bit/README.md)
 
+The 3.3 V logic catalog prefers 74HC DIP packages. The counter/capture example includes numbered wiring for its three ICs. The independent acceptance suite compares twelve new BIOs on the selector, ULX3S and TR-1um. [Counter wiring](examples/counter_capture_8bit/README.md) · [Acceptance results](docs/acceptance-hc/README.md)
+
 ## Quick start for chip selection
 
 ```sh
@@ -21,7 +23,7 @@ The first page shows the connected functional architecture. Open a block to insp
 
 ![Periodic output and two independent counters](docs/chip-selection/parallel/architecture.svg)
 
-The diagram shows a one-bit periodic generator and two four-bit falling-edge counters. One placement packs both counters into a dual SN74LV393A. A five-package configuration also uses two SN74LV273A registers, one SN74LVC1G74 and an LTC6900 oscillator. The variable-duty example uses a four-bit phase and a live comparison; the pulse-width example samples at 3,906.25 samples/s. [Diagrams, parts and MCU alternatives for four executable inputs](docs/chip-selection/README.md)
+The diagram shows a one-bit periodic generator and two four-bit falling-edge counters. One placement packs both counters into a dual SN74LV393A. A five-package configuration also uses two SN74LV273A registers, one SN74LVC1G74 and an LTC6900 oscillator. This sampled path uses LV parts with characterized 3.3 V timing. The variable-duty example uses a four-bit phase and a live comparison; the pulse-width example samples at 3,906.25 samples/s. [Diagrams, parts and MCU alternatives for four executable inputs](docs/chip-selection/README.md)
 
 Unknown or partly decoded behavior is reported explicitly. For a complete sampled update the ordinary CLI estimates CPU work from its operations, native word width, data movement, GPIO layout and timer polling. An optional linked evaluation provides a separate instruction-path estimate. Use `--emit-models` to save the C, PIO and RTL evidence alongside the reports. Device timing, initialized logic, official-RTL startup comparison and bench observations have independent scopes. Six frozen inputs still disagree with the reference RTL at startup. Replacement hardware is **NOT_TESTED**. [Selection assumptions](docs/BIO2SPEC_SELECTION.md) · [Developer verification](docs/BIO2SPEC_PRODUCTION.md)
 

@@ -6,6 +6,8 @@
 
 Dabaoホストの3本のGPIOで、同じBIOから得た8ビットカウンタと保存回路を比較できます。公式BIOシミュレータ、ULX3S用RTL、3 ICの端子モデルで574観測点が一致しました。[配線表・コンソール操作・ビットストリーム](examples/counter_capture_8bit/README.md)
 
+3.3 Vの標準ロジックは74HCのDIPを優先します。同じ160バイトのBIOから選んだ3個のICの配線と、未知の12入力での選定・FPGA・ASICの試験結果を公開しています。[HC配線例](examples/counter_capture_8bit/README.md) · [独立総合試験](docs/acceptance-hc/README.md)
+
 ## チップ選定のクイックスタート
 
 ```sh
@@ -21,7 +23,7 @@ target/release/bio2rtl spec tests/spec/parallel.dis
 
 ![周期出力と独立カウンタ2個](docs/chip-selection/parallel/architecture.svg)
 
-この例の周期生成器は1ビット、立下りカウンタ2個は各4ビットです。専用ICの一構成ではSN74LV393Aの独立した2回路で計数し、SN74LV273A 2個、SN74LVC1G74、LTC6900を合わせて5個のICを使用します。可変PWMの例では4ビットの位相と動的設定値を比較します。パルス幅測定器のサンプリング周波数は3,906.25 sample/sです。[4例の入力・回路図・部品構成・MCU候補](docs/chip-selection/README.md)
+この例の周期生成器は1ビット、立下りカウンタ2個は各4ビットです。専用ICの一構成ではSN74LV393Aの独立した2回路で計数し、SN74LV273A 2個、SN74LVC1G74、LTC6900を合わせて5個のICを使用します。このサンプリング経路は3.3 Vのタイミング値を必要とするため、LV品を使います。可変PWMの例では4ビットの位相と動的設定値を比較します。パルス幅測定器のサンプリング周波数は3,906.25 sample/sです。[4例の入力・回路図・部品構成・MCU候補](docs/chip-selection/README.md)
 
 初期化後の状態更新、起動時の端子動作、物理タイミングを個別に評価します。公式RTLとの既知の起動不一致は36入力中6件で、移植先の実機判定は **NOT_TESTED** です。CPUの処理能力は演算・データ転送・ポーリングからの概算です。詳細評価には `--emit-models` 等を利用できます。[実装と検証の範囲](docs/BIO2SPEC_SELECTION.md)
 
