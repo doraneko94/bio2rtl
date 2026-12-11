@@ -1895,3 +1895,30 @@ bindings passed their independent pin miters after the report correction.
 Rust format, release build, all-target/all-feature Clippy and all 154 Rust tests
 passed. The extra frozen arbiter image passed its 248 observations and initialized
 induction. Further clock conversion for level-sensitive requests remains open.
+
+### Control-pin qualification and public artifacts
+
+The 12 unmodified acceptance images retain eight recovered action cells across
+seven inputs. Five inputs have a partial high-function product comparison.
+Three now also have a whole settled-event assembly (previously zero). Position
+uses four packages, batch_meter five and serializer three. The independent
+counter-only-clear fixture uses one HC590A. The four blind images have two
+partial bindings and zero whole assemblies. Modeled MCU candidates are available
+for all four and for the additional frozen arbiter. The initial observations
+before the report correction are retained separately.
+
+The fixed unit scores remained 29/29 recognized, 28/29 width, 29/29 finite and
+13/29 allocated. All 44 final reports matched the proof-run JSON byte for byte.
+Initialized sample induction passed 38/44 including the partitioned filter.
+Two conditional event-step checks passed. The 12 portable RTLs passed finite
+comparison; eleven FPGA builds and eleven TR-1um mappings and proofs passed.
+The 3,940-byte mixer remains unsupported at the FPGA, mapped ASIC and whole
+induction stages. The three reserve and three sample-route cases passed.
+TR-1um counts and area matched for all ten comparisons; the two existing
+ULX3S bitstreams reproduced. The HC393/273/04 demo still agrees at 574 observations.
+The five new evaluation images passed their independent traces and initialized
+proofs. Six preexisting startup discrepancies and the wide L4 UNKNOWN remain.
+Published inputs, per-input measurements and commands are in
+[control mapping](control-mapping/README.md). The remaining production question
+is how to implement a sampled level request or shared end-of-window comparison
+with the documented priority, latency and electrical contract in few packages.

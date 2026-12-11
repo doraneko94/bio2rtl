@@ -1,0 +1,3835 @@
+{
+  "activity_reserve": {
+    "cohort": "reserve",
+    "before": {
+      "machine_sha256": "e57108230fb25ce6f58840cfed4b0a2e3645b43ed9d41f3c6a01f2cf3ff7eb02",
+      "image_bytes": 84,
+      "internal_bits": 11,
+      "gpio_count": 9,
+      "proved_bounds": [
+        {
+          "assumes": {},
+          "initial": 0,
+          "maximum": 5,
+          "proof": "Unsigned full-word initialized bound, ROBDD closure on one simultaneous sample with unconstrained sampled GPIO.",
+          "word": 8
+        }
+      ],
+      "recovered_groups": [
+        {
+          "kind": "guarded_counter",
+          "bits": 3,
+          "root": 34,
+          "actions": [
+            "decrement",
+            "load"
+          ]
+        }
+      ],
+      "observed_groups": [
+        [
+          "both",
+          1
+        ],
+        [
+          "guarded_counter",
+          3
+        ],
+        [
+          "logic_table",
+          1
+        ],
+        [
+          "ne",
+          1
+        ],
+        [
+          "qualified_event",
+          1
+        ]
+      ],
+      "partial_datapaths": [
+        {
+          "part": "SN74HC193N",
+          "packages": 1,
+          "width": 3,
+          "root": 34,
+          "classification": "PARTIAL_IMPLEMENTATION",
+          "conditions": "The decoded guard and a hazard-free pulse generator are outside this binding. Qualify parallel load, asynchronous clear, cascade settling and registered pad publication separately.",
+          "source": "https://www.ti.com/lit/ds/symlink/sn74hc193.pdf"
+        }
+      ],
+      "small_whole": [],
+      "mcu": {
+        "RP2040": "CONDITIONAL",
+        "RP2350A": "CONDITIONAL",
+        "AVR32DA28": "DESIGN_CANDIDATE",
+        "STM32G031K8": "DESIGN_CANDIDATE",
+        "ATtiny402": "INSUFFICIENT"
+      },
+      "control_models": [
+        {
+          "state_word": 8,
+          "equation": [
+            "select",
+            "enable_24",
+            5,
+            [
+              "select",
+              "enable_28",
+              [
+                "sub",
+                "q",
+                1
+              ],
+              "q"
+            ]
+          ],
+          "bindings": {
+            "enable_24": 24,
+            "enable_28": 28,
+            "q": 10
+          }
+        }
+      ],
+      "whole_packages": [],
+      "product_comparisons": [
+        {
+          "function": "guarded_counter",
+          "part": "SN74HC193N",
+          "width": 3,
+          "packages": 1,
+          "classification": "PARTIAL_IMPLEMENTATION",
+          "conditions": "The decoded guard and a hazard-free pulse generator are outside this binding. Qualify parallel load, asynchronous clear, cascade settling and registered pad publication separately."
+        }
+      ],
+      "search": {
+        "legacy_allocation_nodes": 1,
+        "legacy_node_limit": 256,
+        "truncated": false,
+        "transfer_bdd_nodes": 18980
+      },
+      "profile": {
+        "wall_seconds": 0.0594,
+        "peak_rss_kib": 24264
+      }
+    },
+    "after": {
+      "machine_sha256": "e57108230fb25ce6f58840cfed4b0a2e3645b43ed9d41f3c6a01f2cf3ff7eb02",
+      "image_bytes": 84,
+      "internal_bits": 11,
+      "gpio_count": 9,
+      "proved_bounds": [
+        {
+          "assumes": {},
+          "initial": 0,
+          "maximum": 5,
+          "proof": "Unsigned full-word initialized bound, ROBDD closure on one simultaneous sample with unconstrained sampled GPIO.",
+          "word": 8
+        }
+      ],
+      "recovered_groups": [
+        {
+          "kind": "guarded_counter",
+          "bits": 3,
+          "root": 34,
+          "actions": [
+            "decrement",
+            "load"
+          ]
+        }
+      ],
+      "observed_groups": [
+        [
+          "both",
+          1
+        ],
+        [
+          "guarded_counter",
+          3
+        ],
+        [
+          "logic_table",
+          1
+        ],
+        [
+          "ne",
+          1
+        ],
+        [
+          "qualified_event",
+          1
+        ]
+      ],
+      "partial_datapaths": [
+        {
+          "part": "SN74HC193N",
+          "packages": 1,
+          "width": 3,
+          "root": 34,
+          "classification": "PARTIAL_IMPLEMENTATION",
+          "conditions": "The decoded guard and a hazard-free pulse generator are outside this binding. Qualify parallel load, asynchronous clear, cascade settling and registered pad publication separately.",
+          "source": "https://www.ti.com/lit/ds/symlink/sn74hc193.pdf"
+        }
+      ],
+      "small_whole": [],
+      "mcu": {
+        "RP2040": "CONDITIONAL",
+        "RP2350A": "CONDITIONAL",
+        "AVR32DA28": "DESIGN_CANDIDATE",
+        "STM32G031K8": "DESIGN_CANDIDATE",
+        "ATtiny402": "INSUFFICIENT"
+      },
+      "control_models": [
+        {
+          "state_word": 8,
+          "equation": [
+            "select",
+            "enable_24",
+            5,
+            [
+              "select",
+              "enable_28",
+              [
+                "sub",
+                "q",
+                1
+              ],
+              "q"
+            ]
+          ],
+          "bindings": {
+            "enable_24": 24,
+            "enable_28": 28,
+            "q": 10
+          }
+        }
+      ],
+      "whole_packages": [],
+      "product_comparisons": [
+        {
+          "function": "guarded_counter",
+          "part": "SN74HC193N",
+          "width": 3,
+          "packages": 1,
+          "classification": "PARTIAL_IMPLEMENTATION",
+          "conditions": "The decoded guard and a hazard-free pulse generator are outside this binding. Qualify parallel load, asynchronous clear, cascade settling and registered pad publication separately."
+        }
+      ],
+      "search": {
+        "legacy_allocation_nodes": 1,
+        "legacy_node_limit": 256,
+        "truncated": false,
+        "transfer_bdd_nodes": 18980
+      },
+      "profile": {
+        "wall_seconds": 0.054,
+        "peak_rss_kib": 25160
+      }
+    }
+  },
+  "alarm_reserve": {
+    "cohort": "reserve",
+    "before": {
+      "machine_sha256": "c992ce0fc9df4726ab2a6695ccceea469c538662ae07d2a1484ad410a076e552",
+      "image_bytes": 76,
+      "internal_bits": 1,
+      "gpio_count": 4,
+      "proved_bounds": [],
+      "recovered_groups": [],
+      "observed_groups": [
+        [
+          "either",
+          1
+        ],
+        [
+          "eq",
+          1
+        ],
+        [
+          "logic_table",
+          1
+        ],
+        [
+          "select",
+          1
+        ]
+      ],
+      "partial_datapaths": [],
+      "small_whole": [],
+      "mcu": {
+        "AVR32DA28": "CONDITIONAL",
+        "STM32G031K8": "CONDITIONAL",
+        "RP2040": "CONDITIONAL",
+        "RP2350A": "CONDITIONAL",
+        "ATtiny402": "UNDETERMINED"
+      },
+      "control_models": [],
+      "whole_packages": [],
+      "product_comparisons": [],
+      "search": {
+        "legacy_allocation_nodes": 1,
+        "legacy_node_limit": 256,
+        "truncated": false,
+        "transfer_bdd_nodes": 656
+      },
+      "profile": {
+        "wall_seconds": 0.0191,
+        "peak_rss_kib": 18632
+      }
+    },
+    "after": {
+      "machine_sha256": "c992ce0fc9df4726ab2a6695ccceea469c538662ae07d2a1484ad410a076e552",
+      "image_bytes": 76,
+      "internal_bits": 1,
+      "gpio_count": 4,
+      "proved_bounds": [],
+      "recovered_groups": [],
+      "observed_groups": [
+        [
+          "either",
+          1
+        ],
+        [
+          "eq",
+          1
+        ],
+        [
+          "logic_table",
+          1
+        ],
+        [
+          "select",
+          1
+        ]
+      ],
+      "partial_datapaths": [],
+      "small_whole": [],
+      "mcu": {
+        "AVR32DA28": "CONDITIONAL",
+        "STM32G031K8": "CONDITIONAL",
+        "RP2040": "CONDITIONAL",
+        "RP2350A": "CONDITIONAL",
+        "ATtiny402": "UNDETERMINED"
+      },
+      "control_models": [],
+      "whole_packages": [],
+      "product_comparisons": [],
+      "search": {
+        "legacy_allocation_nodes": 1,
+        "legacy_node_limit": 256,
+        "truncated": false,
+        "transfer_bdd_nodes": 656
+      },
+      "profile": {
+        "wall_seconds": 0.0191,
+        "peak_rss_kib": 19148
+      }
+    }
+  },
+  "batch_meter": {
+    "cohort": "acceptance",
+    "before": {
+      "machine_sha256": "dd6630703d2b7cd7ecb005a5a44d417e1ccb751259c52a5f89eb47cd759809e1",
+      "image_bytes": 120,
+      "internal_bits": 17,
+      "gpio_count": 19,
+      "proved_bounds": [],
+      "recovered_groups": [
+        {
+          "kind": "guarded_counter",
+          "bits": 16,
+          "root": 52,
+          "actions": [
+            "clear",
+            "increment"
+          ]
+        }
+      ],
+      "observed_groups": [
+        [
+          "both",
+          1
+        ],
+        [
+          "guarded_counter",
+          16
+        ],
+        [
+          "logic_table",
+          1
+        ]
+      ],
+      "partial_datapaths": [],
+      "small_whole": [],
+      "mcu": {
+        "RP2040": "CONDITIONAL",
+        "RP2350A": "CONDITIONAL",
+        "AVR32DA28": "DESIGN_CANDIDATE",
+        "STM32G031K8": "DESIGN_CANDIDATE",
+        "ATtiny402": "INSUFFICIENT"
+      },
+      "control_models": [
+        {
+          "state_word": 8,
+          "equation": [
+            "select",
+            "enable_45",
+            [
+              "add",
+              "q",
+              1
+            ],
+            [
+              "select",
+              "enable_40",
+              "q",
+              [
+                "select",
+                "enable_31",
+                "q",
+                0
+              ]
+            ]
+          ],
+          "bindings": {
+            "enable_31": 31,
+            "enable_40": 40,
+            "enable_45": 45,
+            "q": 10
+          }
+        }
+      ],
+      "whole_packages": [],
+      "product_comparisons": [],
+      "search": {
+        "legacy_allocation_nodes": 1,
+        "legacy_node_limit": 256,
+        "truncated": false,
+        "transfer_bdd_nodes": 2392
+      },
+      "profile": {
+        "wall_seconds": 0.031,
+        "peak_rss_kib": 20024
+      }
+    },
+    "after": {
+      "machine_sha256": "dd6630703d2b7cd7ecb005a5a44d417e1ccb751259c52a5f89eb47cd759809e1",
+      "image_bytes": 120,
+      "internal_bits": 17,
+      "gpio_count": 19,
+      "proved_bounds": [],
+      "recovered_groups": [
+        {
+          "kind": "guarded_counter",
+          "bits": 16,
+          "root": 52,
+          "actions": [
+            "clear",
+            "increment"
+          ]
+        }
+      ],
+      "observed_groups": [
+        [
+          "both",
+          1
+        ],
+        [
+          "guarded_counter",
+          16
+        ],
+        [
+          "logic_table",
+          1
+        ]
+      ],
+      "partial_datapaths": [],
+      "small_whole": [
+        {
+          "SN74HC04N": 1,
+          "SN74HC161N": 4
+        }
+      ],
+      "mcu": {
+        "RP2040": "CONDITIONAL",
+        "RP2350A": "CONDITIONAL",
+        "AVR32DA28": "DESIGN_CANDIDATE",
+        "STM32G031K8": "DESIGN_CANDIDATE",
+        "ATtiny402": "INSUFFICIENT"
+      },
+      "control_models": [
+        {
+          "state_word": 8,
+          "equation": [
+            "select",
+            "enable_45",
+            [
+              "add",
+              "q",
+              1
+            ],
+            [
+              "select",
+              "enable_40",
+              "q",
+              [
+                "select",
+                "enable_31",
+                "q",
+                0
+              ]
+            ]
+          ],
+          "bindings": {
+            "enable_31": 31,
+            "enable_40": 40,
+            "enable_45": 45,
+            "q": 10
+          },
+          "external_ports": {
+            "clear_high_gpio": 7,
+            "clock_gpio": 0,
+            "control_gpio": 1,
+            "edge": "rising",
+            "mode": "enable",
+            "output_gpios_lsb_first": [
+              16,
+              17,
+              18,
+              19,
+              20,
+              21,
+              22,
+              23,
+              24,
+              25,
+              26,
+              27,
+              28,
+              29,
+              30,
+              31
+            ],
+            "previous_clock_level": 0,
+            "proof": "All initialized OE bits, all driven data bits, complete modulo D word and sampled clock history compared by ROBDD.",
+            "state_word": 8
+          }
+        }
+      ],
+      "whole_packages": [
+        {
+          "devices": {
+            "SN74HC04N": 1,
+            "SN74HC161N": 4
+          },
+          "packages": 5,
+          "method": "Cascaded counter with decoded external control",
+          "coverage": "CONDITIONAL_WHOLE"
+        }
+      ],
+      "product_comparisons": [],
+      "search": {
+        "legacy_allocation_nodes": 1,
+        "legacy_node_limit": 256,
+        "truncated": false,
+        "transfer_bdd_nodes": 2392
+      },
+      "profile": {
+        "wall_seconds": 0.0309,
+        "peak_rss_kib": 20860
+      }
+    }
+  },
+  "contacts": {
+    "cohort": "acceptance",
+    "before": {
+      "machine_sha256": "0c8bcf78fba0d37fe27b2ac56e55ee01fdf6c6c3eb1db9b38350151025ed3806",
+      "image_bytes": 96,
+      "internal_bits": 5,
+      "gpio_count": 2,
+      "proved_bounds": [],
+      "recovered_groups": [],
+      "observed_groups": [
+        [
+          "both",
+          1
+        ],
+        [
+          "logic_table",
+          1
+        ],
+        [
+          "select",
+          1
+        ],
+        [
+          "serial_shift",
+          4
+        ]
+      ],
+      "partial_datapaths": [],
+      "small_whole": [],
+      "mcu": {
+        "AVR32DA28": "CONDITIONAL",
+        "STM32G031K8": "CONDITIONAL",
+        "RP2040": "CONDITIONAL",
+        "RP2350A": "CONDITIONAL",
+        "ATtiny402": "UNDETERMINED"
+      },
+      "control_models": [],
+      "whole_packages": [],
+      "product_comparisons": [
+        {
+          "function": "serial_shift",
+          "part": "CD74HC194E",
+          "width": 4,
+          "packages": 1,
+          "classification": "PARTIAL_IMPLEMENTATION",
+          "conditions": "Supply the sample clock, guard, data and output publication separately. Compare reset recovery, setup and hold at 3.3 V. This covers the shift transfer at the analyzed boundary."
+        }
+      ],
+      "search": {
+        "legacy_allocation_nodes": 1,
+        "legacy_node_limit": 256,
+        "truncated": false,
+        "transfer_bdd_nodes": 699
+      },
+      "profile": {
+        "wall_seconds": 0.0224,
+        "peak_rss_kib": 18888
+      }
+    },
+    "after": {
+      "machine_sha256": "0c8bcf78fba0d37fe27b2ac56e55ee01fdf6c6c3eb1db9b38350151025ed3806",
+      "image_bytes": 96,
+      "internal_bits": 5,
+      "gpio_count": 2,
+      "proved_bounds": [],
+      "recovered_groups": [],
+      "observed_groups": [
+        [
+          "both",
+          1
+        ],
+        [
+          "logic_table",
+          1
+        ],
+        [
+          "select",
+          1
+        ],
+        [
+          "serial_shift",
+          4
+        ]
+      ],
+      "partial_datapaths": [],
+      "small_whole": [],
+      "mcu": {
+        "AVR32DA28": "CONDITIONAL",
+        "STM32G031K8": "CONDITIONAL",
+        "RP2040": "CONDITIONAL",
+        "RP2350A": "CONDITIONAL",
+        "ATtiny402": "UNDETERMINED"
+      },
+      "control_models": [],
+      "whole_packages": [],
+      "product_comparisons": [
+        {
+          "function": "serial_shift",
+          "part": "CD74HC194E",
+          "width": 4,
+          "packages": 1,
+          "classification": "PARTIAL_IMPLEMENTATION",
+          "conditions": "Supply the sample clock, guard, data and output publication separately. Compare reset recovery, setup and hold at 3.3 V. This covers the shift transfer at the analyzed boundary."
+        }
+      ],
+      "search": {
+        "legacy_allocation_nodes": 1,
+        "legacy_node_limit": 256,
+        "truncated": false,
+        "transfer_bdd_nodes": 699
+      },
+      "profile": {
+        "wall_seconds": 0.0216,
+        "peak_rss_kib": 19912
+      }
+    }
+  },
+  "delimiter": {
+    "cohort": "acceptance",
+    "before": {
+      "machine_sha256": "b0fc1d1956b533f70737e3e09f82a7096197767300f23be5b8cf10196b8dad64",
+      "image_bytes": 80,
+      "internal_bits": 6,
+      "gpio_count": 2,
+      "proved_bounds": [],
+      "recovered_groups": [],
+      "observed_groups": [
+        [
+          "both",
+          1
+        ],
+        [
+          "eq",
+          1
+        ],
+        [
+          "logic_table",
+          1
+        ],
+        [
+          "serial_shift",
+          6
+        ]
+      ],
+      "partial_datapaths": [],
+      "small_whole": [],
+      "mcu": {
+        "AVR32DA28": "CONDITIONAL",
+        "STM32G031K8": "CONDITIONAL",
+        "RP2040": "CONDITIONAL",
+        "RP2350A": "CONDITIONAL",
+        "ATtiny402": "UNDETERMINED"
+      },
+      "control_models": [],
+      "whole_packages": [],
+      "product_comparisons": [
+        {
+          "function": "serial_shift",
+          "part": "CD74HC194E",
+          "width": 6,
+          "packages": 2,
+          "classification": "PARTIAL_IMPLEMENTATION",
+          "conditions": "Supply the sample clock, guard, data and output publication separately. Compare reset recovery, setup and hold at 3.3 V. This covers the shift transfer at the analyzed boundary."
+        }
+      ],
+      "search": {
+        "legacy_allocation_nodes": 1,
+        "legacy_node_limit": 256,
+        "truncated": false,
+        "transfer_bdd_nodes": 691
+      },
+      "profile": {
+        "wall_seconds": 0.0174,
+        "peak_rss_kib": 18252
+      }
+    },
+    "after": {
+      "machine_sha256": "b0fc1d1956b533f70737e3e09f82a7096197767300f23be5b8cf10196b8dad64",
+      "image_bytes": 80,
+      "internal_bits": 6,
+      "gpio_count": 2,
+      "proved_bounds": [],
+      "recovered_groups": [],
+      "observed_groups": [
+        [
+          "both",
+          1
+        ],
+        [
+          "eq",
+          1
+        ],
+        [
+          "logic_table",
+          1
+        ],
+        [
+          "serial_shift",
+          6
+        ]
+      ],
+      "partial_datapaths": [],
+      "small_whole": [],
+      "mcu": {
+        "AVR32DA28": "CONDITIONAL",
+        "STM32G031K8": "CONDITIONAL",
+        "RP2040": "CONDITIONAL",
+        "RP2350A": "CONDITIONAL",
+        "ATtiny402": "UNDETERMINED"
+      },
+      "control_models": [],
+      "whole_packages": [],
+      "product_comparisons": [
+        {
+          "function": "serial_shift",
+          "part": "CD74HC194E",
+          "width": 6,
+          "packages": 2,
+          "classification": "PARTIAL_IMPLEMENTATION",
+          "conditions": "Supply the sample clock, guard, data and output publication separately. Compare reset recovery, setup and hold at 3.3 V. This covers the shift transfer at the analyzed boundary."
+        }
+      ],
+      "search": {
+        "legacy_allocation_nodes": 1,
+        "legacy_node_limit": 256,
+        "truncated": false,
+        "transfer_bdd_nodes": 691
+      },
+      "profile": {
+        "wall_seconds": 0.0252,
+        "peak_rss_kib": 19084
+      }
+    }
+  },
+  "dose_remaining": {
+    "cohort": "acceptance",
+    "before": {
+      "machine_sha256": "11216a29d0c067d0c1b7da68b2c0f107e73f6cb942c5f2ce5d1fb9987fada106",
+      "image_bytes": 104,
+      "internal_bits": 8,
+      "gpio_count": 16,
+      "proved_bounds": [
+        {
+          "assumes": {},
+          "initial": 0,
+          "maximum": 127,
+          "proof": "Unsigned full-word initialized bound, ROBDD closure on one simultaneous sample with unconstrained sampled GPIO.",
+          "word": 8
+        }
+      ],
+      "recovered_groups": [
+        {
+          "kind": "guarded_counter",
+          "bits": 7,
+          "root": 49,
+          "actions": [
+            "decrement",
+            "load"
+          ]
+        }
+      ],
+      "observed_groups": [
+        [
+          "both",
+          1
+        ],
+        [
+          "guarded_counter",
+          7
+        ],
+        [
+          "logic_table",
+          1
+        ],
+        [
+          "qualified_event",
+          1
+        ]
+      ],
+      "partial_datapaths": [
+        {
+          "part": "SN74HC193N",
+          "packages": 2,
+          "width": 7,
+          "root": 49,
+          "classification": "PARTIAL_IMPLEMENTATION",
+          "conditions": "The decoded guard and a hazard-free pulse generator are outside this binding. Qualify parallel load, asynchronous clear, cascade settling and registered pad publication separately.",
+          "source": "https://www.ti.com/lit/ds/symlink/sn74hc193.pdf"
+        }
+      ],
+      "small_whole": [],
+      "mcu": {
+        "RP2040": "CONDITIONAL",
+        "RP2350A": "CONDITIONAL",
+        "AVR32DA28": "DESIGN_CANDIDATE",
+        "STM32G031K8": "DESIGN_CANDIDATE",
+        "ATtiny402": "INSUFFICIENT"
+      },
+      "control_models": [
+        {
+          "state_word": 8,
+          "equation": [
+            "select",
+            "enable_43",
+            [
+              "sub",
+              "q",
+              1
+            ],
+            [
+              "select",
+              "enable_28",
+              "parallel_38",
+              "q"
+            ]
+          ],
+          "bindings": {
+            "enable_28": 28,
+            "enable_43": 43,
+            "parallel_38": 38,
+            "q": 10
+          }
+        }
+      ],
+      "whole_packages": [],
+      "product_comparisons": [
+        {
+          "function": "guarded_counter",
+          "part": "SN74HC193N",
+          "width": 7,
+          "packages": 2,
+          "classification": "PARTIAL_IMPLEMENTATION",
+          "conditions": "The decoded guard and a hazard-free pulse generator are outside this binding. Qualify parallel load, asynchronous clear, cascade settling and registered pad publication separately."
+        }
+      ],
+      "search": {
+        "legacy_allocation_nodes": 1,
+        "legacy_node_limit": 256,
+        "truncated": false,
+        "transfer_bdd_nodes": 7041
+      },
+      "profile": {
+        "wall_seconds": 0.0554,
+        "peak_rss_kib": 25192
+      }
+    },
+    "after": {
+      "machine_sha256": "11216a29d0c067d0c1b7da68b2c0f107e73f6cb942c5f2ce5d1fb9987fada106",
+      "image_bytes": 104,
+      "internal_bits": 8,
+      "gpio_count": 16,
+      "proved_bounds": [
+        {
+          "assumes": {},
+          "initial": 0,
+          "maximum": 127,
+          "proof": "Unsigned full-word initialized bound, ROBDD closure on one simultaneous sample with unconstrained sampled GPIO.",
+          "word": 8
+        }
+      ],
+      "recovered_groups": [
+        {
+          "kind": "guarded_counter",
+          "bits": 7,
+          "root": 49,
+          "actions": [
+            "decrement",
+            "load"
+          ]
+        }
+      ],
+      "observed_groups": [
+        [
+          "both",
+          1
+        ],
+        [
+          "guarded_counter",
+          7
+        ],
+        [
+          "logic_table",
+          1
+        ],
+        [
+          "qualified_event",
+          1
+        ]
+      ],
+      "partial_datapaths": [
+        {
+          "part": "SN74HC193N",
+          "packages": 2,
+          "width": 7,
+          "root": 49,
+          "classification": "PARTIAL_IMPLEMENTATION",
+          "conditions": "The decoded guard and a hazard-free pulse generator are outside this binding. Qualify parallel load, asynchronous clear, cascade settling and registered pad publication separately.",
+          "source": "https://www.ti.com/lit/ds/symlink/sn74hc193.pdf"
+        }
+      ],
+      "small_whole": [],
+      "mcu": {
+        "RP2040": "CONDITIONAL",
+        "RP2350A": "CONDITIONAL",
+        "AVR32DA28": "DESIGN_CANDIDATE",
+        "STM32G031K8": "DESIGN_CANDIDATE",
+        "ATtiny402": "INSUFFICIENT"
+      },
+      "control_models": [
+        {
+          "state_word": 8,
+          "equation": [
+            "select",
+            "enable_43",
+            [
+              "sub",
+              "q",
+              1
+            ],
+            [
+              "select",
+              "enable_28",
+              "parallel_38",
+              "q"
+            ]
+          ],
+          "bindings": {
+            "enable_28": 28,
+            "enable_43": 43,
+            "parallel_38": 38,
+            "q": 10
+          }
+        }
+      ],
+      "whole_packages": [],
+      "product_comparisons": [
+        {
+          "function": "guarded_counter",
+          "part": "SN74HC193N",
+          "width": 7,
+          "packages": 2,
+          "classification": "PARTIAL_IMPLEMENTATION",
+          "conditions": "The decoded guard and a hazard-free pulse generator are outside this binding. Qualify parallel load, asynchronous clear, cascade settling and registered pad publication separately."
+        }
+      ],
+      "search": {
+        "legacy_allocation_nodes": 1,
+        "legacy_node_limit": 256,
+        "truncated": false,
+        "transfer_bdd_nodes": 7041
+      },
+      "profile": {
+        "wall_seconds": 0.0548,
+        "peak_rss_kib": 26208
+      }
+    }
+  },
+  "interval_alarm": {
+    "cohort": "acceptance",
+    "before": {
+      "machine_sha256": "a2133aae53b90bd562ccbda8843113707425f406a79d8e24d40fb75d17eb2cfa",
+      "image_bytes": 96,
+      "internal_bits": 17,
+      "gpio_count": 9,
+      "proved_bounds": [
+        {
+          "assumes": {},
+          "initial": 0,
+          "maximum": 255,
+          "proof": "Unsigned full-word initialized bound, ROBDD closure on one simultaneous sample with unconstrained sampled GPIO.",
+          "word": 8
+        }
+      ],
+      "recovered_groups": [
+        {
+          "kind": "guarded_counter",
+          "bits": 8,
+          "root": 33,
+          "actions": [
+            "clear",
+            "increment"
+          ]
+        }
+      ],
+      "observed_groups": [
+        [
+          "enabled_register",
+          8
+        ],
+        [
+          "guarded_counter",
+          8
+        ],
+        [
+          "saturating_counter",
+          8
+        ]
+      ],
+      "partial_datapaths": [],
+      "small_whole": [],
+      "mcu": {
+        "RP2040": "CONDITIONAL",
+        "RP2350A": "CONDITIONAL",
+        "AVR32DA28": "DESIGN_CANDIDATE",
+        "STM32G031K8": "DESIGN_CANDIDATE",
+        "ATtiny402": "INSUFFICIENT"
+      },
+      "control_models": [
+        {
+          "state_word": 8,
+          "equation": [
+            "select",
+            "enable_32",
+            0,
+            [
+              "select",
+              "enable_26",
+              [
+                "add",
+                "q",
+                1
+              ],
+              "q"
+            ]
+          ],
+          "bindings": {
+            "enable_26": 26,
+            "enable_32": 32,
+            "q": 10
+          }
+        }
+      ],
+      "whole_packages": [],
+      "product_comparisons": [],
+      "search": {
+        "legacy_allocation_nodes": 1,
+        "legacy_node_limit": 256,
+        "truncated": false,
+        "transfer_bdd_nodes": 7066
+      },
+      "profile": {
+        "wall_seconds": 0.059,
+        "peak_rss_kib": 24856
+      }
+    },
+    "after": {
+      "machine_sha256": "a2133aae53b90bd562ccbda8843113707425f406a79d8e24d40fb75d17eb2cfa",
+      "image_bytes": 96,
+      "internal_bits": 17,
+      "gpio_count": 9,
+      "proved_bounds": [
+        {
+          "assumes": {},
+          "initial": 0,
+          "maximum": 255,
+          "proof": "Unsigned full-word initialized bound, ROBDD closure on one simultaneous sample with unconstrained sampled GPIO.",
+          "word": 8
+        }
+      ],
+      "recovered_groups": [
+        {
+          "kind": "guarded_counter",
+          "bits": 8,
+          "root": 33,
+          "actions": [
+            "clear",
+            "increment"
+          ]
+        }
+      ],
+      "observed_groups": [
+        [
+          "enabled_register",
+          8
+        ],
+        [
+          "guarded_counter",
+          8
+        ],
+        [
+          "saturating_counter",
+          8
+        ]
+      ],
+      "partial_datapaths": [],
+      "small_whole": [],
+      "mcu": {
+        "RP2040": "CONDITIONAL",
+        "RP2350A": "CONDITIONAL",
+        "AVR32DA28": "DESIGN_CANDIDATE",
+        "STM32G031K8": "DESIGN_CANDIDATE",
+        "ATtiny402": "INSUFFICIENT"
+      },
+      "control_models": [
+        {
+          "state_word": 8,
+          "equation": [
+            "select",
+            "enable_32",
+            0,
+            [
+              "select",
+              "enable_26",
+              [
+                "add",
+                "q",
+                1
+              ],
+              "q"
+            ]
+          ],
+          "bindings": {
+            "enable_26": 26,
+            "enable_32": 32,
+            "q": 10
+          }
+        }
+      ],
+      "whole_packages": [],
+      "product_comparisons": [],
+      "search": {
+        "legacy_allocation_nodes": 1,
+        "legacy_node_limit": 256,
+        "truncated": false,
+        "transfer_bdd_nodes": 7066
+      },
+      "profile": {
+        "wall_seconds": 0.0529,
+        "peak_rss_kib": 25760
+      }
+    }
+  },
+  "lane_interlock": {
+    "cohort": "acceptance",
+    "before": {
+      "machine_sha256": "49c875107bfb6f58828102db0e42cb096b72b77afeb74fa038bdc821280b9ed8",
+      "image_bytes": 88,
+      "internal_bits": 2,
+      "gpio_count": 5,
+      "proved_bounds": [],
+      "recovered_groups": [],
+      "observed_groups": [
+        [
+          "both",
+          1
+        ],
+        [
+          "logic_table",
+          1
+        ],
+        [
+          "qualified_event",
+          1
+        ]
+      ],
+      "partial_datapaths": [],
+      "small_whole": [],
+      "mcu": {
+        "AVR32DA28": "CONDITIONAL",
+        "STM32G031K8": "CONDITIONAL",
+        "RP2040": "CONDITIONAL",
+        "RP2350A": "CONDITIONAL",
+        "ATtiny402": "UNDETERMINED"
+      },
+      "control_models": [],
+      "whole_packages": [],
+      "product_comparisons": [],
+      "search": {
+        "legacy_allocation_nodes": 1,
+        "legacy_node_limit": 256,
+        "truncated": false,
+        "transfer_bdd_nodes": 682
+      },
+      "profile": {
+        "wall_seconds": 0.0186,
+        "peak_rss_kib": 19656
+      }
+    },
+    "after": {
+      "machine_sha256": "49c875107bfb6f58828102db0e42cb096b72b77afeb74fa038bdc821280b9ed8",
+      "image_bytes": 88,
+      "internal_bits": 2,
+      "gpio_count": 5,
+      "proved_bounds": [],
+      "recovered_groups": [],
+      "observed_groups": [
+        [
+          "both",
+          1
+        ],
+        [
+          "logic_table",
+          1
+        ],
+        [
+          "qualified_event",
+          1
+        ]
+      ],
+      "partial_datapaths": [],
+      "small_whole": [],
+      "mcu": {
+        "AVR32DA28": "CONDITIONAL",
+        "STM32G031K8": "CONDITIONAL",
+        "RP2040": "CONDITIONAL",
+        "RP2350A": "CONDITIONAL",
+        "ATtiny402": "UNDETERMINED"
+      },
+      "control_models": [],
+      "whole_packages": [],
+      "product_comparisons": [],
+      "search": {
+        "legacy_allocation_nodes": 1,
+        "legacy_node_limit": 256,
+        "truncated": false,
+        "transfer_bdd_nodes": 682
+      },
+      "profile": {
+        "wall_seconds": 0.0195,
+        "peak_rss_kib": 20172
+      }
+    }
+  },
+  "mixer": {
+    "cohort": "acceptance",
+    "before": {
+      "machine_sha256": "775355bb5cbf880de605067e536d8b0ab52d09b7410edb7ff61fda422ff514ab",
+      "image_bytes": 3940,
+      "internal_bits": 32,
+      "gpio_count": 24,
+      "proved_bounds": [],
+      "recovered_groups": [],
+      "observed_groups": [],
+      "partial_datapaths": [],
+      "small_whole": [],
+      "mcu": {
+        "RP2040": "CONDITIONAL",
+        "RP2350A": "CONDITIONAL",
+        "STM32G031K8": "DESIGN_CANDIDATE",
+        "ATtiny402": "INSUFFICIENT",
+        "AVR32DA28": "INSUFFICIENT"
+      },
+      "control_models": [],
+      "whole_packages": [],
+      "product_comparisons": [],
+      "search": {
+        "legacy_allocation_nodes": 1,
+        "legacy_node_limit": 256,
+        "truncated": false,
+        "transfer_bdd_nodes": null
+      },
+      "profile": {
+        "wall_seconds": 19.2782,
+        "peak_rss_kib": 1354196
+      }
+    },
+    "after": {
+      "machine_sha256": "775355bb5cbf880de605067e536d8b0ab52d09b7410edb7ff61fda422ff514ab",
+      "image_bytes": 3940,
+      "internal_bits": 32,
+      "gpio_count": 24,
+      "proved_bounds": [],
+      "recovered_groups": [],
+      "observed_groups": [],
+      "partial_datapaths": [],
+      "small_whole": [],
+      "mcu": {
+        "RP2040": "CONDITIONAL",
+        "RP2350A": "CONDITIONAL",
+        "STM32G031K8": "DESIGN_CANDIDATE",
+        "ATtiny402": "INSUFFICIENT",
+        "AVR32DA28": "INSUFFICIENT"
+      },
+      "control_models": [],
+      "whole_packages": [],
+      "product_comparisons": [],
+      "search": {
+        "legacy_allocation_nodes": 1,
+        "legacy_node_limit": 256,
+        "truncated": false,
+        "transfer_bdd_nodes": null
+      },
+      "profile": {
+        "wall_seconds": 18.1346,
+        "peak_rss_kib": 1354916
+      }
+    }
+  },
+  "parity_reserve": {
+    "cohort": "reserve",
+    "before": {
+      "machine_sha256": "3c8d113928d6af4c33235406b5087f90bbf182a26f68977bbef72f5a776bd55f",
+      "image_bytes": 76,
+      "internal_bits": 0,
+      "gpio_count": 5,
+      "proved_bounds": [],
+      "recovered_groups": [],
+      "observed_groups": [
+        [
+          "both",
+          1
+        ]
+      ],
+      "partial_datapaths": [],
+      "small_whole": [],
+      "mcu": {
+        "AVR32DA28": "CONDITIONAL",
+        "STM32G031K8": "CONDITIONAL",
+        "RP2040": "CONDITIONAL",
+        "RP2350A": "CONDITIONAL",
+        "ATtiny402": "UNDETERMINED"
+      },
+      "control_models": [],
+      "whole_packages": [],
+      "product_comparisons": [],
+      "search": {
+        "legacy_allocation_nodes": 2,
+        "legacy_node_limit": 256,
+        "truncated": false,
+        "transfer_bdd_nodes": 684
+      },
+      "profile": {
+        "wall_seconds": 0.0232,
+        "peak_rss_kib": 27144
+      }
+    },
+    "after": {
+      "machine_sha256": "3c8d113928d6af4c33235406b5087f90bbf182a26f68977bbef72f5a776bd55f",
+      "image_bytes": 76,
+      "internal_bits": 0,
+      "gpio_count": 5,
+      "proved_bounds": [],
+      "recovered_groups": [],
+      "observed_groups": [
+        [
+          "both",
+          1
+        ]
+      ],
+      "partial_datapaths": [],
+      "small_whole": [],
+      "mcu": {
+        "AVR32DA28": "CONDITIONAL",
+        "STM32G031K8": "CONDITIONAL",
+        "RP2040": "CONDITIONAL",
+        "RP2350A": "CONDITIONAL",
+        "ATtiny402": "UNDETERMINED"
+      },
+      "control_models": [],
+      "whole_packages": [],
+      "product_comparisons": [],
+      "search": {
+        "legacy_allocation_nodes": 2,
+        "legacy_node_limit": 256,
+        "truncated": false,
+        "transfer_bdd_nodes": 684
+      },
+      "profile": {
+        "wall_seconds": 0.0178,
+        "peak_rss_kib": 27144
+      }
+    }
+  },
+  "position": {
+    "cohort": "acceptance",
+    "before": {
+      "machine_sha256": "aebda81a9299b7578cb64c0b9329b833a8eabf280724921426e4a457dc8b6735",
+      "image_bytes": 112,
+      "internal_bits": 13,
+      "gpio_count": 14,
+      "proved_bounds": [],
+      "recovered_groups": [
+        {
+          "kind": "up_down_counter",
+          "bits": 12,
+          "root": 44,
+          "actions": [
+            "decrement",
+            "increment"
+          ]
+        }
+      ],
+      "observed_groups": [
+        [
+          "both",
+          1
+        ],
+        [
+          "either",
+          1
+        ],
+        [
+          "enabled_register",
+          12
+        ],
+        [
+          "logic_table",
+          1
+        ],
+        [
+          "up_down_counter",
+          12
+        ]
+      ],
+      "partial_datapaths": [
+        {
+          "part": "SN74HC193N",
+          "packages": 3,
+          "width": 12,
+          "root": 44,
+          "classification": "PARTIAL_IMPLEMENTATION",
+          "conditions": "The decoded guard and a hazard-free pulse generator are outside this binding. Qualify parallel load, asynchronous clear, cascade settling and registered pad publication separately.",
+          "source": "https://www.ti.com/lit/ds/symlink/sn74hc193.pdf"
+        }
+      ],
+      "small_whole": [],
+      "mcu": {
+        "RP2040": "CONDITIONAL",
+        "RP2350A": "CONDITIONAL",
+        "AVR32DA28": "DESIGN_CANDIDATE",
+        "STM32G031K8": "DESIGN_CANDIDATE",
+        "ATtiny402": "INSUFFICIENT"
+      },
+      "control_models": [
+        {
+          "state_word": 8,
+          "equation": [
+            "select",
+            "enable_38",
+            [
+              "select",
+              "enable_33",
+              [
+                "sub",
+                "q",
+                1
+              ],
+              [
+                "add",
+                "q",
+                1
+              ]
+            ],
+            "q"
+          ],
+          "bindings": {
+            "enable_33": 33,
+            "enable_38": 38,
+            "q": 10
+          }
+        }
+      ],
+      "whole_packages": [],
+      "product_comparisons": [
+        {
+          "function": "up_down_counter",
+          "part": "SN74HC193N",
+          "width": 12,
+          "packages": 3,
+          "classification": "PARTIAL_IMPLEMENTATION",
+          "conditions": "The decoded guard and a hazard-free pulse generator are outside this binding. Qualify parallel load, asynchronous clear, cascade settling and registered pad publication separately."
+        }
+      ],
+      "search": {
+        "legacy_allocation_nodes": 3,
+        "legacy_node_limit": 256,
+        "truncated": false,
+        "transfer_bdd_nodes": 2309
+      },
+      "profile": {
+        "wall_seconds": 0.0343,
+        "peak_rss_kib": 27144
+      }
+    },
+    "after": {
+      "machine_sha256": "aebda81a9299b7578cb64c0b9329b833a8eabf280724921426e4a457dc8b6735",
+      "image_bytes": 112,
+      "internal_bits": 13,
+      "gpio_count": 14,
+      "proved_bounds": [],
+      "recovered_groups": [
+        {
+          "kind": "up_down_counter",
+          "bits": 12,
+          "root": 44,
+          "actions": [
+            "decrement",
+            "increment"
+          ]
+        }
+      ],
+      "observed_groups": [
+        [
+          "both",
+          1
+        ],
+        [
+          "either",
+          1
+        ],
+        [
+          "enabled_register",
+          12
+        ],
+        [
+          "logic_table",
+          1
+        ],
+        [
+          "up_down_counter",
+          12
+        ]
+      ],
+      "partial_datapaths": [
+        {
+          "part": "SN74HC193N",
+          "packages": 3,
+          "width": 12,
+          "root": 44,
+          "classification": "PARTIAL_IMPLEMENTATION",
+          "conditions": "The decoded guard and a hazard-free pulse generator are outside this binding. Qualify parallel load, asynchronous clear, cascade settling and registered pad publication separately.",
+          "source": "https://www.ti.com/lit/ds/symlink/sn74hc193.pdf"
+        }
+      ],
+      "small_whole": [
+        {
+          "SN74HC157N": 1,
+          "SN74HC193N": 3
+        }
+      ],
+      "mcu": {
+        "RP2040": "CONDITIONAL",
+        "RP2350A": "CONDITIONAL",
+        "AVR32DA28": "DESIGN_CANDIDATE",
+        "STM32G031K8": "DESIGN_CANDIDATE",
+        "ATtiny402": "INSUFFICIENT"
+      },
+      "control_models": [
+        {
+          "state_word": 8,
+          "equation": [
+            "select",
+            "enable_38",
+            [
+              "select",
+              "enable_33",
+              [
+                "sub",
+                "q",
+                1
+              ],
+              [
+                "add",
+                "q",
+                1
+              ]
+            ],
+            "q"
+          ],
+          "bindings": {
+            "enable_33": 33,
+            "enable_38": 38,
+            "q": 10
+          },
+          "external_ports": {
+            "clear_high_gpio": null,
+            "clock_gpio": 0,
+            "control_gpio": 1,
+            "edge": "rising",
+            "mode": "direction",
+            "output_gpios_lsb_first": [
+              16,
+              17,
+              18,
+              19,
+              20,
+              21,
+              22,
+              23,
+              24,
+              25,
+              26,
+              27
+            ],
+            "previous_clock_level": 0,
+            "proof": "All initialized OE bits, all driven data bits, complete modulo D word and sampled clock history compared by ROBDD.",
+            "state_word": 8
+          }
+        }
+      ],
+      "whole_packages": [
+        {
+          "devices": {
+            "SN74HC157N": 1,
+            "SN74HC193N": 3
+          },
+          "packages": 4,
+          "method": "Cascaded counter with decoded external control",
+          "coverage": "CONDITIONAL_WHOLE"
+        }
+      ],
+      "product_comparisons": [
+        {
+          "function": "up_down_counter",
+          "part": "SN74HC193N",
+          "width": 12,
+          "packages": 3,
+          "classification": "PARTIAL_IMPLEMENTATION",
+          "conditions": "The decoded guard and a hazard-free pulse generator are outside this binding. Qualify parallel load, asynchronous clear, cascade settling and registered pad publication separately."
+        }
+      ],
+      "search": {
+        "legacy_allocation_nodes": 3,
+        "legacy_node_limit": 256,
+        "truncated": false,
+        "transfer_bdd_nodes": 2309
+      },
+      "profile": {
+        "wall_seconds": 0.0353,
+        "peak_rss_kib": 27144
+      }
+    }
+  },
+  "pulse_peak": {
+    "cohort": "acceptance",
+    "before": {
+      "machine_sha256": "7c6051cfd0db340aef4b38d0484e4c18e45d92040b180a07e040f975593dbb8e",
+      "image_bytes": 92,
+      "internal_bits": 16,
+      "gpio_count": 9,
+      "proved_bounds": [
+        {
+          "assumes": {},
+          "initial": 0,
+          "maximum": 255,
+          "proof": "Unsigned full-word initialized bound, ROBDD closure on one simultaneous sample with unconstrained sampled GPIO.",
+          "word": 8
+        },
+        {
+          "assumes": {
+            "8": 255
+          },
+          "initial": 0,
+          "maximum": 255,
+          "proof": "Unsigned full-word initialized bound, ROBDD closure on one simultaneous sample with unconstrained sampled GPIO.",
+          "word": 9
+        }
+      ],
+      "recovered_groups": [
+        {
+          "kind": "guarded_counter",
+          "bits": 8,
+          "root": 42,
+          "actions": [
+            "clear",
+            "increment"
+          ]
+        },
+        {
+          "kind": "enabled_max_hold",
+          "bits": 8,
+          "root": 43,
+          "actions": [
+            "load"
+          ]
+        }
+      ],
+      "observed_groups": [
+        [
+          "both",
+          1
+        ],
+        [
+          "either",
+          1
+        ],
+        [
+          "enabled_max_hold",
+          8
+        ],
+        [
+          "guarded_counter",
+          8
+        ],
+        [
+          "logic_table",
+          1
+        ],
+        [
+          "qualified_event",
+          1
+        ]
+      ],
+      "partial_datapaths": [],
+      "small_whole": [],
+      "mcu": {
+        "RP2040": "CONDITIONAL",
+        "RP2350A": "CONDITIONAL",
+        "AVR32DA28": "DESIGN_CANDIDATE",
+        "STM32G031K8": "DESIGN_CANDIDATE",
+        "ATtiny402": "INSUFFICIENT"
+      },
+      "control_models": [
+        {
+          "state_word": 8,
+          "equation": [
+            "select",
+            "enable_36",
+            [
+              "add",
+              "q",
+              1
+            ],
+            [
+              "select",
+              "enable_32",
+              0,
+              "q"
+            ]
+          ],
+          "bindings": {
+            "enable_32": 32,
+            "enable_36": 36,
+            "q": 10
+          }
+        },
+        {
+          "state_word": 9,
+          "equation": [
+            "select",
+            "enable",
+            [
+              "select",
+              [
+                "ltu",
+                "q",
+                "x"
+              ],
+              "x",
+              "q"
+            ],
+            "q"
+          ],
+          "bindings": {
+            "enable": 24,
+            "q": 11,
+            "x": 10
+          }
+        }
+      ],
+      "whole_packages": [],
+      "product_comparisons": [],
+      "search": {
+        "legacy_allocation_nodes": 1,
+        "legacy_node_limit": 256,
+        "truncated": false,
+        "transfer_bdd_nodes": 20927
+      },
+      "profile": {
+        "wall_seconds": 0.0515,
+        "peak_rss_kib": 27144
+      }
+    },
+    "after": {
+      "machine_sha256": "7c6051cfd0db340aef4b38d0484e4c18e45d92040b180a07e040f975593dbb8e",
+      "image_bytes": 92,
+      "internal_bits": 16,
+      "gpio_count": 9,
+      "proved_bounds": [
+        {
+          "assumes": {},
+          "initial": 0,
+          "maximum": 255,
+          "proof": "Unsigned full-word initialized bound, ROBDD closure on one simultaneous sample with unconstrained sampled GPIO.",
+          "word": 8
+        },
+        {
+          "assumes": {
+            "8": 255
+          },
+          "initial": 0,
+          "maximum": 255,
+          "proof": "Unsigned full-word initialized bound, ROBDD closure on one simultaneous sample with unconstrained sampled GPIO.",
+          "word": 9
+        }
+      ],
+      "recovered_groups": [
+        {
+          "kind": "guarded_counter",
+          "bits": 8,
+          "root": 42,
+          "actions": [
+            "clear",
+            "increment"
+          ]
+        },
+        {
+          "kind": "enabled_max_hold",
+          "bits": 8,
+          "root": 43,
+          "actions": [
+            "load"
+          ]
+        }
+      ],
+      "observed_groups": [
+        [
+          "both",
+          1
+        ],
+        [
+          "either",
+          1
+        ],
+        [
+          "enabled_max_hold",
+          8
+        ],
+        [
+          "guarded_counter",
+          8
+        ],
+        [
+          "logic_table",
+          1
+        ],
+        [
+          "qualified_event",
+          1
+        ]
+      ],
+      "partial_datapaths": [],
+      "small_whole": [],
+      "mcu": {
+        "RP2040": "CONDITIONAL",
+        "RP2350A": "CONDITIONAL",
+        "AVR32DA28": "DESIGN_CANDIDATE",
+        "STM32G031K8": "DESIGN_CANDIDATE",
+        "ATtiny402": "INSUFFICIENT"
+      },
+      "control_models": [
+        {
+          "state_word": 8,
+          "equation": [
+            "select",
+            "enable_36",
+            [
+              "add",
+              "q",
+              1
+            ],
+            [
+              "select",
+              "enable_32",
+              0,
+              "q"
+            ]
+          ],
+          "bindings": {
+            "enable_32": 32,
+            "enable_36": 36,
+            "q": 10
+          }
+        },
+        {
+          "state_word": 9,
+          "equation": [
+            "select",
+            "enable",
+            [
+              "select",
+              [
+                "ltu",
+                "q",
+                "x"
+              ],
+              "x",
+              "q"
+            ],
+            "q"
+          ],
+          "bindings": {
+            "enable": 24,
+            "q": 11,
+            "x": 10
+          }
+        }
+      ],
+      "whole_packages": [],
+      "product_comparisons": [],
+      "search": {
+        "legacy_allocation_nodes": 1,
+        "legacy_node_limit": 256,
+        "truncated": false,
+        "transfer_bdd_nodes": 20927
+      },
+      "profile": {
+        "wall_seconds": 0.0468,
+        "peak_rss_kib": 27144
+      }
+    }
+  },
+  "serializer": {
+    "cohort": "acceptance",
+    "before": {
+      "machine_sha256": "4cf99842d74766c9b5a9a10571ae2a8a6e77580ccafb6d63ef7046cab28c42cf",
+      "image_bytes": 112,
+      "internal_bits": 17,
+      "gpio_count": 9,
+      "proved_bounds": [],
+      "recovered_groups": [
+        {
+          "kind": "parallel_load_shift_register",
+          "bits": 16,
+          "root": 44,
+          "actions": [
+            "load",
+            "shift_left"
+          ]
+        }
+      ],
+      "observed_groups": [
+        [
+          "both",
+          1
+        ],
+        [
+          "logic_table",
+          1
+        ],
+        [
+          "parallel_load_shift_register",
+          16
+        ]
+      ],
+      "partial_datapaths": [
+        {
+          "part": "CD74HC194E",
+          "packages": 4,
+          "width": 16,
+          "root": 44,
+          "classification": "PARTIAL_IMPLEMENTATION",
+          "conditions": "Supply data, mode decoding, initialization, any partial-stage wiring, and previous-value publication separately. Check setup/hold on the common clock.",
+          "source": "https://www.ti.com/lit/ds/symlink/cd74hc194.pdf"
+        }
+      ],
+      "small_whole": [],
+      "mcu": {
+        "RP2040": "CONDITIONAL",
+        "RP2350A": "CONDITIONAL",
+        "AVR32DA28": "DESIGN_CANDIDATE",
+        "STM32G031K8": "DESIGN_CANDIDATE",
+        "ATtiny402": "INSUFFICIENT"
+      },
+      "control_models": [
+        {
+          "state_word": 8,
+          "equation": [
+            "select",
+            "enable_28",
+            "parallel_43",
+            [
+              "select",
+              "enable_36",
+              [
+                "shl",
+                "q",
+                1
+              ],
+              "q"
+            ]
+          ],
+          "bindings": {
+            "enable_28": 28,
+            "enable_36": 36,
+            "parallel_43": 43,
+            "q": 10
+          }
+        }
+      ],
+      "whole_packages": [],
+      "product_comparisons": [
+        {
+          "function": "parallel_load_shift_register",
+          "part": "CD74HC194E",
+          "width": 16,
+          "packages": 4,
+          "classification": "PARTIAL_IMPLEMENTATION",
+          "conditions": "Supply data, mode decoding, initialization, any partial-stage wiring, and previous-value publication separately. Check setup/hold on the common clock."
+        }
+      ],
+      "search": {
+        "legacy_allocation_nodes": 1,
+        "legacy_node_limit": 256,
+        "truncated": false,
+        "transfer_bdd_nodes": 1447
+      },
+      "profile": {
+        "wall_seconds": 0.0356,
+        "peak_rss_kib": 27144
+      }
+    },
+    "after": {
+      "machine_sha256": "4cf99842d74766c9b5a9a10571ae2a8a6e77580ccafb6d63ef7046cab28c42cf",
+      "image_bytes": 112,
+      "internal_bits": 17,
+      "gpio_count": 9,
+      "proved_bounds": [],
+      "recovered_groups": [
+        {
+          "kind": "parallel_load_shift_register",
+          "bits": 16,
+          "root": 44,
+          "actions": [
+            "load",
+            "shift_left"
+          ]
+        }
+      ],
+      "observed_groups": [
+        [
+          "both",
+          1
+        ],
+        [
+          "logic_table",
+          1
+        ],
+        [
+          "parallel_load_shift_register",
+          16
+        ]
+      ],
+      "partial_datapaths": [
+        {
+          "part": "CD74HC194E",
+          "packages": 4,
+          "width": 16,
+          "root": 44,
+          "classification": "PARTIAL_IMPLEMENTATION",
+          "conditions": "Supply data, mode decoding, initialization, any partial-stage wiring, and previous-value publication separately. Check setup/hold on the common clock.",
+          "source": "https://www.ti.com/lit/ds/symlink/cd74hc194.pdf"
+        }
+      ],
+      "small_whole": [
+        {
+          "SN74HC04N": 1,
+          "SN74HC165N": 2
+        }
+      ],
+      "mcu": {
+        "RP2040": "CONDITIONAL",
+        "RP2350A": "CONDITIONAL",
+        "AVR32DA28": "DESIGN_CANDIDATE",
+        "STM32G031K8": "DESIGN_CANDIDATE",
+        "ATtiny402": "INSUFFICIENT"
+      },
+      "control_models": [
+        {
+          "state_word": 8,
+          "equation": [
+            "select",
+            "enable_28",
+            "parallel_43",
+            [
+              "select",
+              "enable_36",
+              [
+                "shl",
+                "q",
+                1
+              ],
+              "q"
+            ]
+          ],
+          "bindings": {
+            "enable_28": 28,
+            "enable_36": 36,
+            "parallel_43": 43,
+            "q": 10
+          },
+          "shift_ports": {
+            "clock_gpio": 6,
+            "history": 0,
+            "initial": 0,
+            "load_active_high": true,
+            "load_gpio": 7,
+            "out_gpio": 16,
+            "parallel": [
+              "3V3",
+              "GND",
+              "3V3",
+              "GND",
+              "GND",
+              "3V3",
+              "GND",
+              "3V3",
+              "GPIO0",
+              "GPIO1",
+              "GPIO2",
+              "GPIO3",
+              "GPIO4",
+              "GPIO5",
+              "GPIO6",
+              "GND"
+            ],
+            "proof": "ROBDD equality on every projected D bit, observed top bit and all pad enables; zero serial fill and priority parallel load.",
+            "state_word": 8
+          }
+        }
+      ],
+      "whole_packages": [
+        {
+          "devices": {
+            "SN74HC04N": 1,
+            "SN74HC165N": 2
+          },
+          "packages": 3,
+          "method": "Parallel-load serial cascade",
+          "coverage": "CONDITIONAL_WHOLE"
+        }
+      ],
+      "product_comparisons": [
+        {
+          "function": "parallel_load_shift_register",
+          "part": "CD74HC194E",
+          "width": 16,
+          "packages": 4,
+          "classification": "PARTIAL_IMPLEMENTATION",
+          "conditions": "Supply data, mode decoding, initialization, any partial-stage wiring, and previous-value publication separately. Check setup/hold on the common clock."
+        }
+      ],
+      "search": {
+        "legacy_allocation_nodes": 1,
+        "legacy_node_limit": 256,
+        "truncated": false,
+        "transfer_bdd_nodes": 1447
+      },
+      "profile": {
+        "wall_seconds": 0.0353,
+        "peak_rss_kib": 27144
+      }
+    }
+  },
+  "watchdog": {
+    "cohort": "acceptance",
+    "before": {
+      "machine_sha256": "d44401159776c1acc6ba5f70d9bb821518ee5188efec350988176b50d7be0c21",
+      "image_bytes": 92,
+      "internal_bits": 5,
+      "gpio_count": 2,
+      "proved_bounds": [
+        {
+          "assumes": {},
+          "initial": 0,
+          "maximum": 23,
+          "proof": "Unsigned full-word initialized bound, ROBDD closure on one simultaneous sample with unconstrained sampled GPIO.",
+          "word": 8
+        }
+      ],
+      "recovered_groups": [
+        {
+          "kind": "guarded_counter",
+          "bits": 5,
+          "root": 36,
+          "actions": [
+            "clear",
+            "increment"
+          ]
+        }
+      ],
+      "observed_groups": [
+        [
+          "both",
+          1
+        ],
+        [
+          "eq",
+          1
+        ],
+        [
+          "guarded_counter",
+          5
+        ],
+        [
+          "logic_table",
+          1
+        ],
+        [
+          "qualified_event",
+          1
+        ]
+      ],
+      "partial_datapaths": [],
+      "small_whole": [],
+      "mcu": {
+        "AVR32DA28": "CONDITIONAL",
+        "STM32G031K8": "CONDITIONAL",
+        "RP2040": "CONDITIONAL",
+        "RP2350A": "CONDITIONAL",
+        "ATtiny402": "UNDETERMINED"
+      },
+      "control_models": [
+        {
+          "state_word": 8,
+          "equation": [
+            "select",
+            "enable_34",
+            [
+              "add",
+              "q",
+              1
+            ],
+            [
+              "select",
+              "enable_29",
+              "q",
+              0
+            ]
+          ],
+          "bindings": {
+            "enable_29": 29,
+            "enable_34": 34,
+            "q": 10
+          }
+        }
+      ],
+      "whole_packages": [],
+      "product_comparisons": [],
+      "search": {
+        "legacy_allocation_nodes": 1,
+        "legacy_node_limit": 256,
+        "truncated": false,
+        "transfer_bdd_nodes": 6245
+      },
+      "profile": {
+        "wall_seconds": 0.0254,
+        "peak_rss_kib": 27144
+      }
+    },
+    "after": {
+      "machine_sha256": "d44401159776c1acc6ba5f70d9bb821518ee5188efec350988176b50d7be0c21",
+      "image_bytes": 92,
+      "internal_bits": 5,
+      "gpio_count": 2,
+      "proved_bounds": [
+        {
+          "assumes": {},
+          "initial": 0,
+          "maximum": 23,
+          "proof": "Unsigned full-word initialized bound, ROBDD closure on one simultaneous sample with unconstrained sampled GPIO.",
+          "word": 8
+        }
+      ],
+      "recovered_groups": [
+        {
+          "kind": "guarded_counter",
+          "bits": 5,
+          "root": 36,
+          "actions": [
+            "clear",
+            "increment"
+          ]
+        }
+      ],
+      "observed_groups": [
+        [
+          "both",
+          1
+        ],
+        [
+          "eq",
+          1
+        ],
+        [
+          "guarded_counter",
+          5
+        ],
+        [
+          "logic_table",
+          1
+        ],
+        [
+          "qualified_event",
+          1
+        ]
+      ],
+      "partial_datapaths": [],
+      "small_whole": [],
+      "mcu": {
+        "AVR32DA28": "CONDITIONAL",
+        "STM32G031K8": "CONDITIONAL",
+        "RP2040": "CONDITIONAL",
+        "RP2350A": "CONDITIONAL",
+        "ATtiny402": "UNDETERMINED"
+      },
+      "control_models": [
+        {
+          "state_word": 8,
+          "equation": [
+            "select",
+            "enable_34",
+            [
+              "add",
+              "q",
+              1
+            ],
+            [
+              "select",
+              "enable_29",
+              "q",
+              0
+            ]
+          ],
+          "bindings": {
+            "enable_29": 29,
+            "enable_34": 34,
+            "q": 10
+          }
+        }
+      ],
+      "whole_packages": [],
+      "product_comparisons": [],
+      "search": {
+        "legacy_allocation_nodes": 1,
+        "legacy_node_limit": 256,
+        "truncated": false,
+        "transfer_bdd_nodes": 6245
+      },
+      "profile": {
+        "wall_seconds": 0.0238,
+        "peak_rss_kib": 27144
+      }
+    }
+  },
+  "window_trip": {
+    "cohort": "acceptance",
+    "before": {
+      "machine_sha256": "9d72a30f8eef612f8b47bfc4af2b9a604ce09356fdfe460c9ae90417e5d7361f",
+      "image_bytes": 100,
+      "internal_bits": 1,
+      "gpio_count": 9,
+      "proved_bounds": [],
+      "recovered_groups": [],
+      "observed_groups": [
+        [
+          "both",
+          1
+        ],
+        [
+          "logic_table",
+          1
+        ],
+        [
+          "select",
+          1
+        ]
+      ],
+      "partial_datapaths": [],
+      "small_whole": [],
+      "mcu": {
+        "RP2040": "CONDITIONAL",
+        "RP2350A": "CONDITIONAL",
+        "AVR32DA28": "DESIGN_CANDIDATE",
+        "STM32G031K8": "DESIGN_CANDIDATE",
+        "ATtiny402": "INSUFFICIENT"
+      },
+      "control_models": [],
+      "whole_packages": [],
+      "product_comparisons": [],
+      "search": {
+        "legacy_allocation_nodes": 1,
+        "legacy_node_limit": 256,
+        "truncated": false,
+        "transfer_bdd_nodes": 1072
+      },
+      "profile": {
+        "wall_seconds": 0.0216,
+        "peak_rss_kib": 27144
+      }
+    },
+    "after": {
+      "machine_sha256": "9d72a30f8eef612f8b47bfc4af2b9a604ce09356fdfe460c9ae90417e5d7361f",
+      "image_bytes": 100,
+      "internal_bits": 1,
+      "gpio_count": 9,
+      "proved_bounds": [],
+      "recovered_groups": [],
+      "observed_groups": [
+        [
+          "both",
+          1
+        ],
+        [
+          "logic_table",
+          1
+        ],
+        [
+          "select",
+          1
+        ]
+      ],
+      "partial_datapaths": [],
+      "small_whole": [],
+      "mcu": {
+        "RP2040": "CONDITIONAL",
+        "RP2350A": "CONDITIONAL",
+        "AVR32DA28": "DESIGN_CANDIDATE",
+        "STM32G031K8": "DESIGN_CANDIDATE",
+        "ATtiny402": "INSUFFICIENT"
+      },
+      "control_models": [],
+      "whole_packages": [],
+      "product_comparisons": [],
+      "search": {
+        "legacy_allocation_nodes": 1,
+        "legacy_node_limit": 256,
+        "truncated": false,
+        "transfer_bdd_nodes": 1072
+      },
+      "profile": {
+        "wall_seconds": 0.029,
+        "peak_rss_kib": 27144
+      }
+    }
+  },
+  "credit": {
+    "cohort": "sample-route",
+    "before": {
+      "machine_sha256": "a7090753ecbd6019bed26a1ecb01febb6bc102c94a03c58c55817d8a6e186fd1",
+      "image_bytes": 76,
+      "internal_bits": 6,
+      "gpio_count": 8,
+      "proved_bounds": [
+        {
+          "assumes": {},
+          "initial": 0,
+          "maximum": 45,
+          "proof": "Unsigned full-word initialized bound, ROBDD closure on one simultaneous sample with unconstrained sampled GPIO.",
+          "word": 8
+        }
+      ],
+      "recovered_groups": [
+        {
+          "kind": "guarded_counter",
+          "bits": 6,
+          "root": 44,
+          "actions": [
+            "decrement",
+            "load"
+          ]
+        }
+      ],
+      "observed_groups": [
+        [
+          "both",
+          1
+        ],
+        [
+          "guarded_counter",
+          6
+        ],
+        [
+          "logic_table",
+          1
+        ],
+        [
+          "qualified_event",
+          1
+        ]
+      ],
+      "partial_datapaths": [
+        {
+          "part": "SN74HC193N",
+          "packages": 2,
+          "width": 6,
+          "root": 44,
+          "classification": "PARTIAL_IMPLEMENTATION",
+          "conditions": "The decoded guard and a hazard-free pulse generator are outside this binding. Qualify parallel load, asynchronous clear, cascade settling and registered pad publication separately.",
+          "source": "https://www.ti.com/lit/ds/symlink/sn74hc193.pdf"
+        }
+      ],
+      "small_whole": [],
+      "mcu": {
+        "AVR32DA28": "CONDITIONAL",
+        "STM32G031K8": "CONDITIONAL",
+        "RP2040": "CONDITIONAL",
+        "RP2350A": "CONDITIONAL",
+        "ATtiny402": "INSUFFICIENT"
+      },
+      "control_models": [
+        {
+          "state_word": 8,
+          "equation": [
+            "select",
+            "enable_41",
+            [
+              "sub",
+              "q",
+              1
+            ],
+            [
+              "select",
+              "enable_36",
+              "q",
+              [
+                "select",
+                "enable_24",
+                45,
+                "q"
+              ]
+            ]
+          ],
+          "bindings": {
+            "enable_24": 24,
+            "enable_36": 36,
+            "enable_41": 41,
+            "q": 10
+          }
+        }
+      ],
+      "whole_packages": [],
+      "product_comparisons": [
+        {
+          "function": "guarded_counter",
+          "part": "SN74HC193N",
+          "width": 6,
+          "packages": 2,
+          "classification": "PARTIAL_IMPLEMENTATION",
+          "conditions": "The decoded guard and a hazard-free pulse generator are outside this binding. Qualify parallel load, asynchronous clear, cascade settling and registered pad publication separately."
+        }
+      ],
+      "search": {
+        "legacy_allocation_nodes": 1,
+        "legacy_node_limit": 256,
+        "truncated": false,
+        "transfer_bdd_nodes": 6400
+      },
+      "profile": {
+        "wall_seconds": 0.0325,
+        "peak_rss_kib": 27144
+      }
+    },
+    "after": {
+      "machine_sha256": "a7090753ecbd6019bed26a1ecb01febb6bc102c94a03c58c55817d8a6e186fd1",
+      "image_bytes": 76,
+      "internal_bits": 6,
+      "gpio_count": 8,
+      "proved_bounds": [
+        {
+          "assumes": {},
+          "initial": 0,
+          "maximum": 45,
+          "proof": "Unsigned full-word initialized bound, ROBDD closure on one simultaneous sample with unconstrained sampled GPIO.",
+          "word": 8
+        }
+      ],
+      "recovered_groups": [
+        {
+          "kind": "guarded_counter",
+          "bits": 6,
+          "root": 44,
+          "actions": [
+            "decrement",
+            "load"
+          ]
+        }
+      ],
+      "observed_groups": [
+        [
+          "both",
+          1
+        ],
+        [
+          "guarded_counter",
+          6
+        ],
+        [
+          "logic_table",
+          1
+        ],
+        [
+          "qualified_event",
+          1
+        ]
+      ],
+      "partial_datapaths": [
+        {
+          "part": "SN74HC193N",
+          "packages": 2,
+          "width": 6,
+          "root": 44,
+          "classification": "PARTIAL_IMPLEMENTATION",
+          "conditions": "The decoded guard and a hazard-free pulse generator are outside this binding. Qualify parallel load, asynchronous clear, cascade settling and registered pad publication separately.",
+          "source": "https://www.ti.com/lit/ds/symlink/sn74hc193.pdf"
+        }
+      ],
+      "small_whole": [],
+      "mcu": {
+        "AVR32DA28": "CONDITIONAL",
+        "STM32G031K8": "CONDITIONAL",
+        "RP2040": "CONDITIONAL",
+        "RP2350A": "CONDITIONAL",
+        "ATtiny402": "INSUFFICIENT"
+      },
+      "control_models": [
+        {
+          "state_word": 8,
+          "equation": [
+            "select",
+            "enable_41",
+            [
+              "sub",
+              "q",
+              1
+            ],
+            [
+              "select",
+              "enable_36",
+              "q",
+              [
+                "select",
+                "enable_24",
+                45,
+                "q"
+              ]
+            ]
+          ],
+          "bindings": {
+            "enable_24": 24,
+            "enable_36": 36,
+            "enable_41": 41,
+            "q": 10
+          }
+        }
+      ],
+      "whole_packages": [],
+      "product_comparisons": [
+        {
+          "function": "guarded_counter",
+          "part": "SN74HC193N",
+          "width": 6,
+          "packages": 2,
+          "classification": "PARTIAL_IMPLEMENTATION",
+          "conditions": "The decoded guard and a hazard-free pulse generator are outside this binding. Qualify parallel load, asynchronous clear, cascade settling and registered pad publication separately."
+        }
+      ],
+      "search": {
+        "legacy_allocation_nodes": 1,
+        "legacy_node_limit": 256,
+        "truncated": false,
+        "transfer_bdd_nodes": 6400
+      },
+      "profile": {
+        "wall_seconds": 0.0296,
+        "peak_rss_kib": 27144
+      }
+    }
+  },
+  "queue_flags": {
+    "cohort": "sample-route",
+    "before": {
+      "machine_sha256": "9f6cbc9183296457c6335b228f22f5402fc46ad647d31b6a12abf3567d54634a",
+      "image_bytes": 64,
+      "internal_bits": 4,
+      "gpio_count": 9,
+      "proved_bounds": [],
+      "recovered_groups": [],
+      "observed_groups": [],
+      "partial_datapaths": [],
+      "small_whole": [],
+      "mcu": {
+        "RP2040": "CONDITIONAL",
+        "RP2350A": "CONDITIONAL",
+        "AVR32DA28": "DESIGN_CANDIDATE",
+        "STM32G031K8": "DESIGN_CANDIDATE",
+        "ATtiny402": "INSUFFICIENT"
+      },
+      "control_models": [],
+      "whole_packages": [],
+      "product_comparisons": [],
+      "search": {
+        "legacy_allocation_nodes": 1,
+        "legacy_node_limit": 256,
+        "truncated": false,
+        "transfer_bdd_nodes": 671
+      },
+      "profile": {
+        "wall_seconds": 0.0157,
+        "peak_rss_kib": 27144
+      }
+    },
+    "after": {
+      "machine_sha256": "9f6cbc9183296457c6335b228f22f5402fc46ad647d31b6a12abf3567d54634a",
+      "image_bytes": 64,
+      "internal_bits": 4,
+      "gpio_count": 9,
+      "proved_bounds": [],
+      "recovered_groups": [],
+      "observed_groups": [],
+      "partial_datapaths": [],
+      "small_whole": [],
+      "mcu": {
+        "RP2040": "CONDITIONAL",
+        "RP2350A": "CONDITIONAL",
+        "AVR32DA28": "DESIGN_CANDIDATE",
+        "STM32G031K8": "DESIGN_CANDIDATE",
+        "ATtiny402": "INSUFFICIENT"
+      },
+      "control_models": [],
+      "whole_packages": [],
+      "product_comparisons": [],
+      "search": {
+        "legacy_allocation_nodes": 1,
+        "legacy_node_limit": 256,
+        "truncated": false,
+        "transfer_bdd_nodes": 671
+      },
+      "profile": {
+        "wall_seconds": 0.0167,
+        "peak_rss_kib": 27144
+      }
+    }
+  },
+  "travel": {
+    "cohort": "sample-route",
+    "before": {
+      "machine_sha256": "607d8a2cafc3ec0a5435f3cae9f7864b1e8e5c77f7d8e607d6d89aff34a524ba",
+      "image_bytes": 68,
+      "internal_bits": 9,
+      "gpio_count": 11,
+      "proved_bounds": [],
+      "recovered_groups": [],
+      "observed_groups": [
+        [
+          "both",
+          1
+        ]
+      ],
+      "partial_datapaths": [],
+      "small_whole": [],
+      "mcu": {
+        "RP2040": "CONDITIONAL",
+        "RP2350A": "CONDITIONAL",
+        "AVR32DA28": "DESIGN_CANDIDATE",
+        "STM32G031K8": "DESIGN_CANDIDATE",
+        "ATtiny402": "INSUFFICIENT"
+      },
+      "control_models": [],
+      "whole_packages": [],
+      "product_comparisons": [],
+      "search": {
+        "legacy_allocation_nodes": 1,
+        "legacy_node_limit": 256,
+        "truncated": false,
+        "transfer_bdd_nodes": 1575
+      },
+      "profile": {
+        "wall_seconds": 0.0169,
+        "peak_rss_kib": 27144
+      }
+    },
+    "after": {
+      "machine_sha256": "607d8a2cafc3ec0a5435f3cae9f7864b1e8e5c77f7d8e607d6d89aff34a524ba",
+      "image_bytes": 68,
+      "internal_bits": 9,
+      "gpio_count": 11,
+      "proved_bounds": [],
+      "recovered_groups": [
+        {
+          "kind": "up_down_counter",
+          "bits": 9,
+          "root": 27,
+          "actions": [
+            "decrement",
+            "increment"
+          ]
+        }
+      ],
+      "observed_groups": [
+        [
+          "both",
+          1
+        ],
+        [
+          "up_down_counter",
+          9
+        ]
+      ],
+      "partial_datapaths": [
+        {
+          "part": "SN74HC193N",
+          "packages": 3,
+          "width": 9,
+          "root": 27,
+          "classification": "PARTIAL_IMPLEMENTATION",
+          "conditions": "The decoded guard and a hazard-free pulse generator are outside this binding. Qualify parallel load, asynchronous clear, cascade settling and registered pad publication separately.",
+          "source": "https://www.ti.com/lit/ds/symlink/sn74hc193.pdf"
+        }
+      ],
+      "small_whole": [],
+      "mcu": {
+        "RP2040": "CONDITIONAL",
+        "RP2350A": "CONDITIONAL",
+        "AVR32DA28": "DESIGN_CANDIDATE",
+        "STM32G031K8": "DESIGN_CANDIDATE",
+        "ATtiny402": "INSUFFICIENT"
+      },
+      "control_models": [
+        {
+          "state_word": 8,
+          "equation": [
+            "select",
+            "up_21",
+            [
+              "select",
+              "down_22",
+              "q",
+              [
+                "add",
+                "q",
+                1
+              ]
+            ],
+            [
+              "select",
+              "down_22",
+              [
+                "sub",
+                "q",
+                1
+              ],
+              "q"
+            ]
+          ],
+          "bindings": {
+            "down_22": 22,
+            "q": 10,
+            "up_21": 21
+          }
+        }
+      ],
+      "whole_packages": [],
+      "product_comparisons": [
+        {
+          "function": "up_down_counter",
+          "part": "SN74HC193N",
+          "width": 9,
+          "packages": 3,
+          "classification": "PARTIAL_IMPLEMENTATION",
+          "conditions": "The decoded guard and a hazard-free pulse generator are outside this binding. Qualify parallel load, asynchronous clear, cascade settling and registered pad publication separately."
+        }
+      ],
+      "search": {
+        "legacy_allocation_nodes": 1,
+        "legacy_node_limit": 256,
+        "truncated": false,
+        "transfer_bdd_nodes": 1575
+      },
+      "profile": {
+        "wall_seconds": 0.0181,
+        "peak_rss_kib": 27144
+      }
+    }
+  },
+  "expiry": {
+    "cohort": "frozen",
+    "before": {
+      "machine_sha256": "64341c9fd64452ac868cc6bd129de2adfe36133b591e7f4a22c9e16aa98b5aae",
+      "image_bytes": 108,
+      "internal_bits": 5,
+      "gpio_count": 13,
+      "proved_bounds": [
+        {
+          "assumes": {},
+          "initial": 0,
+          "maximum": 31,
+          "proof": "Unsigned full-word initialized bound, ROBDD closure on one simultaneous sample with unconstrained sampled GPIO.",
+          "word": 8
+        }
+      ],
+      "recovered_groups": [],
+      "observed_groups": [
+        [
+          "both",
+          1
+        ],
+        [
+          "eq",
+          1
+        ],
+        [
+          "logic_table",
+          1
+        ],
+        [
+          "qualified_event",
+          1
+        ]
+      ],
+      "partial_datapaths": [],
+      "small_whole": [],
+      "mcu": {
+        "RP2040": "CONDITIONAL",
+        "RP2350A": "CONDITIONAL",
+        "AVR32DA28": "DESIGN_CANDIDATE",
+        "STM32G031K8": "DESIGN_CANDIDATE",
+        "ATtiny402": "INSUFFICIENT"
+      },
+      "control_models": [],
+      "whole_packages": [],
+      "product_comparisons": [],
+      "search": {
+        "legacy_allocation_nodes": 1,
+        "legacy_node_limit": 256,
+        "truncated": false,
+        "transfer_bdd_nodes": 8414
+      },
+      "profile": {
+        "wall_seconds": 0.0288,
+        "peak_rss_kib": 27144
+      }
+    },
+    "after": {
+      "machine_sha256": "64341c9fd64452ac868cc6bd129de2adfe36133b591e7f4a22c9e16aa98b5aae",
+      "image_bytes": 108,
+      "internal_bits": 5,
+      "gpio_count": 13,
+      "proved_bounds": [
+        {
+          "assumes": {},
+          "initial": 0,
+          "maximum": 31,
+          "proof": "Unsigned full-word initialized bound, ROBDD closure on one simultaneous sample with unconstrained sampled GPIO.",
+          "word": 8
+        }
+      ],
+      "recovered_groups": [
+        {
+          "kind": "accumulator",
+          "bits": 5,
+          "root": 48,
+          "actions": [
+            "add_amount",
+            "clear",
+            "load"
+          ]
+        }
+      ],
+      "observed_groups": [
+        [
+          "accumulator",
+          5
+        ],
+        [
+          "both",
+          1
+        ],
+        [
+          "eq",
+          1
+        ],
+        [
+          "logic_table",
+          1
+        ],
+        [
+          "qualified_event",
+          1
+        ]
+      ],
+      "partial_datapaths": [],
+      "small_whole": [],
+      "mcu": {
+        "RP2040": "CONDITIONAL",
+        "RP2350A": "CONDITIONAL",
+        "AVR32DA28": "DESIGN_CANDIDATE",
+        "STM32G031K8": "DESIGN_CANDIDATE",
+        "ATtiny402": "INSUFFICIENT"
+      },
+      "control_models": [
+        {
+          "state_word": 8,
+          "equation": [
+            "select",
+            "enable_41",
+            0,
+            [
+              "select",
+              "enable_39",
+              [
+                "add",
+                "q",
+                "amount_42"
+              ],
+              [
+                "select",
+                "enable_24",
+                "parallel_28",
+                "q"
+              ]
+            ]
+          ],
+          "bindings": {
+            "amount_42": 42,
+            "enable_24": 24,
+            "enable_39": 39,
+            "enable_41": 41,
+            "parallel_28": 28,
+            "q": 10
+          }
+        }
+      ],
+      "whole_packages": [],
+      "product_comparisons": [],
+      "search": {
+        "legacy_allocation_nodes": 1,
+        "legacy_node_limit": 256,
+        "truncated": false,
+        "transfer_bdd_nodes": 8414
+      },
+      "profile": {
+        "wall_seconds": 0.0306,
+        "peak_rss_kib": 27144
+      }
+    }
+  },
+  "inventory": {
+    "cohort": "frozen",
+    "before": {
+      "machine_sha256": "edb62ca1bfee1cc0b2b6f21812d7c19ace273892e26a5aec33ae206fbde5cd23",
+      "image_bytes": 96,
+      "internal_bits": 7,
+      "gpio_count": 10,
+      "proved_bounds": [],
+      "recovered_groups": [],
+      "observed_groups": [
+        [
+          "both",
+          1
+        ]
+      ],
+      "partial_datapaths": [],
+      "small_whole": [],
+      "mcu": {
+        "RP2040": "CONDITIONAL",
+        "RP2350A": "CONDITIONAL",
+        "AVR32DA28": "DESIGN_CANDIDATE",
+        "STM32G031K8": "DESIGN_CANDIDATE",
+        "ATtiny402": "INSUFFICIENT"
+      },
+      "control_models": [],
+      "whole_packages": [],
+      "product_comparisons": [],
+      "search": {
+        "legacy_allocation_nodes": 1,
+        "legacy_node_limit": 256,
+        "truncated": false,
+        "transfer_bdd_nodes": 1370
+      },
+      "profile": {
+        "wall_seconds": 0.0174,
+        "peak_rss_kib": 27144
+      }
+    },
+    "after": {
+      "machine_sha256": "edb62ca1bfee1cc0b2b6f21812d7c19ace273892e26a5aec33ae206fbde5cd23",
+      "image_bytes": 96,
+      "internal_bits": 7,
+      "gpio_count": 10,
+      "proved_bounds": [],
+      "recovered_groups": [
+        {
+          "kind": "up_down_counter",
+          "bits": 7,
+          "root": 35,
+          "actions": [
+            "decrement",
+            "increment",
+            "load"
+          ]
+        }
+      ],
+      "observed_groups": [
+        [
+          "both",
+          1
+        ],
+        [
+          "up_down_counter",
+          7
+        ]
+      ],
+      "partial_datapaths": [
+        {
+          "part": "SN74HC193N",
+          "packages": 2,
+          "width": 7,
+          "root": 35,
+          "classification": "PARTIAL_IMPLEMENTATION",
+          "conditions": "The decoded guard and a hazard-free pulse generator are outside this binding. Qualify parallel load, asynchronous clear, cascade settling and registered pad publication separately.",
+          "source": "https://www.ti.com/lit/ds/symlink/sn74hc193.pdf"
+        }
+      ],
+      "small_whole": [],
+      "mcu": {
+        "RP2040": "CONDITIONAL",
+        "RP2350A": "CONDITIONAL",
+        "AVR32DA28": "DESIGN_CANDIDATE",
+        "STM32G031K8": "DESIGN_CANDIDATE",
+        "ATtiny402": "INSUFFICIENT"
+      },
+      "control_models": [
+        {
+          "state_word": 8,
+          "equation": [
+            "select",
+            "enable_24",
+            [
+              "select",
+              "up_26",
+              [
+                "select",
+                "down_27",
+                "q",
+                [
+                  "add",
+                  "q",
+                  1
+                ]
+              ],
+              [
+                "select",
+                "down_27",
+                [
+                  "sub",
+                  "q",
+                  1
+                ],
+                "q"
+              ]
+            ],
+            37
+          ],
+          "bindings": {
+            "down_27": 27,
+            "enable_24": 24,
+            "q": 10,
+            "up_26": 26
+          }
+        }
+      ],
+      "whole_packages": [],
+      "product_comparisons": [
+        {
+          "function": "up_down_counter",
+          "part": "SN74HC193N",
+          "width": 7,
+          "packages": 2,
+          "classification": "PARTIAL_IMPLEMENTATION",
+          "conditions": "The decoded guard and a hazard-free pulse generator are outside this binding. Qualify parallel load, asynchronous clear, cascade settling and registered pad publication separately."
+        }
+      ],
+      "search": {
+        "legacy_allocation_nodes": 1,
+        "legacy_node_limit": 256,
+        "truncated": false,
+        "transfer_bdd_nodes": 1370
+      },
+      "profile": {
+        "wall_seconds": 0.019,
+        "peak_rss_kib": 27144
+      }
+    }
+  },
+  "serial_panel": {
+    "cohort": "frozen",
+    "before": {
+      "machine_sha256": "02b77bb34f5121a8e32274a1480bbf71be74937a5862c4442b53316ec8b2d970",
+      "image_bytes": 92,
+      "internal_bits": 12,
+      "gpio_count": 9,
+      "proved_bounds": [],
+      "recovered_groups": [],
+      "observed_groups": [
+        [
+          "enabled_register",
+          6
+        ],
+        [
+          "serial_shift",
+          6
+        ]
+      ],
+      "partial_datapaths": [],
+      "small_whole": [],
+      "mcu": {
+        "RP2040": "CONDITIONAL",
+        "RP2350A": "CONDITIONAL",
+        "AVR32DA28": "DESIGN_CANDIDATE",
+        "STM32G031K8": "DESIGN_CANDIDATE",
+        "ATtiny402": "INSUFFICIENT"
+      },
+      "control_models": [],
+      "whole_packages": [],
+      "product_comparisons": [
+        {
+          "function": "serial_shift",
+          "part": "CD74HC194E",
+          "width": 6,
+          "packages": 2,
+          "classification": "PARTIAL_IMPLEMENTATION",
+          "conditions": "Supply the sample clock, guard, data and output publication separately. Compare reset recovery, setup and hold at 3.3 V. This covers the shift transfer at the analyzed boundary."
+        }
+      ],
+      "search": {
+        "legacy_allocation_nodes": 1,
+        "legacy_node_limit": 256,
+        "truncated": false,
+        "transfer_bdd_nodes": 737
+      },
+      "profile": {
+        "wall_seconds": 0.0204,
+        "peak_rss_kib": 27144
+      }
+    },
+    "after": {
+      "machine_sha256": "02b77bb34f5121a8e32274a1480bbf71be74937a5862c4442b53316ec8b2d970",
+      "image_bytes": 92,
+      "internal_bits": 12,
+      "gpio_count": 9,
+      "proved_bounds": [],
+      "recovered_groups": [],
+      "observed_groups": [
+        [
+          "enabled_register",
+          6
+        ],
+        [
+          "serial_shift",
+          6
+        ]
+      ],
+      "partial_datapaths": [],
+      "small_whole": [],
+      "mcu": {
+        "RP2040": "CONDITIONAL",
+        "RP2350A": "CONDITIONAL",
+        "AVR32DA28": "DESIGN_CANDIDATE",
+        "STM32G031K8": "DESIGN_CANDIDATE",
+        "ATtiny402": "INSUFFICIENT"
+      },
+      "control_models": [],
+      "whole_packages": [],
+      "product_comparisons": [
+        {
+          "function": "serial_shift",
+          "part": "CD74HC194E",
+          "width": 6,
+          "packages": 2,
+          "classification": "PARTIAL_IMPLEMENTATION",
+          "conditions": "Supply the sample clock, guard, data and output publication separately. Compare reset recovery, setup and hold at 3.3 V. This covers the shift transfer at the analyzed boundary."
+        }
+      ],
+      "search": {
+        "legacy_allocation_nodes": 1,
+        "legacy_node_limit": 256,
+        "truncated": false,
+        "transfer_bdd_nodes": 737
+      },
+      "profile": {
+        "wall_seconds": 0.0247,
+        "peak_rss_kib": 27144
+      }
+    }
+  },
+  "window_sum": {
+    "cohort": "frozen",
+    "before": {
+      "machine_sha256": "3d87ed82f3975e88b0d8b7d636db5ccca227551a208875921e9a352560876301",
+      "image_bytes": 104,
+      "internal_bits": 18,
+      "gpio_count": 14,
+      "proved_bounds": [
+        {
+          "assumes": {},
+          "initial": 0,
+          "maximum": 3,
+          "proof": "Unsigned full-word initialized bound, ROBDD closure on one simultaneous sample with unconstrained sampled GPIO.",
+          "word": 11
+        }
+      ],
+      "recovered_groups": [
+        {
+          "kind": "guarded_counter",
+          "bits": 2,
+          "root": 52,
+          "actions": [
+            "clear",
+            "increment"
+          ]
+        }
+      ],
+      "observed_groups": [
+        [
+          "both",
+          1
+        ],
+        [
+          "either",
+          1
+        ],
+        [
+          "enabled_register",
+          8
+        ],
+        [
+          "guarded_counter",
+          2
+        ],
+        [
+          "logic_table",
+          1
+        ],
+        [
+          "qualified_event",
+          1
+        ]
+      ],
+      "partial_datapaths": [],
+      "small_whole": [],
+      "mcu": {
+        "RP2040": "CONDITIONAL",
+        "RP2350A": "CONDITIONAL",
+        "AVR32DA28": "DESIGN_CANDIDATE",
+        "STM32G031K8": "DESIGN_CANDIDATE",
+        "ATtiny402": "INSUFFICIENT"
+      },
+      "control_models": [
+        {
+          "state_word": 11,
+          "equation": [
+            "select",
+            "enable_48",
+            0,
+            [
+              "select",
+              "enable_37",
+              [
+                "add",
+                "q",
+                1
+              ],
+              "q"
+            ]
+          ],
+          "bindings": {
+            "enable_37": 37,
+            "enable_48": 48,
+            "q": 13
+          }
+        }
+      ],
+      "whole_packages": [],
+      "product_comparisons": [],
+      "search": {
+        "legacy_allocation_nodes": 1,
+        "legacy_node_limit": 256,
+        "truncated": false,
+        "transfer_bdd_nodes": 37159
+      },
+      "profile": {
+        "wall_seconds": 0.06,
+        "peak_rss_kib": 27144
+      }
+    },
+    "after": {
+      "machine_sha256": "3d87ed82f3975e88b0d8b7d636db5ccca227551a208875921e9a352560876301",
+      "image_bytes": 104,
+      "internal_bits": 18,
+      "gpio_count": 14,
+      "proved_bounds": [
+        {
+          "assumes": {},
+          "initial": 0,
+          "maximum": 3,
+          "proof": "Unsigned full-word initialized bound, ROBDD closure on one simultaneous sample with unconstrained sampled GPIO.",
+          "word": 11
+        }
+      ],
+      "recovered_groups": [
+        {
+          "kind": "accumulator",
+          "bits": 8,
+          "root": 50,
+          "actions": [
+            "add_amount",
+            "clear"
+          ]
+        },
+        {
+          "kind": "guarded_counter",
+          "bits": 2,
+          "root": 52,
+          "actions": [
+            "clear",
+            "increment"
+          ]
+        }
+      ],
+      "observed_groups": [
+        [
+          "accumulator",
+          8
+        ],
+        [
+          "both",
+          1
+        ],
+        [
+          "either",
+          1
+        ],
+        [
+          "enabled_register",
+          8
+        ],
+        [
+          "guarded_counter",
+          2
+        ],
+        [
+          "logic_table",
+          1
+        ],
+        [
+          "qualified_event",
+          1
+        ]
+      ],
+      "partial_datapaths": [],
+      "small_whole": [],
+      "mcu": {
+        "RP2040": "CONDITIONAL",
+        "RP2350A": "CONDITIONAL",
+        "AVR32DA28": "DESIGN_CANDIDATE",
+        "STM32G031K8": "DESIGN_CANDIDATE",
+        "ATtiny402": "INSUFFICIENT"
+      },
+      "control_models": [
+        {
+          "state_word": 8,
+          "equation": [
+            "select",
+            "enable_48",
+            0,
+            [
+              "select",
+              "enable_37",
+              [
+                "add",
+                "q",
+                "amount_32"
+              ],
+              "q"
+            ]
+          ],
+          "bindings": {
+            "amount_32": 32,
+            "enable_37": 37,
+            "enable_48": 48,
+            "q": 10
+          }
+        },
+        {
+          "state_word": 11,
+          "equation": [
+            "select",
+            "enable_48",
+            0,
+            [
+              "select",
+              "enable_37",
+              [
+                "add",
+                "q",
+                1
+              ],
+              "q"
+            ]
+          ],
+          "bindings": {
+            "enable_37": 37,
+            "enable_48": 48,
+            "q": 13
+          }
+        }
+      ],
+      "whole_packages": [],
+      "product_comparisons": [],
+      "search": {
+        "legacy_allocation_nodes": 1,
+        "legacy_node_limit": 256,
+        "truncated": false,
+        "transfer_bdd_nodes": 37159
+      },
+      "profile": {
+        "wall_seconds": 0.0621,
+        "peak_rss_kib": 27144
+      }
+    }
+  },
+  "capture_register": {
+    "cohort": "compound",
+    "before": {
+      "machine_sha256": "08426060061f1c33cb1ad7d50501f76037994965b6c394b5c75d54e938ecf361",
+      "image_bytes": 108,
+      "internal_bits": 18,
+      "gpio_count": 11,
+      "proved_bounds": [],
+      "recovered_groups": [
+        {
+          "kind": "guarded_counter",
+          "bits": 8,
+          "root": 40,
+          "actions": [
+            "clear",
+            "increment"
+          ]
+        }
+      ],
+      "observed_groups": [
+        [
+          "both",
+          1
+        ],
+        [
+          "either",
+          1
+        ],
+        [
+          "enabled_register",
+          8
+        ],
+        [
+          "guarded_counter",
+          8
+        ],
+        [
+          "logic_table",
+          1
+        ]
+      ],
+      "partial_datapaths": [],
+      "small_whole": [],
+      "mcu": {
+        "RP2040": "CONDITIONAL",
+        "RP2350A": "CONDITIONAL",
+        "AVR32DA28": "DESIGN_CANDIDATE",
+        "STM32G031K8": "DESIGN_CANDIDATE",
+        "ATtiny402": "INSUFFICIENT"
+      },
+      "control_models": [
+        {
+          "state_word": 8,
+          "equation": [
+            "select",
+            "enable_33",
+            [
+              "add",
+              "q",
+              1
+            ],
+            [
+              "select",
+              "enable_28",
+              0,
+              "q"
+            ]
+          ],
+          "bindings": {
+            "enable_28": 28,
+            "enable_33": 33,
+            "q": 10
+          }
+        }
+      ],
+      "whole_packages": [],
+      "product_comparisons": [],
+      "search": {
+        "legacy_allocation_nodes": 1,
+        "legacy_node_limit": 256,
+        "truncated": false,
+        "transfer_bdd_nodes": 1368
+      },
+      "profile": {
+        "wall_seconds": 0.024,
+        "peak_rss_kib": 27144
+      }
+    },
+    "after": {
+      "machine_sha256": "08426060061f1c33cb1ad7d50501f76037994965b6c394b5c75d54e938ecf361",
+      "image_bytes": 108,
+      "internal_bits": 18,
+      "gpio_count": 11,
+      "proved_bounds": [],
+      "recovered_groups": [
+        {
+          "kind": "guarded_counter",
+          "bits": 8,
+          "root": 40,
+          "actions": [
+            "clear",
+            "increment"
+          ]
+        }
+      ],
+      "observed_groups": [
+        [
+          "both",
+          1
+        ],
+        [
+          "either",
+          1
+        ],
+        [
+          "enabled_register",
+          8
+        ],
+        [
+          "guarded_counter",
+          8
+        ],
+        [
+          "logic_table",
+          1
+        ]
+      ],
+      "partial_datapaths": [],
+      "small_whole": [
+        {
+          "SN74HC590AN": 1
+        }
+      ],
+      "mcu": {
+        "RP2040": "CONDITIONAL",
+        "RP2350A": "CONDITIONAL",
+        "AVR32DA28": "DESIGN_CANDIDATE",
+        "STM32G031K8": "DESIGN_CANDIDATE",
+        "ATtiny402": "INSUFFICIENT"
+      },
+      "control_models": [
+        {
+          "state_word": 8,
+          "equation": [
+            "select",
+            "enable_33",
+            [
+              "add",
+              "q",
+              1
+            ],
+            [
+              "select",
+              "enable_28",
+              0,
+              "q"
+            ]
+          ],
+          "bindings": {
+            "enable_28": 28,
+            "enable_33": 33,
+            "q": 10
+          }
+        }
+      ],
+      "whole_packages": [
+        {
+          "devices": {
+            "SN74HC590AN": 1
+          },
+          "packages": 1,
+          "method": "Counter with separate storage clock",
+          "coverage": "CONDITIONAL_WHOLE"
+        }
+      ],
+      "product_comparisons": [],
+      "search": {
+        "legacy_allocation_nodes": 3,
+        "legacy_node_limit": 256,
+        "truncated": false,
+        "transfer_bdd_nodes": 1368
+      },
+      "profile": {
+        "wall_seconds": 0.0258,
+        "peak_rss_kib": 27144
+      }
+    }
+  },
+  "arbiter_log": {
+    "cohort": "audit-reserve",
+    "before": {
+      "machine_sha256": "bc380e24c59f71c9175a1409194d03c2d8cc1f2831a557d083b340131c0f9df6",
+      "image_bytes": 108,
+      "internal_bits": 5,
+      "gpio_count": 6,
+      "proved_bounds": [],
+      "recovered_groups": [],
+      "observed_groups": [
+        [
+          "both",
+          1
+        ],
+        [
+          "logic_table",
+          1
+        ],
+        [
+          "qualified_event",
+          1
+        ]
+      ],
+      "partial_datapaths": [],
+      "small_whole": [],
+      "mcu": {
+        "AVR32DA28": "CONDITIONAL",
+        "STM32G031K8": "CONDITIONAL",
+        "RP2040": "CONDITIONAL",
+        "RP2350A": "CONDITIONAL",
+        "ATtiny402": "UNDETERMINED"
+      },
+      "control_models": [],
+      "whole_packages": [],
+      "product_comparisons": [],
+      "search": {
+        "legacy_allocation_nodes": 1,
+        "legacy_node_limit": 256,
+        "truncated": false,
+        "transfer_bdd_nodes": 788
+      },
+      "profile": {
+        "wall_seconds": 0.0827,
+        "peak_rss_kib": 34088
+      }
+    },
+    "after": {
+      "machine_sha256": "bc380e24c59f71c9175a1409194d03c2d8cc1f2831a557d083b340131c0f9df6",
+      "image_bytes": 108,
+      "internal_bits": 5,
+      "gpio_count": 6,
+      "proved_bounds": [],
+      "recovered_groups": [],
+      "observed_groups": [
+        [
+          "both",
+          1
+        ],
+        [
+          "logic_table",
+          1
+        ],
+        [
+          "qualified_event",
+          1
+        ]
+      ],
+      "partial_datapaths": [],
+      "small_whole": [],
+      "mcu": {
+        "AVR32DA28": "CONDITIONAL",
+        "STM32G031K8": "CONDITIONAL",
+        "RP2040": "CONDITIONAL",
+        "RP2350A": "CONDITIONAL",
+        "ATtiny402": "UNDETERMINED"
+      },
+      "control_models": [],
+      "whole_packages": [],
+      "product_comparisons": [],
+      "search": {
+        "legacy_allocation_nodes": 1,
+        "legacy_node_limit": 256,
+        "truncated": false,
+        "transfer_bdd_nodes": 788
+      },
+      "profile": {
+        "wall_seconds": 0.0952,
+        "peak_rss_kib": 35148
+      }
+    }
+  }
+}

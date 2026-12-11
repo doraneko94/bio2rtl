@@ -10,6 +10,8 @@ The 3.3 V logic catalog prefers 74HC DIP packages. The counter/capture example i
 
 For the initialized sample contract, `deploy` writes portable RTL and an FPGA project, and `build` maps the same input to TR-1um. [Commands, example project and proof scope](docs/sample-deployment/README.md)
 
+Three programs now have small, wired 74HC implementations under explicit input conditions: a 12-bit up/down counter, a 16-bit enabled counter and a parallel-load serializer. [Package wiring, generated reports and independent pin checks](docs/control-mapping/README.md)
+
 ## Quick start for chip selection
 
 ```sh
