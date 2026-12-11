@@ -28,6 +28,8 @@ impl Design {
         (format!("{name}#{unit}"), channel)
     }
 }
+pub(super) const MAX_DISCRETE_PACKAGES: u64 = 9;
+
 pub(super) fn supply(d: &Value) -> bool {
     matches!((d["io_mv"][0].as_u64(),d["io_mv"][1].as_u64()),(Some(l),Some(h)) if l<=3300 && 3300<=h)
 }
@@ -398,7 +400,7 @@ pub(super) fn search(g: &FunctionGraph, clock: &Value, dir: &Path) -> Result<Val
         inv: model("inverter"),
         clock,
     };
-    let mut placement_failures = Vec::new();
+
     let mut setups = Vec::new();
     let mut search = super::search::Search::new(LIMIT);
     let base = Design {
@@ -522,17 +524,11 @@ pub(super) fn search(g: &FunctionGraph, clock: &Value, dir: &Path) -> Result<Val
         .as_ref()
         .and_then(|c| c.parallel_capture.as_ref())
         .and_then(super::discrete_capture::PackagePlan::capture);
-    let general = g.kernel.as_ref().and_then(|k| k.packages.as_ref());
+
     let mut clock_design = Design::default();
     if catalog.sample_clock(&mut clock_design).is_some() {
-        for (plan, name) in [
-            (
-                capture.as_ref(),
-                "Discrete sampled capture with registered publication",
-            ),
-            (general, "Observable logic in shared-select packages"),
-        ] {
-            let Some(plan) = plan else { continue };
+        if let Some(plan) = capture.as_ref() {
+            let name = "Discrete sampled capture with registered publication";
             let bind = |p: &super::discrete_capture::PackagePlan| {
                 super::discrete_capture::bind(p, name, parts, &clock_design.assignments[0])
             };
@@ -603,35 +599,7 @@ pub(super) fn search(g: &FunctionGraph, clock: &Value, dir: &Path) -> Result<Val
     }
     if let Some(c) = &g.circuits {
         setups.extend(super::cover::configurations(c, parts, clock));
-        let partial = super::hierarchical::configuration(c, parts);
-        if let Some(clock) = clock_design.assignments.first() {
-            for pair in g.evidence["word_transfer"]["modular_state_relations"]
-                .as_array()
-                .into_iter()
-                .flatten()
-            {
-                setups.extend(super::hierarchical::restore_candidate(
-                    c, pair, parts, clock,
-                ));
-            }
-            for direct_count in [Some("event_saturating_up"), Some("serial_shift"), None] {
-                let original = super::hierarchical::whole_configuration(
-                    c,
-                    partial.as_ref(),
-                    parts,
-                    clock,
-                    direct_count,
-                    &mut placement_failures,
-                );
-                let alternative = original
-                    .as_ref()
-                    .filter(|_| direct_count.is_none())
-                    .and_then(|cfg| super::hierarchical::quality_candidate(c, parts, clock, cfg));
-                setups.extend(original);
-                setups.extend(alternative);
-            }
-        }
-        setups.extend(partial);
+        setups.extend(super::hierarchical::configuration(c, parts));
         setups.extend(super::logic_sites::configurations(c, parts));
     }
     for device in parts
@@ -644,14 +612,16 @@ pub(super) fn search(g: &FunctionGraph, clock: &Value, dir: &Path) -> Result<Val
     }
     let controller = g.evidence.get("event_relation").map(|rel|super::fsmd::extract(rel).unwrap_or_else(|err|
         json!({"status":"UNSUPPORTED","reason":err.to_string(),"scope":"Original qualified-event transfers remain in functions.evidence.event_relation."})));
-    if let (Some(net), Some(clock)) = (controller.as_ref(), clock_design.assignments.first()) {
-        setups.extend(super::hierarchical::event_board(
-            net,
-            parts,
-            clock,
-            &mut placement_failures,
-        ));
-    }
+    setups.retain(|c| {
+        c["devices"].as_object().is_some_and(|devices| {
+            devices.keys().any(|name| {
+                parts.iter().any(|p| {
+                    p["part"] == name.as_str()
+                        && matches!(p["class"].as_str(), Some("MCU" | "MCU-PIO" | "FPGA"))
+                })
+            }) || devices.values().filter_map(Value::as_u64).sum::<u64>() <= MAX_DISCRETE_PACKAGES
+        })
+    });
     for setup in &mut setups {
         if clock["tolerance_ps"].is_u64()
             && setup["status"] == "CONDITIONAL MATCH"
@@ -724,9 +694,6 @@ pub(super) fn search(g: &FunctionGraph, clock: &Value, dir: &Path) -> Result<Val
     if let Some(rel) = g.evidence.get("event_relation") {
         result["event_controller"] = json!(controller);
         result["event_pad_interface"] = json!(super::fsmd::pads(rel, parts));
-    }
-    if !placement_failures.is_empty() {
-        result["integrated_placement_failures"] = json!(placement_failures);
     }
     Ok(result)
 }

@@ -35,7 +35,8 @@ fn standalone_spec_accepts_machine_only_and_never_invokes_a_tool_on_path() {
     assert_eq!(pi["assignments"].as_array().unwrap().len(), 3);
     assert_eq!(pi["block_words_used"], 15);
     assert!(all.iter().any(|v| v["devices"]["SN74LV393A"] == 1
-        && v["devices"]["SN74LVC1G74"] == 12
+        && v["devices"]["SN74LV273A"] == 2
+        && v["chip_count"] == 5
         && v["status"] == "CONDITIONAL MATCH"));
     assert!(report["clock"].is_null());
     fs::write(&image, "0: 00000013  mv gpset,x7\n").unwrap();

@@ -6,7 +6,6 @@ use std::fmt::Write as _;
 
 pub(super) struct Kernel {
     body: String,
-    pub(super) packages: Option<super::discrete_capture::PackagePlan>,
     pub(super) inputs: BTreeSet<usize>,
     pub(super) outputs: BTreeSet<usize>,
     pub(super) decisions: Option<usize>,
@@ -20,7 +19,6 @@ impl Kernel {
         let pins = |mask: u32| (0..32).filter(|i| mask >> i & 1 != 0).collect();
         Self {
             body: w.body,
-            packages: None,
             inputs: pins(w.inputs),
             outputs: pins(w.outputs),
             decisions: None,
@@ -97,17 +95,14 @@ impl Kernel {
             writeln!(body, "    w{r} = {};", terms.join(" | ")).unwrap();
         }
         body.push_str("}\n");
-        let packages =
-            super::discrete_capture::PackagePlan::observable(s, &state, nodes.keys(), &outputs);
         // Both forms compute the same transfer. Prefer fewer IR operations
         // only when the word lowering has exactly the same external signals.
         if let Some(word) = s.word_kernel.take() {
-            let mut other = Self::from_words(word);
+            let other = Self::from_words(word);
             if other.inputs == inputs
                 && other.outputs == outputs
                 && other.word_operations? < nodes.len()
             {
-                other.packages = packages;
                 return Some(other);
             }
         }
@@ -115,7 +110,6 @@ impl Kernel {
             body,
             inputs,
             outputs,
-            packages,
             decisions: Some(nodes.len()),
             packed_state_bits: state.len(),
             packed_state_words: masks.len(),

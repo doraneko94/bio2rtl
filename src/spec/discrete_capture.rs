@@ -90,58 +90,6 @@ impl PackagePlan {
         plan.storage.push((trig, "history".into()));
         Some(plan)
     }
-
-    /// Place the exact observable decision DAG already traversed for CPU lowering.
-    /// ROM/reset patterns requiring nonzero storage and large external glue remain outside this search.
-    pub(super) fn observable<'a>(
-        s: &crate::word_updates::gpio::functions::Sample,
-        state: &BTreeSet<(usize, usize)>,
-        nodes: impl ExactSizeIterator<Item = &'a usize>,
-        pads: &BTreeSet<usize>,
-    ) -> Option<Self> {
-        if nodes.len() > 96
-            || state.len() > 48
-            || state.iter().any(|&(w, b)| s.initial[w] >> b & 1 != 0)
-        {
-            return None;
-        }
-        let mut plan = Self::default();
-        let mut names = BTreeMap::from([(0, "GND".to_owned()), (1, "3V3".to_owned())]);
-        let qname = |w: usize, b: usize| format!("state{w}b{b}");
-        for &id in nodes {
-            let (v, l, h) = s.bdd.decision(id)?;
-            let (w, b, input) = crate::word_updates::gpio::functions::sample_variable(v);
-            let sel = if input {
-                format!("GPIO{b}")
-            } else {
-                qname(w, b)
-            };
-            let out = if (l, h) == (0, 1) {
-                sel
-            } else {
-                let dest = format!("mux{id}");
-                plan.mux(
-                    &sel,
-                    names.get(&l)?.clone(),
-                    names.get(&h)?.clone(),
-                    dest.clone(),
-                );
-                dest
-            };
-            names.insert(id, out);
-        }
-        for &(w, b) in state {
-            plan.storage
-                .push((names.get(&s.next[w][b])?.clone(), qname(w, b)));
-        }
-        for &p in pads {
-            plan.publication.push((
-                qname(crate::word_updates::gpio::DATA, p),
-                format!("GPIO{p}"),
-            ));
-        }
-        Some(plan)
-    }
 }
 
 pub(super) fn bind_core(
@@ -203,16 +151,6 @@ pub(super) fn bind(
     parts: &[Value],
     osc_row: &Value,
 ) -> Option<Value> {
-    bind_clocked(plan, implementation, parts, osc_row, true)
-}
-
-pub(super) fn bind_clocked(
-    plan: &PackagePlan,
-    implementation: &str,
-    parts: &[Value],
-    osc_row: &Value,
-    delay_enable: bool,
-) -> Option<Value> {
     let model = |m: &str| {
         parts
             .iter()
@@ -251,7 +189,7 @@ pub(super) fn bind_clocked(
         lanes(out, &mut w, "Q", q, "NC")?;
         place(out, "publish previous sample", w);
     }
-    if delay_enable {
+    {
         place(
             en,
             "drive after first sample",

@@ -4,13 +4,6 @@ use super::discrete_capture::{PackagePlan, Wires, bind_core, lanes, pins};
 use super::*;
 use crate::word_updates::gpio::cuts::Circuits;
 
-mod decoder;
-mod gates;
-mod restored;
-pub(in crate::spec) use restored::candidate as restore_candidate;
-mod whole;
-pub(super) use whole::{configuration as whole_configuration, event_board, quality_candidate};
-
 type Bus = Vec<String>;
 
 #[derive(Clone, Default)]
@@ -214,7 +207,7 @@ pub(super) fn configuration(c: &Circuits, parts: &[Value]) -> Option<Value> {
             let mut packages = trial.comparisons.len();
             bind_core(&trial.core, bank, mux, &mut |_, _, _| packages += 1)?;
             let cost = (packages, trial.selected_bits.len());
-            if cost < best_cost {
+            if packages as u64 <= allocation::MAX_DISCRETE_PACKAGES && cost < best_cost {
                 best_cost = cost;
                 best = Some((trial, next, expr));
             }
