@@ -34,7 +34,7 @@ def peak(circuit):
 
 
 def validate(run):
-    schedules = banks = 0
+    schedules = banks = expanded = 0
     for case in json.loads((run / "summary.json").read_bytes()):
         j = json.loads((run / case / "report.json").read_bytes())
         s = j["semiconductor_selection"]
@@ -52,9 +52,14 @@ def validate(run):
                     assert len(set(p["pad"] for p in pins)) == len(set(p["bio"] for p in pins)) == len(pins)
                     assert len(pins) == s["requirements"]["known_gpio_count"] <= m["gpio_capacity"]
                     assert a["sample_ceiling_hz"] is None and not a["conditional"]
-                    banks += 1
+                    used = {pin["pad"].rstrip("0123456789") for pin in pins}
+                    assert used == set(a["gpio_banks_used"])
+                    if len(used) > 1:
+                        banks += 1
+                    else:
+                        expanded += 1
     assert schedules and banks
-    return dict(worker_attempts=schedules, multiple_bank_attempts=banks)
+    return dict(worker_attempts=schedules, multiple_bank_attempts=banks, expanded_single_bank_attempts=expanded)
 
 
 if __name__ == "__main__":

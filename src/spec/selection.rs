@@ -198,9 +198,16 @@ fn product(r: &Value, req: &Value, d: &Value) -> Value {
             .filter_map(Value::as_u64)
             .collect();
         if required.len() == count as usize && required.len() <= pads.len() {
-            attempts.push(json!({"method":"CPU on multiple GPIO banks","conditional":false,"design_candidate":true,
+            let used: BTreeSet<_> = pads
+                .iter()
+                .take(required.len())
+                .map(|pad| pad.trim_end_matches(|c: char| c.is_ascii_digit()))
+                .collect();
+            let multi = used.len() > 1;
+            attempts.push(json!({"method":if multi {"CPU on multiple GPIO banks"}else{"CPU using additional pins on the same GPIO bank"},
+                "gpio_banks_used":used,"conditional":false,"design_candidate":true,
                 "pin_assignment":required.iter().zip(&pads).map(|(bio,pin)|json!({"bio":bio,"pad":pin})).collect::<Vec<_>>(),
-                "reason":"Package routes exist for the fixed-direction transfer. Take one snapshot per input bank and publish one masked update per output bank. Validate inter-bank skew, RAM, service deadline and timer grid before substitution.","sample_ceiling_hz":null}));
+                "reason":if multi {"Take one snapshot per input bank and publish one masked update per output bank. Validate inter-bank skew, RAM, service deadline and timer grid."}else{"Extend the existing pin mask to the listed pins on one GPIO bank. Validate the wider port access, worker size, service deadline and timer grid."},"sample_ceiling_hz":null}));
         }
     }
     let bus = &d["target_bus"];
