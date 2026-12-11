@@ -7,6 +7,7 @@ mod proof;
 mod report;
 mod requirements;
 mod rtl;
+mod sampled;
 pub(crate) mod selection;
 use clap::Parser;
 use serde_json::{Value, json};
@@ -90,7 +91,10 @@ fn deploy(a: Args) -> Result<String> {
     let dis = crate::project::disassembly(&a.dis)?;
     let config = crate::project::config_for(&dis, a.config.as_deref())?;
     let cfg = crate::project::validate_pair(&dis, &config)?;
-    cfg.mode.require_event_backend()?;
+    let sample_mode = cfg.mode == crate::timing::Mode::SampleEquivalent;
+    if !sample_mode {
+        cfg.mode.require_event_backend()?;
+    }
     let image = crate::disassembly::image_from_listing(&dis)?.bytes;
     if let Some(bin) = &a.firmware
         && fs::read(bin)? != image
@@ -110,6 +114,9 @@ fn deploy(a: Args) -> Result<String> {
     }
     fs::create_dir_all(&a.out)?;
     let out = a.out.canonicalize()?;
+    if sample_mode {
+        return sampled::deploy(&a, &cfg, &dis, &out, &image);
+    }
     let build = out.join("tr1um");
     crate::build_cli::build(crate::build_cli::parse(&[
         dis.clone().into_os_string(),
@@ -140,7 +147,7 @@ fn deploy(a: Args) -> Result<String> {
     let mut reports = Vec::new();
     let mut errors = formal["status"] != "PASS" && formal["status"] != "NOT_TESTED";
     for b in a.board {
-        let mut report = board::project(b, &out, io, sampled, a.run_tools)?;
+        let mut report = board::project(b, &out, io, sampled, None, a.run_tools)?;
         if let Some(bench) = &a.testbench {
             let directory = out.join(text(&report["directory"])?);
             let sim = board::simulate(b, &directory, bench, &a.verilator)?;

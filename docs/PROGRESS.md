@@ -1841,3 +1841,5 @@ The independent 12 and three supplemental programs produced portable sampled RTL
 ## Explicit sampled deployment and recognition regression
 
 Three additional inputs, their public pad contracts, source and independent stimulus/oracles are frozen in tests/spec/sample-route before changing the compiler. Previous 44, 12 and 3 cohorts and their historical results retain their denominators.
+
+The explicit sample-equivalent project mode emits the portable enabled transfer from the shared word circuits. The FPGA project samples synchronized pads and publishes old D/OE using the configured divider. The same project drives the existing TR-1um build and mapped reset/step proof. On the 12-bit position listing ULX3S routed at 25 MHz and TR-1um used 280 cells; requesting timing equivalence on this listing still returns UNSUPPORTED. Reachability from power-on and source timing are separate obligations.

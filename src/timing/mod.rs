@@ -49,6 +49,7 @@ use std::num::NonZeroU64;
 #[serde(rename_all = "kebab-case")]
 pub enum Mode {
     EventEquivalent,
+    SampleEquivalent,
     TimingEquivalent,
     CycleEquivalent,
 }
@@ -57,14 +58,16 @@ impl Mode {
     pub(crate) fn parse(mode: Option<&str>) -> Result<Self, String> {
         match mode {
             Some("io_edges" | "event-equivalent") => Ok(Self::EventEquivalent),
+            Some("sample-equivalent") => Ok(Self::SampleEquivalent),
             Some("timing-equivalent") => Ok(Self::TimingEquivalent),
             Some("cycle-equivalent") => Ok(Self::CycleEquivalent),
-            _ => Err("unsupported [clock].mode (use io_edges, event-equivalent, timing-equivalent or cycle-equivalent)".into()),
+            _ => Err("unsupported [clock].mode (use io_edges, event-equivalent, sample-equivalent, timing-equivalent or cycle-equivalent)".into()),
         }
     }
     pub fn name(self) -> &'static str {
         match self {
             Self::EventEquivalent => "event-equivalent",
+            Self::SampleEquivalent => "sample-equivalent",
             Self::TimingEquivalent => "timing-equivalent",
             Self::CycleEquivalent => "cycle-equivalent",
         }
@@ -115,6 +118,9 @@ pub struct CycleGpio {
 }
 
 pub(crate) fn profile(cfg: &crate::project::Project) -> Result<(), String> {
+    if cfg.mode == Mode::SampleEquivalent && !cfg.timing.quantum_sampled {
+        return Err("sample-equivalent projects require [timing].quantum_sampled = true".into());
+    }
     if cfg.timing.quantum_sampled {
         return crate::word_updates::gpio::sampled::profile(cfg);
     }

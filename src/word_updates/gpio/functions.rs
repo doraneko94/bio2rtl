@@ -175,6 +175,22 @@ fn function_transfer(
     t.certified_nodes = Some(nodes);
     Ok(t)
 }
+/// Portable deployment uses the same normalized, observable transfer as the
+/// selection report, without spending a BDD budget on product recognition.
+pub(crate) fn deployment_cuts(
+    dis: &Disassembly,
+) -> Result<(super::cuts::Circuits, u32, u32), String> {
+    let t = function_transfer(dis, true)?;
+    if !t.boot_wait_sites.is_empty() {
+        return Err("UNSUPPORTED: initial implicit Quantum wait; sample entry is unproved".into());
+    }
+    Ok((
+        super::cuts::Circuits::extract(&t),
+        t.bounds[OE].possible,
+        t.bounds[OE].ones,
+    ))
+}
+
 /// Keep the already decoded word-level result when bit-function construction
 /// reaches its budget. Both reports are built from the very same transfer.
 pub(crate) fn inspect_or_words<T>(
