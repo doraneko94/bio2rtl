@@ -6,7 +6,7 @@ import random
 
 WIDTH = dict(batch_meter=16, position=12, dose_remaining=8, pulse_peak=8,
              interval_alarm=8, serializer=1, delimiter=1, contacts=1,
-             window_trip=1, watchdog=1, lane_interlock=2, mixer=16, parity_reserve=1)
+             window_trip=1, watchdog=1, lane_interlock=2, mixer=16, parity_reserve=1, activity_reserve=1, alarm_reserve=1)
 
 
 def stimulus():
@@ -64,6 +64,10 @@ def outputs(name):
             for i in range(194):
                 a = (((a * 9) & 0xffffffff) ^ (i % 13 + 1))
                 a ^= a >> 7
+        elif name == "alarm_reserve":
+            a = 0 if x & 128 else int(bool(a or (x & 3) == 3))
+        elif name == "activity_reserve":
+            a = 5 if x != prev else max(0, a-1)
         elif name == "parity_reserve":
             a = (x & 15).bit_count() % 2
         else:
@@ -74,6 +78,8 @@ def outputs(name):
             result = a >> 15
         if name == "delimiter":
             result = int(a == 0x59)
+        if name == "activity_reserve":
+            result = int(a != 0)
         if name == "watchdog":
             result = int(a == 23)
         yield result & ((1 << WIDTH[name]) - 1)

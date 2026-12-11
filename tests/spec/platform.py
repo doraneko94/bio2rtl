@@ -334,8 +334,10 @@ for n in ('parallel','four','nine_workers'):
         signature=tuple(sorted(parts))
         assert signature not in signatures
         signatures[signature]=design['devices']
-        assert (design['status']=='CONDITIONAL MATCH')==all('LV' in p for p in parts)
-    types=['SN74HC161','SN74HC393','SN74LV161A','SN74LV393A']
+        assert design['status']=='CONDITIONAL MATCH' and design['logic_family_exception']
+    # These sampled launch/capture recipes require the characterized 3.3 V parts.
+    # Equivalent HC variants without these bounds no longer multiply the oracle.
+    types=['SN74LV161A','SN74LV393A']
     oracle={}
     for parts in {tuple(sorted(x)) for x in product(types,repeat=counter_count)}:
         # Each rising-edge 161 needs a complementary sampled falling edge.
