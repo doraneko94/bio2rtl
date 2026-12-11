@@ -1,27 +1,42 @@
-# 正規Quantum読取りの再試験
+# BIOのQuantum待機とx20のアクセス方向
 
-公式 bio-sim のコミット 7e9c9615e1c900c7ddae1c4645a87078b217abc3、GNU RV32I binutils、Python 3 を使う。公式のビルド手順で作成したシミュレータを渡す。出力先にはローカルのELF、コード、公式ツールによる検査後の逆アセンブル、JSON設定、ログが生成される。
+公式の待機命令は `mv x20,x0`。書込み1回と連続2回は、試験した全設定で要求後の最初のQuantumパルスに同期して再開した。偶数設定で観測期限まで後続のFIFO出力に届かなかったのは、x20を**読んだ**プログラムだった。前回の「正規Quantum読取り」という説明を訂正する。以前の対照にもx20への書込みが1回ある。[公式のレジスタ表](https://github.com/baochip/baochip-1x/blob/750f0e844bfd0a1bb238aa40c99ee1949e3f7ed5/docs/src/ch02-00-bio-overview.md#L29-L32)・[公式SPI例](https://github.com/baochip/baochip-1x/blob/750f0e844bfd0a1bb238aa40c99ee1949e3f7ed5/docs/src/ch02-00-bio-overview.md#L150-L185)・[公式Cヘルパー](https://github.com/baochip/bio-sim/blob/7e9c9615e1c900c7ddae1c4645a87078b217abc3/sw/include/bio.h#L100-L102)
+
+## 比較結果
+
+5本はFIFO0でホストの73を読み、アクセス前に74、通過後に75を書き、所定回数が終わるとローカルループに入る。同じ命令数・アドレスに揃えるために空きスロットにはNOPを置いた。通常配置では第1スロットはPC 0x0c、第2は0x10、終了ループは0x20。GPIOは設定も駆動もしない。表はホストが実際に回収した10進の値。[各プログラムと共通部](programs)・[全100条件の測定値](results/measurements.csv)
+
+| 試験 | 第1・第2スロット | Q=254 | Q=255 | Q=256 | Q=257 | Q=258 |
+|---|---|---|---|---|---|---|
+| A | NOP、NOP | 74,75 | 74,75 | 74,75 | 74,75 | 74,75 |
+| B | 書込み、NOP | 74,75 | 74,75 | 74,75 | 74,75 | 74,75 |
+| C | 書込み、書込み | 74,75 | 74,75 | 74,75 | 74,75 | 74,75 |
+| D | 読取り、NOP | 74 | 74,75 | 74 | 74,75 | 74 |
+| E | 書込み、読取り | 74 | 74,75 | 74 | 74,75 | 74 |
+
+整数分周をQ、小数部を0とする。定常時の解除機会はQ fclkごとにあり、書込みからの待ち時間は要求位相で決まる。Cの2回の解除間隔は、表の順に254、255、256、257、258クロック。Q=256で要求開始・再開は47→280と285→536、待ち時間は233と251、後続のFIFO公開は541。初回パルスを含むすべての間隔と定常列の起点も記録した。分周器の再起動直後には過渡的な間隔がある。[公式のQDIV設定・周期式](https://github.com/baochip/baochip-1x/blob/750f0e844bfd0a1bb238aa40c99ee1949e3f7ed5/docs/src/ch02-00-bio-overview.md#L1027-L1055)・[分周器の24ビット計数](https://github.com/baochip/bio-sim/blob/7e9c9615e1c900c7ddae1c4645a87078b217abc3/rtl/pio_divider.v#L31-L70)・[書込み2回の波形](results/waveforms/C-256.vcd)
+
+通常配置9設定（上表とQ=7,8,31,32）、1命令移動3設定、分周器を先に起動した位相変更3設定、3周ループ5設定を各プログラムに適用した。Q=256では位相変更によりCの最初の解除が280から208に移った。BとCの計40試行で90回の書込みを照合した。D/Eも今回の全配置で偶数・奇数の差を示した。到達性・永久停止の形式証明、外部ピンクロック、分数分周、シリコンはこの試験の範囲外。[測定項目と信号](TRACE.md)・[Dabaoの手順](HARDWARE.md)
+
+## 再現
+
+公式bio-simを下記の版で取得して通常の手順でビルドする。VerilatorのFSTトレース、Python 3、GNU RISC-V binutils、GTKWaveの `fst2vcd` を使用する。標準ハーネス、CPU、RAM、クロックゲートへの変更は要らない。通常のbio2rtl CLIはこれらの研究用ツールを必要としない。
 
 ```sh
-python3 research/quantum-wait/replay.py "$BIO_SIM" "$BIO_SIM/build/bio_sim" build/quantum-wait
-diff research/quantum-wait/observations.json build/quantum-wait/observations.json
+git clone https://github.com/baochip/bio-sim.git build/bio-sim
+git -C build/bio-sim checkout --detach 7e9c9615e1c900c7ddae1c4645a87078b217abc3
+make -C build/bio-sim build
+git -C build/bio-sim fetch origin refs/pull/9/head
+git -C build/bio-sim show f3ae9ad4e0ea464bc49dd27d9d85ff88b65bc832:sw/bio_errata_check.py > build/pr9_checker.py
+python3 research/quantum-wait/access_matrix.py build/bio-sim build/wait-access --comparison-checker build/pr9_checker.py
+diff research/quantum-wait/results/measurements.csv build/wait-access/measurements.csv
+diff -r research/quantum-wait/results/waveforms build/wait-access/waveforms
 ```
 
-## Dabaoでの観測
+`--comparison-checker` は任意。公式mainと未マージPRの検査器を独立に実行した。各試行のFST、APB設定、機械語、逆アセンブルは指定したローカル出力先に残る。公開した波形はFSTから抽出した連続区間で、時刻の単位はps。[検査結果と機械語のSHA-256](results/images.json)・[測定スクリプト](access_matrix.py)
 
-専用の試験用Dabao、USBシリアル、bio-loader、FIFO0の利用権を持つdabao-consoleを使用する。外部端子の配線は不要。アップロードはDabaoに保存されたBIOプログラムを置き換えるため、元のコードと設定を保存しておく。ホストが73を送り、BIOが74を返したときだけ進行を確認したと記録する。各試行はロード後の空のFIFOから開始する。
+旧調査の[観測値](observations.json)、[試験プログラム](../../tests/spec/selection/explicit_wait.S)、[再生スクリプト](replay.py)は元の結果を再生するために保存した。旧観測器のGPIO読取り回数、旧APB試験のGPIO出力変化数、今回のFIFO応答はそれぞれ別の指標である。
 
-1. コンソール起動ログでBIOのfclkを確認する。下例の `FCLK` に実測またはシステムが報告したHzを設定する。指定したQuantum周波数から整数分周を選ぶため、起動時の実周波数とHALの分周式の両方でQを照合する。
-2. シリアルターミナルを閉じ、まず対照プログラムをロードする。次に同じQで `fifo_wait` をロードする。Q=255、256、257ごとに繰り返す。
+## 上流への報告判断
 
-```sh
-PORT=/dev/ttyACM0
-Q=256
-KIND=fifo_control
-bio-loader --port "$PORT" --code "build/quantum-wait/$KIND/code.bin" --quantum "$(( (FCLK + Q / 2) / Q ))"
-```
-
-3. ターミナルで同じポートを開く。アップロード完了と実周波数を記録する。コンソールで `bio tx 73` を実行し、1秒後に `bio rx 1 1` を実行する。16進出力 `4a` が成功、タイムアウトは観測時間内に応答なし、`49` は元の要求が残っており未処理。タイムアウト後に表示されるデータは無効。対照で成功しない試行は判定保留。
-4. 各Q・各プログラムを新規ロードして3回以上実行する。ボード版、コンソール版、fclk、実分周値、コードSHA-256、送受信、経過時間、タイムアウトを記録し、ターミナルのログをローカルの `build/quantum-wait/hardware/` に保存する。最後に元のコードと設定を復旧する。
-
-この作業環境でのDabaoはNOT_TESTED。実行済みの公式シミュレーションと英語の投稿原稿は同じディレクトリにある。[コンソールのtx/rx実装](https://github.com/betrusted-io/xous-core/blob/96ea02190b47568068e36793f96078f8274b035a/apps-dabao/dabao-console/src/cmds/bio.rs) · [bio-loader](https://github.com/baochip/bio-loader/tree/a827a3c944c44c1b507e4eab55c76fc67871a8ca) · [Issue原稿](ISSUE.md)
+2026年12月11日時点で、リンク後検査のPR #6とシンボル付きJALの修正PR #7はマージ済み。LUI/AUIPCの即値中のフィールドや圧縮命令を扱うPR #9と、関連するIssue #28はopen。DとEでは命令のソースオペランドとして明示的にx20を使っている。公式検査器の守備範囲は既知エラッタの検出で、書込み専用レジスタのアクセス権検査は別の機能になる。新規ハードウェアエラッタを報告する根拠は得られなかった。文書の補足や任意の警告を相談する場合の英語原稿を用意した。[PR #6](https://github.com/baochip/bio-sim/pull/6)・[PR #7](https://github.com/baochip/bio-sim/pull/7)・[PR #9](https://github.com/baochip/bio-sim/pull/9)・[Issue #28](https://github.com/baochip/baochip-1x/issues/28)・[未投稿の英語原稿](ISSUE.md)

@@ -1,3 +1,4 @@
+# Historical write-plus-read diagnostic. Only the write is a documented wait.
 .text
 .option norvc
 .global _start
