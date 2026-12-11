@@ -19,6 +19,62 @@ impl Match<'_> {
         key.into()
     }
 
+    /// Look for two Boolean requests in a bounded arithmetic cone. Selection
+    /// of the operands is speculative; all four request combinations must
+    /// reproduce the original D word, including carry, borrow and wrap.
+    fn request_pair(&mut self, s: &mut Sample, id: usize) -> Option<Value> {
+        let cone = self.c.needed_from([id], &BTreeMap::new());
+        if cone.len() > 48 || !cone.iter().any(|i| self.c.nets[i].op == "sub") {
+            return None;
+        }
+        let endpoints: Vec<_> = cone
+            .iter()
+            .copied()
+            .filter(|i| {
+                let n = &self.c.nets[i];
+                n.variable_mask == 1
+                    && n.fixed_ones == 0
+                    && !self.c.needed_from([*i], &BTreeMap::new()).contains(&self.q)
+            })
+            .take(9)
+            .collect();
+        if endpoints.len() > 8 {
+            return None;
+        }
+        for &up in &endpoints {
+            for &down in &endpoints {
+                if up == down || s.bdd.len() > 160_000 {
+                    continue;
+                }
+                let pins = BTreeMap::from([
+                    ("up".into(), up),
+                    ("down".into(), down),
+                    ("q".into(), self.q),
+                ]);
+                let eq = json!([
+                    "select",
+                    "up",
+                    ["select", "down", "q", ["add", "q", 1]],
+                    ["select", "down", ["sub", "q", 1], "q"]
+                ]);
+                // An interior adder may be wider than the stored word.
+                // Match the original operation at its own observation mask.
+                if equivalent(s, self.c, id, &pins, &eq) {
+                    let u = self.port("up", up);
+                    let d = self.port("down", down);
+                    self.actions.extend(["increment", "decrement"]);
+                    return Some(json!([
+                        "select",
+                        u,
+                        ["select", d, "q", ["add", "q", 1]],
+                        ["select", d, ["sub", "q", 1], "q"]
+                    ]));
+                }
+            }
+        }
+        None
+    }
+
     fn tree(&mut self, s: &mut Sample, id: usize, path: usize) -> Option<Value> {
         self.budget = self.budget.checked_sub(1)?;
         if s.bdd.len() > 160_000 {
@@ -71,6 +127,28 @@ impl Match<'_> {
                 self.actions.insert(action);
                 return Some(json!([op, "q", 1]));
             }
+            if matches!(n.op, "add" | "sub") {
+                if let Some(pair) = self.request_pair(s, id) {
+                    return Some(pair);
+                }
+                let operand = if a == self.q {
+                    Some(b)
+                } else if n.op == "add" && b == self.q {
+                    Some(a)
+                } else {
+                    None
+                };
+                if let Some(amount) = operand
+                    .filter(|v| !self.c.needed_from([*v], &BTreeMap::new()).contains(&self.q))
+                {
+                    self.actions.insert(if n.op == "add" {
+                        "add_amount"
+                    } else {
+                        "subtract_amount"
+                    });
+                    return Some(json!([n.op, "q", self.port("amount", amount)]));
+                }
+            }
             // Compilers often zero-extend by shifting out/back, or by AND.
             // Only propose stripping these. The final proof must accept it.
             if matches!(n.op, "shr" | "shl" | "and")
@@ -93,7 +171,7 @@ impl Match<'_> {
 
 pub(super) fn recognize(s: &mut Sample, c: &Circuits, r: &Storage) -> Option<Value> {
     let mask = r.variable_mask;
-    if mask < 3 || mask & mask.wrapping_add(1) != 0 || c.nets[&r.d].op != "select" {
+    if mask < 3 || mask & mask.wrapping_add(1) != 0 {
         return None;
     }
     let (&q, _) = c
@@ -109,7 +187,9 @@ pub(super) fn recognize(s: &mut Sample, c: &Circuits, r: &Storage) -> Option<Val
         budget: 48,
     };
     let mut eq = m.tree(s, r.d, 1)?;
-    let kind = if m.actions.contains("shift_left") || m.actions.contains("shift_right") {
+    let kind = if m.actions.contains("add_amount") || m.actions.contains("subtract_amount") {
+        "accumulator"
+    } else if m.actions.contains("shift_left") || m.actions.contains("shift_right") {
         if !m.actions.contains("load")
             || m.actions
                 .iter()

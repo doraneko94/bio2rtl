@@ -1857,3 +1857,14 @@ The fixed 44 generated all three report formats offline. The 37 monolithic proof
 [Commands, interpretation and reproducible examples](sample-deployment/README.md) · [Input-level measurements, resources and proof outcomes](sample-deployment/results.json)
 
 The existing official cycle regressions passed with 604,261 and 612,825 reference states for the counter's two input synchronization settings and 1,977,825 for the divider. Each completed 12 direct RTL replays. Both counter netlist mutations produced counterexamples, as did six I²C event-order/control mutations. Eight new negative cases cover contract selection, pad declarations, clock settings, publication, unit-step semantics and two rejected inductive width bounds. Six historical startup discrepancies remain recorded; the wide L4 status remains UNKNOWN.
+
+## Independent count requests and physical control bindings
+
+The four control-mapping listings, oracle and expected pad traces were frozen at
+0b7ca24 before changing the matcher. The action tree now tests bounded pairs
+of Boolean operands against both orders of a modular increment/decrement. On
+the 9-bit travel transfer, the reconstructed function passed the original-word
+miter. Swapping directions or giving either request priority when both are
+asserted produced three SAT counterexamples. Variable arithmetic amounts have
+their own accumulator role. A partial count datapath still needs a qualified
+physical event source.
