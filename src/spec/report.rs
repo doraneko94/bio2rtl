@@ -620,18 +620,19 @@ pub(super) fn write(dir: &Path, mut r: Value, inline: Option<&Path>) -> Result<(
         req["bio_image_bytes"],
         data(req)
     )?;
-    html.push_str("<h2>Specialist IC candidates</h2><table><tr><th>Parts</th><th>Packages</th><th>Coverage</th></tr>");
+    html.push_str("<h2>Specialist IC candidates</h2><table><tr><th>Parts</th><th>Packages</th><th>Coverage</th><th>Implementation</th></tr>");
     for item in rows(&selection["specialist_ics"]) {
         write!(
             html,
-            "<tr><td>{}</td><td>{}</td><td>{}</td></tr>",
+            "<tr><td>{}</td><td>{}</td><td>{}</td><td>{}</td></tr>",
             esc(&parts(item)),
             item["packages"],
-            esc(&label(&item["coverage"]))
+            esc(&label(&item["coverage"])),
+            esc(&label(&item["method"]))
         )?;
     }
     html.push_str("</table>");
-    for item in rows(&r["allocation"]["direct_comparisons"]) {
+    for item in rows(&selection["direct_product_checks"]) {
         write!(
             html,
             "<details><summary>{} · {}</summary><pre>{}</pre></details>",

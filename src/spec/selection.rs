@@ -231,19 +231,48 @@ pub(super) fn evaluate(r: &Value) -> Value {
         )
     });
     let profiles = &r["allocation"]["catalog_profiles"];
-    let discrete:Vec<_>=rows(&r["placements"]["discrete"]).filter_map(|p|{
-        let i=p["configuration"].as_u64()? as usize;
-        let c=&r["allocation"]["configurations"][i];
-        let count=c["chip_count"].as_u64()?;
-        if count==0 || count>allocation::MAX_DISCRETE_PACKAGES || rows(&c["assignments"]).next().is_none() ||
-           !c["devices"].as_object()?.keys().all(|k|rows(profiles).any(|d|d["part"]==k.as_str() && d["class"].as_str().is_some_and(|class|!class.starts_with("FPGA")&&!class.starts_with("MCU")))) {return None;}
-        let complete=c["assessment"]["initialized_output_coverage"]==true && c["assessment"]["resources_assigned"]==true && c["status"]!="NO MATCH" && c["package_paths"]["zero_skew_hold_closed"]!=false;
-        Some(json!({"configuration_index":i,"devices":c["devices"],"packages":count,"coverage":if complete{"CONDITIONAL_WHOLE"}else{"PARTIAL"},"outstanding":c["unassigned"],"scope":p["scope"]}))
-    }).collect();
+    let mut discrete = Vec::new();
+    for placement in rows(&r["placements"]["discrete"]) {
+        let Some(index) = placement["configuration"].as_u64() else {
+            continue;
+        };
+        let configuration = &r["allocation"]["configurations"][index as usize];
+        let count = configuration["chip_count"].as_u64().unwrap_or(0);
+        if !(1..=allocation::MAX_DISCRETE_PACKAGES).contains(&count) {
+            continue;
+        }
+        let Some(devices) = configuration["devices"].as_object() else {
+            continue;
+        };
+        if !devices.keys().all(|part| {
+            rows(profiles).any(|device| {
+                device["part"] == part.as_str()
+                    && device["class"].as_str().is_some_and(|class| {
+                        !class.starts_with("FPGA") && !class.starts_with("MCU")
+                    })
+            })
+        }) || rows(&configuration["assignments"]).next().is_none()
+        {
+            continue;
+        }
+        let complete = configuration["assessment"]["initialized_output_coverage"] == true
+            && configuration["assessment"]["resources_assigned"] == true
+            && configuration["status"] != "NO MATCH"
+            && configuration["package_paths"]["zero_skew_hold_closed"] != false;
+        let auxiliary = rows(&configuration["assignments"])
+            .all(|binding| binding["matched_truth_table"].is_number());
+        let item = json!({"configuration_index":index,"devices":devices,"packages":count,
+            "coverage":if complete{"CONDITIONAL_WHOLE"}else{"PARTIAL"},
+            "auxiliary_logic_only":auxiliary,"method":configuration["implementation"],
+            "outstanding":configuration["unassigned"],"scope":placement["scope"]});
+        discrete.push(((!complete, auxiliary, count), item));
+    }
+    discrete.sort_by_key(|(priority, _)| *priority);
+    let discrete: Vec<_> = discrete.into_iter().map(|(_, item)| item).collect();
     let measures: Value =
         serde_json::from_str(include_str!("../../docs/baseline/selection-targets.json"))
             .expect("validated target observations");
-    json!({"requirements":req,"specialist_ics":discrete,"microcontrollers":products,"fpga_asic":{
+    json!({"requirements":req,"specialist_ics":discrete,"direct_product_checks":r["allocation"]["direct_comparisons"],"microcontrollers":products,"fpga_asic":{
         "command":"bio2rtl deploy program.dis -o build/deployment","scope":"Generate portable RTL and evaluate FPGA or TR-1um mappings using a matching hardware contract.",
         "recorded_result":rows(&measures).find(|row|row["machine_sha256"]==r["machine_sha256"])},"startup":r["source_assessment"]["startup"],"hardware":r["physical_test"]})
 }
