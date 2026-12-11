@@ -24,3 +24,5 @@ python3 tests/spec/selection/quantum.py "$BIO_SIM" "$FROZEN_COHORT" "$PADS_REPLA
 ```
 
 [Observer, linker and source rewrite](../../../tests/spec/selection/quantum.py) · [Intentional wait](../../../tests/spec/selection/explicit_wait.S) · [Checks, machine digests and finite traces](results.json)
+
+The separate explicit-wait experiment also reproduces the parity effect with the stock bio-sim JSON/APB harness. A host FIFO request with value 73 expects a fresh response of 74. All five controls progress. The wait variants progress at 255 and 257; 254, 256 and 258 have no response in the observation window. The research branch contains the exact programs, configuration generator, observations, a Japanese Dabao procedure and the unposted issue draft. [Official-simulator replay and hardware instructions](https://github.com/doraneko94/bio2rtl/tree/df4f96d505062769cc9d69fd3097364a3e63709c/research/quantum-wait) · [Rewritten four-input cohort](../repaired/README.md)
