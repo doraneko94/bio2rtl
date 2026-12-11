@@ -424,6 +424,7 @@ pub(super) fn sampled(
     let triggers = input_triggers(&mut s, &lanes);
     let mut phase_chains = Vec::new();
     let mut covered = BTreeSet::<u8>::new();
+    super::capture::edge_register(&mut s, &mut graph, &mut covered, &triggers);
     super::capture::inspect(&mut s, &mut graph, &mut covered);
     super::capture::window(&mut s, &mut graph, &mut covered);
     quadrature(&mut s, &mut graph, &mut covered, &lanes);

@@ -3,15 +3,15 @@
 use super::*;
 const LIMIT: usize = 256;
 #[derive(Clone, Default)]
-struct Design {
-    devices: BTreeMap<String, usize>,
+pub(super) struct Design {
+    pub(super) devices: BTreeMap<String, usize>,
     channels: BTreeMap<String, usize>,
-    assignments: Vec<Value>,
+    pub(super) assignments: Vec<Value>,
     missing: Vec<String>,
     clock: Option<String>,
 }
 impl Design {
-    fn part(&mut self, d: &Value) -> String {
+    pub(super) fn part(&mut self, d: &Value) -> String {
         let name = d["part"].as_str().unwrap();
         let n = self.devices.entry(name.into()).or_default();
         *n += 1;
@@ -519,6 +519,7 @@ pub(super) fn search(g: &FunctionGraph, clock: &Value, dir: &Path) -> Result<Val
             .collect::<Vec<_>>();
         setups.extend(packed);
     }
+    setups.extend(super::discrete_capture::edge_clocked(g, parts, clock));
     let capture = g
         .circuits
         .as_ref()

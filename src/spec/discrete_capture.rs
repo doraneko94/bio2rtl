@@ -245,3 +245,154 @@ pub(super) fn bind(
         "guaranteed_pad_rate_hz":null,"cpu_interventions_after_start":0,"qualification":"NOT_TESTED"}),
     )
 }
+
+/// Bind a proven counter-to-register bus to package channels. The external
+/// edges replace BIO sampling only on settled, separated-event observations.
+pub(super) fn edge_clocked(g: &FunctionGraph, parts: &[Value], clock: &Value) -> Option<Value> {
+    if g.features.len() != 2 || !g.residual.is_empty() {
+        return None;
+    }
+    let (hid, h) = g.features.iter().find(|(_, f)| f.kind == Kind::DataHold)?;
+    let cid = h.evidence["count_source"].as_str()?;
+    let c = g.features.get(cid)?;
+    let reset = h.evidence["clear_gpio_active_high"].as_u64()?;
+    if c.kind != Kind::Counter
+        || c.width != h.width
+        || c.width == 0
+        || c.evidence["clear_gpio_active_high"].as_u64()? != reset
+        || h.edge != "rising"
+        || c.edge != "falling"
+        || h.outputs.len() != h.width
+        || !g
+            .connections
+            .iter()
+            .any(|e| e["from"] == cid && e["to"] == *hid && e["width"] == h.width)
+    {
+        return None;
+    }
+    let find = |model: &str| {
+        parts
+            .iter()
+            .find(|d| allocation::supply(d) && d["resource"]["model"] == model)
+    };
+    let ctr = parts.iter().find(|d| {
+        let r = &d["resource"];
+        allocation::supply(d)
+            && r["model"] == "binary_counter"
+            && r["edge"] == c.edge
+            && r["reset"] == "asynchronous active high"
+            && r["cascade"]["direction"] == "up"
+            && r["cascade"]["reset_to"] == 0
+            && r["cascade"]["carry_edge"] == c.edge
+            && r["width"]
+                .as_u64()
+                .is_some_and(|w| w > 0 && r["cascade"]["output_bit"].as_u64() == Some(w - 1))
+            && r["package_channels"].as_array().is_some_and(|a| {
+                a.iter()
+                    .map(|ch| ch["Q"].as_array().map_or(0, Vec::len))
+                    .sum::<usize>()
+                    >= c.width
+            })
+    })?;
+    let reg = parts.iter().find(|d| {
+        allocation::supply(d)
+            && d["resource"]["model"] == "positive_d_register"
+            && d["resource"]["pins"]["CLR_n"].is_number()
+            && d["resource"]["lanes"]
+                .as_u64()
+                .is_some_and(|n| n >= h.width as u64)
+    })?;
+    let inv = find("inverter")?;
+    let reset = format!("GPIO{reset}");
+    let clk = format!("GPIO{}", c.input?);
+    let latch = format!("GPIO{}", h.input?);
+    let r = &ctr["resource"];
+    let mut cp = Wires::from([
+        (r["ground_pin"].as_u64()?, "GND".into()),
+        (r["supply_pin"].as_u64()?, "3V3".into()),
+    ]);
+    let mut bus = Vec::new();
+    for ch in r["package_channels"].as_array()? {
+        let used = bus.len() < c.width;
+        let clock = if !used {
+            "GND".into()
+        } else {
+            bus.last().cloned().unwrap_or_else(|| clk.clone())
+        };
+        cp.insert(ch["CLK"].as_u64()?, clock);
+        cp.insert(
+            ch["CLR"].as_u64()?,
+            if used { reset.clone() } else { "3V3".into() },
+        );
+        let outputs = ch["Q"].as_array()?;
+        if outputs.len() as u64 != r["width"].as_u64()? {
+            return None;
+        }
+        for p in outputs {
+            let net = if bus.len() < c.width {
+                let name = format!("count{}", bus.len());
+                bus.push(name.clone());
+                name
+            } else {
+                "NC".into()
+            };
+            cp.insert(p.as_u64()?, net);
+        }
+    }
+    let mut rp = pins(
+        reg,
+        &[
+            ("CLK", &latch),
+            ("CLR_n", "clear_n"),
+            ("VCC", "3V3"),
+            ("GND", "GND"),
+        ],
+    )?;
+    let mut pads = vec![String::new(); h.width];
+    for (&pin, &bit) in &h.outputs {
+        *pads.get_mut(bit)? = format!("GPIO{pin}");
+    }
+    if pads.iter().any(String::is_empty) {
+        return None;
+    }
+    lanes(reg, &mut rp, "D", &bus, "GND")?;
+    lanes(reg, &mut rp, "Q", &pads, "NC")?;
+    let ip = pins(
+        inv,
+        &[
+            ("A", &reset),
+            ("Y", "clear_n"),
+            ("NC", "NC"),
+            ("VCC", "3V3"),
+            ("GND", "GND"),
+        ],
+    )?;
+    let mut design = super::allocation::Design::default();
+    for (dev, func, role, wire) in [
+        (ctr, cid, "cascaded modulo counter", cp),
+        (reg, hid.as_str(), "capture register", rp),
+        (inv, hid.as_str(), "clear polarity", ip),
+    ] {
+        let unit = design.part(dev);
+        design.assignments.push(json!({"function":func,"unit":unit,"device":dev["part"],"role":role,"pins":wire,"source":dev["source"]}));
+    }
+    let mut unassigned = Vec::new();
+    if matches!(
+        clock["equivalence"].as_str(),
+        Some("cycle-equivalent" | "timing-equivalent")
+    ) || clock["quantum_sampled"] == false
+    {
+        unassigned.push("The asynchronous package clocks do not establish the requested BIO sampling and publication timing.");
+    }
+    let status = if unassigned.is_empty() {
+        "CONDITIONAL MATCH"
+    } else {
+        "PARTIAL MATCH"
+    };
+    let mut setup = json!({"status":status,"implementation":"Edge-clocked counter with parallel capture",
+        "devices":design.devices,"assignments":design.assignments,"unassigned":unassigned,"cpu_interventions_after_start":0,
+        "external_components":[{"part":"bypass capacitor","quantity":3,"capacitance_nf":100}],
+        "conditions":"Apply reset before use. Establish the initial input levels during reset; keep them stable through release. Separate count, capture and reset edges. Hold each level across a BIO sample and observe after publication. Capture only after counter ripple and register setup; meet hold and reset recovery. Board timing and hardware NOT_TESTED."});
+    setup["package_nets"] = super::architecture::package_nets(&setup);
+    Some(setup)
+}

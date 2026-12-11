@@ -14,6 +14,130 @@ fn input_support(s: &Sample, root: usize) -> BTreeSet<u8> {
         .collect()
 }
 
+/// Match independent count and capture edges on the full next-state BDDs.
+pub(super) fn edge_register(
+    s: &mut Sample,
+    g: &mut FunctionGraph,
+    covered: &mut BTreeSet<u8>,
+    triggers: &[super::recognition::Trigger<'static>],
+) {
+    let words: Vec<_> = s
+        .live
+        .iter()
+        .copied()
+        .filter(|r| (1..16).contains(r))
+        .collect();
+    for &count in &words {
+        let word = s.current[count];
+        let width = word.iter().take_while(|&&v| v > 1).count();
+        if width == 0 || word[width..].iter().any(|&v| v != 0) || s.initial[count] != 0 {
+            continue;
+        }
+        let control = input_support(s, s.next[count][0]);
+        if control.len() != 2 {
+            continue;
+        }
+        for &(edge, pin, sense) in triggers {
+            let Some((clock, history)) = pin else {
+                continue;
+            };
+            if !control.contains(&clock) {
+                continue;
+            }
+            let reset = *control.iter().find(|&&p| p != clock).unwrap();
+            let run = s.bdd.not(s.input[reset as usize]);
+            let mut carry = edge;
+            if !(0..width).all(|i| {
+                let sum = s.bdd.xor(word[i], carry);
+                carry = s.bdd.and(word[i], carry);
+                s.bdd.and(run, sum) == s.next[count][i]
+            }) || s.next[count][width..].iter().any(|&v| v != 0)
+            {
+                continue;
+            }
+            for &hold in &words {
+                if count == hold
+                    || s.initial[hold] != 0
+                    || s.next[hold][width..].iter().any(|&v| v != 0)
+                {
+                    continue;
+                }
+                for &(gate, pin, capture_sense) in triggers {
+                    let Some((capture, capture_history)) = pin else {
+                        continue;
+                    };
+                    if capture == reset || capture == clock {
+                        continue;
+                    }
+                    for (order, source) in [
+                        ("count then capture", s.next[count]),
+                        ("capture then count", word),
+                    ] {
+                        if !(0..width).all(|i| {
+                            let d = s.bdd.mux(gate, source[i], s.current[hold][i]);
+                            s.bdd.and(run, d) == s.next[hold][i]
+                        }) {
+                            continue;
+                        }
+                        let mut outputs = BTreeMap::new();
+                        for (pin, &v) in s.data.iter().enumerate() {
+                            if s.oe[pin] == 1
+                                && s.initial_oe >> pin & 1 == 1
+                                && s.initial_data >> pin & 1 == 0
+                                && !covered.contains(&(pin as u8))
+                                && let Some(bit) =
+                                    s.next[hold][..width].iter().position(|&b| b == v && b > 1)
+                            {
+                                outputs.insert(pin as u8, bit);
+                            }
+                        }
+                        if outputs.values().copied().collect::<BTreeSet<_>>().len() != width {
+                            continue;
+                        }
+                        let counter = g.add(Feature {
+                            kind: Kind::Counter,
+                            width,
+                            input: Some(clock),
+                            edge: sense.into(),
+                            initial: "0".into(),
+                            history: Some(history),
+                            outputs: BTreeMap::new(),
+                            evidence: json!({
+                                "word": count, "clear_gpio_active_high": reset,
+                                "overflow": "wrap", "operation": "increment on sampled edge"
+                            }),
+                        });
+                        covered.extend(outputs.keys());
+                        let held = g.add(Feature {
+                            kind: Kind::DataHold,
+                            width,
+                            input: Some(capture),
+                            edge: capture_sense.into(),
+                            initial: "0".into(),
+                            history: Some(capture_history),
+                            outputs,
+                            evidence: json!({
+                                "word": hold, "count_source": counter,
+                                "clear_gpio_active_high": reset, "simultaneous_order": order
+                            }),
+                        });
+                        g.connections.push(json!({
+                            "from": counter, "to": held, "role": "count bus",
+                            "width": width, "simultaneous_order": order
+                        }));
+                        for to in [&counter, &held] {
+                            g.connections.push(json!({
+                                "from": format!("GPIO{reset}"), "to": to, "role": "priority clear active high"
+                            }));
+                        }
+                        break;
+                    }
+                }
+            }
+        }
+    }
+}
+
 pub(super) fn inspect(s: &mut Sample, g: &mut FunctionGraph, covered: &mut BTreeSet<u8>) {
     let live: Vec<_> = s
         .live

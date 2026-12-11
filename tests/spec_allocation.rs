@@ -119,3 +119,74 @@ fn associated_host_clock_preserves_publication_deadline_and_cycle_contract() {
     assert!(r["clock"].is_null());
     fs::remove_dir_all(root).unwrap();
 }
+
+#[test]
+fn edge_clocked_capture_keeps_separate_events_and_honors_the_requested_scope() {
+    let dir = std::env::temp_dir().join(format!("bio2rtl-two-edges-{}", std::process::id()));
+    fs::create_dir_all(&dir).unwrap();
+    let listing = dir.join("unknown.dis");
+    fs::write(
+        &listing,
+        include_str!("../examples/counter_capture_8bit/program.dis"),
+    )
+    .unwrap();
+    let inspect = || {
+        let result = Command::new(env!("CARGO_BIN_EXE_bio2rtl"))
+            .env("PATH", "")
+            .arg("spec")
+            .arg(&listing)
+            .arg("-o")
+            .arg(&dir)
+            .output()
+            .unwrap();
+        assert!(
+            result.status.success(),
+            "{}",
+            String::from_utf8_lossy(&result.stderr)
+        );
+        let r: Value = serde_json::from_slice(&fs::read(dir.join("report.json")).unwrap()).unwrap();
+        let specialist = r["semiconductor_selection"]["specialist_ics"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .find(|row| {
+                row["devices"]["SN74LV393A"] == 1
+                    && row["devices"]["SN74LV273A"] == 1
+                    && row["devices"]["SN74LVC1G04"] == 1
+            });
+        let graph = &r["functions"];
+        let link = graph["connections"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .find(|e| e["role"] == "count bus")
+            .unwrap();
+        assert_eq!(link["width"], 8);
+        assert_eq!(link["simultaneous_order"], "count then capture");
+        assert_eq!(
+            graph["features"][link["from"].as_str().unwrap()]["edge"],
+            "falling"
+        );
+        assert_eq!(
+            graph["features"][link["to"].as_str().unwrap()]["edge"],
+            "rising"
+        );
+        specialist.map(|option| {
+            assert_eq!(option["packages"], 3);
+            option["coverage"].as_str().unwrap().to_owned()
+        })
+    };
+    assert_eq!(inspect().as_deref(), Some("CONDITIONAL_WHOLE"));
+    let config = include_str!("timing/pulse_width/bio2rtl.toml")
+        .replace("meter.dis", "unknown.dis")
+        .replace("tolerance_ps = 0", "");
+    fs::write(dir.join("bio2rtl.toml"), &config).unwrap();
+    assert_eq!(inspect().as_deref(), Some("PARTIAL"));
+    fs::write(
+        dir.join("bio2rtl.toml"),
+        config.replace("timing-equivalent", "cycle-equivalent"),
+    )
+    .unwrap();
+    assert_eq!(inspect(), None);
+    fs::remove_dir_all(dir).unwrap();
+}
