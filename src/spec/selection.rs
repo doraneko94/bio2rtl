@@ -63,6 +63,12 @@ fn requirements(r: &Value) -> Value {
     outputs.extend(pads.iter().filter_map(|p| p["bit"].as_u64()));
     let mut internal = 0u64;
     let mut state = Vec::new();
+    let masks = g["features"]
+        .as_object()
+        .filter(|f| f.len() == 1)
+        .and_then(|f| f.values().next()?["evidence"]["variable_masks"].as_object());
+    let mut raw_internal = 0;
+    let mut bounded = true;
     let mut operations = BTreeMap::<String, usize>::new();
     if let Some(nets) = c["nets"].as_object() {
         for n in nets.values() {
@@ -86,11 +92,13 @@ fn requirements(r: &Value) -> Value {
         }
     } else if let Some(regs) = r["architecture"]["fsmd"]["registers"].as_object() {
         for (id, s) in regs {
-            let kept = s["mask"].as_u64().map(u64::count_ones);
+            let kept = masks.and_then(|m| m.get(id)?.as_u64()).map(u64::count_ones);
             if !matches!(id.as_str(), "G_DATA" | "G_DIR") {
+                raw_internal += s["width"].as_u64().unwrap_or(0);
+                bounded &= kept.is_some();
                 internal += u64::from(kept.unwrap_or(0));
             }
-            state.push(json!({"register":id,"retained_bits":kept,"reset":s["reset"]}));
+            state.push(json!({"register":id,"architectural_bits":s["width"],"retained_bits":kept,"reset":s["reset"]}));
         }
         for n in rows(&r["architecture"]["fsmd"]["words"]) {
             if let Some(op) = n.get(1).and_then(Value::as_str).filter(|_| n[0] == "OP") {
@@ -101,7 +109,9 @@ fn requirements(r: &Value) -> Value {
     json!({"input_pins":inputs,"output_pins":outputs,"known_gpio_count":inputs.union(&outputs).count(),
         "gpio_scope":if r["sampled_gpio"].is_object(){"fixed-direction observable cone"}else{"observed event, data and enable ports; additional unobserved inputs are open"},
         "driven_pad_modes":pads,"bio_image_bytes":r["bio_image_bytes"],"state":state,
-        "internal_state_bits":(!state.is_empty()).then_some(internal),"operations":operations,
+        "event_architectural_internal_width":(raw_internal>0).then_some(raw_internal),
+        "event_variable_bits_including_gpio_and_history":masks.map(|m|m.values().filter_map(Value::as_u64).map(u64::count_ones).sum::<u32>()),
+        "event_variable_masks":masks,"internal_state_bits":(!state.is_empty() && bounded).then_some(internal),"operations":operations,
         "storage_scope":"Retained variable bits of the recovered representation. GPIO publication registers are listed separately. D-expression span includes current input and fixed high bits; native MCU storage includes temporaries.",
         "timebase":r["architecture"]["sample_contract"],"event_classes":r["architecture"]["fsmd"]["classes"].as_object().map(|o|o.len())})
 }
@@ -262,6 +272,7 @@ pub(super) fn evaluate(r: &Value) -> Value {
         let auxiliary = rows(&configuration["assignments"])
             .all(|binding| binding["matched_truth_table"].is_number());
         let item = json!({"configuration_index":index,"devices":devices,"packages":count,
+            "classification":if complete && count==1 {"FULL_FUNCTION_MATCH"}else if complete {"ASSISTED_MATCH"}else{"PARTIAL_IMPLEMENTATION"},
             "coverage":if complete{"CONDITIONAL_WHOLE"}else{"PARTIAL"},
             "auxiliary_logic_only":auxiliary,"method":configuration["implementation"],
             "outstanding":configuration["unassigned"],"scope":placement["scope"]});
@@ -272,7 +283,7 @@ pub(super) fn evaluate(r: &Value) -> Value {
     let measures: Value =
         serde_json::from_str(include_str!("../../docs/baseline/selection-targets.json"))
             .expect("validated target observations");
-    json!({"requirements":req,"specialist_ics":discrete,"direct_product_checks":r["allocation"]["direct_comparisons"],"microcontrollers":products,"fpga_asic":{
+    json!({"requirements":req,"specialist_ics":discrete,"functional_substitutions":r["allocation"]["specialist_checks"],"direct_product_checks":r["allocation"]["direct_comparisons"],"microcontrollers":products,"fpga_asic":{
         "command":"bio2rtl deploy program.dis -o build/deployment","scope":"Generate portable RTL and evaluate FPGA or TR-1um mappings using a matching hardware contract.",
         "recorded_result":rows(&measures).find(|row|row["machine_sha256"]==r["machine_sha256"])},"startup":r["source_assessment"]["startup"],"hardware":r["physical_test"]})
 }

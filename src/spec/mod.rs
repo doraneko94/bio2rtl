@@ -34,6 +34,7 @@ mod sample_port;
 mod search;
 mod selection;
 mod service;
+mod specialists;
 mod strobe;
 mod timer;
 mod workload;

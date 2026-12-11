@@ -1361,5 +1361,51 @@
       "semantics": "Active-low asynchronous master reset. Rising clock S1:S0 = 00 hold, 01 shift DSR into Q0 toward Q3, 10 shift DSL into Q3 toward Q0, 11 load parallel D.",
       "reference": "TI SCHS164G pin configuration, truth table and HC operating conditions. Clock/shift setup, hold and reset recovery and loading at 3.3 V remain to be qualified."
     }
+  },
+  {
+    "part": "SN74HC74",
+    "manufacturer": "Texas Instruments",
+    "source": "https://www.ti.com/lit/ds/symlink/sn74hc74.pdf",
+    "io_mv": [
+      2000,
+      6000
+    ],
+    "allocation_only": true,
+    "resource": {
+      "model": "dual_preset_dff",
+      "lanes": 2,
+      "edge": "rising",
+      "package": "D SOIC-14",
+      "pins": {
+        "CLR_n": [
+          1,
+          13
+        ],
+        "D": [
+          2,
+          12
+        ],
+        "CLK": [
+          3,
+          11
+        ],
+        "PRE_n": [
+          4,
+          10
+        ],
+        "Q": [
+          5,
+          9
+        ],
+        "Q_n": [
+          6,
+          8
+        ],
+        "GND": 7,
+        "VCC": 14
+      },
+      "reference": "SCLS094, pin functions and function table. PRE and CLR are asynchronous active-low inputs."
+    },
+    "class": "fixed-function"
   }
 ]

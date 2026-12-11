@@ -687,7 +687,8 @@ pub(super) fn search(g: &FunctionGraph, clock: &Value, dir: &Path) -> Result<Val
                 "compared":checks,"host_changes":d["adaptation"],"scope":"Direct replacement; remaining register behavior, electrical timing and qualification open"}));
         }
     }
-    let mut result = json!({"configurations":setups,"direct_comparisons":comparisons,"search_nodes":search.visited,"node_limit":LIMIT,"truncated":search.truncated,
+    let specialist_checks = super::specialists::compare(g, parts, &comparisons);
+    let mut result = json!({"specialist_checks":specialist_checks,"configurations":setups,"direct_comparisons":comparisons,"search_nodes":search.visited,"node_limit":LIMIT,"truncated":search.truncated,
         "catalog_sha256":hash,"catalog_profiles":parts.iter().map(|d|json!({"part":d["part"],"source":d["source"],"class":d["class"],"silicon":d["silicon"],"max_gpio":d["max_gpio"],"io_mv":d["io_mv"],"target_bus":d["target_bus"],"modeled_gpio_port_pins":d["sample_port"]["pa0_up_pins"],"model":d["resource"]["model"]})).collect::<Vec<_>>(),
         "discrete_equivalence":"One wiring representative per permutation of independent, identical sampled counter contracts; part counts and lane capacity are preserved.","scope":"Enumerates listed counter channels, shared sample clock and individual sample registers; PWM-strobed PIO proposals place programs across available blocks; the five-cycle schedule uses one block. Search limits apply to discrete enumeration; model coverage does not establish global optimality."});
     if let Some(rel) = g.evidence.get("event_relation") {

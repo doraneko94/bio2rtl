@@ -122,6 +122,7 @@ pub(crate) fn edge_sequence(program: &Program<'_>, clock: u32, output: u32) -> R
         ));
     }
     let startup = (sim.regs.clone(), sim.sched.clone());
+    let mut varying = BTreeMap::<String, u32>::new();
     sim.step(0, false, false)?;
     if startup != (sim.regs.clone(), sim.sched.clone()) || !sim.active {
         return Ok(unknown(
@@ -170,7 +171,7 @@ pub(crate) fn edge_sequence(program: &Program<'_>, clock: u32, output: u32) -> R
             return Ok(
                 json!({"family":"edge-sequence","method":"event IR state recurrence",
                 "scope":"Reset with clock low. One digital input, one continuously driven output. Full IR state repeats at the same clock phase; holding either input level is a fixed point.",
-                "clock_gpio":clock,"output_gpio":output,"visited_states":seen.len(),"period_edges":period,
+                "variable_masks":varying,"clock_gpio":clock,"output_gpio":output,"visited_states":seen.len(),"period_edges":period,
                 "high_edges_per_period":cycle.iter().filter(|&&v| v == 1).count(), "properties":props}),
             );
         }
@@ -182,6 +183,14 @@ pub(crate) fn edge_sequence(program: &Program<'_>, clock: u32, output: u32) -> R
         seen.insert(state, bits.len());
         for (level, rising) in [(input, true), (0, false)] {
             sim.step(level, false, false)?;
+            for (name, value) in sim.regs.iter().chain(&sim.sched) {
+                let initial = startup
+                    .0
+                    .get(name)
+                    .or_else(|| startup.1.get(name))
+                    .ok_or("missing initialized register")?;
+                *varying.entry(name.clone()).or_default() |= (value ^ initial) as u32;
+            }
             let next = u8::from(sim.output() & out != 0);
             if sim.oe() != out {
                 return Ok(unknown(
