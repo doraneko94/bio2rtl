@@ -454,6 +454,7 @@ pub(super) fn write(dir: &Path, mut r: Value, inline: Option<&Path>) -> Result<(
         r["architecture"]["fsmd"] = controller;
     }
     r["placements"] = architecture::placements(&r["allocation"]);
+    r["semiconductor_selection"] = super::selection::evaluate(&r);
     let a = &r["architecture"];
     let over = &a["overview"];
     let block = &a["functional_blocks"];
@@ -600,12 +601,70 @@ pub(super) fn write(dir: &Path, mut r: Value, inline: Option<&Path>) -> Result<(
     requirements(&mut html, &a["block_groups"], "Grouped block inventory")?;
     requirements(&mut html, over, "Recognized functions and external signals")?;
     requirements(&mut html, block, "Functional blocks")?;
+    html.push_str("<details><summary>Detailed word operations and state feedback</summary>");
     requirements(&mut html, &a["logic"], "Logic, operands and state feedback")?;
+    html.push_str("</details>");
     write!(
         html,
         "<details><summary>Subgraph membership and alternatives</summary><pre>{}\n{}</pre></details>",
         data(&a["groups"]),
         data(&a["feature_state_members"])
+    )?;
+    let selection = &r["semiconductor_selection"];
+    let req = &selection["requirements"];
+    write!(
+        html,
+        "<h2>Resource requirements</h2><p>{} known GPIOs · {} internal state bits · {} bytes of BIO machine code.</p><details><summary>State storage, processing width, port direction and operations</summary><pre>{}</pre></details>",
+        req["known_gpio_count"],
+        label(&req["internal_state_bits"]),
+        req["bio_image_bytes"],
+        data(req)
+    )?;
+    html.push_str("<h2>Specialist IC candidates</h2><table><tr><th>Parts</th><th>Packages</th><th>Coverage</th></tr>");
+    for item in rows(&selection["specialist_ics"]) {
+        write!(
+            html,
+            "<tr><td>{}</td><td>{}</td><td>{}</td></tr>",
+            esc(&parts(item)),
+            item["packages"],
+            esc(&label(&item["coverage"]))
+        )?;
+    }
+    html.push_str("</table>");
+    for item in rows(&r["allocation"]["direct_comparisons"]) {
+        write!(
+            html,
+            "<details><summary>{} · {}</summary><pre>{}</pre></details>",
+            esc(&label(&item["part"])),
+            esc(&label(&item["status"])),
+            data(&item["compared"])
+        )?;
+    }
+    html.push_str("<h2>MCU specification comparison</h2><table><tr><th>Product</th><th>CPU / SRAM / internal flash (bytes)</th><th>Assessment</th><th>Implementation and limitations</th></tr>");
+    for m in rows(&selection["microcontrollers"]) {
+        let spec = &m["specifications"];
+        let preferred = m["preferred"].as_u64().map(|i| &m["attempts"][i as usize]);
+        write!(
+            html,
+            "<tr><td>{}</td><td>{} / {} / {}</td><td>{}</td><td>{}<details><summary>Resource and timing checks</summary><pre>{}</pre></details></td></tr>",
+            esc(&label(&m["part"])),
+            esc(&label(&spec["architecture"])),
+            spec["sram_bytes"],
+            spec["internal_flash_bytes"],
+            esc(&label(&m["status"])),
+            esc(preferred.map_or_else(
+                || m["reason"]
+                    .as_str()
+                    .unwrap_or("See outstanding requirements"),
+                |v| v["method"].as_str().unwrap_or("")
+            )),
+            data(m)
+        )?;
+    }
+    write!(
+        html,
+        "</table><h2>FPGA and ASIC implementation</h2><pre>{}</pre>",
+        data(&selection["fpga_asic"])
     )?;
     let configs = &r["allocation"]["configurations"];
     for (key, title) in [

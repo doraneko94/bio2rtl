@@ -1,0 +1,302 @@
+//! Product screening over the functional graph, existing allocations and catalog.
+//! A conditional design has an identified implementation and explicit open checks.
+use super::*;
+
+fn rows(v: &Value) -> impl Iterator<Item = &Value> {
+    v.as_array().into_iter().flatten()
+}
+
+fn requirements(r: &Value) -> Value {
+    let g = &r["functions"];
+    let event = &g["evidence"]["event_relation"];
+    let c = g
+        .get("circuits")
+        .unwrap_or(&g["evidence"]["retired_read_circuits"]);
+    let mut inputs: BTreeSet<u64> = rows(&r["sampled_gpio"]["inputs"])
+        .filter_map(Value::as_u64)
+        .collect();
+    let mut outputs: BTreeSet<u64> = rows(&r["sampled_gpio"]["outputs"])
+        .filter_map(Value::as_u64)
+        .collect();
+    if r["sampled_gpio"].is_null() {
+        // Retired-read transfers may have a well-defined pad cone even when
+        // the next Quantum boundary cannot be reached at a fixed cadence.
+        for net in c["nets"]
+            .as_object()
+            .into_iter()
+            .flat_map(|m| m.values())
+            .filter(|n| n["op"] == "sample")
+        {
+            if let Some(mask) = net["variable_mask"].as_u64() {
+                inputs.extend((0..32).filter(|b| mask & (1 << b) != 0));
+            }
+        }
+        if let Some(mask) = c["pad_enable"].as_u64() {
+            outputs.extend((0..32).filter(|b| mask & (1 << b) != 0));
+        }
+    }
+    for edge in rows(&event["detectors"]) {
+        inputs.extend(edge["input_bit"].as_u64());
+        inputs.extend(rows(&edge["qualifiers"]).filter_map(|q| q["bit"].as_u64()));
+    }
+    for f in g["features"]
+        .as_object()
+        .into_iter()
+        .flat_map(|m| m.values())
+    {
+        inputs.extend(f["input"].as_u64());
+        inputs.extend(
+            rows(&f["evidence"]["external_input_trials"])
+                .filter_map(|p| p["released_gpio"].as_u64()),
+        );
+        outputs.extend(
+            f["outputs"]
+                .as_object()
+                .into_iter()
+                .flat_map(|o| o.keys())
+                .filter_map(|k| k.parse::<u64>().ok()),
+        );
+    }
+    let pads: Vec<_> = rows(&r["allocation"]["event_pad_interface"]["pads"])
+        .filter(|p| p["driver"] != "input only")
+        .collect();
+    outputs.extend(pads.iter().filter_map(|p| p["bit"].as_u64()));
+    let mut internal = 0u64;
+    let mut state = Vec::new();
+    let mut operations = BTreeMap::<String, usize>::new();
+    if let Some(nets) = c["nets"].as_object() {
+        for n in nets.values() {
+            *operations
+                .entry(n["op"].as_str().unwrap_or("unknown").into())
+                .or_default() += 1;
+        }
+        for s in rows(&c["storage"]) {
+            let n = &c["nets"][s["d"].to_string()];
+            let kept = (s["retained_mask"].as_u64().unwrap_or(0)
+                & s["variable_mask"].as_u64().unwrap_or(0))
+            .count_ones();
+            let span = 64
+                - (n["variable_mask"].as_u64().unwrap_or(0)
+                    | n["fixed_ones"].as_u64().unwrap_or(0))
+                .leading_zeros();
+            if s["role"] == "internal" {
+                internal += u64::from(kept);
+            }
+            state.push(json!({"word":s["word"],"role":s["role"],"retained_bits":kept,"d_expression_span_bits":span,"initial":s["initial"]}));
+        }
+    } else if let Some(regs) = r["architecture"]["fsmd"]["registers"].as_object() {
+        for (id, s) in regs {
+            let kept = s["mask"].as_u64().map(u64::count_ones);
+            if !matches!(id.as_str(), "G_DATA" | "G_DIR") {
+                internal += u64::from(kept.unwrap_or(0));
+            }
+            state.push(json!({"register":id,"retained_bits":kept,"reset":s["reset"]}));
+        }
+        for n in rows(&r["architecture"]["fsmd"]["words"]) {
+            if let Some(op) = n.get(1).and_then(Value::as_str).filter(|_| n[0] == "OP") {
+                *operations.entry(op.into()).or_default() += 1;
+            }
+        }
+    }
+    json!({"input_pins":inputs,"output_pins":outputs,"known_gpio_count":inputs.union(&outputs).count(),
+        "gpio_scope":if r["sampled_gpio"].is_object(){"fixed-direction observable cone"}else{"observed event, data and enable ports; additional unobserved inputs are open"},
+        "driven_pad_modes":pads,"bio_image_bytes":r["bio_image_bytes"],"state":state,
+        "internal_state_bits":(!state.is_empty()).then_some(internal),"operations":operations,
+        "storage_scope":"Retained variable bits of the recovered representation. GPIO publication registers are listed separately. D-expression span includes current input and fixed high bits; native MCU storage includes temporaries.",
+        "timebase":r["architecture"]["sample_contract"],"event_classes":r["architecture"]["fsmd"]["classes"].as_object().map(|o|o.len())})
+}
+
+fn product(r: &Value, req: &Value, d: &Value) -> Value {
+    let a = &r["allocation"];
+    let part = d["part"].as_str().unwrap();
+    let ram = d["silicon"]["sram_bytes"].as_u64();
+    let pins = req["known_gpio_count"].as_u64();
+    let mut attempts = Vec::new();
+    for entry in rows(&r["placements"]["microcontrollers"]) {
+        let i = entry["configuration"].as_u64().unwrap() as usize;
+        let c = &a["configurations"][i];
+        if !c["devices"]
+            .as_object()
+            .is_some_and(|v| v.contains_key(part))
+        {
+            continue;
+        }
+        let model = &c["internal_cpu_model"];
+        let choice = rows(&a["prototype_choices"])
+            .find(|p| p["configuration_index"].as_u64() == Some(i as u64));
+        let rate = choice.and_then(|p| p["modeled_sample_ceiling_hz"].as_u64());
+        let reason = if model["worker_memory_fits"] == false
+            || model["worker_ram_reservation_bytes"]
+                .as_u64()
+                .zip(ram)
+                .is_some_and(|(used, capacity)| used >= capacity)
+        {
+            Some("Worker reservation exceeds the modeled memory budget")
+        } else if c["status"] == "NO MATCH"
+            || choice.is_some_and(|p| {
+                p["configured_period_meets_conditional_budget"] == false
+                    || p["selection_basis"] == "Recovered period cannot be set on this timer grid"
+            })
+        {
+            Some("The modeled implementation misses a source timing or functional requirement")
+        } else if c["assessment"]["initialized_output_coverage"] != true
+            || c["assessment"]["resources_assigned"] != true
+        {
+            Some("Required behavior or a resource remains unassigned")
+        } else {
+            None
+        };
+        let configured = &a["frequency_selection"]["configured_source"];
+        let exact_setting = !configured.is_object()
+            || rows(&configured["eligible"])
+                .filter_map(Value::as_u64)
+                .any(|j| {
+                    a["prototype_choices"][j as usize]["configuration_index"].as_u64()
+                        == Some(i as u64)
+                });
+        let acceptable = reason.is_none()
+            && exact_setting
+            && (rate.is_some() && c["assessment"]["throughput_screen_eligible"] == true
+                || r["functions"]["model"] == "Recovered digital event relation"
+                    && rows(&c["assignments"]).next().is_some());
+        attempts.push(json!({"configuration_index":i,"method":c["implementation"].as_str().unwrap_or("Allocated peripheral channels"),"conditional":acceptable,
+            "reason":reason.unwrap_or(if acceptable {"Assigned channels or scheduled update equations under the listed operating conditions"}else{"Service rate or sampling boundary is unresolved"}),
+            "sample_ceiling_hz":rate,"cycles":model["estimated_period_cycles"],"clock_hz":model["clock_hz"],"workspace_bytes":model["workspace_bytes"],
+            "worker_code_reservation_bytes":model["worker_code_reservation_bytes"],"ram_reservation_bytes":model["worker_ram_reservation_bytes"],
+            "unassigned":c["unassigned"],"conditions":model.get("conditions").unwrap_or(&c["conditions"]),"performance_basis":choice.map(|p|&p["timing_basis"])}));
+    }
+    let bus = &d["target_bus"];
+    if let Some(features) = r["functions"]["features"].as_object()
+        && features.len() == 1
+        && bus["protocol"] == "i2c_target"
+        && let Some(f) = features.values().find(|f| f["kind"] == "i2c_target")
+        && let Some(addr) = f["evidence"]["properties"]["address_7bit"].as_u64()
+        && bus["address_bits"]
+            .as_u64()
+            .is_some_and(|bits| bits == 7 && addr < 128)
+        && f["evidence"]["register_probes"].is_array()
+    {
+        attempts.push(json!({"method":"Hardware I2C target with CPU register service","conditional":false,"design_candidate":true,
+            "unit":bus["unit"],"route":bus["pin_route"],"properties":f["evidence"]["properties"],"source":bus["source"],
+            "reason":"Programmable 7-bit target address. The CPU must implement selector retention across repeated START, reset values, input reads, output data and direction. Verify ACK/NACK sequence, interrupt latency, clock stretching and pull-ups at the required bus rate."}));
+    }
+    let limits = &d["io_mv"];
+    let voltage = r["io_supply_mv"].as_u64().unwrap_or(3300);
+    let fail = if pins
+        .zip(d["max_gpio"].as_u64())
+        .is_some_and(|(n, max)| n > max)
+    {
+        Some("Required pads exceed the package GPIO count")
+    } else if limits[0]
+        .as_u64()
+        .zip(limits[1].as_u64())
+        .is_some_and(|(lo, hi)| voltage < lo || voltage > hi)
+    {
+        Some("I/O supply is outside the published range")
+    } else {
+        None
+    };
+    let best = attempts.iter().position(|v| v["conditional"] == true);
+    let design = attempts.iter().position(|v| v["design_candidate"] == true);
+    let status = if fail.is_some() {
+        "INSUFFICIENT"
+    } else if best.is_some() {
+        "CONDITIONAL"
+    } else if design.is_some() {
+        "DESIGN_CANDIDATE"
+    } else {
+        "UNDETERMINED"
+    };
+    json!({"part":part,"specifications":d["silicon"],"gpio_capacity":d["max_gpio"],"modeled_port_pins":d["modeled_gpio_port_pins"],
+        "io_mv":limits,"source":d["source"],"ram_bytes":ram,"status":status,"reason":fail,
+        "preferred":if fail.is_none(){best.or(design)}else{None},"attempts":attempts,
+        "qualification":"Physical service timing, reset-to-first-operation behavior and electrical performance require separate checks."})
+}
+
+pub(super) fn evaluate(r: &Value) -> Value {
+    let req = requirements(r);
+    let mut products: Vec<_> = rows(&r["allocation"]["catalog_profiles"])
+        .filter(|d| d["silicon"].is_object())
+        .map(|d| product(r, &req, d))
+        .collect();
+    products.sort_by_key(|d| {
+        (
+            match d["status"].as_str() {
+                Some("CONDITIONAL") => 0,
+                Some("DESIGN_CANDIDATE") => 1,
+                Some("UNDETERMINED") => 2,
+                _ => 3,
+            },
+            d["ram_bytes"].as_u64(),
+        )
+    });
+    let profiles = &r["allocation"]["catalog_profiles"];
+    let discrete:Vec<_>=rows(&r["placements"]["discrete"]).filter_map(|p|{
+        let i=p["configuration"].as_u64()? as usize;
+        let c=&r["allocation"]["configurations"][i];
+        let count=c["chip_count"].as_u64()?;
+        if count==0 || count>allocation::MAX_DISCRETE_PACKAGES || rows(&c["assignments"]).next().is_none() ||
+           !c["devices"].as_object()?.keys().all(|k|rows(profiles).any(|d|d["part"]==k.as_str() && d["class"].as_str().is_some_and(|class|!class.starts_with("FPGA")&&!class.starts_with("MCU")))) {return None;}
+        let complete=c["assessment"]["initialized_output_coverage"]==true && c["assessment"]["resources_assigned"]==true && c["status"]!="NO MATCH" && c["package_paths"]["zero_skew_hold_closed"]!=false;
+        Some(json!({"configuration_index":i,"devices":c["devices"],"packages":count,"coverage":if complete{"CONDITIONAL_WHOLE"}else{"PARTIAL"},"outstanding":c["unassigned"],"scope":p["scope"]}))
+    }).collect();
+    let measures: Value =
+        serde_json::from_str(include_str!("../../docs/baseline/selection-targets.json"))
+            .expect("validated target observations");
+    json!({"requirements":req,"specialist_ics":discrete,"microcontrollers":products,"fpga_asic":{
+        "command":"bio2rtl deploy program.dis -o build/deployment","scope":"Generate portable RTL and evaluate FPGA or TR-1um mappings using a matching hardware contract.",
+        "recorded_result":rows(&measures).find(|row|row["machine_sha256"]==r["machine_sha256"])},"startup":r["source_assessment"]["startup"],"hardware":r["physical_test"]})
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn chip_screen_requires_capacity_coverage_and_an_exact_known_period() {
+        let d = json!({"part":"candidate","max_gpio":4,"io_mv":[1800,3300],"silicon":{"sram_bytes":1024}});
+        let req = json!({"known_gpio_count":4});
+        let mut r = json!({"placements":{"microcontrollers":[{"configuration":0}]},"allocation":{
+            "prototype_choices":[{"configuration_index":0,"modeled_sample_ceiling_hz":10000}],
+            "configurations":[{"devices":{"candidate":1},"assessment":{"throughput_screen_eligible":true,"initialized_output_coverage":true,"resources_assigned":true},
+                "internal_cpu_model":{"worker_memory_fits":true,"worker_ram_reservation_bytes":480}}]}});
+        let assess = |r: &Value| product(r, &req, &d)["status"].clone();
+        assert_eq!(assess(&r), "CONDITIONAL");
+        assert_eq!(
+            product(&r, &json!({"known_gpio_count":5}), &d)["status"],
+            "INSUFFICIENT"
+        );
+        for (pointer, value) in [
+            (
+                "/allocation/configurations/0/internal_cpu_model/worker_ram_reservation_bytes",
+                json!(1200),
+            ),
+            (
+                "/allocation/configurations/0/assessment/resources_assigned",
+                json!(false),
+            ),
+            (
+                "/allocation/configurations/0/assessment/initialized_output_coverage",
+                json!(false),
+            ),
+        ] {
+            let mut broken = r.clone();
+            *broken.pointer_mut(pointer).unwrap() = value;
+            assert_eq!(assess(&broken), "UNDETERMINED");
+        }
+        r["allocation"]["prototype_choices"][0]["configured_period_meets_conditional_budget"] =
+            json!(false);
+        assert_eq!(assess(&r), "UNDETERMINED");
+        r["allocation"]["prototype_choices"][0]["configured_period_meets_conditional_budget"] =
+            json!(true);
+        r["allocation"]["frequency_selection"]["configured_source"] = json!({"eligible":[]});
+        assert_eq!(assess(&r), "UNDETERMINED");
+        let f = json!({"kind":"i2c_target","evidence":{"properties":{"address_7bit":66},"register_probes":[{}]}});
+        r["functions"]["features"] = json!({"bus":f});
+        let mut with_bus = d.clone();
+        with_bus["target_bus"] = json!({"protocol":"i2c_target","address_bits":7});
+        assert_eq!(product(&r, &req, &with_bus)["status"], "DESIGN_CANDIDATE");
+        r["functions"]["features"]["bus"]["evidence"]["properties"]["address_7bit"] = json!(128);
+        assert_eq!(product(&r, &req, &with_bus)["status"], "UNDETERMINED");
+    }
+}

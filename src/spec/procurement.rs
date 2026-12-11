@@ -31,6 +31,7 @@ pub(super) fn assess(solutions: &mut Value, graph: &FunctionGraph, source: &Valu
                 && covered
                 && source["sample_contract_applicable"] == true
                 && c["status"] != "NO MATCH"
+                && c["internal_cpu_model"]["worker_memory_fits"] != false
                 && c["package_paths"]["zero_skew_hold_closed"] != false;
             c["assessment"] = json!({"semantic_scope":source["semantic_scope"],"sampled_semantics":source["sampled_semantics_available"],
                 "startup":source["startup"],"initialized_output_coverage":covered && assigned,"resources_assigned":assigned,

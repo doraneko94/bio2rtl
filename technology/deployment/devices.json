@@ -36,6 +36,7 @@
   },
   {
     "part": "RP2040",
+    "target_bus": {"protocol": "i2c_target", "address_bits": 7, "unit": "I2C0", "pin_route": "GP0 (SDA), GP1 (SCL)", "source": "https://datasheets.raspberrypi.com/rp2040/rp2040-datasheet.pdf"},
     "silicon": {"cores": 2, "architecture": "Cortex-M0+", "sram_bytes": 270336, "internal_flash_bytes": 0},
     "alternate_service_clock": {"hz": 60000000, "setting": "120 MHz PLL system clock divided by two; PWM from clk_sys"},
     "package_gpio_scope": "QFN-56 user IO bank starts at GP0. max_gpio excludes dedicated QSPI, crystal and supply pins. Alternate functions share pads.",
@@ -84,6 +85,7 @@
   },
   {
     "part": "RP2350A",
+    "target_bus": {"protocol": "i2c_target", "address_bits": 7, "unit": "I2C0", "pin_route": "GP0 (SDA), GP1 (SCL)", "source": "https://datasheets.raspberrypi.com/rp2350/rp2350-datasheet.pdf"},
     "silicon": {"cores": 2, "architecture": "Cortex-M33 or Hazard3", "sram_bytes": 532480, "internal_flash_bytes": 0},
     "alternate_service_clock": {"hz": 60000000, "setting": "120 MHz PLL system clock divided by two; PWM from clk_sys"},
     "package_gpio_scope": "QFN-60 user IO bank starts at GP0. max_gpio excludes dedicated QSPI, crystal and supply pins. Alternate functions share pads.",
@@ -740,6 +742,7 @@
   },
   {
     "part": "AVR32DA28",
+    "target_bus": {"protocol": "i2c_target", "address_bits": 7, "unit": "TWI0", "pin_route": "PA2 (SDA), PA3 (SCL)", "source": "https://www.microchip.com/en-us/product/AVR32DA28"},
     "logic_sites": {
       "package":"SOIC28", "replicate_package":false,
       "sites":[{"name":"CCL LUT0","inputs":[22,23,24],"output":25},{"name":"CCL LUT1","inputs":[2,3,4],"output":5}],
@@ -819,6 +822,7 @@
   },
   {
     "part": "STM32G031K8",
+    "target_bus": {"protocol": "i2c_target", "address_bits": 7, "unit": "I2C1", "pin_route": "PB7 (SDA), PB6 (SCL)", "source": "https://www.st.com/resource/en/datasheet/stm32g031k8.pdf"},
     "silicon": {"cores": 1, "architecture": "Cortex-M0+", "sram_bytes": 8192, "internal_flash_bytes": 65536},
     "alternate_service_clock": {"hz": 8000000, "setting": "HSI16/2 system clock, AHB/APB DIV1, TIM3 PSC=0"},
     "source": "https://www.st.com/en/microcontrollers-microprocessors/stm32g031k8.html",

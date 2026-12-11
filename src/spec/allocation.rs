@@ -526,26 +526,25 @@ pub(super) fn search(g: &FunctionGraph, clock: &Value, dir: &Path) -> Result<Val
         .and_then(super::discrete_capture::PackagePlan::capture);
 
     let mut clock_design = Design::default();
-    if catalog.sample_clock(&mut clock_design).is_some() {
-        if let Some(plan) = capture.as_ref() {
-            let name = "Discrete sampled capture with registered publication";
-            let bind = |p: &super::discrete_capture::PackagePlan| {
-                super::discrete_capture::bind(p, name, parts, &clock_design.assignments[0])
-            };
-            if let Some(c) = bind(plan) {
-                if let Ok(paths) = super::package_paths::analyze(&c, parts)
-                    && let Some(alternate) =
-                        plan.delay_publication(&paths["insufficient_hold_paths"])
-                    && let Some(mut wired) = bind(&alternate)
-                    && let Ok(rechecked) = super::package_paths::analyze(&wired, parts)
-                    && rechecked["zero_skew_hold_closed"] == true
-                {
-                    wired["timing_variant"] = json!("Buffered publication data");
-                    setups.push(c);
-                    setups.push(wired);
-                } else {
-                    setups.push(c);
-                }
+    if catalog.sample_clock(&mut clock_design).is_some()
+        && let Some(plan) = capture.as_ref()
+    {
+        let name = "Discrete sampled capture with registered publication";
+        let bind = |p: &super::discrete_capture::PackagePlan| {
+            super::discrete_capture::bind(p, name, parts, &clock_design.assignments[0])
+        };
+        if let Some(c) = bind(plan) {
+            if let Ok(paths) = super::package_paths::analyze(&c, parts)
+                && let Some(alternate) = plan.delay_publication(&paths["insufficient_hold_paths"])
+                && let Some(mut wired) = bind(&alternate)
+                && let Ok(rechecked) = super::package_paths::analyze(&wired, parts)
+                && rechecked["zero_skew_hold_closed"] == true
+            {
+                wired["timing_variant"] = json!("Buffered publication data");
+                setups.push(c);
+                setups.push(wired);
+            } else {
+                setups.push(c);
             }
         }
     }
@@ -689,7 +688,7 @@ pub(super) fn search(g: &FunctionGraph, clock: &Value, dir: &Path) -> Result<Val
         }
     }
     let mut result = json!({"configurations":setups,"direct_comparisons":comparisons,"search_nodes":search.visited,"node_limit":LIMIT,"truncated":search.truncated,
-        "catalog_sha256":hash,"catalog_profiles":parts.iter().map(|d|json!({"part":d["part"],"source":d["source"],"class":d["class"],"silicon":d["silicon"],"max_gpio":d["max_gpio"],"model":d["resource"]["model"]})).collect::<Vec<_>>(),
+        "catalog_sha256":hash,"catalog_profiles":parts.iter().map(|d|json!({"part":d["part"],"source":d["source"],"class":d["class"],"silicon":d["silicon"],"max_gpio":d["max_gpio"],"io_mv":d["io_mv"],"target_bus":d["target_bus"],"modeled_gpio_port_pins":d["sample_port"]["pa0_up_pins"],"model":d["resource"]["model"]})).collect::<Vec<_>>(),
         "discrete_equivalence":"One wiring representative per permutation of independent, identical sampled counter contracts; part counts and lane capacity are preserved.","scope":"Enumerates listed counter channels, shared sample clock and individual sample registers; PWM-strobed PIO proposals place programs across available blocks; the five-cycle schedule uses one block. Search limits apply to discrete enumeration; model coverage does not establish global optimality."});
     if let Some(rel) = g.evidence.get("event_relation") {
         result["event_controller"] = json!(controller);

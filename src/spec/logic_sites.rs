@@ -22,7 +22,6 @@ pub(super) fn configurations(c: &Circuits, db: &[Value]) -> Vec<Value> {
             }
             let model = &device["logic_sites"];
             let sites = model["sites"].as_array().unwrap();
-            let reusable = model["replicate_package"] == true;
             // A programmable LUT can absorb a larger cone than a fixed gate.
             // Cover the same word graph again using only this product's offers.
             let mut offers = c
@@ -64,7 +63,8 @@ pub(super) fn configurations(c: &Circuits, db: &[Value]) -> Vec<Value> {
                     continue;
                 }
                 let site_index = rows.len() % sites.len();
-                if !reusable && rows.len() >= sites.len() {
+                // Expose one auxiliary package or one MCU block. Other cuts stay explicit.
+                if rows.len() >= sites.len() {
                     break;
                 }
                 let site = &sites[site_index];

@@ -32,6 +32,7 @@ mod report;
 mod sample_bank;
 mod sample_port;
 mod search;
+mod selection;
 mod service;
 mod strobe;
 mod timer;
@@ -549,7 +550,7 @@ fn analyze(a: Args) -> Result<(String, FunctionGraph)> {
         &graph.evidence["sample_contract"],
         startup.is_some() && quantum_relation != Some("DIFFERENT_QUANTUM"),
     );
-    let report = json!({"schema":"bio2spec-allocation-v2","machine_sha256":machine,"instrumented_bench":bench,
+    let report = json!({"schema":"bio2spec-allocation-v2","bio_image_bytes":image.bytes.len(),"sampled_gpio":graph.kernel.as_ref().map(|k|json!({"inputs":k.inputs,"outputs":k.outputs})),"machine_sha256":machine,"instrumented_bench":bench,
         "historical_source_startup":startup,"source_assessment":source_assessment,
         "io_supply_mv":3300,"clock":clock,"functions":graph,"allocation":solutions,"instruction_timing":timing,
         "product_qualification":"NOT_TESTED","physical_test":"NOT_TESTED"});

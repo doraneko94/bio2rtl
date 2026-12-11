@@ -180,11 +180,6 @@ fn scheduled(
             memory += m.memory(lanes, lanes);
         }
     }
-    // A shared implementation budget on these parts; leave space for the
-    // service stack and startup. Larger transfers require a different schedule.
-    if scratch > 2048 {
-        return Err("State and temporary slots exceed the modeled 2 KiB SRAM workspace");
-    }
     let wire_cost = |bits: &BTreeSet<usize>, output| {
         let groups = cpu::Kernel::wire_groups(pins, bits, output);
         groups
@@ -212,11 +207,23 @@ fn scheduled(
         _ => m.memory(2 + m.lanes(32), 1) + 3 * m.alu, // SIO IN, OUT latch, masked XOR
     };
     let total = compute + memory + wiring + polling + gpio;
-    if total * 4 > 24 * 1024 {
-        return Err(
-            "Conservative straight-line code footprint exceeds the modeled 24 KiB code budget",
-        );
-    }
+    // Every modeled instruction takes at least one cycle and at most four
+    // bytes. This is a conservative reservation for the worker, not a linked image.
+    let worker_bytes = total * 4;
+    let ram = d["silicon"]["sram_bytes"]
+        .as_u64()
+        .ok_or("Unknown SRAM capacity")?;
+    let flash = d["silicon"]["internal_flash_bytes"]
+        .as_u64()
+        .ok_or("Unknown program storage")?;
+    let ram_reservation = scratch
+        + if m.backend == "rp_pwm" {
+            worker_bytes
+        } else {
+            0
+        };
+    let memory_fit =
+        ram_reservation < ram as usize && (flash == 0 || worker_bytes < flash as usize);
     let fetch = match m.backend {
         "avr_tca" => {
             "AVRxt flash fetch without NVM stalls; byte-lane arithmetic, three cycles per SRAM data access."
@@ -229,13 +236,13 @@ fn scheduled(
         }
     };
     let alternate = &d["alternate_service_clock"];
-    let alternate = alternate["hz"].as_u64().map(|hz|json!({"clock_hz":hz,"setting":alternate["setting"],
+    let alternate = alternate["hz"].as_u64().filter(|_|memory_fit).map(|hz|json!({"clock_hz":hz,"setting":alternate["setting"],
         "source":d["source"],"estimated_sample_ceiling_hz":hz / total as u64,
         "scope":"Alternate CPU and timer clock with the same service schedule and memory wait assumptions. Recompute the integer timer reload for each requested rate; pad timing remains open."}));
     Ok(
-        json!({"alternate_clock_scenario":alternate,"evidence":"OPERATION_ESTIMATE","instruction_fetch_scenario":fetch,"source":d["source"],"lowering":lowering,"operations":operations,"native_bits":m.bits,"workspace_bytes":scratch,"clock_hz":m.hz,
+        json!({"alternate_clock_scenario":alternate,"evidence":"OPERATION_ESTIMATE","instruction_fetch_scenario":fetch,"source":d["source"],"lowering":lowering,"operations":operations,"native_bits":m.bits,"workspace_bytes":scratch,"worker_code_reservation_bytes":worker_bytes,"worker_ram_reservation_bytes":ram_reservation,"worker_memory_fits":memory_fit,"memory_scope":"Excludes startup, stack and interrupts. RP executes the worker in SRAM and requires external boot storage.","clock_hz":m.hz,
         "cycles":{"operators_and_masks":compute,"operand_state_and_temporary_access":memory,"pin_mapping":wiring,"gpio_and_publication":gpio,"timer_poll_clear_and_rearm":polling},
-        "estimated_period_cycles":total,"maximum_estimated_sampling_hz":m.hz/(total as u64),"counts_range":[2,m.max_counts],"divider_range":[1,m.max_div],
+        "estimated_period_cycles":total,"maximum_estimated_sampling_hz":memory_fit.then_some(m.hz/(total as u64)),"counts_range":[2,m.max_counts],"divider_range":[1,m.max_div],
         "conditions":"Straight-line SRAM-slot schedule. Each shared net is computed once; the prior sample is published first. Includes one missed poll, flag acknowledge and loop return. Dedicated core, interrupts disabled, no competing masters, modeled single-access waits only. Instruction scheduling, flag loss, clock phase, initial reachability and pad delays require separate checks.",
         "guaranteed_sample_hz":null,"measured_sample_hz":null}),
     )

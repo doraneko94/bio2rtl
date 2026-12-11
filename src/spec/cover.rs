@@ -63,6 +63,36 @@ fn candidates(c: &Circuits, db: &[Value], clock: &Value) -> Vec<Offer> {
         let p = &group["parameters"];
         let root = group["root"].as_u64().unwrap() as usize;
         let width = group["width_bits"].as_u64().unwrap() as usize;
+        if p["cell"] == "event_saturating_up"
+            && let Some(d) = model("synchronous_binary_counter")
+            && let (Some(word), Some(limit), Some(event)) = (
+                p["state_word"].as_u64(),
+                p["max"].as_u64(),
+                p["bindings"]["event"].as_u64(),
+            )
+            && let Some(st) = c
+                .storage
+                .iter()
+                .find(|s| s.word == word as usize && s.d == root)
+            && st.initial == 0
+            && limit > 0
+            && limit == u64::from(st.variable_mask)
+            && limit & (limit + 1) == 0
+        {
+            let r = &d["resource"];
+            let digit_bits = r["lanes"].as_u64().unwrap() as usize;
+            let digits = width.div_ceil(digit_bits);
+            let mut ports = vec![event as usize];
+            let clear = st.priority_clear.map(|(net, high)| {
+                ports.push(net);
+                json!({"net":net,"active_high":high})
+            });
+            choices.push(Offer{word:st.word,root,ports,parts:parts(d,digits),row:json!({
+                "method":"Cascaded enabled synchronous counter","root":root,"state_word":word,"width_bits":width,
+                "packages":digits,"pins":r["pins"],"source":d["source"],"synchronous_clear":clear,"initial":0,
+                "count_enable":{"sampled_event_net":event,"q_less_than":limit},
+                "wiring":"Use the common rising sample clock. Assert CLR_n low at reset or the source priority-clear condition. LOAD_n high and D low. ENP on all digits receives event AND (old Q < limit). ENT on digit zero is high, then each RCO drives the next ENT. Take low Q bits in digit order. Boundary event, gating, reset generation and GPIO publication require separate implementation."})});
+        }
         if group["kind"] == "serial_shift"
             && let Some(d) = model("shift_with_storage")
         {
