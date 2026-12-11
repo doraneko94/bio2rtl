@@ -22,7 +22,7 @@ fn terminal_pulses(
     s: &mut Sample,
     g: &mut FunctionGraph,
     covered: &mut BTreeSet<u8>,
-    triggers: &[Trigger<'_>],
+    triggers: &[Trigger<'static>],
 ) {
     for &r in &s.live {
         if !(1..16).contains(&r) || s.initial[r] != 0 {
@@ -342,10 +342,7 @@ fn configured_comparison(s: &mut Sample, chain: &[Lane], pin: usize) -> Option<F
     }
     None
 }
-pub(super) fn sampled(
-    mut s: Sample,
-    mut cuts: crate::word_updates::gpio::cuts::Circuits,
-) -> FunctionGraph {
+fn changed_lanes(s: &mut Sample) -> Vec<Lane> {
     let mut lanes = Vec::new();
     for r in (1..16).filter(|r| s.live.contains(r)) {
         for bit in 0..32 {
@@ -362,12 +359,9 @@ pub(super) fn sampled(
             }
         }
     }
-    let mut graph = FunctionGraph::new("Quantum sample transfer");
-    graph.kernel = super::cpu::Kernel::extract(&mut s);
-    graph.evidence = json!({"method":"Reduced ordered BDD identity on the decoded word transfer and inductive constant-bit bounds",
-        "word_transfer":&s.transfer,"read_pc":s.read_pc,"wait_pc":s.wait_pc,"max_retired_instructions_per_iteration":s.instructions,
-        "observation":"Initialized loop; inputs sampled once per Quantum; final pad data and enables per iteration. Snapped outputs publish the preceding iteration at the next Quantum. Configure snapped I/O and allow each iteration to retire before the next tick.",
-        "retirement_time_proof":"NOT_TESTED","official_rtl_equivalence":"NOT_TESTED"});
+    lanes
+}
+fn input_triggers(s: &mut Sample, lanes: &[Lane]) -> Vec<Trigger<'static>> {
     let mut triggers = vec![(1, None, "quantum")];
     for pin in 0..32 {
         let input = s.input[pin];
@@ -384,17 +378,13 @@ pub(super) fn sampled(
             ));
         }
     }
-    let mut phase_chains = Vec::new();
-    let mut covered = BTreeSet::<u8>::new();
-    super::capture::inspect(&mut s, &mut graph, &mut covered);
-    super::capture::window(&mut s, &mut graph, &mut covered);
-    quadrature(&mut s, &mut graph, &mut covered, &lanes);
-    hysteresis(&mut s, &mut graph, &mut covered);
-    terminal_pulses(&mut s, &mut graph, &mut covered, &triggers);
-    let active_mask = s.initial_oe;
-    let oe = s.oe;
-    let enabled = |pin: usize| oe[pin] == 1 && active_mask >> pin & 1 == 1;
-    countdowns(&mut s, &mut cuts);
+    triggers
+}
+fn mark_edges(
+    s: &mut Sample,
+    cuts: &mut crate::word_updates::gpio::cuts::Circuits,
+    triggers: &[Trigger<'static>],
+) {
     for (&id, &guard) in &s.guard_functions {
         if guard < 2 {
             continue;
@@ -414,6 +404,36 @@ pub(super) fn sampled(
             }
         }
     }
+}
+pub(super) fn retired_edges(s: &mut Sample, cuts: &mut crate::word_updates::gpio::cuts::Circuits) {
+    let lanes = changed_lanes(s);
+    let triggers = input_triggers(s, &lanes);
+    mark_edges(s, cuts, &triggers);
+}
+pub(super) fn sampled(
+    mut s: Sample,
+    mut cuts: crate::word_updates::gpio::cuts::Circuits,
+) -> FunctionGraph {
+    let lanes = changed_lanes(&mut s);
+    let mut graph = FunctionGraph::new("Quantum sample transfer");
+    graph.kernel = super::cpu::Kernel::extract(&mut s);
+    graph.evidence = json!({"method":"Reduced ordered BDD identity on the decoded word transfer and inductive constant-bit bounds",
+        "word_transfer":&s.transfer,"read_pc":s.read_pc,"wait_pc":s.wait_pc,"max_retired_instructions_per_iteration":s.instructions,
+        "observation":"Initialized loop; inputs sampled once per Quantum; final pad data and enables per iteration. Snapped outputs publish the preceding iteration at the next Quantum. Configure snapped I/O and allow each iteration to retire before the next tick.",
+        "retirement_time_proof":"NOT_TESTED","official_rtl_equivalence":"NOT_TESTED"});
+    let triggers = input_triggers(&mut s, &lanes);
+    let mut phase_chains = Vec::new();
+    let mut covered = BTreeSet::<u8>::new();
+    super::capture::inspect(&mut s, &mut graph, &mut covered);
+    super::capture::window(&mut s, &mut graph, &mut covered);
+    quadrature(&mut s, &mut graph, &mut covered, &lanes);
+    hysteresis(&mut s, &mut graph, &mut covered);
+    terminal_pulses(&mut s, &mut graph, &mut covered, &triggers);
+    let active_mask = s.initial_oe;
+    let oe = s.oe;
+    let enabled = |pin: usize| oe[pin] == 1 && active_mask >> pin & 1 == 1;
+    countdowns(&mut s, &mut cuts);
+    mark_edges(&mut s, &mut cuts, &triggers);
     super::sample_bank::recognize(&mut s, &mut cuts, &triggers);
     let events = super::factored_events::regenerate(&mut s, &mut cuts, &triggers);
     cuts.groups = super::groups::recognize(&mut s, &cuts);

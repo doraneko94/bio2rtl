@@ -41,15 +41,17 @@ def break_region_connection(cfg):
                                 sink_region=owners[root],net=net,unit=part["unit"],pin=pin,replacement="GND")
     raise ValueError("No connected arithmetic input crossing a region")
 
-def verify(folder,yosys,miswire=False,boundary_fault=False):
+def verify(folder,yosys,miswire=False,boundary_fault=False,alternative=False):
     r=json.loads((folder/'report.json').read_bytes())
-    cfg=next(c for c in r['allocation']['configurations'] if c.get('region_ports') and c.get('combinational_regions'))
+    cfg=next(c for c in r['allocation']['configurations'] if c.get('region_ports') and c.get('combinational_regions') and bool(c.get('quality_alternative'))==alternative)
     graph=r['functions']['circuits']
     transfer=r['functions']['evidence']['word_transfer']
     source=r['implementation_models']['files']['sampled-circuits.sv']
     mapped={int(a):'r'+b for a,b in re.findall(r'// word-cut (\d+) n(\d+)',source)}
     regs={s['word']:s for s in graph['storage']}
     directory=folder/('region-boundary-fault' if boundary_fault else 'region-fault' if miswire else 'region-proof')
+    if alternative:
+        directory=directory.with_name(directory.name+"-factored")
     directory.mkdir(exist_ok=True)
     packages=cfg['assignments']
     aliases=cfg['shared_registers']
@@ -211,10 +213,11 @@ if __name__=='__main__':
     p=argparse.ArgumentParser(description=__doc__)
     p.add_argument('report',type=Path)
     p.add_argument('yosys',type=Path)
+    p.add_argument("--alternative",action="store_true")
     fault=p.add_mutually_exclusive_group()
     fault.add_argument('--miswire',action='store_true')
     fault.add_argument('--boundary-miswire',action='store_true')
     a=p.parse_args()
-    result=verify(a.report,a.yosys.resolve(),a.miswire,a.boundary_miswire)
+    result=verify(a.report,a.yosys.resolve(),a.miswire,a.boundary_miswire,a.alternative)
     print(result)
     sys.exit(result != ('COUNTEREXAMPLE' if a.miswire or a.boundary_miswire else 'PASS'))

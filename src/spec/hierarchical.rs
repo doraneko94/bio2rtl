@@ -6,8 +6,10 @@ use crate::word_updates::gpio::cuts::Circuits;
 
 mod decoder;
 mod gates;
+mod restored;
+pub(in crate::spec) use restored::candidate as restore_candidate;
 mod whole;
-pub(super) use whole::configuration as whole_configuration;
+pub(super) use whole::{configuration as whole_configuration, event_board, quality_candidate};
 
 type Bus = Vec<String>;
 

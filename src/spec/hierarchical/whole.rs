@@ -3,6 +3,11 @@
 //! always refer to registered Q, even when another consumer needs both.
 use super::*;
 
+#[derive(Clone, Copy, Default)]
+pub(super) struct Mode<'a> {
+    event: Option<&'a Value>,
+    optimized: bool,
+}
 struct Fabric<'a> {
     graph: &'a Circuits,
     parts: &'a [Value],
@@ -14,6 +19,7 @@ struct Fabric<'a> {
     regions: Vec<Value>,
     used: Vec<Value>,
     complements: BTreeMap<String, String>,
+    optimized: bool,
 }
 
 fn device<'a>(parts: &'a [Value], model: &str) -> Option<&'a Value> {
@@ -39,7 +45,20 @@ impl Fabric<'_> {
         self.plan.select(s, a, b)
     }
     fn nonzero(&mut self, x: &Bus) -> String {
-        x.iter().fold(rail(0), |v, s| self.select(s, v, rail(1)))
+        if !self.optimized {
+            return x.iter().fold(rail(0), |v, s| self.select(s, v, rail(1)));
+        }
+        let mut row = x.clone();
+        while row.len() > 1 {
+            row = row
+                .chunks(2)
+                .map(|pair| match pair {
+                    [a, b] => self.select(a, b.clone(), rail(1)),
+                    _ => pair[0].clone(),
+                })
+                .collect();
+        }
+        row.pop().unwrap_or_else(|| rail(0))
     }
     fn add(&mut self, root: usize, x: &Bus, y: &Bus, width: usize, sub: bool) -> Option<Bus> {
         let ic = device(self.parts, "binary_full_adder")?;
@@ -48,6 +67,14 @@ impl Fabric<'_> {
         let mut carry = rail(u32::from(sub));
         while out.len() < width {
             let base = out.len();
+            if self.optimized
+                && !sub
+                && (base..width).all(|i| bit(x, i) == "GND" && bit(y, i) == "GND")
+            {
+                out.push(carry);
+                out.resize(width, rail(0));
+                break;
+            }
             let a: Bus = (base..base + lanes_per_package)
                 .map(|i| bit(x, i))
                 .collect();
@@ -296,6 +323,32 @@ impl Fabric<'_> {
             "partial_scope":"Unclosed placement prefix. Q, sample, reset and GPIO are boundary nets. Whole-board equivalence is unproved."})
     }
 
+    // select(g,x+k,x) = x + select(g,k,0) modulo the original word.
+    // The old x also feeds the false arm. Rounding and saturation remain outside.
+    fn enabled_add(&self, id: usize) -> Option<[usize; 3]> {
+        let n = &self.graph.nets[&id];
+        if !self.optimized || n.op != "select" || self.cuts.contains_key(&id) {
+            return None;
+        }
+        let &[gate, yes, old] = n.inputs.as_slice() else {
+            return None;
+        };
+        let sum = &self.graph.nets[&yes];
+        if sum.op != "add" {
+            return None;
+        }
+        let &[a, b] = sum.inputs.as_slice() else {
+            return None;
+        };
+        let k = if a == old {
+            b
+        } else if b == old {
+            a
+        } else {
+            return None;
+        };
+        (self.graph.nets[&k].variable_mask == 0).then_some([gate, old, k])
+    }
     fn operands(&self, id: usize) -> Option<Vec<usize>> {
         if let Some(&cut) = self.cuts.get(&id) {
             let g = self
@@ -308,6 +361,9 @@ impl Fabric<'_> {
                 .values()
                 .map(|k| Some(k.as_u64()? as usize))
                 .collect();
+        }
+        if let Some(args) = self.enabled_add(id) {
+            return Some(args.to_vec());
         }
         Some(self.graph.nets.get(&id)?.inputs.clone())
     }
@@ -322,7 +378,21 @@ impl Fabric<'_> {
         let n = &self.graph.nets[&id];
         let width = (32 - (n.variable_mask | n.fixed_ones).leading_zeros()).max(1) as usize;
         let cmp = device(self.parts, "cascaded_unsigned_compare");
-        let values = if let Some(&cut) = self.cuts.get(&id) {
+        let values = if let Some([gate, old, k]) = self.enabled_add(id) {
+            let g = self.word(gate, depth + 1)?;
+            let en = self.nonzero(&g);
+            let a = self.word(old, depth + 1)?;
+            let b = (0..width)
+                .map(|i| {
+                    if self.graph.nets[&k].fixed_ones >> i & 1 != 0 {
+                        en.clone()
+                    } else {
+                        rail(0)
+                    }
+                })
+                .collect();
+            self.add(id, &a, &b, width, false)?
+        } else if let Some(&cut) = self.cuts.get(&id) {
             let mut ports = BTreeMap::new();
             let g = self
                 .graph
@@ -362,19 +432,39 @@ impl Fabric<'_> {
                 }
                 "shl" | "shr" | "sar" => {
                     let k = &self.graph.nets[&n.inputs[1]];
-                    if k.variable_mask != 0 {
-                        return None;
+                    if k.variable_mask & 31 != 0 {
+                        // Each stage conditionally shifts the full old word. A
+                        // projection on the final output cannot discard its input.
+                        let mut current: Bus = (0..32).map(|i| bit(&args[0], i)).collect();
+                        for j in 0..5 {
+                            let amount = 1 << j;
+                            let sel = bit(&args[1], j);
+                            current = (0usize..32)
+                                .map(|i| {
+                                    let other = match n.op {
+                                        "shl" => i
+                                            .checked_sub(amount)
+                                            .map_or_else(|| rail(0), |k| bit(&current, k)),
+                                        "sar" => bit(&current, (i + amount).min(31)),
+                                        _ => bit(&current, i + amount),
+                                    };
+                                    self.select(&sel, current[i].clone(), other)
+                                })
+                                .collect();
+                        }
+                        current
+                    } else {
+                        let shift = (k.fixed_ones & 31) as usize;
+                        (0..width)
+                            .map(|i| match n.op {
+                                "shl" => i
+                                    .checked_sub(shift)
+                                    .map_or_else(|| rail(0), |j| bit(&args[0], j)),
+                                "sar" => bit(&args[0], (i + shift).min(31)),
+                                _ => bit(&args[0], i + shift),
+                            })
+                            .collect()
                     }
-                    let shift = (k.fixed_ones & 31) as usize;
-                    (0..width)
-                        .map(|i| match n.op {
-                            "shl" => i
-                                .checked_sub(shift)
-                                .map_or_else(|| rail(0), |j| bit(&args[0], j)),
-                            "sar" => bit(&args[0], (i + shift).min(31)),
-                            _ => bit(&args[0], i + shift),
-                        })
-                        .collect()
                 }
                 "add" | "sub" => self.add(id, &args[0], &args[1], width, n.op == "sub")?,
                 "ltu"
@@ -384,6 +474,18 @@ impl Fabric<'_> {
                 {
                     let v = self.nonzero(&args[0]);
                     vec![self.select(&v, rail(1), rail(0))]
+                }
+                "lts" => {
+                    let mut a: Bus = (0..32).map(|i| bit(&args[0], i)).collect();
+                    let mut b: Bus = (0..32).map(|i| bit(&args[1], i)).collect();
+                    a[31] = self.select(&a[31], rail(1), rail(0));
+                    b[31] = self.select(&b[31], rail(1), rail(0));
+                    self.plan.lower(
+                        &json!(["ltu", "a", "b"]),
+                        &BTreeMap::from([("a".into(), a), ("b".into(), b)]),
+                        cmp,
+                        4,
+                    )?
                 }
                 "ltu" => self.plan.lower(
                     &json!(["ltu", "a", "b"]),
@@ -492,7 +594,7 @@ pub(in crate::spec) fn configuration(
             .copied()
             .collect();
         let mut stage = Value::Null;
-        if let Some(mut cfg) = place(c, parts, clock, direct, choice, &mut stage) {
+        if let Some(mut cfg) = place(c, parts, clock, direct, choice, &mut stage, Mode::default()) {
             cfg["placement_search"] =
                 json!({"trials":index+1,"expanded_by_residual_instead":omitted});
             let rows = cfg["assignments"].as_array()?;
@@ -526,17 +628,22 @@ pub(in crate::spec) fn configuration(
     diagnostics.extend(failures);
     None
 }
-fn place<'a>(
+pub(super) fn place<'a>(
     c: &'a Circuits,
     parts: &'a [Value],
     clock: &Value,
     direct: Option<&str>,
     cuts: BTreeMap<usize, &'a Value>,
     stage: &mut Value,
+    mode: Mode,
 ) -> Option<Value> {
+    let event = mode.event;
     let dynamic = c.pad_enable.is_none();
     let oe = c.storage.iter().find(|s| s.role == "pad_enable")?;
-    let mask = c.pad_enable.unwrap_or(oe.variable_mask | oe.initial);
+    let seed = |i: usize| event.and_then(|e| e[i]["reset"].as_u64()).unwrap_or(0) as u32;
+    let mask = c
+        .pad_enable
+        .unwrap_or(oe.variable_mask | oe.initial | seed(oe.word));
     if mask == 0 {
         return None;
     }
@@ -553,6 +660,7 @@ fn place<'a>(
         regions: Vec::new(),
         used: vec![],
         complements: BTreeMap::new(),
+        optimized: mode.optimized,
     };
     let mut storage = BTreeMap::new();
     let mut aliases = BTreeMap::new();
@@ -600,7 +708,13 @@ fn place<'a>(
                 rail(st.initial >> i & 1)
             };
             if dynamic && matches!(st.role, "pad_enable" | "pad_data") && mask >> i & 1 != 0 {
-                let registered = if matches!(val.as_str(), "3V3" | "GND") {
+                let registered = if event.is_some() {
+                    if seed(st.word) >> i & 1 != 0 {
+                        f.select(&val, rail(1), rail(0))
+                    } else {
+                        val
+                    }
+                } else if matches!(val.as_str(), "3V3" | "GND") {
                     val
                 } else {
                     let published = format!("publish{}b{i}", st.word);
@@ -618,7 +732,15 @@ fn place<'a>(
     if dynamic {
         for i in (0..32).filter(|i| mask >> i & 1 != 0) {
             let en = pad_q.get(&("pad_enable", i))?;
-            let disabled = f.select(en, rail(1), "disable".into());
+            let disabled = f.select(
+                en,
+                rail(1),
+                if event.is_some() {
+                    rail(0)
+                } else {
+                    "disable".into()
+                },
+            );
             drivers.push(super::super::fsmd::driver(
                 parts,
                 pad_q.get(&("pad_data", i))?,
@@ -653,15 +775,17 @@ fn place<'a>(
     {
         return None;
     }
-    let mut cfg = super::super::discrete_capture::bind(
+    let mut cfg = super::super::discrete_capture::bind_clocked(
         &f.plan.core,
         match direct {
+            _ if event.is_some() => "Common-clock event controller and registered GPIO",
             Some("event_saturating_up") => "Synchronous counter with wired residual logic",
             Some("serial_shift") => "Shift register with wired residual logic",
             _ => "Functional cells with wired residual logic",
         },
         parts,
         clock,
+        event.is_none(),
     )?;
     let mut package = |ic: &Value, pins: Wires, owner: Option<(usize, usize)>| -> Option<()> {
         let name = ic["part"].as_str()?;
@@ -730,6 +854,66 @@ fn place<'a>(
     cfg["integrated_state_cells"] = json!(f.used);
     cfg["shared_registers"] = json!(aliases);
     cfg["residual_word_nets"] = json!(f.values.keys().collect::<Vec<_>>());
+    Some(cfg)
+}
+
+pub(in crate::spec) fn quality_candidate(
+    c: &Circuits,
+    parts: &[Value],
+    clock: &Value,
+    previous: &Value,
+) -> Option<Value> {
+    let mut stage = Value::Null;
+    let mut cfg = place(
+        c,
+        parts,
+        clock,
+        None,
+        BTreeMap::new(),
+        &mut stage,
+        Mode {
+            event: None,
+            optimized: true,
+        },
+    )?;
+    let count = |v: &Value| v["assignments"].as_array().map(Vec::len);
+    let depth = |v: &Value| v["fabric_metrics"]["combinational_package_levels"].as_u64();
+    if count(&cfg)? >= count(previous)? && depth(&cfg)? >= depth(previous)? {
+        return None;
+    }
+    cfg["implementation"] = json!("Factored arithmetic with shared residual gates");
+    cfg["quality_alternative"] = json!({"reference":previous["implementation"],"reference_packages":count(previous),"reference_depth":depth(previous),"scope":"Parallel modular arithmetic, unchanged sample and publication stages; compare physical timing independently."});
+    Some(cfg)
+}
+
+pub(in crate::spec) fn event_board(
+    net: &Value,
+    parts: &[Value],
+    clock: &Value,
+    failures: &mut Vec<Value>,
+) -> Option<Value> {
+    let (graph, bank) = crate::word_updates::event_bank::lower(net)?;
+    let mut stage = Value::Null;
+    let Some(mut cfg) = place(
+        &graph,
+        parts,
+        clock,
+        None,
+        BTreeMap::new(),
+        &mut stage,
+        Mode {
+            event: Some(&bank),
+            optimized: true,
+        },
+    ) else {
+        failures.push(json!({"stage":"event register bank","first_unclosed_stage":stage}));
+        return None;
+    };
+    cfg["event_bank"] = bank;
+    cfg["logical_scope"] = json!(
+        "After source activation and reset, every active sample reads the resolved pads and old history, commits all enabled state together and publishes the new registered data and enable."
+    );
+    cfg["event_contract"] = json!({"activation":net["activation"],"common_clock":"sample rising edge","input":"Each sample must see the same settled levels as the source event observer. No added synchronizer.","pulse":"To guarantee observing an asynchronous level at unknown phase it must persist longer than a sample period plus the input setup and hold aperture. Both levels of an edge pair must be observed.","simultaneity":"Transitions between samples are visible only through their final levels. Ordered input changes must be separated by an observation if their order matters.","publication":"Settled Q following the same edge, with combinational pad drivers.","source_retirement_timing":"UNKNOWN","physical_timing":"UNKNOWN"});
     Some(cfg)
 }
 

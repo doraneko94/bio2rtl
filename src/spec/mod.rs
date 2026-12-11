@@ -340,6 +340,7 @@ fn analyze(a: Args) -> Result<(String, FunctionGraph)> {
             if profile["implicit_sites_on_recurrence"].as_array().is_some_and(|v| !v.is_empty())
                 && let Ok(Some((cuts, words))) = crate::word_updates::gpio::functions::inspect_or_words(
                     &dis, false, |mut s, mut cuts| {
+                        recognition::retired_edges(&mut s,&mut cuts);
                         cuts.groups=groups::recognize(&mut s,&cuts);
                         Some((cuts,s.transfer))
                     }, |_,words,cuts| Some((cuts,words["word_transfer"].clone())))

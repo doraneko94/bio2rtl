@@ -12,11 +12,17 @@ ROOT = Path(__file__).resolve().parent
 def check(folder, yosys):
     cfgs = json.loads((folder / "report.json").read_bytes())["allocation"]["configurations"]
     boards = [c for c in cfgs if c.get("logical_scope") and c.get("external_components")]
+    event = [c for c in boards if c.get("event_bank")]
+    if event:
+        subprocess.run([sys.executable,ROOT/"clocked_pins.py",folder,yosys], check=True)
+    boards=[c for c in boards if not c.get("event_bank")]
     if not boards:
         return
-    if len(boards) == 1 and len(boards[0].get("combinational_regions", [])) > 8:
+    if all(len(b.get("combinational_regions", [])) > 8 for b in boards):
         # This oracle targets sampled boards with static publication and carry
         # chains. An unsupported model fails the run, never skips a board.
+        if any(b.get("quality_alternative") for b in boards):
+            subprocess.run([sys.executable, ROOT/"region_pins.py", folder, yosys, "--alternative"],check=True)
         for fault in ([], ["--miswire"], ["--boundary-miswire"]):
             subprocess.run([sys.executable, ROOT/"region_pins.py", folder, yosys, *fault],check=True)
     else:

@@ -605,15 +605,30 @@ pub(super) fn search(g: &FunctionGraph, clock: &Value, dir: &Path) -> Result<Val
         setups.extend(super::cover::configurations(c, parts, clock));
         let partial = super::hierarchical::configuration(c, parts);
         if let Some(clock) = clock_design.assignments.first() {
+            for pair in g.evidence["word_transfer"]["modular_state_relations"]
+                .as_array()
+                .into_iter()
+                .flatten()
+            {
+                setups.extend(super::hierarchical::restore_candidate(
+                    c, pair, parts, clock,
+                ));
+            }
             for direct_count in [Some("event_saturating_up"), Some("serial_shift"), None] {
-                setups.extend(super::hierarchical::whole_configuration(
+                let original = super::hierarchical::whole_configuration(
                     c,
                     partial.as_ref(),
                     parts,
                     clock,
                     direct_count,
                     &mut placement_failures,
-                ));
+                );
+                let alternative = original
+                    .as_ref()
+                    .filter(|_| direct_count.is_none())
+                    .and_then(|cfg| super::hierarchical::quality_candidate(c, parts, clock, cfg));
+                setups.extend(original);
+                setups.extend(alternative);
             }
         }
         setups.extend(partial);
@@ -626,6 +641,16 @@ pub(super) fn search(g: &FunctionGraph, clock: &Value, dir: &Path) -> Result<Val
         if let Some(c) = super::sample_port::configuration(g, device, dir)? {
             setups.push(c);
         }
+    }
+    let controller = g.evidence.get("event_relation").map(|rel|super::fsmd::extract(rel).unwrap_or_else(|err|
+        json!({"status":"UNSUPPORTED","reason":err.to_string(),"scope":"Original qualified-event transfers remain in functions.evidence.event_relation."})));
+    if let (Some(net), Some(clock)) = (controller.as_ref(), clock_design.assignments.first()) {
+        setups.extend(super::hierarchical::event_board(
+            net,
+            parts,
+            clock,
+            &mut placement_failures,
+        ));
     }
     for setup in &mut setups {
         if clock["tolerance_ps"].is_u64()
@@ -697,6 +722,7 @@ pub(super) fn search(g: &FunctionGraph, clock: &Value, dir: &Path) -> Result<Val
         "catalog_sha256":hash,"catalog_profiles":parts.iter().map(|d|json!({"part":d["part"],"source":d["source"],"class":d["class"],"silicon":d["silicon"],"max_gpio":d["max_gpio"],"model":d["resource"]["model"]})).collect::<Vec<_>>(),
         "discrete_equivalence":"One wiring representative per permutation of independent, identical sampled counter contracts; part counts and lane capacity are preserved.","scope":"Enumerates listed counter channels, shared sample clock and individual sample registers; PWM-strobed PIO proposals place programs across available blocks; the five-cycle schedule uses one block. Search limits apply to discrete enumeration; model coverage does not establish global optimality."});
     if let Some(rel) = g.evidence.get("event_relation") {
+        result["event_controller"] = json!(controller);
         result["event_pad_interface"] = json!(super::fsmd::pads(rel, parts));
     }
     if !placement_failures.is_empty() {

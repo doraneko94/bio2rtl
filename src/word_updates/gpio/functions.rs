@@ -23,6 +23,36 @@ pub(crate) struct Sample {
     pub wait_pc: u64,
     pub instructions: usize,
 }
+impl Sample {
+    /// All 32 bits of the word must be retained by the caller. The ROBDD
+    /// ranges over the existing transfer invariant and arbitrary sampled input.
+    pub(crate) fn inductive_ceiling(
+        &mut self,
+        word: usize,
+        candidates: &std::collections::BTreeSet<u32>,
+    ) -> Option<u32> {
+        for &hi in candidates {
+            if self.bdd.len() > 160_000 {
+                break;
+            }
+            if self.initial[word] > hi {
+                continue;
+            }
+            let exceeds = |bdd: &mut Bdd, bits_of_word| {
+                binary(bdd, "ltu", bits(hi), bits_of_word, 1)
+                    .ok()
+                    .map(|v| v[0])
+            };
+            let outside = exceeds(&mut self.bdd, self.current[word])?;
+            let leaves = exceeds(&mut self.bdd, self.next[word])?;
+            let inside = self.bdd.not(outside);
+            if inside != 0 && self.bdd.and(inside, leaves) == 0 {
+                return Some(hi);
+            }
+        }
+        None
+    }
+}
 /// Inverse of the bit-interleaved BDD variable order used by inspect.
 pub(crate) fn sample_variable(index: usize) -> (usize, usize, bool) {
     let stride = usize::from(SAMPLE) + 1;

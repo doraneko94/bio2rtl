@@ -1,6 +1,7 @@
 //! Word-level transition summaries between two linked instruction boundaries.
 //! Topological joins use an ITE over symbolic predicates; register values and
 //! branch combinations are never enumerated.
+pub(crate) mod event_bank;
 pub(crate) mod expressions;
 pub(crate) mod gpio;
 mod interval;

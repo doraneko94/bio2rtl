@@ -33,7 +33,7 @@ pub(super) fn assess(solutions: &mut Value, graph: &FunctionGraph, source: &Valu
                 && c["status"] != "NO MATCH"
                 && c["package_paths"]["zero_skew_hold_closed"] != false;
             c["assessment"] = json!({"semantic_scope":source["semantic_scope"],"sampled_semantics":source["sampled_semantics_available"],
-                "startup":source["startup"],"initialized_output_coverage":covered && assigned,"resources_assigned":assigned,
+                "startup":source["startup"],"initialized_output_coverage":covered && assigned,"resources_assigned":assigned, "qualified_event_output_coverage":assigned && c["event_bank"].is_array(),
                 "throughput_screen_eligible":screen,"period_setting":"See frequency_selection.configured_source for the exact divider test",
                 "electrical":"NOT_TESTED"});
         }

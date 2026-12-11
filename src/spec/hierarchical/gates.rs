@@ -185,11 +185,32 @@ fn pack_gates<'a>(
 /// points. Arithmetic digits conservatively depend on their operand and carry pins.
 pub(super) fn metrics(rows: &[Value], parts: &[Value]) -> Option<Value> {
     let mut gates: BTreeMap<&str, BTreeSet<&str>> = BTreeMap::new();
+    let mut part_for = BTreeMap::new();
+    let mut net_pins = BTreeMap::new();
+    let mut stored = BTreeSet::new();
+    let mut registered_arcs = BTreeMap::new();
+    let mut uncharacterized = BTreeSet::new();
     let mut used = 0;
     let mut spare = 0;
     for row in rows {
         let ic = parts.iter().find(|p| p["part"] == row["part"])?;
         let res = &ic["resource"];
+        let part = row["part"].as_str()?;
+        for net in row["pins"].as_object()?.values().filter_map(Value::as_str) {
+            if !matches!(net, "3V3" | "GND" | "NC") {
+                *net_pins.entry(net).or_insert(0usize) += 1;
+            }
+        }
+        if let Some(timing) = res["timing"].as_object() {
+            registered_arcs.insert(part, json!(timing));
+        } else if res["max_data_y_ps"].is_u64() {
+            registered_arcs.insert(part, json!({"max_data_y_ps":res["max_data_y_ps"],"max_select_y_ps":res["max_select_y_ps"],"min_input_y_ps":res["min_input_y_ps"],"conditions":res["reference"]}));
+        } else if !matches!(
+            res["model"].as_str(),
+            Some("resistor_clock" | "active_low_por")
+        ) {
+            uncharacterized.insert(part);
+        }
         let pin = |id: &Value| row["pins"].get(id.as_u64()?.to_string())?.as_str();
         let role = |s: &str| -> Option<Vec<&str>> {
             let p = res["pins"].get(s)?;
@@ -199,8 +220,19 @@ pub(super) fn metrics(rows: &[Value], parts: &[Value]) -> Option<Value> {
                 Some(vec![pin(p)?])
             }
         };
+        if matches!(
+            res["model"].as_str(),
+            Some(
+                "positive_d_register"
+                    | "synchronous_binary_counter"
+                    | "bidirectional_shift_register"
+            )
+        ) {
+            stored.extend(role("Q")?.into_iter().filter(|n| n.starts_with("state")));
+        }
         let mut insert = |out, inputs: Vec<_>| {
             if out != "NC" {
+                part_for.insert(out, part);
                 gates.insert(out, inputs.into_iter().collect());
             }
         };
@@ -290,13 +322,17 @@ pub(super) fn metrics(rows: &[Value], parts: &[Value]) -> Option<Value> {
             ready.push(y);
         }
     }
+    let mut parent = BTreeMap::new();
     let mut done = 0;
     while let Some(x) = ready.pop() {
         done += 1;
         let next = depth[x] + 1;
         for &y in users.get(x).into_iter().flatten() {
             let d = depth.get_mut(y)?;
-            *d = (*d).max(next);
+            if *d < next {
+                *d = next;
+                parent.insert(y, x);
+            }
             let count = left.get_mut(y)?;
             *count -= 1;
             if *count == 0 {
@@ -304,7 +340,17 @@ pub(super) fn metrics(rows: &[Value], parts: &[Value]) -> Option<Value> {
             }
         }
     }
+    let mut end = depth.iter().max_by_key(|(_, d)| **d).map(|(&net, _)| net);
+    let mut stages = BTreeMap::new();
+    while let Some(net) = end {
+        *stages.entry(part_for[net]).or_insert(0usize) += 1;
+        end = parent.get(net).copied();
+    }
+    let largest = net_pins
+        .iter()
+        .max_by_key(|(_, count)| **count)
+        .map(|(&net, &pins)| json!({"net":net,"pins":pins}));
     (done==gates.len()).then(||json!({"combinational_package_levels":depth.values().max().copied().unwrap_or(0),
-        "used_gate_or_mux_channels":used,"unused_gate_or_mux_channels":spare,
+        "longest_path_package_histogram":stages,"stored_variable_lanes":stored.len(),"largest_non_supply_pin_net":largest,"known_package_arcs_ps":registered_arcs,"packages_without_registered_delay_model":uncharacterized,"used_gate_or_mux_channels":used,"unused_gate_or_mux_channels":spare,
         "scope":"Worst structural depth between clocked boundaries; an arithmetic digit counts as one package level."}))
 }

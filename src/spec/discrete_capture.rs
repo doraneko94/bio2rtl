@@ -203,6 +203,16 @@ pub(super) fn bind(
     parts: &[Value],
     osc_row: &Value,
 ) -> Option<Value> {
+    bind_clocked(plan, implementation, parts, osc_row, true)
+}
+
+pub(super) fn bind_clocked(
+    plan: &PackagePlan,
+    implementation: &str,
+    parts: &[Value],
+    osc_row: &Value,
+    delay_enable: bool,
+) -> Option<Value> {
     let model = |m: &str| {
         parts
             .iter()
@@ -241,23 +251,25 @@ pub(super) fn bind(
         lanes(out, &mut w, "Q", q, "NC")?;
         place(out, "publish previous sample", w);
     }
-    place(
-        en,
-        "drive after first sample",
-        pins(
+    if delay_enable {
+        place(
             en,
-            &[
-                ("VCC", "3V3"),
-                ("GND", "GND"),
-                ("CLK", "sample"),
-                ("D", "3V3"),
-                ("PRE_n", "3V3"),
-                ("CLR_n", "reset_n"),
-                ("Q", "NC"),
-                ("Q_n", "disable"),
-            ],
-        )?,
-    );
+            "drive after first sample",
+            pins(
+                en,
+                &[
+                    ("VCC", "3V3"),
+                    ("GND", "GND"),
+                    ("CLK", "sample"),
+                    ("D", "3V3"),
+                    ("PRE_n", "3V3"),
+                    ("CLR_n", "reset_n"),
+                    ("Q", "NC"),
+                    ("Q_n", "disable"),
+                ],
+            )?,
+        );
+    }
     let div = match osc_row["settings"]["DIV"].as_str()? {
         "V+" => "3V3",
         "open" => "NC",

@@ -1,0 +1,34 @@
+
+input.elf:     file format elf32-littleriscv
+
+
+Disassembly of section .text:
+
+00000000 <_start>:
+   0:	00002337          	lui	x6,0x2
+   4:	001003b7          	lui	x7,0x100
+   8:	0013d393          	srli	x7,x7,0x1
+   c:	fff3c593          	not	x11,x7
+  10:	00000413          	li	x8,0
+  14:	00100493          	li	x9,1
+  18:	00038c13          	mv	x24,x7
+
+0000001c <poll>:
+  1c:	000a8293          	mv	x5,x21
+  20:	0062f2b3          	and	x5,x5,x6
+  24:	fe828ce3          	beq	x5,x8,1c <poll>
+  28:	00028413          	mv	x8,x5
+  2c:	00028863          	beqz	x5,3c <publish>
+  30:	00348493          	addi	x9,x9,3
+  34:	0074f493          	andi	x9,x9,7
+  38:	fe5ff06f          	j	1c <poll>
+
+0000003c <publish>:
+  3c:	0024f513          	andi	x10,x9,2
+  40:	00050663          	beqz	x10,4c <low>
+  44:	00038b13          	mv	x22,x7
+  48:	fd5ff06f          	j	1c <poll>
+
+0000004c <low>:
+  4c:	00058b93          	mv	x23,x11
+  50:	fcdff06f          	j	1c <poll>

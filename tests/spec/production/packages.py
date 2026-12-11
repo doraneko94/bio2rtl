@@ -17,7 +17,7 @@ def compare_digit(name, net, bus, drive):
         drive(name(co),f"({a} == {b}) ? {net(ci)} : ({a} {op} {b})")
 
 
-def miter(packages, mutate, state_width, publication_fault=False, aliases=None):
+def miter(packages, mutate, state_width, publication_fault=False, aliases=None, event_bank=None, restoration=None, physical_ports=False):
     top = ["module m(input clk, rst, input [31:0] x, output ok);",
            f"wire [{state_width-1}:0] ref_state; wire [31:0] expected,oe; bio_sampled ref0(clk,rst,1'b1,x,expected,oe,ref_state);",
            "reg initialized=0; always @(posedge clk) if (rst) initialized <= 1; reg active; always @(posedge clk) active <= !rst;"]
@@ -135,6 +135,14 @@ def miter(packages, mutate, state_width, publication_fault=False, aliases=None):
         else:
             raise ValueError(part)
     assert checks and (not mutate or changed)
+    if physical_ports:
+        top[:3]=["module pin_board(input clk,rst,input [31:0] x,output [31:0] data,oe);"]
+        ports=dict(checks)
+        for b in range(32):
+            enable=ports.get(b,"1'b0")
+            value=f"n_GPIO{b}" if b in ports else "1'b0"
+            top.append(f"assign oe[{b}]={enable}; assign data[{b}]={value};")
+        return "\n".join(top+["endmodule"])
     mask = sum(1 << b for b, _ in checks)
     terms = [f"(!active || (oe & ~32'h{mask:08x}) == 0)"]
     if not any(u["part"] in ("SN74LVC1G125","SN74LVC1G07") for u in packages):
@@ -145,14 +153,36 @@ def miter(packages, mutate, state_width, publication_fault=False, aliases=None):
         lane = re.fullmatch(r"state(\d+)b(\d+)",signal)
         if lane:
             bit = 32*int(lane[1])+int(lane[2])
-            terms.append(f"(n_{signal} == ref_state[{bit}])")
+            flip=int(restoration is not None and int(lane[1])==restoration["kept"] and bool(restoration["kept_reset_xor"]>>int(lane[2])&1))
+            terms.append(f"(n_{signal} == (ref_state[{bit}] ^ 1'b{flip}))")
+    if restoration:
+        kept,removed=restoration["kept"],restoration["removed"]
+        pins=[];mask=restoration["variable_mask"]
+        for b in reversed(range(mask.bit_length())):
+            key=f"state{kept}b{b}"
+            physical=(aliases or {}).get(key,key)
+            assert physical in driven
+            pins.append(get(physical))
+        restored="({"+",".join(pins)+"} ^ 32'd"+str(restoration["kept_reset_xor"])+")"
+        terms.append(f"((({restored} + 32'd{restoration['offset']}) ^ ref_state[{32*removed}+:32]) & 32'd{mask}) == 0")
     for alias,owner in (aliases or {}).items():
         lane=re.fullmatch(r"state(\d+)b(\d+)",alias)
         assert lane and alias not in driven and owner in driven
         bit=32*int(lane[1])+int(lane[2])
         terms.append(f"({get(owner)} == ref_state[{bit}])")
+    if event_bank:
+        for row in event_bank:
+            for b in range(32):
+                q=f"state{row['word']}b{b}"
+                k=32*row['word']+b
+                if row['variable_mask'] >> b & 1:
+                    assert q in driven or q in (aliases or {}), q
+                else:
+                    terms.append(f"(ref_state[{k}] == 0)")
+        terms[0]=f"(oe & ~32'h{mask:08x}) == 0"
     for bit, enable in checks:
-        terms.append(f"(({enable}) == (active && oe[{bit}]) && (!({enable}) || n_GPIO{bit} == expected[{bit}]))")
+        visible=f"oe[{bit}]" if event_bank else f"(active && oe[{bit}])"
+        terms.append(f"(({enable}) == {visible} && (!({enable}) || n_GPIO{bit} == expected[{bit}]))")
     top.append("assign ok = !initialized || (" + " && ".join(terms) + "); endmodule")
     return "\n".join(top)+"\n"
 
@@ -163,7 +193,7 @@ def main():
     a = p.parse_args()
     for case in a.reports:
         cfgs = json.loads((case/"report.json").read_text())["allocation"]["configurations"]
-        options = [c for c in cfgs if c.get("external_components") and c.get("logical_scope")]
+        options = [c for c in cfgs if c.get("external_components") and c.get("logical_scope") and not c.get("event_bank")]
         assert options
         refpath=case/"sampled-circuits.sv"
         reference=(refpath.read_text() if refpath.exists() else
@@ -193,9 +223,11 @@ def main():
                 if c.get("integrated_state_cells") is not None: stem += "-integrated"
                 if c["implementation"].startswith("Synchronous counter"): stem += "-counter"
                 if c.get("timing_variant"): stem += "-buffered"
+                if c.get("quality_alternative"): stem += "-factored"
+                if c.get("state_restoration"): stem += "-restored"
                 if c["implementation"].startswith("Shift register with"): stem += "-shift"
                 (case/f"{stem}.sv").write_text(miter(c["assignments"], mutant,width,
-                    publication_fault="integrated_state_cells" in c, aliases=c.get("shared_registers")))
+                    publication_fault="integrated_state_cells" in c, aliases=c.get("shared_registers"),restoration=c.get("state_restoration")))
                 run = (f"-seq 10 -falsify -dump_vcd {stem}.vcd" if mutant else
                        "-seq 4 -tempinduct -maxsteps 12 -verify")
                 script = f"read_verilog -sv package-reference.sv {stem}.sv; prep -top m -flatten; check -assert; sat {run} -set-at 1 rst 1 -prove ok 1 -show x"
@@ -203,7 +235,7 @@ def main():
                 (case/f"{stem}.log").write_bytes(output.stdout)
                 assert output.returncode == 0 and (b"FAIL" if mutant else b"SUCCESS") in output.stdout, output.stdout[-2000:]
         # Reverse the external reset polarity at the numbered storage packages.
-        netlist=miter(options[0]["assignments"], False, width)
+        netlist=miter(options[0]["assignments"], False, width,aliases=options[0].get("shared_registers"),restoration=options[0].get("state_restoration"))
         assert "rst ? 1'b0 :" in netlist
         (case/"reset-mutant.sv").write_text(netlist.replace("rst ? 1'b0 :", "!rst ? 1'b0 :"))
         script=("read_verilog -sv package-reference.sv reset-mutant.sv; prep -top m -flatten; "

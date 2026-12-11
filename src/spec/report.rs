@@ -356,13 +356,16 @@ fn parts(c: &Value) -> String {
         .join(", ")
 }
 /// A row connects a symbolic write enable and shared data nets to one old-Q bank.
-fn event_diagram(net: &Value, pads: &Value) -> Option<String> {
+fn event_diagram(net: &Value, pads: &Value, board: Option<&Value>) -> Option<String> {
     let registers = net["registers"].as_object()?;
     let detectors = net["scheduler_circuit"]["detect"].as_object()?;
     let drivers: Vec<_> = rows(&pads["pads"])
         .filter(|p| rows(&p["packages"]).next().is_some())
         .collect();
-    let height = 155 + 38 * registers.len() + 24 * (detectors.len() + drivers.len());
+    let height = 155
+        + usize::from(board.is_some()) * 27
+        + 38 * registers.len()
+        + 24 * (detectors.len() + drivers.len());
     let mut svg = format!(
         "<svg xmlns='http://www.w3.org/2000/svg' width='920' height='{height}' viewBox='0 0 920 {height}' font-family='system-ui' font-size='13' role='img'><title>Qualified-event controller and datapath</title><rect width='100%' height='100%' fill='white'/><g fill='#193d38'><text x='12' y='22' font-size='17'>Qualified-event controller and datapath</text><text x='12' y='49'>Event / predicate decision outputs</text><text x='310' y='49'>Word data sources</text><text x='602' y='49'>Parallel state bank</text>"
     );
@@ -441,16 +444,21 @@ fn event_diagram(net: &Value, pads: &Value) -> Option<String> {
         )
         .ok()?;
     }
+    if let Some(cfg) = board {
+        y += 27;
+        write!(svg,"<text x='12' y='{y}'>Common rising sample clock · {} packages · {} variable state bits · {} combinational levels · physical timing {}</text>",cfg["chip_count"],cfg["fabric_metrics"]["stored_variable_lanes"],cfg["fabric_metrics"]["combinational_package_levels"],esc(&label(&cfg["event_contract"]["physical_timing"]))).ok()?;
+    }
     svg.push_str("</g></svg>");
     Some(svg)
 }
 
 pub(super) fn write(dir: &Path, mut r: Value, inline: Option<&Path>) -> Result<()> {
     r["architecture"] = architecture::extract(&r["functions"]);
-    if let Some(rel) = r["functions"]["evidence"].get("event_relation") {
-        r["architecture"]["fsmd"] = super::fsmd::extract(rel).unwrap_or_else(|err|
-            json!({"status":"UNSUPPORTED","reason":err.to_string(),"scope":"Original qualified-event transfers remain in functions.evidence.event_relation."})
-        );
+    if let Some(controller) = r["allocation"]
+        .as_object_mut()
+        .and_then(|o| o.remove("event_controller"))
+    {
+        r["architecture"]["fsmd"] = controller;
     }
     r["placements"] = architecture::placements(&r["allocation"]);
     let a = &r["architecture"];
@@ -484,7 +492,11 @@ pub(super) fn write(dir: &Path, mut r: Value, inline: Option<&Path>) -> Result<(
         )?;
     }
     let mut drawing = drawing;
-    if let Some(svg) = event_diagram(&a["fsmd"], &r["allocation"]["event_pad_interface"]) {
+    if let Some(svg) = event_diagram(
+        &a["fsmd"],
+        &r["allocation"]["event_pad_interface"],
+        rows(&r["allocation"]["configurations"]).find(|c| c["event_bank"].is_array()),
+    ) {
         html.push_str("<p>Guard IDs address the shared decision graph. Data IDs address word operations on old state. Simultaneous transfers commit together.</p><details><summary>Controller equations, data ports and pad drivers</summary><pre>");
         html.push_str(&data(&a["fsmd"]));
         html.push_str(&data(&r["allocation"]["event_pad_interface"]));
@@ -653,6 +665,20 @@ pub(super) fn write(dir: &Path, mut r: Value, inline: Option<&Path>) -> Result<(
                 esc(&label(&entry["scope"])),
                 data(&c["assignments"])
             )?;
+            if let Some(contract) = c.get("event_contract") {
+                write!(
+                    html,
+                    "<h4>Common-clock input and publication contract</h4><pre>{}</pre>",
+                    data(contract)
+                )?;
+            }
+            if let Some(restored) = c.get("state_restoration") {
+                write!(
+                    html,
+                    "<h4>Reconstructed register</h4><pre>{}</pre>",
+                    data(restored)
+                )?;
+            }
             if let Some(ports) = c.get("event_predicate_ports") {
                 write!(
                     html,
@@ -668,6 +694,12 @@ pub(super) fn write(dir: &Path, mut r: Value, inline: Option<&Path>) -> Result<(
                     c["fabric_metrics"]["combinational_package_levels"],
                     c["fabric_metrics"]["used_gate_or_mux_channels"],
                     c["fabric_metrics"]["unused_gate_or_mux_channels"]
+                )?;
+                write!(
+                    html,
+                    "<details><summary>Structural path, physical resources and catalog timing</summary><pre>{}</pre><pre>{}</pre></details>",
+                    data(&c["fabric_metrics"]),
+                    data(&c["package_paths"])
                 )?;
                 html.push_str("<details><summary>Combinational regions and shared word buses</summary><table><tr><th>Region</th><th>State D owner</th><th>Imported word nets</th><th>Local words</th></tr>");
                 for (i, z) in regions.iter().enumerate() {

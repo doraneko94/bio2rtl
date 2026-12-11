@@ -18,6 +18,9 @@ struct Cell {
     expansion: Option<Value>,
     state: Option<String>,
     low_mask: Option<String>,
+    half_ulp: Option<[String; 2]>,
+    #[serde(default)]
+    boolean_parameters: Vec<String>,
     #[serde(default)]
     bit_ports: Vec<String>,
     #[serde(default)]
@@ -260,9 +263,16 @@ pub(super) fn recognize(s: &mut Sample, c: &Circuits, existing: &mut Vec<Value>)
                 if cell
                     .bit_ports
                     .iter()
+                    .chain(&cell.boolean_parameters)
                     .any(|p| (c.nets[&pins[p]].variable_mask | c.nets[&pins[p]].fixed_ones) > 1)
                 {
                     continue;
+                }
+                if let Some([bias, shift]) = &cell.half_ulp {
+                    let amount = c.nets[&pins[shift]].fixed_ones & 31;
+                    if amount == 0 || c.nets[&pins[bias]].fixed_ones != 1 << (amount - 1) {
+                        continue;
+                    }
                 }
                 if cell.low_mask.iter().any(|p| {
                     c.nets[&pins[p]]
@@ -342,6 +352,42 @@ pub(super) fn recognize(s: &mut Sample, c: &Circuits, existing: &mut Vec<Value>)
     }
     matches.extend(boolean_cuts(s, c));
     existing.extend(matches);
+    // A projected output cone cannot certify unobserved high state bits.
+    // Check full-word D and seed on this event boundary before stating a
+    // smaller state capacity. The original operator buses remain available.
+    for reg in c.storage.iter().filter(|r| {
+        r.role == "internal"
+            && r.retained_mask == u32::MAX
+            && r.variable_mask == u32::MAX
+            && c.nets[&r.d].variable_mask == u32::MAX
+    }) {
+        let mut ceilings: BTreeSet<u32> = (1..=16).map(|n| (1 << n) - 1).collect();
+        for id in super::groups::cone(c, reg.d, &[])
+            .iter()
+            .flat_map(|id| c.nets[id].inputs.iter().copied())
+        {
+            if let Some(k) = c.nets[&id].value.filter(|_| c.nets[&id].op == "literal") {
+                ceilings.extend(
+                    [k, k.wrapping_sub(1), !k]
+                        .into_iter()
+                        .filter(|v| *v <= 65535),
+                );
+            }
+        }
+        if let Some(hi) = s.inductive_ceiling(reg.word, &ceilings) {
+            for g in existing.iter_mut().filter(|g| {
+                g["root"] == reg.d
+                    && g["width_bits"] == 32
+                    && g["parameters"]["state_word"] == reg.word
+            }) {
+                g["parameters"]["initialized_state_ceiling"] = hi.into();
+                g["parameters"]["state_range_proof"] = json!(
+                    "Seed and full 32-bit unsigned D checked under Q <= ceiling for every allowed input at this transfer boundary."
+                );
+                g["width_bits"] = (32 - hi.leading_zeros()).max(1).into();
+            }
+        }
+    }
     select_cover(c, existing, true);
 }
 

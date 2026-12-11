@@ -10,6 +10,7 @@ pub(crate) mod functions;
 mod protocol;
 mod retirement;
 pub(crate) mod sampled;
+mod wait_phase;
 use super::{Action, Block, Expr, Graph, Operand, Result, evaluate, machine, successors};
 use crate::disassembly::Disassembly;
 use clap::Parser;

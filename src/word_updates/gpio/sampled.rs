@@ -177,7 +177,7 @@ pub(crate) fn wait_profile(dis: &crate::disassembly::Disassembly) -> Option<Valu
         })
         .collect();
     Some(
-        json!({"retirement_graph":retired,"wait_transition":"Without a qualifying enabled edge and completed fetch, the pending instruction can stutter at the same PC while GPIO can change.",
+        json!({"registered_fetch":super::wait_phase::analysis(),"retirement_graph":retired,"wait_transition":"Without a qualifying enabled edge and completed fetch, the pending instruction can stutter at the same PC while GPIO can change.",
         "functional_update":"One abstract state transition spans two successive retired reads; follow retired_successors for conditional pad writes. A pad snapshot on Quantum can precede the next retirement.",
         "liveness":"UNKNOWN","start_gpio_read_pc":read,"explicit_wait_sites":p.barriers,
         "implicit_sites_on_recurrence":implicit,"wait_instruction_visits_between_retired_reads":bounds[&read],

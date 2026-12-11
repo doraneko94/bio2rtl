@@ -5,7 +5,7 @@ use serde::Serialize;
 use std::collections::{BTreeMap, BTreeSet};
 use std::fmt::Write;
 
-#[derive(Serialize)]
+#[derive(Clone, Serialize)]
 pub(crate) struct Net {
     pub op: &'static str,
     pub inputs: Vec<usize>,
@@ -16,7 +16,7 @@ pub(crate) struct Net {
     pub kind: &'static str,
     pub operand_widths: Vec<u32>,
 }
-#[derive(Serialize)]
+#[derive(Clone, Serialize)]
 pub(crate) struct Storage {
     pub word: usize,
     pub d: usize,
@@ -37,7 +37,7 @@ pub(crate) struct Storage {
     pub reload: Option<(usize, bool, usize, u32)>,
     pub feedback: Option<&'static str>,
 }
-#[derive(Serialize)]
+#[derive(Clone, Serialize)]
 pub(crate) struct Circuits {
     pub groups: Vec<serde_json::Value>,
     pub parallel_capture: Option<ParallelCapture>,
@@ -49,7 +49,7 @@ pub(crate) struct Circuits {
 }
 /// Bits are ordered by ascending driven BIO pin. The common trigger and
 /// all data inputs are sampled together before publishing the previous value.
-#[derive(Serialize)]
+#[derive(Clone, Serialize)]
 pub(crate) struct ParallelCapture {
     pub trigger: u8,
     pub edge: &'static str,
