@@ -159,7 +159,19 @@ for part in ('STM32G031K8','AVR32DA28'):
     print(part,'two hardware compare channels and initialized waveform passed')
 
 for width in (32,64):
-    c=next(c for c in report('word'+str(width))['allocation']['configurations']
+    data=report('word'+str(width))
+    if width==64:
+        # Eight dual counters plus the clock, input sampler and publication
+        # exceed the practical whole-assembly limit. The archived test replays that board.
+        assert all(p['packages']<10 for p in data['semiconductor_selection']['specialist_ics'])
+        assert not any(c['devices'].get('SN74LV393A')==8 and c['status']=='CONDITIONAL MATCH'
+                       for c in data['allocation']['configurations'])
+        assert any(f['width']==64 for f in data['functions']['features'].values())
+        assert any(m['part']=='RP2040' and m['status']=='CONDITIONAL'
+                   for m in data['semiconductor_selection']['microcontrollers'])
+        print(width,'retained width and CPU alternative checked')
+        continue
+    c=next(c for c in data['allocation']['configurations']
            if c['devices'].get('SN74LV393A')==width//8 and c['status']=='CONDITIONAL MATCH')
     rows=[a for a in c['assignments'] if 'channel' in a]
     assert len(rows)==width//4
@@ -312,16 +324,27 @@ from itertools import product
 from collections import Counter
 for n in ('parallel','four','nine_workers'):
     a=report(n)['allocation']
-    fixed=[c for c in a['configurations'] if not c.get('implementation') and 'LTC6900' in c['devices']]
-    signatures=[]
+    fixed=[c for c in a['configurations'] if c.get('implementation')=='shared-clock register packages']
+    functions=report(n)['functions']['features'].values()
+    counter_count=sum(f['kind']=='counter' for f in functions)
+    published=sum(len(f['outputs']) for f in functions)
+    signatures={}
     for design in fixed:
         parts=[r['unit'].split('#')[0] for r in design['assignments'] if 'channel' in r]
-        signatures.append(tuple(sorted(parts)))
-        bill=Counter(parts)
-        for part,lanes in bill.items():
-            assert design['devices'][part]==(lanes+1)//2 if '393' in part else design['devices'][part]==lanes
+        signature=tuple(sorted(parts))
+        assert signature not in signatures
+        signatures[signature]=design['devices']
         assert (design['status']=='CONDITIONAL MATCH')==all('LV' in p for p in parts)
     types=['SN74HC161','SN74HC393','SN74LV161A','SN74LV393A']
-    oracle={tuple(sorted(x)) for x in product(types,repeat=len(signatures[0]))}
-    assert len(signatures)==len(oracle) and set(signatures)==oracle and not a['truncated']
-    print(n,'nodes',a['search_nodes'],'distinct complete counter assignments',len(oracle))
+    oracle={}
+    for parts in {tuple(sorted(x)) for x in product(types,repeat=counter_count)}:
+        # Each rising-edge 161 needs a complementary sampled falling edge.
+        # Phase feedback uses another single FF. Other D/Qs share 8-lane banks.
+        inverse=sum('161' in part for part in parts)
+        banks,tail=divmod(published+counter_count-inverse,8)
+        bill={p:(n+1)//2 if '393' in p else n for p,n in Counter(parts).items()}
+        bill.update(LTC6900=1,SN74LV273A=banks+int(tail>1),SN74LVC1G74=1+inverse+int(tail==1))
+        if sum(bill.values())<=9:
+            oracle[parts]=bill
+    assert signatures==oracle and not a['truncated'], n
+    print(n,'nodes',a['search_nodes'],'distinct small packed counter assignments',len(oracle))

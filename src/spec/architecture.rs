@@ -731,9 +731,8 @@ pub(super) fn placements(a: &Value) -> Value {
         let row = arr(&a["prototype_choices"])
             .find(|r| r["configuration_index"].as_u64() == Some(i as u64));
         let timing = row.map(|r| &r["selection_basis"]).and_then(Value::as_str);
-        let event_coverage = c["assessment"]["qualified_event_output_coverage"] == true;
         let tier = match () {
-            _ if (!event_coverage && c["assessment"]["initialized_output_coverage"] != true)
+            _ if c["assessment"]["initialized_output_coverage"] != true
                 || c["status"] == "NO MATCH" =>
             {
                 4
@@ -770,11 +769,6 @@ pub(super) fn placements(a: &Value) -> Value {
             "timing limitation",
             "partial or unverified coverage",
         ][tier];
-        let scope = if event_coverage {
-            "Complete on corresponding sample edges; physical timing unverified"
-        } else {
-            scope
-        };
         sets[usize::from(!devices.is_empty())].push((
             key,
             json!({"configuration":i,"scope":scope,"silicon":devices}),

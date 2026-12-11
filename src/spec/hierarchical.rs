@@ -132,7 +132,34 @@ fn bit(bus: &Bus, i: usize) -> String {
     bus.get(i).cloned().unwrap_or_else(|| rail(0))
 }
 
-pub(super) fn configuration(c: &Circuits, parts: &[Value]) -> Option<Value> {
+pub(super) fn configurations(c: &Circuits, parts: &[Value]) -> Vec<Value> {
+    let aggregate = bind_states(c, parts, None);
+    let covered: BTreeSet<_> = aggregate
+        .iter()
+        .flat_map(|plan| plan["cell_bindings"].as_array().into_iter().flatten())
+        .filter_map(|row| row["state_word"].as_u64())
+        .collect();
+    let omitted: BTreeSet<_> = c
+        .groups
+        .iter()
+        .map(|g| &g["parameters"])
+        .filter(|p| p["expansion"].is_array())
+        .filter_map(|p| p["state_word"].as_u64())
+        .filter(|w| !covered.contains(w))
+        .collect();
+    // A second state can fit on its own even if the joint assembly exceeded
+    // the package budget. Its sample/reset and publication remain open ports.
+    aggregate
+        .into_iter()
+        .chain(
+            omitted
+                .into_iter()
+                .filter_map(|word| bind_states(c, parts, Some(word))),
+        )
+        .collect()
+}
+
+fn bind_states(c: &Circuits, parts: &[Value], only: Option<u64>) -> Option<Value> {
     let device = |model: &str| {
         parts
             .iter()
@@ -149,7 +176,10 @@ pub(super) fn configuration(c: &Circuits, parts: &[Value]) -> Option<Value> {
         let Some(word) = p["state_word"].as_u64().map(|i| i as usize) else {
             continue;
         };
-        if !p["expansion"].is_array() || owners.contains(&word) {
+        if only.is_some_and(|w| w != word as u64)
+            || !p["expansion"].is_array()
+            || owners.contains(&word)
+        {
             continue;
         }
         let Some(st) = c.storage.iter().find(|r| {

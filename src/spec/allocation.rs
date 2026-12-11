@@ -598,7 +598,7 @@ pub(super) fn search(g: &FunctionGraph, clock: &Value, dir: &Path) -> Result<Val
     }
     if let Some(c) = &g.circuits {
         setups.extend(super::cover::configurations(c, parts, clock));
-        setups.extend(super::hierarchical::configuration(c, parts));
+        setups.extend(super::hierarchical::configurations(c, parts));
         setups.extend(super::logic_sites::configurations(c, parts));
     }
     for device in parts

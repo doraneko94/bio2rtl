@@ -86,7 +86,8 @@ def design(report, cfg):
 
 def verify(folder,yosys,mutate=False):
     r=json.loads((folder/"report.json").read_bytes())
-    cfg=next(c for c in r["allocation"]["configurations"] if c.get("cell_bindings"))
+    configs=[c for c in r["allocation"]["configurations"] if c.get("cell_bindings")]
+    assert configs
     def run(c,negative=False):
         try:
             source=design(r,c)
@@ -98,24 +99,25 @@ def verify(folder,yosys,mutate=False):
         result=subprocess.run([yosys,"-p",f"read_verilog expansion.v; prep -top top; check -assert; sat {mode} -prove ok 1"],
                               cwd=folder,stdout=subprocess.PIPE,stderr=subprocess.STDOUT)
         assert result.returncode==0 and (b"model found: FAIL" if negative else b"SUCCESS!") in result.stdout
-    run(cfg)
-    if mutate:
-        for kind in ("direction","cascade","width","reset","initial","load","owner"):
-            c=deepcopy(cfg)
-            rows=c["assignments"]
-            if kind=="owner": rows.append(rows[0])
-            elif kind=="width": next(a for a in rows if a.get("part")=="SN74LV273A")["pins"]["2"]="NC"
-            elif kind=="initial": c["cell_bindings"][0]["initial"]=1
-            elif kind=="reset": next(a for a in rows if a.get("part")=="SN74LV273A")["pins"]["1"]="3V3"
-            elif kind=="load":
-                p=next(a["pins"] for a in rows if a.get("part")=="SN74LV157A" and a["pins"]["1"]==c["cell_bindings"][0]["ports"]["load"][0]);p["1"]="GND"
-            else:
-                p=next(a["pins"] for a in rows if a.get("part")=="CD74HC85" and a["pins"]["2"]!="GND")
-                i,j=("5","7") if kind=="direction" else ("2","4")
-                p[i],p[j]=p[j],p[i]
-            run(c,True)
+    for cfg in configs:
         run(cfg)
-    return len(cfg["cell_bindings"])
+        if mutate:
+            for kind in ("direction","cascade","width","reset","initial","load","owner"):
+                c=deepcopy(cfg)
+                rows=c["assignments"]
+                if kind=="owner": rows.append(rows[0])
+                elif kind=="width": next(a for a in rows if a.get("part")=="SN74LV273A")["pins"]["2"]="NC"
+                elif kind=="initial": c["cell_bindings"][0]["initial"]=1
+                elif kind=="reset": next(a for a in rows if a.get("part")=="SN74LV273A")["pins"]["1"]="3V3"
+                elif kind=="load":
+                    p=next(a["pins"] for a in rows if a.get("part")=="SN74LV157A" and a["pins"]["1"]==c["cell_bindings"][0]["ports"]["load"][0]);p["1"]="GND"
+                else:
+                    p=next(a["pins"] for a in rows if a.get("part")=="CD74HC85" and a["pins"]["2"]!="GND")
+                    i,j=("5","7") if kind=="direction" else ("2","4")
+                    p[i],p[j]=p[j],p[i]
+                run(c,True)
+            run(cfg)
+    return sum(len(cfg["cell_bindings"]) for cfg in configs)
 
 
 if __name__=="__main__":
