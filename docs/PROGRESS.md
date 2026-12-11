@@ -1805,3 +1805,9 @@ All 152 Rust tests passed with all features and targets. Formatting, Clippy with
 ### Explicit Quantum wait on the stock APB simulator
 
 The independent research checkout measured 30 runs using the official JSON-command harness. The GPIO and nonce observers progress at 255 and 257 with the explicit read. Their controls progress at all five settings. Physical hardware is NOT_TESTED. [Observations, hardware procedure and issue draft](../research/quantum-wait/README.md)
+
+### Research branch — Quantum writes and explicit reads
+
+At research base df4f96d, five address-aligned FIFO probes separate no access, one write, two writes, one explicit read, and a write followed by a read. The register map defines x20 as write-only. On the pinned stock APB simulator all 90 documented writes in the B/C tests admitted a core edge on the first eligible Quantum pulse. At Q=256 two adjacent writes resumed on edges 280 and 536. A second build of the stock simulator reproduced the measured results. The 100-condition matrix includes address relocation, independent divider/core start phase, smaller divisors and a three-iteration loop.
+
+Reads produced a pre-access marker only at the even settings in this cohort. The same fetch and RAM handshake projection repeats over two complete divider periods in the Q=256 trace. The observation is finite. It supplies no silicon liveness proof. All 152 Rust tests passed on this research base, and five TR-1um designs retained all ten core/support counts and areas. [Measurements, actual signal paths and reproduction](../research/quantum-wait/README.md)
