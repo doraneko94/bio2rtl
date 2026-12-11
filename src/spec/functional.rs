@@ -1,5 +1,6 @@
 //! Library cuts over the existing word DAG. A pattern proposes a pin binding;
 //! the cell equation must independently reproduce the root's observable bits.
+mod actions;
 use super::*;
 use crate::word_updates::gpio::{
     cuts::Circuits,
@@ -350,11 +351,19 @@ pub(super) fn recognize(s: &mut Sample, c: &Circuits, existing: &mut Vec<Value>)
             }
         }
     }
+    for reg in c.storage.iter().filter(|r| r.role == "internal") {
+        if let Some(action) = actions::recognize(s, c, reg) {
+            matches.push(action);
+        }
+    }
     matches.extend(boolean_cuts(s, c));
     existing.extend(matches);
     // A projected output cone cannot certify unobserved high state bits.
     // Check full-word D and seed on this event boundary before stating a
     // smaller state capacity. The original operator buses remain available.
+    let mut proved = BTreeMap::new();
+    let mut certificates = Vec::new();
+    let mut unresolved = Vec::new();
     for reg in c.storage.iter().filter(|r| {
         r.role == "internal"
             && r.retained_mask == u32::MAX
@@ -374,20 +383,38 @@ pub(super) fn recognize(s: &mut Sample, c: &Circuits, existing: &mut Vec<Value>)
                 );
             }
         }
-        if let Some(hi) = s.inductive_ceiling(reg.word, &ceilings) {
-            for g in existing.iter_mut().filter(|g| {
-                g["root"] == reg.d
-                    && g["width_bits"] == 32
-                    && g["parameters"]["state_word"] == reg.word
-            }) {
-                g["parameters"]["initialized_state_ceiling"] = hi.into();
-                g["parameters"]["state_range_proof"] = json!(
-                    "Seed and full 32-bit unsigned D checked under Q <= ceiling for every allowed input at this transfer boundary."
-                );
-                g["width_bits"] = (32 - hi.leading_zeros()).max(1).into();
+        unresolved.push((reg, ceilings));
+    }
+    // Certificates from earlier iterations are established invariants. Never
+    // assume an as-yet-unproved companion bound to close a circular argument.
+    loop {
+        let previous = proved.len();
+        for (reg, ceilings) in &unresolved {
+            if proved.contains_key(&reg.word) {
+                continue;
+            }
+            if let Some(hi) = s.inductive_ceiling(reg.word, ceilings, &proved) {
+                certificates.push(json!({"word":reg.word,"maximum":hi,"initial":reg.initial,"assumes":proved,
+                "proof":"Unsigned full-word initialized bound, ROBDD closure on one simultaneous sample with unconstrained sampled GPIO."}));
+                proved.insert(reg.word, hi);
+                for g in existing.iter_mut().filter(|g| {
+                    g["root"] == reg.d
+                        && g["width_bits"] == 32
+                        && g["parameters"]["state_word"] == reg.word
+                }) {
+                    g["parameters"]["initialized_state_ceiling"] = hi.into();
+                    g["parameters"]["state_range_proof"] = json!(
+                        "Seed and full 32-bit unsigned D checked under Q <= ceiling for every allowed input at this transfer boundary."
+                    );
+                    g["width_bits"] = (32 - hi.leading_zeros()).max(1).into();
+                }
             }
         }
+        if proved.len() == previous {
+            break;
+        }
     }
+    s.transfer["initialized_state_bounds"] = json!(certificates);
     select_cover(c, existing, true);
 }
 

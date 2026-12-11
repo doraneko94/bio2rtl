@@ -438,6 +438,8 @@ pub(super) fn sampled(
     super::sample_bank::recognize(&mut s, &mut cuts, &triggers);
     let events = super::factored_events::regenerate(&mut s, &mut cuts, &triggers);
     cuts.groups = super::groups::recognize(&mut s, &cuts);
+    graph.evidence["word_transfer"]["initialized_state_bounds"] =
+        s.transfer["initialized_state_bounds"].take();
     if !events.is_empty() {
         let mut groups = std::mem::take(&mut cuts.groups);
         groups.extend(events);

@@ -208,6 +208,51 @@ pub(super) fn compare(g: &FunctionGraph, db: &[Value], direct: &[Value]) -> Vec<
                 .map(Vec::as_slice)
         })
         .unwrap_or(&[]);
+    for group in groups {
+        let p = &group["parameters"];
+        let has = |action: &str| {
+            p["actions"]
+                .as_array()
+                .is_some_and(|a| a.iter().any(|v| v == action))
+        };
+        let (model, width_field, implementation, conditions) = match group["kind"].as_str() {
+            Some("up_down_counter") | Some("guarded_counter")
+                if has("decrement") && (has("increment") || has("load")) =>
+            {
+                (
+                    "dual_clock_up_down_counter",
+                    "width",
+                    "Cascade CO_n to UP and BO_n to DOWN in order of increasing significance. Use only the required low Q outputs. Drive the other count clock high during each accepted pulse.",
+                    "The decoded guard and a hazard-free pulse generator are outside this binding. Qualify parallel load, asynchronous clear, cascade settling and registered pad publication separately.",
+                )
+            }
+            Some("parallel_load_shift_register") => (
+                "bidirectional_shift_register",
+                "lanes",
+                "Cascade the serial inputs and Q outputs in shift order. Clock the stages together; select parallel data for load, shift for an accepted step, and hold otherwise.",
+                "Supply data, mode decoding, initialization, any partial-stage wiring, and previous-value publication separately. Check setup/hold on the common clock.",
+            ),
+            _ => continue,
+        };
+        let Some(width) = group["width_bits"].as_u64().filter(|w| *w > 0) else {
+            continue;
+        };
+        for d in db
+            .iter()
+            .filter(|d| allocation::supply(d) && d["resource"]["model"] == model)
+        {
+            let r = &d["resource"];
+            let Some(lanes) = r[width_field].as_u64().filter(|n| *n > 0) else {
+                continue;
+            };
+            let count = width.div_ceil(lanes);
+            if count <= allocation::MAX_DISCRETE_PACKAGES {
+                offers.push(json!({"function":group["kind"],"root":group["root"],"part":d["part"],
+                    "packages":count,"width":width,"state_word":p["state_word"],"equation":p["equation"],"bindings":p["bindings"],
+                    "classification":"PARTIAL_IMPLEMENTATION","source":d["source"],"pins":r["pins"],"implementation":implementation,"conditions":conditions}));
+            }
+        }
+    }
     for group in groups.iter().filter(|g| g["kind"] == "serial_shift") {
         let p = &group["parameters"];
         let Some(width) = group["width_bits"]

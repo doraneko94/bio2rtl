@@ -30,7 +30,14 @@ impl Sample {
         &mut self,
         word: usize,
         candidates: &std::collections::BTreeSet<u32>,
+        proved_bounds: &std::collections::BTreeMap<usize, u32>,
     ) -> Option<u32> {
+        let mut premise = 1;
+        for (&r, &limit) in proved_bounds {
+            let outside = binary(&mut self.bdd, "ltu", bits(limit), self.current[r], 1).ok()?[0];
+            let inside = self.bdd.not(outside);
+            premise = self.bdd.and(premise, inside);
+        }
         for &hi in candidates {
             if self.bdd.len() > 160_000 {
                 break;
@@ -46,7 +53,8 @@ impl Sample {
             let outside = exceeds(&mut self.bdd, self.current[word])?;
             let leaves = exceeds(&mut self.bdd, self.next[word])?;
             let inside = self.bdd.not(outside);
-            if inside != 0 && self.bdd.and(inside, leaves) == 0 {
+            let reachable_box = self.bdd.and(premise, inside);
+            if reachable_box != 0 && self.bdd.and(reachable_box, leaves) == 0 {
                 return Some(hi);
             }
         }

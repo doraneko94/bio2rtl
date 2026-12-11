@@ -78,9 +78,14 @@ fn requirements(r: &Value) -> Value {
         }
         for s in rows(&c["storage"]) {
             let n = &c["nets"][s["d"].to_string()];
-            let kept = (s["retained_mask"].as_u64().unwrap_or(0)
+            let raw_kept = (s["retained_mask"].as_u64().unwrap_or(0)
                 & s["variable_mask"].as_u64().unwrap_or(0))
             .count_ones();
+            let bound = rows(&g["evidence"]["word_transfer"]["initialized_state_bounds"])
+                .find(|b| b["word"] == s["word"]);
+            let kept = bound
+                .and_then(|b| b["maximum"].as_u64())
+                .map_or(raw_kept, |hi| raw_kept.min(64 - hi.leading_zeros()));
             let span = 64
                 - (n["variable_mask"].as_u64().unwrap_or(0)
                     | n["fixed_ones"].as_u64().unwrap_or(0))
@@ -88,7 +93,7 @@ fn requirements(r: &Value) -> Value {
             if s["role"] == "internal" {
                 internal += u64::from(kept);
             }
-            state.push(json!({"word":s["word"],"role":s["role"],"retained_bits":kept,"d_expression_span_bits":span,"initial":s["initial"]}));
+            state.push(json!({"word":s["word"],"role":s["role"],"retained_bits":kept,"observable_variable_bits":raw_kept,"initialized_bound":bound,"d_expression_span_bits":span,"initial":s["initial"]}));
         }
     } else if let Some(regs) = r["architecture"]["fsmd"]["registers"].as_object() {
         for (id, s) in regs {
