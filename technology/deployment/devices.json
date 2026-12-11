@@ -742,6 +742,9 @@
   },
   {
     "part": "AVR32DA28",
+    "max_gpio": 23,
+    "max_gpio_source": "https://ww1.microchip.com/downloads/aemDocuments/documents/MCU08/ProductDocuments/DataSheets/AVR32DA28-32-48-Data-Sheet-DS40002228.pdf#page=3",
+    "input_only_gpio": ["PF6/RESET"],
     "target_bus": {"protocol": "i2c_target", "address_bits": 7, "unit": "TWI0", "pin_route": "PA2 (SDA), PA3 (SCL)", "source": "https://www.microchip.com/en-us/product/AVR32DA28"},
     "logic_sites": {
       "package":"SOIC28", "replicate_package":false,
@@ -779,6 +782,7 @@
       "clock_setup": "Set CLK_PER to 1 MHz, timer DIV1"
     },
     "sample_port": {
+      "additional_gpio_banks": {"PC": [0, 1, 2, 3], "PD": [0, 1, 2, 3, 4, 5, 6, 7], "PF": [0, 1]},
       "period_counts_max": 65536,
       "backend": "avr_tca",
       "clock_hz": 4000000,
@@ -822,6 +826,8 @@
   },
   {
     "part": "STM32G031K8",
+    "max_gpio": 29,
+    "max_gpio_source": "https://www.st.com/resource/en/datasheet/stm32g031k8.pdf#page=33",
     "target_bus": {"protocol": "i2c_target", "address_bits": 7, "unit": "I2C1", "pin_route": "PB7 (SDA), PB6 (SCL)", "source": "https://www.st.com/resource/en/datasheet/stm32g031k8.pdf"},
     "silicon": {"cores": 1, "architecture": "Cortex-M0+", "sram_bytes": 8192, "internal_flash_bytes": 65536},
     "alternate_service_clock": {"hz": 8000000, "setting": "HSI16/2 system clock, AHB/APB DIV1, TIM3 PSC=0"},
@@ -880,6 +886,7 @@
       }
     ],
     "sample_port": {
+      "additional_gpio_banks": {"PA": [8, 9, 10, 11, 12, 15], "PB": [0, 1, 2, 3, 4, 5, 6, 7, 8, 9], "PC": [6]},
       "period_counts_max": 65536,
       "backend": "stm32_tim3",
       "clock_hz": 16000000,
@@ -1372,7 +1379,8 @@
     ],
     "allocation_only": true,
     "resource": {
-      "model": "dual_preset_dff",
+      "model": "complementary_d_register",
+      "independent_preset": true,
       "lanes": 2,
       "edge": "rising",
       "package": "D SOIC-14",
@@ -1405,6 +1413,49 @@
         "VCC": 14
       },
       "reference": "SCLS094, pin functions and function table. PRE and CLR are asynchronous active-low inputs."
+    },
+    "class": "fixed-function"
+  },
+  {
+    "part": "SN74HC175",
+    "manufacturer": "Texas Instruments",
+    "source": "https://www.ti.com/lit/ds/symlink/sn74hc175.pdf",
+    "io_mv": [
+      2000,
+      6000
+    ],
+    "allocation_only": true,
+    "resource": {
+      "model": "complementary_d_register",
+      "lanes": 4,
+      "edge": "rising",
+      "independent_preset": false,
+      "package": "D SOIC-16",
+      "pins": {
+        "CLR_n": 1,
+        "D": [
+          4,
+          5,
+          12,
+          13
+        ],
+        "CLK": 9,
+        "Q": [
+          2,
+          7,
+          10,
+          15
+        ],
+        "Q_n": [
+          3,
+          6,
+          11,
+          14
+        ],
+        "GND": 8,
+        "VCC": 16
+      },
+      "reference": "SCLS299F, sections 5, 6 and 8. Common asynchronous active-low clear. Tie unused inputs to defined levels. No 3.3 V timing row."
     },
     "class": "fixed-function"
   }

@@ -2,7 +2,7 @@
 //! Units are target instructions, narrowed byte lanes on AVR and 32-bit words
 //! on Thumb. SRAM temporaries preserve sharing and simultaneous state updates.
 use super::*;
-use crate::word_updates::gpio::cuts::Net;
+use crate::word_updates::gpio::cuts::{Circuits, Net};
 
 struct Machine {
     bits: usize,
@@ -103,6 +103,55 @@ impl Machine {
             _ => return None,
         })
     }
+}
+
+/// In the word kernel, IDs are evaluated in dependency order. Results feeding
+/// a state write survive until the simultaneous commit. Source values live in
+/// the input snapshot, literal pool and old state bank accounted for separately.
+fn live_workspace(c: &Circuits) -> Option<usize> {
+    let ids = c.needed(&BTreeMap::new());
+    let temporary = |n: usize| !matches!(c.nets[&n].op, "previous" | "sample" | "literal");
+    let mut uses = BTreeMap::<usize, usize>::new();
+    for &id in &ids {
+        for &input in &c.nets[&id].inputs {
+            if input >= id {
+                return None;
+            }
+            *uses.entry(input).or_default() += 1;
+        }
+    }
+    for s in &c.storage {
+        *uses.entry(s.d).or_default() += 1;
+    }
+    let (mut live, mut peak) = (0, 0);
+    for id in ids {
+        if temporary(id) {
+            live += 1;
+            peak = peak.max(live);
+        }
+        for &input in &c.nets[&id].inputs {
+            let count = uses.get_mut(&input)?;
+            *count -= 1;
+            if *count == 0 && temporary(input) {
+                live -= 1;
+            }
+        }
+    }
+    Some(4 * peak)
+}
+
+pub(super) fn byte_service(d: &Value) -> Value {
+    let Some(m) = Machine::for_device(d) else {
+        return Value::Null;
+    };
+    // Cost one illustrative branch through a byte handler. Entry, preemption,
+    // hardware delays and START/STOP IRQs are outside this budget.
+    let body = m.memory(4, 3) + 8 * m.alu + 3 * m.branch;
+    json!({"clock_hz":m.hz,"body_cycles":body,"assumptions":"One interrupt per address/data byte. Four status, byte or state loads; three stores; eight ALU operations; three branches. ISR entry, exit, START/STOP, arbitration and preemption are extra.",
+          "scenarios":([100_000u64,400_000]).map(|hz|json!({"scl_hz":hz,"byte_period_ns":9_000_000_000u64/hz,
+             "cycles_per_nine_clocks":9*m.hz/hz,"body_load_fraction":body as f64*hz as f64/(9*m.hz) as f64,
+             "byte_interrupts_per_second":hz as f64/9.0})),
+          "scope":"Offered traffic examples. A target may have to ACK or fill its data register before the end of a byte. Interrupt entry, stretch tolerance and pad timings remain open."})
 }
 
 pub(super) fn estimate(g: &FunctionGraph, d: &Value, pins: &BTreeMap<usize, usize>) -> Value {
@@ -240,7 +289,11 @@ fn scheduled(
         "source":d["source"],"estimated_sample_ceiling_hz":hz / total as u64,
         "scope":"Alternate CPU and timer clock with the same service schedule and memory wait assumptions. Recompute the integer timer reload for each requested rate; pad timing remains open."}));
     Ok(
-        json!({"alternate_clock_scenario":alternate,"evidence":"OPERATION_ESTIMATE","instruction_fetch_scenario":fetch,"source":d["source"],"lowering":lowering,"operations":operations,"native_bits":m.bits,"workspace_bytes":scratch,"worker_code_reservation_bytes":worker_bytes,"worker_ram_reservation_bytes":ram_reservation,"worker_memory_fits":memory_fit,"memory_scope":"Excludes startup, stack and interrupts. RP executes the worker in SRAM and requires external boot storage.","clock_hz":m.hz,
+        json!({"alternate_clock_scenario":alternate,"live_word_temporary_bytes":live_workspace(circuits),"native_word_bank_bytes":4*circuits.storage.len(),
+        "memory_access_costs":{"read":m.read,"write":m.write,"alu":m.alu,"branch":m.branch,"operand_state_temporary_cycles":memory},
+        "external_flash_execution":(m.backend=="rp_pwm").then(||json!({"code_reservation_in_external_flash_bytes":worker_bytes,
+            "data_reservation_bytes":scratch,"sample_ceiling_hz":null,"scope":"Alternative XIP fetch. Requires compatible boot storage; cache misses and contention have not been costed."})),
+        "evidence":"OPERATION_ESTIMATE","instruction_fetch_scenario":fetch,"source":d["source"],"lowering":lowering,"operations":operations,"native_bits":m.bits,"workspace_bytes":scratch,"worker_code_reservation_bytes":worker_bytes,"worker_ram_reservation_bytes":ram_reservation,"worker_memory_fits":memory_fit,"memory_scope":"Excludes startup, stack and interrupts. RP executes the worker in SRAM and requires external boot storage.","clock_hz":m.hz,
         "cycles":{"operators_and_masks":compute,"operand_state_and_temporary_access":memory,"pin_mapping":wiring,"gpio_and_publication":gpio,"timer_poll_clear_and_rearm":polling},
         "estimated_period_cycles":total,"maximum_estimated_sampling_hz":memory_fit.then_some(m.hz/(total as u64)),"counts_range":[2,m.max_counts],"divider_range":[1,m.max_div],
         "conditions":"Straight-line SRAM-slot schedule. Each shared net is computed once; the prior sample is published first. Includes one missed poll, flag acknowledge and loop return. Dedicated core, interrupts disabled, no competing masters, modeled single-access waits only. Instruction scheduling, flag loss, clock phase, initial reachability and pad delays require separate checks.",

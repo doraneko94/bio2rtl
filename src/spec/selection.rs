@@ -108,7 +108,7 @@ fn requirements(r: &Value) -> Value {
     }
     json!({"input_pins":inputs,"output_pins":outputs,"known_gpio_count":inputs.union(&outputs).count(),
         "gpio_scope":if r["sampled_gpio"].is_object(){"fixed-direction observable cone"}else{"observed event, data and enable ports; additional unobserved inputs are open"},
-        "driven_pad_modes":pads,"bio_image_bytes":r["bio_image_bytes"],"state":state,
+        "driven_pad_modes":pads,"bio_image_bytes":r["bio_image_bytes"],"state":state,"packed_snapshot_bytes":{"input_once":inputs.len().div_ceil(8),"output_data_once":outputs.len().div_ceil(8),"scope":"One packed snapshot of each observed direction. Native alignment, output enable, double buffering and stack depend on the design."},
         "event_architectural_internal_width":(raw_internal>0).then_some(raw_internal),
         "event_variable_bits_including_gpio_and_history":masks.map(|m|m.values().filter_map(Value::as_u64).map(u64::count_ones).sum::<u32>()),
         "event_variable_masks":masks,"internal_state_bits":(!state.is_empty() && bounded).then_some(internal),"operations":operations,
@@ -172,8 +172,36 @@ fn product(r: &Value, req: &Value, d: &Value) -> Value {
         attempts.push(json!({"configuration_index":i,"method":c["implementation"].as_str().unwrap_or("Allocated peripheral channels"),"conditional":acceptable,
             "reason":reason.unwrap_or(if acceptable {"Assigned channels or scheduled update equations under the listed operating conditions"}else{"Service rate or sampling boundary is unresolved"}),
             "sample_ceiling_hz":rate,"cycles":model["estimated_period_cycles"],"clock_hz":model["clock_hz"],"workspace_bytes":model["workspace_bytes"],
-            "worker_code_reservation_bytes":model["worker_code_reservation_bytes"],"ram_reservation_bytes":model["worker_ram_reservation_bytes"],
+            "word_schedule_peak_temp_bytes":model["live_word_temporary_bytes"],"word_bank_bytes":model["native_word_bank_bytes"],
+            "memory_access_costs":model["memory_access_costs"],"external_flash_execution":model["external_flash_execution"],
+            "stack_bytes":null,"worker_code_reservation_bytes":model["worker_code_reservation_bytes"],"ram_reservation_bytes":model["worker_ram_reservation_bytes"],
             "unassigned":c["unassigned"],"conditions":model.get("conditions").unwrap_or(&c["conditions"]),"performance_basis":choice.map(|p|&p["timing_basis"])}));
+    }
+    if let (Some(port), Some(banks), Some(count)) = (
+        d["modeled_gpio_port_pins"].as_array(),
+        d["gpio_banks"].as_object(),
+        pins,
+    ) && count > port.len() as u64
+        && r["sampled_gpio"].is_object()
+        && r["functions"]["circuits"]["nets"].is_object()
+    {
+        let pads = (0..port.len())
+            .map(|i| format!("PA{i}"))
+            .chain(banks.iter().flat_map(|(bank, bits)| {
+                rows(bits)
+                    .filter_map(Value::as_u64)
+                    .map(move |i| format!("{bank}{i}"))
+            }))
+            .collect::<Vec<_>>();
+        let required: BTreeSet<_> = rows(&req["input_pins"])
+            .chain(rows(&req["output_pins"]))
+            .filter_map(Value::as_u64)
+            .collect();
+        if required.len() == count as usize && required.len() <= pads.len() {
+            attempts.push(json!({"method":"CPU on multiple GPIO banks","conditional":false,"design_candidate":true,
+                "pin_assignment":required.iter().zip(&pads).map(|(bio,pin)|json!({"bio":bio,"pad":pin})).collect::<Vec<_>>(),
+                "reason":"Package routes exist for the fixed-direction transfer. Take one snapshot per input bank and publish one masked update per output bank. Validate inter-bank skew, RAM, service deadline and timer grid before substitution.","sample_ceiling_hz":null}));
+        }
     }
     let bus = &d["target_bus"];
     if let Some(features) = r["functions"]["features"].as_object()
@@ -187,7 +215,7 @@ fn product(r: &Value, req: &Value, d: &Value) -> Value {
         && f["evidence"]["register_probes"].is_array()
     {
         attempts.push(json!({"method":"Hardware I2C target with CPU register service","conditional":false,"design_candidate":true,
-            "unit":bus["unit"],"route":bus["pin_route"],"properties":f["evidence"]["properties"],"source":bus["source"],
+            "byte_service_estimate":d["byte_service"],"unit":bus["unit"],"route":bus["pin_route"],"properties":f["evidence"]["properties"],"source":bus["source"],
             "reason":"Programmable 7-bit target address. The CPU must implement selector retention across repeated START, reset values, input reads, output data and direction. Verify ACK/NACK sequence, interrupt latency, clock stretching and pull-ups at the required bus rate."}));
     }
     let limits = &d["io_mv"];
@@ -197,6 +225,11 @@ fn product(r: &Value, req: &Value, d: &Value) -> Value {
         .is_some_and(|(n, max)| n > max)
     {
         Some("Required pads exceed the package GPIO count")
+    } else if d["max_gpio"].as_u64().is_some_and(|total| {
+        rows(&req["output_pins"]).count() as u64
+            > total.saturating_sub(rows(&d["input_only_gpio"]).count() as u64)
+    }) {
+        Some("Required outputs exceed the output-capable package pads")
     } else if limits[0]
         .as_u64()
         .zip(limits[1].as_u64())
@@ -217,7 +250,7 @@ fn product(r: &Value, req: &Value, d: &Value) -> Value {
     } else {
         "UNDETERMINED"
     };
-    json!({"part":part,"specifications":d["silicon"],"gpio_capacity":d["max_gpio"],"modeled_port_pins":d["modeled_gpio_port_pins"],
+    json!({"part":part,"specifications":d["silicon"],"gpio_capacity":d["max_gpio"],"gpio_capacity_source":d.get("max_gpio_source").filter(|v|!v.is_null()).unwrap_or(&d["source"]),"input_only_gpio":d["input_only_gpio"],"modeled_port_pins":d["modeled_gpio_port_pins"],
         "io_mv":limits,"source":d["source"],"ram_bytes":ram,"status":status,"reason":fail,
         "preferred":if fail.is_none(){best.or(design)}else{None},"attempts":attempts,
         "qualification":"Physical service timing, reset-to-first-operation behavior and electrical performance require separate checks."})
@@ -304,6 +337,16 @@ mod tests {
         assert_eq!(assess(&r), "CONDITIONAL");
         assert_eq!(
             product(&r, &json!({"known_gpio_count":5}), &d)["status"],
+            "INSUFFICIENT"
+        );
+        let mut input_only = d.clone();
+        input_only["input_only_gpio"] = json!(["RESET"]);
+        assert_eq!(
+            product(
+                &r,
+                &json!({"known_gpio_count":4, "output_pins":[0,1,2,3]}),
+                &input_only
+            )["status"],
             "INSUFFICIENT"
         );
         for (pointer, value) in [

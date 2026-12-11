@@ -44,7 +44,7 @@ fn divider(props: &Value, dev: &Value) -> Option<Value> {
               "required_change":if direct {None} else {Some("Change the receiver's phase/startup contract. Clearing this counter establishes count zero.")}}),
             )
         }
-        "dual_preset_dff" => {
+        "complementary_d_register" => {
             // Johnson ring with common clock. A publication FF samples the old tap when
             // the required startup level differs from the corresponding ring phase.
             let n = cycle.len() / 2;
@@ -56,29 +56,33 @@ fn divider(props: &Value, dev: &Value) -> Option<Value> {
             let advance = |s: usize| ((s << 1) | (1 ^ (s >> (n - 1)))) & mask;
             let mut seed = 0;
             let mut witness = None;
-            for publish in [false, true] {
+            let preset = r["independent_preset"] == true;
+            'search: for publish in [false, true] {
                 for _ in 0..cycle.len() {
                     let initial = seed;
-                    let mut s = initial;
                     seed = advance(seed);
-                    if !publish && (s & 1) as u64 != reset {
+                    if !preset && (initial != 0 || publish && reset != 0) {
                         continue;
                     }
-                    let matches = cycle.iter().all(|&want| {
-                        let old = s;
-                        s = advance(s);
-                        b'0' + ((if publish { old } else { s }) & 1) as u8 == want
-                    });
-                    if matches && s == initial {
-                        witness = Some((initial, publish));
-                        break;
+                    for invert in [false, true] {
+                        let tap = |s: usize| (s & 1) ^ usize::from(invert);
+                        if !publish && tap(initial) as u64 != reset {
+                            continue;
+                        }
+                        let mut s = initial;
+                        let matches = cycle.iter().all(|&want| {
+                            let old = s;
+                            s = advance(s);
+                            b'0' + tap(if publish { old } else { s }) as u8 == want
+                        });
+                        if matches && s == initial {
+                            witness = Some((initial, publish, invert));
+                            break 'search;
+                        }
                     }
                 }
-                if witness.is_some() {
-                    break;
-                }
             }
-            let (initial, publish) = witness?;
+            let (initial, publish, invert) = witness?;
             let count = (n + usize::from(publish)).div_ceil(lanes);
             if count > allocation::MAX_DISCRETE_PACKAGES as usize {
                 return None;
@@ -92,8 +96,9 @@ fn divider(props: &Value, dev: &Value) -> Option<Value> {
                 count,
                 json!({"stages":n,"initial_ring_bits_lsb_first":(0..n).map(|i|(initial>>i)&1).collect::<Vec<_>>(),
                  "clock":"All CLK pins receive the same input rising edge.","ring":"D[0] = /Q[last]; D[i] = Q[i-1].",
-                 "publication":if publish {"Additional D = old Q[0]; use this flip-flop's Q."}else{"Use Q[0] directly."},
-                 "reset_output":reset,"initialization":"Use PRE_n for stored ones and CLR_n for zeros. Keep the other asynchronous input inactive and release reset before the first edge.",
+                 "tap_pin_role":if invert {"Q_n"}else{"Q"},"registered_output":publish,
+                 "publication":if publish {"Connect stage 0's selected tap to the extra D input. Publish the extra flip-flop's Q."}else{"Publish the selected stage 0 tap directly."},
+                 "reset_output":reset,"initialization":if preset {"Use PRE_n for stored ones and CLR_n for zeros. Keep the other asynchronous input inactive and release before the first edge."} else {"Clear all stages together. Release CLR_n before the first active edge; tie unused D inputs low."},
                  "package_pin_roles":r["pins"]}),
             )
         }
@@ -105,10 +110,66 @@ fn divider(props: &Value, dev: &Value) -> Option<Value> {
     )
 }
 
+/// A counter and one decoded pair of taps can supply a registered phase
+/// output. Compare one full counter period, including the wrap back to zero.
+fn registered_taps(props: &Value, counter: &Value, db: &[Value]) -> Option<Value> {
+    let resource = &counter["resource"];
+    let cycle = props["cycle"].as_str()?.as_bytes();
+    if resource["model"] != "binary_counter"
+        || resource["edge"] != "rising"
+        || props["active_edge"] != resource["edge"]
+        || props["prefix"] != ""
+        || !cycle.len().is_power_of_two()
+        || cycle.len() < 4
+    {
+        return None;
+    }
+    let high = cycle.len().ilog2() - 1;
+    if u64::from(high) >= resource["width"].as_u64()? {
+        return None;
+    }
+    let xor = db.iter().filter(|p| allocation::supply(p)).find(|p| {
+        p["logic_sites"]["fixed_truth"] == 6
+            && p["logic_sites"]["sites"][0]["inputs"]
+                .as_array()
+                .is_some_and(|s| s.len() == 2)
+    })?;
+    let ff = db
+        .iter()
+        .find(|p| allocation::supply(p) && p["resource"]["model"] == "sample_or_toggle")?;
+    let reset = props["reset_output"].as_u64().filter(|&b| b <= 1)?;
+    for low in 0..high {
+        for invert in [false, true] {
+            if cycle.iter().enumerate().all(|(old, &v)| {
+                ((((old >> low) ^ (old >> high) ^ usize::from(invert)) & 1) as u8 + b'0') == v
+            }) {
+                return Some(
+                    json!({"part":counter["part"],"packages":3,"classification":"ASSISTED_MATCH",
+                   "devices":[counter["part"],xor["part"],ff["part"]],"required":props,
+                   "implementation":{"counter":resource["settings"],"counter_reset":resource["reset"],
+                    "tap_bits_lsb_zero":[low,high],"xor_inputs_and_output":xor["logic_sites"]["sites"][0],
+                    "publication":"Clock the counter and D flip-flop together. Connect the two old counter taps to XOR and XOR to D.",
+                    "output_pin":ff["resource"]["pins"][if invert {"Q_n"}else{"Q"}],
+                    "ff_initial_q":reset^u64::from(invert),"ff_pins":ff["resource"]["pins"]},
+                   "source":[counter["source"],xor["source"],ff["source"]],"conditions":EDGE_CONDITIONS,
+                   "scope":"Counting from clear. The observable taps repeat every complete accepted edge period. All initialized levels were compared; check counter through XOR to D setup and hold."}),
+                );
+            }
+        }
+    }
+    None
+}
+
 pub(super) fn compare(g: &FunctionGraph, db: &[Value], direct: &[Value]) -> Vec<Value> {
     let mut offers = Vec::new();
     for (id, f) in &g.features {
         for d in db.iter().filter(|d| allocation::supply(d)) {
+            if f.evidence["family"] == "edge-sequence"
+                && let Some(mut v) = registered_taps(&f.evidence["properties"], d, db)
+            {
+                v["function"] = json!(id);
+                offers.push(v);
+            }
             if f.evidence["family"] == "edge-sequence"
                 && let Some(mut v) = divider(&f.evidence["properties"], d)
             {
@@ -202,6 +263,18 @@ pub(super) fn compare(g: &FunctionGraph, db: &[Value], direct: &[Value]) -> Vec<
                 }else{"Unmatched or untested interface conditions remain open."}}));
         }
     }
+    offers.sort_by_key(|o| {
+        (
+            match o["classification"].as_str() {
+                Some("FULL_FUNCTION_MATCH") => 0,
+                Some("ASSISTED_MATCH") => 1,
+                Some("FUNCTIONAL_ALTERNATIVE") => 2,
+                Some("PARTIAL_IMPLEMENTATION") => 3,
+                _ => 4,
+            },
+            o["packages"].as_u64(),
+        )
+    });
     offers
 }
 
@@ -210,7 +283,7 @@ mod tests {
     use super::*;
     #[test]
     fn divider_checks_startup_phase_and_the_entire_cycle() {
-        let ff = json!({"resource":{"model":"dual_preset_dff","lanes":2,"edge":"rising"}});
+        let ff = json!({"resource":{"model":"complementary_d_register","lanes":2,"independent_preset":true,"edge":"rising"}});
         let mut p = json!({"active_edge":"rising","reset_output":0,"cycle":"1001","prefix":""});
         let w = divider(&p, &ff).unwrap();
         assert_eq!(w["classification"], "ASSISTED_MATCH");

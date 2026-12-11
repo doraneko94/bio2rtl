@@ -110,6 +110,17 @@ fn short(s: &str, max: usize) -> String {
 }
 // Each row is a port neighborhood. Net labels refer to the same node at every
 // occurrence, including feedback and fan-out; no graph inference in the renderer.
+fn dimensions(image: &str) -> Option<(usize, usize)> {
+    let v = image.split_once("viewBox=")?.1;
+    let end = v.chars().next()?;
+    let values = v[1..]
+        .split(end)
+        .next()?
+        .split_whitespace()
+        .collect::<Vec<_>>();
+    Some((values.get(2)?.parse().ok()?, values.get(3)?.parse().ok()?))
+}
+
 fn diagram(view: &Value, ids: &[&str], ports: &Ports, title: &str) -> String {
     let mut svg = String::new();
     let mut y = 52usize;
@@ -492,24 +503,71 @@ pub(super) fn write(dir: &Path, mut r: Value, inline: Option<&Path>) -> Result<S
         html.push_str(&data(&r["allocation"]["event_pad_interface"]));
         html.push_str("</pre></details>");
         // Stack the two independently scalable views in the standalone SVG.
-        let dimensions = |image: &str| -> Option<(usize, usize)> {
-            let v = image.split_once("viewBox=")?.1;
-            let end = v.chars().next()?;
-            let values = v[1..]
-                .split(end)
-                .next()?
-                .split_whitespace()
-                .collect::<Vec<_>>();
-            Some((values.get(2)?.parse().ok()?, values.get(3)?.parse().ok()?))
-        };
         if let (Some((w, h)), Some((sw, sh))) = (dimensions(&drawing), dimensions(&svg)) {
             let stacked = svg.replacen("<svg ", &format!("<svg y='{h}' "), 1);
             drawing = format!(
-                "<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 {} {}'><title>Functional circuit and qualified-event transfers</title>{drawing}{stacked}</svg>",
-                w.max(sw),
-                h + sh
+                "<svg xmlns='http://www.w3.org/2000/svg' width='{width}' height='{height}' viewBox='0 0 {width} {height}'><title>Functional circuit and qualified-event transfers</title>{drawing}{stacked}</svg>",
+                width = w.max(sw),
+                height = h + sh
             );
         }
+    }
+    let screen = &r["semiconductor_selection"];
+    if let Some((width, height)) = dimensions(&drawing) {
+        let mut lines = vec![format!(
+            "{} known GPIOs · {} internal variable bits · startup {}",
+            screen["requirements"]["known_gpio_count"],
+            label(&screen["requirements"]["internal_state_bits"]),
+            label(&screen["startup"])
+        )];
+        for p in rows(&screen["functional_substitutions"]) {
+            let name = p["devices"]
+                .as_array()
+                .map(|parts| parts.iter().map(label).collect::<Vec<_>>().join(" + "))
+                .unwrap_or_else(|| label(&p["part"]));
+            lines.push(format!(
+                "{name} · {} package(s) · {}",
+                p["packages"],
+                label(&p["classification"])
+            ));
+        }
+        for check in rows(&screen["direct_product_checks"]) {
+            let differences = rows(&check["compared"])
+                .filter(|p| p["equal"] == false)
+                .filter_map(|p| p["parameter"].as_str())
+                .collect::<Vec<_>>();
+            if !differences.is_empty() {
+                lines.push(format!(
+                    "{} · differing properties: {}",
+                    label(&check["part"]),
+                    differences.join(", ")
+                ));
+            }
+        }
+        let mcus = rows(&screen["microcontrollers"])
+            .filter(|m| m["status"] == "CONDITIONAL" || m["status"] == "DESIGN_CANDIDATE")
+            .map(|m| format!("{} ({})", label(&m["part"]), label(&m["status"])))
+            .collect::<Vec<_>>();
+        lines.extend(mcus.chunks(2).map(|chunk| chunk.join(" · ")));
+        lines.push(
+            "See report.html for host changes, reset, throughput and electrical conditions.".into(),
+        );
+        let footer = lines
+            .iter()
+            .enumerate()
+            .map(|(i, line)| {
+                format!(
+                    "<text x='12' y='{}' font-family='sans-serif' font-size='13'>{}</text>",
+                    height + 24 + i * 21,
+                    esc(line)
+                )
+            })
+            .collect::<String>();
+        drawing = format!(
+            "<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 {} {}'><title>Functional architecture and semiconductor candidates</title>{drawing}{footer}</svg>",
+            width.max(850),
+            height + lines.len() * 21 + 18
+        );
     }
     fs::write(dir.join("architecture.svg"), &drawing)?;
     write!(
@@ -620,6 +678,25 @@ pub(super) fn write(dir: &Path, mut r: Value, inline: Option<&Path>) -> Result<S
         req["bio_image_bytes"],
         data(req)
     )?;
+    let wait = &r["functions"]["evidence"]["wait_paths"];
+    if wait["liveness"] == "UNKNOWN" {
+        let pcs = [
+            "implicit_sites_before_first_read",
+            "implicit_sites_on_recurrence",
+        ]
+        .into_iter()
+        .flat_map(|key| rows(&wait[key]))
+        .filter_map(|v| v["pc"].as_u64())
+        .map(|pc| format!("0x{pc:x}"))
+        .collect::<BTreeSet<_>>();
+        if !pcs.is_empty() {
+            write!(
+                html,
+                "<p>Implicit Quantum operand at PC {}. Progress to the next GPIO read is unresolved. The partial circuit describes a retired read when reached.</p>",
+                pcs.into_iter().collect::<Vec<_>>().join(", ")
+            )?;
+        }
+    }
     html.push_str("<h2>Specialist IC candidates</h2><table><tr><th>Parts</th><th>Packages</th><th>Coverage</th><th>Implementation</th></tr>");
     for item in rows(&selection["specialist_ics"]) {
         write!(
@@ -627,11 +704,25 @@ pub(super) fn write(dir: &Path, mut r: Value, inline: Option<&Path>) -> Result<S
             "<tr><td>{}</td><td>{}</td><td>{}</td><td>{}</td></tr>",
             esc(&parts(item)),
             item["packages"],
-            esc(&label(&item["coverage"])),
+            esc(&format!(
+                "{} · {}",
+                label(&item["classification"]),
+                label(&item["coverage"])
+            )),
             esc(&label(&item["method"]))
         )?;
     }
     html.push_str("</table>");
+    for item in rows(&selection["functional_substitutions"]) {
+        write!(
+            html,
+            "<details open><summary>{} · {} · {} package(s)</summary><pre>{}</pre></details>",
+            esc(&label(&item["part"])),
+            esc(&label(&item["classification"])),
+            item["packages"],
+            data(item)
+        )?;
+    }
     for item in rows(&selection["direct_product_checks"]) {
         write!(
             html,
@@ -662,9 +753,38 @@ pub(super) fn write(dir: &Path, mut r: Value, inline: Option<&Path>) -> Result<S
             data(m)
         )?;
     }
+    html.push_str("</table>");
+    for m in rows(&selection["microcontrollers"]) {
+        for a in rows(&m["attempts"]) {
+            if let (Some(live), Some(reserved)) = (
+                a["word_schedule_peak_temp_bytes"].as_u64(),
+                a["ram_reservation_bytes"].as_u64(),
+            ) {
+                write!(
+                    html,
+                    "<p><strong>{}</strong> · {} bytes of simultaneously live word temporaries. The evaluated worker reserves {} bytes of RAM and budgets {} bytes for instructions. Stack and interrupt storage remain open.</p>",
+                    esc(&label(&m["part"])),
+                    live,
+                    reserved,
+                    label(&a["worker_code_reservation_bytes"])
+                )?;
+            }
+            let byte = &a["byte_service_estimate"];
+            if let Some(cycles) = byte["body_cycles"].as_u64() {
+                write!(
+                    html,
+                    "<p><strong>{}</strong> · I²C byte service estimate, {} body cycles at {} Hz. {}</p>",
+                    esc(&label(&m["part"])),
+                    cycles,
+                    label(&byte["clock_hz"]),
+                    esc(&label(&byte["scope"]))
+                )?;
+            }
+        }
+    }
     write!(
         html,
-        "</table><h2>FPGA and ASIC implementation</h2><pre>{}</pre>",
+        "<h2>FPGA and ASIC implementation</h2><pre>{}</pre>",
         data(&selection["fpga_asic"])
     )?;
     let configs = &r["allocation"]["configurations"];
@@ -877,8 +997,16 @@ pub(super) fn write(dir: &Path, mut r: Value, inline: Option<&Path>) -> Result<S
     let designs = rows(mcus)
         .filter(|m| m["status"] == "DESIGN_CANDIDATE")
         .count();
+    let substitutions = rows(&selection["functional_substitutions"])
+        .filter(|p| {
+            matches!(
+                p["classification"].as_str(),
+                Some("FULL_FUNCTION_MATCH" | "ASSISTED_MATCH" | "FUNCTIONAL_ALTERNATIVE")
+            )
+        })
+        .count();
     Ok(format!(
-        "Small IC options (conditional whole / partial): {whole}/{}. MCU products (conditional / design candidates): {conditional}/{designs}.",
+        "Function-level IC matches and alternatives: {substitutions}. Small IC options (conditional whole / partial): {whole}/{}. MCU products (conditional / design candidates): {conditional}/{designs}.",
         rows(ic).count() - whole
     ))
 }
