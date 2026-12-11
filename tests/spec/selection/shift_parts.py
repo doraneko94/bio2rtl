@@ -10,14 +10,14 @@ def verify(run):
     for case in json.loads((run / "summary.json").read_bytes()):
         report = json.loads((run / case / "report.json").read_bytes())
         for offer in report["semiconductor_selection"]["functional_substitutions"]:
-            if offer["part"] != "CD74HC194":
+            if offer["part"] not in ("CD74HC194", "CD74HC194E"):
                 continue
             source = next(g for g in report["architecture"]["groups"]
                           if g["root"] == offer["root"] and g["kind"] == "serial_shift")
             params = source["parameters"]
             assert params["initial"] == 0 and params["write_when"] == offer["guards"]
             assert params["serial_gpio"] == offer["serial_gpio"]
-            # SOIC16 Q0..Q3 are pins 15,14,13,12. Cascaded DSR samples previous Q3.
+            # PDIP16 and SOIC16 Q0..Q3 are pins 15,14,13,12. Cascaded DSR samples previous Q3.
             width, lanes = offer["width"], 4 * offer["packages"]
             bits = sorted(offer["outputs"], key=lambda bit: bit["bit"])
             positions = [(b["package"] - 1)*4 + (15,14,13,12).index(b["pin"]) for b in bits]

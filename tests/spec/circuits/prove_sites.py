@@ -16,14 +16,25 @@ SITES = {
 
 FIXED = {"SN74LVC1G08":8, "SN74LVC00A":7, "SN74LVC02A":1, "SN74LVC04A":1,
          "SN74LVC08A":8, "SN74LVC32A":14, "SN74LVC86A":6,"SN74LVC1G386":9}
-for part, fn in [("SN74LVC00A","NAND"),("SN74LVC02A","NOR"),("SN74LVC04A","NOT"),
-                 ("SN74LVC08A","AND"),("SN74LVC32A","OR"),("SN74LVC86A","XOR")]:
+for part, hc, fn in [
+    ("SN74LVC00A", "SN74HC00N", "NAND"), ("SN74LVC02A", "SN74HC02N", "NOR"),
+    ("SN74LVC04A", "SN74HC04N", "NOT"), ("SN74LVC08A", "SN74HC08N", "AND"),
+    ("SN74LVC32A", "SN74HC32N", "OR"), ("SN74LVC86A", "SN74HC86N", "XOR"),
+]:
     pins = [(1,2,3),(4,5,6),(9,10,8),(12,13,11)]
     if fn=="NOR":
         pins=[(2,3,1),(5,6,4),(8,9,10),(11,12,13)]
     if fn=="NOT":
         pins=[(1,2),(3,4),(5,6),(9,8),(11,10),(13,12)]
-    SITES[part]={f"{fn}{i+1}":(list(row[:-1]),row[-1]) for i,row in enumerate(pins)}
+    FIXED[hc] = FIXED[part]
+    SITES[hc] = SITES[part] = {f"{fn}{i+1}":(list(row[:-1]),row[-1]) for i,row in enumerate(pins)}
+
+
+FIXED["CD74HC7266E"] = 9
+SITES["CD74HC7266E"] = {
+    "XNOR1": ([1, 2], 3), "XNOR2": ([5, 6], 4),
+    "XNOR3": ([8, 9], 10), "XNOR4": ([12, 13], 11),
+}
 
 
 def lut_expression(names, table):

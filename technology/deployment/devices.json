@@ -2819,5 +2819,67 @@
       "package": "PDIP-14",
       "reference": "https://toshiba.semicon-storage.com/info/TC74HC07AP_datasheet_en_20140301.pdf?did=7456&prodName=TC74HC07AP"
     }
-  }
+  },
+{
+  "part": "CD74HC7266E",
+  "standard_for": [
+    "SN74LVC1G386"
+  ],
+  "standard_family": "74HC",
+  "manufacturer": "Texas Instruments",
+  "allocation_only": true,
+  "source": "https://www.ti.com/lit/ds/symlink/cd74hc7266.pdf",
+  "io_mv": [
+    2000,
+    6000
+  ],
+  "package": "PDIP-14",
+  "class": "fixed-function",
+  "function_description": "Four independent push-pull, two-input equality gates",
+  "logic_sites": {
+    "fixed_truth": 9,
+    "replicate_package": true,
+    "supply_pins": {
+      "VCC": 14,
+      "GND": 7
+    },
+    "sites": [
+      {
+        "name": "XNOR1",
+        "inputs": [
+          1,
+          2
+        ],
+        "output": 3
+      },
+      {
+        "name": "XNOR2",
+        "inputs": [
+          5,
+          6
+        ],
+        "output": 4
+      },
+      {
+        "name": "XNOR3",
+        "inputs": [
+          8,
+          9
+        ],
+        "output": 10
+      },
+      {
+        "name": "XNOR4",
+        "inputs": [
+          12,
+          13
+        ],
+        "output": 11
+      }
+    ],
+    "package": "PDIP-14",
+    "setting": "Hold all unused CMOS inputs at ground. Each Y is actively driven high for equal inputs."
+  },
+  "electrical_scope": "Regulated 3.3 V within the recommended HC supply range. Check VIH/VIL, VOH/VOL at load, input slew and switching conditions in the cited sheet. A guaranteed 3.3 V path delay is not registered."
+}
 ]

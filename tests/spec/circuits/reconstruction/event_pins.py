@@ -39,7 +39,7 @@ def prove(folder, yosys, out):
             driven.add(n)
             wiring.append(f"assign {n} = {expression};")
         for i, u in enumerate(c["assignments"]):
-            assert u["part"] == "CD74HC85"
+            assert u["part"] in ("CD74HC85", "CD74HC85E")
             pins = u["pins"].copy()
             if mutate and i == 0:
                 pins["7"], pins["5"] = pins["5"], pins["7"]

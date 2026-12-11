@@ -192,4 +192,4 @@ def integrated():
 report_cache=report("parallel")["functions"]["features"]
 integrated()
 print("512 integrated sample frames of the three relocated PIO state machines passed")
-assert any(s["devices"].get("SN74LV595A")==1 and s["status"]=="CONDITIONAL MATCH" for s in setups("shifter"))
+assert any(s["devices"].get("SN74HC595N")==1 and s["status"]=="CONDITIONAL MATCH" for s in setups("shifter"))

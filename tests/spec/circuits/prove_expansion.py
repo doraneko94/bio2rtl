@@ -56,17 +56,17 @@ def design(report, cfg):
     for row in rows:
         w={int(i):v for i,v in row["pins"].items()}
         part=row["part"]
-        if part=="CD74HC85":
+        if part in ("CD74HC85", "CD74HC85E"):
             assert set(w)==set(range(1,17)) and (w[8],w[16])==("GND","3V3")
             a,b=bus(w,[10,12,13,15]),bus(w,[9,11,14,1])
             for op,inp,out in [("<",2,7),("==",3,6),(">",4,5)]:
                 f=f"(({a} == {b}) ? {net(w[inp])} : ({a} {op} {b}))"
                 drive(w[out],f)
-        elif part=="SN74LV157A":
+        elif part in ("SN74LV157A", "SN74HC157N"):
             assert set(w)==set(range(1,17)) and (w[8],w[16],w[15])==("GND","3V3","GND")
             for a,b,y in [(2,3,4),(5,6,7),(11,10,9),(14,13,12)]:
                 drive(w[y],f"{net(w[1])} ? {net(w[b])} : {net(w[a])}")
-        elif part=="SN74LV273A":
+        elif part in ("SN74LV273A", "SN74HC273N"):
             assert set(w)==set(range(1,21)) and (w[10],w[20],w[11],w[1])==("GND","3V3","sample","reset_n")
             for d,q in [(3,2),(4,5),(7,6),(8,9),(13,12),(14,15),(17,16),(18,19)]:
                 if w[q]!="NC":
@@ -106,13 +106,13 @@ def verify(folder,yosys,mutate=False):
                 c=deepcopy(cfg)
                 rows=c["assignments"]
                 if kind=="owner": rows.append(rows[0])
-                elif kind=="width": next(a for a in rows if a.get("part")=="SN74LV273A")["pins"]["2"]="NC"
+                elif kind=="width": next(a for a in rows if a.get("part") in ("SN74LV273A", "SN74HC273N"))["pins"]["2"]="NC"
                 elif kind=="initial": c["cell_bindings"][0]["initial"]=1
-                elif kind=="reset": next(a for a in rows if a.get("part")=="SN74LV273A")["pins"]["1"]="3V3"
+                elif kind=="reset": next(a for a in rows if a.get("part") in ("SN74LV273A", "SN74HC273N"))["pins"]["1"]="3V3"
                 elif kind=="load":
-                    p=next(a["pins"] for a in rows if a.get("part")=="SN74LV157A" and a["pins"]["1"]==c["cell_bindings"][0]["ports"]["load"][0]);p["1"]="GND"
+                    p=next(a["pins"] for a in rows if a.get("part") in ("SN74LV157A", "SN74HC157N") and a["pins"]["1"]==c["cell_bindings"][0]["ports"]["load"][0]);p["1"]="GND"
                 else:
-                    p=next(a["pins"] for a in rows if a.get("part")=="CD74HC85" and a["pins"]["2"]!="GND")
+                    p=next(a["pins"] for a in rows if a.get("part") in ("CD74HC85", "CD74HC85E") and a["pins"]["2"]!="GND")
                     i,j=("5","7") if kind=="direction" else ("2","4")
                     p[i],p[j]=p[j],p[i]
                 run(c,True)

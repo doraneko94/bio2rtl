@@ -51,7 +51,7 @@ if __name__ == "__main__":
     parser.add_argument("yosys", type=Path)
     args = parser.parse_args()
     report = json.loads((args.folder / "report.json").read_bytes())
-    offers = [a for c in report["allocation"]["configurations"] if "SN74HC163" in c["devices"]
+    offers = [a for c in report["allocation"]["configurations"] if {"SN74HC163N", "SN74HC163"} & c["devices"].keys()
               for a in c["assignments"] if a.get("method") == "Cascaded enabled synchronous counter"]
     assert offers
     for offer in offers:

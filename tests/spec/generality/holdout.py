@@ -43,6 +43,6 @@ assert {n for n, row in rows.items() if row["sampled_cpu"]} == {"fan", "alarm", 
 assert all(rows[n]["native_sample_checks"] == 9073 for n in ("fan", "alarm", "index"))
 assert {"RP2040": 1} in rows["index"]["conditional"]
 if "invert" in rows:
-    assert {"SN74LVC1G04": 1} in rows["invert"]["conditional"]
+    assert {"SN74HC04N": 1} in rows["invert"]["conditional"]
 if "blink" in rows:
     assert rows["blink"]["residual"] and not rows["blink"]["conditional"]

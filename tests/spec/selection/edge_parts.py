@@ -20,7 +20,11 @@ def check(wiring, wrong_edge=False):
     else:
         seed = 0
         low, high = wiring["tap_bits_lsb_zero"]
-        complement = wiring["output_pin"] == wiring["ff_pins"]["Q_n"]
+        def lane(role):
+            pins = wiring["ff_pins"][role]
+            return pins[0] if isinstance(pins, list) else pins
+        assert wiring["output_pin"] in (lane("Q"), lane("Q_n"))
+        complement = wiring["output_pin"] == lane("Q_n")
         reset = wiring["ff_initial_q"] ^ complement
     queue = deque([(0, 0, 0, seed, reset)])
     seen = set()
