@@ -158,7 +158,12 @@ fn registered_taps(props: &Value, counter: &Value, db: &[Value]) -> Option<Value
     None
 }
 
-pub(super) fn compare(g: &FunctionGraph, db: &[Value], direct: &[Value]) -> Vec<Value> {
+pub(super) fn compare(
+    g: &FunctionGraph,
+    db: &[Value],
+    direct: &[Value],
+    configurations: &[Value],
+) -> Vec<Value> {
     let mut offers = Vec::new();
     for (id, f) in &g.features {
         for d in db.iter().filter(|d| allocation::supply(d)) {
@@ -179,6 +184,22 @@ pub(super) fn compare(g: &FunctionGraph, db: &[Value], direct: &[Value]) -> Vec<
                 let clear_missing = (f.evidence["during_count_reset"] == "clear"
                     || f.evidence["clear_gpio_active_high"].is_number())
                     && r["storage_clear"] == false;
+                // A wired binding already includes both connected states and the
+                // startup protocol. Keep rejected or otherwise unbound comparisons.
+                if !mismatched_edge
+                    && !clear_missing
+                    && configurations.iter().any(|c| {
+                        c["status"] == "CONDITIONAL MATCH"
+                            && c["counter_state_word"].is_number()
+                            && c["counter_state_word"] == counter.evidence["word"]
+                            && c["capture_state_word"] == f.evidence["word"]
+                            && d["part"]
+                                .as_str()
+                                .is_some_and(|part| c["devices"].get(part).is_some())
+                    })
+                {
+                    continue;
+                }
                 offers.push(json!({"function":id,"part":d["part"],"packages":1,"source":d["source"],
                     "classification":if mismatched_edge || clear_missing {"INCOMPATIBLE"} else {"UNDETERMINED"},
                     "required_count_edge":counter.edge,"required_capture_edge":f.edge,

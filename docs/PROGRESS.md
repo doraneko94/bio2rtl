@@ -1885,3 +1885,13 @@ HC590A development fixture found that the earlier part-only check still said
 UNDETERMINED alongside the new wired assembly. The first measurement is saved
 in docs/control-mapping/first-pass.json. An additional gated arbiter log and
 248 expected observations were frozen before correcting the duplicate.
+
+The final selector compares the counter and capture state IDs before suppressing
+a redundant part-only HC590A assessment. A capture register which continues to
+clock during counter clear has no reset wire from that pad. The existing
+shared-clear demo still rejects this part. A separate official APB run checked
+301 pad observations for the counter-only-clear image. All four new package
+bindings passed their independent pin miters after the report correction.
+Rust format, release build, all-target/all-feature Clippy and all 154 Rust tests
+passed. The extra frozen arbiter image passed its 248 observations and initialized
+induction. Further clock conversion for level-sensitive requests remains open.

@@ -143,10 +143,23 @@ pub(super) fn edge_register(
                             "from": counter, "to": held, "role": "count bus",
                             "width": width, "simultaneous_order": order
                         }));
-                        for (to, effect) in [(&counter, "clear"), (&held, reset_effect)] {
-                            g.connections.push(json!({
-                                "from": format!("GPIO{reset}"), "to": to, "role":effect, "active_high":positive_clear
-                            }));
+                        let clear_role = if positive_clear {
+                            "priority clear active high"
+                        } else {
+                            "priority clear active low"
+                        };
+                        g.connections.push(
+                            json!({"from":format!("GPIO{reset}"),"to":counter,"role":clear_role}),
+                        );
+                        // A storage bank which continues to capture has no clear
+                        // input. Its data already arrives on the counter bus.
+                        if reset_effect != "capture" {
+                            let role = if reset_effect == "clear" {
+                                clear_role
+                            } else {
+                                "inhibit capture while count reset is asserted"
+                            };
+                            g.connections.push(json!({"from":format!("GPIO{reset}"),"to":held,"role":role,"active_high":positive_clear}));
                         }
                         break;
                     }
