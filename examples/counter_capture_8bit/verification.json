@@ -1,0 +1,150 @@
+{
+  "source_baseline": "3cb643c8fc75508197c49a0b1c783f0aaae0fb9f",
+  "bio": {
+    "bytes": 160,
+    "sha256": "5b3f1ea8e5a3a16dde24c469ff836a9ff39e68930cbd452670e7ad3cc6d66e4b",
+    "checker_commit": "7e9c9615e1c900c7ddae1c4645a87078b217abc3",
+    "findings": []
+  },
+  "source_listing": "program.dis",
+  "ulx3s": {
+    "part": "LFE5U-85F CABGA381 -6",
+    "sample_hz": 20000,
+    "input_synchronizer_stages": 2,
+    "timing_mhz": {
+      "achieved": 216.91973876953125,
+      "constraint": 25
+    },
+    "resources": {
+      "DCCA": 1,
+      "TRELLIS_COMB": 61,
+      "TRELLIS_FF": 44,
+      "TRELLIS_IO": 12
+    },
+    "bitstream_bytes": 281182,
+    "bitstream_sha256": "169a11f5cc36810b8c2105e58d167e12123de585e2a718a4c7581e1dabce8df9",
+    "yosys": "0.71 b4c586fd3",
+    "nextpnr_seed": 1,
+    "second_build_core_and_bitstream_byte_identical": true
+  },
+  "numbered_package_configuration": {
+    "parts": {
+      "SN74LV273A": 1,
+      "SN74LV393A": 1,
+      "SN74LVC1G04": 1
+    },
+    "status": "CONDITIONAL MATCH",
+    "conditions": "Apply reset before use. Establish the initial input levels during reset; keep them stable through release. Separate count, capture and reset edges. Hold each level across a BIO sample and observe after publication. Capture only after counter ripple and register setup; meet hold and reset recovery. Board timing and hardware NOT_TESTED."
+  },
+  "offline_checks": {
+    "common_external_sequence": {
+      "observations": 574,
+      "row_us": 200,
+      "reference": "independent COUNT/CAPTURE/RESET recurrence",
+      "engines": [
+        "stock bio-sim APB",
+        "board RTL under Icarus",
+        "IC logic connected by selected package pins under Icarus"
+      ],
+      "apb": {
+        "upstream": "7e9c9615e1c900c7ddae1c4645a87078b217abc3",
+        "core": 0,
+        "sfr_config": 0,
+        "observed": [
+          "gpio_out",
+          "gpio_dir"
+        ],
+        "runs": [
+          {
+            "q": 256,
+            "clock_mhz": 5.12,
+            "rows": 574
+          },
+          {
+            "q": 17500,
+            "clock_mhz": 350,
+            "rows": 574
+          }
+        ]
+      },
+      "status": "PASS"
+    },
+    "formal": {
+      "step": "PASS",
+      "scope": "All 8-bit counts and capture values, prior edge levels, all remaining old state bits and all 32 pad inputs. Compare next count, capture, live history, GPIO data and enable against independent equations. Simultaneous events included.",
+      "word_transfer": "PASS",
+      "initialized_publication": "PASS",
+      "counterexamples": [
+        "narrowed-data",
+        "disconnected-data"
+      ]
+    },
+    "semantic_variants": {
+      "renamed_registers": "matched",
+      "4_bit": "matched",
+      "reversed_count_edge": "three-IC offer rejected",
+      "missing_capture_clear": "three-IC offer rejected"
+    },
+    "ordinary_cli_inputs": 44,
+    "frozen_units": {
+      "units": 29,
+      "direct": 29,
+      "width": 28,
+      "finite_probe": 29,
+      "assigned": 13
+    },
+    "rust": {
+      "features": "all",
+      "targets": "all",
+      "passed": 154,
+      "failed": 0,
+      "ignored": 0
+    },
+    "format": "PASS",
+    "clippy_warnings_denied": "PASS",
+    "release_build": "PASS",
+    "tr1um": {
+      "programs": 5,
+      "core_and_support_comparisons": 10,
+      "max_cell_count_difference": 0,
+      "max_absolute_area_difference_um2_at_report_precision": 0.0
+    },
+    "contract_regression": {
+      "settled_event_comparison": "CONDITIONAL_WHOLE",
+      "specified_time_equivalence": "PARTIAL",
+      "cycle_equivalence": "not offered"
+    },
+    "package_wiring_negative": {
+      "mutation": "Swap U2.D0 and U2.D1 (pins 3 and 4) in the numbered assignments",
+      "first_mismatch_zero_based_row": 14,
+      "expected_hex": "06",
+      "fpga_hex": "06",
+      "mutated_ic_hex": "05"
+    },
+    "legacy_ulx3s": {
+      "divider": "RTL, bitstream, route, proof and simulation replay PASS",
+      "i2c": "RTL, bitstream, route, proof and simulation replay PASS",
+      "checker": "tests/deploy/verify_reproduction.py"
+    },
+    "package_wiring_negative_high_bits": {
+      "mutation": "Swap U2.D6 and U2.D7 (pins 17 and 18)",
+      "first_mismatch_zero_based_row": 168,
+      "expected_hex": "40",
+      "fpga_hex": "40",
+      "mutated_ic_hex": "80"
+    }
+  },
+  "console_build": {
+    "xous_base": "3fb952f0f81d83ed8dd44f57a6a68ec42f298578",
+    "command": "cargo xtask dabao dabao-console",
+    "local_apps_uf2_bytes": 615936,
+    "local_apps_uf2_sha256": "2e2bdf9d6ad9e974d08c8599aa0f4876d8efe52924a09c30a02451bc081bb8e6",
+    "embedded_bio": "program.bin",
+    "stimulus_min_level_ms": 10
+  },
+  "hardware": {
+    "Dabao": "NOT_TESTED",
+    "ULX3S": "NOT_TESTED",
+    "three_IC_carrier": "NOT_TESTED"
+  }
+}

@@ -4,6 +4,8 @@
 
 **Baochipで試作したBIOを、半導体の機能単位で再構成します。** bio2rtlはFPGAの論理素子やASICの標準セルを使います。bio2specは同じBIOの意味解析を使い、必要な機能回路、信号接続、専用ICとMCU内蔵回路への割り当てを示します。
 
+Dabaoホストの3本のGPIOで、同じBIOから得た8ビットカウンタと保存回路を比較できます。公式BIOシミュレータ、ULX3S用RTL、3 ICの端子モデルで574観測点が一致しました。[配線表・コンソール操作・ビットストリーム](examples/counter_capture_8bit/README.md)
+
 ## チップ選定のクイックスタート
 
 ```sh

@@ -4,6 +4,8 @@
 
 **Recover a hardware architecture from a Baochip BIO program.** bio2rtl reconstructs the program using FPGA logic or ASIC standard cells. bio2spec uses the same BIO semantics to identify functional circuits, their signals, and placements on commercial ICs or MCU peripherals.
 
+An eight-bit pulse counter publishes its value on a separate capture edge. The official BIO simulator, ULX3S RTL and three numbered-package models agree at 574 settled observations. [Dabao wiring, console commands, ULX3S bitstream and verification](examples/counter_capture_8bit/README.md)
+
 ## Quick start for chip selection
 
 ```sh
