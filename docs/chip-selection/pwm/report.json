@@ -4,16 +4,24 @@
     "catalog_profiles": [
       {
         "class": "BIO",
+        "io_mv": null,
         "max_gpio": 32,
         "model": null,
+        "modeled_gpio_port_pins": null,
         "part": "Baochip-1x",
         "silicon": null,
-        "source": "https://github.com/baochip/baochip-1x"
+        "source": "https://github.com/baochip/baochip-1x",
+        "target_bus": null
       },
       {
         "class": "MCU",
+        "io_mv": [
+          1800,
+          5500
+        ],
         "max_gpio": 6,
         "model": null,
+        "modeled_gpio_port_pins": null,
         "part": "ATtiny402",
         "silicon": {
           "architecture": "AVRxt",
@@ -21,12 +29,18 @@
           "internal_flash_bytes": 4096,
           "sram_bytes": 256
         },
-        "source": "https://www.microchip.com/en-us/product/attiny402"
+        "source": "https://www.microchip.com/en-us/product/attiny402",
+        "target_bus": null
       },
       {
         "class": "MCU-PIO",
+        "io_mv": [
+          1800,
+          3300
+        ],
         "max_gpio": 30,
         "model": "pio",
+        "modeled_gpio_port_pins": null,
         "part": "RP2040",
         "silicon": {
           "architecture": "Cortex-M0+",
@@ -34,12 +48,24 @@
           "internal_flash_bytes": 0,
           "sram_bytes": 270336
         },
-        "source": "https://datasheets.raspberrypi.com/rp2040/rp2040-datasheet.pdf"
+        "source": "https://datasheets.raspberrypi.com/rp2040/rp2040-datasheet.pdf",
+        "target_bus": {
+          "address_bits": 7,
+          "pin_route": "GP0 (SDA), GP1 (SCL)",
+          "protocol": "i2c_target",
+          "source": "https://datasheets.raspberrypi.com/rp2040/rp2040-datasheet.pdf",
+          "unit": "I2C0"
+        }
       },
       {
         "class": "MCU-PIO",
+        "io_mv": [
+          1800,
+          3300
+        ],
         "max_gpio": 30,
         "model": "pio",
+        "modeled_gpio_port_pins": null,
         "part": "RP2350A",
         "silicon": {
           "architecture": "Cortex-M33 or Hazard3",
@@ -47,180 +73,427 @@
           "internal_flash_bytes": 0,
           "sram_bytes": 532480
         },
-        "source": "https://datasheets.raspberrypi.com/rp2350/rp2350-datasheet.pdf"
+        "source": "https://datasheets.raspberrypi.com/rp2350/rp2350-datasheet.pdf",
+        "target_bus": {
+          "address_bits": 7,
+          "pin_route": "GP0 (SDA), GP1 (SCL)",
+          "protocol": "i2c_target",
+          "source": "https://datasheets.raspberrypi.com/rp2350/rp2350-datasheet.pdf",
+          "unit": "I2C0"
+        }
       },
       {
         "class": "fixed-function",
+        "io_mv": [
+          1650,
+          5500
+        ],
         "max_gpio": null,
         "model": null,
+        "modeled_gpio_port_pins": null,
         "part": "TCA9534",
         "silicon": null,
-        "source": "https://www.ti.com/product/TCA9534"
+        "source": "https://www.ti.com/product/TCA9534",
+        "target_bus": null
       },
       {
         "class": "fixed-function",
+        "io_mv": [
+          1800,
+          5500
+        ],
         "max_gpio": null,
         "model": null,
+        "modeled_gpio_port_pins": null,
         "part": "MCP23008",
         "silicon": null,
-        "source": "https://www.microchip.com/en-us/product/MCP23008"
+        "source": "https://www.microchip.com/en-us/product/MCP23008",
+        "target_bus": null
       },
       {
         "class": "fixed-function",
+        "io_mv": [
+          2000,
+          6000
+        ],
         "max_gpio": null,
         "model": "binary_counter",
+        "modeled_gpio_port_pins": null,
         "part": "SN74HC393",
         "silicon": null,
-        "source": "https://www.ti.com/product/SN74HC393"
+        "source": "https://www.ti.com/product/SN74HC393",
+        "target_bus": null
       },
       {
         "class": "FPGA",
+        "io_mv": null,
         "max_gpio": 210,
         "model": null,
+        "modeled_gpio_port_pins": null,
         "part": "xc7a35ticsg324-1L",
         "silicon": null,
-        "source": "https://digilent.com/reference/programmable-logic/arty-a7/reference-manual"
+        "source": "https://digilent.com/reference/programmable-logic/arty-a7/reference-manual",
+        "target_bus": null
       },
       {
         "class": "FPGA",
+        "io_mv": null,
         "max_gpio": 210,
         "model": null,
+        "modeled_gpio_port_pins": null,
         "part": "xc7a100tcsg324-1",
         "silicon": null,
-        "source": "https://digilent.com/reference/programmable-logic/arty-a7/reference-manual"
+        "source": "https://digilent.com/reference/programmable-logic/arty-a7/reference-manual",
+        "target_bus": null
       },
       {
         "class": "FPGA",
+        "io_mv": null,
         "max_gpio": 205,
         "model": null,
+        "modeled_gpio_port_pins": null,
         "part": "LFE5U-85F-6BG381C",
         "silicon": null,
-        "source": "https://www.latticesemi.com/Products/FPGAandCPLD/ECP5"
+        "source": "https://www.latticesemi.com/Products/FPGAandCPLD/ECP5",
+        "target_bus": null
       },
       {
         "class": "ASIC process",
+        "io_mv": null,
         "max_gpio": null,
         "model": null,
+        "modeled_gpio_port_pins": null,
         "part": "TR-1um",
         "silicon": null,
-        "source": "https://github.com/OpenSUSI/TR-1um"
+        "source": "https://github.com/OpenSUSI/TR-1um",
+        "target_bus": null
       },
       {
         "class": "fixed-function",
+        "io_mv": [
+          2000,
+          5500
+        ],
         "max_gpio": null,
         "model": "binary_counter",
+        "modeled_gpio_port_pins": null,
         "part": "SN74LV393A",
         "silicon": null,
-        "source": "https://www.ti.com/lit/ds/symlink/sn74lv393a.pdf"
+        "source": "https://www.ti.com/lit/ds/symlink/sn74lv393a.pdf",
+        "target_bus": null
       },
       {
         "class": "fixed-function",
+        "io_mv": [
+          2000,
+          6000
+        ],
         "max_gpio": null,
         "model": "binary_counter",
+        "modeled_gpio_port_pins": null,
         "part": "SN74HC161",
         "silicon": null,
-        "source": "https://www.ti.com/lit/ds/symlink/sn74hc161.pdf"
+        "source": "https://www.ti.com/lit/ds/symlink/sn74hc161.pdf",
+        "target_bus": null
       },
       {
         "class": "fixed-function",
+        "io_mv": [
+          2000,
+          5500
+        ],
         "max_gpio": null,
         "model": "binary_counter",
+        "modeled_gpio_port_pins": null,
         "part": "SN74LV161A",
         "silicon": null,
-        "source": "https://www.ti.com/lit/ds/symlink/sn74lv161a.pdf"
+        "source": "https://www.ti.com/lit/ds/symlink/sn74lv161a.pdf",
+        "target_bus": null
       },
       {
         "class": "fixed-function",
+        "io_mv": [
+          1650,
+          5500
+        ],
         "max_gpio": null,
         "model": "sample_or_toggle",
+        "modeled_gpio_port_pins": null,
         "part": "SN74LVC1G74",
         "silicon": null,
-        "source": "https://www.ti.com/lit/ds/symlink/sn74lvc1g74.pdf"
+        "source": "https://www.ti.com/lit/ds/symlink/sn74lvc1g74.pdf",
+        "target_bus": null
       },
       {
         "class": "fixed-function",
+        "io_mv": [
+          2000,
+          6000
+        ],
         "max_gpio": null,
         "model": "parallel_load_serial_out",
+        "modeled_gpio_port_pins": null,
         "part": "SN74HC165",
         "silicon": null,
-        "source": "https://www.ti.com/lit/ds/symlink/sn74hc165.pdf"
+        "source": "https://www.ti.com/lit/ds/symlink/sn74hc165.pdf",
+        "target_bus": null
       },
       {
         "class": "fixed-function",
+        "io_mv": [
+          2000,
+          5500
+        ],
         "max_gpio": null,
         "model": "shift_with_storage",
+        "modeled_gpio_port_pins": null,
         "part": "SN74LV595A",
         "silicon": null,
-        "source": "https://www.ti.com/lit/ds/symlink/sn74lv595a.pdf"
+        "source": "https://www.ti.com/lit/ds/symlink/sn74lv595a.pdf",
+        "target_bus": null
       },
       {
         "class": "fixed-function",
+        "io_mv": [
+          2000,
+          15000
+        ],
         "max_gpio": null,
         "model": "rc_timer",
+        "modeled_gpio_port_pins": null,
         "part": "TLC555",
         "silicon": null,
-        "source": "https://www.ti.com/lit/ds/symlink/tlc555.pdf"
+        "source": "https://www.ti.com/lit/ds/symlink/tlc555.pdf",
+        "target_bus": null
       },
       {
         "class": "fixed-function",
+        "io_mv": [
+          1650,
+          5500
+        ],
         "max_gpio": null,
         "model": "retriggerable_one_shot",
+        "modeled_gpio_port_pins": null,
         "part": "SN74LVC1G123",
         "silicon": null,
-        "source": "https://www.ti.com/lit/ds/symlink/sn74lvc1g123.pdf"
+        "source": "https://www.ti.com/lit/ds/symlink/sn74lvc1g123.pdf",
+        "target_bus": null
       },
       {
         "class": "fixed-function",
+        "io_mv": [
+          1650,
+          5500
+        ],
         "max_gpio": null,
         "model": "inverter",
+        "modeled_gpio_port_pins": null,
         "part": "SN74LVC1G04",
         "silicon": null,
-        "source": "https://www.ti.com/lit/ds/symlink/sn74lvc1g04.pdf"
+        "source": "https://www.ti.com/lit/ds/symlink/sn74lvc1g04.pdf",
+        "target_bus": null
       },
       {
         "class": "fixed-function",
+        "io_mv": [
+          1650,
+          5500
+        ],
         "max_gpio": null,
         "model": null,
+        "modeled_gpio_port_pins": null,
         "part": "SN74LVC1G08",
         "silicon": null,
-        "source": "https://www.ti.com/lit/ds/symlink/sn74lvc1g08.pdf"
+        "source": "https://www.ti.com/lit/ds/symlink/sn74lvc1g08.pdf",
+        "target_bus": null
       },
       {
         "class": "fixed-function",
+        "io_mv": [
+          2000,
+          3600
+        ],
         "max_gpio": null,
         "model": null,
+        "modeled_gpio_port_pins": null,
+        "part": "SN74LVC00A",
+        "silicon": null,
+        "source": "https://www.ti.com/lit/ds/symlink/sn74lvc00a.pdf",
+        "target_bus": null
+      },
+      {
+        "class": "fixed-function",
+        "io_mv": [
+          2000,
+          3600
+        ],
+        "max_gpio": null,
+        "model": null,
+        "modeled_gpio_port_pins": null,
+        "part": "SN74LVC02A",
+        "silicon": null,
+        "source": "https://www.ti.com/lit/ds/symlink/sn74lvc02a.pdf",
+        "target_bus": null
+      },
+      {
+        "class": "fixed-function",
+        "io_mv": [
+          2000,
+          3600
+        ],
+        "max_gpio": null,
+        "model": null,
+        "modeled_gpio_port_pins": null,
+        "part": "SN74LVC04A",
+        "silicon": null,
+        "source": "https://www.ti.com/lit/ds/symlink/sn74lvc04a.pdf",
+        "target_bus": null
+      },
+      {
+        "class": "fixed-function",
+        "io_mv": [
+          2000,
+          3600
+        ],
+        "max_gpio": null,
+        "model": null,
+        "modeled_gpio_port_pins": null,
+        "part": "SN74LVC08A",
+        "silicon": null,
+        "source": "https://www.ti.com/lit/ds/symlink/sn74lvc08a.pdf",
+        "target_bus": null
+      },
+      {
+        "class": "fixed-function",
+        "io_mv": [
+          2000,
+          3600
+        ],
+        "max_gpio": null,
+        "model": null,
+        "modeled_gpio_port_pins": null,
+        "part": "SN74LVC32A",
+        "silicon": null,
+        "source": "https://www.ti.com/lit/ds/symlink/sn74lvc32a.pdf",
+        "target_bus": null
+      },
+      {
+        "class": "fixed-function",
+        "io_mv": [
+          1650,
+          5500
+        ],
+        "max_gpio": null,
+        "model": null,
+        "modeled_gpio_port_pins": null,
+        "part": "SN74LVC1G386",
+        "silicon": null,
+        "source": "https://www.ti.com/lit/ds/symlink/sn74lvc1g386.pdf",
+        "target_bus": null
+      },
+      {
+        "class": "fixed-function",
+        "io_mv": [
+          1650,
+          3600
+        ],
+        "max_gpio": null,
+        "model": "active_low_decoder",
+        "modeled_gpio_port_pins": null,
+        "part": "SN74LVC139A",
+        "silicon": null,
+        "source": "https://www.ti.com/lit/ds/symlink/sn74lvc139a.pdf",
+        "target_bus": null
+      },
+      {
+        "class": "fixed-function",
+        "io_mv": [
+          2000,
+          3600
+        ],
+        "max_gpio": null,
+        "model": null,
+        "modeled_gpio_port_pins": null,
+        "part": "SN74LVC86A",
+        "silicon": null,
+        "source": "https://www.ti.com/lit/ds/symlink/sn74lvc86a.pdf",
+        "target_bus": null
+      },
+      {
+        "class": "fixed-function",
+        "io_mv": [
+          1650,
+          5500
+        ],
+        "max_gpio": null,
+        "model": "tristate_buffer",
+        "modeled_gpio_port_pins": null,
         "part": "SN74LVC1G125",
         "silicon": null,
-        "source": "https://www.ti.com/lit/ds/symlink/sn74lvc1g125.pdf"
+        "source": "https://www.ti.com/lit/ds/symlink/sn74lvc1g125.pdf",
+        "target_bus": null
       },
       {
         "class": "fixed-function",
+        "io_mv": [
+          1650,
+          5500
+        ],
         "max_gpio": null,
-        "model": null,
+        "model": "open_drain_buffer",
+        "modeled_gpio_port_pins": null,
         "part": "SN74LVC1G07",
         "silicon": null,
-        "source": "https://www.ti.com/lit/ds/symlink/sn74lvc1g07.pdf"
+        "source": "https://www.ti.com/lit/ds/symlink/sn74lvc1g07.pdf",
+        "target_bus": null
       },
       {
         "class": "oscillator",
+        "io_mv": [
+          2700,
+          5500
+        ],
         "max_gpio": null,
         "model": "resistor_clock",
+        "modeled_gpio_port_pins": null,
         "part": "LTC6900",
         "silicon": null,
-        "source": "https://www.analog.com/media/en/technical-documentation/data-sheets/6900fa.pdf"
+        "source": "https://www.analog.com/media/en/technical-documentation/data-sheets/6900fa.pdf",
+        "target_bus": null
       },
       {
         "class": "fixed-function",
+        "io_mv": [
+          2300,
+          5500
+        ],
         "max_gpio": null,
         "model": "i2c_pwm_controller",
+        "modeled_gpio_port_pins": null,
         "part": "PCA9685",
         "silicon": null,
-        "source": "https://www.nxp.com/docs/en/data-sheet/PCA9685.pdf"
+        "source": "https://www.nxp.com/docs/en/data-sheet/PCA9685.pdf",
+        "target_bus": null
       },
       {
         "class": "MCU",
+        "io_mv": [
+          1800,
+          5500
+        ],
         "max_gpio": null,
         "model": null,
+        "modeled_gpio_port_pins": [
+          22,
+          23,
+          24,
+          25,
+          26,
+          27,
+          28,
+          1
+        ],
         "part": "AVR32DA28",
         "silicon": {
           "architecture": "AVRxt",
@@ -228,12 +501,33 @@
           "internal_flash_bytes": 32768,
           "sram_bytes": 4096
         },
-        "source": "https://www.microchip.com/en-us/product/avr32da28"
+        "source": "https://www.microchip.com/en-us/product/avr32da28",
+        "target_bus": {
+          "address_bits": 7,
+          "pin_route": "PA2 (SDA), PA3 (SCL)",
+          "protocol": "i2c_target",
+          "source": "https://www.microchip.com/en-us/product/AVR32DA28",
+          "unit": "TWI0"
+        }
       },
       {
         "class": "MCU",
+        "io_mv": [
+          1700,
+          3600
+        ],
         "max_gpio": null,
         "model": null,
+        "modeled_gpio_port_pins": [
+          7,
+          8,
+          9,
+          10,
+          11,
+          12,
+          13,
+          14
+        ],
         "part": "STM32G031K8",
         "silicon": {
           "architecture": "Cortex-M0+",
@@ -241,154 +535,283 @@
           "internal_flash_bytes": 65536,
           "sram_bytes": 8192
         },
-        "source": "https://www.st.com/en/microcontrollers-microprocessors/stm32g031k8.html"
+        "source": "https://www.st.com/en/microcontrollers-microprocessors/stm32g031k8.html",
+        "target_bus": {
+          "address_bits": 7,
+          "pin_route": "PB7 (SDA), PB6 (SCL)",
+          "protocol": "i2c_target",
+          "source": "https://www.st.com/resource/en/datasheet/stm32g031k8.pdf",
+          "unit": "I2C1"
+        }
       },
       {
         "class": "fixed-function",
+        "io_mv": [
+          2000,
+          5500
+        ],
         "max_gpio": null,
         "model": "positive_d_register",
+        "modeled_gpio_port_pins": null,
         "part": "SN74LV273A",
         "silicon": null,
-        "source": "https://www.ti.com/lit/ds/symlink/sn74lv273a.pdf"
+        "source": "https://www.ti.com/lit/ds/symlink/sn74lv273a.pdf",
+        "target_bus": null
       },
       {
         "class": "fixed-function",
+        "io_mv": [
+          2000,
+          5500
+        ],
         "max_gpio": null,
         "model": "common_select_mux",
+        "modeled_gpio_port_pins": null,
         "part": "SN74LV157A",
         "silicon": null,
-        "source": "https://www.ti.com/lit/ds/symlink/sn74lv157a.pdf"
+        "source": "https://www.ti.com/lit/ds/symlink/sn74lv157a.pdf",
+        "target_bus": null
       },
       {
         "class": "fixed-function",
+        "io_mv": [
+          1650,
+          3600
+        ],
         "max_gpio": null,
         "model": "tristate_output_register",
+        "modeled_gpio_port_pins": null,
         "part": "SN74LVC574A",
         "silicon": null,
-        "source": "https://www.ti.com/lit/ds/symlink/sn74lvc574a.pdf"
+        "source": "https://www.ti.com/lit/ds/symlink/sn74lvc574a.pdf",
+        "target_bus": null
       },
       {
         "class": "supervisor",
+        "io_mv": [
+          1000,
+          5500
+        ],
         "max_gpio": null,
         "model": "active_low_por",
+        "modeled_gpio_port_pins": null,
         "part": "MCP100T-300I/TT",
         "silicon": null,
-        "source": "https://ww1.microchip.com/downloads/en/devicedoc/11187f.pdf"
+        "source": "https://ww1.microchip.com/downloads/en/devicedoc/11187f.pdf",
+        "target_bus": null
       },
       {
         "class": "passive",
+        "io_mv": null,
         "max_gpio": null,
         "model": null,
+        "modeled_gpio_port_pins": null,
         "part": "885012206046",
         "silicon": null,
-        "source": "https://www.digikey.com/en/products/detail/w%C3%BCrth-elektronik/885012206046/5454592"
+        "source": "https://www.digikey.com/en/products/detail/w%C3%BCrth-elektronik/885012206046/5454592",
+        "target_bus": null
       },
       {
         "class": "passive",
+        "io_mv": null,
         "max_gpio": null,
         "model": null,
+        "modeled_gpio_port_pins": null,
         "part": "RC0603FR-0720KL",
         "silicon": null,
-        "source": "https://www.digikey.com/en/products/detail/yageo/RC0603FR-0720KL/729987"
+        "source": "https://www.digikey.com/en/products/detail/yageo/RC0603FR-0720KL/729987",
+        "target_bus": null
       },
       {
         "class": "passive",
+        "io_mv": null,
         "max_gpio": null,
         "model": null,
+        "modeled_gpio_port_pins": null,
         "part": "C2012X7R1C475K125AB",
         "silicon": null,
-        "source": "https://www.digikey.com/en/products/detail/tdk/C2012X7R1C475K125AB/2619221"
+        "source": "https://www.digikey.com/en/products/detail/tdk/C2012X7R1C475K125AB/2619221",
+        "target_bus": null
       },
       {
         "class": "passive",
+        "io_mv": null,
         "max_gpio": null,
         "model": null,
+        "modeled_gpio_port_pins": null,
         "part": "GCJ188R71H472KA01D",
         "silicon": null,
-        "source": "https://www.digikey.com/en/products/detail/murata-electronics/GCJ188R71H472KA01D/2782209"
+        "source": "https://www.digikey.com/en/products/detail/murata-electronics/GCJ188R71H472KA01D/2782209",
+        "target_bus": null
       },
       {
         "class": "assembly component",
+        "io_mv": null,
         "max_gpio": null,
         "model": null,
+        "modeled_gpio_port_pins": null,
         "part": "W25Q16JVSNIQ TR",
         "silicon": null,
-        "source": "https://www.mouser.com/catalog/specsheets/Winbond%20Electronics%20Corporation_08-25-2025_W25Q16JV.pdf"
+        "source": "https://www.mouser.com/catalog/specsheets/Winbond%20Electronics%20Corporation_08-25-2025_W25Q16JV.pdf",
+        "target_bus": null
       },
       {
         "class": "assembly component",
+        "io_mv": null,
         "max_gpio": null,
         "model": null,
+        "modeled_gpio_port_pins": null,
         "part": "W25Q128JVSIQ TR",
         "silicon": null,
-        "source": "https://www.digikey.com/en/products/detail/winbond-electronics/W25Q128JVSIQ-TR/5803944"
+        "source": "https://www.digikey.com/en/products/detail/winbond-electronics/W25Q128JVSIQ-TR/5803944",
+        "target_bus": null
       },
       {
         "class": "assembly component",
+        "io_mv": null,
         "max_gpio": null,
         "model": null,
+        "modeled_gpio_port_pins": null,
         "part": "ABM8-272-T3",
         "silicon": null,
-        "source": "https://www.digikey.com/en/products/detail/abracon-llc/ABM8-272-T3/22472366"
+        "source": "https://www.digikey.com/en/products/detail/abracon-llc/ABM8-272-T3/22472366",
+        "target_bus": null
       },
       {
         "class": "assembly component",
+        "io_mv": null,
         "max_gpio": null,
         "model": null,
+        "modeled_gpio_port_pins": null,
         "part": "GRM1555C1H150JA01D",
         "silicon": null,
-        "source": "https://www.digikey.com/en/products/detail/murata-electronics/GRM1555C1H150JA01D/2791374"
+        "source": "https://www.digikey.com/en/products/detail/murata-electronics/GRM1555C1H150JA01D/2791374",
+        "target_bus": null
       },
       {
         "class": "assembly component",
+        "io_mv": null,
         "max_gpio": null,
         "model": null,
+        "modeled_gpio_port_pins": null,
         "part": "RC0402FR-071KL",
         "silicon": null,
-        "source": "https://www.digikey.com/en/products/detail/yageo/RC0402FR-071KL/729460"
+        "source": "https://www.digikey.com/en/products/detail/yageo/RC0402FR-071KL/729460",
+        "target_bus": null
       },
       {
         "class": "assembly component",
+        "io_mv": null,
         "max_gpio": null,
         "model": null,
+        "modeled_gpio_port_pins": null,
         "part": "CL05B104KO5NNNC",
         "silicon": null,
-        "source": "https://www.digikey.com/en/products/detail/samsung-electro-mechanics/CL05B104KO5NNNC/3889087"
+        "source": "https://www.digikey.com/en/products/detail/samsung-electro-mechanics/CL05B104KO5NNNC/3889087",
+        "target_bus": null
       },
       {
         "class": "assembly component",
+        "io_mv": null,
         "max_gpio": null,
         "model": null,
+        "modeled_gpio_port_pins": null,
         "part": "CL05A105KO5NNNC",
         "silicon": null,
-        "source": "https://www.digikey.com/en/products/detail/samsung-electro-mechanics/CL05A105KO5NNNC/3889153"
+        "source": "https://www.digikey.com/en/products/detail/samsung-electro-mechanics/CL05A105KO5NNNC/3889153",
+        "target_bus": null
       },
       {
         "class": "assembly component",
+        "io_mv": null,
         "max_gpio": null,
         "model": null,
+        "modeled_gpio_port_pins": null,
         "part": "GRM155R60J475ME47D",
         "silicon": null,
-        "source": "https://www.digikey.com/en/products/detail/murata-electronics/GRM155R60J475ME47D/3719860"
+        "source": "https://www.digikey.com/en/products/detail/murata-electronics/GRM155R60J475ME47D/3719860",
+        "target_bus": null
       },
       {
         "class": "assembly component",
+        "io_mv": null,
         "max_gpio": null,
         "model": null,
+        "modeled_gpio_port_pins": null,
         "part": "AOTA-B201610S3R3-101-T",
         "silicon": null,
-        "source": "https://www.digikey.com/en/products/detail/abracon-llc/AOTA-B201610S3R3-101-T/25621527"
+        "source": "https://www.digikey.com/en/products/detail/abracon-llc/AOTA-B201610S3R3-101-T/25621527",
+        "target_bus": null
       },
       {
         "class": "assembly component",
+        "io_mv": null,
         "max_gpio": null,
         "model": null,
+        "modeled_gpio_port_pins": null,
         "part": "RC0402FR-0733RL",
         "silicon": null,
-        "source": "https://www.digikey.com/en/products/detail/yageo/RC0402FR-0733RL/726593"
+        "source": "https://www.digikey.com/en/products/detail/yageo/RC0402FR-0733RL/726593",
+        "target_bus": null
+      },
+      {
+        "class": "fixed-function",
+        "io_mv": [
+          2000,
+          6000
+        ],
+        "max_gpio": null,
+        "model": "cascaded_unsigned_compare",
+        "modeled_gpio_port_pins": null,
+        "part": "CD74HC85",
+        "silicon": null,
+        "source": "https://www.ti.com/lit/ds/symlink/cd74hc85.pdf",
+        "target_bus": null
+      },
+      {
+        "class": "fixed-function",
+        "io_mv": [
+          2000,
+          6000
+        ],
+        "max_gpio": null,
+        "model": "binary_full_adder",
+        "modeled_gpio_port_pins": null,
+        "part": "CD74HC283",
+        "silicon": null,
+        "source": "https://www.ti.com/lit/ds/symlink/cd74hc283.pdf",
+        "target_bus": null
+      },
+      {
+        "class": "fixed-function",
+        "io_mv": [
+          2000,
+          6000
+        ],
+        "max_gpio": null,
+        "model": "synchronous_binary_counter",
+        "modeled_gpio_port_pins": null,
+        "part": "SN74HC163",
+        "silicon": null,
+        "source": "https://www.ti.com/lit/ds/symlink/sn74hc163.pdf",
+        "target_bus": null
+      },
+      {
+        "class": "fixed-function",
+        "io_mv": [
+          2000,
+          6000
+        ],
+        "max_gpio": null,
+        "model": "bidirectional_shift_register",
+        "modeled_gpio_port_pins": null,
+        "part": "CD74HC194",
+        "silicon": null,
+        "source": "https://www.ti.com/lit/ds/symlink/cd74hc194.pdf",
+        "target_bus": null
       }
     ],
-    "catalog_sha256": "0a4c8ece89e776d553733e29c8348f67a7e024ec8addd29c928d6397769f7cdc",
+    "catalog_sha256": "2e74e785d799c5f568d654c27f2f08f95acf6f29c52efe4872391f29e2d7dda0",
     "configurations": [
       {
         "assessment": {
@@ -411,1719 +834,6 @@
         "unassigned": [
           "F1: no compatible fixed-function channel or timebase"
         ]
-      },
-      {
-        "assessment": {
-          "electrical": "NOT_TESTED",
-          "initialized_output_coverage": true,
-          "period_setting": "See frequency_selection.configured_source for the exact divider test",
-          "resources_assigned": true,
-          "sampled_semantics": true,
-          "semantic_scope": "Quantum sample transfer",
-          "startup": "UNVERIFIED",
-          "throughput_screen_eligible": false
-        },
-        "assignments": [
-          {
-            "part": "SN74LV157A",
-            "pins": {
-              "1": "GPIO0",
-              "10": "GND",
-              "11": "GND",
-              "12": "NC",
-              "13": "GND",
-              "14": "GND",
-              "15": "GND",
-              "16": "3V3",
-              "2": "mux848",
-              "3": "mux849",
-              "4": "mux850",
-              "5": "GND",
-              "6": "GND",
-              "7": "NC",
-              "8": "GND",
-              "9": "NC"
-            },
-            "role": "shared select",
-            "unit": "SN74LV157A#1"
-          },
-          {
-            "part": "SN74LV157A",
-            "pins": {
-              "1": "GPIO1",
-              "10": "GND",
-              "11": "GND",
-              "12": "NC",
-              "13": "GND",
-              "14": "GND",
-              "15": "GND",
-              "16": "3V3",
-              "2": "mux840",
-              "3": "mux841",
-              "4": "mux842",
-              "5": "mux845",
-              "6": "mux846",
-              "7": "mux847",
-              "8": "GND",
-              "9": "NC"
-            },
-            "role": "shared select",
-            "unit": "SN74LV157A#2"
-          },
-          {
-            "part": "SN74LV157A",
-            "pins": {
-              "1": "GPIO2",
-              "10": "GND",
-              "11": "GND",
-              "12": "NC",
-              "13": "GND",
-              "14": "GND",
-              "15": "GND",
-              "16": "3V3",
-              "2": "mux777",
-              "3": "mux782",
-              "4": "mux839",
-              "5": "mux778",
-              "6": "mux783",
-              "7": "mux844",
-              "8": "GND",
-              "9": "NC"
-            },
-            "role": "shared select",
-            "unit": "SN74LV157A#3"
-          },
-          {
-            "part": "SN74LV157A",
-            "pins": {
-              "1": "state10b0",
-              "10": "mux663",
-              "11": "state10b2",
-              "12": "mux687",
-              "13": "mux686",
-              "14": "state10b3",
-              "15": "GND",
-              "16": "3V3",
-              "2": "3V3",
-              "3": "GND",
-              "4": "mux642",
-              "5": "state10b1",
-              "6": "mux644",
-              "7": "mux649",
-              "8": "GND",
-              "9": "mux664"
-            },
-            "role": "shared select",
-            "unit": "SN74LV157A#4"
-          },
-          {
-            "part": "SN74LV157A",
-            "pins": {
-              "1": "state10b0",
-              "10": "GND",
-              "11": "GND",
-              "12": "NC",
-              "13": "GND",
-              "14": "GND",
-              "15": "GND",
-              "16": "3V3",
-              "2": "mux843",
-              "3": "mux850",
-              "4": "mux851",
-              "5": "GND",
-              "6": "GND",
-              "7": "NC",
-              "8": "GND",
-              "9": "NC"
-            },
-            "role": "shared select",
-            "unit": "SN74LV157A#5"
-          },
-          {
-            "part": "SN74LV157A",
-            "pins": {
-              "1": "state10b1",
-              "10": "mux685",
-              "11": "state10b3",
-              "12": "mux843",
-              "13": "mux840",
-              "14": "mux842",
-              "15": "GND",
-              "16": "3V3",
-              "2": "3V3",
-              "3": "GND",
-              "4": "mux644",
-              "5": "state10b2",
-              "6": "mux654",
-              "7": "mux663",
-              "8": "GND",
-              "9": "mux686"
-            },
-            "role": "shared select",
-            "unit": "SN74LV157A#6"
-          },
-          {
-            "part": "SN74LV157A",
-            "pins": {
-              "1": "state10b1",
-              "10": "GND",
-              "11": "GND",
-              "12": "NC",
-              "13": "GND",
-              "14": "GND",
-              "15": "GND",
-              "16": "3V3",
-              "2": "mux840",
-              "3": "mux847",
-              "4": "mux848",
-              "5": "mux842",
-              "6": "mux846",
-              "7": "mux849",
-              "8": "GND",
-              "9": "NC"
-            },
-            "role": "shared select",
-            "unit": "SN74LV157A#7"
-          },
-          {
-            "part": "SN74LV157A",
-            "pins": {
-              "1": "state10b2",
-              "10": "mux777",
-              "11": "mux839",
-              "12": "mux841",
-              "13": "mux839",
-              "14": "mux782",
-              "15": "GND",
-              "16": "3V3",
-              "2": "3V3",
-              "3": "GND",
-              "4": "mux654",
-              "5": "state10b3",
-              "6": "mux672",
-              "7": "mux685",
-              "8": "GND",
-              "9": "mux840"
-            },
-            "role": "shared select",
-            "unit": "SN74LV157A#8"
-          },
-          {
-            "part": "SN74LV157A",
-            "pins": {
-              "1": "state10b2",
-              "10": "GND",
-              "11": "GND",
-              "12": "NC",
-              "13": "GND",
-              "14": "GND",
-              "15": "GND",
-              "16": "3V3",
-              "2": "mux777",
-              "3": "mux844",
-              "4": "mux845",
-              "5": "mux839",
-              "6": "mux783",
-              "7": "mux846",
-              "8": "GND",
-              "9": "NC"
-            },
-            "role": "shared select",
-            "unit": "SN74LV157A#9"
-          },
-          {
-            "part": "SN74LV157A",
-            "pins": {
-              "1": "state10b3",
-              "10": "GPIO3",
-              "11": "GND",
-              "12": "mux782",
-              "13": "GPIO3",
-              "14": "3V3",
-              "15": "GND",
-              "16": "3V3",
-              "2": "3V3",
-              "3": "GND",
-              "4": "mux672",
-              "5": "GPIO3",
-              "6": "GND",
-              "7": "mux777",
-              "8": "GND",
-              "9": "mux778"
-            },
-            "role": "shared select",
-            "unit": "SN74LV157A#10"
-          },
-          {
-            "part": "SN74LV157A",
-            "pins": {
-              "1": "state10b3",
-              "10": "GND",
-              "11": "GND",
-              "12": "NC",
-              "13": "GND",
-              "14": "GND",
-              "15": "GND",
-              "16": "3V3",
-              "2": "GPIO3",
-              "3": "3V3",
-              "4": "mux783",
-              "5": "GND",
-              "6": "GND",
-              "7": "NC",
-              "8": "GND",
-              "9": "NC"
-            },
-            "role": "shared select",
-            "unit": "SN74LV157A#11"
-          },
-          {
-            "part": "SN74LV273A",
-            "pins": {
-              "1": "reset_n",
-              "10": "GND",
-              "11": "sample",
-              "12": "state16b8",
-              "13": "mux851",
-              "14": "GND",
-              "15": "NC",
-              "16": "NC",
-              "17": "GND",
-              "18": "GND",
-              "19": "NC",
-              "2": "state10b0",
-              "20": "3V3",
-              "3": "mux642",
-              "4": "mux649",
-              "5": "state10b1",
-              "6": "state10b2",
-              "7": "mux664",
-              "8": "mux687",
-              "9": "state10b3"
-            },
-            "role": "sample history and retained data",
-            "unit": "SN74LV273A#1"
-          },
-          {
-            "part": "SN74LVC574A",
-            "pins": {
-              "1": "disable",
-              "10": "GND",
-              "11": "sample",
-              "12": "NC",
-              "13": "NC",
-              "14": "NC",
-              "15": "NC",
-              "16": "NC",
-              "17": "NC",
-              "18": "NC",
-              "19": "GPIO8",
-              "2": "state16b8",
-              "20": "3V3",
-              "3": "GND",
-              "4": "GND",
-              "5": "GND",
-              "6": "GND",
-              "7": "GND",
-              "8": "GND",
-              "9": "GND"
-            },
-            "role": "publish previous sample",
-            "unit": "SN74LVC574A#1"
-          },
-          {
-            "part": "SN74LVC1G74",
-            "pins": {
-              "1": "sample",
-              "2": "3V3",
-              "3": "disable",
-              "4": "GND",
-              "5": "NC",
-              "6": "reset_n",
-              "7": "3V3",
-              "8": "3V3"
-            },
-            "role": "drive after first sample",
-            "unit": "SN74LVC1G74#1"
-          },
-          {
-            "part": "LTC6900",
-            "pins": {
-              "1": "3V3",
-              "2": "GND",
-              "3": "rset",
-              "4": "3V3",
-              "5": "sample"
-            },
-            "role": "sample timebase",
-            "unit": "LTC6900#1"
-          },
-          {
-            "part": "MCP100T-300I/TT",
-            "pins": {
-              "1": "reset_n",
-              "2": "3V3",
-              "3": "GND"
-            },
-            "role": "power-on reset",
-            "unit": "MCP100T-300I/TT#1"
-          }
-        ],
-        "board_parts": {
-          "885012206046": 16,
-          "LTC6900": 1,
-          "MCP100T-300I/TT": 1,
-          "RC0603FR-0720KL": 1,
-          "SN74LV157A": 11,
-          "SN74LV273A": 1,
-          "SN74LVC1G74": 1,
-          "SN74LVC574A": 1
-        },
-        "chip_count": 16,
-        "conditions": [
-          "Regulated 3.3 V. Reset release must meet recovery/removal or be synchronized on the carrier.",
-          "Input aperture includes combinational edge and mux propagation, plus D setup/hold. Check fanout, clock skew, output-enable skew and pad load.",
-          "The resistor sets a nominal frequency; independent clocks have no guaranteed phase relationship."
-        ],
-        "cpu_interventions_after_start": 0,
-        "decision_scope": "This configuration and these modeled modes only",
-        "devices": {
-          "LTC6900": 1,
-          "MCP100T-300I/TT": 1,
-          "SN74LV157A": 11,
-          "SN74LV273A": 1,
-          "SN74LVC1G74": 1,
-          "SN74LVC574A": 1
-        },
-        "external_components": [
-          {
-            "capacitance_nf": 100,
-            "from": "3V3",
-            "location": "one at each IC",
-            "part": "bypass capacitor",
-            "quantity": 16,
-            "to": "GND"
-          },
-          {
-            "from": "3V3",
-            "ohms": 20000,
-            "part": "RSET",
-            "quantity": 1,
-            "to": "rset"
-          }
-        ],
-        "guaranteed_pad_rate_hz": null,
-        "implementation": "Observable logic in shared-select packages",
-        "logical_scope": "Observable state closure, registered previous-value publication and startup output enable. Compare after reset at settled sample boundaries.",
-        "package_nets": {
-          "3V3": [
-            "LTC6900#1.1",
-            "LTC6900#1.4",
-            "MCP100T-300I/TT#1.2",
-            "SN74LV157A#1.16",
-            "SN74LV157A#10.14",
-            "SN74LV157A#10.16",
-            "SN74LV157A#10.2",
-            "SN74LV157A#11.16",
-            "SN74LV157A#11.3",
-            "SN74LV157A#2.16",
-            "SN74LV157A#3.16",
-            "SN74LV157A#4.16",
-            "SN74LV157A#4.2",
-            "SN74LV157A#5.16",
-            "SN74LV157A#6.16",
-            "SN74LV157A#6.2",
-            "SN74LV157A#7.16",
-            "SN74LV157A#8.16",
-            "SN74LV157A#8.2",
-            "SN74LV157A#9.16",
-            "SN74LV273A#1.20",
-            "SN74LVC1G74#1.2",
-            "SN74LVC1G74#1.7",
-            "SN74LVC1G74#1.8",
-            "SN74LVC574A#1.20"
-          ],
-          "GND": [
-            "LTC6900#1.2",
-            "MCP100T-300I/TT#1.3",
-            "SN74LV157A#1.10",
-            "SN74LV157A#1.11",
-            "SN74LV157A#1.13",
-            "SN74LV157A#1.14",
-            "SN74LV157A#1.15",
-            "SN74LV157A#1.5",
-            "SN74LV157A#1.6",
-            "SN74LV157A#1.8",
-            "SN74LV157A#10.11",
-            "SN74LV157A#10.15",
-            "SN74LV157A#10.3",
-            "SN74LV157A#10.6",
-            "SN74LV157A#10.8",
-            "SN74LV157A#11.10",
-            "SN74LV157A#11.11",
-            "SN74LV157A#11.13",
-            "SN74LV157A#11.14",
-            "SN74LV157A#11.15",
-            "SN74LV157A#11.5",
-            "SN74LV157A#11.6",
-            "SN74LV157A#11.8",
-            "SN74LV157A#2.10",
-            "SN74LV157A#2.11",
-            "SN74LV157A#2.13",
-            "SN74LV157A#2.14",
-            "SN74LV157A#2.15",
-            "SN74LV157A#2.8",
-            "SN74LV157A#3.10",
-            "SN74LV157A#3.11",
-            "SN74LV157A#3.13",
-            "SN74LV157A#3.14",
-            "SN74LV157A#3.15",
-            "SN74LV157A#3.8",
-            "SN74LV157A#4.15",
-            "SN74LV157A#4.3",
-            "SN74LV157A#4.8",
-            "SN74LV157A#5.10",
-            "SN74LV157A#5.11",
-            "SN74LV157A#5.13",
-            "SN74LV157A#5.14",
-            "SN74LV157A#5.15",
-            "SN74LV157A#5.5",
-            "SN74LV157A#5.6",
-            "SN74LV157A#5.8",
-            "SN74LV157A#6.15",
-            "SN74LV157A#6.3",
-            "SN74LV157A#6.8",
-            "SN74LV157A#7.10",
-            "SN74LV157A#7.11",
-            "SN74LV157A#7.13",
-            "SN74LV157A#7.14",
-            "SN74LV157A#7.15",
-            "SN74LV157A#7.8",
-            "SN74LV157A#8.15",
-            "SN74LV157A#8.3",
-            "SN74LV157A#8.8",
-            "SN74LV157A#9.10",
-            "SN74LV157A#9.11",
-            "SN74LV157A#9.13",
-            "SN74LV157A#9.14",
-            "SN74LV157A#9.15",
-            "SN74LV157A#9.8",
-            "SN74LV273A#1.10",
-            "SN74LV273A#1.14",
-            "SN74LV273A#1.17",
-            "SN74LV273A#1.18",
-            "SN74LVC1G74#1.4",
-            "SN74LVC574A#1.10",
-            "SN74LVC574A#1.3",
-            "SN74LVC574A#1.4",
-            "SN74LVC574A#1.5",
-            "SN74LVC574A#1.6",
-            "SN74LVC574A#1.7",
-            "SN74LVC574A#1.8",
-            "SN74LVC574A#1.9"
-          ],
-          "GPIO0": [
-            "SN74LV157A#1.1"
-          ],
-          "GPIO1": [
-            "SN74LV157A#2.1"
-          ],
-          "GPIO2": [
-            "SN74LV157A#3.1"
-          ],
-          "GPIO3": [
-            "SN74LV157A#10.10",
-            "SN74LV157A#10.13",
-            "SN74LV157A#10.5",
-            "SN74LV157A#11.2"
-          ],
-          "GPIO8": [
-            "SN74LVC574A#1.19"
-          ],
-          "disable": [
-            "SN74LVC1G74#1.3",
-            "SN74LVC574A#1.1"
-          ],
-          "mux642": [
-            "SN74LV157A#4.4",
-            "SN74LV273A#1.3"
-          ],
-          "mux644": [
-            "SN74LV157A#4.6",
-            "SN74LV157A#6.4"
-          ],
-          "mux649": [
-            "SN74LV157A#4.7",
-            "SN74LV273A#1.4"
-          ],
-          "mux654": [
-            "SN74LV157A#6.6",
-            "SN74LV157A#8.4"
-          ],
-          "mux663": [
-            "SN74LV157A#4.10",
-            "SN74LV157A#6.7"
-          ],
-          "mux664": [
-            "SN74LV157A#4.9",
-            "SN74LV273A#1.7"
-          ],
-          "mux672": [
-            "SN74LV157A#10.4",
-            "SN74LV157A#8.6"
-          ],
-          "mux685": [
-            "SN74LV157A#6.10",
-            "SN74LV157A#8.7"
-          ],
-          "mux686": [
-            "SN74LV157A#4.13",
-            "SN74LV157A#6.9"
-          ],
-          "mux687": [
-            "SN74LV157A#4.12",
-            "SN74LV273A#1.8"
-          ],
-          "mux777": [
-            "SN74LV157A#10.7",
-            "SN74LV157A#3.2",
-            "SN74LV157A#8.10",
-            "SN74LV157A#9.2"
-          ],
-          "mux778": [
-            "SN74LV157A#10.9",
-            "SN74LV157A#3.5"
-          ],
-          "mux782": [
-            "SN74LV157A#10.12",
-            "SN74LV157A#3.3",
-            "SN74LV157A#8.14"
-          ],
-          "mux783": [
-            "SN74LV157A#11.4",
-            "SN74LV157A#3.6",
-            "SN74LV157A#9.6"
-          ],
-          "mux839": [
-            "SN74LV157A#3.4",
-            "SN74LV157A#8.11",
-            "SN74LV157A#8.13",
-            "SN74LV157A#9.5"
-          ],
-          "mux840": [
-            "SN74LV157A#2.2",
-            "SN74LV157A#6.13",
-            "SN74LV157A#7.2",
-            "SN74LV157A#8.9"
-          ],
-          "mux841": [
-            "SN74LV157A#2.3",
-            "SN74LV157A#8.12"
-          ],
-          "mux842": [
-            "SN74LV157A#2.4",
-            "SN74LV157A#6.14",
-            "SN74LV157A#7.5"
-          ],
-          "mux843": [
-            "SN74LV157A#5.2",
-            "SN74LV157A#6.12"
-          ],
-          "mux844": [
-            "SN74LV157A#3.7",
-            "SN74LV157A#9.3"
-          ],
-          "mux845": [
-            "SN74LV157A#2.5",
-            "SN74LV157A#9.4"
-          ],
-          "mux846": [
-            "SN74LV157A#2.6",
-            "SN74LV157A#7.6",
-            "SN74LV157A#9.7"
-          ],
-          "mux847": [
-            "SN74LV157A#2.7",
-            "SN74LV157A#7.3"
-          ],
-          "mux848": [
-            "SN74LV157A#1.2",
-            "SN74LV157A#7.4"
-          ],
-          "mux849": [
-            "SN74LV157A#1.3",
-            "SN74LV157A#7.7"
-          ],
-          "mux850": [
-            "SN74LV157A#1.4",
-            "SN74LV157A#5.3"
-          ],
-          "mux851": [
-            "SN74LV157A#5.4",
-            "SN74LV273A#1.13"
-          ],
-          "reset_n": [
-            "MCP100T-300I/TT#1.1",
-            "SN74LV273A#1.1",
-            "SN74LVC1G74#1.6"
-          ],
-          "rset": [
-            "LTC6900#1.3"
-          ],
-          "sample": [
-            "LTC6900#1.5",
-            "SN74LV273A#1.11",
-            "SN74LVC1G74#1.1",
-            "SN74LVC574A#1.11"
-          ],
-          "state10b0": [
-            "SN74LV157A#4.1",
-            "SN74LV157A#5.1",
-            "SN74LV273A#1.2"
-          ],
-          "state10b1": [
-            "SN74LV157A#4.5",
-            "SN74LV157A#6.1",
-            "SN74LV157A#7.1",
-            "SN74LV273A#1.5"
-          ],
-          "state10b2": [
-            "SN74LV157A#4.11",
-            "SN74LV157A#6.5",
-            "SN74LV157A#8.1",
-            "SN74LV157A#9.1",
-            "SN74LV273A#1.6"
-          ],
-          "state10b3": [
-            "SN74LV157A#10.1",
-            "SN74LV157A#11.1",
-            "SN74LV157A#4.14",
-            "SN74LV157A#6.11",
-            "SN74LV157A#8.5",
-            "SN74LV273A#1.9"
-          ],
-          "state16b8": [
-            "SN74LV273A#1.12",
-            "SN74LVC574A#1.2"
-          ]
-        },
-        "package_paths": {
-          "aperture_rule": "For all phases, maintain each level longer than a sample period plus input setup and hold; allow additional clock jitter.",
-          "async_input_at_installed_nominal": {
-            "high_low_strictly_longer_than_ps": 10111500,
-            "same_polarity_events_per_second_strictly_below": {
-              "denominator": 20223000,
-              "numerator": 1000000000000
-            }
-          },
-          "async_input_at_modeled_ceiling": null,
-          "clock_skew_setup_rule": "Add adverse launch-minus-capture skew and PCB delays to the path budget.",
-          "clock_to_published_pad_max_ps": 7000,
-          "conditions": "3.3 V +/-0.3 V, -40 to 85 C logic tables at 50 pF. Ideal clock distribution and wires, stable inputs and completed reset recovery. Oscillator duty table assumes 5 pF, 5 kohm and the stated divider. Check clock-tree loading, tolerance, jitter, board parasitics and pad slew.",
-          "counter_device_input_ceiling_hz": null,
-          "critical_path": "SN74LV273A#1.state10b3 -> mux778 -> mux844 -> mux845 -> mux847 -> mux848 -> mux850 -> mux851 -> SN74LV273A#1.D4",
-          "first_enable_path_max_ps": 15700,
-          "guaranteed_board_hz": null,
-          "hardware": "NOT_TESTED",
-          "hold_interpretation": "A negative margin means the specified early arrival cannot guarantee hold at this skew. Actual violations depend on device delay and routing.",
-          "input_hold_ps": 0,
-          "input_setup_ps": 111500,
-          "installed_rset_ohm": 20000,
-          "insufficient_hold_paths": [
-            {
-              "margin_ps": -500,
-              "net": "state16b8",
-              "sink": "SN74LVC574A#1.D0"
-            }
-          ],
-          "largest_documented_clear_recovery_ps": 2500,
-          "limiting_hold_endpoint": "state16b8 -> SN74LVC574A#1.D0",
-          "max_capture_minus_launch_skew_ps_for_hold": -500,
-          "maximum_estimated_sampling_hz": null,
-          "min_clock_high_low_ps": 6500,
-          "model_class": "CONDITIONAL_ESTIMATE",
-          "nominal_installed_rate_hz": {
-            "denominator": 1,
-            "numerator": 100000
-          },
-          "nominal_oscillator_tuning_ceiling_hz": 10000000,
-          "oscillator_phase_checks": [
-            {
-              "divider": 100,
-              "min_clock_pulse_met_at_nominal_max": true,
-              "nominal_max_hz": 100000,
-              "pulse_limited_max_hz": 100000,
-              "shorter_phase_min_ps_at_nominal_max": 4900000
-            },
-            {
-              "divider": 10,
-              "min_clock_pulse_met_at_nominal_max": true,
-              "nominal_max_hz": 1000000,
-              "pulse_limited_max_hz": 1000000,
-              "shorter_phase_min_ps_at_nominal_max": 490000
-            },
-            {
-              "divider": 1,
-              "min_clock_pulse_met_at_nominal_max": true,
-              "nominal_max_hz": 10000000,
-              "pulse_limited_max_hz": 10000000,
-              "shorter_phase_min_ps_at_nominal_max": 45000
-            }
-          ],
-          "oscillator_settings": {
-            "K": 200000000000,
-            "R_ohm": [
-              20000,
-              400000
-            ],
-            "dividers": [
-              {
-                "factor": 100,
-                "min_half_cycle_percent": 49,
-                "pin": "V+"
-              },
-              {
-                "factor": 10,
-                "min_half_cycle_percent": 49,
-                "pin": "open"
-              },
-              {
-                "factor": 1,
-                "min_half_cycle_percent": 45,
-                "pin": "GND"
-              }
-            ],
-            "formula_hz": "K / (DIV * R_ohm)",
-            "scope": "Nominal resistor tuning only; downstream setup and propagation further limit the assembly."
-          },
-          "pwm_pio_ceiling_hz": null,
-          "reset_release_scope": "Correct reset polarity, sequencing and full recovery before the first sample are prerequisites.",
-          "setup_ceiling_hz": 7407407,
-          "setup_period_ps_at_zero_skew": 135000,
-          "setup_slack_ps_at_installed_nominal_zero_skew": 9865000,
-          "zero_skew_hold_closed": false
-        },
-        "qualification": "NOT_TESTED",
-        "status": "PARTIAL MATCH",
-        "timing": {
-          "nominal_hz": {
-            "denominator": 1,
-            "numerator": 100000
-          },
-          "nominal_rate_family": {
-            "K": 200000000000,
-            "R_ohm": [
-              20000,
-              400000
-            ],
-            "dividers": [
-              {
-                "factor": 100,
-                "min_half_cycle_percent": 49,
-                "pin": "V+"
-              },
-              {
-                "factor": 10,
-                "min_half_cycle_percent": 49,
-                "pin": "open"
-              },
-              {
-                "factor": 1,
-                "min_half_cycle_percent": 45,
-                "pin": "GND"
-              }
-            ],
-            "formula_hz": "K / (DIV * R_ohm)",
-            "scope": "Nominal resistor tuning only; downstream setup and propagation further limit the assembly."
-          },
-          "origin": "candidate operating point; original clock unspecified",
-          "role": "sample timebase",
-          "settings": {
-            "DIV": "V+",
-            "SET_to_Vplus_ohm": 20000,
-            "bypass": "V+ to GND per datasheet",
-            "divider": 100
-          },
-          "tolerance": "Nominal frequency only; resistor availability, tolerance, oscillator error and startup must meet the application contract.",
-          "unit": "LTC6900#1"
-        },
-        "unassigned": []
-      },
-      {
-        "assessment": {
-          "electrical": "NOT_TESTED",
-          "initialized_output_coverage": true,
-          "period_setting": "See frequency_selection.configured_source for the exact divider test",
-          "resources_assigned": true,
-          "sampled_semantics": true,
-          "semantic_scope": "Quantum sample transfer",
-          "startup": "UNVERIFIED",
-          "throughput_screen_eligible": true
-        },
-        "assignments": [
-          {
-            "part": "SN74LV157A",
-            "pins": {
-              "1": "GND",
-              "10": "GND",
-              "11": "GND",
-              "12": "NC",
-              "13": "GND",
-              "14": "GND",
-              "15": "GND",
-              "16": "3V3",
-              "2": "state16b8",
-              "3": "state16b8",
-              "4": "holdbuf0",
-              "5": "GND",
-              "6": "GND",
-              "7": "NC",
-              "8": "GND",
-              "9": "NC"
-            },
-            "role": "shared select",
-            "unit": "SN74LV157A#1"
-          },
-          {
-            "part": "SN74LV157A",
-            "pins": {
-              "1": "GPIO0",
-              "10": "GND",
-              "11": "GND",
-              "12": "NC",
-              "13": "GND",
-              "14": "GND",
-              "15": "GND",
-              "16": "3V3",
-              "2": "mux848",
-              "3": "mux849",
-              "4": "mux850",
-              "5": "GND",
-              "6": "GND",
-              "7": "NC",
-              "8": "GND",
-              "9": "NC"
-            },
-            "role": "shared select",
-            "unit": "SN74LV157A#2"
-          },
-          {
-            "part": "SN74LV157A",
-            "pins": {
-              "1": "GPIO1",
-              "10": "GND",
-              "11": "GND",
-              "12": "NC",
-              "13": "GND",
-              "14": "GND",
-              "15": "GND",
-              "16": "3V3",
-              "2": "mux840",
-              "3": "mux841",
-              "4": "mux842",
-              "5": "mux845",
-              "6": "mux846",
-              "7": "mux847",
-              "8": "GND",
-              "9": "NC"
-            },
-            "role": "shared select",
-            "unit": "SN74LV157A#3"
-          },
-          {
-            "part": "SN74LV157A",
-            "pins": {
-              "1": "GPIO2",
-              "10": "GND",
-              "11": "GND",
-              "12": "NC",
-              "13": "GND",
-              "14": "GND",
-              "15": "GND",
-              "16": "3V3",
-              "2": "mux777",
-              "3": "mux782",
-              "4": "mux839",
-              "5": "mux778",
-              "6": "mux783",
-              "7": "mux844",
-              "8": "GND",
-              "9": "NC"
-            },
-            "role": "shared select",
-            "unit": "SN74LV157A#4"
-          },
-          {
-            "part": "SN74LV157A",
-            "pins": {
-              "1": "state10b0",
-              "10": "mux663",
-              "11": "state10b2",
-              "12": "mux687",
-              "13": "mux686",
-              "14": "state10b3",
-              "15": "GND",
-              "16": "3V3",
-              "2": "3V3",
-              "3": "GND",
-              "4": "mux642",
-              "5": "state10b1",
-              "6": "mux644",
-              "7": "mux649",
-              "8": "GND",
-              "9": "mux664"
-            },
-            "role": "shared select",
-            "unit": "SN74LV157A#5"
-          },
-          {
-            "part": "SN74LV157A",
-            "pins": {
-              "1": "state10b0",
-              "10": "GND",
-              "11": "GND",
-              "12": "NC",
-              "13": "GND",
-              "14": "GND",
-              "15": "GND",
-              "16": "3V3",
-              "2": "mux843",
-              "3": "mux850",
-              "4": "mux851",
-              "5": "GND",
-              "6": "GND",
-              "7": "NC",
-              "8": "GND",
-              "9": "NC"
-            },
-            "role": "shared select",
-            "unit": "SN74LV157A#6"
-          },
-          {
-            "part": "SN74LV157A",
-            "pins": {
-              "1": "state10b1",
-              "10": "mux685",
-              "11": "state10b3",
-              "12": "mux843",
-              "13": "mux840",
-              "14": "mux842",
-              "15": "GND",
-              "16": "3V3",
-              "2": "3V3",
-              "3": "GND",
-              "4": "mux644",
-              "5": "state10b2",
-              "6": "mux654",
-              "7": "mux663",
-              "8": "GND",
-              "9": "mux686"
-            },
-            "role": "shared select",
-            "unit": "SN74LV157A#7"
-          },
-          {
-            "part": "SN74LV157A",
-            "pins": {
-              "1": "state10b1",
-              "10": "GND",
-              "11": "GND",
-              "12": "NC",
-              "13": "GND",
-              "14": "GND",
-              "15": "GND",
-              "16": "3V3",
-              "2": "mux840",
-              "3": "mux847",
-              "4": "mux848",
-              "5": "mux842",
-              "6": "mux846",
-              "7": "mux849",
-              "8": "GND",
-              "9": "NC"
-            },
-            "role": "shared select",
-            "unit": "SN74LV157A#8"
-          },
-          {
-            "part": "SN74LV157A",
-            "pins": {
-              "1": "state10b2",
-              "10": "mux777",
-              "11": "mux839",
-              "12": "mux841",
-              "13": "mux839",
-              "14": "mux782",
-              "15": "GND",
-              "16": "3V3",
-              "2": "3V3",
-              "3": "GND",
-              "4": "mux654",
-              "5": "state10b3",
-              "6": "mux672",
-              "7": "mux685",
-              "8": "GND",
-              "9": "mux840"
-            },
-            "role": "shared select",
-            "unit": "SN74LV157A#9"
-          },
-          {
-            "part": "SN74LV157A",
-            "pins": {
-              "1": "state10b2",
-              "10": "GND",
-              "11": "GND",
-              "12": "NC",
-              "13": "GND",
-              "14": "GND",
-              "15": "GND",
-              "16": "3V3",
-              "2": "mux777",
-              "3": "mux844",
-              "4": "mux845",
-              "5": "mux839",
-              "6": "mux783",
-              "7": "mux846",
-              "8": "GND",
-              "9": "NC"
-            },
-            "role": "shared select",
-            "unit": "SN74LV157A#10"
-          },
-          {
-            "part": "SN74LV157A",
-            "pins": {
-              "1": "state10b3",
-              "10": "GPIO3",
-              "11": "GND",
-              "12": "mux782",
-              "13": "GPIO3",
-              "14": "3V3",
-              "15": "GND",
-              "16": "3V3",
-              "2": "3V3",
-              "3": "GND",
-              "4": "mux672",
-              "5": "GPIO3",
-              "6": "GND",
-              "7": "mux777",
-              "8": "GND",
-              "9": "mux778"
-            },
-            "role": "shared select",
-            "unit": "SN74LV157A#11"
-          },
-          {
-            "part": "SN74LV157A",
-            "pins": {
-              "1": "state10b3",
-              "10": "GND",
-              "11": "GND",
-              "12": "NC",
-              "13": "GND",
-              "14": "GND",
-              "15": "GND",
-              "16": "3V3",
-              "2": "GPIO3",
-              "3": "3V3",
-              "4": "mux783",
-              "5": "GND",
-              "6": "GND",
-              "7": "NC",
-              "8": "GND",
-              "9": "NC"
-            },
-            "role": "shared select",
-            "unit": "SN74LV157A#12"
-          },
-          {
-            "part": "SN74LV273A",
-            "pins": {
-              "1": "reset_n",
-              "10": "GND",
-              "11": "sample",
-              "12": "state16b8",
-              "13": "mux851",
-              "14": "GND",
-              "15": "NC",
-              "16": "NC",
-              "17": "GND",
-              "18": "GND",
-              "19": "NC",
-              "2": "state10b0",
-              "20": "3V3",
-              "3": "mux642",
-              "4": "mux649",
-              "5": "state10b1",
-              "6": "state10b2",
-              "7": "mux664",
-              "8": "mux687",
-              "9": "state10b3"
-            },
-            "role": "sample history and retained data",
-            "unit": "SN74LV273A#1"
-          },
-          {
-            "part": "SN74LVC574A",
-            "pins": {
-              "1": "disable",
-              "10": "GND",
-              "11": "sample",
-              "12": "NC",
-              "13": "NC",
-              "14": "NC",
-              "15": "NC",
-              "16": "NC",
-              "17": "NC",
-              "18": "NC",
-              "19": "GPIO8",
-              "2": "holdbuf0",
-              "20": "3V3",
-              "3": "GND",
-              "4": "GND",
-              "5": "GND",
-              "6": "GND",
-              "7": "GND",
-              "8": "GND",
-              "9": "GND"
-            },
-            "role": "publish previous sample",
-            "unit": "SN74LVC574A#1"
-          },
-          {
-            "part": "SN74LVC1G74",
-            "pins": {
-              "1": "sample",
-              "2": "3V3",
-              "3": "disable",
-              "4": "GND",
-              "5": "NC",
-              "6": "reset_n",
-              "7": "3V3",
-              "8": "3V3"
-            },
-            "role": "drive after first sample",
-            "unit": "SN74LVC1G74#1"
-          },
-          {
-            "part": "LTC6900",
-            "pins": {
-              "1": "3V3",
-              "2": "GND",
-              "3": "rset",
-              "4": "3V3",
-              "5": "sample"
-            },
-            "role": "sample timebase",
-            "unit": "LTC6900#1"
-          },
-          {
-            "part": "MCP100T-300I/TT",
-            "pins": {
-              "1": "reset_n",
-              "2": "3V3",
-              "3": "GND"
-            },
-            "role": "power-on reset",
-            "unit": "MCP100T-300I/TT#1"
-          }
-        ],
-        "board_parts": {
-          "885012206046": 17,
-          "LTC6900": 1,
-          "MCP100T-300I/TT": 1,
-          "RC0603FR-0720KL": 1,
-          "SN74LV157A": 12,
-          "SN74LV273A": 1,
-          "SN74LVC1G74": 1,
-          "SN74LVC574A": 1
-        },
-        "chip_count": 17,
-        "conditions": [
-          "Regulated 3.3 V. Reset release must meet recovery/removal or be synchronized on the carrier.",
-          "Input aperture includes combinational edge and mux propagation, plus D setup/hold. Check fanout, clock skew, output-enable skew and pad load.",
-          "The resistor sets a nominal frequency; independent clocks have no guaranteed phase relationship."
-        ],
-        "cpu_interventions_after_start": 0,
-        "decision_scope": "This configuration and these modeled modes only",
-        "devices": {
-          "LTC6900": 1,
-          "MCP100T-300I/TT": 1,
-          "SN74LV157A": 12,
-          "SN74LV273A": 1,
-          "SN74LVC1G74": 1,
-          "SN74LVC574A": 1
-        },
-        "external_components": [
-          {
-            "capacitance_nf": 100,
-            "from": "3V3",
-            "location": "one at each IC",
-            "part": "bypass capacitor",
-            "quantity": 17,
-            "to": "GND"
-          },
-          {
-            "from": "3V3",
-            "ohms": 20000,
-            "part": "RSET",
-            "quantity": 1,
-            "to": "rset"
-          }
-        ],
-        "guaranteed_pad_rate_hz": null,
-        "implementation": "Observable logic in shared-select packages",
-        "logical_scope": "Observable state closure, registered previous-value publication and startup output enable. Compare after reset at settled sample boundaries.",
-        "package_nets": {
-          "3V3": [
-            "LTC6900#1.1",
-            "LTC6900#1.4",
-            "MCP100T-300I/TT#1.2",
-            "SN74LV157A#1.16",
-            "SN74LV157A#10.16",
-            "SN74LV157A#11.14",
-            "SN74LV157A#11.16",
-            "SN74LV157A#11.2",
-            "SN74LV157A#12.16",
-            "SN74LV157A#12.3",
-            "SN74LV157A#2.16",
-            "SN74LV157A#3.16",
-            "SN74LV157A#4.16",
-            "SN74LV157A#5.16",
-            "SN74LV157A#5.2",
-            "SN74LV157A#6.16",
-            "SN74LV157A#7.16",
-            "SN74LV157A#7.2",
-            "SN74LV157A#8.16",
-            "SN74LV157A#9.16",
-            "SN74LV157A#9.2",
-            "SN74LV273A#1.20",
-            "SN74LVC1G74#1.2",
-            "SN74LVC1G74#1.7",
-            "SN74LVC1G74#1.8",
-            "SN74LVC574A#1.20"
-          ],
-          "GND": [
-            "LTC6900#1.2",
-            "MCP100T-300I/TT#1.3",
-            "SN74LV157A#1.1",
-            "SN74LV157A#1.10",
-            "SN74LV157A#1.11",
-            "SN74LV157A#1.13",
-            "SN74LV157A#1.14",
-            "SN74LV157A#1.15",
-            "SN74LV157A#1.5",
-            "SN74LV157A#1.6",
-            "SN74LV157A#1.8",
-            "SN74LV157A#10.10",
-            "SN74LV157A#10.11",
-            "SN74LV157A#10.13",
-            "SN74LV157A#10.14",
-            "SN74LV157A#10.15",
-            "SN74LV157A#10.8",
-            "SN74LV157A#11.11",
-            "SN74LV157A#11.15",
-            "SN74LV157A#11.3",
-            "SN74LV157A#11.6",
-            "SN74LV157A#11.8",
-            "SN74LV157A#12.10",
-            "SN74LV157A#12.11",
-            "SN74LV157A#12.13",
-            "SN74LV157A#12.14",
-            "SN74LV157A#12.15",
-            "SN74LV157A#12.5",
-            "SN74LV157A#12.6",
-            "SN74LV157A#12.8",
-            "SN74LV157A#2.10",
-            "SN74LV157A#2.11",
-            "SN74LV157A#2.13",
-            "SN74LV157A#2.14",
-            "SN74LV157A#2.15",
-            "SN74LV157A#2.5",
-            "SN74LV157A#2.6",
-            "SN74LV157A#2.8",
-            "SN74LV157A#3.10",
-            "SN74LV157A#3.11",
-            "SN74LV157A#3.13",
-            "SN74LV157A#3.14",
-            "SN74LV157A#3.15",
-            "SN74LV157A#3.8",
-            "SN74LV157A#4.10",
-            "SN74LV157A#4.11",
-            "SN74LV157A#4.13",
-            "SN74LV157A#4.14",
-            "SN74LV157A#4.15",
-            "SN74LV157A#4.8",
-            "SN74LV157A#5.15",
-            "SN74LV157A#5.3",
-            "SN74LV157A#5.8",
-            "SN74LV157A#6.10",
-            "SN74LV157A#6.11",
-            "SN74LV157A#6.13",
-            "SN74LV157A#6.14",
-            "SN74LV157A#6.15",
-            "SN74LV157A#6.5",
-            "SN74LV157A#6.6",
-            "SN74LV157A#6.8",
-            "SN74LV157A#7.15",
-            "SN74LV157A#7.3",
-            "SN74LV157A#7.8",
-            "SN74LV157A#8.10",
-            "SN74LV157A#8.11",
-            "SN74LV157A#8.13",
-            "SN74LV157A#8.14",
-            "SN74LV157A#8.15",
-            "SN74LV157A#8.8",
-            "SN74LV157A#9.15",
-            "SN74LV157A#9.3",
-            "SN74LV157A#9.8",
-            "SN74LV273A#1.10",
-            "SN74LV273A#1.14",
-            "SN74LV273A#1.17",
-            "SN74LV273A#1.18",
-            "SN74LVC1G74#1.4",
-            "SN74LVC574A#1.10",
-            "SN74LVC574A#1.3",
-            "SN74LVC574A#1.4",
-            "SN74LVC574A#1.5",
-            "SN74LVC574A#1.6",
-            "SN74LVC574A#1.7",
-            "SN74LVC574A#1.8",
-            "SN74LVC574A#1.9"
-          ],
-          "GPIO0": [
-            "SN74LV157A#2.1"
-          ],
-          "GPIO1": [
-            "SN74LV157A#3.1"
-          ],
-          "GPIO2": [
-            "SN74LV157A#4.1"
-          ],
-          "GPIO3": [
-            "SN74LV157A#11.10",
-            "SN74LV157A#11.13",
-            "SN74LV157A#11.5",
-            "SN74LV157A#12.2"
-          ],
-          "GPIO8": [
-            "SN74LVC574A#1.19"
-          ],
-          "disable": [
-            "SN74LVC1G74#1.3",
-            "SN74LVC574A#1.1"
-          ],
-          "holdbuf0": [
-            "SN74LV157A#1.4",
-            "SN74LVC574A#1.2"
-          ],
-          "mux642": [
-            "SN74LV157A#5.4",
-            "SN74LV273A#1.3"
-          ],
-          "mux644": [
-            "SN74LV157A#5.6",
-            "SN74LV157A#7.4"
-          ],
-          "mux649": [
-            "SN74LV157A#5.7",
-            "SN74LV273A#1.4"
-          ],
-          "mux654": [
-            "SN74LV157A#7.6",
-            "SN74LV157A#9.4"
-          ],
-          "mux663": [
-            "SN74LV157A#5.10",
-            "SN74LV157A#7.7"
-          ],
-          "mux664": [
-            "SN74LV157A#5.9",
-            "SN74LV273A#1.7"
-          ],
-          "mux672": [
-            "SN74LV157A#11.4",
-            "SN74LV157A#9.6"
-          ],
-          "mux685": [
-            "SN74LV157A#7.10",
-            "SN74LV157A#9.7"
-          ],
-          "mux686": [
-            "SN74LV157A#5.13",
-            "SN74LV157A#7.9"
-          ],
-          "mux687": [
-            "SN74LV157A#5.12",
-            "SN74LV273A#1.8"
-          ],
-          "mux777": [
-            "SN74LV157A#10.2",
-            "SN74LV157A#11.7",
-            "SN74LV157A#4.2",
-            "SN74LV157A#9.10"
-          ],
-          "mux778": [
-            "SN74LV157A#11.9",
-            "SN74LV157A#4.5"
-          ],
-          "mux782": [
-            "SN74LV157A#11.12",
-            "SN74LV157A#4.3",
-            "SN74LV157A#9.14"
-          ],
-          "mux783": [
-            "SN74LV157A#10.6",
-            "SN74LV157A#12.4",
-            "SN74LV157A#4.6"
-          ],
-          "mux839": [
-            "SN74LV157A#10.5",
-            "SN74LV157A#4.4",
-            "SN74LV157A#9.11",
-            "SN74LV157A#9.13"
-          ],
-          "mux840": [
-            "SN74LV157A#3.2",
-            "SN74LV157A#7.13",
-            "SN74LV157A#8.2",
-            "SN74LV157A#9.9"
-          ],
-          "mux841": [
-            "SN74LV157A#3.3",
-            "SN74LV157A#9.12"
-          ],
-          "mux842": [
-            "SN74LV157A#3.4",
-            "SN74LV157A#7.14",
-            "SN74LV157A#8.5"
-          ],
-          "mux843": [
-            "SN74LV157A#6.2",
-            "SN74LV157A#7.12"
-          ],
-          "mux844": [
-            "SN74LV157A#10.3",
-            "SN74LV157A#4.7"
-          ],
-          "mux845": [
-            "SN74LV157A#10.4",
-            "SN74LV157A#3.5"
-          ],
-          "mux846": [
-            "SN74LV157A#10.7",
-            "SN74LV157A#3.6",
-            "SN74LV157A#8.6"
-          ],
-          "mux847": [
-            "SN74LV157A#3.7",
-            "SN74LV157A#8.3"
-          ],
-          "mux848": [
-            "SN74LV157A#2.2",
-            "SN74LV157A#8.4"
-          ],
-          "mux849": [
-            "SN74LV157A#2.3",
-            "SN74LV157A#8.7"
-          ],
-          "mux850": [
-            "SN74LV157A#2.4",
-            "SN74LV157A#6.3"
-          ],
-          "mux851": [
-            "SN74LV157A#6.4",
-            "SN74LV273A#1.13"
-          ],
-          "reset_n": [
-            "MCP100T-300I/TT#1.1",
-            "SN74LV273A#1.1",
-            "SN74LVC1G74#1.6"
-          ],
-          "rset": [
-            "LTC6900#1.3"
-          ],
-          "sample": [
-            "LTC6900#1.5",
-            "SN74LV273A#1.11",
-            "SN74LVC1G74#1.1",
-            "SN74LVC574A#1.11"
-          ],
-          "state10b0": [
-            "SN74LV157A#5.1",
-            "SN74LV157A#6.1",
-            "SN74LV273A#1.2"
-          ],
-          "state10b1": [
-            "SN74LV157A#5.5",
-            "SN74LV157A#7.1",
-            "SN74LV157A#8.1",
-            "SN74LV273A#1.5"
-          ],
-          "state10b2": [
-            "SN74LV157A#10.1",
-            "SN74LV157A#5.11",
-            "SN74LV157A#7.5",
-            "SN74LV157A#9.1",
-            "SN74LV273A#1.6"
-          ],
-          "state10b3": [
-            "SN74LV157A#11.1",
-            "SN74LV157A#12.1",
-            "SN74LV157A#5.14",
-            "SN74LV157A#7.11",
-            "SN74LV157A#9.5",
-            "SN74LV273A#1.9"
-          ],
-          "state16b8": [
-            "SN74LV157A#1.2",
-            "SN74LV157A#1.3",
-            "SN74LV273A#1.12"
-          ]
-        },
-        "package_paths": {
-          "aperture_rule": "For all phases, maintain each level longer than a sample period plus input setup and hold; allow additional clock jitter.",
-          "async_input_at_installed_nominal": {
-            "high_low_strictly_longer_than_ps": 10111500,
-            "same_polarity_events_per_second_strictly_below": {
-              "denominator": 20223000,
-              "numerator": 1000000000000
-            }
-          },
-          "async_input_at_modeled_ceiling": {
-            "high_low_strictly_longer_than_ps": 246501,
-            "same_polarity_events_per_second_strictly_below": {
-              "denominator": 493002,
-              "numerator": 1000000000000
-            }
-          },
-          "clock_skew_setup_rule": "Add adverse launch-minus-capture skew and PCB delays to the path budget.",
-          "clock_to_published_pad_max_ps": 7000,
-          "conditions": "3.3 V +/-0.3 V, -40 to 85 C logic tables at 50 pF. Ideal clock distribution and wires, stable inputs and completed reset recovery. Oscillator duty table assumes 5 pF, 5 kohm and the stated divider. Check clock-tree loading, tolerance, jitter, board parasitics and pad slew.",
-          "counter_device_input_ceiling_hz": null,
-          "critical_path": "SN74LV273A#1.state10b3 -> mux778 -> mux844 -> mux845 -> mux847 -> mux848 -> mux850 -> mux851 -> SN74LV273A#1.D4",
-          "first_enable_path_max_ps": 15700,
-          "guaranteed_board_hz": null,
-          "hardware": "NOT_TESTED",
-          "hold_interpretation": "A negative margin means the specified early arrival cannot guarantee hold at this skew. Actual violations depend on device delay and routing.",
-          "input_hold_ps": 0,
-          "input_setup_ps": 111500,
-          "installed_rset_ohm": 20000,
-          "insufficient_hold_paths": [],
-          "largest_documented_clear_recovery_ps": 2500,
-          "limiting_hold_endpoint": "holdbuf0 -> SN74LVC574A#1.D0",
-          "max_capture_minus_launch_skew_ps_for_hold": 500,
-          "maximum_estimated_sampling_hz": 7407407,
-          "min_clock_high_low_ps": 6500,
-          "model_class": "CONDITIONAL_ESTIMATE",
-          "nominal_installed_rate_hz": {
-            "denominator": 1,
-            "numerator": 100000
-          },
-          "nominal_oscillator_tuning_ceiling_hz": 10000000,
-          "oscillator_phase_checks": [
-            {
-              "divider": 100,
-              "min_clock_pulse_met_at_nominal_max": true,
-              "nominal_max_hz": 100000,
-              "pulse_limited_max_hz": 100000,
-              "shorter_phase_min_ps_at_nominal_max": 4900000
-            },
-            {
-              "divider": 10,
-              "min_clock_pulse_met_at_nominal_max": true,
-              "nominal_max_hz": 1000000,
-              "pulse_limited_max_hz": 1000000,
-              "shorter_phase_min_ps_at_nominal_max": 490000
-            },
-            {
-              "divider": 1,
-              "min_clock_pulse_met_at_nominal_max": true,
-              "nominal_max_hz": 10000000,
-              "pulse_limited_max_hz": 10000000,
-              "shorter_phase_min_ps_at_nominal_max": 45000
-            }
-          ],
-          "oscillator_settings": {
-            "K": 200000000000,
-            "R_ohm": [
-              20000,
-              400000
-            ],
-            "dividers": [
-              {
-                "factor": 100,
-                "min_half_cycle_percent": 49,
-                "pin": "V+"
-              },
-              {
-                "factor": 10,
-                "min_half_cycle_percent": 49,
-                "pin": "open"
-              },
-              {
-                "factor": 1,
-                "min_half_cycle_percent": 45,
-                "pin": "GND"
-              }
-            ],
-            "formula_hz": "K / (DIV * R_ohm)",
-            "scope": "Nominal resistor tuning only; downstream setup and propagation further limit the assembly."
-          },
-          "pwm_pio_ceiling_hz": null,
-          "reset_release_scope": "Correct reset polarity, sequencing and full recovery before the first sample are prerequisites.",
-          "setup_ceiling_hz": 7407407,
-          "setup_period_ps_at_zero_skew": 135000,
-          "setup_slack_ps_at_installed_nominal_zero_skew": 9865000,
-          "zero_skew_hold_closed": true
-        },
-        "qualification": "NOT_TESTED",
-        "status": "PARTIAL MATCH",
-        "timing": {
-          "nominal_hz": {
-            "denominator": 1,
-            "numerator": 100000
-          },
-          "nominal_rate_family": {
-            "K": 200000000000,
-            "R_ohm": [
-              20000,
-              400000
-            ],
-            "dividers": [
-              {
-                "factor": 100,
-                "min_half_cycle_percent": 49,
-                "pin": "V+"
-              },
-              {
-                "factor": 10,
-                "min_half_cycle_percent": 49,
-                "pin": "open"
-              },
-              {
-                "factor": 1,
-                "min_half_cycle_percent": 45,
-                "pin": "GND"
-              }
-            ],
-            "formula_hz": "K / (DIV * R_ohm)",
-            "scope": "Nominal resistor tuning only; downstream setup and propagation further limit the assembly."
-          },
-          "origin": "candidate operating point; original clock unspecified",
-          "role": "sample timebase",
-          "settings": {
-            "DIV": "V+",
-            "SET_to_Vplus_ohm": 20000,
-            "bypass": "V+ to GND per datasheet",
-            "divider": 100
-          },
-          "tolerance": "Nominal frequency only; resistor availability, tolerance, oscillator error and startup must meet the application contract.",
-          "unit": "LTC6900#1"
-        },
-        "timing_variant": "Buffered publication data",
-        "unassigned": []
       },
       {
         "assessment": {
@@ -2259,6 +969,7 @@
           "lowering": "shared word DAG",
           "maximum_estimated_sampling_hz": 425531,
           "measured_sample_hz": null,
+          "memory_scope": "Excludes startup, stack and interrupts. RP executes the worker in SRAM and requires external boot storage.",
           "native_bits": 32,
           "operations": {
             "add": 1,
@@ -2271,6 +982,9 @@
             "shl": 1
           },
           "source": "https://datasheets.raspberrypi.com/rp2040/rp2040-datasheet.pdf",
+          "worker_code_reservation_bytes": 1128,
+          "worker_memory_fits": true,
+          "worker_ram_reservation_bytes": 1200,
           "workspace_bytes": 72
         },
         "logic": "Complete initialized sampled digital cone; software WCET and sampling phase unverified.",
@@ -2463,6 +1177,7 @@
           "lowering": "shared word DAG",
           "maximum_estimated_sampling_hz": 294117,
           "measured_sample_hz": null,
+          "memory_scope": "Excludes startup, stack and interrupts. RP executes the worker in SRAM and requires external boot storage.",
           "native_bits": 32,
           "operations": {
             "add": 1,
@@ -2475,6 +1190,9 @@
             "shl": 1
           },
           "source": "https://datasheets.raspberrypi.com/rp2350/rp2350-datasheet.pdf",
+          "worker_code_reservation_bytes": 1632,
+          "worker_memory_fits": true,
+          "worker_ram_reservation_bytes": 1704,
           "workspace_bytes": 72
         },
         "logic": "Complete initialized sampled digital cone; software WCET and sampling phase unverified.",
@@ -3462,6 +2180,7 @@
           "lowering": "shared word DAG",
           "maximum_estimated_sampling_hz": 12738,
           "measured_sample_hz": null,
+          "memory_scope": "Excludes startup, stack and interrupts. RP executes the worker in SRAM and requires external boot storage.",
           "native_bits": 8,
           "operations": {
             "add": 1,
@@ -3474,6 +2193,9 @@
             "shl": 1
           },
           "source": "https://www.microchip.com/en-us/product/avr32da28",
+          "worker_code_reservation_bytes": 1256,
+          "worker_memory_fits": true,
+          "worker_ram_reservation_bytes": 72,
           "workspace_bytes": 72
         },
         "program": "port-AVR32DA28/main.c",
@@ -3613,6 +2335,7 @@
           "lowering": "shared word DAG",
           "maximum_estimated_sampling_hz": 30303,
           "measured_sample_hz": null,
+          "memory_scope": "Excludes startup, stack and interrupts. RP executes the worker in SRAM and requires external boot storage.",
           "native_bits": 32,
           "operations": {
             "add": 1,
@@ -3625,6 +2348,9 @@
             "shl": 1
           },
           "source": "https://www.st.com/en/microcontrollers-microprocessors/stm32g031k8.html",
+          "worker_code_reservation_bytes": 2112,
+          "worker_memory_fits": true,
+          "worker_ram_reservation_bytes": 72,
           "workspace_bytes": 72
         },
         "program": "port-STM32G031K8/main.c",
@@ -3741,7 +2467,7 @@
             "fewest_ics_count": 1
           },
           "resistor_retuning": [],
-          "sample_hz_max": 4999,
+          "sample_hz_max": 12738,
           "sample_hz_min": 245
         },
         {
@@ -3752,34 +2478,6 @@
             "eligible": [
               0,
               1,
-              2,
-              3
-            ],
-            "fastest": [
-              0
-            ],
-            "fewest_ics": [
-              0,
-              1,
-              2,
-              3
-            ],
-            "fewest_ics_count": 1
-          },
-          "resistor_retuning": [
-            4
-          ],
-          "sample_hz_max": 12738,
-          "sample_hz_min": 5000
-        },
-        {
-          "bio_clock_hz_at_integer_sample_rates": null,
-          "objectives": {
-            "autonomous": [],
-            "closest_modeled_publication": [],
-            "eligible": [
-              0,
-              1,
               2
             ],
             "fastest": [
@@ -3792,9 +2490,7 @@
             ],
             "fewest_ics_count": 1
           },
-          "resistor_retuning": [
-            4
-          ],
+          "resistor_retuning": [],
           "sample_hz_max": 30303,
           "sample_hz_min": 12739
         },
@@ -3816,10 +2512,8 @@
             ],
             "fewest_ics_count": 1
           },
-          "resistor_retuning": [
-            4
-          ],
-          "sample_hz_max": 49999,
+          "resistor_retuning": [],
+          "sample_hz_max": 294117,
           "sample_hz_min": 30304
         },
         {
@@ -3828,81 +2522,6 @@
             "autonomous": [],
             "closest_modeled_publication": [],
             "eligible": [
-              0,
-              1
-            ],
-            "fastest": [
-              0
-            ],
-            "fewest_ics": [
-              0,
-              1
-            ],
-            "fewest_ics_count": 1
-          },
-          "resistor_retuning": [
-            4
-          ],
-          "sample_hz_max": 99999,
-          "sample_hz_min": 50000
-        },
-        {
-          "bio_clock_hz_at_integer_sample_rates": null,
-          "objectives": {
-            "autonomous": [
-              4
-            ],
-            "closest_modeled_publication": [],
-            "eligible": [
-              0,
-              1,
-              4
-            ],
-            "fastest": [
-              4
-            ],
-            "fewest_ics": [
-              0,
-              1
-            ],
-            "fewest_ics_count": 1
-          },
-          "resistor_retuning": [
-            4
-          ],
-          "sample_hz_max": 100000,
-          "sample_hz_min": 100000
-        },
-        {
-          "bio_clock_hz_at_integer_sample_rates": null,
-          "objectives": {
-            "autonomous": [],
-            "closest_modeled_publication": [],
-            "eligible": [
-              0,
-              1
-            ],
-            "fastest": [
-              0
-            ],
-            "fewest_ics": [
-              0,
-              1
-            ],
-            "fewest_ics_count": 1
-          },
-          "resistor_retuning": [
-            4
-          ],
-          "sample_hz_max": 294117,
-          "sample_hz_min": 100001
-        },
-        {
-          "bio_clock_hz_at_integer_sample_rates": null,
-          "objectives": {
-            "autonomous": [],
-            "closest_modeled_publication": [],
-            "eligible": [
               0
             ],
             "fastest": [
@@ -3913,9 +2532,7 @@
             ],
             "fewest_ics_count": 1
           },
-          "resistor_retuning": [
-            4
-          ],
+          "resistor_retuning": [],
           "sample_hz_max": 425531,
           "sample_hz_min": 294118
         },
@@ -3929,113 +2546,16 @@
             "fewest_ics": [],
             "fewest_ics_count": null
           },
-          "resistor_retuning": [
-            4
-          ],
-          "sample_hz_max": 499999,
-          "sample_hz_min": 425532
-        },
-        {
-          "bio_clock_hz_at_integer_sample_rates": null,
-          "objectives": {
-            "autonomous": [],
-            "closest_modeled_publication": [],
-            "eligible": [],
-            "fastest": [],
-            "fewest_ics": [],
-            "fewest_ics_count": null
-          },
-          "resistor_retuning": [
-            4
-          ],
-          "sample_hz_max": 999999,
-          "sample_hz_min": 500000
-        },
-        {
-          "bio_clock_hz_at_integer_sample_rates": null,
-          "objectives": {
-            "autonomous": [
-              4
-            ],
-            "closest_modeled_publication": [],
-            "eligible": [
-              4
-            ],
-            "fastest": [
-              4
-            ],
-            "fewest_ics": [
-              4
-            ],
-            "fewest_ics_count": 17
-          },
-          "resistor_retuning": [
-            4
-          ],
-          "sample_hz_max": 1000000,
-          "sample_hz_min": 1000000
-        },
-        {
-          "bio_clock_hz_at_integer_sample_rates": null,
-          "objectives": {
-            "autonomous": [],
-            "closest_modeled_publication": [],
-            "eligible": [],
-            "fastest": [],
-            "fewest_ics": [],
-            "fewest_ics_count": null
-          },
-          "resistor_retuning": [
-            4
-          ],
-          "sample_hz_max": 7407407,
-          "sample_hz_min": 1000001
-        },
-        {
-          "bio_clock_hz_at_integer_sample_rates": null,
-          "objectives": {
-            "autonomous": [],
-            "closest_modeled_publication": [],
-            "eligible": [],
-            "fastest": [],
-            "fewest_ics": [],
-            "fewest_ics_count": null
-          },
           "resistor_retuning": [],
           "sample_hz_max": null,
-          "sample_hz_min": 7407408
+          "sample_hz_min": 425532
         }
       ],
       "configured_sample_period_seconds": null,
       "configured_settings": [],
       "configured_source": null,
       "quantum_clocks": null,
-      "resistor_tuning_families": [
-        {
-          "K": 200000000000,
-          "choice": 4,
-          "divider": 100,
-          "rset_ohms": "K / (divider * requested sample rate)",
-          "sample_hz_max": 100000,
-          "sample_hz_min": 5000
-        },
-        {
-          "K": 200000000000,
-          "choice": 4,
-          "divider": 10,
-          "rset_ohms": "K / (divider * requested sample rate)",
-          "sample_hz_max": 1000000,
-          "sample_hz_min": 50000
-        },
-        {
-          "K": 200000000000,
-          "choice": 4,
-          "divider": 1,
-          "rset_ohms": "K / (divider * requested sample rate)",
-          "sample_hz_max": 7407407,
-          "sample_hz_min": 500000
-        }
-      ],
+      "resistor_tuning_families": [],
       "scope": "Integer requested samples/s. Each band lists candidates subject to their exact setting formula. At a known source period the timer divisor is checked exactly. Check initial phase, source retirement, input aperture, output skew and tolerance separately. All rates are models; board qualification is NOT_TESTED.",
       "settings": [
         {
@@ -4105,40 +2625,6 @@
             12738
           ],
           "numerator": 4000000
-        },
-        {
-          "choice": 4,
-          "counts_or_fitted_ohms": [
-            20000,
-            20000
-          ],
-          "divider": [
-            100,
-            100
-          ],
-          "formula": "K / (installed R * DIV), nominal",
-          "integer_sample_hz_envelope": [
-            100000,
-            100000
-          ],
-          "numerator": 200000000000
-        },
-        {
-          "choice": 4,
-          "counts_or_fitted_ohms": [
-            20000,
-            20000
-          ],
-          "divider": [
-            10,
-            10
-          ],
-          "formula": "K / (installed R * DIV), nominal",
-          "integer_sample_hz_envelope": [
-            1000000,
-            1000000
-          ],
-          "numerator": 200000000000
         }
       ],
       "source_clock_rule": "For a single sample per integer Quantum, BIO clock = Q times sample rate. With unknown Q this relation is symbolic.",
@@ -4163,7 +2649,7 @@
           "startup": "UNVERIFIED",
           "throughput_screen_eligible": true
         },
-        "configuration_index": 4,
+        "configuration_index": 2,
         "configuration_status": "PARTIAL MATCH",
         "configured_period_counts": null,
         "configured_period_meets_conditional_budget": null,
@@ -4254,7 +2740,7 @@
           "startup": "UNVERIFIED",
           "throughput_screen_eligible": true
         },
-        "configuration_index": 6,
+        "configuration_index": 4,
         "configuration_status": "PARTIAL MATCH",
         "configured_period_counts": null,
         "configured_period_meets_conditional_budget": null,
@@ -4345,7 +2831,7 @@
           "startup": "UNVERIFIED",
           "throughput_screen_eligible": true
         },
-        "configuration_index": 19,
+        "configuration_index": 17,
         "configuration_status": "PARTIAL MATCH",
         "configured_period_counts": 16000,
         "configured_period_meets_conditional_budget": null,
@@ -4442,7 +2928,7 @@
           "startup": "UNVERIFIED",
           "throughput_screen_eligible": true
         },
-        "configuration_index": 18,
+        "configuration_index": 16,
         "configuration_status": "PARTIAL MATCH",
         "configured_period_counts": 4000,
         "configured_period_meets_conditional_budget": null,
@@ -4525,197 +3011,6 @@
       },
       {
         "absolute_pad_equivalence": "UNKNOWN",
-        "advice": "Autonomous after setup; candidate when CPU availability matters",
-        "architecture": "Discrete packages",
-        "assessment": {
-          "electrical": "NOT_TESTED",
-          "initialized_output_coverage": true,
-          "period_setting": "See frequency_selection.configured_source for the exact divider test",
-          "resources_assigned": true,
-          "sampled_semantics": true,
-          "semantic_scope": "Quantum sample transfer",
-          "speed_at_source_period": null,
-          "speed_evidence": "CONDITIONAL_ESTIMATE",
-          "startup": "UNVERIFIED",
-          "throughput_screen_eligible": true
-        },
-        "configuration_index": 2,
-        "configuration_status": "PARTIAL MATCH",
-        "configured_period_counts": null,
-        "configured_period_meets_conditional_budget": null,
-        "cpu_payload_bytes_per_update": null,
-        "cpu_service_per_sample": 0,
-        "devices": {
-          "LTC6900": 1,
-          "MCP100T-300I/TT": 1,
-          "SN74LV157A": 12,
-          "SN74LV273A": 1,
-          "SN74LVC1G74": 1,
-          "SN74LVC574A": 1
-        },
-        "electrical_qualification": "NOT_TESTED",
-        "estimated_period_cycles": null,
-        "firmware": null,
-        "hardware": "NOT_TESTED",
-        "highest_modeled_sample_ceiling_on_this_device": true,
-        "logic_scope": "Initialized sampled recurrence or declared hardware template",
-        "method": "Observable logic in shared-select packages",
-        "model_conditions": null,
-        "modeled_sample_ceiling_hz": 7407407,
-        "nearest_inexact_setting": null,
-        "nominal_timebase_hz": {
-          "denominator": 1,
-          "numerator": 100000
-        },
-        "package_paths": {
-          "aperture_rule": "For all phases, maintain each level longer than a sample period plus input setup and hold; allow additional clock jitter.",
-          "async_input_at_installed_nominal": {
-            "high_low_strictly_longer_than_ps": 10111500,
-            "same_polarity_events_per_second_strictly_below": {
-              "denominator": 20223000,
-              "numerator": 1000000000000
-            }
-          },
-          "async_input_at_modeled_ceiling": {
-            "high_low_strictly_longer_than_ps": 246501,
-            "same_polarity_events_per_second_strictly_below": {
-              "denominator": 493002,
-              "numerator": 1000000000000
-            }
-          },
-          "clock_skew_setup_rule": "Add adverse launch-minus-capture skew and PCB delays to the path budget.",
-          "clock_to_published_pad_max_ps": 7000,
-          "conditions": "3.3 V +/-0.3 V, -40 to 85 C logic tables at 50 pF. Ideal clock distribution and wires, stable inputs and completed reset recovery. Oscillator duty table assumes 5 pF, 5 kohm and the stated divider. Check clock-tree loading, tolerance, jitter, board parasitics and pad slew.",
-          "counter_device_input_ceiling_hz": null,
-          "critical_path": "SN74LV273A#1.state10b3 -> mux778 -> mux844 -> mux845 -> mux847 -> mux848 -> mux850 -> mux851 -> SN74LV273A#1.D4",
-          "first_enable_path_max_ps": 15700,
-          "guaranteed_board_hz": null,
-          "hardware": "NOT_TESTED",
-          "hold_interpretation": "A negative margin means the specified early arrival cannot guarantee hold at this skew. Actual violations depend on device delay and routing.",
-          "input_hold_ps": 0,
-          "input_setup_ps": 111500,
-          "installed_rset_ohm": 20000,
-          "insufficient_hold_paths": [],
-          "largest_documented_clear_recovery_ps": 2500,
-          "limiting_hold_endpoint": "holdbuf0 -> SN74LVC574A#1.D0",
-          "max_capture_minus_launch_skew_ps_for_hold": 500,
-          "maximum_estimated_sampling_hz": 7407407,
-          "min_clock_high_low_ps": 6500,
-          "model_class": "CONDITIONAL_ESTIMATE",
-          "nominal_installed_rate_hz": {
-            "denominator": 1,
-            "numerator": 100000
-          },
-          "nominal_oscillator_tuning_ceiling_hz": 10000000,
-          "oscillator_phase_checks": [
-            {
-              "divider": 100,
-              "min_clock_pulse_met_at_nominal_max": true,
-              "nominal_max_hz": 100000,
-              "pulse_limited_max_hz": 100000,
-              "shorter_phase_min_ps_at_nominal_max": 4900000
-            },
-            {
-              "divider": 10,
-              "min_clock_pulse_met_at_nominal_max": true,
-              "nominal_max_hz": 1000000,
-              "pulse_limited_max_hz": 1000000,
-              "shorter_phase_min_ps_at_nominal_max": 490000
-            },
-            {
-              "divider": 1,
-              "min_clock_pulse_met_at_nominal_max": true,
-              "nominal_max_hz": 10000000,
-              "pulse_limited_max_hz": 10000000,
-              "shorter_phase_min_ps_at_nominal_max": 45000
-            }
-          ],
-          "oscillator_settings": {
-            "K": 200000000000,
-            "R_ohm": [
-              20000,
-              400000
-            ],
-            "dividers": [
-              {
-                "factor": 100,
-                "min_half_cycle_percent": 49,
-                "pin": "V+"
-              },
-              {
-                "factor": 10,
-                "min_half_cycle_percent": 49,
-                "pin": "open"
-              },
-              {
-                "factor": 1,
-                "min_half_cycle_percent": 45,
-                "pin": "GND"
-              }
-            ],
-            "formula_hz": "K / (DIV * R_ohm)",
-            "scope": "Nominal resistor tuning only; downstream setup and propagation further limit the assembly."
-          },
-          "pwm_pio_ceiling_hz": null,
-          "reset_release_scope": "Correct reset polarity, sequencing and full recovery before the first sample are prerequisites.",
-          "setup_ceiling_hz": 7407407,
-          "setup_period_ps_at_zero_skew": 135000,
-          "setup_slack_ps_at_installed_nominal_zero_skew": 9865000,
-          "zero_skew_hold_closed": true
-        },
-        "performance": {
-          "configured_max_observation_gap_ticks": null,
-          "digital_sample_to_publication_ps": null,
-          "event_limit_scope": "One high and one low observation per cycle. Asynchronous pulses require an aperture and jitter budget.",
-          "evidence": "CONDITIONAL_ESTIMATE",
-          "external_sample_aperture": {
-            "hold_ps": 0,
-            "setup_ps": 111500
-          },
-          "guaranteed_pad_event_hz": null,
-          "hardware_divider_range": null,
-          "hardware_period_counts_range": null,
-          "minimum_high_low_at_pads_ns": null,
-          "oscillator_or_timer_step": null,
-          "output_skew_measured_ns": null,
-          "period_counts": null,
-          "periodic_outputs": [
-            {
-              "configured_hz": {
-                "denominator": 16,
-                "numerator": 100000
-              },
-              "duty_step_if_pwm": {
-                "denominator": 16,
-                "numerator": 1
-              },
-              "frequency_at_capacity_hz": {
-                "denominator": 16,
-                "numerator": 7407407
-              },
-              "function": "F1",
-              "period_samples": 16
-            }
-          ],
-          "publication_skew_instruction_cycles": null,
-          "published_pad_from_clock_max_ps_under_load": 7000,
-          "same_polarity_event_hz_ideal_upper": 3703703,
-          "sample_clock_hz": null,
-          "sample_period_step_ticks": null,
-          "sampling_hz": 7407407,
-          "wrap_to_work_complete_ns_upper": null
-        },
-        "resource_scope": "See assignments and pin map",
-        "selection_basis": "Quantified prototype",
-        "source_clock_ceiling_hz": null,
-        "source_period_fit": null,
-        "source_throughput_ceiling_hz_per_quantum_clock": 7407407,
-        "throughput_margin_ratio": null,
-        "timing_basis": "Pin-path setup, hold and oscillator tuning under stated loads",
-        "variant": "Buffered publication data"
-      },
-      {
-        "absolute_pad_equivalence": "UNKNOWN",
         "advice": "Consider for resource tradeoffs; FIFO and service time open",
         "architecture": "MCU",
         "assessment": {
@@ -4730,7 +3025,7 @@
           "startup": "UNVERIFIED",
           "throughput_screen_eligible": true
         },
-        "configuration_index": 10,
+        "configuration_index": 8,
         "configuration_status": "PARTIAL MATCH",
         "configured_period_counts": null,
         "configured_period_meets_conditional_budget": null,
@@ -4812,7 +3107,7 @@
           "startup": "UNVERIFIED",
           "throughput_screen_eligible": true
         },
-        "configuration_index": 11,
+        "configuration_index": 9,
         "configuration_status": "PARTIAL MATCH",
         "configured_period_counts": null,
         "configured_period_meets_conditional_budget": null,
@@ -4877,194 +3172,6 @@
         "throughput_margin_ratio": null,
         "timing_basis": "PWM flag polling; full service deadline open",
         "variant": "PIO counter"
-      },
-      {
-        "absolute_pad_equivalence": "UNKNOWN",
-        "advice": "Correct the limiting hold path before prototyping at this clock skew",
-        "architecture": "Discrete packages",
-        "assessment": {
-          "electrical": "NOT_TESTED",
-          "initialized_output_coverage": true,
-          "period_setting": "See frequency_selection.configured_source for the exact divider test",
-          "resources_assigned": true,
-          "sampled_semantics": true,
-          "semantic_scope": "Quantum sample transfer",
-          "speed_at_source_period": null,
-          "speed_evidence": "UNEVALUATED",
-          "startup": "UNVERIFIED",
-          "throughput_screen_eligible": false
-        },
-        "configuration_index": 1,
-        "configuration_status": "PARTIAL MATCH",
-        "configured_period_counts": null,
-        "configured_period_meets_conditional_budget": null,
-        "cpu_payload_bytes_per_update": null,
-        "cpu_service_per_sample": 0,
-        "devices": {
-          "LTC6900": 1,
-          "MCP100T-300I/TT": 1,
-          "SN74LV157A": 11,
-          "SN74LV273A": 1,
-          "SN74LVC1G74": 1,
-          "SN74LVC574A": 1
-        },
-        "electrical_qualification": "NOT_TESTED",
-        "estimated_period_cycles": null,
-        "firmware": null,
-        "hardware": "NOT_TESTED",
-        "highest_modeled_sample_ceiling_on_this_device": false,
-        "logic_scope": "Initialized sampled recurrence or declared hardware template",
-        "method": "Observable logic in shared-select packages",
-        "model_conditions": null,
-        "modeled_sample_ceiling_hz": null,
-        "nearest_inexact_setting": null,
-        "nominal_timebase_hz": {
-          "denominator": 1,
-          "numerator": 100000
-        },
-        "package_paths": {
-          "aperture_rule": "For all phases, maintain each level longer than a sample period plus input setup and hold; allow additional clock jitter.",
-          "async_input_at_installed_nominal": {
-            "high_low_strictly_longer_than_ps": 10111500,
-            "same_polarity_events_per_second_strictly_below": {
-              "denominator": 20223000,
-              "numerator": 1000000000000
-            }
-          },
-          "async_input_at_modeled_ceiling": null,
-          "clock_skew_setup_rule": "Add adverse launch-minus-capture skew and PCB delays to the path budget.",
-          "clock_to_published_pad_max_ps": 7000,
-          "conditions": "3.3 V +/-0.3 V, -40 to 85 C logic tables at 50 pF. Ideal clock distribution and wires, stable inputs and completed reset recovery. Oscillator duty table assumes 5 pF, 5 kohm and the stated divider. Check clock-tree loading, tolerance, jitter, board parasitics and pad slew.",
-          "counter_device_input_ceiling_hz": null,
-          "critical_path": "SN74LV273A#1.state10b3 -> mux778 -> mux844 -> mux845 -> mux847 -> mux848 -> mux850 -> mux851 -> SN74LV273A#1.D4",
-          "first_enable_path_max_ps": 15700,
-          "guaranteed_board_hz": null,
-          "hardware": "NOT_TESTED",
-          "hold_interpretation": "A negative margin means the specified early arrival cannot guarantee hold at this skew. Actual violations depend on device delay and routing.",
-          "input_hold_ps": 0,
-          "input_setup_ps": 111500,
-          "installed_rset_ohm": 20000,
-          "insufficient_hold_paths": [
-            {
-              "margin_ps": -500,
-              "net": "state16b8",
-              "sink": "SN74LVC574A#1.D0"
-            }
-          ],
-          "largest_documented_clear_recovery_ps": 2500,
-          "limiting_hold_endpoint": "state16b8 -> SN74LVC574A#1.D0",
-          "max_capture_minus_launch_skew_ps_for_hold": -500,
-          "maximum_estimated_sampling_hz": null,
-          "min_clock_high_low_ps": 6500,
-          "model_class": "CONDITIONAL_ESTIMATE",
-          "nominal_installed_rate_hz": {
-            "denominator": 1,
-            "numerator": 100000
-          },
-          "nominal_oscillator_tuning_ceiling_hz": 10000000,
-          "oscillator_phase_checks": [
-            {
-              "divider": 100,
-              "min_clock_pulse_met_at_nominal_max": true,
-              "nominal_max_hz": 100000,
-              "pulse_limited_max_hz": 100000,
-              "shorter_phase_min_ps_at_nominal_max": 4900000
-            },
-            {
-              "divider": 10,
-              "min_clock_pulse_met_at_nominal_max": true,
-              "nominal_max_hz": 1000000,
-              "pulse_limited_max_hz": 1000000,
-              "shorter_phase_min_ps_at_nominal_max": 490000
-            },
-            {
-              "divider": 1,
-              "min_clock_pulse_met_at_nominal_max": true,
-              "nominal_max_hz": 10000000,
-              "pulse_limited_max_hz": 10000000,
-              "shorter_phase_min_ps_at_nominal_max": 45000
-            }
-          ],
-          "oscillator_settings": {
-            "K": 200000000000,
-            "R_ohm": [
-              20000,
-              400000
-            ],
-            "dividers": [
-              {
-                "factor": 100,
-                "min_half_cycle_percent": 49,
-                "pin": "V+"
-              },
-              {
-                "factor": 10,
-                "min_half_cycle_percent": 49,
-                "pin": "open"
-              },
-              {
-                "factor": 1,
-                "min_half_cycle_percent": 45,
-                "pin": "GND"
-              }
-            ],
-            "formula_hz": "K / (DIV * R_ohm)",
-            "scope": "Nominal resistor tuning only; downstream setup and propagation further limit the assembly."
-          },
-          "pwm_pio_ceiling_hz": null,
-          "reset_release_scope": "Correct reset polarity, sequencing and full recovery before the first sample are prerequisites.",
-          "setup_ceiling_hz": 7407407,
-          "setup_period_ps_at_zero_skew": 135000,
-          "setup_slack_ps_at_installed_nominal_zero_skew": 9865000,
-          "zero_skew_hold_closed": false
-        },
-        "performance": {
-          "configured_max_observation_gap_ticks": null,
-          "digital_sample_to_publication_ps": null,
-          "event_limit_scope": "One high and one low observation per cycle. Asynchronous pulses require an aperture and jitter budget.",
-          "evidence": "UNEVALUATED",
-          "external_sample_aperture": {
-            "hold_ps": 0,
-            "setup_ps": 111500
-          },
-          "guaranteed_pad_event_hz": null,
-          "hardware_divider_range": null,
-          "hardware_period_counts_range": null,
-          "minimum_high_low_at_pads_ns": null,
-          "oscillator_or_timer_step": null,
-          "output_skew_measured_ns": null,
-          "period_counts": null,
-          "periodic_outputs": [
-            {
-              "configured_hz": {
-                "denominator": 16,
-                "numerator": 100000
-              },
-              "duty_step_if_pwm": {
-                "denominator": 16,
-                "numerator": 1
-              },
-              "frequency_at_capacity_hz": null,
-              "function": "F1",
-              "period_samples": 16
-            }
-          ],
-          "publication_skew_instruction_cycles": null,
-          "published_pad_from_clock_max_ps_under_load": 7000,
-          "same_polarity_event_hz_ideal_upper": null,
-          "sample_clock_hz": null,
-          "sample_period_step_ticks": null,
-          "sampling_hz": null,
-          "wrap_to_work_complete_ns_upper": null
-        },
-        "resource_scope": "See assignments and pin map",
-        "selection_basis": "Hold closure requires a board change or measured delay",
-        "source_clock_ceiling_hz": null,
-        "source_period_fit": null,
-        "source_throughput_ceiling_hz_per_quantum_clock": null,
-        "throughput_margin_ratio": null,
-        "timing_basis": "Hold margin below zero; lowering the sample clock cannot close this path",
-        "variant": null
       }
     ],
     "scope": "Enumerates listed counter channels, shared sample clock and individual sample registers; PWM-strobed PIO proposals place programs across available blocks; the five-cycle schedule uses one block. Search limits apply to discrete enumeration; model coverage does not establish global optimality.",
@@ -5075,7 +3182,7 @@
         "axis": "Least CPU-to-accelerator traffic per complete logical update",
         "bytes": 0,
         "configurations": [
-          4
+          2
         ],
         "devices": {
           "RP2040": 1
@@ -5087,7 +3194,7 @@
         "axis": "Least CPU-to-accelerator traffic per complete logical update",
         "bytes": 0,
         "configurations": [
-          6
+          4
         ],
         "devices": {
           "RP2350A": 1
@@ -5157,6 +3264,22 @@
           "width": 32
         },
         {
+          "from": "n23",
+          "input": "a",
+          "output": "value",
+          "role": "data",
+          "to": "n25",
+          "width": 4
+        },
+        {
+          "from": "n23",
+          "input": "D",
+          "output": "value",
+          "role": "data",
+          "to": "w10",
+          "width": 32
+        },
+        {
           "from": "n25",
           "input": "D",
           "output": "value",
@@ -5209,15 +3332,7 @@
           "input": "a",
           "output": "Q",
           "role": "data",
-          "to": "n25",
-          "width": 4
-        },
-        {
-          "from": "w10",
-          "input": "D",
-          "output": "Q",
-          "role": "data",
-          "to": "w10",
+          "to": "n23",
           "width": 4
         },
         {
@@ -5249,6 +3364,45 @@
             "pin_mask": 15
           },
           "width": 32
+        },
+        "n23": {
+          "kind": "wrapping_up",
+          "spec": {
+            "boundary_nets": [
+              22,
+              12
+            ],
+            "kind": "wrapping_up",
+            "member_nets": [
+              21,
+              23
+            ],
+            "parameters": {
+              "bindings": {
+                "mask": 22,
+                "q": 12
+              },
+              "cell": "wrapped_increment",
+              "equation": [
+                "and",
+                "mask",
+                [
+                  "add",
+                  1,
+                  "q"
+                ]
+              ],
+              "expansion": null,
+              "proof": "ROBDD equality on every retained root bit under the word-transfer invariant; fixed output bits are explicit at the root.",
+              "selected": true,
+              "state_word": 10,
+              "truth_ports_lsb_first": [],
+              "truth_table": null
+            },
+            "root": 23,
+            "width_bits": 4
+          },
+          "width": 4
         },
         "n25": {
           "kind": "phase_compare",
@@ -5354,6 +3508,481 @@
         }
       }
     },
+    "functional_netlist": {
+      "connections": [
+        {
+          "from": "w10",
+          "input": "old",
+          "output": "Q",
+          "role": "old_state",
+          "to": "n12",
+          "width": 4
+        },
+        {
+          "from": "gpio_in",
+          "input": "sample",
+          "output": "pins",
+          "role": "gpio_input",
+          "to": "n2",
+          "width": 32
+        },
+        {
+          "from": "n2",
+          "input": "a",
+          "output": "value",
+          "role": "data",
+          "to": "n24",
+          "width": 4
+        },
+        {
+          "from": "n22",
+          "input": "b",
+          "output": "value",
+          "role": "data",
+          "to": "n24",
+          "width": 4
+        },
+        {
+          "from": "n23",
+          "input": "a",
+          "output": "value",
+          "role": "data",
+          "to": "n25",
+          "width": 4
+        },
+        {
+          "from": "n24",
+          "input": "b",
+          "output": "value",
+          "role": "data",
+          "to": "n25",
+          "width": 4
+        },
+        {
+          "from": "n25",
+          "input": "a",
+          "output": "value",
+          "role": "comparison",
+          "to": "n27",
+          "width": 1
+        },
+        {
+          "from": "n26",
+          "input": "distance",
+          "output": "value",
+          "role": "control",
+          "to": "n27",
+          "width": 4
+        },
+        {
+          "from": "n27",
+          "input": "a",
+          "output": "value",
+          "role": "data",
+          "to": "n29",
+          "width": 9
+        },
+        {
+          "from": "n20",
+          "input": "b",
+          "output": "value",
+          "role": "data",
+          "to": "n29",
+          "width": 9
+        },
+        {
+          "from": "n31",
+          "input": "a",
+          "output": "value",
+          "role": "data",
+          "to": "n32",
+          "width": 1
+        },
+        {
+          "from": "n29",
+          "input": "b",
+          "output": "value",
+          "role": "data",
+          "to": "n32",
+          "width": 9
+        },
+        {
+          "from": "Quantum",
+          "input": "update",
+          "output": "tick",
+          "role": "event",
+          "to": "w10",
+          "width": 1
+        },
+        {
+          "from": "start",
+          "input": "initialize",
+          "output": "seed",
+          "role": "initialization",
+          "to": "w10",
+          "width": 1
+        },
+        {
+          "from": "Quantum",
+          "input": "update",
+          "output": "tick",
+          "role": "event",
+          "to": "w16",
+          "width": 1
+        },
+        {
+          "from": "start",
+          "input": "initialize",
+          "output": "seed",
+          "role": "initialization",
+          "to": "w16",
+          "width": 1
+        },
+        {
+          "from": "w16",
+          "input": "published",
+          "output": "Q",
+          "role": "prior_publication",
+          "to": "pad_data",
+          "width": 32
+        },
+        {
+          "from": "Quantum",
+          "input": "publish",
+          "output": "tick",
+          "role": "event",
+          "to": "pad_data",
+          "width": 1
+        },
+        {
+          "from": "start",
+          "input": "initialize",
+          "output": "seed",
+          "role": "initialization",
+          "to": "pad_data",
+          "width": 1
+        },
+        {
+          "from": "Quantum",
+          "input": "update",
+          "output": "tick",
+          "role": "event",
+          "to": "w17",
+          "width": 1
+        },
+        {
+          "from": "start",
+          "input": "initialize",
+          "output": "seed",
+          "role": "initialization",
+          "to": "w17",
+          "width": 1
+        },
+        {
+          "from": "w17",
+          "input": "published",
+          "output": "Q",
+          "role": "prior_publication",
+          "to": "pad_enable",
+          "width": 32
+        },
+        {
+          "from": "Quantum",
+          "input": "publish",
+          "output": "tick",
+          "role": "event",
+          "to": "pad_enable",
+          "width": 1
+        },
+        {
+          "from": "start",
+          "input": "initialize",
+          "output": "seed",
+          "role": "initialization",
+          "to": "pad_enable",
+          "width": 1
+        },
+        {
+          "from": "n23",
+          "input": "D",
+          "output": "value",
+          "role": "data",
+          "to": "w10",
+          "width": 32
+        },
+        {
+          "from": "n32",
+          "input": "D",
+          "output": "value",
+          "role": "data",
+          "to": "w16",
+          "width": 32
+        },
+        {
+          "from": "n19",
+          "input": "D",
+          "output": "value",
+          "role": "data",
+          "to": "w17",
+          "width": 32
+        },
+        {
+          "from": "n22",
+          "input": "mask",
+          "output": "value",
+          "role": "data",
+          "to": "n23",
+          "width": 4
+        },
+        {
+          "from": "n12",
+          "input": "q",
+          "output": "value",
+          "role": "old_state",
+          "to": "n23",
+          "width": 4
+        }
+      ],
+      "nodes": {
+        "Quantum": {
+          "kind": "update event",
+          "spec": null,
+          "width": 1
+        },
+        "gpio_in": {
+          "kind": "sampled GPIO",
+          "spec": {
+            "pin_mask": 15
+          },
+          "width": 32
+        },
+        "n12": {
+          "kind": "wire",
+          "spec": {
+            "fixed_ones": 0,
+            "op": "previous",
+            "sample_edge": null,
+            "value": 10,
+            "variable_mask": 15
+          },
+          "width": 4
+        },
+        "n19": {
+          "kind": "wire",
+          "spec": {
+            "fixed_ones": 256,
+            "op": "literal",
+            "sample_edge": null,
+            "value": 256,
+            "variable_mask": 0
+          },
+          "width": 9
+        },
+        "n2": {
+          "kind": "wire",
+          "spec": {
+            "fixed_ones": 0,
+            "op": "sample",
+            "sample_edge": null,
+            "value": null,
+            "variable_mask": 15
+          },
+          "width": 4
+        },
+        "n20": {
+          "kind": "wire",
+          "spec": {
+            "fixed_ones": 256,
+            "op": "literal",
+            "sample_edge": null,
+            "value": 256,
+            "variable_mask": 0
+          },
+          "width": 9
+        },
+        "n22": {
+          "kind": "wire",
+          "spec": {
+            "fixed_ones": 15,
+            "op": "literal",
+            "sample_edge": null,
+            "value": 15,
+            "variable_mask": 0
+          },
+          "width": 4
+        },
+        "n23": {
+          "kind": "wrapping_up",
+          "spec": {
+            "cell": "wrapped_increment",
+            "equation": [
+              "and",
+              "mask",
+              [
+                "add",
+                1,
+                "q"
+              ]
+            ],
+            "fixed_ones": 0,
+            "members": [
+              21,
+              23
+            ],
+            "op": "functional_cell",
+            "sample_edge": null,
+            "state_word": 10,
+            "value": null,
+            "variable_mask": 15
+          },
+          "width": 4
+        },
+        "n24": {
+          "kind": "logic",
+          "spec": {
+            "fixed_ones": 0,
+            "op": "and",
+            "sample_edge": null,
+            "value": null,
+            "variable_mask": 15
+          },
+          "width": 4
+        },
+        "n25": {
+          "kind": "comparator",
+          "spec": {
+            "fixed_ones": 0,
+            "op": "ltu",
+            "sample_edge": null,
+            "value": null,
+            "variable_mask": 1
+          },
+          "width": 1
+        },
+        "n26": {
+          "kind": "wire",
+          "spec": {
+            "fixed_ones": 8,
+            "op": "literal",
+            "sample_edge": null,
+            "value": 8,
+            "variable_mask": 0
+          },
+          "width": 4
+        },
+        "n27": {
+          "kind": "shift",
+          "spec": {
+            "fixed_ones": 0,
+            "op": "shl",
+            "sample_edge": null,
+            "value": null,
+            "variable_mask": 256
+          },
+          "width": 9
+        },
+        "n29": {
+          "kind": "logic",
+          "spec": {
+            "fixed_ones": 0,
+            "op": "and",
+            "sample_edge": null,
+            "value": null,
+            "variable_mask": 256
+          },
+          "width": 9
+        },
+        "n31": {
+          "kind": "wire",
+          "spec": {
+            "fixed_ones": 0,
+            "op": "literal",
+            "sample_edge": null,
+            "value": 0,
+            "variable_mask": 0
+          },
+          "width": 1
+        },
+        "n32": {
+          "kind": "logic",
+          "spec": {
+            "fixed_ones": 0,
+            "op": "or",
+            "sample_edge": null,
+            "value": null,
+            "variable_mask": 256
+          },
+          "width": 9
+        },
+        "pad_data": {
+          "kind": "pad_data",
+          "spec": {
+            "initial": 0,
+            "pin_mask": 256,
+            "publication": "prior Q on update"
+          },
+          "width": 32
+        },
+        "pad_enable": {
+          "kind": "pad_enable",
+          "spec": {
+            "initial": 256,
+            "pin_mask": 256,
+            "publication": "prior Q on update"
+          },
+          "width": 32
+        },
+        "start": {
+          "kind": "initialized boundary",
+          "spec": {
+            "scope": "Recovered seed; startup reachability is assessed separately"
+          },
+          "width": 1
+        },
+        "w10": {
+          "kind": "wrapping_up",
+          "spec": {
+            "d": 23,
+            "feedback": "wrapping_up",
+            "initial": 0,
+            "reload": null,
+            "retained_mask": 15,
+            "role": "internal",
+            "variable_mask": 15,
+            "word": 10
+          },
+          "width": 4
+        },
+        "w16": {
+          "kind": "register",
+          "spec": {
+            "d": 32,
+            "feedback": null,
+            "initial": 0,
+            "reload": null,
+            "retained_mask": 4294967295,
+            "role": "pad_data",
+            "variable_mask": 256,
+            "word": 16
+          },
+          "width": 1
+        },
+        "w17": {
+          "kind": "register",
+          "spec": {
+            "d": 19,
+            "feedback": null,
+            "initial": 256,
+            "reload": null,
+            "retained_mask": 4294967295,
+            "role": "pad_enable",
+            "variable_mask": 0,
+            "word": 17
+          },
+          "width": 0
+        }
+      }
+    },
     "groups": [
       {
         "boundary_nets": [
@@ -5375,6 +4004,41 @@
           "threshold_net": 24
         },
         "root": 25,
+        "width_bits": 4
+      },
+      {
+        "boundary_nets": [
+          22,
+          12
+        ],
+        "kind": "wrapping_up",
+        "member_nets": [
+          21,
+          23
+        ],
+        "parameters": {
+          "bindings": {
+            "mask": 22,
+            "q": 12
+          },
+          "cell": "wrapped_increment",
+          "equation": [
+            "and",
+            "mask",
+            [
+              "add",
+              1,
+              "q"
+            ]
+          ],
+          "expansion": null,
+          "proof": "ROBDD equality on every retained root bit under the word-transfer invariant; fixed output bits are explicit at the root.",
+          "selected": true,
+          "state_word": 10,
+          "truth_ports_lsb_first": [],
+          "truth_table": null
+        },
+        "root": 23,
         "width_bits": 4
       }
     ],
@@ -5887,6 +4551,7 @@
     },
     "machine_boundary": {
       "observation": "Initialized loop; inputs sampled once per Quantum; final pad data and enables per iteration. Snapped outputs publish the preceding iteration at the next Quantum. Configure snapped I/O and allow each iteration to retire before the next tick.",
+      "retirement_events": null,
       "sample_read_pc": 20,
       "wait_pc": 16
     },
@@ -6041,8 +4706,16 @@
       "verified_cpu_completion_bound_cycles": null
     },
     "scope": "Views describe the same behavior at alternative levels. Block links express dependencies. Logic ports preserve ordered operands, masks, old Q, guards, clear priority and simultaneous state updates. Register widths count variable bits; masks identify their positions.",
-    "semantic_model": "Quantum sample transfer"
+    "semantic_model": "Quantum sample transfer",
+    "view_semantics": {
+      "block_groups": "Inventory only",
+      "functional_blocks": "Transitive dependencies; intermediate operators can be omitted",
+      "functional_netlist": "Direct named cell ports and residual word operators. Zero-extended LSB-first word buses, per-output variable masks and fixed ones; simultaneous old-bank reads and previous-Q GPIO publication. Event domain is the one on the register update port.",
+      "logic": "Direct operand connections",
+      "overview": "Feature summary"
+    }
   },
+  "bio_image_bytes": 52,
   "clock": null,
   "functions": {
     "circuits": {
@@ -6067,6 +4740,41 @@
             "threshold_net": 24
           },
           "root": 25,
+          "width_bits": 4
+        },
+        {
+          "boundary_nets": [
+            22,
+            12
+          ],
+          "kind": "wrapping_up",
+          "member_nets": [
+            21,
+            23
+          ],
+          "parameters": {
+            "bindings": {
+              "mask": 22,
+              "q": 12
+            },
+            "cell": "wrapped_increment",
+            "equation": [
+              "and",
+              "mask",
+              [
+                "add",
+                1,
+                "q"
+              ]
+            ],
+            "expansion": null,
+            "proof": "ROBDD equality on every retained root bit under the word-transfer invariant; fixed output bits are explicit at the root.",
+            "selected": true,
+            "state_word": 10,
+            "truth_ports_lsb_first": [],
+            "truth_table": null
+          },
+          "root": 23,
           "width_bits": 4
         }
       ],
@@ -6460,6 +5168,7 @@
             "possible": 4294967295
           }
         ],
+        "modular_state_relations": [],
         "next_word_indices": [
           0,
           3,
@@ -6671,6 +5380,7 @@
             "op": "Constant"
           }
         ],
+        "proved_width_reductions": [],
         "resources": {
           "demanded_variable_bits": 24,
           "live_word_masks": {
@@ -6760,7 +5470,7 @@
       "port-STM32G031K8/wiring.h": "#define INPUT_MASK 15u\n#define OUTPUT_MASK 16u\n#define SERVICE_HZ 16000000u\n#define SAMPLE_COUNTS 16000u\nstatic inline uint32_t input_wires(uint32_t pads) { return (pads & 0x0000000fu) | 0u; }\nstatic inline uint32_t output_wires(uint32_t result) { return ((result & 0x00000100u) >> 4) | 0u; }\n",
       "sample-86238e05618876d1dcce663582f260be07400f063d67d5a1fe6debd0deb59843.c": "#include <stdint.h>\n#include <stdint.h>\nstatic uint32_t w10 = 0u;\nstatic uint32_t w16 = 0u;\nstatic uint32_t w17 = 256u;\nuint32_t bio_output(void) { return w16 & 256u; }\nvoid bio_step(uint32_t input) {\n    const uint32_t n1 = 1u;\n    const uint32_t n2 = (((uint32_t)(input)) & 15u) | 0u;\n    const uint32_t n12 = (((uint32_t)(w10)) & 15u) | 0u;\n    const uint32_t n19 = 256u;\n    const uint32_t n20 = 256u;\n    const uint32_t n21 = (((uint32_t)(n12 + n1)) & 15u) | 0u;\n    const uint32_t n22 = 15u;\n    const uint32_t n23 = (((uint32_t)(n21 & n22)) & 15u) | 0u;\n    const uint32_t n24 = (((uint32_t)(n2 & n22)) & 15u) | 0u;\n    const uint32_t n25 = (((uint32_t)(n23 < n24)) & 1u) | 0u;\n    const uint32_t n26 = 8u;\n    const uint32_t n27 = (((uint32_t)(n25 << (n26 & 31u))) & 256u) | 0u;\n    const uint32_t n29 = (((uint32_t)(n27 & n20)) & 256u) | 0u;\n    const uint32_t n31 = 0u;\n    const uint32_t n32 = (((uint32_t)(n31 | n29)) & 256u) | 0u;\n    w10 = n23;\n    w16 = n32;\n    w17 = n19;\n}\n#ifndef BIO_HOST_TEST\n#include \"pico/stdlib.h\"\n#include \"hardware/pwm.h\"\n#include \"hardware/clocks.h\"\nstatic void publish(void) {\n    uint32_t result = bio_output();\n    gpio_put_masked(16u, ((result & 0x00000100u) >> 4) | 0u);\n}\nbool start_bio_sampled(uint divider,uint counts) {\n    if (clock_get_hz(clk_sys) != 120000000u || !divider || divider>255 || counts<2 || counts>65536) return false;\n    gpio_init_mask(31u);\n    publish();\n    gpio_set_dir_out_masked(16u);\n    pwm_config cfg=pwm_get_default_config();\n    pwm_config_set_clkdiv_int(&cfg, divider);\n    pwm_config_set_wrap(&cfg, counts-1);\n    pwm_init(0, &cfg, false);\n    pwm_clear_irq(0);\n    pwm_set_enabled(0,true);\n    for (;;) {\n        while (!(pwm_hw->intr & 1u)) tight_loop_contents();\n        pwm_clear_irq(0);\n        uint32_t pads=gpio_get_all();\n        publish();\n        bio_step((pads & 0x0000000fu) | 0u);\n    }\n}\n#endif\n",
       "sample-b737c41fcfae839ce687f661c48325d9e9ad34edc7e58c09433429caed4c4c81.c": "#include <stdint.h>\n#ifdef BIO_HOST_TEST\nextern uint32_t cut_hold(unsigned,unsigned,unsigned,uint32_t);\n#else\n#include \"hardware/pio.h\"\nstatic inline uint32_t cut_hold(unsigned block,unsigned sm,unsigned enable,uint32_t value) {\n    PIO p=pio_get_instance(block);\n    pio_sm_put_blocking(p,sm,enable);\n    pio_sm_put_blocking(p,sm,value);\n    return pio_sm_get_blocking(p,sm);\n}\n#endif\n#ifndef BIO_HOST_TEST\n#include \"pio-33319eeb95e660a3b95efbd45830b192d8ce87179b5fda99f129bcfa7cf8b047.pio.h\"\n#endif\n#include <stdint.h>\nstatic uint32_t w10 = 0u;\nstatic uint32_t w16 = 0u;\nstatic uint32_t w17 = 256u;\nuint32_t bio_output(void) { return w16 & 256u; }\nvoid bio_step(uint32_t input) {\n    const uint32_t n2 = (((uint32_t)(input)) & 15u) | 0u;\n    const uint32_t n19 = 256u;\n    const uint32_t n20 = 256u;\n    const uint32_t n22 = 15u;\n    const uint32_t n23 = (((uint32_t)(cut_hold(0,0,0,0))) & 15u) | 0u;\n    const uint32_t n24 = (((uint32_t)(n2 & n22)) & 15u) | 0u;\n    const uint32_t n25 = (((uint32_t)(n23 < n24)) & 1u) | 0u;\n    const uint32_t n26 = 8u;\n    const uint32_t n27 = (((uint32_t)(n25 << (n26 & 31u))) & 256u) | 0u;\n    const uint32_t n29 = (((uint32_t)(n27 & n20)) & 256u) | 0u;\n    const uint32_t n31 = 0u;\n    const uint32_t n32 = (((uint32_t)(n31 | n29)) & 256u) | 0u;\n    w10 = n23;\n    w16 = n32;\n    w17 = n19;\n}\n#ifndef BIO_HOST_TEST\n#include \"pico/stdlib.h\"\n#include \"hardware/pwm.h\"\n#include \"hardware/clocks.h\"\nstatic void publish(void) {\n    uint32_t result = bio_output();\n    gpio_put_masked(16u, ((result & 0x00000100u) >> 4) | 0u);\n}\nbool start_bio_sampled(uint divider,uint counts) {\n    if (clock_get_hz(clk_sys) != 120000000u || !divider || divider>255 || counts<2 || counts>65536) return false;\n    if (!pio_can_add_program(pio0,&bio_up_program)) return false;\n    uint offset_0_bio_up=pio_add_program(pio0,&bio_up_program);\n    { PIO p=pio0; uint sm=0;\n      pio_sm_claim(p,sm);\n      pio_sm_config c=bio_up_program_get_default_config(offset_0_bio_up);\n      if (pio_sm_init(p,sm,offset_0_bio_up,&c)<0) return false;\n      pio_sm_put_blocking(p,sm,4294967295u);\n      pio_sm_exec(p,sm,pio_encode_pull(false,true));\n      pio_sm_exec(p,sm,pio_encode_mov(pio_x,pio_osr));\n      pio_sm_set_enabled(p,sm,true); }\n    gpio_init_mask(31u);\n    publish();\n    gpio_set_dir_out_masked(16u);\n    pwm_config cfg=pwm_get_default_config();\n    pwm_config_set_clkdiv_int(&cfg, divider);\n    pwm_config_set_wrap(&cfg, counts-1);\n    pwm_init(0, &cfg, false);\n    pwm_clear_irq(0);\n    pwm_set_enabled(0,true);\n    for (;;) {\n        while (!(pwm_hw->intr & 1u)) tight_loop_contents();\n        pwm_clear_irq(0);\n        uint32_t pads=gpio_get_all();\n        publish();\n        bio_step((pads & 0x0000000fu) | 0u);\n    }\n}\n#endif\n",
-      "sampled-circuits.sv": "module bio_cut_step(input [639:0] old_and_input, output [607:0] next_state);\nwire [31:0] n0 = 32'h00000001;\nwire [31:0] n1 = 32'h00000000;\nwire [31:0] n2 = old_and_input[608 +: 32];\nwire [31:0] n3 = 32'h0000000f;\nwire [31:0] n4 = n2 & n3;\nwire [31:0] n5 = old_and_input[320 +: 32];\nwire [31:0] n6 = n5 & n3;\nwire [31:0] n7 = 32'h00000100;\nwire [31:0] n8 = n6 + n0;\nwire [31:0] n9 = n8 & n3;\nwire [31:0] n10 = n9 & n3;\nwire [31:0] n11 = n10 & n3;\nwire [31:0] n12 = n4 & n3;\nwire [31:0] n13 = n12 & n3;\nwire [31:0] n14 = n11 < n13;\nwire [31:0] n15 = n14 & n0;\nwire [31:0] n16 = 32'h00000008;\nwire [31:0] n17 = n15 << n16[4:0];\nwire [31:0] n18 = n17 & n7;\nwire [31:0] n19 = n18 & n7;\nwire [31:0] n20 = n19 & n7;\nwire [31:0] n21 = n20 & n7;\nwire [31:0] n22 = old_and_input[512 +: 32];\nwire [31:0] n23 = old_and_input[544 +: 32];\nassign next_state[0 +: 32] = 32'b0;\nassign next_state[32 +: 32] = 32'b0;\nassign next_state[64 +: 32] = 32'b0;\nassign next_state[96 +: 32] = 32'b0;\nassign next_state[128 +: 32] = 32'b0;\nassign next_state[160 +: 32] = 32'b0;\nassign next_state[192 +: 32] = 32'b0;\nassign next_state[224 +: 32] = 32'b0;\nassign next_state[256 +: 32] = 32'b0;\nassign next_state[288 +: 32] = 32'b0;\nassign next_state[320 +: 32] = n11;\nassign next_state[352 +: 32] = 32'b0;\nassign next_state[384 +: 32] = 32'b0;\nassign next_state[416 +: 32] = 32'b0;\nassign next_state[448 +: 32] = 32'b0;\nassign next_state[480 +: 32] = 32'b0;\nassign next_state[512 +: 32] = n21;\nassign next_state[544 +: 32] = n7;\nassign next_state[576 +: 32] = 32'b0;\nendmodule\nmodule bio_sampled(input clk, restart, sample_enable, input [31:0] sampled_gpio, output reg [31:0] pad_data, pad_oe);\nreg [607:0] state; wire [607:0] next_state;\nbio_cut_step evaluate({sampled_gpio,state},next_state);\nalways @(posedge clk) begin\n  if (restart) begin\n    state[320 +: 32] <= 32'h00000000;\n    state[512 +: 32] <= 32'h00000000;\n    state[544 +: 32] <= 32'h00000100;\n    pad_data <= 32'h00000000;\n    pad_oe <= 32'h00000100;\n  end else if (sample_enable) begin\n    pad_data <= state[512 +: 32];\n    pad_oe <= state[544 +: 32];\n    state <= next_state;\n  end\nend\nendmodule\n"
+      "sampled-circuits.sv": "module bio_cut_step(input [639:0] old_and_input, output [607:0] next_state);\nwire [31:0] n0 = 32'h00000001;\nwire [31:0] n1 = 32'h00000000;\nwire [31:0] n2 = old_and_input[608 +: 32];\nwire [31:0] n3 = 32'h0000000f;\nwire [31:0] n4 = n2 & n3;\nwire [31:0] n5 = old_and_input[320 +: 32];\nwire [31:0] n6 = n5 & n3;\nwire [31:0] n7 = 32'h00000100;\nwire [31:0] n8 = n6 + n0;\nwire [31:0] n9 = n8 & n3;\nwire [31:0] n10 = n9 & n3;\nwire [31:0] n11 = n10 & n3;\nwire [31:0] n12 = n4 & n3;\nwire [31:0] n13 = n12 & n3;\nwire [31:0] n14 = n11 < n13;\nwire [31:0] n15 = n14 & n0;\nwire [31:0] n16 = 32'h00000008;\nwire [31:0] n17 = n15 << n16[4:0];\nwire [31:0] n18 = n17 & n7;\nwire [31:0] n19 = n18 & n7;\nwire [31:0] n20 = n19 & n7;\nwire [31:0] n21 = n20 & n7;\nwire [31:0] n22 = old_and_input[512 +: 32];\nwire [31:0] n23 = old_and_input[544 +: 32];\n// word-cut 1 n0\n// word-cut 2 n4\n// word-cut 12 n6\n// word-cut 19 n7\n// word-cut 20 n7\n// word-cut 21 n9\n// word-cut 22 n3\n// word-cut 23 n11\n// word-cut 24 n13\n// word-cut 25 n15\n// word-cut 26 n16\n// word-cut 27 n18\n// word-cut 29 n20\n// word-cut 31 n1\n// word-cut 32 n21\nassign next_state[0 +: 32] = 32'b0;\nassign next_state[32 +: 32] = 32'b0;\nassign next_state[64 +: 32] = 32'b0;\nassign next_state[96 +: 32] = 32'b0;\nassign next_state[128 +: 32] = 32'b0;\nassign next_state[160 +: 32] = 32'b0;\nassign next_state[192 +: 32] = 32'b0;\nassign next_state[224 +: 32] = 32'b0;\nassign next_state[256 +: 32] = 32'b0;\nassign next_state[288 +: 32] = 32'b0;\nassign next_state[320 +: 32] = n11;\nassign next_state[352 +: 32] = 32'b0;\nassign next_state[384 +: 32] = 32'b0;\nassign next_state[416 +: 32] = 32'b0;\nassign next_state[448 +: 32] = 32'b0;\nassign next_state[480 +: 32] = 32'b0;\nassign next_state[512 +: 32] = n21;\nassign next_state[544 +: 32] = n7;\nassign next_state[576 +: 32] = 32'b0;\nendmodule\nmodule bio_sampled(input clk, restart, sample_enable, input [31:0] sampled_gpio, output reg [31:0] pad_data, pad_oe);\nreg [607:0] state; wire [607:0] next_state;\nbio_cut_step evaluate({sampled_gpio,state},next_state);\nalways @(posedge clk) begin\n  if (restart) begin\n    state[320 +: 32] <= 32'h00000000;\n    state[512 +: 32] <= 32'h00000000;\n    state[544 +: 32] <= 32'h00000100;\n    pad_data <= 32'h00000000;\n    pad_oe <= 32'h00000100;\n  end else if (sample_enable) begin\n    pad_data <= state[512 +: 32];\n    pad_oe <= state[544 +: 32];\n    state <= next_state;\n  end\nend\nendmodule\n"
     },
     "output": "embedded"
   },
@@ -6958,17 +5668,17 @@
   "placements": {
     "discrete": [
       {
-        "configuration": 2,
-        "scope": "modeled throughput",
-        "silicon": []
-      },
-      {
-        "configuration": 1,
-        "scope": "timing limitation",
-        "silicon": []
-      },
-      {
         "configuration": 0,
+        "scope": "partial or unverified coverage",
+        "silicon": []
+      },
+      {
+        "configuration": 10,
+        "scope": "partial or unverified coverage",
+        "silicon": []
+      },
+      {
+        "configuration": 11,
         "scope": "partial or unverified coverage",
         "silicon": []
       },
@@ -6976,27 +5686,31 @@
         "configuration": 12,
         "scope": "partial or unverified coverage",
         "silicon": []
-      },
-      {
-        "configuration": 13,
-        "scope": "partial or unverified coverage",
-        "silicon": []
-      },
-      {
-        "configuration": 14,
-        "scope": "partial or unverified coverage",
-        "silicon": []
       }
     ],
     "microcontrollers": [
       {
-        "configuration": 18,
+        "configuration": 16,
         "scope": "modeled throughput",
         "silicon": [
           {
             "class": "MCU",
+            "io_mv": [
+              1800,
+              5500
+            ],
             "max_gpio": null,
             "model": null,
+            "modeled_gpio_port_pins": [
+              22,
+              23,
+              24,
+              25,
+              26,
+              27,
+              28,
+              1
+            ],
             "part": "AVR32DA28",
             "silicon": {
               "architecture": "AVRxt",
@@ -7004,18 +5718,39 @@
               "internal_flash_bytes": 32768,
               "sram_bytes": 4096
             },
-            "source": "https://www.microchip.com/en-us/product/avr32da28"
+            "source": "https://www.microchip.com/en-us/product/avr32da28",
+            "target_bus": {
+              "address_bits": 7,
+              "pin_route": "PA2 (SDA), PA3 (SCL)",
+              "protocol": "i2c_target",
+              "source": "https://www.microchip.com/en-us/product/AVR32DA28",
+              "unit": "TWI0"
+            }
           }
         ]
       },
       {
-        "configuration": 19,
+        "configuration": 17,
         "scope": "modeled throughput",
         "silicon": [
           {
             "class": "MCU",
+            "io_mv": [
+              1700,
+              3600
+            ],
             "max_gpio": null,
             "model": null,
+            "modeled_gpio_port_pins": [
+              7,
+              8,
+              9,
+              10,
+              11,
+              12,
+              13,
+              14
+            ],
             "part": "STM32G031K8",
             "silicon": {
               "architecture": "Cortex-M0+",
@@ -7023,7 +5758,45 @@
               "internal_flash_bytes": 65536,
               "sram_bytes": 8192
             },
-            "source": "https://www.st.com/en/microcontrollers-microprocessors/stm32g031k8.html"
+            "source": "https://www.st.com/en/microcontrollers-microprocessors/stm32g031k8.html",
+            "target_bus": {
+              "address_bits": 7,
+              "pin_route": "PB7 (SDA), PB6 (SCL)",
+              "protocol": "i2c_target",
+              "source": "https://www.st.com/resource/en/datasheet/stm32g031k8.pdf",
+              "unit": "I2C1"
+            }
+          }
+        ]
+      },
+      {
+        "configuration": 2,
+        "scope": "modeled throughput",
+        "silicon": [
+          {
+            "class": "MCU-PIO",
+            "io_mv": [
+              1800,
+              3300
+            ],
+            "max_gpio": 30,
+            "model": "pio",
+            "modeled_gpio_port_pins": null,
+            "part": "RP2040",
+            "silicon": {
+              "architecture": "Cortex-M0+",
+              "cores": 2,
+              "internal_flash_bytes": 0,
+              "sram_bytes": 270336
+            },
+            "source": "https://datasheets.raspberrypi.com/rp2040/rp2040-datasheet.pdf",
+            "target_bus": {
+              "address_bits": 7,
+              "pin_route": "GP0 (SDA), GP1 (SCL)",
+              "protocol": "i2c_target",
+              "source": "https://datasheets.raspberrypi.com/rp2040/rp2040-datasheet.pdf",
+              "unit": "I2C0"
+            }
           }
         ]
       },
@@ -7033,8 +5806,44 @@
         "silicon": [
           {
             "class": "MCU-PIO",
+            "io_mv": [
+              1800,
+              3300
+            ],
             "max_gpio": 30,
             "model": "pio",
+            "modeled_gpio_port_pins": null,
+            "part": "RP2350A",
+            "silicon": {
+              "architecture": "Cortex-M33 or Hazard3",
+              "cores": 2,
+              "internal_flash_bytes": 0,
+              "sram_bytes": 532480
+            },
+            "source": "https://datasheets.raspberrypi.com/rp2350/rp2350-datasheet.pdf",
+            "target_bus": {
+              "address_bits": 7,
+              "pin_route": "GP0 (SDA), GP1 (SCL)",
+              "protocol": "i2c_target",
+              "source": "https://datasheets.raspberrypi.com/rp2350/rp2350-datasheet.pdf",
+              "unit": "I2C0"
+            }
+          }
+        ]
+      },
+      {
+        "configuration": 8,
+        "scope": "open timing",
+        "silicon": [
+          {
+            "class": "MCU-PIO",
+            "io_mv": [
+              1800,
+              3300
+            ],
+            "max_gpio": 30,
+            "model": "pio",
+            "modeled_gpio_port_pins": null,
             "part": "RP2040",
             "silicon": {
               "architecture": "Cortex-M0+",
@@ -7042,64 +5851,175 @@
               "internal_flash_bytes": 0,
               "sram_bytes": 270336
             },
-            "source": "https://datasheets.raspberrypi.com/rp2040/rp2040-datasheet.pdf"
+            "source": "https://datasheets.raspberrypi.com/rp2040/rp2040-datasheet.pdf",
+            "target_bus": {
+              "address_bits": 7,
+              "pin_route": "GP0 (SDA), GP1 (SCL)",
+              "protocol": "i2c_target",
+              "source": "https://datasheets.raspberrypi.com/rp2040/rp2040-datasheet.pdf",
+              "unit": "I2C0"
+            }
+          }
+        ]
+      },
+      {
+        "configuration": 9,
+        "scope": "open timing",
+        "silicon": [
+          {
+            "class": "MCU-PIO",
+            "io_mv": [
+              1800,
+              3300
+            ],
+            "max_gpio": 30,
+            "model": "pio",
+            "modeled_gpio_port_pins": null,
+            "part": "RP2350A",
+            "silicon": {
+              "architecture": "Cortex-M33 or Hazard3",
+              "cores": 2,
+              "internal_flash_bytes": 0,
+              "sram_bytes": 532480
+            },
+            "source": "https://datasheets.raspberrypi.com/rp2350/rp2350-datasheet.pdf",
+            "target_bus": {
+              "address_bits": 7,
+              "pin_route": "GP0 (SDA), GP1 (SCL)",
+              "protocol": "i2c_target",
+              "source": "https://datasheets.raspberrypi.com/rp2350/rp2350-datasheet.pdf",
+              "unit": "I2C0"
+            }
+          }
+        ]
+      },
+      {
+        "configuration": 5,
+        "scope": "partial or unverified coverage",
+        "silicon": [
+          {
+            "class": "MCU",
+            "io_mv": [
+              1800,
+              5500
+            ],
+            "max_gpio": 6,
+            "model": null,
+            "modeled_gpio_port_pins": null,
+            "part": "ATtiny402",
+            "silicon": {
+              "architecture": "AVRxt",
+              "cores": 1,
+              "internal_flash_bytes": 4096,
+              "sram_bytes": 256
+            },
+            "source": "https://www.microchip.com/en-us/product/attiny402",
+            "target_bus": null
+          }
+        ]
+      },
+      {
+        "configuration": 13,
+        "scope": "partial or unverified coverage",
+        "silicon": [
+          {
+            "class": "MCU",
+            "io_mv": [
+              1800,
+              5500
+            ],
+            "max_gpio": 6,
+            "model": null,
+            "modeled_gpio_port_pins": null,
+            "part": "ATtiny402",
+            "silicon": {
+              "architecture": "AVRxt",
+              "cores": 1,
+              "internal_flash_bytes": 4096,
+              "sram_bytes": 256
+            },
+            "source": "https://www.microchip.com/en-us/product/attiny402",
+            "target_bus": null
           }
         ]
       },
       {
         "configuration": 6,
-        "scope": "modeled throughput",
+        "scope": "partial or unverified coverage",
         "silicon": [
           {
-            "class": "MCU-PIO",
-            "max_gpio": 30,
-            "model": "pio",
-            "part": "RP2350A",
+            "class": "MCU",
+            "io_mv": [
+              1800,
+              5500
+            ],
+            "max_gpio": null,
+            "model": null,
+            "modeled_gpio_port_pins": [
+              22,
+              23,
+              24,
+              25,
+              26,
+              27,
+              28,
+              1
+            ],
+            "part": "AVR32DA28",
             "silicon": {
-              "architecture": "Cortex-M33 or Hazard3",
-              "cores": 2,
-              "internal_flash_bytes": 0,
-              "sram_bytes": 532480
+              "architecture": "AVRxt",
+              "cores": 1,
+              "internal_flash_bytes": 32768,
+              "sram_bytes": 4096
             },
-            "source": "https://datasheets.raspberrypi.com/rp2350/rp2350-datasheet.pdf"
+            "source": "https://www.microchip.com/en-us/product/avr32da28",
+            "target_bus": {
+              "address_bits": 7,
+              "pin_route": "PA2 (SDA), PA3 (SCL)",
+              "protocol": "i2c_target",
+              "source": "https://www.microchip.com/en-us/product/AVR32DA28",
+              "unit": "TWI0"
+            }
           }
         ]
       },
       {
-        "configuration": 10,
-        "scope": "open timing",
+        "configuration": 14,
+        "scope": "partial or unverified coverage",
         "silicon": [
           {
-            "class": "MCU-PIO",
-            "max_gpio": 30,
-            "model": "pio",
-            "part": "RP2040",
+            "class": "MCU",
+            "io_mv": [
+              1800,
+              5500
+            ],
+            "max_gpio": null,
+            "model": null,
+            "modeled_gpio_port_pins": [
+              22,
+              23,
+              24,
+              25,
+              26,
+              27,
+              28,
+              1
+            ],
+            "part": "AVR32DA28",
             "silicon": {
-              "architecture": "Cortex-M0+",
-              "cores": 2,
-              "internal_flash_bytes": 0,
-              "sram_bytes": 270336
+              "architecture": "AVRxt",
+              "cores": 1,
+              "internal_flash_bytes": 32768,
+              "sram_bytes": 4096
             },
-            "source": "https://datasheets.raspberrypi.com/rp2040/rp2040-datasheet.pdf"
-          }
-        ]
-      },
-      {
-        "configuration": 11,
-        "scope": "open timing",
-        "silicon": [
-          {
-            "class": "MCU-PIO",
-            "max_gpio": 30,
-            "model": "pio",
-            "part": "RP2350A",
-            "silicon": {
-              "architecture": "Cortex-M33 or Hazard3",
-              "cores": 2,
-              "internal_flash_bytes": 0,
-              "sram_bytes": 532480
-            },
-            "source": "https://datasheets.raspberrypi.com/rp2350/rp2350-datasheet.pdf"
+            "source": "https://www.microchip.com/en-us/product/avr32da28",
+            "target_bus": {
+              "address_bits": 7,
+              "pin_route": "PA2 (SDA), PA3 (SCL)",
+              "protocol": "i2c_target",
+              "source": "https://www.microchip.com/en-us/product/AVR32DA28",
+              "unit": "TWI0"
+            }
           }
         ]
       },
@@ -7109,16 +6029,37 @@
         "silicon": [
           {
             "class": "MCU",
-            "max_gpio": 6,
+            "io_mv": [
+              1700,
+              3600
+            ],
+            "max_gpio": null,
             "model": null,
-            "part": "ATtiny402",
+            "modeled_gpio_port_pins": [
+              7,
+              8,
+              9,
+              10,
+              11,
+              12,
+              13,
+              14
+            ],
+            "part": "STM32G031K8",
             "silicon": {
-              "architecture": "AVRxt",
+              "architecture": "Cortex-M0+",
               "cores": 1,
-              "internal_flash_bytes": 4096,
-              "sram_bytes": 256
+              "internal_flash_bytes": 65536,
+              "sram_bytes": 8192
             },
-            "source": "https://www.microchip.com/en-us/product/attiny402"
+            "source": "https://www.st.com/en/microcontrollers-microprocessors/stm32g031k8.html",
+            "target_bus": {
+              "address_bits": 7,
+              "pin_route": "PB7 (SDA), PB6 (SCL)",
+              "protocol": "i2c_target",
+              "source": "https://www.st.com/resource/en/datasheet/stm32g031k8.pdf",
+              "unit": "I2C1"
+            }
           }
         ]
       },
@@ -7128,65 +6069,22 @@
         "silicon": [
           {
             "class": "MCU",
-            "max_gpio": 6,
-            "model": null,
-            "part": "ATtiny402",
-            "silicon": {
-              "architecture": "AVRxt",
-              "cores": 1,
-              "internal_flash_bytes": 4096,
-              "sram_bytes": 256
-            },
-            "source": "https://www.microchip.com/en-us/product/attiny402"
-          }
-        ]
-      },
-      {
-        "configuration": 8,
-        "scope": "partial or unverified coverage",
-        "silicon": [
-          {
-            "class": "MCU",
+            "io_mv": [
+              1700,
+              3600
+            ],
             "max_gpio": null,
             "model": null,
-            "part": "AVR32DA28",
-            "silicon": {
-              "architecture": "AVRxt",
-              "cores": 1,
-              "internal_flash_bytes": 32768,
-              "sram_bytes": 4096
-            },
-            "source": "https://www.microchip.com/en-us/product/avr32da28"
-          }
-        ]
-      },
-      {
-        "configuration": 16,
-        "scope": "partial or unverified coverage",
-        "silicon": [
-          {
-            "class": "MCU",
-            "max_gpio": null,
-            "model": null,
-            "part": "AVR32DA28",
-            "silicon": {
-              "architecture": "AVRxt",
-              "cores": 1,
-              "internal_flash_bytes": 32768,
-              "sram_bytes": 4096
-            },
-            "source": "https://www.microchip.com/en-us/product/avr32da28"
-          }
-        ]
-      },
-      {
-        "configuration": 9,
-        "scope": "partial or unverified coverage",
-        "silicon": [
-          {
-            "class": "MCU",
-            "max_gpio": null,
-            "model": null,
+            "modeled_gpio_port_pins": [
+              7,
+              8,
+              9,
+              10,
+              11,
+              12,
+              13,
+              14
+            ],
             "part": "STM32G031K8",
             "silicon": {
               "architecture": "Cortex-M0+",
@@ -7194,26 +6092,45 @@
               "internal_flash_bytes": 65536,
               "sram_bytes": 8192
             },
-            "source": "https://www.st.com/en/microcontrollers-microprocessors/stm32g031k8.html"
+            "source": "https://www.st.com/en/microcontrollers-microprocessors/stm32g031k8.html",
+            "target_bus": {
+              "address_bits": 7,
+              "pin_route": "PB7 (SDA), PB6 (SCL)",
+              "protocol": "i2c_target",
+              "source": "https://www.st.com/resource/en/datasheet/stm32g031k8.pdf",
+              "unit": "I2C1"
+            }
           }
         ]
       },
       {
-        "configuration": 17,
+        "configuration": 1,
         "scope": "partial or unverified coverage",
         "silicon": [
           {
-            "class": "MCU",
-            "max_gpio": null,
-            "model": null,
-            "part": "STM32G031K8",
+            "class": "MCU-PIO",
+            "io_mv": [
+              1800,
+              3300
+            ],
+            "max_gpio": 30,
+            "model": "pio",
+            "modeled_gpio_port_pins": null,
+            "part": "RP2040",
             "silicon": {
               "architecture": "Cortex-M0+",
-              "cores": 1,
-              "internal_flash_bytes": 65536,
-              "sram_bytes": 8192
+              "cores": 2,
+              "internal_flash_bytes": 0,
+              "sram_bytes": 270336
             },
-            "source": "https://www.st.com/en/microcontrollers-microprocessors/stm32g031k8.html"
+            "source": "https://datasheets.raspberrypi.com/rp2040/rp2040-datasheet.pdf",
+            "target_bus": {
+              "address_bits": 7,
+              "pin_route": "GP0 (SDA), GP1 (SCL)",
+              "protocol": "i2c_target",
+              "source": "https://datasheets.raspberrypi.com/rp2040/rp2040-datasheet.pdf",
+              "unit": "I2C0"
+            }
           }
         ]
       },
@@ -7223,27 +6140,13 @@
         "silicon": [
           {
             "class": "MCU-PIO",
+            "io_mv": [
+              1800,
+              3300
+            ],
             "max_gpio": 30,
             "model": "pio",
-            "part": "RP2040",
-            "silicon": {
-              "architecture": "Cortex-M0+",
-              "cores": 2,
-              "internal_flash_bytes": 0,
-              "sram_bytes": 270336
-            },
-            "source": "https://datasheets.raspberrypi.com/rp2040/rp2040-datasheet.pdf"
-          }
-        ]
-      },
-      {
-        "configuration": 5,
-        "scope": "partial or unverified coverage",
-        "silicon": [
-          {
-            "class": "MCU-PIO",
-            "max_gpio": 30,
-            "model": "pio",
+            "modeled_gpio_port_pins": null,
             "part": "RP2350A",
             "silicon": {
               "architecture": "Cortex-M33 or Hazard3",
@@ -7251,7 +6154,14 @@
               "internal_flash_bytes": 0,
               "sram_bytes": 532480
             },
-            "source": "https://datasheets.raspberrypi.com/rp2350/rp2350-datasheet.pdf"
+            "source": "https://datasheets.raspberrypi.com/rp2350/rp2350-datasheet.pdf",
+            "target_bus": {
+              "address_bits": 7,
+              "pin_route": "GP0 (SDA), GP1 (SCL)",
+              "protocol": "i2c_target",
+              "source": "https://datasheets.raspberrypi.com/rp2350/rp2350-datasheet.pdf",
+              "unit": "I2C0"
+            }
           }
         ]
       }
@@ -7259,7 +6169,462 @@
     "order": "Coverage and timing evidence, then package count and installed SRAM. SRAM is a size indicator only; compare different architectures using the per-implementation throughput."
   },
   "product_qualification": "NOT_TESTED",
+  "sampled_gpio": {
+    "inputs": [
+      0,
+      1,
+      2,
+      3
+    ],
+    "outputs": [
+      8
+    ]
+  },
   "schema": "bio2spec-allocation-v2",
+  "semiconductor_selection": {
+    "direct_product_checks": [],
+    "fpga_asic": {
+      "command": "bio2rtl deploy program.dis -o build/deployment",
+      "recorded_result": null,
+      "scope": "Generate portable RTL and evaluate FPGA or TR-1um mappings using a matching hardware contract."
+    },
+    "hardware": "NOT_TESTED",
+    "microcontrollers": [
+      {
+        "attempts": [
+          {
+            "clock_hz": 4000000,
+            "conditional": true,
+            "conditions": "Straight-line SRAM-slot schedule. Each shared net is computed once; the prior sample is published first. Includes one missed poll, flag acknowledge and loop return. Dedicated core, interrupts disabled, no competing masters, modeled single-access waits only. Instruction scheduling, flag loss, clock phase, initial reachability and pad delays require separate checks.",
+            "configuration_index": 16,
+            "cycles": 314,
+            "method": "Timer-paced CPU on a single GPIO port",
+            "performance_basis": "SDK-free CPU operation estimate: scheduled work, GPIO and timer polling",
+            "ram_reservation_bytes": 72,
+            "reason": "Assigned channels or scheduled update equations under the listed operating conditions",
+            "sample_ceiling_hz": 12738,
+            "unassigned": [],
+            "worker_code_reservation_bytes": 1256,
+            "workspace_bytes": 72
+          },
+          {
+            "clock_hz": null,
+            "conditional": false,
+            "conditions": "Align counter phase to the initialized sample boundary. Proposed clock and mux must be configured before enabling outputs. Pad timing and board clock tolerance require verification.",
+            "configuration_index": 6,
+            "cycles": null,
+            "method": "Allocated peripheral channels",
+            "performance_basis": null,
+            "ram_reservation_bytes": null,
+            "reason": "Required behavior or a resource remains unassigned",
+            "sample_ceiling_hz": null,
+            "unassigned": [
+              "F1: live duty may change each Quantum; compare update and GPIO sampling schedule unverified"
+            ],
+            "worker_code_reservation_bytes": null,
+            "workspace_bytes": null
+          },
+          {
+            "clock_hz": null,
+            "conditional": false,
+            "conditions": "Each package binding implements its stated cut at the clock boundary. Chip subtotal covers only assigned packages. Input aperture, board timing and startup require qualification.",
+            "configuration_index": 14,
+            "cycles": null,
+            "method": "Catalog subgraph cover",
+            "performance_basis": null,
+            "ram_reservation_bytes": null,
+            "reason": "Required behavior or a resource remains unassigned",
+            "sample_ceiling_hz": null,
+            "unassigned": [
+              "Implement residual net logic, clock/guard routes, initialization, inter-block transfers and snapped pad publication."
+            ],
+            "worker_code_reservation_bytes": null,
+            "workspace_bytes": null
+          }
+        ],
+        "gpio_capacity": null,
+        "io_mv": [
+          1800,
+          5500
+        ],
+        "modeled_port_pins": [
+          22,
+          23,
+          24,
+          25,
+          26,
+          27,
+          28,
+          1
+        ],
+        "part": "AVR32DA28",
+        "preferred": 0,
+        "qualification": "Physical service timing, reset-to-first-operation behavior and electrical performance require separate checks.",
+        "ram_bytes": 4096,
+        "reason": null,
+        "source": "https://www.microchip.com/en-us/product/avr32da28",
+        "specifications": {
+          "architecture": "AVRxt",
+          "cores": 1,
+          "internal_flash_bytes": 32768,
+          "sram_bytes": 4096
+        },
+        "status": "CONDITIONAL"
+      },
+      {
+        "attempts": [
+          {
+            "clock_hz": 16000000,
+            "conditional": true,
+            "conditions": "Straight-line SRAM-slot schedule. Each shared net is computed once; the prior sample is published first. Includes one missed poll, flag acknowledge and loop return. Dedicated core, interrupts disabled, no competing masters, modeled single-access waits only. Instruction scheduling, flag loss, clock phase, initial reachability and pad delays require separate checks.",
+            "configuration_index": 17,
+            "cycles": 528,
+            "method": "Timer-paced CPU on a single GPIO port",
+            "performance_basis": "SDK-free CPU operation estimate: scheduled work, GPIO and timer polling",
+            "ram_reservation_bytes": 72,
+            "reason": "Assigned channels or scheduled update equations under the listed operating conditions",
+            "sample_ceiling_hz": 30303,
+            "unassigned": [],
+            "worker_code_reservation_bytes": 2112,
+            "workspace_bytes": 72
+          },
+          {
+            "clock_hz": null,
+            "conditional": false,
+            "conditions": "Align counter phase to the initialized sample boundary. Proposed clock and mux must be configured before enabling outputs. Pad timing and board clock tolerance require verification.",
+            "configuration_index": 7,
+            "cycles": null,
+            "method": "Allocated peripheral channels",
+            "performance_basis": null,
+            "ram_reservation_bytes": null,
+            "reason": "Required behavior or a resource remains unassigned",
+            "sample_ceiling_hz": null,
+            "unassigned": [
+              "F1: live duty may change each Quantum; compare update and GPIO sampling schedule unverified"
+            ],
+            "worker_code_reservation_bytes": null,
+            "workspace_bytes": null
+          },
+          {
+            "clock_hz": null,
+            "conditional": false,
+            "conditions": "Each package binding implements its stated cut at the clock boundary. Chip subtotal covers only assigned packages. Input aperture, board timing and startup require qualification.",
+            "configuration_index": 15,
+            "cycles": null,
+            "method": "Catalog subgraph cover",
+            "performance_basis": null,
+            "ram_reservation_bytes": null,
+            "reason": "Required behavior or a resource remains unassigned",
+            "sample_ceiling_hz": null,
+            "unassigned": [
+              "Implement residual net logic, clock/guard routes, initialization, inter-block transfers and snapped pad publication."
+            ],
+            "worker_code_reservation_bytes": null,
+            "workspace_bytes": null
+          }
+        ],
+        "gpio_capacity": null,
+        "io_mv": [
+          1700,
+          3600
+        ],
+        "modeled_port_pins": [
+          7,
+          8,
+          9,
+          10,
+          11,
+          12,
+          13,
+          14
+        ],
+        "part": "STM32G031K8",
+        "preferred": 0,
+        "qualification": "Physical service timing, reset-to-first-operation behavior and electrical performance require separate checks.",
+        "ram_bytes": 8192,
+        "reason": null,
+        "source": "https://www.st.com/en/microcontrollers-microprocessors/stm32g031k8.html",
+        "specifications": {
+          "architecture": "Cortex-M0+",
+          "cores": 1,
+          "internal_flash_bytes": 65536,
+          "sram_bytes": 8192
+        },
+        "status": "CONDITIONAL"
+      },
+      {
+        "attempts": [
+          {
+            "clock_hz": 120000000,
+            "conditional": true,
+            "conditions": "Straight-line SRAM-slot schedule. Each shared net is computed once; the prior sample is published first. Includes one missed poll, flag acknowledge and loop return. Dedicated core, interrupts disabled, no competing masters, modeled single-access waits only. Instruction scheduling, flag loss, clock phase, initial reachability and pad delays require separate checks.",
+            "configuration_index": 2,
+            "cycles": 282,
+            "method": "CPU sampled transfer with PWM wrap polling",
+            "performance_basis": "SDK-free CPU operation estimate: scheduled work, GPIO and timer polling",
+            "ram_reservation_bytes": 1200,
+            "reason": "Assigned channels or scheduled update equations under the listed operating conditions",
+            "sample_ceiling_hz": 425531,
+            "unassigned": [],
+            "worker_code_reservation_bytes": 1128,
+            "workspace_bytes": 72
+          },
+          {
+            "clock_hz": null,
+            "conditional": false,
+            "conditions": null,
+            "configuration_index": 8,
+            "cycles": null,
+            "method": "Sampled circuit partition",
+            "performance_basis": "PWM flag polling; full service deadline open",
+            "ram_reservation_bytes": null,
+            "reason": "Service rate or sampling boundary is unresolved",
+            "sample_ceiling_hz": null,
+            "unassigned": [],
+            "worker_code_reservation_bytes": null,
+            "workspace_bytes": null
+          },
+          {
+            "clock_hz": null,
+            "conditional": false,
+            "conditions": "CLKDIV=1 at 12 MHz; hold each synchronized level for at least 3 SM clocks (250 ns); reset at input Low. WAIT reads synchronized GPIO; exclude transitions in the synchronizer aperture. Check the independent BIO polling envelope.",
+            "configuration_index": 1,
+            "cycles": null,
+            "method": "Allocated peripheral channels",
+            "performance_basis": null,
+            "ram_reservation_bytes": null,
+            "reason": "Required behavior or a resource remains unassigned",
+            "sample_ceiling_hz": null,
+            "unassigned": [
+              "F1: no compatible PIO template"
+            ],
+            "worker_code_reservation_bytes": null,
+            "workspace_bytes": null
+          }
+        ],
+        "gpio_capacity": 30,
+        "io_mv": [
+          1800,
+          3300
+        ],
+        "modeled_port_pins": null,
+        "part": "RP2040",
+        "preferred": 0,
+        "qualification": "Physical service timing, reset-to-first-operation behavior and electrical performance require separate checks.",
+        "ram_bytes": 270336,
+        "reason": null,
+        "source": "https://datasheets.raspberrypi.com/rp2040/rp2040-datasheet.pdf",
+        "specifications": {
+          "architecture": "Cortex-M0+",
+          "cores": 2,
+          "internal_flash_bytes": 0,
+          "sram_bytes": 270336
+        },
+        "status": "CONDITIONAL"
+      },
+      {
+        "attempts": [
+          {
+            "clock_hz": 120000000,
+            "conditional": true,
+            "conditions": "Straight-line SRAM-slot schedule. Each shared net is computed once; the prior sample is published first. Includes one missed poll, flag acknowledge and loop return. Dedicated core, interrupts disabled, no competing masters, modeled single-access waits only. Instruction scheduling, flag loss, clock phase, initial reachability and pad delays require separate checks.",
+            "configuration_index": 4,
+            "cycles": 408,
+            "method": "CPU sampled transfer with PWM wrap polling",
+            "performance_basis": "SDK-free CPU operation estimate: scheduled work, GPIO and timer polling",
+            "ram_reservation_bytes": 1704,
+            "reason": "Assigned channels or scheduled update equations under the listed operating conditions",
+            "sample_ceiling_hz": 294117,
+            "unassigned": [],
+            "worker_code_reservation_bytes": 1632,
+            "workspace_bytes": 72
+          },
+          {
+            "clock_hz": null,
+            "conditional": false,
+            "conditions": null,
+            "configuration_index": 9,
+            "cycles": null,
+            "method": "Sampled circuit partition",
+            "performance_basis": "PWM flag polling; full service deadline open",
+            "ram_reservation_bytes": null,
+            "reason": "Service rate or sampling boundary is unresolved",
+            "sample_ceiling_hz": null,
+            "unassigned": [],
+            "worker_code_reservation_bytes": null,
+            "workspace_bytes": null
+          },
+          {
+            "clock_hz": null,
+            "conditional": false,
+            "conditions": "CLKDIV=1 at 12 MHz; hold each synchronized level for at least 3 SM clocks (250 ns); reset at input Low. WAIT reads synchronized GPIO; exclude transitions in the synchronizer aperture. Check the independent BIO polling envelope.",
+            "configuration_index": 3,
+            "cycles": null,
+            "method": "Allocated peripheral channels",
+            "performance_basis": null,
+            "ram_reservation_bytes": null,
+            "reason": "Required behavior or a resource remains unassigned",
+            "sample_ceiling_hz": null,
+            "unassigned": [
+              "F1: no compatible PIO template"
+            ],
+            "worker_code_reservation_bytes": null,
+            "workspace_bytes": null
+          }
+        ],
+        "gpio_capacity": 30,
+        "io_mv": [
+          1800,
+          3300
+        ],
+        "modeled_port_pins": null,
+        "part": "RP2350A",
+        "preferred": 0,
+        "qualification": "Physical service timing, reset-to-first-operation behavior and electrical performance require separate checks.",
+        "ram_bytes": 532480,
+        "reason": null,
+        "source": "https://datasheets.raspberrypi.com/rp2350/rp2350-datasheet.pdf",
+        "specifications": {
+          "architecture": "Cortex-M33 or Hazard3",
+          "cores": 2,
+          "internal_flash_bytes": 0,
+          "sram_bytes": 532480
+        },
+        "status": "CONDITIONAL"
+      },
+      {
+        "attempts": [
+          {
+            "clock_hz": null,
+            "conditional": false,
+            "conditions": "Align counter phase to the initialized sample boundary. Proposed clock and mux must be configured before enabling outputs. Pad timing and board clock tolerance require verification.",
+            "configuration_index": 5,
+            "cycles": null,
+            "method": "Allocated peripheral channels",
+            "performance_basis": null,
+            "ram_reservation_bytes": null,
+            "reason": "Required behavior or a resource remains unassigned",
+            "sample_ceiling_hz": null,
+            "unassigned": [
+              "F1: live duty may change each Quantum; compare update and GPIO sampling schedule unverified"
+            ],
+            "worker_code_reservation_bytes": null,
+            "workspace_bytes": null
+          },
+          {
+            "clock_hz": null,
+            "conditional": false,
+            "conditions": "Each package binding implements its stated cut at the clock boundary. Chip subtotal covers only assigned packages. Input aperture, board timing and startup require qualification.",
+            "configuration_index": 13,
+            "cycles": null,
+            "method": "Catalog subgraph cover",
+            "performance_basis": null,
+            "ram_reservation_bytes": null,
+            "reason": "Required behavior or a resource remains unassigned",
+            "sample_ceiling_hz": null,
+            "unassigned": [
+              "Implement residual net logic, clock/guard routes, initialization, inter-block transfers and snapped pad publication."
+            ],
+            "worker_code_reservation_bytes": null,
+            "workspace_bytes": null
+          }
+        ],
+        "gpio_capacity": 6,
+        "io_mv": [
+          1800,
+          5500
+        ],
+        "modeled_port_pins": null,
+        "part": "ATtiny402",
+        "preferred": null,
+        "qualification": "Physical service timing, reset-to-first-operation behavior and electrical performance require separate checks.",
+        "ram_bytes": 256,
+        "reason": null,
+        "source": "https://www.microchip.com/en-us/product/attiny402",
+        "specifications": {
+          "architecture": "AVRxt",
+          "cores": 1,
+          "internal_flash_bytes": 4096,
+          "sram_bytes": 256
+        },
+        "status": "UNDETERMINED"
+      }
+    ],
+    "requirements": {
+      "bio_image_bytes": 52,
+      "driven_pad_modes": [],
+      "event_classes": null,
+      "gpio_scope": "fixed-direction observable cone",
+      "input_pins": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "internal_state_bits": 4,
+      "known_gpio_count": 5,
+      "operations": {
+        "add": 1,
+        "and": 3,
+        "literal": 6,
+        "ltu": 1,
+        "or": 1,
+        "previous": 1,
+        "sample": 1,
+        "shl": 1
+      },
+      "output_pins": [
+        8
+      ],
+      "state": [
+        {
+          "d_expression_span_bits": 4,
+          "initial": 0,
+          "retained_bits": 4,
+          "role": "internal",
+          "word": 10
+        },
+        {
+          "d_expression_span_bits": 9,
+          "initial": 0,
+          "retained_bits": 1,
+          "role": "pad_data",
+          "word": 16
+        },
+        {
+          "d_expression_span_bits": 9,
+          "initial": 256,
+          "retained_bits": 0,
+          "role": "pad_enable",
+          "word": 17
+        }
+      ],
+      "storage_scope": "Retained variable bits of the recovered representation. GPIO publication registers are listed separately. D-expression span includes current input and fixed high bits; native MCU storage includes temporaries.",
+      "timebase": {
+        "consecutive_same_polarity_edges_min_samples": 2,
+        "event_detection_delay_quantum_ticks": {
+          "condition": "At the synchronized input; aperture, pad delay and CPU retirement are separate.",
+          "max": 1,
+          "min": 0
+        },
+        "gpio_and_state_update_interval_quantum_ticks": 1,
+        "initialized_external_input_condition": "For a phase-independent observation, each synchronized level must cover a sample instant outside setup/hold. Hold strictly longer than one sample interval plus applicable aperture and uncertainty.",
+        "instruction_clock_hz": null,
+        "max_iteration_instructions": 9,
+        "max_same_polarity_event_rate": "one per two Quantum samples",
+        "physical_pad_aperture_seconds": null,
+        "prior_sample_publication_delay_ticks": 1,
+        "quantum_divider_raw": null,
+        "sample_period_seconds": null,
+        "sample_to_internal_update_cpu_cycles": null,
+        "sample_to_logical_publication_quantum_ticks": 0,
+        "sampled_result_to_publication_quantum_ticks": 1,
+        "verified_cpu_completion_bound_cycles": null
+      }
+    },
+    "specialist_ics": [],
+    "startup": "UNVERIFIED"
+  },
   "source_assessment": {
     "all_outputs_recognized": true,
     "fixture_conditions": null,

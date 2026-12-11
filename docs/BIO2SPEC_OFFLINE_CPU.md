@@ -4,7 +4,7 @@ Run `bio2rtl spec program.dis` and open `build/spec/report.html`. The circuit di
 
 ## What the CPU estimate measures
 
-The scheduler consumes the initialized fixed-direction GPIO kernel derived from the existing BIO decoder and word transfer analysis. It follows the dependencies of each state update. It budgets each shared operator or Boolean decision once, preserves old state for simultaneous updates, and accounts for publication of the preceding sample. The timing breakdown separates arithmetic and masks, temporary and state accesses, pin rearrangement, GPIO and timer polling. The working schedule uses an explicitly bounded 2 KiB temporary area and 24 KiB code scenario. Unsupported operations and oversized schedules have no rate under this model.
+The scheduler consumes the initialized fixed-direction GPIO kernel derived from the existing BIO decoder and word transfer analysis. It follows the dependencies of each state update. It budgets each shared operator or Boolean decision once, preserves old state for simultaneous updates, and accounts for publication of the preceding sample. The timing breakdown separates arithmetic and masks, temporary and state accesses, pin rearrangement, GPIO and timer polling. The scheduler derives workspace from the live state and intermediate slots and reserves up to four bytes per modeled processing cycle for worker instructions. On the RP targets the worker executes from SRAM, so code and workspace share that budget. The AVR and STM32 schedules check internal program storage separately. Each budget uses the actual product capacity, with additional startup and stack space still to be established. Unsupported operations and oversized schedules have no rate under this model.
 
 | Target | Period and I/O resources | Execution scenario |
 |---|---|---|
@@ -19,7 +19,7 @@ The package map covers RP user GPIOs GP0–GP29. The optional Pico service appli
 
 The normal report embeds text models. The optional `--emit-models` saves them separately. `--cpu-paths`, `--pico-service` and `--port-packs DIR` request detailed developer evaluation and retain their sidecars. No runtime network service or manufacturer SDK is involved in the default selection.
 
-## Validation on published inputs
+## Historical validation against linked images
 
 The regression runs each of the 36 disassemblies with the original and current executables in a temporary directory with an empty tool search path. The public 66741145 baseline and the functional-architecture revision both produce all 36 reports and quantify operating settings for 32. A configuration with an empty unassigned list exists on 32 inputs in both versions. That count covers allocation only. Source startup, event timing and external electrical conditions have separate assessments.
 

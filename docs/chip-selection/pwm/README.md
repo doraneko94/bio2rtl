@@ -8,15 +8,17 @@
 |---|---|---:|---|
 | F1 | configured_pwm | 4 | quantum |
 
-| Placement | Parts | Modeled samples/s | Scope |
-|---|---|---:|---|
-| Observable logic in shared-select packages | LTC6900 ×1, MCP100T-300I/TT ×1, SN74LV157A ×12, SN74LV273A ×1, SN74LVC1G74 ×1, SN74LVC574A ×1 | 7407407 | Quantified prototype |
-| Observable logic in shared-select packages | LTC6900 ×1, MCP100T-300I/TT ×1, SN74LV157A ×11, SN74LV273A ×1, SN74LVC1G74 ×1, SN74LVC574A ×1 | open | Hold closure requires a board change or measured delay |
-| Timer-paced CPU on a single GPIO port | AVR32DA28 ×1 | 12738 | Quantified prototype |
-| Timer-paced CPU on a single GPIO port | STM32G031K8 ×1 | 30303 | Quantified prototype |
-| CPU sampled transfer with PWM wrap polling | RP2040 ×1 | 425531 | Quantified prototype |
-| CPU sampled transfer with PWM wrap polling | RP2350A ×1 | 294117 | Quantified prototype |
-| Sampled circuit partition | RP2040 ×1 | open | Service timing open |
-| Sampled circuit partition | RP2350A ×1 | open | Service timing open |
+Known GPIO count: 5. Retained internal state bits: 4.
 
-The report includes operating bands, exact timer settings, unassigned behavior and physical connections. Physical test status: NOT_TESTED.
+| Small IC option | Packages | Coverage |
+|---|---:|---|
+
+| MCU | Status | Implementation | Modeled samples/s |
+|---|---|---|---:|
+| AVR32DA28 | CONDITIONAL | Timer-paced CPU on a single GPIO port | 12738 |
+| STM32G031K8 | CONDITIONAL | Timer-paced CPU on a single GPIO port | 30303 |
+| RP2040 | CONDITIONAL | CPU sampled transfer with PWM wrap polling | 425531 |
+| RP2350A | CONDITIONAL | CPU sampled transfer with PWM wrap polling | 294117 |
+| ATtiny402 | UNDETERMINED | open | open |
+
+The HTML and JSON give resource limits, unassigned operations, timing conditions and sources. Target hardware: NOT_TESTED.

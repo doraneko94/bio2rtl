@@ -38,8 +38,6 @@ def export(folder, destination, listing):
     project = listing.with_name("bio2rtl.toml")
     if project.exists() and project.resolve() != (destination/project.name).resolve():
         copyfile(project, destination / project.name)
-    allocation = data["allocation"]
-    choices = {row["configuration_index"]: row for row in allocation["prototype_choices"]}
     architecture = data["architecture"]
     features=data["functions"]["features"]
     lines = [f"# {folder.name} functional architecture", "",
@@ -52,15 +50,28 @@ def export(folder, destination, listing):
         for key,block in (architecture["functional_blocks"] or {}).get("nodes",{}).items():
             if key.startswith("w") or block["kind"] in ("edge detector","comparator"):
                 lines.append(f"| {key} | {block['kind']} | {block['width']} | {block['spec'].get('capture',{}).get('edge','sample')} |")
-    lines += ["", "| Placement | Parts | Modeled samples/s | Scope |", "|---|---|---:|---|"]
-    for placement in data["placements"]["discrete"] + data["placements"]["microcontrollers"]:
-        row = choices.get(placement["configuration"])
-        if row is None:
-            continue
-        rate = row["modeled_sample_ceiling_hz"]
-        lines.append(f'| {row["method"]} | {devices(row)} | {rate if rate is not None else "open"} | {row["selection_basis"]} |')
-    lines += ["", "The report includes operating bands, exact timer settings, unassigned behavior and physical connections. "
-              "Physical test status: "+data["physical_test"]+"."]
+    screen = data["semiconductor_selection"]
+    req = screen["requirements"]
+    lines += ["", f'Known GPIO count: {req["known_gpio_count"]}. Retained internal state bits: '
+              f'{req["internal_state_bits"] if req["internal_state_bits"] is not None else "open"}.', "",
+              "| Small IC option | Packages | Coverage |", "|---|---:|---|"]
+    for row in screen["specialist_ics"]:
+        lines.append(f'| {devices(row)} | {row["packages"]} | {row["coverage"]} |')
+    for comparison in screen["direct_product_checks"]:
+        lines += ["", f'**{comparison["part"]} · {comparison["status"]}**', "",
+                  "| Property | BIO requirement | Product |", "|---|---|---|"]
+        for check in comparison["compared"]:
+            lines.append(f'| {check["parameter"]} | {check["required"]} | '
+                         f'{", ".join(map(str, check["available"]))} |')
+    lines += ["", "| MCU | Status | Implementation | Modeled samples/s |", "|---|---|---|---:|"]
+    for product in screen["microcontrollers"]:
+        best = product["preferred"]
+        attempt = product["attempts"][best] if best is not None else {}
+        lines.append(f'| {product["part"]} | {product["status"]} | '
+                     f'{attempt.get("method") or product["reason"] or "open"} | '
+                     f'{attempt.get("sample_ceiling_hz") or "open"} |')
+    lines += ["", "The HTML and JSON give resource limits, unassigned operations, timing conditions and sources. "
+              "Target hardware: "+data["physical_test"]+"."]
     (destination / "README.md").write_text("\n".join(lines) + "\n")
 
 

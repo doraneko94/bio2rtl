@@ -1,0 +1,167 @@
+{
+  "archived_baseline": "a589dda2cb118433626e394c38cd777d5af87d1b",
+  "rust": {
+    "command": "cargo test --all-features --all-targets --locked --offline",
+    "passed": 152,
+    "failed": 0,
+    "ignored": 0
+  },
+  "build": {
+    "fmt": "PASS",
+    "clippy_all_features_all_targets_deny_warnings": "PASS",
+    "release_offline": "PASS"
+  },
+  "fixed": {
+    "cli_complete": 44,
+    "monolithic_sampled": {
+      "PASS": 37,
+      "NO_SAMPLED_MITER": 6,
+      "TIMEOUT": 1
+    },
+    "filter": {
+      "partitioned": "PASS",
+      "word_obligations": 51,
+      "pad_reset_and_induction": "PASS"
+    },
+    "event_transfer": {
+      "divider4": "PASS",
+      "i2c": "PASS"
+    },
+    "event_observation": "Arbitrary state at an active qualified transfer. Startup liveness, actual sample alignment and physical timing are separate obligations.",
+    "startup_36": {
+      "counts": {
+        "PASS": 30,
+        "FAIL": 6
+      },
+      "original_failures": [
+        "development/5",
+        "independent/3",
+        "independent/6",
+        "independent/7",
+        "held-out/2",
+        "held-out/4"
+      ]
+    }
+  },
+  "parts": {
+    "extrema_state_updates_verified": 2,
+    "mutations_per_extremum": 7,
+    "synchronous_counter_cascade": "PASS",
+    "counter_broken_carry": "COUNTEREXAMPLE",
+    "small_sampled_capture_pin_inductions": 2,
+    "held_out_credit_gate_and_lut_pin_proofs": 4
+  },
+  "assessment_negatives": [
+    "insufficient pins",
+    "worker RAM or program reservation too large",
+    "unfinished output/resource coverage",
+    "insufficient service rate",
+    "unrepresentable exact timer period",
+    "peripheral resource conflicts",
+    "incompatible target address/registers"
+  ],
+  "event_mutations": {
+    "simultaneous": "COUNTEREXAMPLE",
+    "active-high": "COUNTEREXAMPLE",
+    "inverted-enable": "COUNTEREXAMPLE"
+  },
+  "extra_input": {
+    "source": "tests/spec/selection/contact_state.dis",
+    "sampled_induction": "PASS",
+    "graph_mutations": [
+      "disconnected-data",
+      "inverted-synchronous-clear",
+      "narrowed-data"
+    ],
+    "official_vs_c": {
+      "drive_mask": 12288,
+      "half_clocks": 262144,
+      "output_changes": 139,
+      "quantum_clocks": 256,
+      "reference_hz": 1000000,
+      "samples": 512,
+      "scope": "Finite official BIO RTL vs original C at pins",
+      "status": "PASS"
+    },
+    "mcu": {
+      "AVR32DA28": "CONDITIONAL",
+      "STM32G031K8": "CONDITIONAL",
+      "RP2040": "CONDITIONAL",
+      "RP2350A": "CONDITIONAL",
+      "ATtiny402": "UNDETERMINED"
+    }
+  },
+  "tr1um": {
+    "programs": 5,
+    "cell_count_and_area_comparisons": 10,
+    "all_deltas_zero": true
+  },
+  "ulx3s": {
+    "divider": {
+      "board": "ulx3s-85",
+      "synthesis": "PASS",
+      "place_route": "PASS",
+      "bitstream": "PASS",
+      "bitstream_sha256": "c524a9ef555e70cb37d80c82000680ebd9602908258c2490dfec3738afb57f9b",
+      "hardware": "NOT_TESTED"
+    },
+    "i2c": {
+      "board": "ulx3s-85",
+      "synthesis": "PASS",
+      "place_route": "PASS",
+      "bitstream": "PASS",
+      "bitstream_sha256": "f940e3a1e1713ea06fe048c3e0cb7ec36d46620c3b1891ff7c85365e86698891",
+      "hardware": "NOT_TESTED"
+    }
+  },
+  "wide": {
+    "cases": {
+      "count32": {
+        "finite": "PASS",
+        "transactions": 308,
+        "initialized_pin_contract": "PASS"
+      },
+      "count64": {
+        "finite": "PASS",
+        "transactions": 308,
+        "initialized_pin_contract": "PASS"
+      },
+      "count4x8": {
+        "finite": "PASS",
+        "transactions": 308,
+        "initialized_pin_contract": "PASS"
+      },
+      "shift32": {
+        "finite": "PASS",
+        "transactions": 308,
+        "initialized_pin_contract": "PASS"
+      },
+      "crc32": {
+        "finite": "PASS",
+        "transactions": 308,
+        "initialized_pin_contract": "PASS"
+      }
+    },
+    "area_comparisons": 25,
+    "corrupted_storage": "FAIL",
+    "power_up_L4": "UNKNOWN (previous result)"
+  },
+  "physical_test": "NOT_TESTED",
+  "archived_evaluation": {
+    "path": "docs/research-questions/functional-mapping/reconstruction/whole/event-placement/clocked/evaluation.json",
+    "frozen": {
+      "assigned": 16,
+      "direct": 29,
+      "finite_probe": 29,
+      "units": 29,
+      "width": 28
+    },
+    "whole_boards_in_fixed_12": 24,
+    "fixed_inputs_with_board": 10,
+    "median_seconds": 0.03135,
+    "max_seconds": 1.1854,
+    "peak_rss_kib": 140792,
+    "scope": "Historical profiling environment. Wall time also depends on concurrent proof workloads."
+  },
+  "source_proof_inputs_equal_before_and_after_display_order_change": 44
+}

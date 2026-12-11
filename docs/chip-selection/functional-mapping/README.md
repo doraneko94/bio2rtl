@@ -1,12 +1,12 @@
 # Functional mapping examples
 
-| Complete digital implementation | Function graph | Numbered pins | Report |
-|---|---|---|---|
-| Six-bit minimum and maximum, 16 ICs | [Graph](extrema/functional.svg) | [Wiring](extrema/packages.svg) | [HTML](extrema/report.html) |
-| Rounded eight-bit history, 14 ICs | [Graph](rounded/functional.svg) | [Wiring](rounded/packages.svg) | [HTML](rounded/report.html) |
-| Saturating five-bit tally, 13 ICs | [Graph](tally/functional.svg) | [Wiring](tally/packages.svg) | [HTML](tally/report.html) |
+| BIO | Functional circuit | Selection report |
+|---|---|---|
+| Six-bit minimum and maximum | [Graph](extrema/functional.svg) | [HTML](extrema/report.html) |
+| Rounded eight-bit history | [Graph](rounded/functional.svg) | [HTML](rounded/report.html) |
+| Saturating five-bit tally | [Graph](tally/functional.svg) | [HTML](tally/report.html) |
 
-[Proof conditions, alternatives and results for all 44 inputs](../../research-questions/functional-mapping/reconstruction/whole/README.md)
+[Semiconductor selection and validation](../../semiconductor-selection/README.md) · [Archived complete board evidence](https://github.com/doraneko94/bio2rtl/tree/a589dda2cb118433626e394c38cd777d5af87d1b/docs/research-questions/functional-mapping/reconstruction/whole)
 
 [Two six-bit extrema registers · full circuit](extrema/functional.svg) · [HTML](extrema/report.html) · [JSON](extrema/report.json) · [Machine input](extrema/program.dis)
 

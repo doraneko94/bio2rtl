@@ -4,7 +4,6 @@ from collections import Counter
 import hashlib
 import json
 from pathlib import Path
-import re
 from shutil import copyfile
 import sys
 
@@ -23,17 +22,6 @@ def export_examples(run, destination):
         copyfile(run / "input" / key / "program.dis", folder / "program.dis")
         page = (folder / "report.html").read_text()
         (folder / "functional.svg").write_text(diagrams(page))
-        method = {"tally": "Observable logic in shared-select packages",
-                  "extrema": "Hierarchical state cell pin mapping"}.get(name)
-        if method is None:
-            continue
-        wiring = re.search(
-            rf"<details><summary>[^<]* · {re.escape(method)} · [^<]*</summary>"
-            r"<pre>[^<]*</pre><details><summary>Physical wiring diagram</summary>(<svg.*?</svg>)",
-            page, re.S,
-        )
-        assert wiring, f"No physical drawing for {method} in {key}"
-        (folder / "packages.svg").write_text(wiring[1])
 
 
 def summarize(run, base, partition):

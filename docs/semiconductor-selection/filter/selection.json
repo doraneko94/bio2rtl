@@ -1,0 +1,374 @@
+{
+  "direct_product_checks": [],
+  "fpga_asic": {
+    "command": "bio2rtl deploy program.dis -o build/deployment",
+    "recorded_result": null,
+    "scope": "Generate portable RTL and evaluate FPGA or TR-1um mappings using a matching hardware contract."
+  },
+  "hardware": "NOT_TESTED",
+  "microcontrollers": [
+    {
+      "attempts": [
+        {
+          "clock_hz": 120000000,
+          "conditional": true,
+          "conditions": "Straight-line SRAM-slot schedule. Each shared net is computed once; the prior sample is published first. Includes one missed poll, flag acknowledge and loop return. Dedicated core, interrupts disabled, no competing masters, modeled single-access waits only. Instruction scheduling, flag loss, clock phase, initial reachability and pad delays require separate checks.",
+          "configuration_index": 2,
+          "cycles": 26281,
+          "method": "CPU sampled transfer with PWM wrap polling",
+          "performance_basis": "SDK-free CPU operation estimate: scheduled work, GPIO and timer polling",
+          "ram_reservation_bytes": 110648,
+          "reason": "Assigned channels or scheduled update equations under the listed operating conditions",
+          "sample_ceiling_hz": 4566,
+          "unassigned": [],
+          "worker_code_reservation_bytes": 105124,
+          "workspace_bytes": 5524
+        },
+        {
+          "clock_hz": null,
+          "conditional": false,
+          "conditions": "CLKDIV=1 at 12 MHz; hold each synchronized level for at least 3 SM clocks (250 ns); reset at input Low. WAIT reads synchronized GPIO; exclude transitions in the synchronizer aperture. Check the independent BIO polling envelope.",
+          "configuration_index": 1,
+          "cycles": null,
+          "method": "Allocated peripheral channels",
+          "performance_basis": null,
+          "ram_reservation_bytes": null,
+          "reason": "Required behavior or a resource remains unassigned",
+          "sample_ceiling_hz": null,
+          "unassigned": [
+            "Bit-function node budget exceeded after 168191 BDD nodes at word 94; retained word transfer"
+          ],
+          "worker_code_reservation_bytes": null,
+          "workspace_bytes": null
+        }
+      ],
+      "gpio_capacity": 30,
+      "io_mv": [
+        1800,
+        3300
+      ],
+      "modeled_port_pins": null,
+      "part": "RP2040",
+      "preferred": 0,
+      "qualification": "Physical service timing, reset-to-first-operation behavior and electrical performance require separate checks.",
+      "ram_bytes": 270336,
+      "reason": null,
+      "source": "https://datasheets.raspberrypi.com/rp2040/rp2040-datasheet.pdf",
+      "specifications": {
+        "architecture": "Cortex-M0+",
+        "cores": 2,
+        "internal_flash_bytes": 0,
+        "sram_bytes": 270336
+      },
+      "status": "CONDITIONAL"
+    },
+    {
+      "attempts": [
+        {
+          "clock_hz": 120000000,
+          "conditional": true,
+          "conditions": "Straight-line SRAM-slot schedule. Each shared net is computed once; the prior sample is published first. Includes one missed poll, flag acknowledge and loop return. Dedicated core, interrupts disabled, no competing masters, modeled single-access waits only. Instruction scheduling, flag loss, clock phase, initial reachability and pad delays require separate checks.",
+          "configuration_index": 4,
+          "cycles": 37754,
+          "method": "CPU sampled transfer with PWM wrap polling",
+          "performance_basis": "SDK-free CPU operation estimate: scheduled work, GPIO and timer polling",
+          "ram_reservation_bytes": 156540,
+          "reason": "Assigned channels or scheduled update equations under the listed operating conditions",
+          "sample_ceiling_hz": 3178,
+          "unassigned": [],
+          "worker_code_reservation_bytes": 151016,
+          "workspace_bytes": 5524
+        },
+        {
+          "clock_hz": null,
+          "conditional": false,
+          "conditions": "CLKDIV=1 at 12 MHz; hold each synchronized level for at least 3 SM clocks (250 ns); reset at input Low. WAIT reads synchronized GPIO; exclude transitions in the synchronizer aperture. Check the independent BIO polling envelope.",
+          "configuration_index": 3,
+          "cycles": null,
+          "method": "Allocated peripheral channels",
+          "performance_basis": null,
+          "ram_reservation_bytes": null,
+          "reason": "Required behavior or a resource remains unassigned",
+          "sample_ceiling_hz": null,
+          "unassigned": [
+            "Bit-function node budget exceeded after 168191 BDD nodes at word 94; retained word transfer"
+          ],
+          "worker_code_reservation_bytes": null,
+          "workspace_bytes": null
+        }
+      ],
+      "gpio_capacity": 30,
+      "io_mv": [
+        1800,
+        3300
+      ],
+      "modeled_port_pins": null,
+      "part": "RP2350A",
+      "preferred": 0,
+      "qualification": "Physical service timing, reset-to-first-operation behavior and electrical performance require separate checks.",
+      "ram_bytes": 532480,
+      "reason": null,
+      "source": "https://datasheets.raspberrypi.com/rp2350/rp2350-datasheet.pdf",
+      "specifications": {
+        "architecture": "Cortex-M33 or Hazard3",
+        "cores": 2,
+        "internal_flash_bytes": 0,
+        "sram_bytes": 532480
+      },
+      "status": "CONDITIONAL"
+    },
+    {
+      "attempts": [
+        {
+          "clock_hz": null,
+          "conditional": false,
+          "conditions": "Align counter phase to the initialized sample boundary. Proposed clock and mux must be configured before enabling outputs. Pad timing and board clock tolerance require verification.",
+          "configuration_index": 6,
+          "cycles": null,
+          "method": "Allocated peripheral channels",
+          "performance_basis": null,
+          "ram_reservation_bytes": null,
+          "reason": "Required behavior or a resource remains unassigned",
+          "sample_ceiling_hz": null,
+          "unassigned": [
+            "Bit-function node budget exceeded after 168191 BDD nodes at word 94; retained word transfer"
+          ],
+          "worker_code_reservation_bytes": null,
+          "workspace_bytes": null
+        },
+        {
+          "clock_hz": null,
+          "conditional": false,
+          "conditions": null,
+          "configuration_index": 11,
+          "cycles": null,
+          "method": "Timer-paced CPU on a single GPIO port",
+          "performance_basis": null,
+          "ram_reservation_bytes": null,
+          "reason": "Required behavior or a resource remains unassigned",
+          "sample_ceiling_hz": null,
+          "unassigned": [
+            "9 distinct GPIOs required; this simultaneous port template exposes 8 pads. Multi-port sampling and publication are unmodeled."
+          ],
+          "worker_code_reservation_bytes": null,
+          "workspace_bytes": null
+        }
+      ],
+      "gpio_capacity": null,
+      "io_mv": [
+        1800,
+        5500
+      ],
+      "modeled_port_pins": [
+        22,
+        23,
+        24,
+        25,
+        26,
+        27,
+        28,
+        1
+      ],
+      "part": "AVR32DA28",
+      "preferred": null,
+      "qualification": "Physical service timing, reset-to-first-operation behavior and electrical performance require separate checks.",
+      "ram_bytes": 4096,
+      "reason": null,
+      "source": "https://www.microchip.com/en-us/product/avr32da28",
+      "specifications": {
+        "architecture": "AVRxt",
+        "cores": 1,
+        "internal_flash_bytes": 32768,
+        "sram_bytes": 4096
+      },
+      "status": "UNDETERMINED"
+    },
+    {
+      "attempts": [
+        {
+          "clock_hz": null,
+          "conditional": false,
+          "conditions": "Align counter phase to the initialized sample boundary. Proposed clock and mux must be configured before enabling outputs. Pad timing and board clock tolerance require verification.",
+          "configuration_index": 7,
+          "cycles": null,
+          "method": "Allocated peripheral channels",
+          "performance_basis": null,
+          "ram_reservation_bytes": null,
+          "reason": "Required behavior or a resource remains unassigned",
+          "sample_ceiling_hz": null,
+          "unassigned": [
+            "Bit-function node budget exceeded after 168191 BDD nodes at word 94; retained word transfer"
+          ],
+          "worker_code_reservation_bytes": null,
+          "workspace_bytes": null
+        },
+        {
+          "clock_hz": null,
+          "conditional": false,
+          "conditions": null,
+          "configuration_index": 12,
+          "cycles": null,
+          "method": "Timer-paced CPU on a single GPIO port",
+          "performance_basis": null,
+          "ram_reservation_bytes": null,
+          "reason": "Required behavior or a resource remains unassigned",
+          "sample_ceiling_hz": null,
+          "unassigned": [
+            "9 distinct GPIOs required; this simultaneous port template exposes 8 pads. Multi-port sampling and publication are unmodeled."
+          ],
+          "worker_code_reservation_bytes": null,
+          "workspace_bytes": null
+        }
+      ],
+      "gpio_capacity": null,
+      "io_mv": [
+        1700,
+        3600
+      ],
+      "modeled_port_pins": [
+        7,
+        8,
+        9,
+        10,
+        11,
+        12,
+        13,
+        14
+      ],
+      "part": "STM32G031K8",
+      "preferred": null,
+      "qualification": "Physical service timing, reset-to-first-operation behavior and electrical performance require separate checks.",
+      "ram_bytes": 8192,
+      "reason": null,
+      "source": "https://www.st.com/en/microcontrollers-microprocessors/stm32g031k8.html",
+      "specifications": {
+        "architecture": "Cortex-M0+",
+        "cores": 1,
+        "internal_flash_bytes": 65536,
+        "sram_bytes": 8192
+      },
+      "status": "UNDETERMINED"
+    },
+    {
+      "attempts": [
+        {
+          "clock_hz": null,
+          "conditional": false,
+          "conditions": "Align counter phase to the initialized sample boundary. Proposed clock and mux must be configured before enabling outputs. Pad timing and board clock tolerance require verification.",
+          "configuration_index": 5,
+          "cycles": null,
+          "method": "Allocated peripheral channels",
+          "performance_basis": null,
+          "ram_reservation_bytes": null,
+          "reason": "Required behavior or a resource remains unassigned",
+          "sample_ceiling_hz": null,
+          "unassigned": [
+            "Bit-function node budget exceeded after 168191 BDD nodes at word 94; retained word transfer"
+          ],
+          "worker_code_reservation_bytes": null,
+          "workspace_bytes": null
+        }
+      ],
+      "gpio_capacity": 6,
+      "io_mv": [
+        1800,
+        5500
+      ],
+      "modeled_port_pins": null,
+      "part": "ATtiny402",
+      "preferred": null,
+      "qualification": "Physical service timing, reset-to-first-operation behavior and electrical performance require separate checks.",
+      "ram_bytes": 256,
+      "reason": "Required pads exceed the package GPIO count",
+      "source": "https://www.microchip.com/en-us/product/attiny402",
+      "specifications": {
+        "architecture": "AVRxt",
+        "cores": 1,
+        "internal_flash_bytes": 4096,
+        "sram_bytes": 256
+      },
+      "status": "INSUFFICIENT"
+    }
+  ],
+  "requirements": {
+    "bio_image_bytes": 4076,
+    "driven_pad_modes": [],
+    "event_classes": null,
+    "gpio_scope": "fixed-direction observable cone",
+    "input_pins": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7
+    ],
+    "internal_state_bits": 8,
+    "known_gpio_count": 9,
+    "operations": {
+      "add": 144,
+      "and": 291,
+      "eq": 288,
+      "literal": 75,
+      "or": 1,
+      "previous": 1,
+      "sample": 1,
+      "select": 144,
+      "shl": 1,
+      "shr": 144,
+      "xor": 288
+    },
+    "output_pins": [
+      8
+    ],
+    "state": [
+      {
+        "d_expression_span_bits": 8,
+        "initial": 0,
+        "retained_bits": 8,
+        "role": "internal",
+        "word": 3
+      },
+      {
+        "d_expression_span_bits": 9,
+        "initial": 0,
+        "retained_bits": 1,
+        "role": "pad_data",
+        "word": 16
+      },
+      {
+        "d_expression_span_bits": 9,
+        "initial": 256,
+        "retained_bits": 0,
+        "role": "pad_enable",
+        "word": 17
+      }
+    ],
+    "storage_scope": "Retained variable bits of the recovered representation. GPIO publication registers are listed separately. D-expression span includes current input and fixed high bits; native MCU storage includes temporaries.",
+    "timebase": {
+      "consecutive_same_polarity_edges_min_samples": 2,
+      "event_detection_delay_quantum_ticks": {
+        "condition": "At the synchronized input; aperture, pad delay and CPU retirement are separate.",
+        "max": 1,
+        "min": 0
+      },
+      "gpio_and_state_update_interval_quantum_ticks": 1,
+      "initialized_external_input_condition": "For a phase-independent observation, each synchronized level must cover a sample instant outside setup/hold. Hold strictly longer than one sample interval plus applicable aperture and uncertainty.",
+      "instruction_clock_hz": null,
+      "max_iteration_instructions": 1015,
+      "max_same_polarity_event_rate": "one per two Quantum samples",
+      "physical_pad_aperture_seconds": null,
+      "prior_sample_publication_delay_ticks": 1,
+      "quantum_divider_raw": null,
+      "sample_period_seconds": null,
+      "sample_to_internal_update_cpu_cycles": null,
+      "sample_to_logical_publication_quantum_ticks": 0,
+      "sampled_result_to_publication_quantum_ticks": 1,
+      "verified_cpu_completion_bound_cycles": null
+    }
+  },
+  "specialist_ics": [],
+  "startup": "UNVERIFIED"
+}

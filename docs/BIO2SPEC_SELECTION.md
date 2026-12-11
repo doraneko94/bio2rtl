@@ -36,3 +36,11 @@ python3 tests/spec/circuits/prove_architecture.py "$(command -v yosys)" build/ho
 [Generated diagrams and reports](chip-selection/README.md) · [Module index](chip-selection/SOURCES.md) · [Development timing and board verification](BIO2SPEC_PRODUCTION.md)
 
 Three saved counterexamples exercise different boundaries. Narrowing a data bus changes the [initialized state transfer](chip-selection/architecture/counterexamples/narrowed-capture.json). Swapping physical lanes changes the [package output](chip-selection/architecture/counterexamples/swapped-package-pins.json). Changing the reset polarity changes the [numbered capture circuit](chip-selection/architecture/counterexamples/inverted-reset.vcd). Reproduce the first with the graph mutation command above. The physical checks use `tests/spec/prove_packages.py` and `tests/spec/production/packages.py`.
+
+## Maintaining the product screen
+
+The ordinary report compares requirements from the semantic graph with an identified implementation on each product. The state table gives retained variable bits separately from the bit span of the expression feeding each register. The worker model budgets a native schedule, workspace and code storage. Startup, stacks, I/O timing and external boot storage need a separate budget. A programmable bus target with an observed protocol and register map can be a design candidate while its interrupt service remains unevaluated.
+
+Retain the functional catalog, small package bindings, CPU/PIO/peripheral estimators and their validation. The search gives priority to whole-function products, followed by small complete assemblies and identified partial implementations. The package limit is nine. Failure to find a small assembly within the search budget leaves its existence open. For larger logic designs use the FPGA/ASIC flow in bio2rtl. Keep research implementations on a separate branch until adopted. Remove superseded implementations and their exclusive evidence from the active branch after preserving an archive. Maintain the instruction decoder, timing models and semantic checks shared with bio2rtl. Cross-builders and board observations are developer validation tools.
+
+[Selection examples and evaluation](semiconductor-selection/README.md) · [Archived discrete synthesis](https://github.com/doraneko94/bio2rtl/tree/a589dda2cb118433626e394c38cd777d5af87d1b)

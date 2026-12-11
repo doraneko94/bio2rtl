@@ -29,6 +29,20 @@ def diagrams(page):
     return f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {width} {y}"><title>Functional port sheets</title>'+''.join(stack)+'</svg>'
 
 
+def export_case(run, key, out):
+    folder=run/key
+    out.mkdir(exist_ok=True)
+    for f in ("report.html","report.json","architecture.svg"):
+        copyfile(folder/f,out/f)
+    source=run/"input"/key/"program.dis"
+    copyfile(source,out/"program.dis")
+    page=(out/"report.html").read_text()
+    (out/"functional.svg").write_text(diagrams(page))
+    for heading,svg in re.findall(r"<details><summary>([^<]*Functional cell pin mapping[^<]*)</summary>.*?<summary>Physical wiring diagram</summary>(<svg.*?</svg>)",page,re.DOTALL):
+        part=heading.split(" × ")[0]
+        (out/(part+".svg")).write_text(svg)
+
+
 def main():
     p=argparse.ArgumentParser(description=__doc__)
     p.add_argument("run",type=Path)
@@ -40,18 +54,7 @@ def main():
     def report(key):
         return read(args.run/key/"report.json")
     for key,name in (("held-out/11","extrema"),("held-out/9","credits")):
-        folder=args.run/key
-        out=args.dest/name
-        out.mkdir(exist_ok=True)
-        for f in ("report.html","report.json","architecture.svg"):
-            copyfile(folder/f,out/f)
-        source=args.run/"input"/key/"program.dis"
-        copyfile(source,out/"program.dis")
-        page=(out/"report.html").read_text()
-        (out/"functional.svg").write_text(diagrams(page))
-        for heading,svg in re.findall(r"<details><summary>([^<]*Functional cell pin mapping[^<]*)</summary>.*?<summary>Physical wiring diagram</summary>(<svg.*?</svg>)",page,re.DOTALL):
-            part=heading.split(" × ")[0]
-            (out/(part+".svg")).write_text(svg)
+        export_case(args.run, key, args.dest / name)
     lines=["# Functional mapping examples","",
            "[Two six-bit extrema registers · full circuit](extrema/functional.svg) · [HTML](extrema/report.html) · [JSON](extrema/report.json) · [Machine input](extrema/program.dis)","",
            "[Credit controller · full circuit](credits/functional.svg) · [SN74LVC1G08 pins](credits/SN74LVC1G08.svg) · [AVR32DA28 pins](credits/AVR32DA28.svg) · [HTML](credits/report.html) · [JSON](credits/report.json) · [Machine input](credits/program.dis)","",

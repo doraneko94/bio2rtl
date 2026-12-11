@@ -114,6 +114,9 @@ def main():
                 path=folder/f'q{q}.json'
                 run(replay,image,path,f,env={**os.environ,'BIO_PROBE_QUANTUM':str(q)},stdout=subprocess.DEVNULL)
                 row=json.loads(path.read_bytes())
+                if q==256:
+                    record['q256_requested_pc_address_ready_dead']=row['requested_pre_core_edge_pc_address_ready_dead']
+                    record['q256_pc_prefix']=row['pc_transitions_prefix'][:10]
                 record['traces'][q]={k:v for k,v in row.items() if isinstance(v,(int,float)) and k not in ('reference_hz',)}
             if suite!='explicit':
                 checked=folder/'strict.json'

@@ -1,0 +1,1555 @@
+<!doctype html><html lang=en><meta charset=utf-8><meta name=viewport content='width=device-width,initial-scale=1'><title>BIO functional architecture</title><style>body{font:16px/1.45 system-ui;color:#193d38;max-width:76rem;padding:1.5rem;margin:auto}h2{border-top:2px solid #567870;padding-top:1rem}table{border-collapse:collapse;width:100%}td,th{border-bottom:1px solid #d1deda;padding:.4rem;text-align:left;vertical-align:top}th{background:#eef4f1}svg{max-width:100%;height:auto}pre{font:12px/1.4 monospace;white-space:pre-wrap;overflow-wrap:anywhere}details{margin:.4rem 0}summary{cursor:pointer}main{min-width:0}</style><main><h1>BIO functional architecture</h1><h2>Functional architecture</h2><details><summary>Qualified-event transitions</summary><p>3 event classes, 3 state words, 4 guarded writes. Unwritten words hold their previous value. The JSON report includes each guard and update expression.</p><pre>[
+  {
+    &quot;edge&quot;: &quot;FALL&quot;,
+    &quot;event_id&quot;: &quot;HEVT001&quot;,
+    &quot;input_bit&quot;: 16,
+    &quot;kind&quot;: &quot;QUALIFIED_INPUT_EDGE&quot;,
+    &quot;qualifiers&quot;: [],
+    &quot;software_source_removed&quot;: true
+  },
+  {
+    &quot;edge&quot;: &quot;RISE&quot;,
+    &quot;event_id&quot;: &quot;HEVT002&quot;,
+    &quot;input_bit&quot;: 16,
+    &quot;kind&quot;: &quot;QUALIFIED_INPUT_EDGE&quot;,
+    &quot;qualifiers&quot;: [],
+    &quot;software_source_removed&quot;: true
+  }
+]</pre></details><p>Guard IDs address the shared decision graph. Data IDs address word operations on old state. Simultaneous transfers commit together.</p><details><summary>Controller equations, data ports and pad drivers</summary><pre>{
+  &quot;activation&quot;: &quot;source startup_run_predicates&quot;,
+  &quot;classes&quot;: {
+    &quot;EVENT_FREE&quot;: 9,
+    &quot;HEVT001&quot;: 10,
+    &quot;HEVT002&quot;: 11
+  },
+  &quot;clock&quot;: &quot;qualified scheduler step&quot;,
+  &quot;cycle_equivalence&quot;: &quot;UNKNOWN&quot;,
+  &quot;decisions&quot;: {
+    &quot;10&quot;: [
+      &quot;HEVT001&quot;,
+      0,
+      8
+    ],
+    &quot;11&quot;: [
+      &quot;HEVT001&quot;,
+      3,
+      0
+    ],
+    &quot;12&quot;: [
+      &quot;B001&quot;,
+      1,
+      0
+    ],
+    &quot;16&quot;: [
+      &quot;B000&quot;,
+      12,
+      0
+    ],
+    &quot;17&quot;: [
+      &quot;HEVT002&quot;,
+      0,
+      16
+    ],
+    &quot;18&quot;: [
+      &quot;HEVT001&quot;,
+      17,
+      0
+    ],
+    &quot;19&quot;: [
+      &quot;B002&quot;,
+      1,
+      0
+    ],
+    &quot;20&quot;: [
+      &quot;B001&quot;,
+      19,
+      0
+    ],
+    &quot;21&quot;: [
+      &quot;B000&quot;,
+      20,
+      0
+    ],
+    &quot;22&quot;: [
+      &quot;HEVT002&quot;,
+      0,
+      21
+    ],
+    &quot;23&quot;: [
+      &quot;HEVT001&quot;,
+      22,
+      0
+    ],
+    &quot;28&quot;: [
+      &quot;B001&quot;,
+      6,
+      0
+    ],
+    &quot;29&quot;: [
+      &quot;B000&quot;,
+      28,
+      0
+    ],
+    &quot;3&quot;: [
+      &quot;HEVT002&quot;,
+      0,
+      1
+    ],
+    &quot;30&quot;: [
+      &quot;HEVT002&quot;,
+      0,
+      29
+    ],
+    &quot;31&quot;: [
+      &quot;HEVT001&quot;,
+      30,
+      0
+    ],
+    &quot;6&quot;: [
+      &quot;B002&quot;,
+      0,
+      1
+    ],
+    &quot;8&quot;: [
+      &quot;HEVT002&quot;,
+      1,
+      0
+    ],
+    &quot;9&quot;: [
+      &quot;HEVT001&quot;,
+      8,
+      0
+    ]
+  },
+  &quot;false&quot;: 0,
+  &quot;hardware&quot;: &quot;NOT_TESTED&quot;,
+  &quot;predicates&quot;: {
+    &quot;B000&quot;: 4,
+    &quot;B001&quot;: 6,
+    &quot;B002&quot;: 13
+  },
+  &quot;publication&quot;: {
+    &quot;data&quot;: &quot;G_DATA.Q&quot;,
+    &quot;drive&quot;: &quot;enable ? data : Z&quot;,
+    &quot;enable&quot;: &quot;G_DIR.Q&quot;,
+    &quot;order&quot;: &quot;settled after the parallel commit&quot;,
+    &quot;sense&quot;: &quot;GPIO_INPUT&quot;
+  },
+  &quot;registers&quot;: {
+    &quot;G_DATA&quot;: {
+      &quot;constant_control_candidate&quot;: false,
+      &quot;default&quot;: &quot;old Q&quot;,
+      &quot;feedback_operators&quot;: {},
+      &quot;mask&quot;: 4294967295,
+      &quot;predicates_reading_q&quot;: [],
+      &quot;reset&quot;: [
+        &quot;CONST&quot;,
+        0
+      ],
+      &quot;width&quot;: 32,
+      &quot;writes&quot;: [
+        {
+          &quot;data&quot;: 16,
+          &quot;enable&quot;: 23
+        },
+        {
+          &quot;data&quot;: 18,
+          &quot;enable&quot;: 31
+        }
+      ]
+    },
+    &quot;G_DIR&quot;: {
+      &quot;constant_control_candidate&quot;: false,
+      &quot;default&quot;: &quot;old Q&quot;,
+      &quot;feedback_operators&quot;: {},
+      &quot;mask&quot;: 4294967295,
+      &quot;predicates_reading_q&quot;: [],
+      &quot;reset&quot;: [
+        &quot;CONST&quot;,
+        262144
+      ],
+      &quot;width&quot;: 32,
+      &quot;writes&quot;: []
+    },
+    &quot;S00&quot;: {
+      &quot;constant_control_candidate&quot;: false,
+      &quot;default&quot;: &quot;old Q&quot;,
+      &quot;feedback_operators&quot;: {
+        &quot;9&quot;: &quot;increment old state&quot;
+      },
+      &quot;mask&quot;: 4294967295,
+      &quot;predicates_reading_q&quot;: [
+        &quot;B002&quot;
+      ],
+      &quot;reset&quot;: [
+        &quot;CONST&quot;,
+        0
+      ],
+      &quot;width&quot;: 32,
+      &quot;writes&quot;: [
+        {
+          &quot;data&quot;: 11,
+          &quot;enable&quot;: 18
+        }
+      ]
+    }
+  },
+  &quot;scheduler_circuit&quot;: {
+    &quot;bank&quot;: {
+      &quot;H00&quot;: {
+        &quot;reset&quot;: [
+          &quot;CONST&quot;,
+          0
+        ],
+        &quot;update&quot;: {
+          &quot;capture_bit&quot;: 16
+        }
+      }
+    },
+    &quot;detect&quot;: {
+      &quot;HEVT001&quot;: {
+        &quot;after&quot;: 0,
+        &quot;before&quot;: 1,
+        &quot;history&quot;: &quot;H00&quot;,
+        &quot;input_bit&quot;: 16,
+        &quot;qualify&quot;: []
+      },
+      &quot;HEVT002&quot;: {
+        &quot;after&quot;: 1,
+        &quot;before&quot;: 0,
+        &quot;history&quot;: &quot;H00&quot;,
+        &quot;input_bit&quot;: 16,
+        &quot;qualify&quot;: []
+      }
+    }
+  },
+  &quot;scope&quot;: &quot;One qualified event after activation. Scheduler and architectural banks read old state. All enabled D inputs commit together. Startup progress, pin skew and external bus resolution are separate.&quot;,
+  &quot;source_checks&quot;: {
+    &quot;event_free_architectural_changes&quot;: 0,
+    &quot;forbidden_identity_counts&quot;: {
+      &quot;BB_identity&quot;: 0,
+      &quot;GPIO_SAMPLE&quot;: 0,
+      &quot;GPIO_VALUE&quot;: 0,
+      &quot;NORMALIZATION_RESIDUAL&quot;: 0,
+      &quot;UNRESOLVED_VALUE_MUX&quot;: 0,
+      &quot;edge_&quot;: 0,
+      &quot;reach_&quot;: 0
+    },
+    &quot;relation_checks&quot;: 12,
+    &quot;relation_conflicts&quot;: 0,
+    &quot;relation_misses&quot;: 0,
+    &quot;scheduler_relation_checks&quot;: 4,
+    &quot;scheduler_relation_failures&quot;: 0,
+    &quot;scheduler_unsatisfied_rows&quot;: 0,
+    &quot;semantic_pass&quot;: true,
+    &quot;source_transitions&quot;: 4,
+    &quot;structural_pass&quot;: true
+  },
+  &quot;true&quot;: 1,
+  &quot;words&quot;: [
+    [
+      &quot;GPIO_INPUT&quot;
+    ],
+    [
+      &quot;CONST&quot;,
+      65536
+    ],
+    [
+      &quot;OP&quot;,
+      &quot;AND&quot;,
+      [
+        0,
+        1
+      ]
+    ],
+    [
+      &quot;CONST&quot;,
+      0
+    ],
+    [
+      &quot;EQ&quot;,
+      2,
+      3
+    ],
+    [
+      &quot;SCHED_REG&quot;,
+      &quot;H00&quot;
+    ],
+    [
+      &quot;EQ&quot;,
+      2,
+      5
+    ],
+    [
+      &quot;REG&quot;,
+      &quot;S00&quot;
+    ],
+    [
+      &quot;CONST&quot;,
+      1
+    ],
+    [
+      &quot;OP&quot;,
+      &quot;ADD&quot;,
+      [
+        7,
+        8
+      ]
+    ],
+    [
+      &quot;CONST&quot;,
+      3
+    ],
+    [
+      &quot;OP&quot;,
+      &quot;AND&quot;,
+      [
+        9,
+        10
+      ]
+    ],
+    [
+      &quot;CONST&quot;,
+      2
+    ],
+    [
+      &quot;ULT&quot;,
+      11,
+      12
+    ],
+    [
+      &quot;REG&quot;,
+      &quot;G_DATA&quot;
+    ],
+    [
+      &quot;CONST&quot;,
+      4294705151
+    ],
+    [
+      &quot;OP&quot;,
+      &quot;AND&quot;,
+      [
+        14,
+        15
+      ]
+    ],
+    [
+      &quot;CONST&quot;,
+      262144
+    ],
+    [
+      &quot;OP&quot;,
+      &quot;OR&quot;,
+      [
+        14,
+        17
+      ]
+    ]
+  ]
+}{
+  &quot;hardware&quot;: &quot;NOT_TESTED&quot;,
+  &quot;pads&quot;: [
+    {
+      &quot;bit&quot;: 0,
+      &quot;driver&quot;: &quot;input only&quot;,
+      &quot;fixed_data&quot;: false,
+      &quot;fixed_enable&quot;: false,
+      &quot;packages&quot;: [],
+      &quot;sense&quot;: &quot;GPIO0&quot;
+    },
+    {
+      &quot;bit&quot;: 1,
+      &quot;driver&quot;: &quot;input only&quot;,
+      &quot;fixed_data&quot;: false,
+      &quot;fixed_enable&quot;: false,
+      &quot;packages&quot;: [],
+      &quot;sense&quot;: &quot;GPIO1&quot;
+    },
+    {
+      &quot;bit&quot;: 2,
+      &quot;driver&quot;: &quot;input only&quot;,
+      &quot;fixed_data&quot;: false,
+      &quot;fixed_enable&quot;: false,
+      &quot;packages&quot;: [],
+      &quot;sense&quot;: &quot;GPIO2&quot;
+    },
+    {
+      &quot;bit&quot;: 3,
+      &quot;driver&quot;: &quot;input only&quot;,
+      &quot;fixed_data&quot;: false,
+      &quot;fixed_enable&quot;: false,
+      &quot;packages&quot;: [],
+      &quot;sense&quot;: &quot;GPIO3&quot;
+    },
+    {
+      &quot;bit&quot;: 4,
+      &quot;driver&quot;: &quot;input only&quot;,
+      &quot;fixed_data&quot;: false,
+      &quot;fixed_enable&quot;: false,
+      &quot;packages&quot;: [],
+      &quot;sense&quot;: &quot;GPIO4&quot;
+    },
+    {
+      &quot;bit&quot;: 5,
+      &quot;driver&quot;: &quot;input only&quot;,
+      &quot;fixed_data&quot;: false,
+      &quot;fixed_enable&quot;: false,
+      &quot;packages&quot;: [],
+      &quot;sense&quot;: &quot;GPIO5&quot;
+    },
+    {
+      &quot;bit&quot;: 6,
+      &quot;driver&quot;: &quot;input only&quot;,
+      &quot;fixed_data&quot;: false,
+      &quot;fixed_enable&quot;: false,
+      &quot;packages&quot;: [],
+      &quot;sense&quot;: &quot;GPIO6&quot;
+    },
+    {
+      &quot;bit&quot;: 7,
+      &quot;driver&quot;: &quot;input only&quot;,
+      &quot;fixed_data&quot;: false,
+      &quot;fixed_enable&quot;: false,
+      &quot;packages&quot;: [],
+      &quot;sense&quot;: &quot;GPIO7&quot;
+    },
+    {
+      &quot;bit&quot;: 8,
+      &quot;driver&quot;: &quot;input only&quot;,
+      &quot;fixed_data&quot;: false,
+      &quot;fixed_enable&quot;: false,
+      &quot;packages&quot;: [],
+      &quot;sense&quot;: &quot;GPIO8&quot;
+    },
+    {
+      &quot;bit&quot;: 9,
+      &quot;driver&quot;: &quot;input only&quot;,
+      &quot;fixed_data&quot;: false,
+      &quot;fixed_enable&quot;: false,
+      &quot;packages&quot;: [],
+      &quot;sense&quot;: &quot;GPIO9&quot;
+    },
+    {
+      &quot;bit&quot;: 10,
+      &quot;driver&quot;: &quot;input only&quot;,
+      &quot;fixed_data&quot;: false,
+      &quot;fixed_enable&quot;: false,
+      &quot;packages&quot;: [],
+      &quot;sense&quot;: &quot;GPIO10&quot;
+    },
+    {
+      &quot;bit&quot;: 11,
+      &quot;driver&quot;: &quot;input only&quot;,
+      &quot;fixed_data&quot;: false,
+      &quot;fixed_enable&quot;: false,
+      &quot;packages&quot;: [],
+      &quot;sense&quot;: &quot;GPIO11&quot;
+    },
+    {
+      &quot;bit&quot;: 12,
+      &quot;driver&quot;: &quot;input only&quot;,
+      &quot;fixed_data&quot;: false,
+      &quot;fixed_enable&quot;: false,
+      &quot;packages&quot;: [],
+      &quot;sense&quot;: &quot;GPIO12&quot;
+    },
+    {
+      &quot;bit&quot;: 13,
+      &quot;driver&quot;: &quot;input only&quot;,
+      &quot;fixed_data&quot;: false,
+      &quot;fixed_enable&quot;: false,
+      &quot;packages&quot;: [],
+      &quot;sense&quot;: &quot;GPIO13&quot;
+    },
+    {
+      &quot;bit&quot;: 14,
+      &quot;driver&quot;: &quot;input only&quot;,
+      &quot;fixed_data&quot;: false,
+      &quot;fixed_enable&quot;: false,
+      &quot;packages&quot;: [],
+      &quot;sense&quot;: &quot;GPIO14&quot;
+    },
+    {
+      &quot;bit&quot;: 15,
+      &quot;driver&quot;: &quot;input only&quot;,
+      &quot;fixed_data&quot;: false,
+      &quot;fixed_enable&quot;: false,
+      &quot;packages&quot;: [],
+      &quot;sense&quot;: &quot;GPIO15&quot;
+    },
+    {
+      &quot;bit&quot;: 16,
+      &quot;driver&quot;: &quot;input only&quot;,
+      &quot;fixed_data&quot;: false,
+      &quot;fixed_enable&quot;: false,
+      &quot;packages&quot;: [],
+      &quot;sense&quot;: &quot;GPIO16&quot;
+    },
+    {
+      &quot;bit&quot;: 17,
+      &quot;driver&quot;: &quot;input only&quot;,
+      &quot;fixed_data&quot;: false,
+      &quot;fixed_enable&quot;: false,
+      &quot;packages&quot;: [],
+      &quot;sense&quot;: &quot;GPIO17&quot;
+    },
+    {
+      &quot;bit&quot;: 18,
+      &quot;driver&quot;: &quot;three state&quot;,
+      &quot;fixed_data&quot;: null,
+      &quot;fixed_enable&quot;: true,
+      &quot;packages&quot;: [
+        {
+          &quot;package&quot;: &quot;DBV&quot;,
+          &quot;part&quot;: &quot;SN74LVC1G125&quot;,
+          &quot;pins&quot;: {
+            &quot;1&quot;: &quot;GND&quot;,
+            &quot;2&quot;: &quot;G_DATA.Q[18]&quot;,
+            &quot;3&quot;: &quot;GND&quot;,
+            &quot;4&quot;: &quot;GPIO18&quot;,
+            &quot;5&quot;: &quot;3V3&quot;
+          },
+          &quot;unit&quot;: &quot;pad18_0&quot;
+        }
+      ],
+      &quot;sense&quot;: &quot;GPIO18&quot;
+    },
+    {
+      &quot;bit&quot;: 19,
+      &quot;driver&quot;: &quot;input only&quot;,
+      &quot;fixed_data&quot;: false,
+      &quot;fixed_enable&quot;: false,
+      &quot;packages&quot;: [],
+      &quot;sense&quot;: &quot;GPIO19&quot;
+    },
+    {
+      &quot;bit&quot;: 20,
+      &quot;driver&quot;: &quot;input only&quot;,
+      &quot;fixed_data&quot;: false,
+      &quot;fixed_enable&quot;: false,
+      &quot;packages&quot;: [],
+      &quot;sense&quot;: &quot;GPIO20&quot;
+    },
+    {
+      &quot;bit&quot;: 21,
+      &quot;driver&quot;: &quot;input only&quot;,
+      &quot;fixed_data&quot;: false,
+      &quot;fixed_enable&quot;: false,
+      &quot;packages&quot;: [],
+      &quot;sense&quot;: &quot;GPIO21&quot;
+    },
+    {
+      &quot;bit&quot;: 22,
+      &quot;driver&quot;: &quot;input only&quot;,
+      &quot;fixed_data&quot;: false,
+      &quot;fixed_enable&quot;: false,
+      &quot;packages&quot;: [],
+      &quot;sense&quot;: &quot;GPIO22&quot;
+    },
+    {
+      &quot;bit&quot;: 23,
+      &quot;driver&quot;: &quot;input only&quot;,
+      &quot;fixed_data&quot;: false,
+      &quot;fixed_enable&quot;: false,
+      &quot;packages&quot;: [],
+      &quot;sense&quot;: &quot;GPIO23&quot;
+    },
+    {
+      &quot;bit&quot;: 24,
+      &quot;driver&quot;: &quot;input only&quot;,
+      &quot;fixed_data&quot;: false,
+      &quot;fixed_enable&quot;: false,
+      &quot;packages&quot;: [],
+      &quot;sense&quot;: &quot;GPIO24&quot;
+    },
+    {
+      &quot;bit&quot;: 25,
+      &quot;driver&quot;: &quot;input only&quot;,
+      &quot;fixed_data&quot;: false,
+      &quot;fixed_enable&quot;: false,
+      &quot;packages&quot;: [],
+      &quot;sense&quot;: &quot;GPIO25&quot;
+    },
+    {
+      &quot;bit&quot;: 26,
+      &quot;driver&quot;: &quot;input only&quot;,
+      &quot;fixed_data&quot;: false,
+      &quot;fixed_enable&quot;: false,
+      &quot;packages&quot;: [],
+      &quot;sense&quot;: &quot;GPIO26&quot;
+    },
+    {
+      &quot;bit&quot;: 27,
+      &quot;driver&quot;: &quot;input only&quot;,
+      &quot;fixed_data&quot;: false,
+      &quot;fixed_enable&quot;: false,
+      &quot;packages&quot;: [],
+      &quot;sense&quot;: &quot;GPIO27&quot;
+    },
+    {
+      &quot;bit&quot;: 28,
+      &quot;driver&quot;: &quot;input only&quot;,
+      &quot;fixed_data&quot;: false,
+      &quot;fixed_enable&quot;: false,
+      &quot;packages&quot;: [],
+      &quot;sense&quot;: &quot;GPIO28&quot;
+    },
+    {
+      &quot;bit&quot;: 29,
+      &quot;driver&quot;: &quot;input only&quot;,
+      &quot;fixed_data&quot;: false,
+      &quot;fixed_enable&quot;: false,
+      &quot;packages&quot;: [],
+      &quot;sense&quot;: &quot;GPIO29&quot;
+    },
+    {
+      &quot;bit&quot;: 30,
+      &quot;driver&quot;: &quot;input only&quot;,
+      &quot;fixed_data&quot;: false,
+      &quot;fixed_enable&quot;: false,
+      &quot;packages&quot;: [],
+      &quot;sense&quot;: &quot;GPIO30&quot;
+    },
+    {
+      &quot;bit&quot;: 31,
+      &quot;driver&quot;: &quot;input only&quot;,
+      &quot;fixed_data&quot;: false,
+      &quot;fixed_enable&quot;: false,
+      &quot;packages&quot;: [],
+      &quot;sense&quot;: &quot;GPIO31&quot;
+    }
+  ],
+  &quot;pullup&quot;: &quot;Open-drain buses require an external pull-up for a passive high. Size it for the bus load and sink current.&quot;,
+  &quot;scope&quot;: &quot;Settled pad interface only. Source Q banks and scheduler control remain external to this placement.&quot;,
+  &quot;timing&quot;: &quot;UNKNOWN&quot;
+}</pre></details><p>Recovered digital event relation · <a href='architecture.svg'>Standalone SVG</a>. Repeated IDs identify shared circuits. Dashed lines carry control, events or initialization. The update clock belongs to the indicated domain.</p><svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 970 561'><title>Functional circuit and qualified-event transfers</title><svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 970 220' width='970' height='220' role='img' font-family='system-ui,sans-serif'><title>Functional circuit and directed signal nets</title><defs><marker id='wire-arrow' viewBox='0 0 8 8' refX='7' refY='4' markerWidth='6' markerHeight='6' orient='auto'><path d='M0 0L8 4L0 8' fill='#365b60'/></marker></defs><rect width='100%' height='100%' fill='white'/><text x='24' y='24' font-size='14'>Solid: data and outputs · Dashed: events and guards · Dotted: initialization</text><path class='signal' data-source='GPIO16' data-target='F1' d='M233 99C281 99 287 99 335 99' fill='none' stroke='#375989' stroke-dasharray='5 3' marker-end='url(#wire-arrow)'><title>GPIO16.level → F1.rising · 1 bits · input</title></path><path class='signal' data-source='F1' data-target='GPIO18' d='M533 99C581 99 587 99 635 99' fill='none' stroke='#1a7163' stroke-dasharray='none' marker-end='url(#wire-arrow)'><title>F1.out[0] → GPIO18.output · 1 bits · output</title></path><g data-node='F1'><title>divider · unknownb · edge rising · divide by 4</title><rect x='335' y='55' width='198' height='88' rx='7' fill='#edf4f2' stroke='#557e76'/><text x='344' y='74' font-size='13'>F1</text><text x='344' y='98' font-weight='bold' font-size='15'>divider</text><text x='344' y='122' font-size='11'>unknownb · edge rising · divid…</text></g><g data-node='GPIO16'><title>GPIO · 1b · </title><rect x='35' y='55' width='198' height='88' rx='7' fill='#edf4f2' stroke='#557e76'/><text x='44' y='74' font-size='13'>GPIO16</text><text x='44' y='98' font-weight='bold' font-size='15'>GPIO</text><text x='44' y='122' font-size='11'>1b · </text></g><g data-node='GPIO18'><title>GPIO · 1b · </title><rect x='635' y='55' width='198' height='88' rx='7' fill='#edf4f2' stroke='#557e76'/><text x='644' y='74' font-size='13'>GPIO18</text><text x='644' y='98' font-weight='bold' font-size='15'>GPIO</text><text x='644' y='122' font-size='11'>1b · </text></g></svg><svg y='220' xmlns='http://www.w3.org/2000/svg' width='920' height='341' viewBox='0 0 920 341' font-family='system-ui' font-size='13' role='img'><title>Qualified-event controller and datapath</title><rect width='100%' height='100%' fill='white'/><g fill='#193d38'><text x='12' y='22' font-size='17'>Qualified-event controller and datapath</text><text x='12' y='49'>Event / predicate decision outputs</text><text x='310' y='49'>Word data sources</text><text x='602' y='49'>Parallel state bank</text><g><title>G_DATA enables [23, 31], data words [16, 18]; default holds Q</title><path d='M187 77h85 M470 77h108' fill='none' stroke='#278376'/><text x='12' y='77'>g: 23, 31</text><text x='314' y='77'>d: 16, 18</text><text x='600' y='77'>G_DATA [32] · state → pad data</text></g><g><title>G_DIR enables [], data words []; default holds Q</title><path d='M187 115h85 M470 115h108' fill='none' stroke='#278376'/><text x='12' y='115'>g: hold</text><text x='314' y='115'>d: </text><text x='600' y='115'>G_DIR [32] · state → pad enable</text></g><g><title>S00 enables [18], data words [11]; default holds Q</title><path d='M187 153h85 M470 153h108' fill='none' stroke='#278376'/><text x='12' y='153'>g: 18</text><text x='314' y='153'>d: 11</text><text x='600' y='153'>S00 [32] · state</text></g><text x='12' y='210' font-weight='bold'>Event inputs and history</text><text x='12' y='234'>HEVT001 = (H00 = 1) and (GPIO16 = 0)</text><text x='12' y='258'>HEVT002 = (H00 = 0) and (GPIO16 = 1)</text><text x='12' y='284' font-weight='bold'>Settled outputs after the parallel state update</text><text x='12' y='308'>G_DIR.Q[18], G_DATA.Q[18] → SN74LVC1G125 → GPIO18 · three state</text></g></svg></svg><details><summary>Expand F1 · event recurrence</summary><svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1270 386' width='1270' height='386' role='img' font-family='system-ui,sans-serif'><title>Functional circuit and directed signal nets</title><defs><marker id='wire-arrow' viewBox='0 0 8 8' refX='7' refY='4' markerWidth='6' markerHeight='6' orient='auto'><path d='M0 0L8 4L0 8' fill='#365b60'/></marker></defs><rect width='100%' height='100%' fill='white'/><text x='24' y='24' font-size='14'>Solid: data and outputs · Dashed: events and guards · Dotted: initialization</text><path class='signal' data-source='GPIO16' data-target='phase' d='M233 99C281 99 287 244 335 244' fill='none' stroke='#375989' stroke-dasharray='5 3' marker-end='url(#wire-arrow)'><title>GPIO16.level → phase.rising · 1 bits · event</title></path><path class='signal' data-source='phase' data-target='decode' d='M533 244C581 244 587 87 635 87' fill='none' stroke='#1a7163' stroke-dasharray='none' marker-end='url(#wire-arrow)'><title>phase.Q → decode.phase · 2 bits · data</title></path><path class='signal' data-source='GPIO16' data-target='active' d='M233 99C281 99 287 99 335 99' fill='none' stroke='#375989' stroke-dasharray='5 3' marker-end='url(#wire-arrow)'><title>GPIO16.level → active.set on edge · 1 bits · event</title></path><path class='signal' data-source='active' data-target='decode' d='M533 99C581 99 587 110 635 110' fill='none' stroke='#375989' stroke-dasharray='5 3' marker-end='url(#wire-arrow)'><title>active.Q → decode.use reset output until first edge · 1 bits · control</title></path><path class='signal' data-source='decode' data-target='GPIO18' d='M833 99C881 99 887 99 935 99' fill='none' stroke='#1a7163' stroke-dasharray='none' marker-end='url(#wire-arrow)'><title>decode.value → GPIO18.drive · 1 bits · output</title></path><g data-node='GPIO16'><title>GPIO · 1b · </title><rect x='35' y='55' width='198' height='88' rx='7' fill='#edf4f2' stroke='#557e76'/><text x='44' y='74' font-size='13'>GPIO16</text><text x='44' y='98' font-weight='bold' font-size='15'>GPIO</text><text x='44' y='122' font-size='11'>1b · </text></g><g data-node='GPIO18'><title>GPIO · 1b · </title><rect x='935' y='55' width='198' height='88' rx='7' fill='#edf4f2' stroke='#557e76'/><text x='944' y='74' font-size='13'>GPIO18</text><text x='944' y='98' font-weight='bold' font-size='15'>GPIO</text><text x='944' y='122' font-size='11'>1b · </text></g><g data-node='active'><title>first edge seen · 1b · edge rising</title><rect x='335' y='55' width='198' height='88' rx='7' fill='#edf4f2' stroke='#557e76'/><text x='344' y='74' font-size='13'>active</text><text x='344' y='98' font-weight='bold' font-size='15'>first edge seen</text><text x='344' y='122' font-size='11'>1b · edge rising</text></g><g data-node='decode'><title>phase decoder · 1b · </title><rect x='635' y='55' width='198' height='88' rx='7' fill='#edf4f2' stroke='#557e76'/><text x='644' y='74' font-size='13'>decode</text><text x='644' y='98' font-weight='bold' font-size='15'>phase decoder</text><text x='644' y='122' font-size='11'>1b · </text></g><g data-node='phase'><title>modulo counter · 2b · edge rising · modulus 4</title><rect x='335' y='200' width='198' height='88' rx='7' fill='#edf4f2' stroke='#557e76'/><text x='344' y='219' font-size='13'>phase</text><text x='344' y='243' font-weight='bold' font-size='15'>modulo counter</text><text x='344' y='267' font-size='11'>2b · edge rising · modulus 4</text></g></svg></details><h2>Functional requirements</h2><p>Each ID identifies one instance in its view. Counts at different levels overlap. Circuit timebase and publication order:</p><pre>null</pre><details><summary>Recognized functions and external signals · 3 nodes</summary><table><tr><th>Instance</th><th>Bits</th><th>Timing and state</th><th>Input ports and sources</th><th>Output ports and sinks</th></tr><tr data-instance="F1"><td>F1<br>divider</td><td>unknown</td><td>edge rising · divide by 4<details><summary>State and source</summary><pre>{
+  &quot;edge&quot;: &quot;rising&quot;,
+  &quot;evidence&quot;: {
+    &quot;clock_gpio&quot;: 16,
+    &quot;family&quot;: &quot;edge-sequence&quot;,
+    &quot;high_edges_per_period&quot;: 2,
+    &quot;method&quot;: &quot;event IR state recurrence&quot;,
+    &quot;output_gpio&quot;: 18,
+    &quot;period_edges&quot;: 4,
+    &quot;properties&quot;: {
+      &quot;active_edge&quot;: &quot;rising&quot;,
+      &quot;cycle&quot;: &quot;1001&quot;,
+      &quot;divide_by&quot;: 4,
+      &quot;high_fraction&quot;: &quot;1/2&quot;,
+      &quot;prefix&quot;: &quot;&quot;,
+      &quot;reset_output&quot;: 0
+    },
+    &quot;scope&quot;: &quot;Reset with clock low. One digital input, one continuously driven output. Full IR state repeats at the same clock phase; holding either input level is a fixed point.&quot;,
+    &quot;visited_states&quot;: 5
+  },
+  &quot;history&quot;: 0,
+  &quot;initial&quot;: &quot;0&quot;,
+  &quot;input&quot;: 16,
+  &quot;kind&quot;: &quot;divider&quot;,
+  &quot;outputs&quot;: {
+    &quot;18&quot;: 0
+  },
+  &quot;width&quot;: null
+}</pre></details></td><td><pre>rising · GPIO16.level · 1b · input</pre></td><td><pre>out[0] · GPIO18.output · 1b · output</pre></td></tr><tr data-instance="GPIO16"><td>GPIO16<br>GPIO</td><td>1</td><td><details><summary>State and source</summary><pre>null</pre></details></td><td><pre></pre></td><td><pre>level · F1.rising · 1b · input</pre></td></tr><tr data-instance="GPIO18"><td>GPIO18<br>GPIO</td><td>1</td><td><details><summary>State and source</summary><pre>null</pre></details></td><td><pre>output · F1.out[0] · 1b · output</pre></td><td><pre></pre></td></tr></table></details><details><summary>Detailed word operations and state feedback</summary></details><details><summary>Subgraph membership and alternatives</summary><pre>null
+{}</pre></details><h2>Resource requirements</h2><p>2 known GPIOs · 32 internal state bits · 58 bytes of BIO machine code.</p><details><summary>State storage, processing width, port direction and operations</summary><pre>{
+  &quot;bio_image_bytes&quot;: 58,
+  &quot;driven_pad_modes&quot;: [
+    {
+      &quot;bit&quot;: 18,
+      &quot;driver&quot;: &quot;three state&quot;,
+      &quot;fixed_data&quot;: null,
+      &quot;fixed_enable&quot;: true,
+      &quot;packages&quot;: [
+        {
+          &quot;package&quot;: &quot;DBV&quot;,
+          &quot;part&quot;: &quot;SN74LVC1G125&quot;,
+          &quot;pins&quot;: {
+            &quot;1&quot;: &quot;GND&quot;,
+            &quot;2&quot;: &quot;G_DATA.Q[18]&quot;,
+            &quot;3&quot;: &quot;GND&quot;,
+            &quot;4&quot;: &quot;GPIO18&quot;,
+            &quot;5&quot;: &quot;3V3&quot;
+          },
+          &quot;unit&quot;: &quot;pad18_0&quot;
+        }
+      ],
+      &quot;sense&quot;: &quot;GPIO18&quot;
+    }
+  ],
+  &quot;event_classes&quot;: 3,
+  &quot;gpio_scope&quot;: &quot;observed event, data and enable ports; additional unobserved inputs are open&quot;,
+  &quot;input_pins&quot;: [
+    16
+  ],
+  &quot;internal_state_bits&quot;: 32,
+  &quot;known_gpio_count&quot;: 2,
+  &quot;operations&quot;: {
+    &quot;ADD&quot;: 1,
+    &quot;AND&quot;: 3,
+    &quot;OR&quot;: 1
+  },
+  &quot;output_pins&quot;: [
+    18
+  ],
+  &quot;state&quot;: [
+    {
+      &quot;register&quot;: &quot;G_DATA&quot;,
+      &quot;reset&quot;: [
+        &quot;CONST&quot;,
+        0
+      ],
+      &quot;retained_bits&quot;: 32
+    },
+    {
+      &quot;register&quot;: &quot;G_DIR&quot;,
+      &quot;reset&quot;: [
+        &quot;CONST&quot;,
+        262144
+      ],
+      &quot;retained_bits&quot;: 32
+    },
+    {
+      &quot;register&quot;: &quot;S00&quot;,
+      &quot;reset&quot;: [
+        &quot;CONST&quot;,
+        0
+      ],
+      &quot;retained_bits&quot;: 32
+    }
+  ],
+  &quot;storage_scope&quot;: &quot;Retained variable bits of the recovered representation. GPIO publication registers are listed separately. D-expression span includes current input and fixed high bits; native MCU storage includes temporaries.&quot;,
+  &quot;timebase&quot;: null
+}</pre></details><h2>Specialist IC candidates</h2><table><tr><th>Parts</th><th>Packages</th><th>Coverage</th><th>Implementation</th></tr></table><details><summary>SN74HC393 · NO MATCH</summary><pre>[
+  {
+    &quot;available&quot;: [
+      &quot;falling&quot;
+    ],
+    &quot;equal&quot;: false,
+    &quot;parameter&quot;: &quot;active_edge&quot;,
+    &quot;required&quot;: &quot;rising&quot;
+  },
+  {
+    &quot;available&quot;: [
+      &quot;10&quot;,
+      &quot;0110&quot;,
+      &quot;00011110&quot;,
+      &quot;0000000111111110&quot;
+    ],
+    &quot;equal&quot;: false,
+    &quot;parameter&quot;: &quot;cycle&quot;,
+    &quot;required&quot;: &quot;1001&quot;
+  },
+  {
+    &quot;available&quot;: [
+      2,
+      4,
+      8,
+      16
+    ],
+    &quot;equal&quot;: true,
+    &quot;parameter&quot;: &quot;divide_by&quot;,
+    &quot;required&quot;: 4
+  },
+  {
+    &quot;available&quot;: [
+      &quot;1/2&quot;
+    ],
+    &quot;equal&quot;: true,
+    &quot;parameter&quot;: &quot;high_fraction&quot;,
+    &quot;required&quot;: &quot;1/2&quot;
+  },
+  {
+    &quot;available&quot;: [
+      &quot;&quot;
+    ],
+    &quot;equal&quot;: true,
+    &quot;parameter&quot;: &quot;prefix&quot;,
+    &quot;required&quot;: &quot;&quot;
+  },
+  {
+    &quot;available&quot;: [
+      0
+    ],
+    &quot;equal&quot;: true,
+    &quot;parameter&quot;: &quot;reset_output&quot;,
+    &quot;required&quot;: 0
+  }
+]</pre></details><h2>MCU specification comparison</h2><table><tr><th>Product</th><th>CPU / SRAM / internal flash (bytes)</th><th>Assessment</th><th>Implementation and limitations</th></tr><tr><td>RP2040</td><td>Cortex-M0+ / 270336 / 0</td><td>CONDITIONAL</td><td>Allocated peripheral channels<details><summary>Resource and timing checks</summary><pre>{
+  &quot;attempts&quot;: [
+    {
+      &quot;clock_hz&quot;: null,
+      &quot;conditional&quot;: true,
+      &quot;conditions&quot;: &quot;CLKDIV=1 at 12 MHz; hold each synchronized level for at least 3 SM clocks (250 ns); reset at input Low. WAIT reads synchronized GPIO; exclude transitions in the synchronizer aperture. Check the independent BIO polling envelope.&quot;,
+      &quot;configuration_index&quot;: 1,
+      &quot;cycles&quot;: null,
+      &quot;method&quot;: &quot;Allocated peripheral channels&quot;,
+      &quot;performance_basis&quot;: null,
+      &quot;ram_reservation_bytes&quot;: null,
+      &quot;reason&quot;: &quot;Assigned channels or scheduled update equations under the listed operating conditions&quot;,
+      &quot;sample_ceiling_hz&quot;: null,
+      &quot;unassigned&quot;: [],
+      &quot;worker_code_reservation_bytes&quot;: null,
+      &quot;workspace_bytes&quot;: null
+    }
+  ],
+  &quot;gpio_capacity&quot;: 30,
+  &quot;io_mv&quot;: [
+    1800,
+    3300
+  ],
+  &quot;modeled_port_pins&quot;: null,
+  &quot;part&quot;: &quot;RP2040&quot;,
+  &quot;preferred&quot;: 0,
+  &quot;qualification&quot;: &quot;Physical service timing, reset-to-first-operation behavior and electrical performance require separate checks.&quot;,
+  &quot;ram_bytes&quot;: 270336,
+  &quot;reason&quot;: null,
+  &quot;source&quot;: &quot;https://datasheets.raspberrypi.com/rp2040/rp2040-datasheet.pdf&quot;,
+  &quot;specifications&quot;: {
+    &quot;architecture&quot;: &quot;Cortex-M0+&quot;,
+    &quot;cores&quot;: 2,
+    &quot;internal_flash_bytes&quot;: 0,
+    &quot;sram_bytes&quot;: 270336
+  },
+  &quot;status&quot;: &quot;CONDITIONAL&quot;
+}</pre></details></td></tr><tr><td>RP2350A</td><td>Cortex-M33 or Hazard3 / 532480 / 0</td><td>CONDITIONAL</td><td>Allocated peripheral channels<details><summary>Resource and timing checks</summary><pre>{
+  &quot;attempts&quot;: [
+    {
+      &quot;clock_hz&quot;: null,
+      &quot;conditional&quot;: true,
+      &quot;conditions&quot;: &quot;CLKDIV=1 at 12 MHz; hold each synchronized level for at least 3 SM clocks (250 ns); reset at input Low. WAIT reads synchronized GPIO; exclude transitions in the synchronizer aperture. Check the independent BIO polling envelope.&quot;,
+      &quot;configuration_index&quot;: 2,
+      &quot;cycles&quot;: null,
+      &quot;method&quot;: &quot;Allocated peripheral channels&quot;,
+      &quot;performance_basis&quot;: null,
+      &quot;ram_reservation_bytes&quot;: null,
+      &quot;reason&quot;: &quot;Assigned channels or scheduled update equations under the listed operating conditions&quot;,
+      &quot;sample_ceiling_hz&quot;: null,
+      &quot;unassigned&quot;: [],
+      &quot;worker_code_reservation_bytes&quot;: null,
+      &quot;workspace_bytes&quot;: null
+    }
+  ],
+  &quot;gpio_capacity&quot;: 30,
+  &quot;io_mv&quot;: [
+    1800,
+    3300
+  ],
+  &quot;modeled_port_pins&quot;: null,
+  &quot;part&quot;: &quot;RP2350A&quot;,
+  &quot;preferred&quot;: 0,
+  &quot;qualification&quot;: &quot;Physical service timing, reset-to-first-operation behavior and electrical performance require separate checks.&quot;,
+  &quot;ram_bytes&quot;: 532480,
+  &quot;reason&quot;: null,
+  &quot;source&quot;: &quot;https://datasheets.raspberrypi.com/rp2350/rp2350-datasheet.pdf&quot;,
+  &quot;specifications&quot;: {
+    &quot;architecture&quot;: &quot;Cortex-M33 or Hazard3&quot;,
+    &quot;cores&quot;: 2,
+    &quot;internal_flash_bytes&quot;: 0,
+    &quot;sram_bytes&quot;: 532480
+  },
+  &quot;status&quot;: &quot;CONDITIONAL&quot;
+}</pre></details></td></tr><tr><td>ATtiny402</td><td>AVRxt / 256 / 4096</td><td>UNDETERMINED</td><td>See outstanding requirements<details><summary>Resource and timing checks</summary><pre>{
+  &quot;attempts&quot;: [
+    {
+      &quot;clock_hz&quot;: null,
+      &quot;conditional&quot;: false,
+      &quot;conditions&quot;: &quot;Align counter phase to the initialized sample boundary. Proposed clock and mux must be configured before enabling outputs. Pad timing and board clock tolerance require verification.&quot;,
+      &quot;configuration_index&quot;: 3,
+      &quot;cycles&quot;: null,
+      &quot;method&quot;: &quot;Allocated peripheral channels&quot;,
+      &quot;performance_basis&quot;: null,
+      &quot;ram_reservation_bytes&quot;: null,
+      &quot;reason&quot;: &quot;Required behavior or a resource remains unassigned&quot;,
+      &quot;sample_ceiling_hz&quot;: null,
+      &quot;unassigned&quot;: [
+        &quot;F1: no static compare waveform&quot;
+      ],
+      &quot;worker_code_reservation_bytes&quot;: null,
+      &quot;workspace_bytes&quot;: null
+    }
+  ],
+  &quot;gpio_capacity&quot;: 6,
+  &quot;io_mv&quot;: [
+    1800,
+    5500
+  ],
+  &quot;modeled_port_pins&quot;: null,
+  &quot;part&quot;: &quot;ATtiny402&quot;,
+  &quot;preferred&quot;: null,
+  &quot;qualification&quot;: &quot;Physical service timing, reset-to-first-operation behavior and electrical performance require separate checks.&quot;,
+  &quot;ram_bytes&quot;: 256,
+  &quot;reason&quot;: null,
+  &quot;source&quot;: &quot;https://www.microchip.com/en-us/product/attiny402&quot;,
+  &quot;specifications&quot;: {
+    &quot;architecture&quot;: &quot;AVRxt&quot;,
+    &quot;cores&quot;: 1,
+    &quot;internal_flash_bytes&quot;: 4096,
+    &quot;sram_bytes&quot;: 256
+  },
+  &quot;status&quot;: &quot;UNDETERMINED&quot;
+}</pre></details></td></tr><tr><td>AVR32DA28</td><td>AVRxt / 4096 / 32768</td><td>UNDETERMINED</td><td>See outstanding requirements<details><summary>Resource and timing checks</summary><pre>{
+  &quot;attempts&quot;: [
+    {
+      &quot;clock_hz&quot;: null,
+      &quot;conditional&quot;: false,
+      &quot;conditions&quot;: &quot;Align counter phase to the initialized sample boundary. Proposed clock and mux must be configured before enabling outputs. Pad timing and board clock tolerance require verification.&quot;,
+      &quot;configuration_index&quot;: 4,
+      &quot;cycles&quot;: null,
+      &quot;method&quot;: &quot;Allocated peripheral channels&quot;,
+      &quot;performance_basis&quot;: null,
+      &quot;ram_reservation_bytes&quot;: null,
+      &quot;reason&quot;: &quot;Required behavior or a resource remains unassigned&quot;,
+      &quot;sample_ceiling_hz&quot;: null,
+      &quot;unassigned&quot;: [
+        &quot;F1: no static compare waveform&quot;
+      ],
+      &quot;worker_code_reservation_bytes&quot;: null,
+      &quot;workspace_bytes&quot;: null
+    }
+  ],
+  &quot;gpio_capacity&quot;: null,
+  &quot;io_mv&quot;: [
+    1800,
+    5500
+  ],
+  &quot;modeled_port_pins&quot;: [
+    22,
+    23,
+    24,
+    25,
+    26,
+    27,
+    28,
+    1
+  ],
+  &quot;part&quot;: &quot;AVR32DA28&quot;,
+  &quot;preferred&quot;: null,
+  &quot;qualification&quot;: &quot;Physical service timing, reset-to-first-operation behavior and electrical performance require separate checks.&quot;,
+  &quot;ram_bytes&quot;: 4096,
+  &quot;reason&quot;: null,
+  &quot;source&quot;: &quot;https://www.microchip.com/en-us/product/avr32da28&quot;,
+  &quot;specifications&quot;: {
+    &quot;architecture&quot;: &quot;AVRxt&quot;,
+    &quot;cores&quot;: 1,
+    &quot;internal_flash_bytes&quot;: 32768,
+    &quot;sram_bytes&quot;: 4096
+  },
+  &quot;status&quot;: &quot;UNDETERMINED&quot;
+}</pre></details></td></tr><tr><td>STM32G031K8</td><td>Cortex-M0+ / 8192 / 65536</td><td>UNDETERMINED</td><td>See outstanding requirements<details><summary>Resource and timing checks</summary><pre>{
+  &quot;attempts&quot;: [
+    {
+      &quot;clock_hz&quot;: null,
+      &quot;conditional&quot;: false,
+      &quot;conditions&quot;: &quot;Align counter phase to the initialized sample boundary. Proposed clock and mux must be configured before enabling outputs. Pad timing and board clock tolerance require verification.&quot;,
+      &quot;configuration_index&quot;: 5,
+      &quot;cycles&quot;: null,
+      &quot;method&quot;: &quot;Allocated peripheral channels&quot;,
+      &quot;performance_basis&quot;: null,
+      &quot;ram_reservation_bytes&quot;: null,
+      &quot;reason&quot;: &quot;Required behavior or a resource remains unassigned&quot;,
+      &quot;sample_ceiling_hz&quot;: null,
+      &quot;unassigned&quot;: [
+        &quot;F1: no static compare waveform&quot;
+      ],
+      &quot;worker_code_reservation_bytes&quot;: null,
+      &quot;workspace_bytes&quot;: null
+    }
+  ],
+  &quot;gpio_capacity&quot;: null,
+  &quot;io_mv&quot;: [
+    1700,
+    3600
+  ],
+  &quot;modeled_port_pins&quot;: [
+    7,
+    8,
+    9,
+    10,
+    11,
+    12,
+    13,
+    14
+  ],
+  &quot;part&quot;: &quot;STM32G031K8&quot;,
+  &quot;preferred&quot;: null,
+  &quot;qualification&quot;: &quot;Physical service timing, reset-to-first-operation behavior and electrical performance require separate checks.&quot;,
+  &quot;ram_bytes&quot;: 8192,
+  &quot;reason&quot;: null,
+  &quot;source&quot;: &quot;https://www.st.com/en/microcontrollers-microprocessors/stm32g031k8.html&quot;,
+  &quot;specifications&quot;: {
+    &quot;architecture&quot;: &quot;Cortex-M0+&quot;,
+    &quot;cores&quot;: 1,
+    &quot;internal_flash_bytes&quot;: 65536,
+    &quot;sram_bytes&quot;: 8192
+  },
+  &quot;status&quot;: &quot;UNDETERMINED&quot;
+}</pre></details></td></tr></table><h2>FPGA and ASIC implementation</h2><pre>{
+  &quot;command&quot;: &quot;bio2rtl deploy program.dis -o build/deployment&quot;,
+  &quot;recorded_result&quot;: {
+    &quot;bitstream_sha256&quot;: &quot;c524a9ef555e70cb37d80c82000680ebd9602908258c2490dfec3738afb57f9b&quot;,
+    &quot;board&quot;: &quot;ulx3s-85&quot;,
+    &quot;configuration_sha256&quot;: &quot;9dd916fdfca3f99f6d6ec5ad4fcb1383ec6def0d3a33e4a716636a399ce2c99a&quot;,
+    &quot;core_area_um2&quot;: 42862.22,
+    &quot;machine_sha256&quot;: &quot;df0f0399b3d4580861a1b88b9827ed78f4092cda5faa9608635904049efc0d79&quot;,
+    &quot;portable_proof&quot;: &quot;PASS&quot;,
+    &quot;scope&quot;: &quot;Historical build using the specified project configuration. Machine identity identifies this observation only.&quot;,
+    &quot;synthesis_cells&quot;: {
+      &quot;$_TBUF_&quot;: 1,
+      &quot;$scopeinfo&quot;: 1,
+      &quot;DCCA&quot;: 1,
+      &quot;LUT4&quot;: 3,
+      &quot;TRELLIS_FF&quot;: 3
+    },
+    &quot;tr1um_core_cells&quot;: 12
+  },
+  &quot;scope&quot;: &quot;Generate portable RTL and evaluate FPGA or TR-1um mappings using a matching hardware contract.&quot;
+}</pre><h2>Discrete IC mapping</h2><p>Coverage and timing evidence, then package count and installed SRAM. SRAM is a size indicator only; compare different architectures using the per-implementation throughput.</p><details><summary> · Functional channels · partial or unverified coverage</summary><pre>[]</pre><details><summary>Resources, timing, external parts and uncovered requirements</summary><pre>{
+  &quot;assessment&quot;: {
+    &quot;electrical&quot;: &quot;NOT_TESTED&quot;,
+    &quot;initialized_output_coverage&quot;: false,
+    &quot;period_setting&quot;: &quot;See frequency_selection.configured_source for the exact divider test&quot;,
+    &quot;resources_assigned&quot;: false,
+    &quot;sampled_semantics&quot;: false,
+    &quot;semantic_scope&quot;: &quot;Recovered digital event relation&quot;,
+    &quot;startup&quot;: &quot;UNVERIFIED&quot;,
+    &quot;throughput_screen_eligible&quot;: false
+  },
+  &quot;assignments&quot;: [],
+  &quot;chip_count&quot;: 0,
+  &quot;conditions&quot;: &quot;Compare initialized observations under each assignment&#39;s input, publication and timing conditions. Verify pad settling and output loading.&quot;,
+  &quot;decision_scope&quot;: &quot;This configuration and these modeled modes only&quot;,
+  &quot;devices&quot;: {},
+  &quot;qualification&quot;: &quot;NOT_TESTED&quot;,
+  &quot;status&quot;: &quot;UNSUPPORTED&quot;,
+  &quot;unassigned&quot;: [
+    &quot;F1: no compatible fixed-function channel or timebase&quot;
+  ]
+}</pre></details></details><h2>Compatible microcontrollers</h2><p>Coverage and timing evidence, then package count and installed SRAM. SRAM is a size indicator only; compare different architectures using the per-implementation throughput.</p><details><summary>RP2040 × 1 · Functional channels · open timing</summary><pre>[
+  {
+    &quot;block&quot;: 0,
+    &quot;cpu_interventions_after_start&quot;: 0,
+    &quot;dma_channels&quot;: 0,
+    &quot;entry_label&quot;: &quot;start&quot;,
+    &quot;fifo_words&quot;: 0,
+    &quot;function&quot;: &quot;F1&quot;,
+    &quot;initial_output_word&quot;: 0,
+    &quot;initialize_X_to&quot;: 4294967295,
+    &quot;input_base_and_jmp_pin&quot;: 0,
+    &quot;input_gpio&quot;: 0,
+    &quot;out_and_set_base&quot;: 1,
+    &quot;outputs_bio_to_gpio&quot;: {
+      &quot;18&quot;: 1
+    },
+    &quot;program&quot;: &quot;.program edge_sequence\nstart:\n.wrap_target\nwait 0 pin 0\nwait 1 pin 0\nset pins, 1\nwait 0 pin 0\nwait 1 pin 0\nset pins, 0\nwait 0 pin 0\nwait 1 pin 0\nset pins, 0\nwait 0 pin 0\nwait 1 pin 0\nset pins, 1\n.wrap\n&quot;,
+    &quot;program_offset&quot;: 0,
+    &quot;shift_control&quot;: &quot;IN_SHIFTDIR=left, AUTOPUSH=0, initialize ISR=Y=0&quot;,
+    &quot;sm&quot;: 0,
+    &quot;words&quot;: 12
+  }
+]</pre><details><summary>Installed MCU resources</summary><pre>[
+  {
+    &quot;class&quot;: &quot;MCU-PIO&quot;,
+    &quot;io_mv&quot;: [
+      1800,
+      3300
+    ],
+    &quot;max_gpio&quot;: 30,
+    &quot;model&quot;: &quot;pio&quot;,
+    &quot;modeled_gpio_port_pins&quot;: null,
+    &quot;part&quot;: &quot;RP2040&quot;,
+    &quot;silicon&quot;: {
+      &quot;architecture&quot;: &quot;Cortex-M0+&quot;,
+      &quot;cores&quot;: 2,
+      &quot;internal_flash_bytes&quot;: 0,
+      &quot;sram_bytes&quot;: 270336
+    },
+    &quot;source&quot;: &quot;https://datasheets.raspberrypi.com/rp2040/rp2040-datasheet.pdf&quot;,
+    &quot;target_bus&quot;: {
+      &quot;address_bits&quot;: 7,
+      &quot;pin_route&quot;: &quot;GP0 (SDA), GP1 (SCL)&quot;,
+      &quot;protocol&quot;: &quot;i2c_target&quot;,
+      &quot;source&quot;: &quot;https://datasheets.raspberrypi.com/rp2040/rp2040-datasheet.pdf&quot;,
+      &quot;unit&quot;: &quot;I2C0&quot;
+    }
+  }
+]</pre></details><details><summary>Resources, timing, external parts and uncovered requirements</summary><pre>{
+  &quot;assessment&quot;: {
+    &quot;electrical&quot;: &quot;NOT_TESTED&quot;,
+    &quot;initialized_output_coverage&quot;: true,
+    &quot;period_setting&quot;: &quot;See frequency_selection.configured_source for the exact divider test&quot;,
+    &quot;resources_assigned&quot;: true,
+    &quot;sampled_semantics&quot;: false,
+    &quot;semantic_scope&quot;: &quot;Recovered digital event relation&quot;,
+    &quot;startup&quot;: &quot;UNVERIFIED&quot;,
+    &quot;throughput_screen_eligible&quot;: false
+  },
+  &quot;assignments&quot;: [
+    {
+      &quot;block&quot;: 0,
+      &quot;cpu_interventions_after_start&quot;: 0,
+      &quot;dma_channels&quot;: 0,
+      &quot;entry_label&quot;: &quot;start&quot;,
+      &quot;fifo_words&quot;: 0,
+      &quot;function&quot;: &quot;F1&quot;,
+      &quot;initial_output_word&quot;: 0,
+      &quot;initialize_X_to&quot;: 4294967295,
+      &quot;input_base_and_jmp_pin&quot;: 0,
+      &quot;input_gpio&quot;: 0,
+      &quot;out_and_set_base&quot;: 1,
+      &quot;outputs_bio_to_gpio&quot;: {
+        &quot;18&quot;: 1
+      },
+      &quot;program&quot;: &quot;.program edge_sequence\nstart:\n.wrap_target\nwait 0 pin 0\nwait 1 pin 0\nset pins, 1\nwait 0 pin 0\nwait 1 pin 0\nset pins, 0\nwait 0 pin 0\nwait 1 pin 0\nset pins, 0\nwait 0 pin 0\nwait 1 pin 0\nset pins, 1\n.wrap\n&quot;,
+      &quot;program_offset&quot;: 0,
+      &quot;shift_control&quot;: &quot;IN_SHIFTDIR=left, AUTOPUSH=0, initialize ISR=Y=0&quot;,
+      &quot;sm&quot;: 0,
+      &quot;words&quot;: 12
+    }
+  ],
+  &quot;block_words_available&quot;: 32,
+  &quot;block_words_used&quot;: 12,
+  &quot;chip_count&quot;: 1,
+  &quot;clk_sys_hz_proposed&quot;: 12000000,
+  &quot;conditions&quot;: &quot;CLKDIV=1 at 12 MHz; hold each synchronized level for at least 3 SM clocks (250 ns); reset at input Low. WAIT reads synchronized GPIO; exclude transitions in the synchronizer aperture. Check the independent BIO polling envelope.&quot;,
+  &quot;decision_scope&quot;: &quot;This configuration and these modeled modes only&quot;,
+  &quot;devices&quot;: {
+    &quot;RP2040&quot;: 1
+  },
+  &quot;mismatch&quot;: null,
+  &quot;production_bom_requirements&quot;: {
+    &quot;parts&quot;: {
+      &quot;ABM8-272-T3&quot;: 1,
+      &quot;CL05A105KO5NNNC&quot;: 2,
+      &quot;CL05B104KO5NNNC&quot;: 10,
+      &quot;GRM1555C1H150JA01D&quot;: 2,
+      &quot;RC0402FR-071KL&quot;: 1,
+      &quot;W25Q128JVSIQ TR&quot;: 1
+    },
+    &quot;scope&quot;: &quot;Primary QSPI directly wired, populated 16 MiB reference flash, SWD-programmed, regulated 3.3 V input; crystal network and MCU/flash supply passives included. No USB connector or BOOTSEL switch. Board, assembly, taxes, handling and shipping excluded.&quot;,
+    &quot;silicon_quote_note&quot;: &quot;Listed cut-tape tier from one unit applies at 100; next published break is the 3400-unit reel&quot;,
+    &quot;source&quot;: &quot;https://datasheets.raspberrypi.com/rp2040/hardware-design-with-rp2040.pdf&quot;
+  },
+  &quot;qualification&quot;: &quot;NOT_TESTED&quot;,
+  &quot;remaining_gpio&quot;: 28,
+  &quot;remaining_sm_in_block&quot;: 3,
+  &quot;required_clkdiv&quot;: null,
+  &quot;sample_frame_cycles&quot;: null,
+  &quot;status&quot;: &quot;CONDITIONAL MATCH&quot;,
+  &quot;sys_clock_setup&quot;: &quot;Select 12 MHz crystal clock&quot;,
+  &quot;unassigned&quot;: [],
+  &quot;uniform_sample_rate_hz&quot;: null,
+  &quot;unused_blocks&quot;: 1
+}</pre></details></details><details><summary>RP2350A × 1 · Functional channels · open timing</summary><pre>[
+  {
+    &quot;block&quot;: 0,
+    &quot;cpu_interventions_after_start&quot;: 0,
+    &quot;dma_channels&quot;: 0,
+    &quot;entry_label&quot;: &quot;start&quot;,
+    &quot;fifo_words&quot;: 0,
+    &quot;function&quot;: &quot;F1&quot;,
+    &quot;initial_output_word&quot;: 0,
+    &quot;initialize_X_to&quot;: 4294967295,
+    &quot;input_base_and_jmp_pin&quot;: 0,
+    &quot;input_gpio&quot;: 0,
+    &quot;out_and_set_base&quot;: 1,
+    &quot;outputs_bio_to_gpio&quot;: {
+      &quot;18&quot;: 1
+    },
+    &quot;program&quot;: &quot;.program edge_sequence\nstart:\n.wrap_target\nwait 0 pin 0\nwait 1 pin 0\nset pins, 1\nwait 0 pin 0\nwait 1 pin 0\nset pins, 0\nwait 0 pin 0\nwait 1 pin 0\nset pins, 0\nwait 0 pin 0\nwait 1 pin 0\nset pins, 1\n.wrap\n&quot;,
+    &quot;program_offset&quot;: 0,
+    &quot;shift_control&quot;: &quot;IN_SHIFTDIR=left, AUTOPUSH=0, initialize ISR=Y=0&quot;,
+    &quot;sm&quot;: 0,
+    &quot;words&quot;: 12
+  }
+]</pre><details><summary>Installed MCU resources</summary><pre>[
+  {
+    &quot;class&quot;: &quot;MCU-PIO&quot;,
+    &quot;io_mv&quot;: [
+      1800,
+      3300
+    ],
+    &quot;max_gpio&quot;: 30,
+    &quot;model&quot;: &quot;pio&quot;,
+    &quot;modeled_gpio_port_pins&quot;: null,
+    &quot;part&quot;: &quot;RP2350A&quot;,
+    &quot;silicon&quot;: {
+      &quot;architecture&quot;: &quot;Cortex-M33 or Hazard3&quot;,
+      &quot;cores&quot;: 2,
+      &quot;internal_flash_bytes&quot;: 0,
+      &quot;sram_bytes&quot;: 532480
+    },
+    &quot;source&quot;: &quot;https://datasheets.raspberrypi.com/rp2350/rp2350-datasheet.pdf&quot;,
+    &quot;target_bus&quot;: {
+      &quot;address_bits&quot;: 7,
+      &quot;pin_route&quot;: &quot;GP0 (SDA), GP1 (SCL)&quot;,
+      &quot;protocol&quot;: &quot;i2c_target&quot;,
+      &quot;source&quot;: &quot;https://datasheets.raspberrypi.com/rp2350/rp2350-datasheet.pdf&quot;,
+      &quot;unit&quot;: &quot;I2C0&quot;
+    }
+  }
+]</pre></details><details><summary>Resources, timing, external parts and uncovered requirements</summary><pre>{
+  &quot;assessment&quot;: {
+    &quot;electrical&quot;: &quot;NOT_TESTED&quot;,
+    &quot;initialized_output_coverage&quot;: true,
+    &quot;period_setting&quot;: &quot;See frequency_selection.configured_source for the exact divider test&quot;,
+    &quot;resources_assigned&quot;: true,
+    &quot;sampled_semantics&quot;: false,
+    &quot;semantic_scope&quot;: &quot;Recovered digital event relation&quot;,
+    &quot;startup&quot;: &quot;UNVERIFIED&quot;,
+    &quot;throughput_screen_eligible&quot;: false
+  },
+  &quot;assignments&quot;: [
+    {
+      &quot;block&quot;: 0,
+      &quot;cpu_interventions_after_start&quot;: 0,
+      &quot;dma_channels&quot;: 0,
+      &quot;entry_label&quot;: &quot;start&quot;,
+      &quot;fifo_words&quot;: 0,
+      &quot;function&quot;: &quot;F1&quot;,
+      &quot;initial_output_word&quot;: 0,
+      &quot;initialize_X_to&quot;: 4294967295,
+      &quot;input_base_and_jmp_pin&quot;: 0,
+      &quot;input_gpio&quot;: 0,
+      &quot;out_and_set_base&quot;: 1,
+      &quot;outputs_bio_to_gpio&quot;: {
+        &quot;18&quot;: 1
+      },
+      &quot;program&quot;: &quot;.program edge_sequence\nstart:\n.wrap_target\nwait 0 pin 0\nwait 1 pin 0\nset pins, 1\nwait 0 pin 0\nwait 1 pin 0\nset pins, 0\nwait 0 pin 0\nwait 1 pin 0\nset pins, 0\nwait 0 pin 0\nwait 1 pin 0\nset pins, 1\n.wrap\n&quot;,
+      &quot;program_offset&quot;: 0,
+      &quot;shift_control&quot;: &quot;IN_SHIFTDIR=left, AUTOPUSH=0, initialize ISR=Y=0&quot;,
+      &quot;sm&quot;: 0,
+      &quot;words&quot;: 12
+    }
+  ],
+  &quot;block_words_available&quot;: 32,
+  &quot;block_words_used&quot;: 12,
+  &quot;chip_count&quot;: 1,
+  &quot;clk_sys_hz_proposed&quot;: 12000000,
+  &quot;conditions&quot;: &quot;CLKDIV=1 at 12 MHz; hold each synchronized level for at least 3 SM clocks (250 ns); reset at input Low. WAIT reads synchronized GPIO; exclude transitions in the synchronizer aperture. Check the independent BIO polling envelope.&quot;,
+  &quot;decision_scope&quot;: &quot;This configuration and these modeled modes only&quot;,
+  &quot;devices&quot;: {
+    &quot;RP2350A&quot;: 1
+  },
+  &quot;mismatch&quot;: null,
+  &quot;production_bom_requirements&quot;: {
+    &quot;parts&quot;: {
+      &quot;ABM8-272-T3&quot;: 1,
+      &quot;AOTA-B201610S3R3-101-T&quot;: 1,
+      &quot;CL05B104KO5NNNC&quot;: 11,
+      &quot;GRM1555C1H150JA01D&quot;: 2,
+      &quot;GRM155R60J475ME47D&quot;: 3,
+      &quot;RC0402FR-071KL&quot;: 1,
+      &quot;RC0402FR-0733RL&quot;: 1,
+      &quot;W25Q128JVSIQ TR&quot;: 1
+    },
+    &quot;scope&quot;: &quot;Primary QSPI directly wired, populated 16 MiB reference flash, SWD-programmed, regulated 3.3 V input; crystal network and MCU/flash supply passives included. No USB connector or BOOTSEL switch. Board, assembly, taxes, handling and shipping excluded.&quot;,
+    &quot;source&quot;: &quot;https://datasheets.raspberrypi.com/rp2350/hardware-design-with-rp2350.pdf&quot;
+  },
+  &quot;qualification&quot;: &quot;NOT_TESTED&quot;,
+  &quot;remaining_gpio&quot;: 28,
+  &quot;remaining_sm_in_block&quot;: 3,
+  &quot;required_clkdiv&quot;: null,
+  &quot;sample_frame_cycles&quot;: null,
+  &quot;status&quot;: &quot;CONDITIONAL MATCH&quot;,
+  &quot;sys_clock_setup&quot;: &quot;Select 12 MHz crystal clock&quot;,
+  &quot;unassigned&quot;: [],
+  &quot;uniform_sample_rate_hz&quot;: null,
+  &quot;unused_blocks&quot;: 2
+}</pre></details></details><details><summary>ATtiny402 × 1 · Functional channels · partial or unverified coverage</summary><pre>[]</pre><details><summary>Installed MCU resources</summary><pre>[
+  {
+    &quot;class&quot;: &quot;MCU&quot;,
+    &quot;io_mv&quot;: [
+      1800,
+      5500
+    ],
+    &quot;max_gpio&quot;: 6,
+    &quot;model&quot;: null,
+    &quot;modeled_gpio_port_pins&quot;: null,
+    &quot;part&quot;: &quot;ATtiny402&quot;,
+    &quot;silicon&quot;: {
+      &quot;architecture&quot;: &quot;AVRxt&quot;,
+      &quot;cores&quot;: 1,
+      &quot;internal_flash_bytes&quot;: 4096,
+      &quot;sram_bytes&quot;: 256
+    },
+    &quot;source&quot;: &quot;https://www.microchip.com/en-us/product/attiny402&quot;,
+    &quot;target_bus&quot;: null
+  }
+]</pre></details><details><summary>Resources, timing, external parts and uncovered requirements</summary><pre>{
+  &quot;assessment&quot;: {
+    &quot;electrical&quot;: &quot;NOT_TESTED&quot;,
+    &quot;initialized_output_coverage&quot;: false,
+    &quot;period_setting&quot;: &quot;See frequency_selection.configured_source for the exact divider test&quot;,
+    &quot;resources_assigned&quot;: false,
+    &quot;sampled_semantics&quot;: false,
+    &quot;semantic_scope&quot;: &quot;Recovered digital event relation&quot;,
+    &quot;startup&quot;: &quot;UNVERIFIED&quot;,
+    &quot;throughput_screen_eligible&quot;: false
+  },
+  &quot;assignments&quot;: [],
+  &quot;chip_count&quot;: 1,
+  &quot;clock_setup&quot;: &quot;Select CLK_PER = 1 MHz and DIV1, verify the board oscillator&quot;,
+  &quot;conditions&quot;: &quot;Align counter phase to the initialized sample boundary. Proposed clock and mux must be configured before enabling outputs. Pad timing and board clock tolerance require verification.&quot;,
+  &quot;decision_scope&quot;: &quot;This configuration and these modeled modes only&quot;,
+  &quot;devices&quot;: {
+    &quot;ATtiny402&quot;: 1
+  },
+  &quot;qualification&quot;: &quot;NOT_TESTED&quot;,
+  &quot;remaining_modeled_channels&quot;: 1,
+  &quot;source&quot;: &quot;https://ww1.microchip.com/downloads/en/DeviceDoc/ATtiny202-204-402-404-406-DataSheet-DS40002318A.pdf&quot;,
+  &quot;status&quot;: &quot;UNSUPPORTED&quot;,
+  &quot;timer_tick_hz_proposed&quot;: 1000000,
+  &quot;timer_ticks_per_sample&quot;: 1,
+  &quot;unassigned&quot;: [
+    &quot;F1: no static compare waveform&quot;
+  ]
+}</pre></details></details><details><summary>AVR32DA28 × 1 · Functional channels · partial or unverified coverage</summary><pre>[]</pre><details><summary>Installed MCU resources</summary><pre>[
+  {
+    &quot;class&quot;: &quot;MCU&quot;,
+    &quot;io_mv&quot;: [
+      1800,
+      5500
+    ],
+    &quot;max_gpio&quot;: null,
+    &quot;model&quot;: null,
+    &quot;modeled_gpio_port_pins&quot;: [
+      22,
+      23,
+      24,
+      25,
+      26,
+      27,
+      28,
+      1
+    ],
+    &quot;part&quot;: &quot;AVR32DA28&quot;,
+    &quot;silicon&quot;: {
+      &quot;architecture&quot;: &quot;AVRxt&quot;,
+      &quot;cores&quot;: 1,
+      &quot;internal_flash_bytes&quot;: 32768,
+      &quot;sram_bytes&quot;: 4096
+    },
+    &quot;source&quot;: &quot;https://www.microchip.com/en-us/product/avr32da28&quot;,
+    &quot;target_bus&quot;: {
+      &quot;address_bits&quot;: 7,
+      &quot;pin_route&quot;: &quot;PA2 (SDA), PA3 (SCL)&quot;,
+      &quot;protocol&quot;: &quot;i2c_target&quot;,
+      &quot;source&quot;: &quot;https://www.microchip.com/en-us/product/AVR32DA28&quot;,
+      &quot;unit&quot;: &quot;TWI0&quot;
+    }
+  }
+]</pre></details><details><summary>Resources, timing, external parts and uncovered requirements</summary><pre>{
+  &quot;assessment&quot;: {
+    &quot;electrical&quot;: &quot;NOT_TESTED&quot;,
+    &quot;initialized_output_coverage&quot;: false,
+    &quot;period_setting&quot;: &quot;See frequency_selection.configured_source for the exact divider test&quot;,
+    &quot;resources_assigned&quot;: false,
+    &quot;sampled_semantics&quot;: false,
+    &quot;semantic_scope&quot;: &quot;Recovered digital event relation&quot;,
+    &quot;startup&quot;: &quot;UNVERIFIED&quot;,
+    &quot;throughput_screen_eligible&quot;: false
+  },
+  &quot;assignments&quot;: [],
+  &quot;chip_count&quot;: 1,
+  &quot;clock_setup&quot;: &quot;Set CLK_PER to 1 MHz, timer DIV1&quot;,
+  &quot;conditions&quot;: &quot;Align counter phase to the initialized sample boundary. Proposed clock and mux must be configured before enabling outputs. Pad timing and board clock tolerance require verification.&quot;,
+  &quot;decision_scope&quot;: &quot;This configuration and these modeled modes only&quot;,
+  &quot;devices&quot;: {
+    &quot;AVR32DA28&quot;: 1
+  },
+  &quot;qualification&quot;: &quot;NOT_TESTED&quot;,
+  &quot;remaining_modeled_channels&quot;: 3,
+  &quot;source&quot;: &quot;https://onlinedocs.microchip.com/oxy/GUID-16F5E27A-59F0-45F6-A80B-11D134E7327C-en-US-16/GUID-A7F733C9-DB47-4648-90B3-75618ED282E0.html&quot;,
+  &quot;status&quot;: &quot;UNSUPPORTED&quot;,
+  &quot;timer_tick_hz_proposed&quot;: 1000000,
+  &quot;timer_ticks_per_sample&quot;: 1,
+  &quot;unassigned&quot;: [
+    &quot;F1: no static compare waveform&quot;
+  ]
+}</pre></details></details><details><summary>STM32G031K8 × 1 · Functional channels · partial or unverified coverage</summary><pre>[]</pre><details><summary>Installed MCU resources</summary><pre>[
+  {
+    &quot;class&quot;: &quot;MCU&quot;,
+    &quot;io_mv&quot;: [
+      1700,
+      3600
+    ],
+    &quot;max_gpio&quot;: null,
+    &quot;model&quot;: null,
+    &quot;modeled_gpio_port_pins&quot;: [
+      7,
+      8,
+      9,
+      10,
+      11,
+      12,
+      13,
+      14
+    ],
+    &quot;part&quot;: &quot;STM32G031K8&quot;,
+    &quot;silicon&quot;: {
+      &quot;architecture&quot;: &quot;Cortex-M0+&quot;,
+      &quot;cores&quot;: 1,
+      &quot;internal_flash_bytes&quot;: 65536,
+      &quot;sram_bytes&quot;: 8192
+    },
+    &quot;source&quot;: &quot;https://www.st.com/en/microcontrollers-microprocessors/stm32g031k8.html&quot;,
+    &quot;target_bus&quot;: {
+      &quot;address_bits&quot;: 7,
+      &quot;pin_route&quot;: &quot;PB7 (SDA), PB6 (SCL)&quot;,
+      &quot;protocol&quot;: &quot;i2c_target&quot;,
+      &quot;source&quot;: &quot;https://www.st.com/resource/en/datasheet/stm32g031k8.pdf&quot;,
+      &quot;unit&quot;: &quot;I2C1&quot;
+    }
+  }
+]</pre></details><details><summary>Resources, timing, external parts and uncovered requirements</summary><pre>{
+  &quot;assessment&quot;: {
+    &quot;electrical&quot;: &quot;NOT_TESTED&quot;,
+    &quot;initialized_output_coverage&quot;: false,
+    &quot;period_setting&quot;: &quot;See frequency_selection.configured_source for the exact divider test&quot;,
+    &quot;resources_assigned&quot;: false,
+    &quot;sampled_semantics&quot;: false,
+    &quot;semantic_scope&quot;: &quot;Recovered digital event relation&quot;,
+    &quot;startup&quot;: &quot;UNVERIFIED&quot;,
+    &quot;throughput_screen_eligible&quot;: false
+  },
+  &quot;assignments&quot;: [],
+  &quot;chip_count&quot;: 1,
+  &quot;clock_setup&quot;: &quot;Select a 16 MHz TIM3 kernel clock; PSC=15 and issue update before launch&quot;,
+  &quot;conditions&quot;: &quot;Align counter phase to the initialized sample boundary. Proposed clock and mux must be configured before enabling outputs. Pad timing and board clock tolerance require verification.&quot;,
+  &quot;decision_scope&quot;: &quot;This configuration and these modeled modes only&quot;,
+  &quot;devices&quot;: {
+    &quot;STM32G031K8&quot;: 1
+  },
+  &quot;qualification&quot;: &quot;NOT_TESTED&quot;,
+  &quot;remaining_modeled_channels&quot;: 2,
+  &quot;source&quot;: &quot;https://www.st.com/resource/en/datasheet/stm32g031k8.pdf&quot;,
+  &quot;status&quot;: &quot;UNSUPPORTED&quot;,
+  &quot;timer_tick_hz_proposed&quot;: 1000000,
+  &quot;timer_ticks_per_sample&quot;: 1,
+  &quot;unassigned&quot;: [
+    &quot;F1: no static compare waveform&quot;
+  ]
+}</pre></details></details><h3>Operating frequency bands</h3><p>Eligible placements must also satisfy the discrete timer setting, phase and pin conditions.</p><p>1–∞ samples/s · No modeled operating point</p>
+<details><summary>Exact settings and model conditions</summary><pre>{
+  &quot;bands&quot;: [
+    {
+      &quot;bio_clock_hz_at_integer_sample_rates&quot;: null,
+      &quot;objectives&quot;: {
+        &quot;autonomous&quot;: [],
+        &quot;closest_modeled_publication&quot;: [],
+        &quot;eligible&quot;: [],
+        &quot;fastest&quot;: [],
+        &quot;fewest_ics&quot;: [],
+        &quot;fewest_ics_count&quot;: null
+      },
+      &quot;resistor_retuning&quot;: [],
+      &quot;sample_hz_max&quot;: null,
+      &quot;sample_hz_min&quot;: 1
+    }
+  ],
+  &quot;configured_sample_period_seconds&quot;: null,
+  &quot;configured_settings&quot;: [],
+  &quot;configured_source&quot;: null,
+  &quot;quantum_clocks&quot;: null,
+  &quot;resistor_tuning_families&quot;: [],
+  &quot;scope&quot;: &quot;Integer requested samples/s. Each band lists candidates subject to their exact setting formula. At a known source period the timer divisor is checked exactly. Check initial phase, source retirement, input aperture, output skew and tolerance separately. All rates are models; board qualification is NOT_TESTED.&quot;,
+  &quot;settings&quot;: [],
+  &quot;source_clock_rule&quot;: &quot;For a single sample per integer Quantum, BIO clock = Q times sample rate. With unknown Q this relation is symbolic.&quot;,
+  &quot;source_startup_discrepancy&quot;: false,
+  &quot;timebase_in_scope&quot;: false
+}</pre></details><h2>Timing and verification</h2><h3>Machine observation boundary</h3><pre>{
+  &quot;observation&quot;: null,
+  &quot;retirement_events&quot;: null,
+  &quot;sample_read_pc&quot;: null,
+  &quot;wait_pc&quot;: null
+}</pre><h3>Mapping equivalence scope</h3><pre>&quot;One wiring representative per permutation of independent, identical sampled counter contracts; part counts and lane capacity are preserved.&quot;</pre><h3>Source and startup</h3><pre>{
+  &quot;all_outputs_recognized&quot;: true,
+  &quot;fixture_conditions&quot;: null,
+  &quot;historical_quantum_relation&quot;: null,
+  &quot;sample_contract_applicable&quot;: false,
+  &quot;sample_entry&quot;: null,
+  &quot;sampled_semantics_available&quot;: false,
+  &quot;semantic_scope&quot;: &quot;Recovered digital event relation&quot;,
+  &quot;startup&quot;: &quot;UNVERIFIED&quot;,
+  &quot;strict_pin_timing&quot;: &quot;UNVERIFIED&quot;
+}</pre><h3>Unresolved behavior</h3><pre>[]</pre><h3>Direct part comparisons</h3><pre>[
+  {
+    &quot;compared&quot;: [
+      {
+        &quot;available&quot;: [
+          &quot;falling&quot;
+        ],
+        &quot;equal&quot;: false,
+        &quot;parameter&quot;: &quot;active_edge&quot;,
+        &quot;required&quot;: &quot;rising&quot;
+      },
+      {
+        &quot;available&quot;: [
+          &quot;10&quot;,
+          &quot;0110&quot;,
+          &quot;00011110&quot;,
+          &quot;0000000111111110&quot;
+        ],
+        &quot;equal&quot;: false,
+        &quot;parameter&quot;: &quot;cycle&quot;,
+        &quot;required&quot;: &quot;1001&quot;
+      },
+      {
+        &quot;available&quot;: [
+          2,
+          4,
+          8,
+          16
+        ],
+        &quot;equal&quot;: true,
+        &quot;parameter&quot;: &quot;divide_by&quot;,
+        &quot;required&quot;: 4
+      },
+      {
+        &quot;available&quot;: [
+          &quot;1/2&quot;
+        ],
+        &quot;equal&quot;: true,
+        &quot;parameter&quot;: &quot;high_fraction&quot;,
+        &quot;required&quot;: &quot;1/2&quot;
+      },
+      {
+        &quot;available&quot;: [
+          &quot;&quot;
+        ],
+        &quot;equal&quot;: true,
+        &quot;parameter&quot;: &quot;prefix&quot;,
+        &quot;required&quot;: &quot;&quot;
+      },
+      {
+        &quot;available&quot;: [
+          0
+        ],
+        &quot;equal&quot;: true,
+        &quot;parameter&quot;: &quot;reset_output&quot;,
+        &quot;required&quot;: 0
+      }
+    ],
+    &quot;function&quot;: &quot;F1&quot;,
+    &quot;host_changes&quot;: &quot;Select a counter tap with the required ratio. Check edge polarity, waveform and reset phase before substitution.&quot;,
+    &quot;part&quot;: &quot;SN74HC393&quot;,
+    &quot;scope&quot;: &quot;Direct replacement; remaining register behavior, electrical timing and qualification open&quot;,
+    &quot;status&quot;: &quot;NO MATCH&quot;
+  }
+]</pre><h3>Physical test</h3><pre>&quot;NOT_TESTED&quot;</pre><details id='model-pio-9021a2ef3d55e2b2234cc989ba2916147655d90926b8cd3a8dea17f84f9a76fa.pio'><summary>pio-9021a2ef3d55e2b2234cc989ba2916147655d90926b8cd3a8dea17f84f9a76fa.pio</summary><pre>.program edge_sequence
+start:
+.wrap_target
+wait 0 pin 0
+wait 1 pin 0
+set pins, 1
+wait 0 pin 0
+wait 1 pin 0
+set pins, 0
+wait 0 pin 0
+wait 1 pin 0
+set pins, 0
+wait 0 pin 0
+wait 1 pin 0
+set pins, 1
+.wrap
+</pre></details></main></html>

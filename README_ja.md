@@ -25,9 +25,7 @@ target/release/bio2rtl spec tests/spec/parallel.dis
 
 6ビットの最小値・最大値保持の例では、2個のレジスタがサンプルとロード信号を共有し、それぞれの比較結果で前回値を保持するか更新するかを決めます。詳細図では各ポートから元のワード回路までたどれます。別の例では、同じ論理信号を専用ANDゲートの端子とAVR内蔵LUTに割り当てています。[生成した図・レポート・証明範囲](docs/chip-selection/functional-mapping/README.md)
 
-5ビットの立下り飽和カウンタは同期カウンタ2個を含む10 ICで構成できます。6ビットの最小値・最大値保持は比較・帰還・出力公開まで含めて16 IC、丸め付き加重和は10ビットの中間和と8ビットの保持を含めて14 ICです。いずれも番号付き端子から初期化後の等価性を証明しました。4,076バイトのフィルタは、分割検証でGPIO値と出力許可まで確認しました。[配線図・別構成・証明条件](docs/research-questions/functional-mapping/reconstruction/whole/README.md)
-
-分周器は15 IC、GPIOエキスパンダは368 ICで、入力の前回値保持から条件付き状態更新、GPIOデータ・出力許可の公開まで配置できます。4,076バイトのフィルタでは1,535 IC・577段と1,067 IC・665段の2案を比較できます。実基板のタイミングは未確定です。[回路図、部品表、入力条件、検証結果](docs/research-questions/functional-mapping/reconstruction/whole/event-placement/clocked/README.md)
+Baochipで試作したBIOを入力すると、保持ビット数、端子、イベント、演算量を専門IC・MCUの資源と比較できます。I²C GPIOエキスパンダの例では、市販2製品についてアドレスとレジスタ配置の相違を確認し、MCUのI²Cターゲット回路とCPUで実装する場合の条件を表示します。[選定例と再現手順](docs/semiconductor-selection/README.md)
 
 ## どのような出力が得られるか
 

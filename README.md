@@ -25,9 +25,7 @@ Unknown or partly decoded behavior is reported explicitly. For a complete sample
 
 A six-bit minimum/maximum tracker illustrates the functional netlist. Two registers share a sample and a load signal. Each uses its own comparison and feedback. The report includes both cell equations and their named input ports. A second example binds Boolean control nets to discrete gate pins or an AVR configurable logic block. [Generated diagrams, reports and proof scope](docs/chip-selection/functional-mapping/README.md)
 
-The five-bit falling-edge tally fits in 10 ICs using two synchronous counters. The six-bit minimum/maximum circuit uses 16 ICs, including comparison, feedback and registered publication. The rounded eight-bit history uses 14 ICs and retains the ten-bit intermediate sum. These digital boards pass an independent initialized proof from their numbered pins. The 4,076-byte filter passes a separate partitioned proof through GPIO data and output enable. [Wiring diagrams, alternatives and proof conditions](docs/research-questions/functional-mapping/reconstruction/whole/README.md)
-
-The common-clock IC boards use 15 packages for the divider and 368 for the GPIO expander. Each keeps the previous sampled input, evaluates the enabled transfers and publishes registered GPIO data and drive enables. The 4,076-byte filter has alternatives with 1,535 ICs and 577 package levels or 1,067 ICs and 665 levels. Board timing is open. [Diagrams, parts, input contracts and independent proofs](docs/research-questions/functional-mapping/reconstruction/whole/event-placement/clocked/README.md)
+bio2spec compares the required state, pins, event rate and operations with cataloged specialist ICs and MCU resources. A matched subcircuit remains available when the complete design needs CPU or programmable logic. In the I²C example, both cataloged GPIO expanders differ from the observed target address and register map. [Selection reports and reproduction](docs/semiconductor-selection/README.md)
 
 ## What comes out?
 
