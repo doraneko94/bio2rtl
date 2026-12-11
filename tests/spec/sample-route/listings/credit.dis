@@ -1,0 +1,32 @@
+
+program.elf:     file format elf32-littleriscv
+
+
+Disassembly of section .text:
+
+00000000 <_start>:
+   0:	003f06b7          	lui	x13,0x3f0
+   4:	00068d13          	addi	x26,x13,0 # 3f0000 <__global_pointer$+0x3ee7b4>
+   8:	00000a93          	addi	x21,x0,0
+   c:	00068c13          	addi	x24,x13,0
+  10:	00000413          	addi	x8,x0,0
+
+00000014 <sample>:
+  14:	00000a13          	addi	x20,x0,0
+  18:	000a8293          	addi	x5,x21,0
+  1c:	0802f513          	andi	x10,x5,128
+  20:	00050663          	beq	x10,x0,2c <consume>
+  24:	02d00413          	addi	x8,x0,45
+  28:	00000a63          	beq	x0,x0,3c <publish>
+
+0000002c <consume>:
+  2c:	0402f513          	andi	x10,x5,64
+  30:	00050663          	beq	x10,x0,3c <publish>
+  34:	00040463          	beq	x8,x0,3c <publish>
+  38:	fff40413          	addi	x8,x8,-1
+
+0000003c <publish>:
+  3c:	00841513          	slli	x10,x8,0x8
+  40:	00851513          	slli	x10,x10,0x8
+  44:	00050a93          	addi	x21,x10,0
+  48:	fc0006e3          	beq	x0,x0,14 <sample>

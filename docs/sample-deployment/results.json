@@ -1,0 +1,2395 @@
+{
+  "baseline": "5bb718de81d87c37c06b9576ad4e62d2ca582499",
+  "additional_contract_freeze": "dd44c23",
+  "original_and_reserve": {
+    "batch_meter": {
+      "cohort": "acceptance",
+      "before": {
+        "internal_bits": 17,
+        "reported_cuts": [
+          [
+            "both",
+            1
+          ],
+          [
+            "logic_table",
+            1
+          ]
+        ],
+        "architecture_proof": "PASS",
+        "strict_deploy": "UNSUPPORTED",
+        "model_rtl": "PASS",
+        "fpga_bitstream": "PASS",
+        "tr1um": "PASS"
+      },
+      "after": {
+        "machine_sha256": "dd6630703d2b7cd7ecb005a5a44d417e1ccb751259c52a5f89eb47cd759809e1",
+        "image_bytes": 120,
+        "internal_bits": 17,
+        "gpio_count": 19,
+        "proved_bounds": [],
+        "recovered_groups": [
+          {
+            "kind": "guarded_counter",
+            "bits": 16,
+            "root": 52,
+            "actions": [
+              "clear",
+              "increment"
+            ]
+          }
+        ],
+        "observed_groups": [
+          [
+            "both",
+            1
+          ],
+          [
+            "guarded_counter",
+            16
+          ],
+          [
+            "logic_table",
+            1
+          ]
+        ],
+        "partial_datapaths": [],
+        "small_whole": [],
+        "mcu": {
+          "RP2040": "CONDITIONAL",
+          "RP2350A": "CONDITIONAL",
+          "AVR32DA28": "DESIGN_CANDIDATE",
+          "STM32G031K8": "DESIGN_CANDIDATE",
+          "ATtiny402": "INSUFFICIENT"
+        },
+        "portable_sha256": "b338318eab8268bee56060d95612b4ffb1afb2a676061ca00e842b391e3a881c",
+        "identical_to_previous_model": true,
+        "identical_to_current_spec_model": true,
+        "architecture_proof": "PASS",
+        "project_generation": "PASS",
+        "strict_deploy": "UNSUPPORTED",
+        "fpga": "PASS",
+        "tr1um": "PASS",
+        "finite_rtl": "PASS",
+        "official_apb": {
+          "status": "PASS",
+          "samples": 301,
+          "q": 512
+        },
+        "cells": 287,
+        "area_um2": 1126718.62,
+        "routed_mhz": {
+          "$glbnet$clk$TRELLIS_IO_IN": {
+            "achieved": 225.9886932373047,
+            "constraint": 25
+          }
+        },
+        "resource_measurements": {
+          "spec": {
+            "seconds": 0.03,
+            "peak_kib": 20580
+          },
+          "strict": {
+            "seconds": 0.0,
+            "peak_kib": 8960
+          },
+          "deploy": {
+            "seconds": 0.0,
+            "peak_kib": 14328
+          },
+          "samples": {
+            "seconds": 0.02,
+            "peak_kib": 7808
+          },
+          "ulx3s": {
+            "seconds": 10.62,
+            "peak_kib": 295772
+          },
+          "tr1um": {
+            "seconds": 2.69,
+            "peak_kib": 35648
+          },
+          "induction": {
+            "seconds": 2.62,
+            "peak_kib": 56812
+          }
+        },
+        "spec_seconds": 0.03,
+        "spec_peak_kib": 20580,
+        "ulx3s_bitstream_sha256": "147dcd05f22f21287b529e0d37c1c537ff202eabe9b34a0195c909cbcc14affc"
+      }
+    },
+    "position": {
+      "cohort": "acceptance",
+      "before": {
+        "internal_bits": 13,
+        "reported_cuts": [
+          [
+            "both",
+            1
+          ],
+          [
+            "either",
+            1
+          ],
+          [
+            "enabled_register",
+            12
+          ],
+          [
+            "logic_table",
+            1
+          ]
+        ],
+        "architecture_proof": "PASS",
+        "strict_deploy": "UNSUPPORTED",
+        "model_rtl": "PASS",
+        "fpga_bitstream": "PASS",
+        "tr1um": "PASS"
+      },
+      "after": {
+        "machine_sha256": "aebda81a9299b7578cb64c0b9329b833a8eabf280724921426e4a457dc8b6735",
+        "image_bytes": 112,
+        "internal_bits": 13,
+        "gpio_count": 14,
+        "proved_bounds": [],
+        "recovered_groups": [
+          {
+            "kind": "up_down_counter",
+            "bits": 12,
+            "root": 44,
+            "actions": [
+              "decrement",
+              "increment"
+            ]
+          }
+        ],
+        "observed_groups": [
+          [
+            "both",
+            1
+          ],
+          [
+            "either",
+            1
+          ],
+          [
+            "enabled_register",
+            12
+          ],
+          [
+            "logic_table",
+            1
+          ],
+          [
+            "up_down_counter",
+            12
+          ]
+        ],
+        "partial_datapaths": [
+          {
+            "part": "SN74HC193N",
+            "packages": 3,
+            "width": 12,
+            "root": 44,
+            "classification": "PARTIAL_IMPLEMENTATION",
+            "conditions": "The decoded guard and a hazard-free pulse generator are outside this binding. Qualify parallel load, asynchronous clear, cascade settling and registered pad publication separately.",
+            "source": "https://www.ti.com/lit/ds/symlink/sn74hc193.pdf"
+          }
+        ],
+        "small_whole": [],
+        "mcu": {
+          "RP2040": "CONDITIONAL",
+          "RP2350A": "CONDITIONAL",
+          "AVR32DA28": "DESIGN_CANDIDATE",
+          "STM32G031K8": "DESIGN_CANDIDATE",
+          "ATtiny402": "INSUFFICIENT"
+        },
+        "portable_sha256": "9c2648867c0a45c8890c42ce41afb85b739ffb8629495960b992742f27007feb",
+        "identical_to_previous_model": true,
+        "identical_to_current_spec_model": true,
+        "architecture_proof": "PASS",
+        "project_generation": "PASS",
+        "strict_deploy": "UNSUPPORTED",
+        "fpga": "PASS",
+        "tr1um": "PASS",
+        "finite_rtl": "PASS",
+        "official_apb": {
+          "status": "PASS",
+          "samples": 301,
+          "q": 512
+        },
+        "cells": 280,
+        "area_um2": 1004823.9,
+        "routed_mhz": {
+          "$glbnet$clk$TRELLIS_IO_IN": {
+            "achieved": 214.0410919189453,
+            "constraint": 25
+          }
+        },
+        "resource_measurements": {
+          "spec": {
+            "seconds": 0.04,
+            "peak_kib": 22544
+          },
+          "strict": {
+            "seconds": 0.0,
+            "peak_kib": 8704
+          },
+          "deploy": {
+            "seconds": 0.01,
+            "peak_kib": 14072
+          },
+          "samples": {
+            "seconds": 0.02,
+            "peak_kib": 7808
+          },
+          "ulx3s": {
+            "seconds": 10.82,
+            "peak_kib": 296156
+          },
+          "tr1um": {
+            "seconds": 2.52,
+            "peak_kib": 35360
+          },
+          "induction": {
+            "seconds": 2.45,
+            "peak_kib": 53864
+          }
+        },
+        "spec_seconds": 0.04,
+        "spec_peak_kib": 22544,
+        "ulx3s_bitstream_sha256": "95572c5664ad34a48ac288c1c3736a9d5ae037bc29ba1b596ac94034904a1c98"
+      }
+    },
+    "dose_remaining": {
+      "cohort": "acceptance",
+      "before": {
+        "internal_bits": 33,
+        "reported_cuts": [
+          [
+            "both",
+            1
+          ],
+          [
+            "logic_table",
+            1
+          ],
+          [
+            "qualified_event",
+            1
+          ]
+        ],
+        "architecture_proof": "PASS",
+        "strict_deploy": "UNSUPPORTED",
+        "model_rtl": "PASS",
+        "fpga_bitstream": "PASS",
+        "tr1um": "PASS"
+      },
+      "after": {
+        "machine_sha256": "11216a29d0c067d0c1b7da68b2c0f107e73f6cb942c5f2ce5d1fb9987fada106",
+        "image_bytes": 104,
+        "internal_bits": 8,
+        "gpio_count": 16,
+        "proved_bounds": [
+          {
+            "assumes": {},
+            "initial": 0,
+            "maximum": 127,
+            "proof": "Unsigned full-word initialized bound, ROBDD closure on one simultaneous sample with unconstrained sampled GPIO.",
+            "word": 8
+          }
+        ],
+        "recovered_groups": [
+          {
+            "kind": "guarded_counter",
+            "bits": 7,
+            "root": 49,
+            "actions": [
+              "decrement",
+              "load"
+            ]
+          }
+        ],
+        "observed_groups": [
+          [
+            "both",
+            1
+          ],
+          [
+            "guarded_counter",
+            7
+          ],
+          [
+            "logic_table",
+            1
+          ],
+          [
+            "qualified_event",
+            1
+          ]
+        ],
+        "partial_datapaths": [
+          {
+            "part": "SN74HC193N",
+            "packages": 2,
+            "width": 7,
+            "root": 49,
+            "classification": "PARTIAL_IMPLEMENTATION",
+            "conditions": "The decoded guard and a hazard-free pulse generator are outside this binding. Qualify parallel load, asynchronous clear, cascade settling and registered pad publication separately.",
+            "source": "https://www.ti.com/lit/ds/symlink/sn74hc193.pdf"
+          }
+        ],
+        "small_whole": [],
+        "mcu": {
+          "RP2040": "CONDITIONAL",
+          "RP2350A": "CONDITIONAL",
+          "AVR32DA28": "DESIGN_CANDIDATE",
+          "STM32G031K8": "DESIGN_CANDIDATE",
+          "ATtiny402": "INSUFFICIENT"
+        },
+        "portable_sha256": "d26752d784a1a164c495f2c1a22a20210595f4036edca3074c74a49daa774c93",
+        "identical_to_previous_model": true,
+        "identical_to_current_spec_model": true,
+        "architecture_proof": "PASS",
+        "project_generation": "PASS",
+        "strict_deploy": "UNSUPPORTED",
+        "fpga": "PASS",
+        "tr1um": "PASS",
+        "finite_rtl": "PASS",
+        "official_apb": {
+          "status": "PASS",
+          "samples": 301,
+          "q": 512
+        },
+        "cells": 506,
+        "area_um2": 1707796.86,
+        "routed_mhz": {
+          "$glbnet$clk$TRELLIS_IO_IN": {
+            "achieved": 168.91891479492188,
+            "constraint": 25
+          }
+        },
+        "resource_measurements": {
+          "spec": {
+            "seconds": 0.07,
+            "peak_kib": 25832
+          },
+          "strict": {
+            "seconds": 0.0,
+            "peak_kib": 9088
+          },
+          "deploy": {
+            "seconds": 0.01,
+            "peak_kib": 14324
+          },
+          "samples": {
+            "seconds": 0.03,
+            "peak_kib": 7808
+          },
+          "ulx3s": {
+            "seconds": 9.09,
+            "peak_kib": 298716
+          },
+          "tr1um": {
+            "seconds": 3.11,
+            "peak_kib": 47872
+          },
+          "induction": {
+            "seconds": 2.65,
+            "peak_kib": 57180
+          }
+        },
+        "spec_seconds": 0.07,
+        "spec_peak_kib": 25832,
+        "ulx3s_bitstream_sha256": "ba6fd474310297a9d3988208d090097a05a7fb0a2fa8c869e4d6818a5ebeae57"
+      }
+    },
+    "pulse_peak": {
+      "cohort": "acceptance",
+      "before": {
+        "internal_bits": 64,
+        "reported_cuts": [
+          [
+            "both",
+            1
+          ],
+          [
+            "either",
+            1
+          ],
+          [
+            "logic_table",
+            1
+          ],
+          [
+            "qualified_event",
+            1
+          ]
+        ],
+        "architecture_proof": "PASS",
+        "strict_deploy": "UNSUPPORTED",
+        "model_rtl": "PASS",
+        "fpga_bitstream": "PASS",
+        "tr1um": "PASS"
+      },
+      "after": {
+        "machine_sha256": "7c6051cfd0db340aef4b38d0484e4c18e45d92040b180a07e040f975593dbb8e",
+        "image_bytes": 92,
+        "internal_bits": 16,
+        "gpio_count": 9,
+        "proved_bounds": [
+          {
+            "assumes": {},
+            "initial": 0,
+            "maximum": 255,
+            "proof": "Unsigned full-word initialized bound, ROBDD closure on one simultaneous sample with unconstrained sampled GPIO.",
+            "word": 8
+          },
+          {
+            "assumes": {
+              "8": 255
+            },
+            "initial": 0,
+            "maximum": 255,
+            "proof": "Unsigned full-word initialized bound, ROBDD closure on one simultaneous sample with unconstrained sampled GPIO.",
+            "word": 9
+          }
+        ],
+        "recovered_groups": [
+          {
+            "kind": "guarded_counter",
+            "bits": 8,
+            "root": 42,
+            "actions": [
+              "clear",
+              "increment"
+            ]
+          },
+          {
+            "kind": "enabled_max_hold",
+            "bits": 8,
+            "root": 43,
+            "actions": [
+              "load"
+            ]
+          }
+        ],
+        "observed_groups": [
+          [
+            "both",
+            1
+          ],
+          [
+            "either",
+            1
+          ],
+          [
+            "enabled_max_hold",
+            8
+          ],
+          [
+            "guarded_counter",
+            8
+          ],
+          [
+            "logic_table",
+            1
+          ],
+          [
+            "qualified_event",
+            1
+          ]
+        ],
+        "partial_datapaths": [],
+        "small_whole": [],
+        "mcu": {
+          "RP2040": "CONDITIONAL",
+          "RP2350A": "CONDITIONAL",
+          "AVR32DA28": "DESIGN_CANDIDATE",
+          "STM32G031K8": "DESIGN_CANDIDATE",
+          "ATtiny402": "INSUFFICIENT"
+        },
+        "portable_sha256": "f17b2467e5c1af9c5d156ffdd732a78144122b48779defa4b0416a7589295345",
+        "identical_to_previous_model": true,
+        "identical_to_current_spec_model": true,
+        "architecture_proof": "PASS",
+        "project_generation": "PASS",
+        "strict_deploy": "UNSUPPORTED",
+        "fpga": "PASS",
+        "tr1um": "PASS",
+        "finite_rtl": "PASS",
+        "official_apb": {
+          "status": "PASS",
+          "samples": 301,
+          "q": 512
+        },
+        "cells": 730,
+        "area_um2": 2470133.4,
+        "routed_mhz": {
+          "$glbnet$clk$TRELLIS_IO_IN": {
+            "achieved": 179.1151580810547,
+            "constraint": 25
+          }
+        },
+        "resource_measurements": {
+          "spec": {
+            "seconds": 0.06,
+            "peak_kib": 21880
+          },
+          "strict": {
+            "seconds": 0.0,
+            "peak_kib": 8704
+          },
+          "deploy": {
+            "seconds": 0.01,
+            "peak_kib": 13944
+          },
+          "samples": {
+            "seconds": 0.02,
+            "peak_kib": 7808
+          },
+          "ulx3s": {
+            "seconds": 9.02,
+            "peak_kib": 297948
+          },
+          "tr1um": {
+            "seconds": 3.89,
+            "peak_kib": 59764
+          },
+          "induction": {
+            "seconds": 2.81,
+            "peak_kib": 56412
+          }
+        },
+        "spec_seconds": 0.06,
+        "spec_peak_kib": 21880,
+        "ulx3s_bitstream_sha256": "4d689bab76e96022c1f3a29aac62a409245b67eb00527eb964c61483a0b63338"
+      }
+    },
+    "interval_alarm": {
+      "cohort": "acceptance",
+      "before": {
+        "internal_bits": 41,
+        "reported_cuts": [
+          [
+            "saturating_counter",
+            8
+          ],
+          [
+            "enabled_register",
+            8
+          ]
+        ],
+        "architecture_proof": "PASS",
+        "strict_deploy": "UNSUPPORTED",
+        "model_rtl": "PASS",
+        "fpga_bitstream": "PASS",
+        "tr1um": "PASS"
+      },
+      "after": {
+        "machine_sha256": "a2133aae53b90bd562ccbda8843113707425f406a79d8e24d40fb75d17eb2cfa",
+        "image_bytes": 96,
+        "internal_bits": 17,
+        "gpio_count": 9,
+        "proved_bounds": [
+          {
+            "assumes": {},
+            "initial": 0,
+            "maximum": 255,
+            "proof": "Unsigned full-word initialized bound, ROBDD closure on one simultaneous sample with unconstrained sampled GPIO.",
+            "word": 8
+          }
+        ],
+        "recovered_groups": [
+          {
+            "kind": "guarded_counter",
+            "bits": 8,
+            "root": 33,
+            "actions": [
+              "clear",
+              "increment"
+            ]
+          }
+        ],
+        "observed_groups": [
+          [
+            "enabled_register",
+            8
+          ],
+          [
+            "guarded_counter",
+            8
+          ],
+          [
+            "saturating_counter",
+            8
+          ]
+        ],
+        "partial_datapaths": [],
+        "small_whole": [],
+        "mcu": {
+          "RP2040": "CONDITIONAL",
+          "RP2350A": "CONDITIONAL",
+          "AVR32DA28": "DESIGN_CANDIDATE",
+          "STM32G031K8": "DESIGN_CANDIDATE",
+          "ATtiny402": "INSUFFICIENT"
+        },
+        "portable_sha256": "af564368d44ba03b1ae257318c60fb5440b355fdd0f8338466ab47cceef35026",
+        "identical_to_previous_model": true,
+        "identical_to_current_spec_model": true,
+        "architecture_proof": "PASS",
+        "project_generation": "PASS",
+        "strict_deploy": "UNSUPPORTED",
+        "fpga": "PASS",
+        "tr1um": "PASS",
+        "finite_rtl": "PASS",
+        "official_apb": {
+          "status": "PASS",
+          "samples": 301,
+          "q": 512
+        },
+        "cells": 400,
+        "area_um2": 1459957.2,
+        "routed_mhz": {
+          "$glbnet$clk$TRELLIS_IO_IN": {
+            "achieved": 179.34002685546875,
+            "constraint": 25
+          }
+        },
+        "resource_measurements": {
+          "spec": {
+            "seconds": 0.08,
+            "peak_kib": 24840
+          },
+          "strict": {
+            "seconds": 0.0,
+            "peak_kib": 8704
+          },
+          "deploy": {
+            "seconds": 0.01,
+            "peak_kib": 13940
+          },
+          "samples": {
+            "seconds": 0.02,
+            "peak_kib": 7808
+          },
+          "ulx3s": {
+            "seconds": 7.47,
+            "peak_kib": 298460
+          },
+          "tr1um": {
+            "seconds": 1.93,
+            "peak_kib": 42144
+          },
+          "induction": {
+            "seconds": 1.91,
+            "peak_kib": 58356
+          }
+        },
+        "spec_seconds": 0.08,
+        "spec_peak_kib": 24840,
+        "ulx3s_bitstream_sha256": "a973717838ed945bb473979198cb249722f0a17b7713863069f1c69d7cf3747e"
+      }
+    },
+    "serializer": {
+      "cohort": "acceptance",
+      "before": {
+        "internal_bits": 17,
+        "reported_cuts": [
+          [
+            "both",
+            1
+          ],
+          [
+            "logic_table",
+            1
+          ]
+        ],
+        "architecture_proof": "PASS",
+        "strict_deploy": "UNSUPPORTED",
+        "model_rtl": "PASS",
+        "fpga_bitstream": "PASS",
+        "tr1um": "PASS"
+      },
+      "after": {
+        "machine_sha256": "4cf99842d74766c9b5a9a10571ae2a8a6e77580ccafb6d63ef7046cab28c42cf",
+        "image_bytes": 112,
+        "internal_bits": 17,
+        "gpio_count": 9,
+        "proved_bounds": [],
+        "recovered_groups": [
+          {
+            "kind": "parallel_load_shift_register",
+            "bits": 16,
+            "root": 44,
+            "actions": [
+              "load",
+              "shift_left"
+            ]
+          }
+        ],
+        "observed_groups": [
+          [
+            "both",
+            1
+          ],
+          [
+            "logic_table",
+            1
+          ],
+          [
+            "parallel_load_shift_register",
+            16
+          ]
+        ],
+        "partial_datapaths": [
+          {
+            "part": "CD74HC194E",
+            "packages": 4,
+            "width": 16,
+            "root": 44,
+            "classification": "PARTIAL_IMPLEMENTATION",
+            "conditions": "Supply data, mode decoding, initialization, any partial-stage wiring, and previous-value publication separately. Check setup/hold on the common clock.",
+            "source": "https://www.ti.com/lit/ds/symlink/cd74hc194.pdf"
+          }
+        ],
+        "small_whole": [],
+        "mcu": {
+          "RP2040": "CONDITIONAL",
+          "RP2350A": "CONDITIONAL",
+          "AVR32DA28": "DESIGN_CANDIDATE",
+          "STM32G031K8": "DESIGN_CANDIDATE",
+          "ATtiny402": "INSUFFICIENT"
+        },
+        "portable_sha256": "9815e7bd573aa2da8fc09b2cb1723c0b5e396a6d53cdfb2556b496c8616305b9",
+        "identical_to_previous_model": true,
+        "identical_to_current_spec_model": true,
+        "architecture_proof": "PASS",
+        "project_generation": "PASS",
+        "strict_deploy": "UNSUPPORTED",
+        "fpga": "PASS",
+        "tr1um": "PASS",
+        "finite_rtl": "PASS",
+        "official_apb": {
+          "status": "PASS",
+          "samples": 301,
+          "q": 512
+        },
+        "cells": 178,
+        "area_um2": 718478.98,
+        "routed_mhz": {
+          "$glbnet$clk$TRELLIS_IO_IN": {
+            "achieved": 206.9108123779297,
+            "constraint": 25
+          }
+        },
+        "resource_measurements": {
+          "spec": {
+            "seconds": 0.04,
+            "peak_kib": 19292
+          },
+          "strict": {
+            "seconds": 0.0,
+            "peak_kib": 9088
+          },
+          "deploy": {
+            "seconds": 0.01,
+            "peak_kib": 13944
+          },
+          "samples": {
+            "seconds": 0.02,
+            "peak_kib": 7808
+          },
+          "ulx3s": {
+            "seconds": 6.0,
+            "peak_kib": 295004
+          },
+          "tr1um": {
+            "seconds": 1.57,
+            "peak_kib": 28784
+          },
+          "induction": {
+            "seconds": 1.71,
+            "peak_kib": 55248
+          }
+        },
+        "spec_seconds": 0.04,
+        "spec_peak_kib": 19292,
+        "ulx3s_bitstream_sha256": "96aa1bb00dc2de947efe00ecc48412e11d7f716c38fb9ebd9f179950314dcd4d"
+      }
+    },
+    "delimiter": {
+      "cohort": "acceptance",
+      "before": {
+        "internal_bits": 6,
+        "reported_cuts": [
+          [
+            "serial_shift",
+            6
+          ],
+          [
+            "both",
+            1
+          ],
+          [
+            "eq",
+            1
+          ],
+          [
+            "logic_table",
+            1
+          ]
+        ],
+        "architecture_proof": "PASS",
+        "strict_deploy": "UNSUPPORTED",
+        "model_rtl": "PASS",
+        "fpga_bitstream": "PASS",
+        "tr1um": "PASS"
+      },
+      "after": {
+        "machine_sha256": "b0fc1d1956b533f70737e3e09f82a7096197767300f23be5b8cf10196b8dad64",
+        "image_bytes": 80,
+        "internal_bits": 6,
+        "gpio_count": 2,
+        "proved_bounds": [],
+        "recovered_groups": [],
+        "observed_groups": [
+          [
+            "both",
+            1
+          ],
+          [
+            "eq",
+            1
+          ],
+          [
+            "logic_table",
+            1
+          ],
+          [
+            "serial_shift",
+            6
+          ]
+        ],
+        "partial_datapaths": [],
+        "small_whole": [],
+        "mcu": {
+          "AVR32DA28": "CONDITIONAL",
+          "STM32G031K8": "CONDITIONAL",
+          "RP2040": "CONDITIONAL",
+          "RP2350A": "CONDITIONAL",
+          "ATtiny402": "UNDETERMINED"
+        },
+        "portable_sha256": "f0ee2a127ca52cd07f0a8dc198c74f821bab7c84d7024006c21fa2b77162ae68",
+        "identical_to_previous_model": true,
+        "identical_to_current_spec_model": true,
+        "architecture_proof": "PASS",
+        "project_generation": "PASS",
+        "strict_deploy": "UNSUPPORTED",
+        "fpga": "PASS",
+        "tr1um": "PASS",
+        "finite_rtl": "PASS",
+        "official_apb": {
+          "status": "PASS",
+          "samples": 301,
+          "q": 512
+        },
+        "cells": 131,
+        "area_um2": 439364.36,
+        "routed_mhz": {
+          "$glbnet$clk$TRELLIS_IO_IN": {
+            "achieved": 232.07240295410156,
+            "constraint": 25
+          }
+        },
+        "resource_measurements": {
+          "spec": {
+            "seconds": 0.02,
+            "peak_kib": 18772
+          },
+          "strict": {
+            "seconds": 0.0,
+            "peak_kib": 8960
+          },
+          "deploy": {
+            "seconds": 0.0,
+            "peak_kib": 14196
+          },
+          "samples": {
+            "seconds": 0.01,
+            "peak_kib": 7808
+          },
+          "ulx3s": {
+            "seconds": 5.99,
+            "peak_kib": 294752
+          },
+          "tr1um": {
+            "seconds": 1.33,
+            "peak_kib": 25836
+          },
+          "induction": {
+            "seconds": 1.21,
+            "peak_kib": 46392
+          }
+        },
+        "spec_seconds": 0.02,
+        "spec_peak_kib": 18772,
+        "ulx3s_bitstream_sha256": "88fedc382e8ebcd4d4c53d1c2bcd1a21cf7b06a00fa8231cf78de596d60bf1d0"
+      }
+    },
+    "contacts": {
+      "cohort": "acceptance",
+      "before": {
+        "internal_bits": 5,
+        "reported_cuts": [
+          [
+            "serial_shift",
+            4
+          ],
+          [
+            "both",
+            1
+          ],
+          [
+            "select",
+            1
+          ],
+          [
+            "logic_table",
+            1
+          ]
+        ],
+        "architecture_proof": "PASS",
+        "strict_deploy": "UNSUPPORTED",
+        "model_rtl": "PASS",
+        "fpga_bitstream": "PASS",
+        "tr1um": "PASS"
+      },
+      "after": {
+        "machine_sha256": "0c8bcf78fba0d37fe27b2ac56e55ee01fdf6c6c3eb1db9b38350151025ed3806",
+        "image_bytes": 96,
+        "internal_bits": 5,
+        "gpio_count": 2,
+        "proved_bounds": [],
+        "recovered_groups": [],
+        "observed_groups": [
+          [
+            "both",
+            1
+          ],
+          [
+            "logic_table",
+            1
+          ],
+          [
+            "select",
+            1
+          ],
+          [
+            "serial_shift",
+            4
+          ]
+        ],
+        "partial_datapaths": [],
+        "small_whole": [],
+        "mcu": {
+          "AVR32DA28": "CONDITIONAL",
+          "STM32G031K8": "CONDITIONAL",
+          "RP2040": "CONDITIONAL",
+          "RP2350A": "CONDITIONAL",
+          "ATtiny402": "UNDETERMINED"
+        },
+        "portable_sha256": "0c9898346c5787929483afbe5dcff53f98348680efc8594efacc810ad6f9d5c3",
+        "identical_to_previous_model": true,
+        "identical_to_current_spec_model": true,
+        "architecture_proof": "PASS",
+        "project_generation": "PASS",
+        "strict_deploy": "UNSUPPORTED",
+        "fpga": "PASS",
+        "tr1um": "PASS",
+        "finite_rtl": "PASS",
+        "official_apb": {
+          "status": "PASS",
+          "samples": 301,
+          "q": 512
+        },
+        "cells": 122,
+        "area_um2": 416772.02,
+        "routed_mhz": {
+          "$glbnet$clk$TRELLIS_IO_IN": {
+            "achieved": 252.5890350341797,
+            "constraint": 25
+          }
+        },
+        "resource_measurements": {
+          "spec": {
+            "seconds": 0.02,
+            "peak_kib": 19536
+          },
+          "strict": {
+            "seconds": 0.0,
+            "peak_kib": 8704
+          },
+          "deploy": {
+            "seconds": 0.0,
+            "peak_kib": 14196
+          },
+          "samples": {
+            "seconds": 0.01,
+            "peak_kib": 7808
+          },
+          "ulx3s": {
+            "seconds": 6.52,
+            "peak_kib": 294880
+          },
+          "tr1um": {
+            "seconds": 1.11,
+            "peak_kib": 25200
+          },
+          "induction": {
+            "seconds": 1.43,
+            "peak_kib": 48932
+          }
+        },
+        "spec_seconds": 0.02,
+        "spec_peak_kib": 19536,
+        "ulx3s_bitstream_sha256": "824854bb9598ed61b4bba9a4ab53676f35b5d6f1036f29cd8f4ba6b69096abe4"
+      }
+    },
+    "window_trip": {
+      "cohort": "acceptance",
+      "before": {
+        "internal_bits": 1,
+        "reported_cuts": [
+          [
+            "both",
+            1
+          ],
+          [
+            "select",
+            1
+          ],
+          [
+            "logic_table",
+            1
+          ]
+        ],
+        "architecture_proof": "PASS",
+        "strict_deploy": "UNSUPPORTED",
+        "model_rtl": "PASS",
+        "fpga_bitstream": "PASS",
+        "tr1um": "PASS"
+      },
+      "after": {
+        "machine_sha256": "9d72a30f8eef612f8b47bfc4af2b9a604ce09356fdfe460c9ae90417e5d7361f",
+        "image_bytes": 100,
+        "internal_bits": 1,
+        "gpio_count": 9,
+        "proved_bounds": [],
+        "recovered_groups": [],
+        "observed_groups": [
+          [
+            "both",
+            1
+          ],
+          [
+            "logic_table",
+            1
+          ],
+          [
+            "select",
+            1
+          ]
+        ],
+        "partial_datapaths": [],
+        "small_whole": [],
+        "mcu": {
+          "RP2040": "CONDITIONAL",
+          "RP2350A": "CONDITIONAL",
+          "AVR32DA28": "DESIGN_CANDIDATE",
+          "STM32G031K8": "DESIGN_CANDIDATE",
+          "ATtiny402": "INSUFFICIENT"
+        },
+        "portable_sha256": "f07a99f1e06cbfc15bf847c14b8044eb64a73a40148b91746d91139238518686",
+        "identical_to_previous_model": true,
+        "identical_to_current_spec_model": true,
+        "architecture_proof": "PASS",
+        "project_generation": "PASS",
+        "strict_deploy": "UNSUPPORTED",
+        "fpga": "PASS",
+        "tr1um": "PASS",
+        "finite_rtl": "PASS",
+        "official_apb": {
+          "status": "PASS",
+          "samples": 301,
+          "q": 512
+        },
+        "cells": 196,
+        "area_um2": 613893.16,
+        "routed_mhz": {
+          "$glbnet$clk$TRELLIS_IO_IN": {
+            "achieved": 209.4679412841797,
+            "constraint": 25
+          }
+        },
+        "resource_measurements": {
+          "spec": {
+            "seconds": 0.02,
+            "peak_kib": 21332
+          },
+          "strict": {
+            "seconds": 0.0,
+            "peak_kib": 8960
+          },
+          "deploy": {
+            "seconds": 0.0,
+            "peak_kib": 14068
+          },
+          "samples": {
+            "seconds": 0.01,
+            "peak_kib": 7808
+          },
+          "ulx3s": {
+            "seconds": 6.38,
+            "peak_kib": 295644
+          },
+          "tr1um": {
+            "seconds": 1.5,
+            "peak_kib": 29424
+          },
+          "induction": {
+            "seconds": 1.75,
+            "peak_kib": 48596
+          }
+        },
+        "spec_seconds": 0.02,
+        "spec_peak_kib": 21332,
+        "ulx3s_bitstream_sha256": "4dee5e59f05d58a4cdea315557a1408f2e44993cc7bb3bbb681ca3a441d0407c"
+      }
+    },
+    "watchdog": {
+      "cohort": "acceptance",
+      "before": {
+        "internal_bits": 32,
+        "reported_cuts": [
+          [
+            "both",
+            1
+          ],
+          [
+            "eq",
+            1
+          ],
+          [
+            "logic_table",
+            1
+          ],
+          [
+            "qualified_event",
+            1
+          ]
+        ],
+        "architecture_proof": "PASS",
+        "strict_deploy": "UNSUPPORTED",
+        "model_rtl": "PASS",
+        "fpga_bitstream": "PASS",
+        "tr1um": "PASS"
+      },
+      "after": {
+        "machine_sha256": "d44401159776c1acc6ba5f70d9bb821518ee5188efec350988176b50d7be0c21",
+        "image_bytes": 92,
+        "internal_bits": 5,
+        "gpio_count": 2,
+        "proved_bounds": [
+          {
+            "assumes": {},
+            "initial": 0,
+            "maximum": 23,
+            "proof": "Unsigned full-word initialized bound, ROBDD closure on one simultaneous sample with unconstrained sampled GPIO.",
+            "word": 8
+          }
+        ],
+        "recovered_groups": [
+          {
+            "kind": "guarded_counter",
+            "bits": 5,
+            "root": 36,
+            "actions": [
+              "clear",
+              "increment"
+            ]
+          }
+        ],
+        "observed_groups": [
+          [
+            "both",
+            1
+          ],
+          [
+            "eq",
+            1
+          ],
+          [
+            "guarded_counter",
+            5
+          ],
+          [
+            "logic_table",
+            1
+          ],
+          [
+            "qualified_event",
+            1
+          ]
+        ],
+        "partial_datapaths": [],
+        "small_whole": [],
+        "mcu": {
+          "AVR32DA28": "CONDITIONAL",
+          "STM32G031K8": "CONDITIONAL",
+          "RP2040": "CONDITIONAL",
+          "RP2350A": "CONDITIONAL",
+          "ATtiny402": "UNDETERMINED"
+        },
+        "portable_sha256": "1465591dffade8ae40747a284c673b8103929ec4f2dc3a3272254ab5944a9dc5",
+        "identical_to_previous_model": true,
+        "identical_to_current_spec_model": true,
+        "architecture_proof": "PASS",
+        "project_generation": "PASS",
+        "strict_deploy": "UNSUPPORTED",
+        "fpga": "PASS",
+        "tr1um": "PASS",
+        "finite_rtl": "PASS",
+        "official_apb": {
+          "status": "PASS",
+          "samples": 301,
+          "q": 512
+        },
+        "cells": 421,
+        "area_um2": 1344654.26,
+        "routed_mhz": {
+          "$glbnet$clk$TRELLIS_IO_IN": {
+            "achieved": 128.89920043945312,
+            "constraint": 25
+          }
+        },
+        "resource_measurements": {
+          "spec": {
+            "seconds": 0.03,
+            "peak_kib": 19504
+          },
+          "strict": {
+            "seconds": 0.0,
+            "peak_kib": 9088
+          },
+          "deploy": {
+            "seconds": 0.0,
+            "peak_kib": 14328
+          },
+          "samples": {
+            "seconds": 0.01,
+            "peak_kib": 7808
+          },
+          "ulx3s": {
+            "seconds": 6.7,
+            "peak_kib": 297564
+          },
+          "tr1um": {
+            "seconds": 1.86,
+            "peak_kib": 41440
+          },
+          "induction": {
+            "seconds": 1.84,
+            "peak_kib": 50080
+          }
+        },
+        "spec_seconds": 0.03,
+        "spec_peak_kib": 19504,
+        "ulx3s_bitstream_sha256": "0bcd7b5c3763003f257ce1a7f6299450afbb32448a66cfe4f681a6d51c8fb6d7"
+      }
+    },
+    "lane_interlock": {
+      "cohort": "acceptance",
+      "before": {
+        "internal_bits": 2,
+        "reported_cuts": [
+          [
+            "both",
+            1
+          ],
+          [
+            "logic_table",
+            1
+          ],
+          [
+            "qualified_event",
+            1
+          ]
+        ],
+        "architecture_proof": "PASS",
+        "strict_deploy": "UNSUPPORTED",
+        "model_rtl": "PASS",
+        "fpga_bitstream": "PASS",
+        "tr1um": "PASS"
+      },
+      "after": {
+        "machine_sha256": "49c875107bfb6f58828102db0e42cb096b72b77afeb74fa038bdc821280b9ed8",
+        "image_bytes": 88,
+        "internal_bits": 2,
+        "gpio_count": 5,
+        "proved_bounds": [],
+        "recovered_groups": [],
+        "observed_groups": [
+          [
+            "both",
+            1
+          ],
+          [
+            "logic_table",
+            1
+          ],
+          [
+            "qualified_event",
+            1
+          ]
+        ],
+        "partial_datapaths": [],
+        "small_whole": [],
+        "mcu": {
+          "AVR32DA28": "CONDITIONAL",
+          "STM32G031K8": "CONDITIONAL",
+          "RP2040": "CONDITIONAL",
+          "RP2350A": "CONDITIONAL",
+          "ATtiny402": "UNDETERMINED"
+        },
+        "portable_sha256": "de93cc331299c65a261251a9f4ef5919573048e3ae9ab4285fa86a404e7a9af8",
+        "identical_to_previous_model": false,
+        "identical_to_current_spec_model": false,
+        "architecture_proof": "PASS",
+        "project_generation": "PASS",
+        "strict_deploy": "UNSUPPORTED",
+        "fpga": "PASS",
+        "tr1um": "PASS",
+        "finite_rtl": "PASS",
+        "official_apb": {
+          "status": "PASS",
+          "samples": 301,
+          "q": 512
+        },
+        "cells": 120,
+        "area_um2": 429310.8,
+        "routed_mhz": {
+          "$glbnet$clk$TRELLIS_IO_IN": {
+            "achieved": 229.30520629882812,
+            "constraint": 25
+          }
+        },
+        "resource_measurements": {
+          "spec": {
+            "seconds": 0.02,
+            "peak_kib": 19920
+          },
+          "strict": {
+            "seconds": 0.0,
+            "peak_kib": 8832
+          },
+          "deploy": {
+            "seconds": 0.0,
+            "peak_kib": 14324
+          },
+          "samples": {
+            "seconds": 0.01,
+            "peak_kib": 7808
+          },
+          "ulx3s": {
+            "seconds": 6.14,
+            "peak_kib": 294748
+          },
+          "tr1um": {
+            "seconds": 1.25,
+            "peak_kib": 25196
+          },
+          "induction": {
+            "seconds": 1.66,
+            "peak_kib": 49712
+          }
+        },
+        "spec_seconds": 0.02,
+        "spec_peak_kib": 19920,
+        "ulx3s_bitstream_sha256": "a07a854584a744db0acff59feb401f770ba0b09acf27c405f49c2277087ec777"
+      }
+    },
+    "mixer": {
+      "cohort": "acceptance",
+      "before": {
+        "internal_bits": 32,
+        "reported_cuts": [],
+        "architecture_proof": "TIMEOUT",
+        "strict_deploy": "UNSUPPORTED",
+        "model_rtl": "PASS",
+        "fpga_bitstream": "NOT_GENERATED",
+        "tr1um": "TIMEOUT"
+      },
+      "after": {
+        "machine_sha256": "775355bb5cbf880de605067e536d8b0ab52d09b7410edb7ff61fda422ff514ab",
+        "image_bytes": 3940,
+        "internal_bits": 32,
+        "gpio_count": 24,
+        "proved_bounds": [],
+        "recovered_groups": [],
+        "observed_groups": [],
+        "partial_datapaths": [],
+        "small_whole": [],
+        "mcu": {
+          "RP2040": "CONDITIONAL",
+          "RP2350A": "CONDITIONAL",
+          "STM32G031K8": "DESIGN_CANDIDATE",
+          "ATtiny402": "INSUFFICIENT",
+          "AVR32DA28": "INSUFFICIENT"
+        },
+        "portable_sha256": "571d390a54c7379d151ede5bd73ba292d1e2d586dc08118333cc653c7f23eb62",
+        "identical_to_previous_model": true,
+        "identical_to_current_spec_model": true,
+        "architecture_proof": "TIMEOUT",
+        "project_generation": "PASS",
+        "strict_deploy": "UNSUPPORTED",
+        "fpga": "FAIL",
+        "tr1um": "TIMEOUT",
+        "finite_rtl": "PASS",
+        "official_apb": {
+          "status": "PASS",
+          "samples": 301,
+          "q": 16384
+        },
+        "cells": null,
+        "area_um2": null,
+        "routed_mhz": null,
+        "resource_measurements": {
+          "spec": {
+            "seconds": 20.35,
+            "peak_kib": 1354664
+          },
+          "strict": {
+            "seconds": 0.0,
+            "peak_kib": 8960
+          },
+          "deploy": {
+            "seconds": 0.02,
+            "peak_kib": 15004
+          },
+          "samples": {
+            "seconds": 68.23,
+            "peak_kib": 9088
+          },
+          "ulx3s": {
+            "seconds": 7.52,
+            "peak_kib": 225000
+          },
+          "tr1um": {
+            "seconds": 60.01,
+            "peak_kib": 9344
+          },
+          "induction": {
+            "seconds": 150.0,
+            "peak_kib": 36616
+          }
+        },
+        "spec_seconds": 20.35,
+        "spec_peak_kib": 1354664,
+        "fpga_log_tail": "wasm trap: call stack exhausted",
+        "budgets_seconds": {
+          "tr1um": 60,
+          "architecture_process": 150,
+          "individual_sat": 120
+        }
+      }
+    },
+    "parity_reserve": {
+      "cohort": "reserve",
+      "before": {
+        "internal_bits": 0,
+        "reported_cuts": [
+          [
+            "both",
+            1
+          ]
+        ],
+        "architecture_proof": "PASS",
+        "strict_deploy": "UNSUPPORTED",
+        "model_rtl": "PASS",
+        "fpga_bitstream": "PASS",
+        "tr1um": "PASS"
+      },
+      "after": {
+        "machine_sha256": "3c8d113928d6af4c33235406b5087f90bbf182a26f68977bbef72f5a776bd55f",
+        "image_bytes": 76,
+        "internal_bits": 0,
+        "gpio_count": 5,
+        "proved_bounds": [],
+        "recovered_groups": [],
+        "observed_groups": [
+          [
+            "both",
+            1
+          ]
+        ],
+        "partial_datapaths": [],
+        "small_whole": [],
+        "mcu": {
+          "AVR32DA28": "CONDITIONAL",
+          "STM32G031K8": "CONDITIONAL",
+          "RP2040": "CONDITIONAL",
+          "RP2350A": "CONDITIONAL",
+          "ATtiny402": "UNDETERMINED"
+        },
+        "portable_sha256": "0b28b05e3a3ab9befcab0a395227293a1602466a3da6e6731418f95e958d86ec",
+        "identical_to_previous_model": true,
+        "identical_to_current_spec_model": true,
+        "architecture_proof": "PASS",
+        "project_generation": "PASS",
+        "strict_deploy": "UNSUPPORTED",
+        "fpga": "PASS",
+        "tr1um": "PASS",
+        "finite_rtl": "PASS",
+        "official_apb": {
+          "status": "PASS",
+          "samples": 301,
+          "q": 512
+        },
+        "cells": 103,
+        "area_um2": 370109.98,
+        "routed_mhz": {
+          "$glbnet$clk$TRELLIS_IO_IN": {
+            "achieved": 237.24790954589844,
+            "constraint": 25
+          }
+        },
+        "resource_measurements": {
+          "spec": {
+            "seconds": 0.02,
+            "peak_kib": 18512
+          },
+          "strict": {
+            "seconds": 0.0,
+            "peak_kib": 8960
+          },
+          "deploy": {
+            "seconds": 0.01,
+            "peak_kib": 14324
+          },
+          "samples": {
+            "seconds": 0.01,
+            "peak_kib": 7808
+          },
+          "ulx3s": {
+            "seconds": 6.09,
+            "peak_kib": 294620
+          },
+          "tr1um": {
+            "seconds": 1.08,
+            "peak_kib": 23952
+          },
+          "induction": {
+            "seconds": 1.36,
+            "peak_kib": 43644
+          }
+        },
+        "spec_seconds": 0.02,
+        "spec_peak_kib": 18512,
+        "ulx3s_bitstream_sha256": "0eb664e016b108344d4f7b3eeb9eaec1714bf1906baa03c00a468d1acc4cd300"
+      }
+    },
+    "activity_reserve": {
+      "cohort": "reserve",
+      "before": {
+        "internal_bits": 40,
+        "reported_cuts": [
+          [
+            "both",
+            1
+          ],
+          [
+            "ne",
+            1
+          ],
+          [
+            "logic_table",
+            1
+          ],
+          [
+            "qualified_event",
+            1
+          ]
+        ],
+        "architecture_proof": "PASS",
+        "strict_deploy": "UNSUPPORTED",
+        "model_rtl": "PASS",
+        "fpga_bitstream": "PASS",
+        "tr1um": "PASS"
+      },
+      "after": {
+        "machine_sha256": "e57108230fb25ce6f58840cfed4b0a2e3645b43ed9d41f3c6a01f2cf3ff7eb02",
+        "image_bytes": 84,
+        "internal_bits": 11,
+        "gpio_count": 9,
+        "proved_bounds": [
+          {
+            "assumes": {},
+            "initial": 0,
+            "maximum": 5,
+            "proof": "Unsigned full-word initialized bound, ROBDD closure on one simultaneous sample with unconstrained sampled GPIO.",
+            "word": 8
+          }
+        ],
+        "recovered_groups": [
+          {
+            "kind": "guarded_counter",
+            "bits": 3,
+            "root": 34,
+            "actions": [
+              "decrement",
+              "load"
+            ]
+          }
+        ],
+        "observed_groups": [
+          [
+            "both",
+            1
+          ],
+          [
+            "guarded_counter",
+            3
+          ],
+          [
+            "logic_table",
+            1
+          ],
+          [
+            "ne",
+            1
+          ],
+          [
+            "qualified_event",
+            1
+          ]
+        ],
+        "partial_datapaths": [
+          {
+            "part": "SN74HC193N",
+            "packages": 1,
+            "width": 3,
+            "root": 34,
+            "classification": "PARTIAL_IMPLEMENTATION",
+            "conditions": "The decoded guard and a hazard-free pulse generator are outside this binding. Qualify parallel load, asynchronous clear, cascade settling and registered pad publication separately.",
+            "source": "https://www.ti.com/lit/ds/symlink/sn74hc193.pdf"
+          }
+        ],
+        "small_whole": [],
+        "mcu": {
+          "RP2040": "CONDITIONAL",
+          "RP2350A": "CONDITIONAL",
+          "AVR32DA28": "DESIGN_CANDIDATE",
+          "STM32G031K8": "DESIGN_CANDIDATE",
+          "ATtiny402": "INSUFFICIENT"
+        },
+        "portable_sha256": "0b9236ac7271702988c0041ca38cc47def3d42d0fab1dfbb87ef622a5f28645c",
+        "identical_to_previous_model": true,
+        "identical_to_current_spec_model": true,
+        "architecture_proof": "PASS",
+        "project_generation": "PASS",
+        "strict_deploy": "UNSUPPORTED",
+        "fpga": "PASS",
+        "tr1um": "PASS",
+        "finite_rtl": "PASS",
+        "official_apb": {
+          "status": "PASS",
+          "samples": 301,
+          "q": 512
+        },
+        "cells": 553,
+        "area_um2": 1757263.38,
+        "routed_mhz": {
+          "$glbnet$clk$TRELLIS_IO_IN": {
+            "achieved": 111.20996856689453,
+            "constraint": 25
+          }
+        },
+        "resource_measurements": {
+          "spec": {
+            "seconds": 0.06,
+            "peak_kib": 24908
+          },
+          "strict": {
+            "seconds": 0.0,
+            "peak_kib": 9088
+          },
+          "deploy": {
+            "seconds": 0.0,
+            "peak_kib": 14196
+          },
+          "samples": {
+            "seconds": 0.02,
+            "peak_kib": 7808
+          },
+          "ulx3s": {
+            "seconds": 7.49,
+            "peak_kib": 297948
+          },
+          "tr1um": {
+            "seconds": 2.4,
+            "peak_kib": 49576
+          },
+          "induction": {
+            "seconds": 1.91,
+            "peak_kib": 48768
+          }
+        },
+        "spec_seconds": 0.06,
+        "spec_peak_kib": 24908,
+        "ulx3s_bitstream_sha256": "ac757c96bc18bed9a11ff6afeab6aec6d1f98293080a0516423213e9ea1194f7"
+      }
+    },
+    "alarm_reserve": {
+      "cohort": "reserve",
+      "before": {
+        "internal_bits": 1,
+        "reported_cuts": [
+          [
+            "eq",
+            1
+          ],
+          [
+            "either",
+            1
+          ],
+          [
+            "select",
+            1
+          ],
+          [
+            "logic_table",
+            1
+          ]
+        ],
+        "architecture_proof": "PASS",
+        "strict_deploy": "UNSUPPORTED",
+        "model_rtl": "PASS",
+        "fpga_bitstream": "PASS",
+        "tr1um": "PASS"
+      },
+      "after": {
+        "machine_sha256": "c992ce0fc9df4726ab2a6695ccceea469c538662ae07d2a1484ad410a076e552",
+        "image_bytes": 76,
+        "internal_bits": 1,
+        "gpio_count": 4,
+        "proved_bounds": [],
+        "recovered_groups": [],
+        "observed_groups": [
+          [
+            "either",
+            1
+          ],
+          [
+            "eq",
+            1
+          ],
+          [
+            "logic_table",
+            1
+          ],
+          [
+            "select",
+            1
+          ]
+        ],
+        "partial_datapaths": [],
+        "small_whole": [],
+        "mcu": {
+          "AVR32DA28": "CONDITIONAL",
+          "STM32G031K8": "CONDITIONAL",
+          "RP2040": "CONDITIONAL",
+          "RP2350A": "CONDITIONAL",
+          "ATtiny402": "UNDETERMINED"
+        },
+        "portable_sha256": "f7d1f782e3f235b74f9359fec9bda0cdc84315a05531ddfd7f0f30171c6193f3",
+        "identical_to_previous_model": true,
+        "identical_to_current_spec_model": true,
+        "architecture_proof": "PASS",
+        "project_generation": "PASS",
+        "strict_deploy": "UNSUPPORTED",
+        "fpga": "PASS",
+        "tr1um": "PASS",
+        "finite_rtl": "PASS",
+        "official_apb": {
+          "status": "PASS",
+          "samples": 301,
+          "q": 512
+        },
+        "cells": 113,
+        "area_um2": 389703.78,
+        "routed_mhz": {
+          "$glbnet$clk$TRELLIS_IO_IN": {
+            "achieved": 248.69436645507812,
+            "constraint": 25
+          }
+        },
+        "resource_measurements": {
+          "spec": {
+            "seconds": 0.02,
+            "peak_kib": 19184
+          },
+          "strict": {
+            "seconds": 0.0,
+            "peak_kib": 8704
+          },
+          "deploy": {
+            "seconds": 0.01,
+            "peak_kib": 14324
+          },
+          "samples": {
+            "seconds": 0.01,
+            "peak_kib": 7808
+          },
+          "ulx3s": {
+            "seconds": 6.05,
+            "peak_kib": 294744
+          },
+          "tr1um": {
+            "seconds": 1.35,
+            "peak_kib": 24832
+          },
+          "induction": {
+            "seconds": 1.59,
+            "peak_kib": 45928
+          }
+        },
+        "spec_seconds": 0.02,
+        "spec_peak_kib": 19184,
+        "ulx3s_bitstream_sha256": "a240cc012c1dece8b23dd478bced5ad479525e108fbf60be5625a147eedbc8f1"
+      }
+    }
+  },
+  "additional": {
+    "credit": {
+      "selection": {
+        "machine_sha256": "a7090753ecbd6019bed26a1ecb01febb6bc102c94a03c58c55817d8a6e186fd1",
+        "image_bytes": 76,
+        "internal_bits": 6,
+        "gpio_count": 8,
+        "proved_bounds": [
+          {
+            "assumes": {},
+            "initial": 0,
+            "maximum": 45,
+            "proof": "Unsigned full-word initialized bound, ROBDD closure on one simultaneous sample with unconstrained sampled GPIO.",
+            "word": 8
+          }
+        ],
+        "recovered_groups": [
+          {
+            "kind": "guarded_counter",
+            "bits": 6,
+            "root": 44,
+            "actions": [
+              "decrement",
+              "load"
+            ]
+          }
+        ],
+        "observed_groups": [
+          [
+            "both",
+            1
+          ],
+          [
+            "guarded_counter",
+            6
+          ],
+          [
+            "logic_table",
+            1
+          ],
+          [
+            "qualified_event",
+            1
+          ]
+        ],
+        "partial_datapaths": [
+          {
+            "part": "SN74HC193N",
+            "packages": 2,
+            "width": 6,
+            "root": 44,
+            "classification": "PARTIAL_IMPLEMENTATION",
+            "conditions": "The decoded guard and a hazard-free pulse generator are outside this binding. Qualify parallel load, asynchronous clear, cascade settling and registered pad publication separately.",
+            "source": "https://www.ti.com/lit/ds/symlink/sn74hc193.pdf"
+          }
+        ],
+        "small_whole": [],
+        "mcu": {
+          "AVR32DA28": "CONDITIONAL",
+          "STM32G031K8": "CONDITIONAL",
+          "RP2040": "CONDITIONAL",
+          "RP2350A": "CONDITIONAL",
+          "ATtiny402": "INSUFFICIENT"
+        }
+      },
+      "checks": {
+        "official_pads": {
+          "status": "PASS",
+          "samples": 285,
+          "q": 512
+        },
+        "spec": {
+          "status": "PASS",
+          "seconds": 0.03,
+          "peak_kib": 19520
+        },
+        "deploy": {
+          "status": "PASS",
+          "seconds": 0.0,
+          "peak_kib": 13868
+        },
+        "sampled_pads": {
+          "status": "PASS",
+          "seconds": 0.02,
+          "peak_kib": 7808
+        },
+        "induction": {
+          "status": "PASS",
+          "seconds": 1.86,
+          "peak_kib": 50412
+        },
+        "ulx3s": {
+          "status": "PASS",
+          "seconds": 7.86,
+          "peak_kib": 298460,
+          "routed_mhz": {
+            "$glbnet$clk$TRELLIS_IO_IN": {
+              "achieved": 176.67845153808594,
+              "constraint": 25
+            }
+          }
+        },
+        "tr1um": {
+          "status": "PASS",
+          "seconds": 2.43,
+          "peak_kib": 45436,
+          "total_cells": 468,
+          "area_um2": 1559729.08,
+          "scope": "All retained flip-flops and pad bits of the synthesized sampled model and mapped TR-1um circuit, reset base and arbitrary one-clock induction step. Independent official CPU timing remains open."
+        }
+      }
+    },
+    "queue_flags": {
+      "selection": {
+        "machine_sha256": "9f6cbc9183296457c6335b228f22f5402fc46ad647d31b6a12abf3567d54634a",
+        "image_bytes": 64,
+        "internal_bits": 4,
+        "gpio_count": 9,
+        "proved_bounds": [],
+        "recovered_groups": [],
+        "observed_groups": [],
+        "partial_datapaths": [],
+        "small_whole": [],
+        "mcu": {
+          "RP2040": "CONDITIONAL",
+          "RP2350A": "CONDITIONAL",
+          "AVR32DA28": "DESIGN_CANDIDATE",
+          "STM32G031K8": "DESIGN_CANDIDATE",
+          "ATtiny402": "INSUFFICIENT"
+        }
+      },
+      "checks": {
+        "official_pads": {
+          "status": "PASS",
+          "samples": 285,
+          "q": 512
+        },
+        "spec": {
+          "status": "PASS",
+          "seconds": 0.02,
+          "peak_kib": 18052
+        },
+        "deploy": {
+          "status": "PASS",
+          "seconds": 0.0,
+          "peak_kib": 13940
+        },
+        "sampled_pads": {
+          "status": "PASS",
+          "seconds": 0.01,
+          "peak_kib": 7808
+        },
+        "induction": {
+          "status": "PASS",
+          "seconds": 1.39,
+          "peak_kib": 45816
+        },
+        "ulx3s": {
+          "status": "PASS",
+          "seconds": 6.37,
+          "peak_kib": 294876,
+          "routed_mhz": {
+            "$glbnet$clk$TRELLIS_IO_IN": {
+              "achieved": 248.385498046875,
+              "constraint": 25
+            }
+          }
+        },
+        "tr1um": {
+          "status": "PASS",
+          "seconds": 1.08,
+          "peak_kib": 24048,
+          "total_cells": 97,
+          "area_um2": 392577.12,
+          "scope": "All retained flip-flops and pad bits of the synthesized sampled model and mapped TR-1um circuit, reset base and arbitrary one-clock induction step. Independent official CPU timing remains open."
+        }
+      }
+    },
+    "travel": {
+      "selection": {
+        "machine_sha256": "607d8a2cafc3ec0a5435f3cae9f7864b1e8e5c77f7d8e607d6d89aff34a524ba",
+        "image_bytes": 68,
+        "internal_bits": 9,
+        "gpio_count": 11,
+        "proved_bounds": [],
+        "recovered_groups": [],
+        "observed_groups": [
+          [
+            "both",
+            1
+          ]
+        ],
+        "partial_datapaths": [],
+        "small_whole": [],
+        "mcu": {
+          "RP2040": "CONDITIONAL",
+          "RP2350A": "CONDITIONAL",
+          "AVR32DA28": "DESIGN_CANDIDATE",
+          "STM32G031K8": "DESIGN_CANDIDATE",
+          "ATtiny402": "INSUFFICIENT"
+        }
+      },
+      "checks": {
+        "official_pads": {
+          "status": "PASS",
+          "samples": 285,
+          "q": 512
+        },
+        "spec": {
+          "status": "PASS",
+          "seconds": 0.02,
+          "peak_kib": 18800
+        },
+        "deploy": {
+          "status": "PASS",
+          "seconds": 0.0,
+          "peak_kib": 13940
+        },
+        "sampled_pads": {
+          "status": "PASS",
+          "seconds": 0.01,
+          "peak_kib": 7808
+        },
+        "induction": {
+          "status": "PASS",
+          "seconds": 1.58,
+          "peak_kib": 47668
+        },
+        "ulx3s": {
+          "status": "PASS",
+          "seconds": 6.77,
+          "peak_kib": 295004,
+          "routed_mhz": {
+            "$glbnet$clk$TRELLIS_IO_IN": {
+              "achieved": 245.821044921875,
+              "constraint": 25
+            }
+          }
+        },
+        "tr1um": {
+          "status": "PASS",
+          "seconds": 1.43,
+          "peak_kib": 28916,
+          "total_cells": 177,
+          "area_um2": 640222.72,
+          "scope": "All retained flip-flops and pad bits of the synthesized sampled model and mapped TR-1um circuit, reset base and arbitrary one-clock induction step. Independent official CPU timing remains open."
+        }
+      }
+    }
+  },
+  "regressions": {
+    "official_cycle_comparisons": {
+      "counter/sync1": {
+        "status": "PASS",
+        "reference_states": 604261,
+        "mapped_product_states": 8030,
+        "cold_boot_half_clocks": 1400,
+        "direct_replay": "DIRECT PASS 12 65952"
+      },
+      "counter/sync2": {
+        "status": "PASS",
+        "reference_states": 612825,
+        "mapped_product_states": 7021,
+        "cold_boot_half_clocks": 1400,
+        "direct_replay": "DIRECT PASS 12 65952"
+      },
+      "divider/divider": {
+        "status": "PASS",
+        "reference_states": 1977825,
+        "mapped_product_states": 8983,
+        "cold_boot_half_clocks": 1592,
+        "direct_replay": "DIRECT PASS 12 68256"
+      }
+    },
+    "cargo_all_targets_all_features_locked": {
+      "passed": 154,
+      "failed": 0,
+      "ignored": 0
+    },
+    "tr1um": {
+      "clock_divider_by4": {
+        "core": {
+          "count": 12,
+          "area_um2": 42862.22
+        },
+        "including_support": {
+          "count": 16,
+          "area_um2": 51526.06
+        }
+      },
+      "clock_divider_by4_75pct": {
+        "core": {
+          "count": 11,
+          "area_um2": 40351.96
+        },
+        "including_support": {
+          "count": 15,
+          "area_um2": 49015.8
+        }
+      },
+      "i2c_gpio_2bit": {
+        "core": {
+          "count": 122,
+          "area_um2": 422625.12
+        },
+        "including_support": {
+          "count": 135,
+          "area_um2": 450094.0
+        }
+      },
+      "serial_pattern_1101": {
+        "core": {
+          "count": 29,
+          "area_um2": 95521.34
+        },
+        "including_support": {
+          "count": 33,
+          "area_um2": 104185.18
+        }
+      },
+      "set_after_3_rises": {
+        "core": {
+          "count": 16,
+          "area_um2": 51870.36
+        },
+        "including_support": {
+          "count": 20,
+          "area_um2": 60534.2
+        }
+      }
+    },
+    "legacy_ulx3s_sha256": {
+      "divider": "c524a9ef555e70cb37d80c82000680ebd9602908258c2490dfec3738afb57f9b",
+      "i2c": "f940e3a1e1713ea06fe048c3e0cb7ec36d46620c3b1891ff7c85365e86698891"
+    },
+    "counter_capture_bitstream_sha256": "169a11f5cc36810b8c2105e58d167e12123de585e2a718a4c7581e1dabce8df9",
+    "counter_capture_settled_trace": "574 settled observations matched across official BIO, ULX3S wrapper and numbered ICs",
+    "clean_offline_release": "Clean offline release build, empty-PATH spec and FPGA project, matching report/RTL artifacts: PASS",
+    "event_mutations": [
+      "event-old-state counterexample",
+      "event-missing-condition counterexample",
+      "event-event-order counterexample",
+      "event-simultaneous counterexample",
+      "event-active-high counterexample",
+      "event-inverted-enable counterexample"
+    ],
+    "repaired_selection": {
+      "development-5": {
+        "sha256": "83805e74a8dc9270c42faf0bb978bda6a75fea4029b58ec4150e81a8f9462467",
+        "artifacts": true,
+        "mcu": [
+          "AVR32DA28",
+          "STM32G031K8",
+          "RP2040",
+          "RP2350A"
+        ]
+      },
+      "held-out-2": {
+        "sha256": "30249e95d317e4be806dbc1ceeb715b6e95ec59b372fff8aad4f1a19e02daf3a",
+        "artifacts": true,
+        "mcu": [
+          "RP2040",
+          "RP2350A"
+        ]
+      },
+      "held-out-4": {
+        "sha256": "5aa14a29bbc3819039015b0d92f922c1e06b9fb102d2fc4d414b78b7a22e63a4",
+        "artifacts": true,
+        "mcu": [
+          "AVR32DA28",
+          "STM32G031K8",
+          "RP2040",
+          "RP2350A"
+        ]
+      },
+      "independent-7": {
+        "sha256": "ef3086b18aadcfe57ae79e6cf49e6f1495394394df3886c1b393a46067216b24",
+        "artifacts": true,
+        "mcu": [
+          "RP2040",
+          "RP2350A"
+        ]
+      }
+    },
+    "new_negative_cases": [
+      "strict time",
+      "strict cycle",
+      "missing input",
+      "wrong oscillator",
+      "inverted published OE",
+      "non-unit counter step",
+      "out-of-range initial peak",
+      "skipped saturation and downstream bound"
+    ],
+    "conditional_event_transfers": {
+      "divider4": "PASS",
+      "i2c": "PASS"
+    },
+    "wide_gpio_pin_contracts": {
+      "count32": "PASS",
+      "count64": "PASS",
+      "count4x8": "PASS",
+      "shift32": "PASS",
+      "crc32": "PASS"
+    },
+    "wide_disconnected_d_counterexample": true
+  },
+  "fixed_44": {
+    "monolithic": {
+      "PASS": 37,
+      "NO_SAMPLED_MITER": 6,
+      "TIMEOUT": 1
+    },
+    "filter_partition": {
+      "status": "PASS",
+      "publication": "PASS",
+      "obligations": {
+        "PASS": 51
+      }
+    },
+    "historical_startup_records": {
+      "development/5": {
+        "first_difference": "pin mismatch at half-clock 933 expected data/OE 4096/4096 observed 0/4096",
+        "gpio_visits": 1,
+        "half_clocks": 262144,
+        "loaded_imem_sha256": "fd176fd7eec14764bfc4a084065c8c956bcdd53fed565fc3b7d37ee7dedc5b1a",
+        "machine_sha256": "7a4fcd2320ed9d85e620e85962f6be53a614698963ec06ff0047fca60eaf577a",
+        "most_frequent_fetch": "48/48/0/1",
+        "pre_edge_count": 507,
+        "quantum_clocks": 256,
+        "quantum_releases": 512,
+        "scope": "Historical finite official-RTL startup fixture, its load image, reset and stimulus",
+        "status": "FAIL"
+      },
+      "held-out/2": {
+        "first_difference": "pin mismatch at half-clock 901 expected data/OE 16777216/268369920 observed 0/268369920",
+        "gpio_visits": 1,
+        "half_clocks": 262144,
+        "loaded_imem_sha256": "bc7f5a1c312bf092205b8dd25d48349ea82b76164772c4cd29a4e6f7725028cd",
+        "machine_sha256": "eabdf43ab2c97d80b1908f1b066aa4f767e5e4dc48baa0cb447de93939f3bb02",
+        "most_frequent_fetch": "116/116/0/1",
+        "pre_edge_count": 507,
+        "quantum_clocks": 256,
+        "quantum_releases": 512,
+        "scope": "Historical finite official-RTL startup fixture, its load image, reset and stimulus",
+        "status": "FAIL"
+      },
+      "held-out/4": {
+        "first_difference": "pin mismatch at half-clock 977 expected data/OE 65536/2031616 observed 0/2031616",
+        "gpio_visits": 1,
+        "half_clocks": 262144,
+        "loaded_imem_sha256": "ac5bc57d229948debf62e858f1ed43b0bf0e1ce9770cdc805737354f035c5b65",
+        "machine_sha256": "508fce8334bb87c0f2a10442e6c5bb0eb34ade792842c1f62b2f7b37304e0a34",
+        "most_frequent_fetch": "56/56/0/1",
+        "pre_edge_count": 507,
+        "quantum_clocks": 256,
+        "quantum_releases": 512,
+        "scope": "Historical finite official-RTL startup fixture, its load image, reset and stimulus",
+        "status": "FAIL"
+      },
+      "independent/3": {
+        "first_difference": "pin mismatch at half-clock 939 expected data/OE 3211264/16711680 observed 0/16711680",
+        "gpio_visits": 0,
+        "half_clocks": 262144,
+        "loaded_imem_sha256": "cf19d681929cf0772dee0b6f7c7bec43a9132704e6e63fd61fd0146bbe1b260f",
+        "machine_sha256": "2846492d9abd247f91269c7c9ed5b722cc723525d53f63ba86b1a2cf68e5d8c4",
+        "most_frequent_fetch": "52/52/0/1",
+        "pre_edge_count": 510,
+        "quantum_clocks": 256,
+        "quantum_releases": 512,
+        "scope": "Historical finite official-RTL startup fixture, its load image, reset and stimulus",
+        "status": "FAIL"
+      },
+      "independent/6": {
+        "first_difference": "pin mismatch at half-clock 923 expected data/OE 65536/2031616 observed 0/2031616",
+        "gpio_visits": 0,
+        "half_clocks": 262144,
+        "loaded_imem_sha256": "5f61bffa2cb4847835722c109be3d861bc464179bb56aeaf5c8a4da5f402a45c",
+        "machine_sha256": "62200aee214655582f24caa2043cf2b7da7fc426fe78576ef3c12fcd081c786f",
+        "most_frequent_fetch": "60/60/0/1",
+        "pre_edge_count": 510,
+        "quantum_clocks": 256,
+        "quantum_releases": 512,
+        "scope": "Historical finite official-RTL startup fixture, its load image, reset and stimulus",
+        "status": "FAIL"
+      },
+      "independent/7": {
+        "first_difference": "pin mismatch at half-clock 969 expected data/OE 3211264/16711680 observed 0/16711680",
+        "gpio_visits": 1,
+        "half_clocks": 262144,
+        "loaded_imem_sha256": "d8572a91692850285c5c0c8b6182fdb3f27bbabf1c82774592167d786b2d883b",
+        "machine_sha256": "5fd280ff85e72f86d4292b793fe79ce4d5911928c81a34c7f0ae7c470556e220",
+        "most_frequent_fetch": "60/60/0/1",
+        "pre_edge_count": 507,
+        "quantum_clocks": 256,
+        "quantum_releases": 512,
+        "scope": "Historical finite official-RTL startup fixture, its load image, reset and stimulus",
+        "status": "FAIL"
+      }
+    },
+    "selection": {
+      "total": 44,
+      "conditional_mcu": 39,
+      "conditional_or_design": 40,
+      "catalog_small_configurations": 73,
+      "known_gpio_shortages": 26,
+      "rejected_gpio_shortages": 26,
+      "whole_small_assembly": 1,
+      "median_seconds": 0.0378,
+      "max_seconds": 1.8356,
+      "peak_rss_kib": 140540
+    },
+    "original_units": {
+      "units": 29,
+      "direct": 29,
+      "width": 28,
+      "finite_probe": 29,
+      "assigned": 13
+    }
+  },
+  "scopes": "Finite external pad traces and initialized inductive sampled equivalence are separate. Matching a partial datapath assumes external control and publication. Hardware NOT_TESTED."
+}

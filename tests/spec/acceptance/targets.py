@@ -28,13 +28,16 @@ def run(folder, key, argv, limit=120):
 
 
 def compare(folder,name,rtl):
-    mask=((1<<WIDTH[name])-1)<<16
+    return compare_samples(folder, rtl, WIDTH[name], stimulus(), list(outputs(name)))
+
+
+def compare_samples(folder, rtl, width, samples, values):
+    mask=((1<<width)-1)<<16
     lines=['module tb; reg clk=0, restart=1; reg [31:0] x=0; wire [31:0] d,oe;',
            "bio_sampled uut(clk,restart,1'b1,x,d,oe);",
            'task step; begin #2;clk=1;#2;clk=0;end endtask',
            'initial begin step;restart=0;']
-    values=list(outputs(name))
-    for i,x in enumerate(stimulus()+[0]):
+    for i,x in enumerate(samples+[0]):
         expect=(values[i-1]<<16) if i else 0
         lines.append(f"x={x};step;if ((d & 32'h{mask:x}) !== 32'h{expect:x} || oe !== 32'h{mask:x}) $fatal(1,\"row {i}\");")
     (folder/'tb.sv').write_text('\n'.join(lines+['$finish;end endmodule']))

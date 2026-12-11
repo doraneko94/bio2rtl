@@ -162,9 +162,11 @@ def publish_proof(folder, yosys, r, view, prove_ranges=False, certified_next=Non
             raise ProofTimeout("pad_induction" if b"no model found: SUCCESS!" in out else "pad_initialization")
         result.check_returncode()
 
-def prove(folder, yosys, mutations=False, functional=False, override=None):
+def prove(folder, yosys, mutations=False, functional=False, override=None, sample_rtl=None):
     report = folder / "report.json"
     r = json.loads(report.read_bytes())
+    if sample_rtl is not None:
+        r.setdefault("implementation_models",{}).setdefault("files",{})["sampled-circuits.sv"] = sample_rtl.read_text()
     view = override or r["architecture"]["functional_netlist" if functional else "logic"]
     if not view or not r["functions"].get("circuits"):
         return "no sampled transfer"
@@ -263,6 +265,10 @@ if __name__=="__main__":
     p.add_argument("folder",nargs="+",type=Path)
     p.add_argument("--mutations", action="store_true")
     p.add_argument("--functional", action="store_true")
+    p.add_argument("--sample-rtl", type=Path, help="Compare the independently deployed RTL with the reconstructed graph at reset and each enabled step")
     a=p.parse_args()
     for folder in a.folder:
-        print(folder.name, prove(folder,a.yosys.resolve(),a.mutations,a.functional),flush=True)
+        result=prove(folder,a.yosys.resolve(),a.mutations,a.functional,sample_rtl=a.sample_rtl)
+        print(folder.name,result,flush=True)
+        if a.sample_rtl and result != "PASS":
+            raise SystemExit(1)

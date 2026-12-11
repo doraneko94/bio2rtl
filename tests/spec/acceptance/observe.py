@@ -9,8 +9,10 @@ from reference import WIDTH, outputs, stimulus
 
 
 def observe(folder, name, binary):
-    pads = stimulus()
-    expected = list(outputs(name))
+    return compare_pads(folder, binary, stimulus(), list(outputs(name)), WIDTH[name])
+
+
+def compare_pads(folder, binary, pads, expected, width):
     # Leave enough free-running core clocks for one transfer including the long mixer.
     q = 16384 if (folder / "code.bin").stat().st_size > 2048 else 512
     events = []
@@ -31,7 +33,7 @@ def observe(folder, name, binary):
         raise ValueError(run.stderr[-200:] + run.stdout[-200:])
     trace = re.findall(r'\[mon\] cyc=(\d+) .*? (gpio_out|gpio_dir): 0x\w+ -> 0x(\w+)',run.stdout)
     values = dict(gpio_out=0, gpio_dir=0)
-    mask = ((1 << WIDTH[name]) - 1) << 16
+    mask = ((1 << width) - 1) << 16
     cursor = 0
     for i, want in enumerate(expected):
         deadline = (i+1)*q + q//2

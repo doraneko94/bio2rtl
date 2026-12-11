@@ -8,6 +8,8 @@ Dabaoホストの3本のGPIOで、同じBIOから得た8ビットカウンタと
 
 3.3 Vの標準ロジックは74HCのDIPを優先します。同じ160バイトのBIOから選んだ3個のICの配線と、未知の12入力での選定・FPGA・ASICの試験結果を公開しています。[HC配線例](examples/counter_capture_8bit/README.md) · [独立総合試験](docs/acceptance-hc/README.md)
 
+初期化後のサンプル単位で等価性を要求する場合は、同じ機械語とプロジェクトから汎用RTL、FPGAプロジェクト、TR-1um回路を生成できます。[コマンド・設定例・証明範囲](docs/sample-deployment/README.md)
+
 ## チップ選定のクイックスタート
 
 ```sh

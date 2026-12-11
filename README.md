@@ -8,6 +8,8 @@ An eight-bit pulse counter publishes its value on a separate capture edge. The o
 
 The 3.3 V logic catalog prefers 74HC DIP packages. The counter/capture example includes numbered wiring for its three ICs. The independent acceptance suite compares twelve new BIOs on the selector, ULX3S and TR-1um. [Counter wiring](examples/counter_capture_8bit/README.md) · [Acceptance results](docs/acceptance-hc/README.md)
 
+For the initialized sample contract, `deploy` writes portable RTL and an FPGA project, and `build` maps the same input to TR-1um. [Commands, example project and proof scope](docs/sample-deployment/README.md)
+
 ## Quick start for chip selection
 
 ```sh
