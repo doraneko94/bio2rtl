@@ -19,6 +19,7 @@ def summarize(run):
     checks = json.loads((run / "summary.json").read_bytes())
     units, frozen = score(run, CIRCUITS.parent / "cover" / "independent")
     sizes, rows, unit_rows = Counter(), {}, []
+    fit_classes, partial_parts, high_function_units = Counter(), Counter(), []
     small_configurations = 0
     gpio_shortages = 0
     rejected_gpio_shortages = 0
@@ -51,6 +52,16 @@ def summarize(run):
             sampled_proof=result["initialized_graph_check"],
             startup=report["source_assessment"]["startup"],
         )
+        alternatives = screen["functional_substitutions"]
+        fits = Counter(p["classification"] for p in [*ics, *alternatives])
+        fit_classes.update(fits)
+        partial = [p for p in [*ics, *alternatives] if p["classification"] == "PARTIAL_IMPLEMENTATION"
+                   and not p.get("auxiliary_logic_only", False)]
+        partial_parts.update({key: len(partial)})
+        rows[key]["fit_classes"] = fits
+        rows[key]["smallest_edge_or_assembly"] = min(complete + [
+            p["packages"] for p in alternatives if p["classification"] in ("FULL_FUNCTION_MATCH", "ASSISTED_MATCH")
+            and set(report["functions"]["features"]) == {p.get("function")}], default=None)
         if not key.startswith("held-out/"):
             continue
         for unit in units[key.split("/")[1]]["units"]:
@@ -62,12 +73,21 @@ def summarize(run):
                     if assignment.get("root") in roots and unit["width_correct"]:
                         options.append((offered["packages"], offered["devices"]))
             best = min(options, default=None, key=lambda item: item[0])
+            additions = [p for p in alternatives if p.get("root") in roots and unit["width_correct"]
+                         and p.get("width") == unit["bits"] and p["classification"] == "PARTIAL_IMPLEMENTATION"]
+            if additions:
+                high_function_units.append(dict(case=key, unit=unit["name"],
+                    parts=[dict(part=p["part"], count=p["packages"]) for p in additions]))
             if best:
                 sizes[category(best[0])] += 1
             unit_rows.append(dict(case=key, name=unit["name"], width=unit["bits"],
                 direct=bool(roots), width_match=unit["width_correct"], smallest_cover=best))
     profiles = [row["profile"] for row in rows.values()]
-    return dict(inputs=rows, frozen_score=frozen, unit_coverage=unit_rows, units_by_package_count=sizes,
+    return dict(compatibility=dict(classes=fit_classes, partial_high_function_bindings=sum(partial_parts.values()),
+        whole_small_by_assembly_or_edge_contract=sum(r["smallest_edge_or_assembly"] is not None for r in rows.values()),
+        additional_width_matched_shift_units=high_function_units,
+        scope="Counts are per input and distinct offered binding, including alternative implementations and partial roots. Multiple bindings can cover the same function. Edge-contract coverage requires matched input sampling and reset."),
+        inputs=rows, frozen_score=frozen, unit_coverage=unit_rows, units_by_package_count=sizes,
         scope="For each width-matched frozen probe, use the smallest returned fixed-IC configuration with an assignment to a matching root. Counts include auxiliary control functions. Other roots in the same configuration can share packages. A partial cover does not implement the whole BIO.",
         input_counts=dict(total=len(rows), conditional_mcu=sum("CONDITIONAL" in r["mcu"].values() for r in rows.values()),
             conditional_or_design=sum(bool({"CONDITIONAL","DESIGN_CANDIDATE"} & set(r["mcu"].values())) for r in rows.values()),

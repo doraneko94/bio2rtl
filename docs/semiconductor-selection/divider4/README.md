@@ -8,10 +8,17 @@
 |---|---|---:|---|
 | F1 | divider | open | rising |
 
-Known GPIO count: 2. Retained internal state bits: 32.
+Known GPIO count: 2. Retained internal state bits: 2.
 
 | Small IC option | Packages | Coverage |
 |---|---:|---|
+| SN74HC175 | 1 | FULL_FUNCTION_MATCH |
+| SN74HC74 | 2 | ASSISTED_MATCH |
+| SN74HC161 + SN74LVC86A + SN74LVC1G74 | 3 | ASSISTED_MATCH |
+| SN74LV161A + SN74LVC86A + SN74LVC1G74 | 3 | ASSISTED_MATCH |
+| SN74HC161 | 1 | FUNCTIONAL_ALTERNATIVE |
+| SN74LV161A | 1 | FUNCTIONAL_ALTERNATIVE |
+| SN74HC393 | 1 | INCOMPATIBLE |
 
 **SN74HC393 · NO MATCH**
 

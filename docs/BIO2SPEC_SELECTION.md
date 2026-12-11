@@ -44,3 +44,16 @@ The ordinary report compares requirements from the semantic graph with an identi
 Retain the functional catalog, small package bindings, CPU/PIO/peripheral estimators and their validation. The search gives priority to whole-function products, followed by small complete assemblies and identified partial implementations. The package limit is nine. Failure to find a small assembly within the search budget leaves its existence open. For larger logic designs use the FPGA/ASIC flow in bio2rtl. Keep research implementations on a separate branch until adopted. Remove superseded implementations and their exclusive evidence from the active branch after preserving an archive. Maintain the instruction decoder, timing models and semantic checks shared with bio2rtl. Cross-builders and board observations are developer validation tools.
 
 [Selection examples and evaluation](semiconductor-selection/README.md) · [Archived discrete synthesis](https://github.com/doraneko94/bio2rtl/tree/a589dda2cb118433626e394c38cd777d5af87d1b)
+
+### Adding a product or an evaluation image
+
+Register voltage range, package and pin roles in the deployment catalog. The matcher in `src/spec/specialists.rs` compares the recovered reset output and a complete recurring edge sequence, or binds a proved shift-state cut and its guards. The same result feeds the report, SVG and cohort counter. Mark phase or register-map changes as functional alternatives. For an MCU add verified bank routes and model-specific costs to the existing catalog and service model. A GPIO route opens a design option. Publication skew and throughput have independent checks.
+
+Build new C test images with the official assembly rewrite and linked executable-extent scan. The developer wrapper uses a fresh temporary directory and exports the disassembly. Record the official Git revision with the new fixture. Existing frozen images retain their original bytes.
+
+```sh
+python3 tests/spec/selection/build_fixture.py "$BIO_SIM" "$BIO_SIM/sw/invert" build/new-input/invert.dis
+bio2rtl spec build/new-input/invert.dis -o build/new-input/report
+```
+
+Generation requires Zig, Python and RISC-V objdump. Normal selection runs offline using the Rust executable. [Rewritten cohort and comparison](semiconductor-selection/repaired/README.md)

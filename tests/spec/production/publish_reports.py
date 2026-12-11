@@ -57,6 +57,9 @@ def export(folder, destination, listing):
               "| Small IC option | Packages | Coverage |", "|---|---:|---|"]
     for row in screen["specialist_ics"]:
         lines.append(f'| {devices(row)} | {row["packages"]} | {row["coverage"]} |')
+    for row in screen.get("functional_substitutions", []):
+        name = " + ".join(row.get("devices", [row["part"]]))
+        lines.append(f'| {name} | {row["packages"]} | {row["classification"]} |')
     for comparison in screen["direct_product_checks"]:
         lines += ["", f'**{comparison["part"]} · {comparison["status"]}**', "",
                   "| Property | BIO requirement | Product |", "|---|---|---|"]

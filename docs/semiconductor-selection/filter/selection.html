@@ -1,7 +1,10 @@
 <!doctype html><html lang=en><meta charset=utf-8><meta name=viewport content='width=device-width,initial-scale=1'><title>BIO functional architecture</title><style>body{font:16px/1.45 system-ui;color:#193d38;max-width:76rem;padding:1.5rem;margin:auto}h2{border-top:2px solid #567870;padding-top:1rem}table{border-collapse:collapse;width:100%}td,th{border-bottom:1px solid #d1deda;padding:.4rem;text-align:left;vertical-align:top}th{background:#eef4f1}svg{max-width:100%;height:auto}pre{font:12px/1.4 monospace;white-space:pre-wrap;overflow-wrap:anywhere}details{margin:.4rem 0}summary{cursor:pointer}main{min-width:0}</style><main><h1>Nonlinear filter</h1><figure><img width="100%" src="architecture.svg" alt="Recovered functional circuit"></figure><h2>Resource requirements</h2><p>9 known GPIOs · 8 internal state bits · 4076 bytes of BIO machine code.</p><details><summary>State storage, processing width, port direction and operations</summary><pre>{
   &quot;bio_image_bytes&quot;: 4076,
   &quot;driven_pad_modes&quot;: [],
+  &quot;event_architectural_internal_width&quot;: null,
   &quot;event_classes&quot;: null,
+  &quot;event_variable_bits_including_gpio_and_history&quot;: null,
+  &quot;event_variable_masks&quot;: null,
   &quot;gpio_scope&quot;: &quot;fixed-direction observable cone&quot;,
   &quot;input_pins&quot;: [
     0,
@@ -31,6 +34,11 @@
   &quot;output_pins&quot;: [
     8
   ],
+  &quot;packed_snapshot_bytes&quot;: {
+    &quot;input_once&quot;: 1,
+    &quot;output_data_once&quot;: 1,
+    &quot;scope&quot;: &quot;One packed snapshot of each observed direction. Native alignment, output enable, double buffering and stack depend on the design.&quot;
+  },
   &quot;state&quot;: [
     {
       &quot;d_expression_span_bits&quot;: 8,
@@ -84,12 +92,28 @@
       &quot;conditions&quot;: &quot;Straight-line SRAM-slot schedule. Each shared net is computed once; the prior sample is published first. Includes one missed poll, flag acknowledge and loop return. Dedicated core, interrupts disabled, no competing masters, modeled single-access waits only. Instruction scheduling, flag loss, clock phase, initial reachability and pad delays require separate checks.&quot;,
       &quot;configuration_index&quot;: 2,
       &quot;cycles&quot;: 26281,
+      &quot;external_flash_execution&quot;: {
+        &quot;code_reservation_in_external_flash_bytes&quot;: 105124,
+        &quot;data_reservation_bytes&quot;: 5524,
+        &quot;sample_ceiling_hz&quot;: null,
+        &quot;scope&quot;: &quot;Alternative XIP fetch. Requires compatible boot storage; cache misses and contention have not been costed.&quot;
+      },
+      &quot;memory_access_costs&quot;: {
+        &quot;alu&quot;: 1,
+        &quot;branch&quot;: 2,
+        &quot;operand_state_temporary_cycles&quot;: 22040,
+        &quot;read&quot;: 2,
+        &quot;write&quot;: 2
+      },
       &quot;method&quot;: &quot;CPU sampled transfer with PWM wrap polling&quot;,
       &quot;performance_basis&quot;: &quot;SDK-free CPU operation estimate: scheduled work, GPIO and timer polling&quot;,
       &quot;ram_reservation_bytes&quot;: 110648,
       &quot;reason&quot;: &quot;Assigned channels or scheduled update equations under the listed operating conditions&quot;,
       &quot;sample_ceiling_hz&quot;: 4566,
+      &quot;stack_bytes&quot;: null,
       &quot;unassigned&quot;: [],
+      &quot;word_bank_bytes&quot;: 12,
+      &quot;word_schedule_peak_temp_bytes&quot;: 20,
       &quot;worker_code_reservation_bytes&quot;: 105124,
       &quot;workspace_bytes&quot;: 5524
     },
@@ -99,19 +123,26 @@
       &quot;conditions&quot;: &quot;CLKDIV=1 at 12 MHz; hold each synchronized level for at least 3 SM clocks (250 ns); reset at input Low. WAIT reads synchronized GPIO; exclude transitions in the synchronizer aperture. Check the independent BIO polling envelope.&quot;,
       &quot;configuration_index&quot;: 1,
       &quot;cycles&quot;: null,
+      &quot;external_flash_execution&quot;: null,
+      &quot;memory_access_costs&quot;: null,
       &quot;method&quot;: &quot;Allocated peripheral channels&quot;,
       &quot;performance_basis&quot;: null,
       &quot;ram_reservation_bytes&quot;: null,
       &quot;reason&quot;: &quot;Required behavior or a resource remains unassigned&quot;,
       &quot;sample_ceiling_hz&quot;: null,
+      &quot;stack_bytes&quot;: null,
       &quot;unassigned&quot;: [
         &quot;Bit-function node budget exceeded after 168191 BDD nodes at word 94; retained word transfer&quot;
       ],
+      &quot;word_bank_bytes&quot;: null,
+      &quot;word_schedule_peak_temp_bytes&quot;: null,
       &quot;worker_code_reservation_bytes&quot;: null,
       &quot;workspace_bytes&quot;: null
     }
   ],
   &quot;gpio_capacity&quot;: 30,
+  &quot;gpio_capacity_source&quot;: &quot;https://datasheets.raspberrypi.com/rp2040/rp2040-datasheet.pdf&quot;,
+  &quot;input_only_gpio&quot;: null,
   &quot;io_mv&quot;: [
     1800,
     3300
@@ -138,12 +169,28 @@
       &quot;conditions&quot;: &quot;Straight-line SRAM-slot schedule. Each shared net is computed once; the prior sample is published first. Includes one missed poll, flag acknowledge and loop return. Dedicated core, interrupts disabled, no competing masters, modeled single-access waits only. Instruction scheduling, flag loss, clock phase, initial reachability and pad delays require separate checks.&quot;,
       &quot;configuration_index&quot;: 4,
       &quot;cycles&quot;: 37754,
+      &quot;external_flash_execution&quot;: {
+        &quot;code_reservation_in_external_flash_bytes&quot;: 151016,
+        &quot;data_reservation_bytes&quot;: 5524,
+        &quot;sample_ceiling_hz&quot;: null,
+        &quot;scope&quot;: &quot;Alternative XIP fetch. Requires compatible boot storage; cache misses and contention have not been costed.&quot;
+      },
+      &quot;memory_access_costs&quot;: {
+        &quot;alu&quot;: 1,
+        &quot;branch&quot;: 3,
+        &quot;operand_state_temporary_cycles&quot;: 33060,
+        &quot;read&quot;: 3,
+        &quot;write&quot;: 3
+      },
       &quot;method&quot;: &quot;CPU sampled transfer with PWM wrap polling&quot;,
       &quot;performance_basis&quot;: &quot;SDK-free CPU operation estimate: scheduled work, GPIO and timer polling&quot;,
       &quot;ram_reservation_bytes&quot;: 156540,
       &quot;reason&quot;: &quot;Assigned channels or scheduled update equations under the listed operating conditions&quot;,
       &quot;sample_ceiling_hz&quot;: 3178,
+      &quot;stack_bytes&quot;: null,
       &quot;unassigned&quot;: [],
+      &quot;word_bank_bytes&quot;: 12,
+      &quot;word_schedule_peak_temp_bytes&quot;: 20,
       &quot;worker_code_reservation_bytes&quot;: 151016,
       &quot;workspace_bytes&quot;: 5524
     },
@@ -153,19 +200,26 @@
       &quot;conditions&quot;: &quot;CLKDIV=1 at 12 MHz; hold each synchronized level for at least 3 SM clocks (250 ns); reset at input Low. WAIT reads synchronized GPIO; exclude transitions in the synchronizer aperture. Check the independent BIO polling envelope.&quot;,
       &quot;configuration_index&quot;: 3,
       &quot;cycles&quot;: null,
+      &quot;external_flash_execution&quot;: null,
+      &quot;memory_access_costs&quot;: null,
       &quot;method&quot;: &quot;Allocated peripheral channels&quot;,
       &quot;performance_basis&quot;: null,
       &quot;ram_reservation_bytes&quot;: null,
       &quot;reason&quot;: &quot;Required behavior or a resource remains unassigned&quot;,
       &quot;sample_ceiling_hz&quot;: null,
+      &quot;stack_bytes&quot;: null,
       &quot;unassigned&quot;: [
         &quot;Bit-function node budget exceeded after 168191 BDD nodes at word 94; retained word transfer&quot;
       ],
+      &quot;word_bank_bytes&quot;: null,
+      &quot;word_schedule_peak_temp_bytes&quot;: null,
       &quot;worker_code_reservation_bytes&quot;: null,
       &quot;workspace_bytes&quot;: null
     }
   ],
   &quot;gpio_capacity&quot;: 30,
+  &quot;gpio_capacity_source&quot;: &quot;https://datasheets.raspberrypi.com/rp2350/rp2350-datasheet.pdf&quot;,
+  &quot;input_only_gpio&quot;: null,
   &quot;io_mv&quot;: [
     1800,
     3300
@@ -184,7 +238,7 @@
     &quot;sram_bytes&quot;: 532480
   },
   &quot;status&quot;: &quot;CONDITIONAL&quot;
-}</pre></details></td></tr><tr><td>AVR32DA28</td><td>AVRxt / 4096 / 32768</td><td>UNDETERMINED</td><td>See outstanding requirements<details><summary>Resource and timing checks</summary><pre>{
+}</pre></details></td></tr><tr><td>AVR32DA28</td><td>AVRxt / 4096 / 32768</td><td>DESIGN_CANDIDATE</td><td>CPU on multiple GPIO banks<details><summary>Resource and timing checks</summary><pre>{
   &quot;attempts&quot;: [
     {
       &quot;clock_hz&quot;: null,
@@ -192,14 +246,19 @@
       &quot;conditions&quot;: &quot;Align counter phase to the initialized sample boundary. Proposed clock and mux must be configured before enabling outputs. Pad timing and board clock tolerance require verification.&quot;,
       &quot;configuration_index&quot;: 6,
       &quot;cycles&quot;: null,
+      &quot;external_flash_execution&quot;: null,
+      &quot;memory_access_costs&quot;: null,
       &quot;method&quot;: &quot;Allocated peripheral channels&quot;,
       &quot;performance_basis&quot;: null,
       &quot;ram_reservation_bytes&quot;: null,
       &quot;reason&quot;: &quot;Required behavior or a resource remains unassigned&quot;,
       &quot;sample_ceiling_hz&quot;: null,
+      &quot;stack_bytes&quot;: null,
       &quot;unassigned&quot;: [
         &quot;Bit-function node budget exceeded after 168191 BDD nodes at word 94; retained word transfer&quot;
       ],
+      &quot;word_bank_bytes&quot;: null,
+      &quot;word_schedule_peak_temp_bytes&quot;: null,
       &quot;worker_code_reservation_bytes&quot;: null,
       &quot;workspace_bytes&quot;: null
     },
@@ -209,19 +268,77 @@
       &quot;conditions&quot;: null,
       &quot;configuration_index&quot;: 11,
       &quot;cycles&quot;: null,
+      &quot;external_flash_execution&quot;: null,
+      &quot;memory_access_costs&quot;: null,
       &quot;method&quot;: &quot;Timer-paced CPU on a single GPIO port&quot;,
       &quot;performance_basis&quot;: null,
       &quot;ram_reservation_bytes&quot;: null,
       &quot;reason&quot;: &quot;Required behavior or a resource remains unassigned&quot;,
       &quot;sample_ceiling_hz&quot;: null,
+      &quot;stack_bytes&quot;: null,
       &quot;unassigned&quot;: [
         &quot;9 distinct GPIOs required; this simultaneous port template exposes 8 pads. Multi-port sampling and publication are unmodeled.&quot;
       ],
+      &quot;word_bank_bytes&quot;: null,
+      &quot;word_schedule_peak_temp_bytes&quot;: null,
       &quot;worker_code_reservation_bytes&quot;: null,
       &quot;workspace_bytes&quot;: null
+    },
+    {
+      &quot;conditional&quot;: false,
+      &quot;design_candidate&quot;: true,
+      &quot;gpio_banks_used&quot;: [
+        &quot;PA&quot;,
+        &quot;PC&quot;
+      ],
+      &quot;method&quot;: &quot;CPU on multiple GPIO banks&quot;,
+      &quot;pin_assignment&quot;: [
+        {
+          &quot;bio&quot;: 0,
+          &quot;pad&quot;: &quot;PA0&quot;
+        },
+        {
+          &quot;bio&quot;: 1,
+          &quot;pad&quot;: &quot;PA1&quot;
+        },
+        {
+          &quot;bio&quot;: 2,
+          &quot;pad&quot;: &quot;PA2&quot;
+        },
+        {
+          &quot;bio&quot;: 3,
+          &quot;pad&quot;: &quot;PA3&quot;
+        },
+        {
+          &quot;bio&quot;: 4,
+          &quot;pad&quot;: &quot;PA4&quot;
+        },
+        {
+          &quot;bio&quot;: 5,
+          &quot;pad&quot;: &quot;PA5&quot;
+        },
+        {
+          &quot;bio&quot;: 6,
+          &quot;pad&quot;: &quot;PA6&quot;
+        },
+        {
+          &quot;bio&quot;: 7,
+          &quot;pad&quot;: &quot;PA7&quot;
+        },
+        {
+          &quot;bio&quot;: 8,
+          &quot;pad&quot;: &quot;PC0&quot;
+        }
+      ],
+      &quot;reason&quot;: &quot;Take one snapshot per input bank and publish one masked update per output bank. Validate inter-bank skew, RAM, service deadline and timer grid.&quot;,
+      &quot;sample_ceiling_hz&quot;: null
     }
   ],
-  &quot;gpio_capacity&quot;: null,
+  &quot;gpio_capacity&quot;: 23,
+  &quot;gpio_capacity_source&quot;: &quot;https://ww1.microchip.com/downloads/aemDocuments/documents/MCU08/ProductDocuments/DataSheets/AVR32DA28-32-48-Data-Sheet-DS40002228.pdf#page=3&quot;,
+  &quot;input_only_gpio&quot;: [
+    &quot;PF6/RESET&quot;
+  ],
   &quot;io_mv&quot;: [
     1800,
     5500
@@ -237,7 +354,7 @@
     1
   ],
   &quot;part&quot;: &quot;AVR32DA28&quot;,
-  &quot;preferred&quot;: null,
+  &quot;preferred&quot;: 2,
   &quot;qualification&quot;: &quot;Physical service timing, reset-to-first-operation behavior and electrical performance require separate checks.&quot;,
   &quot;ram_bytes&quot;: 4096,
   &quot;reason&quot;: null,
@@ -248,8 +365,8 @@
     &quot;internal_flash_bytes&quot;: 32768,
     &quot;sram_bytes&quot;: 4096
   },
-  &quot;status&quot;: &quot;UNDETERMINED&quot;
-}</pre></details></td></tr><tr><td>STM32G031K8</td><td>Cortex-M0+ / 8192 / 65536</td><td>UNDETERMINED</td><td>See outstanding requirements<details><summary>Resource and timing checks</summary><pre>{
+  &quot;status&quot;: &quot;DESIGN_CANDIDATE&quot;
+}</pre></details></td></tr><tr><td>STM32G031K8</td><td>Cortex-M0+ / 8192 / 65536</td><td>DESIGN_CANDIDATE</td><td>CPU using additional pins on the same GPIO bank<details><summary>Resource and timing checks</summary><pre>{
   &quot;attempts&quot;: [
     {
       &quot;clock_hz&quot;: null,
@@ -257,14 +374,19 @@
       &quot;conditions&quot;: &quot;Align counter phase to the initialized sample boundary. Proposed clock and mux must be configured before enabling outputs. Pad timing and board clock tolerance require verification.&quot;,
       &quot;configuration_index&quot;: 7,
       &quot;cycles&quot;: null,
+      &quot;external_flash_execution&quot;: null,
+      &quot;memory_access_costs&quot;: null,
       &quot;method&quot;: &quot;Allocated peripheral channels&quot;,
       &quot;performance_basis&quot;: null,
       &quot;ram_reservation_bytes&quot;: null,
       &quot;reason&quot;: &quot;Required behavior or a resource remains unassigned&quot;,
       &quot;sample_ceiling_hz&quot;: null,
+      &quot;stack_bytes&quot;: null,
       &quot;unassigned&quot;: [
         &quot;Bit-function node budget exceeded after 168191 BDD nodes at word 94; retained word transfer&quot;
       ],
+      &quot;word_bank_bytes&quot;: null,
+      &quot;word_schedule_peak_temp_bytes&quot;: null,
       &quot;worker_code_reservation_bytes&quot;: null,
       &quot;workspace_bytes&quot;: null
     },
@@ -274,19 +396,74 @@
       &quot;conditions&quot;: null,
       &quot;configuration_index&quot;: 12,
       &quot;cycles&quot;: null,
+      &quot;external_flash_execution&quot;: null,
+      &quot;memory_access_costs&quot;: null,
       &quot;method&quot;: &quot;Timer-paced CPU on a single GPIO port&quot;,
       &quot;performance_basis&quot;: null,
       &quot;ram_reservation_bytes&quot;: null,
       &quot;reason&quot;: &quot;Required behavior or a resource remains unassigned&quot;,
       &quot;sample_ceiling_hz&quot;: null,
+      &quot;stack_bytes&quot;: null,
       &quot;unassigned&quot;: [
         &quot;9 distinct GPIOs required; this simultaneous port template exposes 8 pads. Multi-port sampling and publication are unmodeled.&quot;
       ],
+      &quot;word_bank_bytes&quot;: null,
+      &quot;word_schedule_peak_temp_bytes&quot;: null,
       &quot;worker_code_reservation_bytes&quot;: null,
       &quot;workspace_bytes&quot;: null
+    },
+    {
+      &quot;conditional&quot;: false,
+      &quot;design_candidate&quot;: true,
+      &quot;gpio_banks_used&quot;: [
+        &quot;PA&quot;
+      ],
+      &quot;method&quot;: &quot;CPU using additional pins on the same GPIO bank&quot;,
+      &quot;pin_assignment&quot;: [
+        {
+          &quot;bio&quot;: 0,
+          &quot;pad&quot;: &quot;PA0&quot;
+        },
+        {
+          &quot;bio&quot;: 1,
+          &quot;pad&quot;: &quot;PA1&quot;
+        },
+        {
+          &quot;bio&quot;: 2,
+          &quot;pad&quot;: &quot;PA2&quot;
+        },
+        {
+          &quot;bio&quot;: 3,
+          &quot;pad&quot;: &quot;PA3&quot;
+        },
+        {
+          &quot;bio&quot;: 4,
+          &quot;pad&quot;: &quot;PA4&quot;
+        },
+        {
+          &quot;bio&quot;: 5,
+          &quot;pad&quot;: &quot;PA5&quot;
+        },
+        {
+          &quot;bio&quot;: 6,
+          &quot;pad&quot;: &quot;PA6&quot;
+        },
+        {
+          &quot;bio&quot;: 7,
+          &quot;pad&quot;: &quot;PA7&quot;
+        },
+        {
+          &quot;bio&quot;: 8,
+          &quot;pad&quot;: &quot;PA8&quot;
+        }
+      ],
+      &quot;reason&quot;: &quot;Extend the existing pin mask to the listed pins on one GPIO bank. Validate the wider port access, worker size, service deadline and timer grid.&quot;,
+      &quot;sample_ceiling_hz&quot;: null
     }
   ],
-  &quot;gpio_capacity&quot;: null,
+  &quot;gpio_capacity&quot;: 29,
+  &quot;gpio_capacity_source&quot;: &quot;https://www.st.com/resource/en/datasheet/stm32g031k8.pdf#page=33&quot;,
+  &quot;input_only_gpio&quot;: null,
   &quot;io_mv&quot;: [
     1700,
     3600
@@ -302,7 +479,7 @@
     14
   ],
   &quot;part&quot;: &quot;STM32G031K8&quot;,
-  &quot;preferred&quot;: null,
+  &quot;preferred&quot;: 2,
   &quot;qualification&quot;: &quot;Physical service timing, reset-to-first-operation behavior and electrical performance require separate checks.&quot;,
   &quot;ram_bytes&quot;: 8192,
   &quot;reason&quot;: null,
@@ -313,7 +490,7 @@
     &quot;internal_flash_bytes&quot;: 65536,
     &quot;sram_bytes&quot;: 8192
   },
-  &quot;status&quot;: &quot;UNDETERMINED&quot;
+  &quot;status&quot;: &quot;DESIGN_CANDIDATE&quot;
 }</pre></details></td></tr><tr><td>ATtiny402</td><td>AVRxt / 256 / 4096</td><td>INSUFFICIENT</td><td>Required pads exceed the package GPIO count<details><summary>Resource and timing checks</summary><pre>{
   &quot;attempts&quot;: [
     {
@@ -322,19 +499,26 @@
       &quot;conditions&quot;: &quot;Align counter phase to the initialized sample boundary. Proposed clock and mux must be configured before enabling outputs. Pad timing and board clock tolerance require verification.&quot;,
       &quot;configuration_index&quot;: 5,
       &quot;cycles&quot;: null,
+      &quot;external_flash_execution&quot;: null,
+      &quot;memory_access_costs&quot;: null,
       &quot;method&quot;: &quot;Allocated peripheral channels&quot;,
       &quot;performance_basis&quot;: null,
       &quot;ram_reservation_bytes&quot;: null,
       &quot;reason&quot;: &quot;Required behavior or a resource remains unassigned&quot;,
       &quot;sample_ceiling_hz&quot;: null,
+      &quot;stack_bytes&quot;: null,
       &quot;unassigned&quot;: [
         &quot;Bit-function node budget exceeded after 168191 BDD nodes at word 94; retained word transfer&quot;
       ],
+      &quot;word_bank_bytes&quot;: null,
+      &quot;word_schedule_peak_temp_bytes&quot;: null,
       &quot;worker_code_reservation_bytes&quot;: null,
       &quot;workspace_bytes&quot;: null
     }
   ],
   &quot;gpio_capacity&quot;: 6,
+  &quot;gpio_capacity_source&quot;: &quot;https://www.microchip.com/en-us/product/attiny402&quot;,
+  &quot;input_only_gpio&quot;: null,
   &quot;io_mv&quot;: [
     1800,
     5500
@@ -353,7 +537,7 @@
     &quot;sram_bytes&quot;: 256
   },
   &quot;status&quot;: &quot;INSUFFICIENT&quot;
-}</pre></details></td></tr></table><h2>FPGA and ASIC implementation</h2><pre>{
+}</pre></details></td></tr></table><p><strong>RP2040</strong> · 20 bytes of simultaneously live word temporaries. The evaluated worker reserves 110648 bytes of RAM and budgets 105124 bytes for instructions. Stack and interrupt storage remain open.</p><p><strong>RP2350A</strong> · 20 bytes of simultaneously live word temporaries. The evaluated worker reserves 156540 bytes of RAM and budgets 151016 bytes for instructions. Stack and interrupt storage remain open.</p><h2>FPGA and ASIC implementation</h2><pre>{
   &quot;command&quot;: &quot;bio2rtl deploy program.dis -o build/deployment&quot;,
   &quot;recorded_result&quot;: null,
   &quot;scope&quot;: &quot;Generate portable RTL and evaluate FPGA or TR-1um mappings using a matching hardware contract.&quot;

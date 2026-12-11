@@ -6372,7 +6372,7 @@
   &quot;pullup&quot;: &quot;Open-drain buses require an external pull-up for a passive high. Size it for the bus load and sink current.&quot;,
   &quot;scope&quot;: &quot;Settled pad interface only. Source Q banks and scheduler control remain external to this placement.&quot;,
   &quot;timing&quot;: &quot;UNKNOWN&quot;
-}</pre></details><p>Recovered digital event relation · <a href='architecture.svg'>Standalone SVG</a>. Repeated IDs identify shared circuits. Dashed lines carry control, events or initialization. The update clock belongs to the indicated domain.</p><svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 970 1666'><title>Functional circuit and qualified-event transfers</title><svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 970 545' width='970' height='545' role='img' font-family='system-ui,sans-serif'><title>Functional circuit and directed signal nets</title><defs><marker id='wire-arrow' viewBox='0 0 8 8' refX='7' refY='4' markerWidth='6' markerHeight='6' orient='auto'><path d='M0 0L8 4L0 8' fill='#365b60'/></marker></defs><rect width='100%' height='100%' fill='white'/><text x='24' y='24' font-size='14'>Solid: data and outputs · Dashed: events and guards · Dotted: initialization</text><path class='signal' data-source='GPIO16' data-target='F1' d='M233 99C281 99 287 87 335 87' fill='none' stroke='#375989' stroke-dasharray='5 3' marker-end='url(#wire-arrow)'><title>GPIO16.level → F1.protocol · 1 bits · input</title></path><path class='signal' data-source='GPIO17' data-target='F1' d='M833 99h14V478H321V110H335' fill='none' stroke='#375989' stroke-dasharray='5 3' marker-end='url(#wire-arrow)'><title>GPIO17.level → F1.bidirectional_SDA · 1 bits · bidirectional_SDA</title></path><path class='signal' data-source='F1' data-target='GPIO17' d='M533 99C581 99 587 99 635 99' fill='none' stroke='#375989' stroke-dasharray='5 3' marker-end='url(#wire-arrow)'><title>F1.drive low / release → GPIO17.OE · 1 bits · gpio_enable</title></path><path class='signal' data-source='F1' data-target='GPIO18' d='M533 99C581 99 587 232 635 232' fill='none' stroke='#375989' stroke-dasharray='5 3' marker-end='url(#wire-arrow)'><title>F1.out[18] → GPIO18.observed pad data · 1 bits · observed pad data</title></path><path class='signal' data-source='F1' data-target='GPIO18' d='M533 99C581 99 587 255 635 255' fill='none' stroke='#375989' stroke-dasharray='5 3' marker-end='url(#wire-arrow)'><title>F1.out[18] → GPIO18.observed output enable · 1 bits · observed output enable</title></path><path class='signal' data-source='F1' data-target='GPIO19' d='M533 99C581 99 587 377 635 377' fill='none' stroke='#375989' stroke-dasharray='5 3' marker-end='url(#wire-arrow)'><title>F1.out[19] → GPIO19.observed pad data · 1 bits · observed pad data</title></path><path class='signal' data-source='F1' data-target='GPIO19' d='M533 99C581 99 587 400 635 400' fill='none' stroke='#375989' stroke-dasharray='5 3' marker-end='url(#wire-arrow)'><title>F1.out[19] → GPIO19.observed output enable · 1 bits · observed output enable</title></path><g data-node='F1'><title>i2c target · 8b · edge protocol · address 7bit 66</title><rect x='335' y='55' width='198' height='88' rx='7' fill='#edf4f2' stroke='#557e76'/><text x='344' y='74' font-size='13'>F1</text><text x='344' y='98' font-weight='bold' font-size='15'>i2c target</text><text x='344' y='122' font-size='11'>8b · edge protocol · address 7…</text></g><g data-node='GPIO16'><title>GPIO · 1b · </title><rect x='35' y='55' width='198' height='88' rx='7' fill='#edf4f2' stroke='#557e76'/><text x='44' y='74' font-size='13'>GPIO16</text><text x='44' y='98' font-weight='bold' font-size='15'>GPIO</text><text x='44' y='122' font-size='11'>1b · </text></g><g data-node='GPIO17'><title>GPIO · 1b · </title><rect x='635' y='55' width='198' height='88' rx='7' fill='#edf4f2' stroke='#557e76'/><text x='644' y='74' font-size='13'>GPIO17</text><text x='644' y='98' font-weight='bold' font-size='15'>GPIO</text><text x='644' y='122' font-size='11'>1b · </text></g><g data-node='GPIO18'><title>GPIO · 1b · </title><rect x='635' y='200' width='198' height='88' rx='7' fill='#edf4f2' stroke='#557e76'/><text x='644' y='219' font-size='13'>GPIO18</text><text x='644' y='243' font-weight='bold' font-size='15'>GPIO</text><text x='644' y='267' font-size='11'>1b · </text></g><g data-node='GPIO19'><title>GPIO · 1b · </title><rect x='635' y='345' width='198' height='88' rx='7' fill='#edf4f2' stroke='#557e76'/><text x='644' y='364' font-size='13'>GPIO19</text><text x='644' y='388' font-weight='bold' font-size='15'>GPIO</text><text x='644' y='412' font-size='11'>1b · </text></g><g data-node='U1'><title>unresolved scope · unknownb · Full pad data, direction, protocol, timing and initialization relation requires further decomposition</title><rect x='35' y='200' width='198' height='88' rx='7' fill='#edf4f2' stroke='#557e76'/><text x='44' y='219' font-size='13'>U1</text><text x='44' y='243' font-weight='bold' font-size='15'>unresolved scope</text><text x='44' y='267' font-size='11'>unknownb · Full pad data, dire…</text></g></svg><svg y='545' xmlns='http://www.w3.org/2000/svg' width='920' height='1121' viewBox='0 0 920 1121' font-family='system-ui' font-size='13' role='img'><title>Qualified-event controller and datapath</title><rect width='100%' height='100%' fill='white'/><g fill='#193d38'><text x='12' y='22' font-size='17'>Qualified-event controller and datapath</text><text x='12' y='49'>Event / predicate decision outputs</text><text x='310' y='49'>Word data sources</text><text x='602' y='49'>Parallel state bank</text><g><title>G_DATA enables [805, 6000, 6278, 6448, 6610], data words [88, 94, 96, 99, 100]; default holds Q</title><path d='M187 77h85 M470 77h108' fill='none' stroke='#278376'/><text x='12' y='77'>g: 805, 6000, 6278 …</text><text x='314' y='77'>d: 88, 94, 96 …</text><text x='600' y='77'>G_DATA [32] · state → pad data</text></g><g><title>G_DIR enables [1946, 1710, 1868, 7900, 7918, 7936, 7954], data words [86, 89, 90, 102, 103, 105, 106]; default holds Q</title><path d='M187 115h85 M470 115h108' fill='none' stroke='#278376'/><text x='12' y='115'>g: 1946, 1710, 1868 …</text><text x='314' y='115'>d: 86, 89, 90 …</text><text x='600' y='115'>G_DIR [32] · state → pad enable</text></g><g><title>P00 enables [2018, 10560, 9124], data words [1, 8, 35]; default holds Q</title><path d='M187 153h85 M470 153h108' fill='none' stroke='#278376'/><text x='12' y='153'>g: 2018, 10560, 9124</text><text x='314' y='153'>d: 1, 8, 35</text><text x='600' y='153'>P00 [2] · state</text></g><g><title>P01 enables [1710, 12119, 9124], data words [1, 8, 35]; default holds Q</title><path d='M187 191h85 M470 191h108' fill='none' stroke='#278376'/><text x='12' y='191'>g: 1710, 12119, 9124</text><text x='314' y='191'>d: 1, 8, 35</text><text x='600' y='191'>P01 [2] · state</text></g><g><title>P02 enables [13533, 2108], data words [1, 8]; default holds Q</title><path d='M187 229h85 M470 229h108' fill='none' stroke='#278376'/><text x='12' y='229'>g: 13533, 2108</text><text x='314' y='229'>d: 1, 8</text><text x='600' y='229'>P02 [1] · control</text></g><g><title>P03 enables [2248, 15113, 9124], data words [1, 8, 35]; default holds Q</title><path d='M187 267h85 M470 267h108' fill='none' stroke='#278376'/><text x='12' y='267'>g: 2248, 15113, 9124</text><text x='314' y='267'>d: 1, 8, 35</text><text x='600' y='267'>P03 [2] · state</text></g><g><title>P04 enables [15123, 2500], data words [1, 8]; default holds Q</title><path d='M187 305h85 M470 305h108' fill='none' stroke='#278376'/><text x='12' y='305'>g: 15123, 2500</text><text x='314' y='305'>d: 1, 8</text><text x='600' y='305'>P04 [1] · control</text></g><g><title>P05 enables [16311, 16405, 9124], data words [1, 8, 35]; default holds Q</title><path d='M187 343h85 M470 343h108' fill='none' stroke='#278376'/><text x='12' y='343'>g: 16311, 16405, 9124</text><text x='314' y='343'>d: 1, 8, 35</text><text x='600' y='343'>P05 [2] · state</text></g><g><title>P06 enables [17123, 17804, 2529], data words [2, 3, 8]; default holds Q</title><path d='M187 381h85 M470 381h108' fill='none' stroke='#278376'/><text x='12' y='381'>g: 17123, 17804, 2529</text><text x='314' y='381'>d: 2, 3, 8</text><text x='600' y='381'>P06 [4] · state</text></g><g><title>P07 enables [2529, 18591], data words [8, 17]; default holds Q</title><path d='M187 419h85 M470 419h108' fill='none' stroke='#278376'/><text x='12' y='419'>g: 2529, 18591</text><text x='314' y='419'>d: 8, 17</text><text x='600' y='419'>P07 [8] · state</text></g><g><title>P08 enables [10458, 19067, 19043, 9124, 19055], data words [1, 8, 18, 35, 38]; default holds Q</title><path d='M187 457h85 M470 457h108' fill='none' stroke='#278376'/><text x='12' y='457'>g: 10458, 19067, 19043 …</text><text x='314' y='457'>d: 1, 8, 18 …</text><text x='600' y='457'>P08 [2] · state</text></g><g><title>P09 enables [10458, 19101, 9124], data words [1, 8, 35]; default holds Q</title><path d='M187 495h85 M470 495h108' fill='none' stroke='#278376'/><text x='12' y='495'>g: 10458, 19101, 9124</text><text x='314' y='495'>d: 1, 8, 35</text><text x='600' y='495'>P09 [2] · state</text></g><g><title>P10 enables [2248, 2649, 1710], data words [8, 29, 79]; default holds Q</title><path d='M187 533h85 M470 533h108' fill='none' stroke='#278376'/><text x='12' y='533'>g: 2248, 2649, 1710</text><text x='314' y='533'>d: 8, 29, 79</text><text x='600' y='533'>P10 [3] · state</text></g><g><title>P11 enables [9124, 9069, 9160, 9219], data words [40, 43, 107, 111]; default holds Q</title><path d='M187 571h85 M470 571h108' fill='none' stroke='#278376'/><text x='12' y='571'>g: 9124, 9069, 9160 …</text><text x='314' y='571'>d: 40, 43, 107 …</text><text x='600' y='571'>P11 [6] · state</text></g><g><title>P12 enables [20099, 19820, 19055, 9219], data words [1, 8, 19, 38]; default holds Q</title><path d='M187 609h85 M470 609h108' fill='none' stroke='#278376'/><text x='12' y='609'>g: 20099, 19820, 19055 …</text><text x='314' y='609'>d: 1, 8, 19 …</text><text x='600' y='609'>P12 [2] · state</text></g><g><title>P13 enables [19820], data words [19]; default holds Q</title><path d='M187 647h85 M470 647h108' fill='none' stroke='#278376'/><text x='12' y='647'>g: 19820</text><text x='314' y='647'>d: 19</text><text x='600' y='647'>P13 [2] · state</text></g><g><title>P14 enables [20099], data words [19]; default holds Q</title><path d='M187 685h85 M470 685h108' fill='none' stroke='#278376'/><text x='12' y='685'>g: 20099</text><text x='314' y='685'>d: 19</text><text x='600' y='685'>P14 [2] · state</text></g><g><title>S00 enables [137, 20115], data words [1, 8]; default holds Q</title><path d='M187 723h85 M470 723h108' fill='none' stroke='#278376'/><text x='12' y='723'>g: 137, 20115</text><text x='314' y='723'>d: 1, 8</text><text x='600' y='723'>S00 [1] · control</text></g><g><title>S01 enables [9041, 2036], data words [1, 8]; default holds Q</title><path d='M187 761h85 M470 761h108' fill='none' stroke='#278376'/><text x='12' y='761'>g: 9041, 2036</text><text x='314' y='761'>d: 1, 8</text><text x='600' y='761'>S01 [1] · control</text></g><g><title>S02 enables [20185, 2739], data words [1, 8]; default holds Q</title><path d='M187 799h85 M470 799h108' fill='none' stroke='#278376'/><text x='12' y='799'>g: 20185, 2739</text><text x='314' y='799'>d: 1, 8</text><text x='600' y='799'>S02 [1] · control</text></g><g><title>S03 enables [20195, 2985, 200], data words [1, 8, 74]; default holds Q</title><path d='M187 837h85 M470 837h108' fill='none' stroke='#278376'/><text x='12' y='837'>g: 20195, 2985, 200</text><text x='314' y='837'>d: 1, 8, 74</text><text x='600' y='837'>S03 [1] · state</text></g><text x='12' y='894' font-weight='bold'>Event inputs and history</text><text x='12' y='918'>HEVT001 = (H00 = 1) and (GPIO17 = 0) and GPIO16 = 1</text><text x='12' y='942'>HEVT002 = (H00 = 0) and (GPIO17 = 1) and GPIO16 = 1</text><text x='12' y='966'>PHEVT_FALL = (PH00 = 1) and (GPIO16 = 0)</text><text x='12' y='990'>PHEVT_RISE = (PH00 = 0) and (GPIO16 = 1)</text><text x='12' y='1016' font-weight='bold'>Settled outputs after the parallel state update</text><text x='12' y='1040'>G_DIR.Q[17], G_DATA.Q[17] → SN74LVC1G04 → SN74LVC1G07 → GPIO17 · open drain</text><text x='12' y='1064'>G_DIR.Q[18], G_DATA.Q[18] → SN74LVC1G04 → SN74LVC1G125 → GPIO18 · three state</text><text x='12' y='1088'>G_DIR.Q[19], G_DATA.Q[19] → SN74LVC1G04 → SN74LVC1G125 → GPIO19 · three state</text></g></svg></svg><h2>Functional requirements</h2><p>Each ID identifies one instance in its view. Counts at different levels overlap. Circuit timebase and publication order:</p><pre>null</pre><details><summary>Recognized functions and external signals · 6 nodes</summary><table><tr><th>Instance</th><th>Bits</th><th>Timing and state</th><th>Input ports and sources</th><th>Output ports and sinks</th></tr><tr data-instance="F1"><td>F1<br>i2c_target</td><td>8</td><td>edge protocol · address 7bit 66<details><summary>State and source</summary><pre>{
+}</pre></details><p>Recovered digital event relation · <a href='architecture.svg'>Standalone SVG</a>. Repeated IDs identify shared circuits. Dashed lines carry control, events or initialization. The update clock belongs to the indicated domain.</p><svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 970 1852'><title>Functional architecture and semiconductor candidates</title><svg xmlns='http://www.w3.org/2000/svg' width='970' height='1666' viewBox='0 0 970 1666'><title>Functional circuit and qualified-event transfers</title><svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 970 545' width='970' height='545' role='img' font-family='system-ui,sans-serif'><title>Functional circuit and directed signal nets</title><defs><marker id='wire-arrow' viewBox='0 0 8 8' refX='7' refY='4' markerWidth='6' markerHeight='6' orient='auto'><path d='M0 0L8 4L0 8' fill='#365b60'/></marker></defs><rect width='100%' height='100%' fill='white'/><text x='24' y='24' font-size='14'>Solid: data and outputs · Dashed: events and guards · Dotted: initialization</text><path class='signal' data-source='GPIO16' data-target='F1' d='M233 99C281 99 287 87 335 87' fill='none' stroke='#375989' stroke-dasharray='5 3' marker-end='url(#wire-arrow)'><title>GPIO16.level → F1.protocol · 1 bits · input</title></path><path class='signal' data-source='GPIO17' data-target='F1' d='M833 99h14V478H321V110H335' fill='none' stroke='#375989' stroke-dasharray='5 3' marker-end='url(#wire-arrow)'><title>GPIO17.level → F1.bidirectional_SDA · 1 bits · bidirectional_SDA</title></path><path class='signal' data-source='F1' data-target='GPIO17' d='M533 99C581 99 587 99 635 99' fill='none' stroke='#375989' stroke-dasharray='5 3' marker-end='url(#wire-arrow)'><title>F1.drive low / release → GPIO17.OE · 1 bits · gpio_enable</title></path><path class='signal' data-source='F1' data-target='GPIO18' d='M533 99C581 99 587 232 635 232' fill='none' stroke='#375989' stroke-dasharray='5 3' marker-end='url(#wire-arrow)'><title>F1.out[18] → GPIO18.observed pad data · 1 bits · observed pad data</title></path><path class='signal' data-source='F1' data-target='GPIO18' d='M533 99C581 99 587 255 635 255' fill='none' stroke='#375989' stroke-dasharray='5 3' marker-end='url(#wire-arrow)'><title>F1.out[18] → GPIO18.observed output enable · 1 bits · observed output enable</title></path><path class='signal' data-source='F1' data-target='GPIO19' d='M533 99C581 99 587 377 635 377' fill='none' stroke='#375989' stroke-dasharray='5 3' marker-end='url(#wire-arrow)'><title>F1.out[19] → GPIO19.observed pad data · 1 bits · observed pad data</title></path><path class='signal' data-source='F1' data-target='GPIO19' d='M533 99C581 99 587 400 635 400' fill='none' stroke='#375989' stroke-dasharray='5 3' marker-end='url(#wire-arrow)'><title>F1.out[19] → GPIO19.observed output enable · 1 bits · observed output enable</title></path><g data-node='F1'><title>i2c target · 8b · edge protocol · address 7bit 66</title><rect x='335' y='55' width='198' height='88' rx='7' fill='#edf4f2' stroke='#557e76'/><text x='344' y='74' font-size='13'>F1</text><text x='344' y='98' font-weight='bold' font-size='15'>i2c target</text><text x='344' y='122' font-size='11'>8b · edge protocol · address 7…</text></g><g data-node='GPIO16'><title>GPIO · 1b · </title><rect x='35' y='55' width='198' height='88' rx='7' fill='#edf4f2' stroke='#557e76'/><text x='44' y='74' font-size='13'>GPIO16</text><text x='44' y='98' font-weight='bold' font-size='15'>GPIO</text><text x='44' y='122' font-size='11'>1b · </text></g><g data-node='GPIO17'><title>GPIO · 1b · </title><rect x='635' y='55' width='198' height='88' rx='7' fill='#edf4f2' stroke='#557e76'/><text x='644' y='74' font-size='13'>GPIO17</text><text x='644' y='98' font-weight='bold' font-size='15'>GPIO</text><text x='644' y='122' font-size='11'>1b · </text></g><g data-node='GPIO18'><title>GPIO · 1b · </title><rect x='635' y='200' width='198' height='88' rx='7' fill='#edf4f2' stroke='#557e76'/><text x='644' y='219' font-size='13'>GPIO18</text><text x='644' y='243' font-weight='bold' font-size='15'>GPIO</text><text x='644' y='267' font-size='11'>1b · </text></g><g data-node='GPIO19'><title>GPIO · 1b · </title><rect x='635' y='345' width='198' height='88' rx='7' fill='#edf4f2' stroke='#557e76'/><text x='644' y='364' font-size='13'>GPIO19</text><text x='644' y='388' font-weight='bold' font-size='15'>GPIO</text><text x='644' y='412' font-size='11'>1b · </text></g><g data-node='U1'><title>unresolved scope · unknownb · Full pad data, direction, protocol, timing and initialization relation requires further decomposition</title><rect x='35' y='200' width='198' height='88' rx='7' fill='#edf4f2' stroke='#557e76'/><text x='44' y='219' font-size='13'>U1</text><text x='44' y='243' font-weight='bold' font-size='15'>unresolved scope</text><text x='44' y='267' font-size='11'>unknownb · Full pad data, dire…</text></g></svg><svg y='545' xmlns='http://www.w3.org/2000/svg' width='920' height='1121' viewBox='0 0 920 1121' font-family='system-ui' font-size='13' role='img'><title>Qualified-event controller and datapath</title><rect width='100%' height='100%' fill='white'/><g fill='#193d38'><text x='12' y='22' font-size='17'>Qualified-event controller and datapath</text><text x='12' y='49'>Event / predicate decision outputs</text><text x='310' y='49'>Word data sources</text><text x='602' y='49'>Parallel state bank</text><g><title>G_DATA enables [805, 6000, 6278, 6448, 6610], data words [88, 94, 96, 99, 100]; default holds Q</title><path d='M187 77h85 M470 77h108' fill='none' stroke='#278376'/><text x='12' y='77'>g: 805, 6000, 6278 …</text><text x='314' y='77'>d: 88, 94, 96 …</text><text x='600' y='77'>G_DATA [32] · state → pad data</text></g><g><title>G_DIR enables [1946, 1710, 1868, 7900, 7918, 7936, 7954], data words [86, 89, 90, 102, 103, 105, 106]; default holds Q</title><path d='M187 115h85 M470 115h108' fill='none' stroke='#278376'/><text x='12' y='115'>g: 1946, 1710, 1868 …</text><text x='314' y='115'>d: 86, 89, 90 …</text><text x='600' y='115'>G_DIR [32] · state → pad enable</text></g><g><title>P00 enables [2018, 10560, 9124], data words [1, 8, 35]; default holds Q</title><path d='M187 153h85 M470 153h108' fill='none' stroke='#278376'/><text x='12' y='153'>g: 2018, 10560, 9124</text><text x='314' y='153'>d: 1, 8, 35</text><text x='600' y='153'>P00 [2] · state</text></g><g><title>P01 enables [1710, 12119, 9124], data words [1, 8, 35]; default holds Q</title><path d='M187 191h85 M470 191h108' fill='none' stroke='#278376'/><text x='12' y='191'>g: 1710, 12119, 9124</text><text x='314' y='191'>d: 1, 8, 35</text><text x='600' y='191'>P01 [2] · state</text></g><g><title>P02 enables [13533, 2108], data words [1, 8]; default holds Q</title><path d='M187 229h85 M470 229h108' fill='none' stroke='#278376'/><text x='12' y='229'>g: 13533, 2108</text><text x='314' y='229'>d: 1, 8</text><text x='600' y='229'>P02 [1] · control</text></g><g><title>P03 enables [2248, 15113, 9124], data words [1, 8, 35]; default holds Q</title><path d='M187 267h85 M470 267h108' fill='none' stroke='#278376'/><text x='12' y='267'>g: 2248, 15113, 9124</text><text x='314' y='267'>d: 1, 8, 35</text><text x='600' y='267'>P03 [2] · state</text></g><g><title>P04 enables [15123, 2500], data words [1, 8]; default holds Q</title><path d='M187 305h85 M470 305h108' fill='none' stroke='#278376'/><text x='12' y='305'>g: 15123, 2500</text><text x='314' y='305'>d: 1, 8</text><text x='600' y='305'>P04 [1] · control</text></g><g><title>P05 enables [16311, 16405, 9124], data words [1, 8, 35]; default holds Q</title><path d='M187 343h85 M470 343h108' fill='none' stroke='#278376'/><text x='12' y='343'>g: 16311, 16405, 9124</text><text x='314' y='343'>d: 1, 8, 35</text><text x='600' y='343'>P05 [2] · state</text></g><g><title>P06 enables [17123, 17804, 2529], data words [2, 3, 8]; default holds Q</title><path d='M187 381h85 M470 381h108' fill='none' stroke='#278376'/><text x='12' y='381'>g: 17123, 17804, 2529</text><text x='314' y='381'>d: 2, 3, 8</text><text x='600' y='381'>P06 [4] · state</text></g><g><title>P07 enables [2529, 18591], data words [8, 17]; default holds Q</title><path d='M187 419h85 M470 419h108' fill='none' stroke='#278376'/><text x='12' y='419'>g: 2529, 18591</text><text x='314' y='419'>d: 8, 17</text><text x='600' y='419'>P07 [8] · state</text></g><g><title>P08 enables [10458, 19067, 19043, 9124, 19055], data words [1, 8, 18, 35, 38]; default holds Q</title><path d='M187 457h85 M470 457h108' fill='none' stroke='#278376'/><text x='12' y='457'>g: 10458, 19067, 19043 …</text><text x='314' y='457'>d: 1, 8, 18 …</text><text x='600' y='457'>P08 [2] · state</text></g><g><title>P09 enables [10458, 19101, 9124], data words [1, 8, 35]; default holds Q</title><path d='M187 495h85 M470 495h108' fill='none' stroke='#278376'/><text x='12' y='495'>g: 10458, 19101, 9124</text><text x='314' y='495'>d: 1, 8, 35</text><text x='600' y='495'>P09 [2] · state</text></g><g><title>P10 enables [2248, 2649, 1710], data words [8, 29, 79]; default holds Q</title><path d='M187 533h85 M470 533h108' fill='none' stroke='#278376'/><text x='12' y='533'>g: 2248, 2649, 1710</text><text x='314' y='533'>d: 8, 29, 79</text><text x='600' y='533'>P10 [3] · state</text></g><g><title>P11 enables [9124, 9069, 9160, 9219], data words [40, 43, 107, 111]; default holds Q</title><path d='M187 571h85 M470 571h108' fill='none' stroke='#278376'/><text x='12' y='571'>g: 9124, 9069, 9160 …</text><text x='314' y='571'>d: 40, 43, 107 …</text><text x='600' y='571'>P11 [6] · state</text></g><g><title>P12 enables [20099, 19820, 19055, 9219], data words [1, 8, 19, 38]; default holds Q</title><path d='M187 609h85 M470 609h108' fill='none' stroke='#278376'/><text x='12' y='609'>g: 20099, 19820, 19055 …</text><text x='314' y='609'>d: 1, 8, 19 …</text><text x='600' y='609'>P12 [2] · state</text></g><g><title>P13 enables [19820], data words [19]; default holds Q</title><path d='M187 647h85 M470 647h108' fill='none' stroke='#278376'/><text x='12' y='647'>g: 19820</text><text x='314' y='647'>d: 19</text><text x='600' y='647'>P13 [2] · state</text></g><g><title>P14 enables [20099], data words [19]; default holds Q</title><path d='M187 685h85 M470 685h108' fill='none' stroke='#278376'/><text x='12' y='685'>g: 20099</text><text x='314' y='685'>d: 19</text><text x='600' y='685'>P14 [2] · state</text></g><g><title>S00 enables [137, 20115], data words [1, 8]; default holds Q</title><path d='M187 723h85 M470 723h108' fill='none' stroke='#278376'/><text x='12' y='723'>g: 137, 20115</text><text x='314' y='723'>d: 1, 8</text><text x='600' y='723'>S00 [1] · control</text></g><g><title>S01 enables [9041, 2036], data words [1, 8]; default holds Q</title><path d='M187 761h85 M470 761h108' fill='none' stroke='#278376'/><text x='12' y='761'>g: 9041, 2036</text><text x='314' y='761'>d: 1, 8</text><text x='600' y='761'>S01 [1] · control</text></g><g><title>S02 enables [20185, 2739], data words [1, 8]; default holds Q</title><path d='M187 799h85 M470 799h108' fill='none' stroke='#278376'/><text x='12' y='799'>g: 20185, 2739</text><text x='314' y='799'>d: 1, 8</text><text x='600' y='799'>S02 [1] · control</text></g><g><title>S03 enables [20195, 2985, 200], data words [1, 8, 74]; default holds Q</title><path d='M187 837h85 M470 837h108' fill='none' stroke='#278376'/><text x='12' y='837'>g: 20195, 2985, 200</text><text x='314' y='837'>d: 1, 8, 74</text><text x='600' y='837'>S03 [1] · state</text></g><text x='12' y='894' font-weight='bold'>Event inputs and history</text><text x='12' y='918'>HEVT001 = (H00 = 1) and (GPIO17 = 0) and GPIO16 = 1</text><text x='12' y='942'>HEVT002 = (H00 = 0) and (GPIO17 = 1) and GPIO16 = 1</text><text x='12' y='966'>PHEVT_FALL = (PH00 = 1) and (GPIO16 = 0)</text><text x='12' y='990'>PHEVT_RISE = (PH00 = 0) and (GPIO16 = 1)</text><text x='12' y='1016' font-weight='bold'>Settled outputs after the parallel state update</text><text x='12' y='1040'>G_DIR.Q[17], G_DATA.Q[17] → SN74LVC1G04 → SN74LVC1G07 → GPIO17 · open drain</text><text x='12' y='1064'>G_DIR.Q[18], G_DATA.Q[18] → SN74LVC1G04 → SN74LVC1G125 → GPIO18 · three state</text><text x='12' y='1088'>G_DIR.Q[19], G_DATA.Q[19] → SN74LVC1G04 → SN74LVC1G125 → GPIO19 · three state</text></g></svg></svg><text x='12' y='1690' font-family='sans-serif' font-size='13'>4 known GPIOs · unknown internal variable bits · startup UNVERIFIED</text><text x='12' y='1711' font-family='sans-serif' font-size='13'>TCA9534 · 1 package(s) · FUNCTIONAL_ALTERNATIVE</text><text x='12' y='1732' font-family='sans-serif' font-size='13'>MCP23008 · 1 package(s) · FUNCTIONAL_ALTERNATIVE</text><text x='12' y='1753' font-family='sans-serif' font-size='13'>TCA9534 · differing properties: address_7bit, direction_register, input_register, reset read selector 1, reset read selector 3</text><text x='12' y='1774' font-family='sans-serif' font-size='13'>MCP23008 · differing properties: address_7bit, input_register, output_register, reset read selector 0, reset read selector 3</text><text x='12' y='1795' font-family='sans-serif' font-size='13'>AVR32DA28 (DESIGN_CANDIDATE) · STM32G031K8 (DESIGN_CANDIDATE)</text><text x='12' y='1816' font-family='sans-serif' font-size='13'>RP2040 (DESIGN_CANDIDATE) · RP2350A (DESIGN_CANDIDATE)</text><text x='12' y='1837' font-family='sans-serif' font-size='13'>See report.html for host changes, reset, throughput and electrical conditions.</text></svg><h2>Functional requirements</h2><p>Each ID identifies one instance in its view. Counts at different levels overlap. Circuit timebase and publication order:</p><pre>null</pre><details><summary>Recognized functions and external signals · 6 nodes</summary><table><tr><th>Instance</th><th>Bits</th><th>Timing and state</th><th>Input ports and sources</th><th>Output ports and sinks</th></tr><tr data-instance="F1"><td>F1<br>i2c_target</td><td>8</td><td>edge protocol · address 7bit 66<details><summary>State and source</summary><pre>{
   &quot;edge&quot;: &quot;protocol&quot;,
   &quot;evidence&quot;: {
     &quot;external_input_trials&quot;: [
@@ -6690,7 +6690,7 @@ out[19] · GPIO19.observed pad data · 1b · observed pad data
 out[19] · GPIO19.observed output enable · 1b · observed output enable</pre></td></tr><tr data-instance="GPIO16"><td>GPIO16<br>GPIO</td><td>1</td><td><details><summary>State and source</summary><pre>null</pre></details></td><td><pre></pre></td><td><pre>level · F1.protocol · 1b · input</pre></td></tr><tr data-instance="GPIO17"><td>GPIO17<br>GPIO</td><td>1</td><td><details><summary>State and source</summary><pre>null</pre></details></td><td><pre>OE · F1.drive low / release · 1b · gpio_enable</pre></td><td><pre>level · F1.bidirectional_SDA · 1b · bidirectional_SDA</pre></td></tr><tr data-instance="GPIO18"><td>GPIO18<br>GPIO</td><td>1</td><td><details><summary>State and source</summary><pre>null</pre></details></td><td><pre>observed pad data · F1.out[18] · 1b · observed pad data
 observed output enable · F1.out[18] · 1b · observed output enable</pre></td><td><pre></pre></td></tr><tr data-instance="GPIO19"><td>GPIO19<br>GPIO</td><td>1</td><td><details><summary>State and source</summary><pre>null</pre></details></td><td><pre>observed pad data · F1.out[19] · 1b · observed pad data
 observed output enable · F1.out[19] · 1b · observed output enable</pre></td><td><pre></pre></td></tr><tr data-instance="U1"><td>U1<br>unresolved scope</td><td>unknown</td><td>Full pad data, direction, protocol, timing and initialization relation requires further decomposition<details><summary>State and source</summary><pre>&quot;Full pad data, direction, protocol, timing and initialization relation requires further decomposition&quot;</pre></details></td><td><pre></pre></td><td><pre></pre></td></tr></table></details><details><summary>Detailed word operations and state feedback</summary></details><details><summary>Subgraph membership and alternatives</summary><pre>null
-{}</pre></details><h2>Resource requirements</h2><p>4 known GPIOs · 45 internal state bits · 1312 bytes of BIO machine code.</p><details><summary>State storage, processing width, port direction and operations</summary><pre>{
+{}</pre></details><h2>Resource requirements</h2><p>4 known GPIOs · unknown internal state bits · 1312 bytes of BIO machine code.</p><details><summary>State storage, processing width, port direction and operations</summary><pre>{
   &quot;bio_image_bytes&quot;: 1312,
   &quot;driven_pad_modes&quot;: [
     {
@@ -6793,7 +6793,10 @@ observed output enable · F1.out[19] · 1b · observed output enable</pre></td><
       &quot;sense&quot;: &quot;GPIO19&quot;
     }
   ],
+  &quot;event_architectural_internal_width&quot;: 45,
   &quot;event_classes&quot;: 7,
+  &quot;event_variable_bits_including_gpio_and_history&quot;: null,
+  &quot;event_variable_masks&quot;: null,
   &quot;gpio_scope&quot;: &quot;observed event, data and enable ports; additional unobserved inputs are open&quot;,
   &quot;input_pins&quot;: [
     16,
@@ -6801,7 +6804,7 @@ observed output enable · F1.out[19] · 1b · observed output enable</pre></td><
     18,
     19
   ],
-  &quot;internal_state_bits&quot;: 45,
+  &quot;internal_state_bits&quot;: null,
   &quot;known_gpio_count&quot;: 4,
   &quot;operations&quot;: {
     &quot;ADD&quot;: 2,
@@ -6815,179 +6818,380 @@ observed output enable · F1.out[19] · 1b · observed output enable</pre></td><
     18,
     19
   ],
+  &quot;packed_snapshot_bytes&quot;: {
+    &quot;input_once&quot;: 1,
+    &quot;output_data_once&quot;: 1,
+    &quot;scope&quot;: &quot;One packed snapshot of each observed direction. Native alignment, output enable, double buffering and stack depend on the design.&quot;
+  },
   &quot;state&quot;: [
     {
+      &quot;architectural_bits&quot;: 32,
       &quot;register&quot;: &quot;G_DATA&quot;,
       &quot;reset&quot;: [
         &quot;CONST&quot;,
         0
       ],
-      &quot;retained_bits&quot;: 4
+      &quot;retained_bits&quot;: null
     },
     {
+      &quot;architectural_bits&quot;: 32,
       &quot;register&quot;: &quot;G_DIR&quot;,
       &quot;reset&quot;: [
         &quot;CONST&quot;,
         786432
       ],
-      &quot;retained_bits&quot;: 4
+      &quot;retained_bits&quot;: null
     },
     {
+      &quot;architectural_bits&quot;: 2,
       &quot;register&quot;: &quot;P00&quot;,
       &quot;reset&quot;: [
         &quot;CONST&quot;,
         0
       ],
-      &quot;retained_bits&quot;: 2
+      &quot;retained_bits&quot;: null
     },
     {
+      &quot;architectural_bits&quot;: 2,
       &quot;register&quot;: &quot;P01&quot;,
       &quot;reset&quot;: [
         &quot;CONST&quot;,
         0
       ],
-      &quot;retained_bits&quot;: 2
+      &quot;retained_bits&quot;: null
     },
     {
+      &quot;architectural_bits&quot;: 1,
       &quot;register&quot;: &quot;P02&quot;,
       &quot;reset&quot;: [
         &quot;CONST&quot;,
         0
       ],
-      &quot;retained_bits&quot;: 1
+      &quot;retained_bits&quot;: null
     },
     {
+      &quot;architectural_bits&quot;: 2,
       &quot;register&quot;: &quot;P03&quot;,
       &quot;reset&quot;: [
         &quot;CONST&quot;,
         0
       ],
-      &quot;retained_bits&quot;: 2
+      &quot;retained_bits&quot;: null
     },
     {
+      &quot;architectural_bits&quot;: 1,
       &quot;register&quot;: &quot;P04&quot;,
       &quot;reset&quot;: [
         &quot;CONST&quot;,
         0
       ],
-      &quot;retained_bits&quot;: 1
+      &quot;retained_bits&quot;: null
     },
     {
+      &quot;architectural_bits&quot;: 2,
       &quot;register&quot;: &quot;P05&quot;,
       &quot;reset&quot;: [
         &quot;CONST&quot;,
         0
       ],
-      &quot;retained_bits&quot;: 2
+      &quot;retained_bits&quot;: null
     },
     {
+      &quot;architectural_bits&quot;: 4,
       &quot;register&quot;: &quot;P06&quot;,
       &quot;reset&quot;: [
         &quot;CONST&quot;,
         0
       ],
-      &quot;retained_bits&quot;: 4
+      &quot;retained_bits&quot;: null
     },
     {
+      &quot;architectural_bits&quot;: 8,
       &quot;register&quot;: &quot;P07&quot;,
       &quot;reset&quot;: [
         &quot;CONST&quot;,
         0
       ],
-      &quot;retained_bits&quot;: 8
+      &quot;retained_bits&quot;: null
     },
     {
+      &quot;architectural_bits&quot;: 2,
       &quot;register&quot;: &quot;P08&quot;,
       &quot;reset&quot;: [
         &quot;CONST&quot;,
         0
       ],
-      &quot;retained_bits&quot;: 2
+      &quot;retained_bits&quot;: null
     },
     {
+      &quot;architectural_bits&quot;: 2,
       &quot;register&quot;: &quot;P09&quot;,
       &quot;reset&quot;: [
         &quot;CONST&quot;,
         0
       ],
-      &quot;retained_bits&quot;: 2
+      &quot;retained_bits&quot;: null
     },
     {
+      &quot;architectural_bits&quot;: 3,
       &quot;register&quot;: &quot;P10&quot;,
       &quot;reset&quot;: [
         &quot;CONST&quot;,
         0
       ],
-      &quot;retained_bits&quot;: 3
+      &quot;retained_bits&quot;: null
     },
     {
+      &quot;architectural_bits&quot;: 6,
       &quot;register&quot;: &quot;P11&quot;,
       &quot;reset&quot;: [
         &quot;CONST&quot;,
         0
       ],
-      &quot;retained_bits&quot;: 6
+      &quot;retained_bits&quot;: null
     },
     {
+      &quot;architectural_bits&quot;: 2,
       &quot;register&quot;: &quot;P12&quot;,
       &quot;reset&quot;: [
         &quot;CONST&quot;,
         0
       ],
-      &quot;retained_bits&quot;: 2
+      &quot;retained_bits&quot;: null
     },
     {
+      &quot;architectural_bits&quot;: 2,
       &quot;register&quot;: &quot;P13&quot;,
       &quot;reset&quot;: [
         &quot;CONST&quot;,
         0
       ],
-      &quot;retained_bits&quot;: 2
+      &quot;retained_bits&quot;: null
     },
     {
+      &quot;architectural_bits&quot;: 2,
       &quot;register&quot;: &quot;P14&quot;,
       &quot;reset&quot;: [
         &quot;CONST&quot;,
         0
       ],
-      &quot;retained_bits&quot;: 2
+      &quot;retained_bits&quot;: null
     },
     {
+      &quot;architectural_bits&quot;: 1,
       &quot;register&quot;: &quot;S00&quot;,
       &quot;reset&quot;: [
         &quot;CONST&quot;,
         0
       ],
-      &quot;retained_bits&quot;: 1
+      &quot;retained_bits&quot;: null
     },
     {
+      &quot;architectural_bits&quot;: 1,
       &quot;register&quot;: &quot;S01&quot;,
       &quot;reset&quot;: [
         &quot;CONST&quot;,
         0
       ],
-      &quot;retained_bits&quot;: 1
+      &quot;retained_bits&quot;: null
     },
     {
+      &quot;architectural_bits&quot;: 1,
       &quot;register&quot;: &quot;S02&quot;,
       &quot;reset&quot;: [
         &quot;CONST&quot;,
         0
       ],
-      &quot;retained_bits&quot;: 1
+      &quot;retained_bits&quot;: null
     },
     {
+      &quot;architectural_bits&quot;: 1,
       &quot;register&quot;: &quot;S03&quot;,
       &quot;reset&quot;: [
         &quot;CONST&quot;,
         0
       ],
-      &quot;retained_bits&quot;: 1
+      &quot;retained_bits&quot;: null
     }
   ],
   &quot;storage_scope&quot;: &quot;Retained variable bits of the recovered representation. GPIO publication registers are listed separately. D-expression span includes current input and fixed high bits; native MCU storage includes temporaries.&quot;,
   &quot;timebase&quot;: null
-}</pre></details><h2>Specialist IC candidates</h2><table><tr><th>Parts</th><th>Packages</th><th>Coverage</th><th>Implementation</th></tr><tr><td>CD74HC85 × 3</td><td>3</td><td>PARTIAL</td><td>Qualified event guard comparators</td></tr></table><details><summary>TCA9534 · NO MATCH</summary><pre>[
+}</pre></details><h2>Specialist IC candidates</h2><table><tr><th>Parts</th><th>Packages</th><th>Coverage</th><th>Implementation</th></tr><tr><td>CD74HC85 × 3</td><td>3</td><td>PARTIAL_IMPLEMENTATION · PARTIAL</td><td>Qualified event guard comparators</td></tr></table><details open><summary>TCA9534 · FUNCTIONAL_ALTERNATIVE · 1 package(s)</summary><pre>{
+  &quot;classification&quot;: &quot;FUNCTIONAL_ALTERNATIVE&quot;,
+  &quot;compared&quot;: [
+    {
+      &quot;available&quot;: [
+        32,
+        33,
+        34,
+        35,
+        36,
+        37,
+        38,
+        39
+      ],
+      &quot;equal&quot;: false,
+      &quot;parameter&quot;: &quot;address_7bit&quot;,
+      &quot;required&quot;: 66
+    },
+    {
+      &quot;available&quot;: [
+        3
+      ],
+      &quot;equal&quot;: false,
+      &quot;parameter&quot;: &quot;direction_register&quot;,
+      &quot;required&quot;: 0
+    },
+    {
+      &quot;available&quot;: [
+        0
+      ],
+      &quot;equal&quot;: false,
+      &quot;parameter&quot;: &quot;input_register&quot;,
+      &quot;required&quot;: 2
+    },
+    {
+      &quot;available&quot;: [
+        1
+      ],
+      &quot;equal&quot;: true,
+      &quot;parameter&quot;: &quot;output_register&quot;,
+      &quot;required&quot;: 1
+    },
+    {
+      &quot;address_condition&quot;: &quot;Uses the candidate&#39;s selected address; an address mismatch is an additional independent change.&quot;,
+      &quot;available&quot;: [
+        255
+      ],
+      &quot;equal&quot;: false,
+      &quot;parameter&quot;: &quot;reset read selector 1&quot;,
+      &quot;required&quot;: 0,
+      &quot;source&quot;: &quot;TI SCPS197D, Tables 5–7, reset Output Port, Polarity Inversion and Configuration&quot;,
+      &quot;transaction&quot;: &quot;S AddrW selector Sr AddrR byte NACK P&quot;
+    },
+    {
+      &quot;address_condition&quot;: &quot;Uses the candidate&#39;s selected address; an address mismatch is an additional independent change.&quot;,
+      &quot;available&quot;: [
+        0
+      ],
+      &quot;equal&quot;: true,
+      &quot;parameter&quot;: &quot;reset read selector 2&quot;,
+      &quot;required&quot;: 0,
+      &quot;source&quot;: &quot;TI SCPS197D, Tables 5–7, reset Output Port, Polarity Inversion and Configuration&quot;,
+      &quot;transaction&quot;: &quot;S AddrW selector Sr AddrR byte NACK P&quot;
+    },
+    {
+      &quot;address_condition&quot;: &quot;Uses the candidate&#39;s selected address; an address mismatch is an additional independent change.&quot;,
+      &quot;available&quot;: [
+        255
+      ],
+      &quot;equal&quot;: false,
+      &quot;parameter&quot;: &quot;reset read selector 3&quot;,
+      &quot;required&quot;: 32,
+      &quot;source&quot;: &quot;TI SCPS197D, Tables 5–7, reset Output Port, Polarity Inversion and Configuration&quot;,
+      &quot;transaction&quot;: &quot;S AddrW selector Sr AddrR byte NACK P&quot;
+    }
+  ],
+  &quot;conditions&quot;: &quot;Modify the host driver, initialize data before enabling outputs, mask unused bits and replace any BIO-specific ID read. Outputs power up as inputs. Verify startup pin levels, ACKs and repeated START with the application.&quot;,
+  &quot;function&quot;: &quot;F1&quot;,
+  &quot;packages&quot;: 1,
+  &quot;part&quot;: &quot;TCA9534&quot;,
+  &quot;required_change&quot;: &quot;Compare address straps A0–A2 and the host address, then check register offsets and power-up directions against the TCA9534 register map.&quot;,
+  &quot;source&quot;: &quot;https://www.ti.com/product/TCA9534&quot;
+}</pre></details><details open><summary>MCP23008 · FUNCTIONAL_ALTERNATIVE · 1 package(s)</summary><pre>{
+  &quot;classification&quot;: &quot;FUNCTIONAL_ALTERNATIVE&quot;,
+  &quot;compared&quot;: [
+    {
+      &quot;available&quot;: [
+        32,
+        33,
+        34,
+        35,
+        36,
+        37,
+        38,
+        39
+      ],
+      &quot;equal&quot;: false,
+      &quot;parameter&quot;: &quot;address_7bit&quot;,
+      &quot;required&quot;: 66
+    },
+    {
+      &quot;available&quot;: [
+        0
+      ],
+      &quot;equal&quot;: true,
+      &quot;parameter&quot;: &quot;direction_register&quot;,
+      &quot;required&quot;: 0
+    },
+    {
+      &quot;available&quot;: [
+        9
+      ],
+      &quot;equal&quot;: false,
+      &quot;parameter&quot;: &quot;input_register&quot;,
+      &quot;required&quot;: 2
+    },
+    {
+      &quot;available&quot;: [
+        10
+      ],
+      &quot;equal&quot;: false,
+      &quot;parameter&quot;: &quot;output_register&quot;,
+      &quot;required&quot;: 1
+    },
+    {
+      &quot;address_condition&quot;: &quot;Uses the candidate&#39;s selected address; an address mismatch is an additional independent change.&quot;,
+      &quot;available&quot;: [
+        255
+      ],
+      &quot;equal&quot;: false,
+      &quot;parameter&quot;: &quot;reset read selector 0&quot;,
+      &quot;required&quot;: 0,
+      &quot;source&quot;: &quot;Microchip DS20001919F, Tables 1-2 and 1-3, reset IODIR, IPOL, GPINTEN and DEFVAL&quot;,
+      &quot;transaction&quot;: &quot;S AddrW selector Sr AddrR byte NACK P&quot;
+    },
+    {
+      &quot;address_condition&quot;: &quot;Uses the candidate&#39;s selected address; an address mismatch is an additional independent change.&quot;,
+      &quot;available&quot;: [
+        0
+      ],
+      &quot;equal&quot;: true,
+      &quot;parameter&quot;: &quot;reset read selector 1&quot;,
+      &quot;required&quot;: 0,
+      &quot;source&quot;: &quot;Microchip DS20001919F, Tables 1-2 and 1-3, reset IODIR, IPOL, GPINTEN and DEFVAL&quot;,
+      &quot;transaction&quot;: &quot;S AddrW selector Sr AddrR byte NACK P&quot;
+    },
+    {
+      &quot;address_condition&quot;: &quot;Uses the candidate&#39;s selected address; an address mismatch is an additional independent change.&quot;,
+      &quot;available&quot;: [
+        0
+      ],
+      &quot;equal&quot;: true,
+      &quot;parameter&quot;: &quot;reset read selector 2&quot;,
+      &quot;required&quot;: 0,
+      &quot;source&quot;: &quot;Microchip DS20001919F, Tables 1-2 and 1-3, reset IODIR, IPOL, GPINTEN and DEFVAL&quot;,
+      &quot;transaction&quot;: &quot;S AddrW selector Sr AddrR byte NACK P&quot;
+    },
+    {
+      &quot;address_condition&quot;: &quot;Uses the candidate&#39;s selected address; an address mismatch is an additional independent change.&quot;,
+      &quot;available&quot;: [
+        0
+      ],
+      &quot;equal&quot;: false,
+      &quot;parameter&quot;: &quot;reset read selector 3&quot;,
+      &quot;required&quot;: 32,
+      &quot;source&quot;: &quot;Microchip DS20001919F, Tables 1-2 and 1-3, reset IODIR, IPOL, GPINTEN and DEFVAL&quot;,
+      &quot;transaction&quot;: &quot;S AddrW selector Sr AddrR byte NACK P&quot;
+    }
+  ],
+  &quot;conditions&quot;: &quot;Modify the host driver, initialize data before enabling outputs, mask unused bits and replace any BIO-specific ID read. Outputs power up as inputs. Verify startup pin levels, ACKs and repeated START with the application.&quot;,
+  &quot;function&quot;: &quot;F1&quot;,
+  &quot;packages&quot;: 1,
+  &quot;part&quot;: &quot;MCP23008&quot;,
+  &quot;required_change&quot;: &quot;Compare address straps A0–A2 and the host address, then check GPIO/OLAT register accesses and reset behavior against the MCP23008 register map.&quot;,
+  &quot;source&quot;: &quot;https://www.microchip.com/en-us/product/MCP23008&quot;
+}</pre></details><details><summary>TCA9534 · NO MATCH</summary><pre>[
   {
     &quot;available&quot;: [
       32,
@@ -7152,19 +7356,46 @@ observed output enable · F1.out[19] · 1b · observed output enable</pre></td><
       &quot;conditions&quot;: &quot;Align counter phase to the initialized sample boundary. Proposed clock and mux must be configured before enabling outputs. Pad timing and board clock tolerance require verification.&quot;,
       &quot;configuration_index&quot;: 4,
       &quot;cycles&quot;: null,
+      &quot;external_flash_execution&quot;: null,
+      &quot;memory_access_costs&quot;: null,
       &quot;method&quot;: &quot;Allocated peripheral channels&quot;,
       &quot;performance_basis&quot;: null,
       &quot;ram_reservation_bytes&quot;: null,
       &quot;reason&quot;: &quot;Required behavior or a resource remains unassigned&quot;,
       &quot;sample_ceiling_hz&quot;: null,
+      &quot;stack_bytes&quot;: null,
       &quot;unassigned&quot;: [
         &quot;Full pad data, direction, protocol, timing and initialization relation requires further decomposition&quot;,
         &quot;F1: no static compare waveform&quot;
       ],
+      &quot;word_bank_bytes&quot;: null,
+      &quot;word_schedule_peak_temp_bytes&quot;: null,
       &quot;worker_code_reservation_bytes&quot;: null,
       &quot;workspace_bytes&quot;: null
     },
     {
+      &quot;byte_service_estimate&quot;: {
+        &quot;assumptions&quot;: &quot;One interrupt per address/data byte. Four status, byte or state loads; three stores; eight ALU operations; three branches. ISR entry, exit, START/STOP, arbitration and preemption are extra.&quot;,
+        &quot;body_cycles&quot;: 35,
+        &quot;clock_hz&quot;: 4000000,
+        &quot;scenarios&quot;: [
+          {
+            &quot;body_load_fraction&quot;: 0.09722222222222222,
+            &quot;byte_interrupts_per_second&quot;: 11111.111111111111,
+            &quot;byte_period_ns&quot;: 90000,
+            &quot;cycles_per_nine_clocks&quot;: 360,
+            &quot;scl_hz&quot;: 100000
+          },
+          {
+            &quot;body_load_fraction&quot;: 0.3888888888888889,
+            &quot;byte_interrupts_per_second&quot;: 44444.444444444445,
+            &quot;byte_period_ns&quot;: 22500,
+            &quot;cycles_per_nine_clocks&quot;: 90,
+            &quot;scl_hz&quot;: 400000
+          }
+        ],
+        &quot;scope&quot;: &quot;Offered traffic examples. A target may have to ACK or fill its data register before the end of a byte. Interrupt entry, stretch tolerance and pad timings remain open.&quot;
+      },
       &quot;conditional&quot;: false,
       &quot;design_candidate&quot;: true,
       &quot;method&quot;: &quot;Hardware I2C target with CPU register service&quot;,
@@ -7180,7 +7411,11 @@ observed output enable · F1.out[19] · 1b · observed output enable</pre></td><
       &quot;unit&quot;: &quot;TWI0&quot;
     }
   ],
-  &quot;gpio_capacity&quot;: null,
+  &quot;gpio_capacity&quot;: 23,
+  &quot;gpio_capacity_source&quot;: &quot;https://ww1.microchip.com/downloads/aemDocuments/documents/MCU08/ProductDocuments/DataSheets/AVR32DA28-32-48-Data-Sheet-DS40002228.pdf#page=3&quot;,
+  &quot;input_only_gpio&quot;: [
+    &quot;PF6/RESET&quot;
+  ],
   &quot;io_mv&quot;: [
     1800,
     5500
@@ -7216,19 +7451,46 @@ observed output enable · F1.out[19] · 1b · observed output enable</pre></td><
       &quot;conditions&quot;: &quot;Align counter phase to the initialized sample boundary. Proposed clock and mux must be configured before enabling outputs. Pad timing and board clock tolerance require verification.&quot;,
       &quot;configuration_index&quot;: 5,
       &quot;cycles&quot;: null,
+      &quot;external_flash_execution&quot;: null,
+      &quot;memory_access_costs&quot;: null,
       &quot;method&quot;: &quot;Allocated peripheral channels&quot;,
       &quot;performance_basis&quot;: null,
       &quot;ram_reservation_bytes&quot;: null,
       &quot;reason&quot;: &quot;Required behavior or a resource remains unassigned&quot;,
       &quot;sample_ceiling_hz&quot;: null,
+      &quot;stack_bytes&quot;: null,
       &quot;unassigned&quot;: [
         &quot;Full pad data, direction, protocol, timing and initialization relation requires further decomposition&quot;,
         &quot;F1: no static compare waveform&quot;
       ],
+      &quot;word_bank_bytes&quot;: null,
+      &quot;word_schedule_peak_temp_bytes&quot;: null,
       &quot;worker_code_reservation_bytes&quot;: null,
       &quot;workspace_bytes&quot;: null
     },
     {
+      &quot;byte_service_estimate&quot;: {
+        &quot;assumptions&quot;: &quot;One interrupt per address/data byte. Four status, byte or state loads; three stores; eight ALU operations; three branches. ISR entry, exit, START/STOP, arbitration and preemption are extra.&quot;,
+        &quot;body_cycles&quot;: 70,
+        &quot;clock_hz&quot;: 16000000,
+        &quot;scenarios&quot;: [
+          {
+            &quot;body_load_fraction&quot;: 0.04861111111111111,
+            &quot;byte_interrupts_per_second&quot;: 11111.111111111111,
+            &quot;byte_period_ns&quot;: 90000,
+            &quot;cycles_per_nine_clocks&quot;: 1440,
+            &quot;scl_hz&quot;: 100000
+          },
+          {
+            &quot;body_load_fraction&quot;: 0.19444444444444445,
+            &quot;byte_interrupts_per_second&quot;: 44444.444444444445,
+            &quot;byte_period_ns&quot;: 22500,
+            &quot;cycles_per_nine_clocks&quot;: 360,
+            &quot;scl_hz&quot;: 400000
+          }
+        ],
+        &quot;scope&quot;: &quot;Offered traffic examples. A target may have to ACK or fill its data register before the end of a byte. Interrupt entry, stretch tolerance and pad timings remain open.&quot;
+      },
       &quot;conditional&quot;: false,
       &quot;design_candidate&quot;: true,
       &quot;method&quot;: &quot;Hardware I2C target with CPU register service&quot;,
@@ -7244,7 +7506,9 @@ observed output enable · F1.out[19] · 1b · observed output enable</pre></td><
       &quot;unit&quot;: &quot;I2C1&quot;
     }
   ],
-  &quot;gpio_capacity&quot;: null,
+  &quot;gpio_capacity&quot;: 29,
+  &quot;gpio_capacity_source&quot;: &quot;https://www.st.com/resource/en/datasheet/stm32g031k8.pdf#page=33&quot;,
+  &quot;input_only_gpio&quot;: null,
   &quot;io_mv&quot;: [
     1700,
     3600
@@ -7280,19 +7544,46 @@ observed output enable · F1.out[19] · 1b · observed output enable</pre></td><
       &quot;conditions&quot;: &quot;CLKDIV=1 at 12 MHz; hold each synchronized level for at least 3 SM clocks (250 ns); reset at input Low. WAIT reads synchronized GPIO; exclude transitions in the synchronizer aperture. Check the independent BIO polling envelope.&quot;,
       &quot;configuration_index&quot;: 1,
       &quot;cycles&quot;: null,
+      &quot;external_flash_execution&quot;: null,
+      &quot;memory_access_costs&quot;: null,
       &quot;method&quot;: &quot;Allocated peripheral channels&quot;,
       &quot;performance_basis&quot;: null,
       &quot;ram_reservation_bytes&quot;: null,
       &quot;reason&quot;: &quot;Required behavior or a resource remains unassigned&quot;,
       &quot;sample_ceiling_hz&quot;: null,
+      &quot;stack_bytes&quot;: null,
       &quot;unassigned&quot;: [
         &quot;Full pad data, direction, protocol, timing and initialization relation requires further decomposition&quot;,
         &quot;F1: no compatible PIO template&quot;
       ],
+      &quot;word_bank_bytes&quot;: null,
+      &quot;word_schedule_peak_temp_bytes&quot;: null,
       &quot;worker_code_reservation_bytes&quot;: null,
       &quot;workspace_bytes&quot;: null
     },
     {
+      &quot;byte_service_estimate&quot;: {
+        &quot;assumptions&quot;: &quot;One interrupt per address/data byte. Four status, byte or state loads; three stores; eight ALU operations; three branches. ISR entry, exit, START/STOP, arbitration and preemption are extra.&quot;,
+        &quot;body_cycles&quot;: 42,
+        &quot;clock_hz&quot;: 120000000,
+        &quot;scenarios&quot;: [
+          {
+            &quot;body_load_fraction&quot;: 0.0038888888888888888,
+            &quot;byte_interrupts_per_second&quot;: 11111.111111111111,
+            &quot;byte_period_ns&quot;: 90000,
+            &quot;cycles_per_nine_clocks&quot;: 10800,
+            &quot;scl_hz&quot;: 100000
+          },
+          {
+            &quot;body_load_fraction&quot;: 0.015555555555555555,
+            &quot;byte_interrupts_per_second&quot;: 44444.444444444445,
+            &quot;byte_period_ns&quot;: 22500,
+            &quot;cycles_per_nine_clocks&quot;: 2700,
+            &quot;scl_hz&quot;: 400000
+          }
+        ],
+        &quot;scope&quot;: &quot;Offered traffic examples. A target may have to ACK or fill its data register before the end of a byte. Interrupt entry, stretch tolerance and pad timings remain open.&quot;
+      },
       &quot;conditional&quot;: false,
       &quot;design_candidate&quot;: true,
       &quot;method&quot;: &quot;Hardware I2C target with CPU register service&quot;,
@@ -7309,6 +7600,8 @@ observed output enable · F1.out[19] · 1b · observed output enable</pre></td><
     }
   ],
   &quot;gpio_capacity&quot;: 30,
+  &quot;gpio_capacity_source&quot;: &quot;https://datasheets.raspberrypi.com/rp2040/rp2040-datasheet.pdf&quot;,
+  &quot;input_only_gpio&quot;: null,
   &quot;io_mv&quot;: [
     1800,
     3300
@@ -7335,19 +7628,46 @@ observed output enable · F1.out[19] · 1b · observed output enable</pre></td><
       &quot;conditions&quot;: &quot;CLKDIV=1 at 12 MHz; hold each synchronized level for at least 3 SM clocks (250 ns); reset at input Low. WAIT reads synchronized GPIO; exclude transitions in the synchronizer aperture. Check the independent BIO polling envelope.&quot;,
       &quot;configuration_index&quot;: 2,
       &quot;cycles&quot;: null,
+      &quot;external_flash_execution&quot;: null,
+      &quot;memory_access_costs&quot;: null,
       &quot;method&quot;: &quot;Allocated peripheral channels&quot;,
       &quot;performance_basis&quot;: null,
       &quot;ram_reservation_bytes&quot;: null,
       &quot;reason&quot;: &quot;Required behavior or a resource remains unassigned&quot;,
       &quot;sample_ceiling_hz&quot;: null,
+      &quot;stack_bytes&quot;: null,
       &quot;unassigned&quot;: [
         &quot;Full pad data, direction, protocol, timing and initialization relation requires further decomposition&quot;,
         &quot;F1: no compatible PIO template&quot;
       ],
+      &quot;word_bank_bytes&quot;: null,
+      &quot;word_schedule_peak_temp_bytes&quot;: null,
       &quot;worker_code_reservation_bytes&quot;: null,
       &quot;workspace_bytes&quot;: null
     },
     {
+      &quot;byte_service_estimate&quot;: {
+        &quot;assumptions&quot;: &quot;One interrupt per address/data byte. Four status, byte or state loads; three stores; eight ALU operations; three branches. ISR entry, exit, START/STOP, arbitration and preemption are extra.&quot;,
+        &quot;body_cycles&quot;: 59,
+        &quot;clock_hz&quot;: 120000000,
+        &quot;scenarios&quot;: [
+          {
+            &quot;body_load_fraction&quot;: 0.005462962962962963,
+            &quot;byte_interrupts_per_second&quot;: 11111.111111111111,
+            &quot;byte_period_ns&quot;: 90000,
+            &quot;cycles_per_nine_clocks&quot;: 10800,
+            &quot;scl_hz&quot;: 100000
+          },
+          {
+            &quot;body_load_fraction&quot;: 0.02185185185185185,
+            &quot;byte_interrupts_per_second&quot;: 44444.444444444445,
+            &quot;byte_period_ns&quot;: 22500,
+            &quot;cycles_per_nine_clocks&quot;: 2700,
+            &quot;scl_hz&quot;: 400000
+          }
+        ],
+        &quot;scope&quot;: &quot;Offered traffic examples. A target may have to ACK or fill its data register before the end of a byte. Interrupt entry, stretch tolerance and pad timings remain open.&quot;
+      },
       &quot;conditional&quot;: false,
       &quot;design_candidate&quot;: true,
       &quot;method&quot;: &quot;Hardware I2C target with CPU register service&quot;,
@@ -7364,6 +7684,8 @@ observed output enable · F1.out[19] · 1b · observed output enable</pre></td><
     }
   ],
   &quot;gpio_capacity&quot;: 30,
+  &quot;gpio_capacity_source&quot;: &quot;https://datasheets.raspberrypi.com/rp2350/rp2350-datasheet.pdf&quot;,
+  &quot;input_only_gpio&quot;: null,
   &quot;io_mv&quot;: [
     1800,
     3300
@@ -7390,20 +7712,27 @@ observed output enable · F1.out[19] · 1b · observed output enable</pre></td><
       &quot;conditions&quot;: &quot;Align counter phase to the initialized sample boundary. Proposed clock and mux must be configured before enabling outputs. Pad timing and board clock tolerance require verification.&quot;,
       &quot;configuration_index&quot;: 3,
       &quot;cycles&quot;: null,
+      &quot;external_flash_execution&quot;: null,
+      &quot;memory_access_costs&quot;: null,
       &quot;method&quot;: &quot;Allocated peripheral channels&quot;,
       &quot;performance_basis&quot;: null,
       &quot;ram_reservation_bytes&quot;: null,
       &quot;reason&quot;: &quot;Required behavior or a resource remains unassigned&quot;,
       &quot;sample_ceiling_hz&quot;: null,
+      &quot;stack_bytes&quot;: null,
       &quot;unassigned&quot;: [
         &quot;Full pad data, direction, protocol, timing and initialization relation requires further decomposition&quot;,
         &quot;F1: no static compare waveform&quot;
       ],
+      &quot;word_bank_bytes&quot;: null,
+      &quot;word_schedule_peak_temp_bytes&quot;: null,
       &quot;worker_code_reservation_bytes&quot;: null,
       &quot;workspace_bytes&quot;: null
     }
   ],
   &quot;gpio_capacity&quot;: 6,
+  &quot;gpio_capacity_source&quot;: &quot;https://www.microchip.com/en-us/product/attiny402&quot;,
+  &quot;input_only_gpio&quot;: null,
   &quot;io_mv&quot;: [
     1800,
     5500
@@ -7422,7 +7751,7 @@ observed output enable · F1.out[19] · 1b · observed output enable</pre></td><
     &quot;sram_bytes&quot;: 256
   },
   &quot;status&quot;: &quot;UNDETERMINED&quot;
-}</pre></details></td></tr></table><h2>FPGA and ASIC implementation</h2><pre>{
+}</pre></details></td></tr></table><p><strong>AVR32DA28</strong> · I²C byte service estimate, 35 body cycles at 4000000 Hz. Offered traffic examples. A target may have to ACK or fill its data register before the end of a byte. Interrupt entry, stretch tolerance and pad timings remain open.</p><p><strong>STM32G031K8</strong> · I²C byte service estimate, 70 body cycles at 16000000 Hz. Offered traffic examples. A target may have to ACK or fill its data register before the end of a byte. Interrupt entry, stretch tolerance and pad timings remain open.</p><p><strong>RP2040</strong> · I²C byte service estimate, 42 body cycles at 120000000 Hz. Offered traffic examples. A target may have to ACK or fill its data register before the end of a byte. Interrupt entry, stretch tolerance and pad timings remain open.</p><p><strong>RP2350A</strong> · I²C byte service estimate, 59 body cycles at 120000000 Hz. Offered traffic examples. A target may have to ACK or fill its data register before the end of a byte. Interrupt entry, stretch tolerance and pad timings remain open.</p><h2>FPGA and ASIC implementation</h2><pre>{
   &quot;command&quot;: &quot;bio2rtl deploy program.dis -o build/deployment&quot;,
   &quot;recorded_result&quot;: {
     &quot;bitstream_sha256&quot;: &quot;f940e3a1e1713ea06fe048c3e0cb7ec36d46620c3b1891ff7c85365e86698891&quot;,
@@ -7800,12 +8129,16 @@ observed output enable · F1.out[19] · 1b · observed output enable</pre></td><
   ]
 }</pre></details></details><h2>Compatible microcontrollers</h2><p>Coverage and timing evidence, then package count and installed SRAM. SRAM is a size indicator only; compare different architectures using the per-implementation throughput.</p><details><summary>ATtiny402 × 1 · Functional channels · partial or unverified coverage</summary><pre>[]</pre><details><summary>Installed MCU resources</summary><pre>[
   {
+    &quot;byte_service&quot;: null,
     &quot;class&quot;: &quot;MCU&quot;,
+    &quot;gpio_banks&quot;: null,
+    &quot;input_only_gpio&quot;: null,
     &quot;io_mv&quot;: [
       1800,
       5500
     ],
     &quot;max_gpio&quot;: 6,
+    &quot;max_gpio_source&quot;: null,
     &quot;model&quot;: null,
     &quot;modeled_gpio_port_pins&quot;: null,
     &quot;part&quot;: &quot;ATtiny402&quot;,
@@ -7849,12 +8182,60 @@ observed output enable · F1.out[19] · 1b · observed output enable</pre></td><
   ]
 }</pre></details></details><details><summary>AVR32DA28 × 1 · Functional channels · partial or unverified coverage</summary><pre>[]</pre><details><summary>Installed MCU resources</summary><pre>[
   {
+    &quot;byte_service&quot;: {
+      &quot;assumptions&quot;: &quot;One interrupt per address/data byte. Four status, byte or state loads; three stores; eight ALU operations; three branches. ISR entry, exit, START/STOP, arbitration and preemption are extra.&quot;,
+      &quot;body_cycles&quot;: 35,
+      &quot;clock_hz&quot;: 4000000,
+      &quot;scenarios&quot;: [
+        {
+          &quot;body_load_fraction&quot;: 0.09722222222222222,
+          &quot;byte_interrupts_per_second&quot;: 11111.111111111111,
+          &quot;byte_period_ns&quot;: 90000,
+          &quot;cycles_per_nine_clocks&quot;: 360,
+          &quot;scl_hz&quot;: 100000
+        },
+        {
+          &quot;body_load_fraction&quot;: 0.3888888888888889,
+          &quot;byte_interrupts_per_second&quot;: 44444.444444444445,
+          &quot;byte_period_ns&quot;: 22500,
+          &quot;cycles_per_nine_clocks&quot;: 90,
+          &quot;scl_hz&quot;: 400000
+        }
+      ],
+      &quot;scope&quot;: &quot;Offered traffic examples. A target may have to ACK or fill its data register before the end of a byte. Interrupt entry, stretch tolerance and pad timings remain open.&quot;
+    },
     &quot;class&quot;: &quot;MCU&quot;,
+    &quot;gpio_banks&quot;: {
+      &quot;PC&quot;: [
+        0,
+        1,
+        2,
+        3
+      ],
+      &quot;PD&quot;: [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7
+      ],
+      &quot;PF&quot;: [
+        0,
+        1
+      ]
+    },
+    &quot;input_only_gpio&quot;: [
+      &quot;PF6/RESET&quot;
+    ],
     &quot;io_mv&quot;: [
       1800,
       5500
     ],
-    &quot;max_gpio&quot;: null,
+    &quot;max_gpio&quot;: 23,
+    &quot;max_gpio_source&quot;: &quot;https://ww1.microchip.com/downloads/aemDocuments/documents/MCU08/ProductDocuments/DataSheets/AVR32DA28-32-48-Data-Sheet-DS40002228.pdf#page=3&quot;,
     &quot;model&quot;: null,
     &quot;modeled_gpio_port_pins&quot;: [
       22,
@@ -7913,12 +8294,61 @@ observed output enable · F1.out[19] · 1b · observed output enable</pre></td><
   ]
 }</pre></details></details><details><summary>STM32G031K8 × 1 · Functional channels · partial or unverified coverage</summary><pre>[]</pre><details><summary>Installed MCU resources</summary><pre>[
   {
+    &quot;byte_service&quot;: {
+      &quot;assumptions&quot;: &quot;One interrupt per address/data byte. Four status, byte or state loads; three stores; eight ALU operations; three branches. ISR entry, exit, START/STOP, arbitration and preemption are extra.&quot;,
+      &quot;body_cycles&quot;: 70,
+      &quot;clock_hz&quot;: 16000000,
+      &quot;scenarios&quot;: [
+        {
+          &quot;body_load_fraction&quot;: 0.04861111111111111,
+          &quot;byte_interrupts_per_second&quot;: 11111.111111111111,
+          &quot;byte_period_ns&quot;: 90000,
+          &quot;cycles_per_nine_clocks&quot;: 1440,
+          &quot;scl_hz&quot;: 100000
+        },
+        {
+          &quot;body_load_fraction&quot;: 0.19444444444444445,
+          &quot;byte_interrupts_per_second&quot;: 44444.444444444445,
+          &quot;byte_period_ns&quot;: 22500,
+          &quot;cycles_per_nine_clocks&quot;: 360,
+          &quot;scl_hz&quot;: 400000
+        }
+      ],
+      &quot;scope&quot;: &quot;Offered traffic examples. A target may have to ACK or fill its data register before the end of a byte. Interrupt entry, stretch tolerance and pad timings remain open.&quot;
+    },
     &quot;class&quot;: &quot;MCU&quot;,
+    &quot;gpio_banks&quot;: {
+      &quot;PA&quot;: [
+        8,
+        9,
+        10,
+        11,
+        12,
+        15
+      ],
+      &quot;PB&quot;: [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9
+      ],
+      &quot;PC&quot;: [
+        6
+      ]
+    },
+    &quot;input_only_gpio&quot;: null,
     &quot;io_mv&quot;: [
       1700,
       3600
     ],
-    &quot;max_gpio&quot;: null,
+    &quot;max_gpio&quot;: 29,
+    &quot;max_gpio_source&quot;: &quot;https://www.st.com/resource/en/datasheet/stm32g031k8.pdf#page=33&quot;,
     &quot;model&quot;: null,
     &quot;modeled_gpio_port_pins&quot;: [
       7,
@@ -7977,12 +8407,37 @@ observed output enable · F1.out[19] · 1b · observed output enable</pre></td><
   ]
 }</pre></details></details><details><summary>RP2040 × 1 · Functional channels · partial or unverified coverage</summary><pre>[]</pre><details><summary>Installed MCU resources</summary><pre>[
   {
+    &quot;byte_service&quot;: {
+      &quot;assumptions&quot;: &quot;One interrupt per address/data byte. Four status, byte or state loads; three stores; eight ALU operations; three branches. ISR entry, exit, START/STOP, arbitration and preemption are extra.&quot;,
+      &quot;body_cycles&quot;: 42,
+      &quot;clock_hz&quot;: 120000000,
+      &quot;scenarios&quot;: [
+        {
+          &quot;body_load_fraction&quot;: 0.0038888888888888888,
+          &quot;byte_interrupts_per_second&quot;: 11111.111111111111,
+          &quot;byte_period_ns&quot;: 90000,
+          &quot;cycles_per_nine_clocks&quot;: 10800,
+          &quot;scl_hz&quot;: 100000
+        },
+        {
+          &quot;body_load_fraction&quot;: 0.015555555555555555,
+          &quot;byte_interrupts_per_second&quot;: 44444.444444444445,
+          &quot;byte_period_ns&quot;: 22500,
+          &quot;cycles_per_nine_clocks&quot;: 2700,
+          &quot;scl_hz&quot;: 400000
+        }
+      ],
+      &quot;scope&quot;: &quot;Offered traffic examples. A target may have to ACK or fill its data register before the end of a byte. Interrupt entry, stretch tolerance and pad timings remain open.&quot;
+    },
     &quot;class&quot;: &quot;MCU-PIO&quot;,
+    &quot;gpio_banks&quot;: null,
+    &quot;input_only_gpio&quot;: null,
     &quot;io_mv&quot;: [
       1800,
       3300
     ],
     &quot;max_gpio&quot;: 30,
+    &quot;max_gpio_source&quot;: null,
     &quot;model&quot;: &quot;pio&quot;,
     &quot;modeled_gpio_port_pins&quot;: null,
     &quot;part&quot;: &quot;RP2040&quot;,
@@ -8051,12 +8506,37 @@ observed output enable · F1.out[19] · 1b · observed output enable</pre></td><
   &quot;unused_blocks&quot;: 1
 }</pre></details></details><details><summary>RP2350A × 1 · Functional channels · partial or unverified coverage</summary><pre>[]</pre><details><summary>Installed MCU resources</summary><pre>[
   {
+    &quot;byte_service&quot;: {
+      &quot;assumptions&quot;: &quot;One interrupt per address/data byte. Four status, byte or state loads; three stores; eight ALU operations; three branches. ISR entry, exit, START/STOP, arbitration and preemption are extra.&quot;,
+      &quot;body_cycles&quot;: 59,
+      &quot;clock_hz&quot;: 120000000,
+      &quot;scenarios&quot;: [
+        {
+          &quot;body_load_fraction&quot;: 0.005462962962962963,
+          &quot;byte_interrupts_per_second&quot;: 11111.111111111111,
+          &quot;byte_period_ns&quot;: 90000,
+          &quot;cycles_per_nine_clocks&quot;: 10800,
+          &quot;scl_hz&quot;: 100000
+        },
+        {
+          &quot;body_load_fraction&quot;: 0.02185185185185185,
+          &quot;byte_interrupts_per_second&quot;: 44444.444444444445,
+          &quot;byte_period_ns&quot;: 22500,
+          &quot;cycles_per_nine_clocks&quot;: 2700,
+          &quot;scl_hz&quot;: 400000
+        }
+      ],
+      &quot;scope&quot;: &quot;Offered traffic examples. A target may have to ACK or fill its data register before the end of a byte. Interrupt entry, stretch tolerance and pad timings remain open.&quot;
+    },
     &quot;class&quot;: &quot;MCU-PIO&quot;,
+    &quot;gpio_banks&quot;: null,
+    &quot;input_only_gpio&quot;: null,
     &quot;io_mv&quot;: [
       1800,
       3300
     ],
     &quot;max_gpio&quot;: 30,
+    &quot;max_gpio_source&quot;: null,
     &quot;model&quot;: &quot;pio&quot;,
     &quot;modeled_gpio_port_pins&quot;: null,
     &quot;part&quot;: &quot;RP2350A&quot;,

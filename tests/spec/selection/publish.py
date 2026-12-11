@@ -14,13 +14,17 @@ from publish_reports import export
 
 def publish(run, docs):
     cases = docs / "chip-selection"
-    products = docs / "semiconductor-selection"
     functions = cases / "functional-mapping"
     export_examples(run, functions)
     export_case(run, "held-out/9", functions / "credits")
     for name, key, listing in (("hold6", "independent/1", "program.dis"), ("parallel", "parallel", "parallel.dis"),
                                ("meter", "meter", "meter.dis"), ("pwm", "pwm", "program.dis")):
         export(run / key, cases / name, cases / name / listing)
+    publish_products(run, docs)
+
+
+def publish_products(run, docs):
+    products = docs / "semiconductor-selection"
     examples = docs.parent / "examples"
     export(run / "divider4", products / "divider4", examples / "clock_divider_by4/clock_divider_by4.dis")
     export(run / "i2c", products / "i2c", examples / "i2c_gpio_2bit/i2c-gpio-hw.dis")
@@ -46,5 +50,6 @@ if __name__ == "__main__":
     p = argparse.ArgumentParser(description=__doc__)
     p.add_argument("run", type=Path)
     p.add_argument("docs", type=Path)
+    p.add_argument("--products-only", action="store_true")
     args = p.parse_args()
-    publish(args.run, args.docs)
+    (publish_products if args.products_only else publish)(args.run, args.docs)

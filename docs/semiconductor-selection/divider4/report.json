@@ -12,9 +12,13 @@
     ],
     "catalog_profiles": [
       {
+        "byte_service": null,
         "class": "BIO",
+        "gpio_banks": null,
+        "input_only_gpio": null,
         "io_mv": null,
         "max_gpio": 32,
+        "max_gpio_source": null,
         "model": null,
         "modeled_gpio_port_pins": null,
         "part": "Baochip-1x",
@@ -23,12 +27,16 @@
         "target_bus": null
       },
       {
+        "byte_service": null,
         "class": "MCU",
+        "gpio_banks": null,
+        "input_only_gpio": null,
         "io_mv": [
           1800,
           5500
         ],
         "max_gpio": 6,
+        "max_gpio_source": null,
         "model": null,
         "modeled_gpio_port_pins": null,
         "part": "ATtiny402",
@@ -42,12 +50,37 @@
         "target_bus": null
       },
       {
+        "byte_service": {
+          "assumptions": "One interrupt per address/data byte. Four status, byte or state loads; three stores; eight ALU operations; three branches. ISR entry, exit, START/STOP, arbitration and preemption are extra.",
+          "body_cycles": 42,
+          "clock_hz": 120000000,
+          "scenarios": [
+            {
+              "body_load_fraction": 0.0038888888888888888,
+              "byte_interrupts_per_second": 11111.111111111111,
+              "byte_period_ns": 90000,
+              "cycles_per_nine_clocks": 10800,
+              "scl_hz": 100000
+            },
+            {
+              "body_load_fraction": 0.015555555555555555,
+              "byte_interrupts_per_second": 44444.444444444445,
+              "byte_period_ns": 22500,
+              "cycles_per_nine_clocks": 2700,
+              "scl_hz": 400000
+            }
+          ],
+          "scope": "Offered traffic examples. A target may have to ACK or fill its data register before the end of a byte. Interrupt entry, stretch tolerance and pad timings remain open."
+        },
         "class": "MCU-PIO",
+        "gpio_banks": null,
+        "input_only_gpio": null,
         "io_mv": [
           1800,
           3300
         ],
         "max_gpio": 30,
+        "max_gpio_source": null,
         "model": "pio",
         "modeled_gpio_port_pins": null,
         "part": "RP2040",
@@ -67,12 +100,37 @@
         }
       },
       {
+        "byte_service": {
+          "assumptions": "One interrupt per address/data byte. Four status, byte or state loads; three stores; eight ALU operations; three branches. ISR entry, exit, START/STOP, arbitration and preemption are extra.",
+          "body_cycles": 59,
+          "clock_hz": 120000000,
+          "scenarios": [
+            {
+              "body_load_fraction": 0.005462962962962963,
+              "byte_interrupts_per_second": 11111.111111111111,
+              "byte_period_ns": 90000,
+              "cycles_per_nine_clocks": 10800,
+              "scl_hz": 100000
+            },
+            {
+              "body_load_fraction": 0.02185185185185185,
+              "byte_interrupts_per_second": 44444.444444444445,
+              "byte_period_ns": 22500,
+              "cycles_per_nine_clocks": 2700,
+              "scl_hz": 400000
+            }
+          ],
+          "scope": "Offered traffic examples. A target may have to ACK or fill its data register before the end of a byte. Interrupt entry, stretch tolerance and pad timings remain open."
+        },
         "class": "MCU-PIO",
+        "gpio_banks": null,
+        "input_only_gpio": null,
         "io_mv": [
           1800,
           3300
         ],
         "max_gpio": 30,
+        "max_gpio_source": null,
         "model": "pio",
         "modeled_gpio_port_pins": null,
         "part": "RP2350A",
@@ -92,12 +150,16 @@
         }
       },
       {
+        "byte_service": null,
         "class": "fixed-function",
+        "gpio_banks": null,
+        "input_only_gpio": null,
         "io_mv": [
           1650,
           5500
         ],
         "max_gpio": null,
+        "max_gpio_source": null,
         "model": null,
         "modeled_gpio_port_pins": null,
         "part": "TCA9534",
@@ -106,12 +168,16 @@
         "target_bus": null
       },
       {
+        "byte_service": null,
         "class": "fixed-function",
+        "gpio_banks": null,
+        "input_only_gpio": null,
         "io_mv": [
           1800,
           5500
         ],
         "max_gpio": null,
+        "max_gpio_source": null,
         "model": null,
         "modeled_gpio_port_pins": null,
         "part": "MCP23008",
@@ -120,12 +186,16 @@
         "target_bus": null
       },
       {
+        "byte_service": null,
         "class": "fixed-function",
+        "gpio_banks": null,
+        "input_only_gpio": null,
         "io_mv": [
           2000,
           6000
         ],
         "max_gpio": null,
+        "max_gpio_source": null,
         "model": "binary_counter",
         "modeled_gpio_port_pins": null,
         "part": "SN74HC393",
@@ -134,9 +204,13 @@
         "target_bus": null
       },
       {
+        "byte_service": null,
         "class": "FPGA",
+        "gpio_banks": null,
+        "input_only_gpio": null,
         "io_mv": null,
         "max_gpio": 210,
+        "max_gpio_source": "https://docs.amd.com/api/khub/documents/2LByHkO~nSZXcei2D55fTg/content#page=3",
         "model": null,
         "modeled_gpio_port_pins": null,
         "part": "xc7a35ticsg324-1L",
@@ -145,9 +219,13 @@
         "target_bus": null
       },
       {
+        "byte_service": null,
         "class": "FPGA",
+        "gpio_banks": null,
+        "input_only_gpio": null,
         "io_mv": null,
         "max_gpio": 210,
+        "max_gpio_source": "https://docs.amd.com/api/khub/documents/2LByHkO~nSZXcei2D55fTg/content#page=3",
         "model": null,
         "modeled_gpio_port_pins": null,
         "part": "xc7a100tcsg324-1",
@@ -156,9 +234,13 @@
         "target_bus": null
       },
       {
+        "byte_service": null,
         "class": "FPGA",
+        "gpio_banks": null,
+        "input_only_gpio": null,
         "io_mv": null,
         "max_gpio": 205,
+        "max_gpio_source": "https://www.latticesemi.com/-/media/LatticeSemi/Documents/DataSheets/ECP5/FPGA-DS-02012-3-0-ECP5-ECP5G-Family-Data-Sheet.ashx?document_id=50461#page=11",
         "model": null,
         "modeled_gpio_port_pins": null,
         "part": "LFE5U-85F-6BG381C",
@@ -167,9 +249,13 @@
         "target_bus": null
       },
       {
+        "byte_service": null,
         "class": "ASIC process",
+        "gpio_banks": null,
+        "input_only_gpio": null,
         "io_mv": null,
         "max_gpio": null,
+        "max_gpio_source": null,
         "model": null,
         "modeled_gpio_port_pins": null,
         "part": "TR-1um",
@@ -178,12 +264,16 @@
         "target_bus": null
       },
       {
+        "byte_service": null,
         "class": "fixed-function",
+        "gpio_banks": null,
+        "input_only_gpio": null,
         "io_mv": [
           2000,
           5500
         ],
         "max_gpio": null,
+        "max_gpio_source": null,
         "model": "binary_counter",
         "modeled_gpio_port_pins": null,
         "part": "SN74LV393A",
@@ -192,12 +282,16 @@
         "target_bus": null
       },
       {
+        "byte_service": null,
         "class": "fixed-function",
+        "gpio_banks": null,
+        "input_only_gpio": null,
         "io_mv": [
           2000,
           6000
         ],
         "max_gpio": null,
+        "max_gpio_source": null,
         "model": "binary_counter",
         "modeled_gpio_port_pins": null,
         "part": "SN74HC161",
@@ -206,12 +300,16 @@
         "target_bus": null
       },
       {
+        "byte_service": null,
         "class": "fixed-function",
+        "gpio_banks": null,
+        "input_only_gpio": null,
         "io_mv": [
           2000,
           5500
         ],
         "max_gpio": null,
+        "max_gpio_source": null,
         "model": "binary_counter",
         "modeled_gpio_port_pins": null,
         "part": "SN74LV161A",
@@ -220,12 +318,16 @@
         "target_bus": null
       },
       {
+        "byte_service": null,
         "class": "fixed-function",
+        "gpio_banks": null,
+        "input_only_gpio": null,
         "io_mv": [
           1650,
           5500
         ],
         "max_gpio": null,
+        "max_gpio_source": null,
         "model": "sample_or_toggle",
         "modeled_gpio_port_pins": null,
         "part": "SN74LVC1G74",
@@ -234,12 +336,16 @@
         "target_bus": null
       },
       {
+        "byte_service": null,
         "class": "fixed-function",
+        "gpio_banks": null,
+        "input_only_gpio": null,
         "io_mv": [
           2000,
           6000
         ],
         "max_gpio": null,
+        "max_gpio_source": null,
         "model": "parallel_load_serial_out",
         "modeled_gpio_port_pins": null,
         "part": "SN74HC165",
@@ -248,12 +354,16 @@
         "target_bus": null
       },
       {
+        "byte_service": null,
         "class": "fixed-function",
+        "gpio_banks": null,
+        "input_only_gpio": null,
         "io_mv": [
           2000,
           5500
         ],
         "max_gpio": null,
+        "max_gpio_source": null,
         "model": "shift_with_storage",
         "modeled_gpio_port_pins": null,
         "part": "SN74LV595A",
@@ -262,12 +372,16 @@
         "target_bus": null
       },
       {
+        "byte_service": null,
         "class": "fixed-function",
+        "gpio_banks": null,
+        "input_only_gpio": null,
         "io_mv": [
           2000,
           15000
         ],
         "max_gpio": null,
+        "max_gpio_source": null,
         "model": "rc_timer",
         "modeled_gpio_port_pins": null,
         "part": "TLC555",
@@ -276,12 +390,16 @@
         "target_bus": null
       },
       {
+        "byte_service": null,
         "class": "fixed-function",
+        "gpio_banks": null,
+        "input_only_gpio": null,
         "io_mv": [
           1650,
           5500
         ],
         "max_gpio": null,
+        "max_gpio_source": null,
         "model": "retriggerable_one_shot",
         "modeled_gpio_port_pins": null,
         "part": "SN74LVC1G123",
@@ -290,12 +408,16 @@
         "target_bus": null
       },
       {
+        "byte_service": null,
         "class": "fixed-function",
+        "gpio_banks": null,
+        "input_only_gpio": null,
         "io_mv": [
           1650,
           5500
         ],
         "max_gpio": null,
+        "max_gpio_source": null,
         "model": "inverter",
         "modeled_gpio_port_pins": null,
         "part": "SN74LVC1G04",
@@ -304,12 +426,16 @@
         "target_bus": null
       },
       {
+        "byte_service": null,
         "class": "fixed-function",
+        "gpio_banks": null,
+        "input_only_gpio": null,
         "io_mv": [
           1650,
           5500
         ],
         "max_gpio": null,
+        "max_gpio_source": null,
         "model": null,
         "modeled_gpio_port_pins": null,
         "part": "SN74LVC1G08",
@@ -318,12 +444,16 @@
         "target_bus": null
       },
       {
+        "byte_service": null,
         "class": "fixed-function",
+        "gpio_banks": null,
+        "input_only_gpio": null,
         "io_mv": [
           2000,
           3600
         ],
         "max_gpio": null,
+        "max_gpio_source": null,
         "model": null,
         "modeled_gpio_port_pins": null,
         "part": "SN74LVC00A",
@@ -332,12 +462,16 @@
         "target_bus": null
       },
       {
+        "byte_service": null,
         "class": "fixed-function",
+        "gpio_banks": null,
+        "input_only_gpio": null,
         "io_mv": [
           2000,
           3600
         ],
         "max_gpio": null,
+        "max_gpio_source": null,
         "model": null,
         "modeled_gpio_port_pins": null,
         "part": "SN74LVC02A",
@@ -346,12 +480,16 @@
         "target_bus": null
       },
       {
+        "byte_service": null,
         "class": "fixed-function",
+        "gpio_banks": null,
+        "input_only_gpio": null,
         "io_mv": [
           2000,
           3600
         ],
         "max_gpio": null,
+        "max_gpio_source": null,
         "model": null,
         "modeled_gpio_port_pins": null,
         "part": "SN74LVC04A",
@@ -360,12 +498,16 @@
         "target_bus": null
       },
       {
+        "byte_service": null,
         "class": "fixed-function",
+        "gpio_banks": null,
+        "input_only_gpio": null,
         "io_mv": [
           2000,
           3600
         ],
         "max_gpio": null,
+        "max_gpio_source": null,
         "model": null,
         "modeled_gpio_port_pins": null,
         "part": "SN74LVC08A",
@@ -374,12 +516,16 @@
         "target_bus": null
       },
       {
+        "byte_service": null,
         "class": "fixed-function",
+        "gpio_banks": null,
+        "input_only_gpio": null,
         "io_mv": [
           2000,
           3600
         ],
         "max_gpio": null,
+        "max_gpio_source": null,
         "model": null,
         "modeled_gpio_port_pins": null,
         "part": "SN74LVC32A",
@@ -388,12 +534,16 @@
         "target_bus": null
       },
       {
+        "byte_service": null,
         "class": "fixed-function",
+        "gpio_banks": null,
+        "input_only_gpio": null,
         "io_mv": [
           1650,
           5500
         ],
         "max_gpio": null,
+        "max_gpio_source": null,
         "model": null,
         "modeled_gpio_port_pins": null,
         "part": "SN74LVC1G386",
@@ -402,12 +552,16 @@
         "target_bus": null
       },
       {
+        "byte_service": null,
         "class": "fixed-function",
+        "gpio_banks": null,
+        "input_only_gpio": null,
         "io_mv": [
           1650,
           3600
         ],
         "max_gpio": null,
+        "max_gpio_source": null,
         "model": "active_low_decoder",
         "modeled_gpio_port_pins": null,
         "part": "SN74LVC139A",
@@ -416,12 +570,16 @@
         "target_bus": null
       },
       {
+        "byte_service": null,
         "class": "fixed-function",
+        "gpio_banks": null,
+        "input_only_gpio": null,
         "io_mv": [
           2000,
           3600
         ],
         "max_gpio": null,
+        "max_gpio_source": null,
         "model": null,
         "modeled_gpio_port_pins": null,
         "part": "SN74LVC86A",
@@ -430,12 +588,16 @@
         "target_bus": null
       },
       {
+        "byte_service": null,
         "class": "fixed-function",
+        "gpio_banks": null,
+        "input_only_gpio": null,
         "io_mv": [
           1650,
           5500
         ],
         "max_gpio": null,
+        "max_gpio_source": null,
         "model": "tristate_buffer",
         "modeled_gpio_port_pins": null,
         "part": "SN74LVC1G125",
@@ -444,12 +606,16 @@
         "target_bus": null
       },
       {
+        "byte_service": null,
         "class": "fixed-function",
+        "gpio_banks": null,
+        "input_only_gpio": null,
         "io_mv": [
           1650,
           5500
         ],
         "max_gpio": null,
+        "max_gpio_source": null,
         "model": "open_drain_buffer",
         "modeled_gpio_port_pins": null,
         "part": "SN74LVC1G07",
@@ -458,12 +624,16 @@
         "target_bus": null
       },
       {
+        "byte_service": null,
         "class": "oscillator",
+        "gpio_banks": null,
+        "input_only_gpio": null,
         "io_mv": [
           2700,
           5500
         ],
         "max_gpio": null,
+        "max_gpio_source": null,
         "model": "resistor_clock",
         "modeled_gpio_port_pins": null,
         "part": "LTC6900",
@@ -472,12 +642,16 @@
         "target_bus": null
       },
       {
+        "byte_service": null,
         "class": "fixed-function",
+        "gpio_banks": null,
+        "input_only_gpio": null,
         "io_mv": [
           2300,
           5500
         ],
         "max_gpio": null,
+        "max_gpio_source": null,
         "model": "i2c_pwm_controller",
         "modeled_gpio_port_pins": null,
         "part": "PCA9685",
@@ -486,12 +660,60 @@
         "target_bus": null
       },
       {
+        "byte_service": {
+          "assumptions": "One interrupt per address/data byte. Four status, byte or state loads; three stores; eight ALU operations; three branches. ISR entry, exit, START/STOP, arbitration and preemption are extra.",
+          "body_cycles": 35,
+          "clock_hz": 4000000,
+          "scenarios": [
+            {
+              "body_load_fraction": 0.09722222222222222,
+              "byte_interrupts_per_second": 11111.111111111111,
+              "byte_period_ns": 90000,
+              "cycles_per_nine_clocks": 360,
+              "scl_hz": 100000
+            },
+            {
+              "body_load_fraction": 0.3888888888888889,
+              "byte_interrupts_per_second": 44444.444444444445,
+              "byte_period_ns": 22500,
+              "cycles_per_nine_clocks": 90,
+              "scl_hz": 400000
+            }
+          ],
+          "scope": "Offered traffic examples. A target may have to ACK or fill its data register before the end of a byte. Interrupt entry, stretch tolerance and pad timings remain open."
+        },
         "class": "MCU",
+        "gpio_banks": {
+          "PC": [
+            0,
+            1,
+            2,
+            3
+          ],
+          "PD": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7
+          ],
+          "PF": [
+            0,
+            1
+          ]
+        },
+        "input_only_gpio": [
+          "PF6/RESET"
+        ],
         "io_mv": [
           1800,
           5500
         ],
-        "max_gpio": null,
+        "max_gpio": 23,
+        "max_gpio_source": "https://ww1.microchip.com/downloads/aemDocuments/documents/MCU08/ProductDocuments/DataSheets/AVR32DA28-32-48-Data-Sheet-DS40002228.pdf#page=3",
         "model": null,
         "modeled_gpio_port_pins": [
           22,
@@ -520,12 +742,61 @@
         }
       },
       {
+        "byte_service": {
+          "assumptions": "One interrupt per address/data byte. Four status, byte or state loads; three stores; eight ALU operations; three branches. ISR entry, exit, START/STOP, arbitration and preemption are extra.",
+          "body_cycles": 70,
+          "clock_hz": 16000000,
+          "scenarios": [
+            {
+              "body_load_fraction": 0.04861111111111111,
+              "byte_interrupts_per_second": 11111.111111111111,
+              "byte_period_ns": 90000,
+              "cycles_per_nine_clocks": 1440,
+              "scl_hz": 100000
+            },
+            {
+              "body_load_fraction": 0.19444444444444445,
+              "byte_interrupts_per_second": 44444.444444444445,
+              "byte_period_ns": 22500,
+              "cycles_per_nine_clocks": 360,
+              "scl_hz": 400000
+            }
+          ],
+          "scope": "Offered traffic examples. A target may have to ACK or fill its data register before the end of a byte. Interrupt entry, stretch tolerance and pad timings remain open."
+        },
         "class": "MCU",
+        "gpio_banks": {
+          "PA": [
+            8,
+            9,
+            10,
+            11,
+            12,
+            15
+          ],
+          "PB": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            8,
+            9
+          ],
+          "PC": [
+            6
+          ]
+        },
+        "input_only_gpio": null,
         "io_mv": [
           1700,
           3600
         ],
-        "max_gpio": null,
+        "max_gpio": 29,
+        "max_gpio_source": "https://www.st.com/resource/en/datasheet/stm32g031k8.pdf#page=33",
         "model": null,
         "modeled_gpio_port_pins": [
           7,
@@ -554,12 +825,16 @@
         }
       },
       {
+        "byte_service": null,
         "class": "fixed-function",
+        "gpio_banks": null,
+        "input_only_gpio": null,
         "io_mv": [
           2000,
           5500
         ],
         "max_gpio": null,
+        "max_gpio_source": null,
         "model": "positive_d_register",
         "modeled_gpio_port_pins": null,
         "part": "SN74LV273A",
@@ -568,12 +843,16 @@
         "target_bus": null
       },
       {
+        "byte_service": null,
         "class": "fixed-function",
+        "gpio_banks": null,
+        "input_only_gpio": null,
         "io_mv": [
           2000,
           5500
         ],
         "max_gpio": null,
+        "max_gpio_source": null,
         "model": "common_select_mux",
         "modeled_gpio_port_pins": null,
         "part": "SN74LV157A",
@@ -582,12 +861,16 @@
         "target_bus": null
       },
       {
+        "byte_service": null,
         "class": "fixed-function",
+        "gpio_banks": null,
+        "input_only_gpio": null,
         "io_mv": [
           1650,
           3600
         ],
         "max_gpio": null,
+        "max_gpio_source": null,
         "model": "tristate_output_register",
         "modeled_gpio_port_pins": null,
         "part": "SN74LVC574A",
@@ -596,12 +879,16 @@
         "target_bus": null
       },
       {
+        "byte_service": null,
         "class": "supervisor",
+        "gpio_banks": null,
+        "input_only_gpio": null,
         "io_mv": [
           1000,
           5500
         ],
         "max_gpio": null,
+        "max_gpio_source": null,
         "model": "active_low_por",
         "modeled_gpio_port_pins": null,
         "part": "MCP100T-300I/TT",
@@ -610,9 +897,13 @@
         "target_bus": null
       },
       {
+        "byte_service": null,
         "class": "passive",
+        "gpio_banks": null,
+        "input_only_gpio": null,
         "io_mv": null,
         "max_gpio": null,
+        "max_gpio_source": null,
         "model": null,
         "modeled_gpio_port_pins": null,
         "part": "885012206046",
@@ -621,9 +912,13 @@
         "target_bus": null
       },
       {
+        "byte_service": null,
         "class": "passive",
+        "gpio_banks": null,
+        "input_only_gpio": null,
         "io_mv": null,
         "max_gpio": null,
+        "max_gpio_source": null,
         "model": null,
         "modeled_gpio_port_pins": null,
         "part": "RC0603FR-0720KL",
@@ -632,9 +927,13 @@
         "target_bus": null
       },
       {
+        "byte_service": null,
         "class": "passive",
+        "gpio_banks": null,
+        "input_only_gpio": null,
         "io_mv": null,
         "max_gpio": null,
+        "max_gpio_source": null,
         "model": null,
         "modeled_gpio_port_pins": null,
         "part": "C2012X7R1C475K125AB",
@@ -643,9 +942,13 @@
         "target_bus": null
       },
       {
+        "byte_service": null,
         "class": "passive",
+        "gpio_banks": null,
+        "input_only_gpio": null,
         "io_mv": null,
         "max_gpio": null,
+        "max_gpio_source": null,
         "model": null,
         "modeled_gpio_port_pins": null,
         "part": "GCJ188R71H472KA01D",
@@ -654,9 +957,13 @@
         "target_bus": null
       },
       {
+        "byte_service": null,
         "class": "assembly component",
+        "gpio_banks": null,
+        "input_only_gpio": null,
         "io_mv": null,
         "max_gpio": null,
+        "max_gpio_source": null,
         "model": null,
         "modeled_gpio_port_pins": null,
         "part": "W25Q16JVSNIQ TR",
@@ -665,9 +972,13 @@
         "target_bus": null
       },
       {
+        "byte_service": null,
         "class": "assembly component",
+        "gpio_banks": null,
+        "input_only_gpio": null,
         "io_mv": null,
         "max_gpio": null,
+        "max_gpio_source": null,
         "model": null,
         "modeled_gpio_port_pins": null,
         "part": "W25Q128JVSIQ TR",
@@ -676,9 +987,13 @@
         "target_bus": null
       },
       {
+        "byte_service": null,
         "class": "assembly component",
+        "gpio_banks": null,
+        "input_only_gpio": null,
         "io_mv": null,
         "max_gpio": null,
+        "max_gpio_source": null,
         "model": null,
         "modeled_gpio_port_pins": null,
         "part": "ABM8-272-T3",
@@ -687,9 +1002,13 @@
         "target_bus": null
       },
       {
+        "byte_service": null,
         "class": "assembly component",
+        "gpio_banks": null,
+        "input_only_gpio": null,
         "io_mv": null,
         "max_gpio": null,
+        "max_gpio_source": null,
         "model": null,
         "modeled_gpio_port_pins": null,
         "part": "GRM1555C1H150JA01D",
@@ -698,9 +1017,13 @@
         "target_bus": null
       },
       {
+        "byte_service": null,
         "class": "assembly component",
+        "gpio_banks": null,
+        "input_only_gpio": null,
         "io_mv": null,
         "max_gpio": null,
+        "max_gpio_source": null,
         "model": null,
         "modeled_gpio_port_pins": null,
         "part": "RC0402FR-071KL",
@@ -709,9 +1032,13 @@
         "target_bus": null
       },
       {
+        "byte_service": null,
         "class": "assembly component",
+        "gpio_banks": null,
+        "input_only_gpio": null,
         "io_mv": null,
         "max_gpio": null,
+        "max_gpio_source": null,
         "model": null,
         "modeled_gpio_port_pins": null,
         "part": "CL05B104KO5NNNC",
@@ -720,9 +1047,13 @@
         "target_bus": null
       },
       {
+        "byte_service": null,
         "class": "assembly component",
+        "gpio_banks": null,
+        "input_only_gpio": null,
         "io_mv": null,
         "max_gpio": null,
+        "max_gpio_source": null,
         "model": null,
         "modeled_gpio_port_pins": null,
         "part": "CL05A105KO5NNNC",
@@ -731,9 +1062,13 @@
         "target_bus": null
       },
       {
+        "byte_service": null,
         "class": "assembly component",
+        "gpio_banks": null,
+        "input_only_gpio": null,
         "io_mv": null,
         "max_gpio": null,
+        "max_gpio_source": null,
         "model": null,
         "modeled_gpio_port_pins": null,
         "part": "GRM155R60J475ME47D",
@@ -742,9 +1077,13 @@
         "target_bus": null
       },
       {
+        "byte_service": null,
         "class": "assembly component",
+        "gpio_banks": null,
+        "input_only_gpio": null,
         "io_mv": null,
         "max_gpio": null,
+        "max_gpio_source": null,
         "model": null,
         "modeled_gpio_port_pins": null,
         "part": "AOTA-B201610S3R3-101-T",
@@ -753,9 +1092,13 @@
         "target_bus": null
       },
       {
+        "byte_service": null,
         "class": "assembly component",
+        "gpio_banks": null,
+        "input_only_gpio": null,
         "io_mv": null,
         "max_gpio": null,
+        "max_gpio_source": null,
         "model": null,
         "modeled_gpio_port_pins": null,
         "part": "RC0402FR-0733RL",
@@ -764,12 +1107,16 @@
         "target_bus": null
       },
       {
+        "byte_service": null,
         "class": "fixed-function",
+        "gpio_banks": null,
+        "input_only_gpio": null,
         "io_mv": [
           2000,
           6000
         ],
         "max_gpio": null,
+        "max_gpio_source": null,
         "model": "cascaded_unsigned_compare",
         "modeled_gpio_port_pins": null,
         "part": "CD74HC85",
@@ -778,12 +1125,16 @@
         "target_bus": null
       },
       {
+        "byte_service": null,
         "class": "fixed-function",
+        "gpio_banks": null,
+        "input_only_gpio": null,
         "io_mv": [
           2000,
           6000
         ],
         "max_gpio": null,
+        "max_gpio_source": null,
         "model": "binary_full_adder",
         "modeled_gpio_port_pins": null,
         "part": "CD74HC283",
@@ -792,12 +1143,16 @@
         "target_bus": null
       },
       {
+        "byte_service": null,
         "class": "fixed-function",
+        "gpio_banks": null,
+        "input_only_gpio": null,
         "io_mv": [
           2000,
           6000
         ],
         "max_gpio": null,
+        "max_gpio_source": null,
         "model": "synchronous_binary_counter",
         "modeled_gpio_port_pins": null,
         "part": "SN74HC163",
@@ -806,21 +1161,61 @@
         "target_bus": null
       },
       {
+        "byte_service": null,
         "class": "fixed-function",
+        "gpio_banks": null,
+        "input_only_gpio": null,
         "io_mv": [
           2000,
           6000
         ],
         "max_gpio": null,
+        "max_gpio_source": null,
         "model": "bidirectional_shift_register",
         "modeled_gpio_port_pins": null,
         "part": "CD74HC194",
         "silicon": null,
         "source": "https://www.ti.com/lit/ds/symlink/cd74hc194.pdf",
         "target_bus": null
+      },
+      {
+        "byte_service": null,
+        "class": "fixed-function",
+        "gpio_banks": null,
+        "input_only_gpio": null,
+        "io_mv": [
+          2000,
+          6000
+        ],
+        "max_gpio": null,
+        "max_gpio_source": null,
+        "model": "complementary_d_register",
+        "modeled_gpio_port_pins": null,
+        "part": "SN74HC74",
+        "silicon": null,
+        "source": "https://www.ti.com/lit/ds/symlink/sn74hc74.pdf",
+        "target_bus": null
+      },
+      {
+        "byte_service": null,
+        "class": "fixed-function",
+        "gpio_banks": null,
+        "input_only_gpio": null,
+        "io_mv": [
+          2000,
+          6000
+        ],
+        "max_gpio": null,
+        "max_gpio_source": null,
+        "model": "complementary_d_register",
+        "modeled_gpio_port_pins": null,
+        "part": "SN74HC175",
+        "silicon": null,
+        "source": "https://www.ti.com/lit/ds/symlink/sn74hc175.pdf",
+        "target_bus": null
       }
     ],
-    "catalog_sha256": "2e74e785d799c5f568d654c27f2f08f95acf6f29c52efe4872391f29e2d7dda0",
+    "catalog_sha256": "423fd8599da102dd588601044750cee7db8879547172676316b8343fd6de49c4",
     "configurations": [
       {
         "assessment": {
@@ -1444,6 +1839,349 @@
     "prototype_choices": [],
     "scope": "Enumerates listed counter channels, shared sample clock and individual sample registers; PWM-strobed PIO proposals place programs across available blocks; the five-cycle schedule uses one block. Search limits apply to discrete enumeration; model coverage does not establish global optimality.",
     "search_nodes": 2,
+    "specialist_checks": [
+      {
+        "classification": "FULL_FUNCTION_MATCH",
+        "conditions": "Reset with the input low. Each accepted BIO edge must correspond to exactly one clean physical edge. Check minimum high/low times, missed short pulses, clock skew, setup, hold, reset recovery and publication latency at the actual supply and load.",
+        "function": "F1",
+        "implementation": {
+          "clock": "All CLK pins receive the same input rising edge.",
+          "initial_ring_bits_lsb_first": [
+            0,
+            0
+          ],
+          "initialization": "Clear all stages together. Release CLR_n before the first active edge; tie unused D inputs low.",
+          "package_pin_roles": {
+            "CLK": 9,
+            "CLR_n": 1,
+            "D": [
+              4,
+              5,
+              12,
+              13
+            ],
+            "GND": 8,
+            "Q": [
+              2,
+              7,
+              10,
+              15
+            ],
+            "Q_n": [
+              3,
+              6,
+              11,
+              14
+            ],
+            "VCC": 16
+          },
+          "publication": "Connect stage 0's selected tap to the extra D input. Publish the extra flip-flop's Q.",
+          "registered_output": true,
+          "reset_output": 0,
+          "ring": "D[0] = /Q[last]; D[i] = Q[i-1].",
+          "stages": 2,
+          "tap_pin_role": "Q_n"
+        },
+        "packages": 1,
+        "part": "SN74HC175",
+        "required": {
+          "active_edge": "rising",
+          "cycle": "1001",
+          "divide_by": 4,
+          "high_fraction": "1/2",
+          "prefix": "",
+          "reset_output": 0
+        },
+        "scope": "Initialized digital edge sequence and reset output. Physical timing remains open.",
+        "source": "https://www.ti.com/lit/ds/symlink/sn74hc175.pdf"
+      },
+      {
+        "classification": "ASSISTED_MATCH",
+        "conditions": "Reset with the input low. Each accepted BIO edge must correspond to exactly one clean physical edge. Check minimum high/low times, missed short pulses, clock skew, setup, hold, reset recovery and publication latency at the actual supply and load.",
+        "function": "F1",
+        "implementation": {
+          "clock": "All CLK pins receive the same input rising edge.",
+          "initial_ring_bits_lsb_first": [
+            0,
+            0
+          ],
+          "initialization": "Use PRE_n for stored ones and CLR_n for zeros. Keep the other asynchronous input inactive and release before the first edge.",
+          "package_pin_roles": {
+            "CLK": [
+              3,
+              11
+            ],
+            "CLR_n": [
+              1,
+              13
+            ],
+            "D": [
+              2,
+              12
+            ],
+            "GND": 7,
+            "PRE_n": [
+              4,
+              10
+            ],
+            "Q": [
+              5,
+              9
+            ],
+            "Q_n": [
+              6,
+              8
+            ],
+            "VCC": 14
+          },
+          "publication": "Connect stage 0's selected tap to the extra D input. Publish the extra flip-flop's Q.",
+          "registered_output": true,
+          "reset_output": 0,
+          "ring": "D[0] = /Q[last]; D[i] = Q[i-1].",
+          "stages": 2,
+          "tap_pin_role": "Q_n"
+        },
+        "packages": 2,
+        "part": "SN74HC74",
+        "required": {
+          "active_edge": "rising",
+          "cycle": "1001",
+          "divide_by": 4,
+          "high_fraction": "1/2",
+          "prefix": "",
+          "reset_output": 0
+        },
+        "scope": "Initialized digital edge sequence and reset output. Physical timing remains open.",
+        "source": "https://www.ti.com/lit/ds/symlink/sn74hc74.pdf"
+      },
+      {
+        "classification": "ASSISTED_MATCH",
+        "conditions": "Reset with the input low. Each accepted BIO edge must correspond to exactly one clean physical edge. Check minimum high/low times, missed short pulses, clock skew, setup, hold, reset recovery and publication latency at the actual supply and load.",
+        "devices": [
+          "SN74HC161",
+          "SN74LVC86A",
+          "SN74LVC1G74"
+        ],
+        "function": "F1",
+        "implementation": {
+          "counter": "Keep LOAD_n, ENP and ENT high; tie A..D low; assert then release CLR_n",
+          "counter_reset": "asynchronous active low",
+          "ff_initial_q": 1,
+          "ff_pins": {
+            "CLK": 1,
+            "CLR_n": 6,
+            "D": 2,
+            "GND": 4,
+            "PRE_n": 7,
+            "Q": 5,
+            "Q_n": 3,
+            "VCC": 8
+          },
+          "output_pin": 3,
+          "publication": "Clock the counter and D flip-flop together. Connect the two old counter taps to XOR and XOR to D.",
+          "tap_bits_lsb_zero": [
+            0,
+            1
+          ],
+          "xor_inputs_and_output": {
+            "inputs": [
+              1,
+              2
+            ],
+            "name": "XOR1",
+            "output": 3
+          }
+        },
+        "packages": 3,
+        "part": "SN74HC161",
+        "required": {
+          "active_edge": "rising",
+          "cycle": "1001",
+          "divide_by": 4,
+          "high_fraction": "1/2",
+          "prefix": "",
+          "reset_output": 0
+        },
+        "scope": "Counting from clear. The observable taps repeat every complete accepted edge period. All initialized levels were compared; check counter through XOR to D setup and hold.",
+        "source": [
+          "https://www.ti.com/lit/ds/symlink/sn74hc161.pdf",
+          "https://www.ti.com/lit/ds/symlink/sn74lvc86a.pdf",
+          "https://www.ti.com/lit/ds/symlink/sn74lvc1g74.pdf"
+        ]
+      },
+      {
+        "classification": "ASSISTED_MATCH",
+        "conditions": "Reset with the input low. Each accepted BIO edge must correspond to exactly one clean physical edge. Check minimum high/low times, missed short pulses, clock skew, setup, hold, reset recovery and publication latency at the actual supply and load.",
+        "devices": [
+          "SN74LV161A",
+          "SN74LVC86A",
+          "SN74LVC1G74"
+        ],
+        "function": "F1",
+        "implementation": {
+          "counter": "Keep LOAD_n, ENP and ENT high; tie A..D low; assert then release CLR_n",
+          "counter_reset": "asynchronous active low",
+          "ff_initial_q": 1,
+          "ff_pins": {
+            "CLK": 1,
+            "CLR_n": 6,
+            "D": 2,
+            "GND": 4,
+            "PRE_n": 7,
+            "Q": 5,
+            "Q_n": 3,
+            "VCC": 8
+          },
+          "output_pin": 3,
+          "publication": "Clock the counter and D flip-flop together. Connect the two old counter taps to XOR and XOR to D.",
+          "tap_bits_lsb_zero": [
+            0,
+            1
+          ],
+          "xor_inputs_and_output": {
+            "inputs": [
+              1,
+              2
+            ],
+            "name": "XOR1",
+            "output": 3
+          }
+        },
+        "packages": 3,
+        "part": "SN74LV161A",
+        "required": {
+          "active_edge": "rising",
+          "cycle": "1001",
+          "divide_by": 4,
+          "high_fraction": "1/2",
+          "prefix": "",
+          "reset_output": 0
+        },
+        "scope": "Counting from clear. The observable taps repeat every complete accepted edge period. All initialized levels were compared; check counter through XOR to D setup and hold.",
+        "source": [
+          "https://www.ti.com/lit/ds/symlink/sn74lv161a.pdf",
+          "https://www.ti.com/lit/ds/symlink/sn74lvc86a.pdf",
+          "https://www.ti.com/lit/ds/symlink/sn74lvc1g74.pdf"
+        ]
+      },
+      {
+        "classification": "FUNCTIONAL_ALTERNATIVE",
+        "conditions": "Reset with the input low. Each accepted BIO edge must correspond to exactly one clean physical edge. Check minimum high/low times, missed short pulses, clock skew, setup, hold, reset recovery and publication latency at the actual supply and load.",
+        "function": "F1",
+        "implementation": {
+          "part_reset_output": 0,
+          "phase_difference_edges": 2,
+          "required_change": "Change the receiver's phase/startup contract. Clearing this counter establishes count zero.",
+          "required_reset_output": 0,
+          "reset": "asynchronous active low",
+          "settings": "Keep LOAD_n, ENP and ENT high; tie A..D low; assert then release CLR_n",
+          "tap_lsb_zero": 1
+        },
+        "packages": 1,
+        "part": "SN74HC161",
+        "required": {
+          "active_edge": "rising",
+          "cycle": "1001",
+          "divide_by": 4,
+          "high_fraction": "1/2",
+          "prefix": "",
+          "reset_output": 0
+        },
+        "scope": "Initialized digital edge sequence and reset output. Physical timing remains open.",
+        "source": "https://www.ti.com/lit/ds/symlink/sn74hc161.pdf"
+      },
+      {
+        "classification": "FUNCTIONAL_ALTERNATIVE",
+        "conditions": "Reset with the input low. Each accepted BIO edge must correspond to exactly one clean physical edge. Check minimum high/low times, missed short pulses, clock skew, setup, hold, reset recovery and publication latency at the actual supply and load.",
+        "function": "F1",
+        "implementation": {
+          "part_reset_output": 0,
+          "phase_difference_edges": 2,
+          "required_change": "Change the receiver's phase/startup contract. Clearing this counter establishes count zero.",
+          "required_reset_output": 0,
+          "reset": "asynchronous active low",
+          "settings": "Keep LOAD_n, ENP and ENT high; tie A..D low; assert then release CLR_n",
+          "tap_lsb_zero": 1
+        },
+        "packages": 1,
+        "part": "SN74LV161A",
+        "required": {
+          "active_edge": "rising",
+          "cycle": "1001",
+          "divide_by": 4,
+          "high_fraction": "1/2",
+          "prefix": "",
+          "reset_output": 0
+        },
+        "scope": "Initialized digital edge sequence and reset output. Physical timing remains open.",
+        "source": "https://www.ti.com/lit/ds/symlink/sn74lv161a.pdf"
+      },
+      {
+        "classification": "INCOMPATIBLE",
+        "compared": [
+          {
+            "available": [
+              "falling"
+            ],
+            "equal": false,
+            "parameter": "active_edge",
+            "required": "rising"
+          },
+          {
+            "available": [
+              "10",
+              "0110",
+              "00011110",
+              "0000000111111110"
+            ],
+            "equal": false,
+            "parameter": "cycle",
+            "required": "1001"
+          },
+          {
+            "available": [
+              2,
+              4,
+              8,
+              16
+            ],
+            "equal": true,
+            "parameter": "divide_by",
+            "required": 4
+          },
+          {
+            "available": [
+              "1/2"
+            ],
+            "equal": true,
+            "parameter": "high_fraction",
+            "required": "1/2"
+          },
+          {
+            "available": [
+              ""
+            ],
+            "equal": true,
+            "parameter": "prefix",
+            "required": ""
+          },
+          {
+            "available": [
+              0
+            ],
+            "equal": true,
+            "parameter": "reset_output",
+            "required": 0
+          }
+        ],
+        "conditions": "Unmatched or untested interface conditions remain open.",
+        "function": "F1",
+        "packages": 1,
+        "part": "SN74HC393",
+        "required_change": "Select a counter tap with the required ratio. Check edge polarity, waveform and reset phase before substitution.",
+        "source": "https://www.ti.com/product/SN74HC393"
+      }
+    ],
     "transport_comparison": [],
     "truncated": false
   },
@@ -1919,6 +2657,12 @@
                 "reset_output": 0
               },
               "scope": "Reset with clock low. One digital input, one continuously driven output. Full IR state repeats at the same clock phase; holding either input level is a fixed point.",
+              "variable_masks": {
+                "G_DATA": 262144,
+                "G_DIR": 0,
+                "H00": 1,
+                "S00": 3
+              },
               "visited_states": 5
             },
             "history": 0,
@@ -2433,6 +3177,12 @@
             "reset_output": 0
           },
           "scope": "Reset with clock low. One digital input, one continuously driven output. Full IR state repeats at the same clock phase; holding either input level is a fixed point.",
+          "variable_masks": {
+            "G_DATA": 262144,
+            "G_DIR": 0,
+            "H00": 1,
+            "S00": 3
+          },
           "visited_states": 5
         },
         "history": 0,
@@ -2768,12 +3518,37 @@
         "scope": "open timing",
         "silicon": [
           {
+            "byte_service": {
+              "assumptions": "One interrupt per address/data byte. Four status, byte or state loads; three stores; eight ALU operations; three branches. ISR entry, exit, START/STOP, arbitration and preemption are extra.",
+              "body_cycles": 42,
+              "clock_hz": 120000000,
+              "scenarios": [
+                {
+                  "body_load_fraction": 0.0038888888888888888,
+                  "byte_interrupts_per_second": 11111.111111111111,
+                  "byte_period_ns": 90000,
+                  "cycles_per_nine_clocks": 10800,
+                  "scl_hz": 100000
+                },
+                {
+                  "body_load_fraction": 0.015555555555555555,
+                  "byte_interrupts_per_second": 44444.444444444445,
+                  "byte_period_ns": 22500,
+                  "cycles_per_nine_clocks": 2700,
+                  "scl_hz": 400000
+                }
+              ],
+              "scope": "Offered traffic examples. A target may have to ACK or fill its data register before the end of a byte. Interrupt entry, stretch tolerance and pad timings remain open."
+            },
             "class": "MCU-PIO",
+            "gpio_banks": null,
+            "input_only_gpio": null,
             "io_mv": [
               1800,
               3300
             ],
             "max_gpio": 30,
+            "max_gpio_source": null,
             "model": "pio",
             "modeled_gpio_port_pins": null,
             "part": "RP2040",
@@ -2799,12 +3574,37 @@
         "scope": "open timing",
         "silicon": [
           {
+            "byte_service": {
+              "assumptions": "One interrupt per address/data byte. Four status, byte or state loads; three stores; eight ALU operations; three branches. ISR entry, exit, START/STOP, arbitration and preemption are extra.",
+              "body_cycles": 59,
+              "clock_hz": 120000000,
+              "scenarios": [
+                {
+                  "body_load_fraction": 0.005462962962962963,
+                  "byte_interrupts_per_second": 11111.111111111111,
+                  "byte_period_ns": 90000,
+                  "cycles_per_nine_clocks": 10800,
+                  "scl_hz": 100000
+                },
+                {
+                  "body_load_fraction": 0.02185185185185185,
+                  "byte_interrupts_per_second": 44444.444444444445,
+                  "byte_period_ns": 22500,
+                  "cycles_per_nine_clocks": 2700,
+                  "scl_hz": 400000
+                }
+              ],
+              "scope": "Offered traffic examples. A target may have to ACK or fill its data register before the end of a byte. Interrupt entry, stretch tolerance and pad timings remain open."
+            },
             "class": "MCU-PIO",
+            "gpio_banks": null,
+            "input_only_gpio": null,
             "io_mv": [
               1800,
               3300
             ],
             "max_gpio": 30,
+            "max_gpio_source": null,
             "model": "pio",
             "modeled_gpio_port_pins": null,
             "part": "RP2350A",
@@ -2830,12 +3630,16 @@
         "scope": "partial or unverified coverage",
         "silicon": [
           {
+            "byte_service": null,
             "class": "MCU",
+            "gpio_banks": null,
+            "input_only_gpio": null,
             "io_mv": [
               1800,
               5500
             ],
             "max_gpio": 6,
+            "max_gpio_source": null,
             "model": null,
             "modeled_gpio_port_pins": null,
             "part": "ATtiny402",
@@ -2855,12 +3659,60 @@
         "scope": "partial or unverified coverage",
         "silicon": [
           {
+            "byte_service": {
+              "assumptions": "One interrupt per address/data byte. Four status, byte or state loads; three stores; eight ALU operations; three branches. ISR entry, exit, START/STOP, arbitration and preemption are extra.",
+              "body_cycles": 35,
+              "clock_hz": 4000000,
+              "scenarios": [
+                {
+                  "body_load_fraction": 0.09722222222222222,
+                  "byte_interrupts_per_second": 11111.111111111111,
+                  "byte_period_ns": 90000,
+                  "cycles_per_nine_clocks": 360,
+                  "scl_hz": 100000
+                },
+                {
+                  "body_load_fraction": 0.3888888888888889,
+                  "byte_interrupts_per_second": 44444.444444444445,
+                  "byte_period_ns": 22500,
+                  "cycles_per_nine_clocks": 90,
+                  "scl_hz": 400000
+                }
+              ],
+              "scope": "Offered traffic examples. A target may have to ACK or fill its data register before the end of a byte. Interrupt entry, stretch tolerance and pad timings remain open."
+            },
             "class": "MCU",
+            "gpio_banks": {
+              "PC": [
+                0,
+                1,
+                2,
+                3
+              ],
+              "PD": [
+                0,
+                1,
+                2,
+                3,
+                4,
+                5,
+                6,
+                7
+              ],
+              "PF": [
+                0,
+                1
+              ]
+            },
+            "input_only_gpio": [
+              "PF6/RESET"
+            ],
             "io_mv": [
               1800,
               5500
             ],
-            "max_gpio": null,
+            "max_gpio": 23,
+            "max_gpio_source": "https://ww1.microchip.com/downloads/aemDocuments/documents/MCU08/ProductDocuments/DataSheets/AVR32DA28-32-48-Data-Sheet-DS40002228.pdf#page=3",
             "model": null,
             "modeled_gpio_port_pins": [
               22,
@@ -2895,12 +3747,61 @@
         "scope": "partial or unverified coverage",
         "silicon": [
           {
+            "byte_service": {
+              "assumptions": "One interrupt per address/data byte. Four status, byte or state loads; three stores; eight ALU operations; three branches. ISR entry, exit, START/STOP, arbitration and preemption are extra.",
+              "body_cycles": 70,
+              "clock_hz": 16000000,
+              "scenarios": [
+                {
+                  "body_load_fraction": 0.04861111111111111,
+                  "byte_interrupts_per_second": 11111.111111111111,
+                  "byte_period_ns": 90000,
+                  "cycles_per_nine_clocks": 1440,
+                  "scl_hz": 100000
+                },
+                {
+                  "body_load_fraction": 0.19444444444444445,
+                  "byte_interrupts_per_second": 44444.444444444445,
+                  "byte_period_ns": 22500,
+                  "cycles_per_nine_clocks": 360,
+                  "scl_hz": 400000
+                }
+              ],
+              "scope": "Offered traffic examples. A target may have to ACK or fill its data register before the end of a byte. Interrupt entry, stretch tolerance and pad timings remain open."
+            },
             "class": "MCU",
+            "gpio_banks": {
+              "PA": [
+                8,
+                9,
+                10,
+                11,
+                12,
+                15
+              ],
+              "PB": [
+                0,
+                1,
+                2,
+                3,
+                4,
+                5,
+                6,
+                7,
+                8,
+                9
+              ],
+              "PC": [
+                6
+              ]
+            },
+            "input_only_gpio": null,
             "io_mv": [
               1700,
               3600
             ],
-            "max_gpio": null,
+            "max_gpio": 29,
+            "max_gpio_source": "https://www.st.com/resource/en/datasheet/stm32g031k8.pdf#page=33",
             "model": null,
             "modeled_gpio_port_pins": [
               7,
@@ -3023,6 +3924,349 @@
       },
       "scope": "Generate portable RTL and evaluate FPGA or TR-1um mappings using a matching hardware contract."
     },
+    "functional_substitutions": [
+      {
+        "classification": "FULL_FUNCTION_MATCH",
+        "conditions": "Reset with the input low. Each accepted BIO edge must correspond to exactly one clean physical edge. Check minimum high/low times, missed short pulses, clock skew, setup, hold, reset recovery and publication latency at the actual supply and load.",
+        "function": "F1",
+        "implementation": {
+          "clock": "All CLK pins receive the same input rising edge.",
+          "initial_ring_bits_lsb_first": [
+            0,
+            0
+          ],
+          "initialization": "Clear all stages together. Release CLR_n before the first active edge; tie unused D inputs low.",
+          "package_pin_roles": {
+            "CLK": 9,
+            "CLR_n": 1,
+            "D": [
+              4,
+              5,
+              12,
+              13
+            ],
+            "GND": 8,
+            "Q": [
+              2,
+              7,
+              10,
+              15
+            ],
+            "Q_n": [
+              3,
+              6,
+              11,
+              14
+            ],
+            "VCC": 16
+          },
+          "publication": "Connect stage 0's selected tap to the extra D input. Publish the extra flip-flop's Q.",
+          "registered_output": true,
+          "reset_output": 0,
+          "ring": "D[0] = /Q[last]; D[i] = Q[i-1].",
+          "stages": 2,
+          "tap_pin_role": "Q_n"
+        },
+        "packages": 1,
+        "part": "SN74HC175",
+        "required": {
+          "active_edge": "rising",
+          "cycle": "1001",
+          "divide_by": 4,
+          "high_fraction": "1/2",
+          "prefix": "",
+          "reset_output": 0
+        },
+        "scope": "Initialized digital edge sequence and reset output. Physical timing remains open.",
+        "source": "https://www.ti.com/lit/ds/symlink/sn74hc175.pdf"
+      },
+      {
+        "classification": "ASSISTED_MATCH",
+        "conditions": "Reset with the input low. Each accepted BIO edge must correspond to exactly one clean physical edge. Check minimum high/low times, missed short pulses, clock skew, setup, hold, reset recovery and publication latency at the actual supply and load.",
+        "function": "F1",
+        "implementation": {
+          "clock": "All CLK pins receive the same input rising edge.",
+          "initial_ring_bits_lsb_first": [
+            0,
+            0
+          ],
+          "initialization": "Use PRE_n for stored ones and CLR_n for zeros. Keep the other asynchronous input inactive and release before the first edge.",
+          "package_pin_roles": {
+            "CLK": [
+              3,
+              11
+            ],
+            "CLR_n": [
+              1,
+              13
+            ],
+            "D": [
+              2,
+              12
+            ],
+            "GND": 7,
+            "PRE_n": [
+              4,
+              10
+            ],
+            "Q": [
+              5,
+              9
+            ],
+            "Q_n": [
+              6,
+              8
+            ],
+            "VCC": 14
+          },
+          "publication": "Connect stage 0's selected tap to the extra D input. Publish the extra flip-flop's Q.",
+          "registered_output": true,
+          "reset_output": 0,
+          "ring": "D[0] = /Q[last]; D[i] = Q[i-1].",
+          "stages": 2,
+          "tap_pin_role": "Q_n"
+        },
+        "packages": 2,
+        "part": "SN74HC74",
+        "required": {
+          "active_edge": "rising",
+          "cycle": "1001",
+          "divide_by": 4,
+          "high_fraction": "1/2",
+          "prefix": "",
+          "reset_output": 0
+        },
+        "scope": "Initialized digital edge sequence and reset output. Physical timing remains open.",
+        "source": "https://www.ti.com/lit/ds/symlink/sn74hc74.pdf"
+      },
+      {
+        "classification": "ASSISTED_MATCH",
+        "conditions": "Reset with the input low. Each accepted BIO edge must correspond to exactly one clean physical edge. Check minimum high/low times, missed short pulses, clock skew, setup, hold, reset recovery and publication latency at the actual supply and load.",
+        "devices": [
+          "SN74HC161",
+          "SN74LVC86A",
+          "SN74LVC1G74"
+        ],
+        "function": "F1",
+        "implementation": {
+          "counter": "Keep LOAD_n, ENP and ENT high; tie A..D low; assert then release CLR_n",
+          "counter_reset": "asynchronous active low",
+          "ff_initial_q": 1,
+          "ff_pins": {
+            "CLK": 1,
+            "CLR_n": 6,
+            "D": 2,
+            "GND": 4,
+            "PRE_n": 7,
+            "Q": 5,
+            "Q_n": 3,
+            "VCC": 8
+          },
+          "output_pin": 3,
+          "publication": "Clock the counter and D flip-flop together. Connect the two old counter taps to XOR and XOR to D.",
+          "tap_bits_lsb_zero": [
+            0,
+            1
+          ],
+          "xor_inputs_and_output": {
+            "inputs": [
+              1,
+              2
+            ],
+            "name": "XOR1",
+            "output": 3
+          }
+        },
+        "packages": 3,
+        "part": "SN74HC161",
+        "required": {
+          "active_edge": "rising",
+          "cycle": "1001",
+          "divide_by": 4,
+          "high_fraction": "1/2",
+          "prefix": "",
+          "reset_output": 0
+        },
+        "scope": "Counting from clear. The observable taps repeat every complete accepted edge period. All initialized levels were compared; check counter through XOR to D setup and hold.",
+        "source": [
+          "https://www.ti.com/lit/ds/symlink/sn74hc161.pdf",
+          "https://www.ti.com/lit/ds/symlink/sn74lvc86a.pdf",
+          "https://www.ti.com/lit/ds/symlink/sn74lvc1g74.pdf"
+        ]
+      },
+      {
+        "classification": "ASSISTED_MATCH",
+        "conditions": "Reset with the input low. Each accepted BIO edge must correspond to exactly one clean physical edge. Check minimum high/low times, missed short pulses, clock skew, setup, hold, reset recovery and publication latency at the actual supply and load.",
+        "devices": [
+          "SN74LV161A",
+          "SN74LVC86A",
+          "SN74LVC1G74"
+        ],
+        "function": "F1",
+        "implementation": {
+          "counter": "Keep LOAD_n, ENP and ENT high; tie A..D low; assert then release CLR_n",
+          "counter_reset": "asynchronous active low",
+          "ff_initial_q": 1,
+          "ff_pins": {
+            "CLK": 1,
+            "CLR_n": 6,
+            "D": 2,
+            "GND": 4,
+            "PRE_n": 7,
+            "Q": 5,
+            "Q_n": 3,
+            "VCC": 8
+          },
+          "output_pin": 3,
+          "publication": "Clock the counter and D flip-flop together. Connect the two old counter taps to XOR and XOR to D.",
+          "tap_bits_lsb_zero": [
+            0,
+            1
+          ],
+          "xor_inputs_and_output": {
+            "inputs": [
+              1,
+              2
+            ],
+            "name": "XOR1",
+            "output": 3
+          }
+        },
+        "packages": 3,
+        "part": "SN74LV161A",
+        "required": {
+          "active_edge": "rising",
+          "cycle": "1001",
+          "divide_by": 4,
+          "high_fraction": "1/2",
+          "prefix": "",
+          "reset_output": 0
+        },
+        "scope": "Counting from clear. The observable taps repeat every complete accepted edge period. All initialized levels were compared; check counter through XOR to D setup and hold.",
+        "source": [
+          "https://www.ti.com/lit/ds/symlink/sn74lv161a.pdf",
+          "https://www.ti.com/lit/ds/symlink/sn74lvc86a.pdf",
+          "https://www.ti.com/lit/ds/symlink/sn74lvc1g74.pdf"
+        ]
+      },
+      {
+        "classification": "FUNCTIONAL_ALTERNATIVE",
+        "conditions": "Reset with the input low. Each accepted BIO edge must correspond to exactly one clean physical edge. Check minimum high/low times, missed short pulses, clock skew, setup, hold, reset recovery and publication latency at the actual supply and load.",
+        "function": "F1",
+        "implementation": {
+          "part_reset_output": 0,
+          "phase_difference_edges": 2,
+          "required_change": "Change the receiver's phase/startup contract. Clearing this counter establishes count zero.",
+          "required_reset_output": 0,
+          "reset": "asynchronous active low",
+          "settings": "Keep LOAD_n, ENP and ENT high; tie A..D low; assert then release CLR_n",
+          "tap_lsb_zero": 1
+        },
+        "packages": 1,
+        "part": "SN74HC161",
+        "required": {
+          "active_edge": "rising",
+          "cycle": "1001",
+          "divide_by": 4,
+          "high_fraction": "1/2",
+          "prefix": "",
+          "reset_output": 0
+        },
+        "scope": "Initialized digital edge sequence and reset output. Physical timing remains open.",
+        "source": "https://www.ti.com/lit/ds/symlink/sn74hc161.pdf"
+      },
+      {
+        "classification": "FUNCTIONAL_ALTERNATIVE",
+        "conditions": "Reset with the input low. Each accepted BIO edge must correspond to exactly one clean physical edge. Check minimum high/low times, missed short pulses, clock skew, setup, hold, reset recovery and publication latency at the actual supply and load.",
+        "function": "F1",
+        "implementation": {
+          "part_reset_output": 0,
+          "phase_difference_edges": 2,
+          "required_change": "Change the receiver's phase/startup contract. Clearing this counter establishes count zero.",
+          "required_reset_output": 0,
+          "reset": "asynchronous active low",
+          "settings": "Keep LOAD_n, ENP and ENT high; tie A..D low; assert then release CLR_n",
+          "tap_lsb_zero": 1
+        },
+        "packages": 1,
+        "part": "SN74LV161A",
+        "required": {
+          "active_edge": "rising",
+          "cycle": "1001",
+          "divide_by": 4,
+          "high_fraction": "1/2",
+          "prefix": "",
+          "reset_output": 0
+        },
+        "scope": "Initialized digital edge sequence and reset output. Physical timing remains open.",
+        "source": "https://www.ti.com/lit/ds/symlink/sn74lv161a.pdf"
+      },
+      {
+        "classification": "INCOMPATIBLE",
+        "compared": [
+          {
+            "available": [
+              "falling"
+            ],
+            "equal": false,
+            "parameter": "active_edge",
+            "required": "rising"
+          },
+          {
+            "available": [
+              "10",
+              "0110",
+              "00011110",
+              "0000000111111110"
+            ],
+            "equal": false,
+            "parameter": "cycle",
+            "required": "1001"
+          },
+          {
+            "available": [
+              2,
+              4,
+              8,
+              16
+            ],
+            "equal": true,
+            "parameter": "divide_by",
+            "required": 4
+          },
+          {
+            "available": [
+              "1/2"
+            ],
+            "equal": true,
+            "parameter": "high_fraction",
+            "required": "1/2"
+          },
+          {
+            "available": [
+              ""
+            ],
+            "equal": true,
+            "parameter": "prefix",
+            "required": ""
+          },
+          {
+            "available": [
+              0
+            ],
+            "equal": true,
+            "parameter": "reset_output",
+            "required": 0
+          }
+        ],
+        "conditions": "Unmatched or untested interface conditions remain open.",
+        "function": "F1",
+        "packages": 1,
+        "part": "SN74HC393",
+        "required_change": "Select a counter tap with the required ratio. Check edge polarity, waveform and reset phase before substitution.",
+        "source": "https://www.ti.com/product/SN74HC393"
+      }
+    ],
     "hardware": "NOT_TESTED",
     "microcontrollers": [
       {
@@ -3033,17 +4277,24 @@
             "conditions": "CLKDIV=1 at 12 MHz; hold each synchronized level for at least 3 SM clocks (250 ns); reset at input Low. WAIT reads synchronized GPIO; exclude transitions in the synchronizer aperture. Check the independent BIO polling envelope.",
             "configuration_index": 1,
             "cycles": null,
+            "external_flash_execution": null,
+            "memory_access_costs": null,
             "method": "Allocated peripheral channels",
             "performance_basis": null,
             "ram_reservation_bytes": null,
             "reason": "Assigned channels or scheduled update equations under the listed operating conditions",
             "sample_ceiling_hz": null,
+            "stack_bytes": null,
             "unassigned": [],
+            "word_bank_bytes": null,
+            "word_schedule_peak_temp_bytes": null,
             "worker_code_reservation_bytes": null,
             "workspace_bytes": null
           }
         ],
         "gpio_capacity": 30,
+        "gpio_capacity_source": "https://datasheets.raspberrypi.com/rp2040/rp2040-datasheet.pdf",
+        "input_only_gpio": null,
         "io_mv": [
           1800,
           3300
@@ -3071,17 +4322,24 @@
             "conditions": "CLKDIV=1 at 12 MHz; hold each synchronized level for at least 3 SM clocks (250 ns); reset at input Low. WAIT reads synchronized GPIO; exclude transitions in the synchronizer aperture. Check the independent BIO polling envelope.",
             "configuration_index": 2,
             "cycles": null,
+            "external_flash_execution": null,
+            "memory_access_costs": null,
             "method": "Allocated peripheral channels",
             "performance_basis": null,
             "ram_reservation_bytes": null,
             "reason": "Assigned channels or scheduled update equations under the listed operating conditions",
             "sample_ceiling_hz": null,
+            "stack_bytes": null,
             "unassigned": [],
+            "word_bank_bytes": null,
+            "word_schedule_peak_temp_bytes": null,
             "worker_code_reservation_bytes": null,
             "workspace_bytes": null
           }
         ],
         "gpio_capacity": 30,
+        "gpio_capacity_source": "https://datasheets.raspberrypi.com/rp2350/rp2350-datasheet.pdf",
+        "input_only_gpio": null,
         "io_mv": [
           1800,
           3300
@@ -3109,19 +4367,26 @@
             "conditions": "Align counter phase to the initialized sample boundary. Proposed clock and mux must be configured before enabling outputs. Pad timing and board clock tolerance require verification.",
             "configuration_index": 3,
             "cycles": null,
+            "external_flash_execution": null,
+            "memory_access_costs": null,
             "method": "Allocated peripheral channels",
             "performance_basis": null,
             "ram_reservation_bytes": null,
             "reason": "Required behavior or a resource remains unassigned",
             "sample_ceiling_hz": null,
+            "stack_bytes": null,
             "unassigned": [
               "F1: no static compare waveform"
             ],
+            "word_bank_bytes": null,
+            "word_schedule_peak_temp_bytes": null,
             "worker_code_reservation_bytes": null,
             "workspace_bytes": null
           }
         ],
         "gpio_capacity": 6,
+        "gpio_capacity_source": "https://www.microchip.com/en-us/product/attiny402",
+        "input_only_gpio": null,
         "io_mv": [
           1800,
           5500
@@ -3149,19 +4414,28 @@
             "conditions": "Align counter phase to the initialized sample boundary. Proposed clock and mux must be configured before enabling outputs. Pad timing and board clock tolerance require verification.",
             "configuration_index": 4,
             "cycles": null,
+            "external_flash_execution": null,
+            "memory_access_costs": null,
             "method": "Allocated peripheral channels",
             "performance_basis": null,
             "ram_reservation_bytes": null,
             "reason": "Required behavior or a resource remains unassigned",
             "sample_ceiling_hz": null,
+            "stack_bytes": null,
             "unassigned": [
               "F1: no static compare waveform"
             ],
+            "word_bank_bytes": null,
+            "word_schedule_peak_temp_bytes": null,
             "worker_code_reservation_bytes": null,
             "workspace_bytes": null
           }
         ],
-        "gpio_capacity": null,
+        "gpio_capacity": 23,
+        "gpio_capacity_source": "https://ww1.microchip.com/downloads/aemDocuments/documents/MCU08/ProductDocuments/DataSheets/AVR32DA28-32-48-Data-Sheet-DS40002228.pdf#page=3",
+        "input_only_gpio": [
+          "PF6/RESET"
+        ],
         "io_mv": [
           1800,
           5500
@@ -3198,19 +4472,26 @@
             "conditions": "Align counter phase to the initialized sample boundary. Proposed clock and mux must be configured before enabling outputs. Pad timing and board clock tolerance require verification.",
             "configuration_index": 5,
             "cycles": null,
+            "external_flash_execution": null,
+            "memory_access_costs": null,
             "method": "Allocated peripheral channels",
             "performance_basis": null,
             "ram_reservation_bytes": null,
             "reason": "Required behavior or a resource remains unassigned",
             "sample_ceiling_hz": null,
+            "stack_bytes": null,
             "unassigned": [
               "F1: no static compare waveform"
             ],
+            "word_bank_bytes": null,
+            "word_schedule_peak_temp_bytes": null,
             "worker_code_reservation_bytes": null,
             "workspace_bytes": null
           }
         ],
-        "gpio_capacity": null,
+        "gpio_capacity": 29,
+        "gpio_capacity_source": "https://www.st.com/resource/en/datasheet/stm32g031k8.pdf#page=33",
+        "input_only_gpio": null,
         "io_mv": [
           1700,
           3600
@@ -3265,12 +4546,20 @@
           "sense": "GPIO18"
         }
       ],
+      "event_architectural_internal_width": 32,
       "event_classes": 3,
+      "event_variable_bits_including_gpio_and_history": 4,
+      "event_variable_masks": {
+        "G_DATA": 262144,
+        "G_DIR": 0,
+        "H00": 1,
+        "S00": 3
+      },
       "gpio_scope": "observed event, data and enable ports; additional unobserved inputs are open",
       "input_pins": [
         16
       ],
-      "internal_state_bits": 32,
+      "internal_state_bits": 2,
       "known_gpio_count": 2,
       "operations": {
         "ADD": 1,
@@ -3280,30 +4569,38 @@
       "output_pins": [
         18
       ],
+      "packed_snapshot_bytes": {
+        "input_once": 1,
+        "output_data_once": 1,
+        "scope": "One packed snapshot of each observed direction. Native alignment, output enable, double buffering and stack depend on the design."
+      },
       "state": [
         {
+          "architectural_bits": 32,
           "register": "G_DATA",
           "reset": [
             "CONST",
             0
           ],
-          "retained_bits": 32
+          "retained_bits": 1
         },
         {
+          "architectural_bits": 32,
           "register": "G_DIR",
           "reset": [
             "CONST",
             262144
           ],
-          "retained_bits": 32
+          "retained_bits": 0
         },
         {
+          "architectural_bits": 32,
           "register": "S00",
           "reset": [
             "CONST",
             0
           ],
-          "retained_bits": 32
+          "retained_bits": 2
         }
       ],
       "storage_scope": "Retained variable bits of the recovered representation. GPIO publication registers are listed separately. D-expression span includes current input and fixed high bits; native MCU storage includes temporaries.",

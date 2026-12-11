@@ -25,7 +25,7 @@ Unknown or partly decoded behavior is reported explicitly. For a complete sample
 
 A six-bit minimum/maximum tracker illustrates the functional netlist. Two registers share a sample and a load signal. Each uses its own comparison and feedback. The report includes both cell equations and their named input ports. A second example binds Boolean control nets to discrete gate pins or an AVR configurable logic block. [Generated diagrams, reports and proof scope](docs/chip-selection/functional-mapping/README.md)
 
-bio2spec compares the required state, pins, event rate and operations with cataloged specialist ICs and MCU resources. A matched subcircuit remains available when the complete design needs CPU or programmable logic. In the I²C example, both cataloged GPIO expanders differ from the observed target address and register map. [Selection reports and reproduction](docs/semiconductor-selection/README.md)
+bio2spec compares the required state, pins, event rate and operations with cataloged specialist ICs and MCU resources. A matched subcircuit remains available when the complete design needs CPU or programmable logic. A single SN74HC175 reproduces the example divider’s initialized edge sequence. TCA9534 and MCP23008 offer GPIO expansion with changes to the host address, register access and initialization. MCU reports show live temporaries, implementation-specific RAM and the timing assumptions behind each estimate. [Selection reports and reproduction](docs/semiconductor-selection/README.md)
 
 ## What comes out?
 

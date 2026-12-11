@@ -25,7 +25,7 @@ target/release/bio2rtl spec tests/spec/parallel.dis
 
 6ビットの最小値・最大値保持の例では、2個のレジスタがサンプルとロード信号を共有し、それぞれの比較結果で前回値を保持するか更新するかを決めます。詳細図では各ポートから元のワード回路までたどれます。別の例では、同じ論理信号を専用ANDゲートの端子とAVR内蔵LUTに割り当てています。[生成した図・レポート・証明範囲](docs/chip-selection/functional-mapping/README.md)
 
-Baochipで試作したBIOを入力すると、保持ビット数、端子、イベント、演算量を専門IC・MCUの資源と比較できます。I²C GPIOエキスパンダの例では、市販2製品についてアドレスとレジスタ配置の相違を確認し、MCUのI²Cターゲット回路とCPUで実装する場合の条件を表示します。[選定例と再現手順](docs/semiconductor-selection/README.md)
+Baochipで試作したBIOを入力すると、保持ビット数、端子、イベント、演算量を専門IC・MCUの資源と比較できます。4分周器には、リセット後の位相を再現するSN74HC175単体の構成があります。I²C GPIOエキスパンダでは、ホストのアドレスやレジスタアクセスを変更できる場合にTCA9534とMCP23008を提示します。MCUについては、保持状態、同時に必要な一時値、実装別のRAM予約量、GPIO配置、処理時間の前提を確認できます。[選定例と再現手順](docs/semiconductor-selection/README.md)
 
 ## どのような出力が得られるか
 

@@ -8,11 +8,13 @@
 |---|---|---:|---|
 | F1 | i2c_target | 8 | protocol |
 
-Known GPIO count: 4. Retained internal state bits: 45.
+Known GPIO count: 4. Retained internal state bits: open.
 
 | Small IC option | Packages | Coverage |
 |---|---:|---|
 | CD74HC85 ×3 | 3 | PARTIAL |
+| TCA9534 | 1 | FUNCTIONAL_ALTERNATIVE |
+| MCP23008 | 1 | FUNCTIONAL_ALTERNATIVE |
 
 **TCA9534 · NO MATCH**
 
