@@ -445,7 +445,7 @@ fn event_diagram(net: &Value, pads: &Value) -> Option<String> {
     Some(svg)
 }
 
-pub(super) fn write(dir: &Path, mut r: Value, inline: Option<&Path>) -> Result<()> {
+pub(super) fn write(dir: &Path, mut r: Value, inline: Option<&Path>) -> Result<String> {
     r["architecture"] = architecture::extract(&r["functions"]);
     if let Some(controller) = r["allocation"]
         .as_object_mut()
@@ -867,5 +867,18 @@ pub(super) fn write(dir: &Path, mut r: Value, inline: Option<&Path>) -> Result<(
     html.push_str("</main></html>");
     fs::write(dir.join("report.json"), serialized)?;
     fs::write(dir.join("report.html"), html)?;
-    Ok(())
+    let selection = &r["semiconductor_selection"];
+    let ic = &selection["specialist_ics"];
+    let mcus = &selection["microcontrollers"];
+    let whole = rows(ic)
+        .filter(|c| c["coverage"] == "CONDITIONAL_WHOLE")
+        .count();
+    let conditional = rows(mcus).filter(|m| m["status"] == "CONDITIONAL").count();
+    let designs = rows(mcus)
+        .filter(|m| m["status"] == "DESIGN_CANDIDATE")
+        .count();
+    Ok(format!(
+        "Small IC options (conditional whole / partial): {whole}/{}. MCU products (conditional / design candidates): {conditional}/{designs}.",
+        rows(ic).count() - whole
+    ))
 }

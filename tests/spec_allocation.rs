@@ -39,6 +39,18 @@ fn standalone_spec_accepts_machine_only_and_never_invokes_a_tool_on_path() {
         && v["chip_count"] == 5
         && v["status"] == "CONDITIONAL MATCH"));
     assert!(report["clock"].is_null());
+    fs::write(
+        &image,
+        include_str!("../examples/i2c_gpio_2bit/i2c-gpio-hw.dis"),
+    )
+    .unwrap();
+    let target = invoke();
+    assert!(target.status.success());
+    assert!(
+        String::from_utf8(target.stdout)
+            .unwrap()
+            .contains("MCU products (conditional / design candidates): 0/4")
+    );
     fs::write(&image, "0: 00000013  mv gpset,x7\n").unwrap();
     assert!(!invoke().status.success());
     fs::remove_dir_all(root).unwrap();

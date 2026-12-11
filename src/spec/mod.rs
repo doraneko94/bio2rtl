@@ -554,17 +554,10 @@ fn analyze(a: Args) -> Result<(String, FunctionGraph)> {
         "historical_source_startup":startup,"source_assessment":source_assessment,
         "io_supply_mv":3300,"clock":clock,"functions":graph,"allocation":solutions,"instruction_timing":timing,
         "product_qualification":"NOT_TESTED","physical_test":"NOT_TESTED"});
-    report::write(&a.out, report, scratch.as_ref().map(|d| d.path.as_path()))?;
-    let rated: BTreeSet<_> = solutions["frequency_selection"]["settings"]
-        .as_array()
-        .into_iter()
-        .flatten()
-        .filter_map(|s| s["choice"].as_u64())
-        .collect();
+    let summary = report::write(&a.out, report, scratch.as_ref().map(|d| d.path.as_path()))?;
     Ok((
         format!(
-            "{} implementation candidates with modeled clock settings. {} high-level functions, {} unresolved items. {}\n",
-            rated.len(),
+            "{} high-level functions, {} unresolved items. {summary} {}\n",
             graph.features.len(),
             graph.residual.len(),
             a.out.join("report.html").display()

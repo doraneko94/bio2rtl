@@ -119,32 +119,67 @@
       "count32": {
         "finite": "PASS",
         "transactions": 308,
-        "initialized_pin_contract": "PASS"
+        "initialized_pin_contract": "PASS",
+        "levels": {
+          "L1": "PASS",
+          "L2": "PASS",
+          "L3": "PASS",
+          "L4": "UNKNOWN"
+        },
+        "reset_handoff": "NOT_PROVED"
       },
       "count64": {
         "finite": "PASS",
         "transactions": 308,
-        "initialized_pin_contract": "PASS"
+        "initialized_pin_contract": "PASS",
+        "levels": {
+          "L1": "PASS",
+          "L2": "PASS",
+          "L3": "PASS",
+          "L4": "UNKNOWN"
+        },
+        "reset_handoff": "NOT_PROVED"
       },
       "count4x8": {
         "finite": "PASS",
         "transactions": 308,
-        "initialized_pin_contract": "PASS"
+        "initialized_pin_contract": "PASS",
+        "levels": {
+          "L1": "PASS",
+          "L2": "PASS",
+          "L3": "PASS",
+          "L4": "UNKNOWN"
+        },
+        "reset_handoff": "NOT_PROVED"
       },
       "shift32": {
         "finite": "PASS",
         "transactions": 308,
-        "initialized_pin_contract": "PASS"
+        "initialized_pin_contract": "PASS",
+        "levels": {
+          "L1": "PASS",
+          "L2": "PASS",
+          "L3": "PASS",
+          "L4": "UNKNOWN"
+        },
+        "reset_handoff": "NOT_PROVED"
       },
       "crc32": {
         "finite": "PASS",
         "transactions": 308,
-        "initialized_pin_contract": "PASS"
+        "initialized_pin_contract": "PASS",
+        "levels": {
+          "L1": "PASS",
+          "L2": "PASS",
+          "L3": "PASS",
+          "L4": "UNKNOWN"
+        },
+        "reset_handoff": "NOT_PROVED"
       }
     },
     "area_comparisons": 25,
     "corrupted_storage": "FAIL",
-    "power_up_L4": "UNKNOWN (previous result)"
+    "power_up_L4": "UNKNOWN in five rechecked products using the existing registered-bus-dabao CPU and peripheral proof inputs."
   },
   "physical_test": "NOT_TESTED",
   "archived_evaluation": {
@@ -163,5 +198,38 @@
     "peak_rss_kib": 140792,
     "scope": "Historical profiling environment. Wall time also depends on concurrent proof workloads."
   },
-  "source_proof_inputs_equal_before_and_after_display_order_change": 44
+  "source_proof_inputs_equal_before_and_after_display_order_change": 44,
+  "cycle": {
+    "divider/divider": {
+      "status": "PASS",
+      "reference_states": 1977825,
+      "traces": 12,
+      "half_clocks": 68256
+    },
+    "counter/sync1": {
+      "status": "PASS",
+      "reference_states": 604261,
+      "traces": 12,
+      "half_clocks": 65952
+    },
+    "counter/sync2": {
+      "status": "PASS",
+      "reference_states": 612825,
+      "traces": 12,
+      "half_clocks": 65952
+    }
+  },
+  "clean_source_build": {
+    "checkout": "Tracked source archive, initially empty output directory and fresh Cargo target; cached locked Rust crates",
+    "release": "PASS",
+    "i2c_with_empty_tool_path": "PASS",
+    "developer_sdks_required": false
+  },
+  "final_cli_replay": {
+    "identical_html_json_svg_sets": 44,
+    "median_wall_seconds": 0.0205,
+    "maximum_wall_seconds": 1.1299,
+    "peak_rss_kib": 140928,
+    "scope": "Final release executable on 44 inputs with an empty tool directory in PATH, one CLI at a time, no concurrent solver launched by the cohort driver. Other system workloads can affect elapsed time."
+  }
 }
