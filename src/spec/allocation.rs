@@ -588,6 +588,9 @@ pub(super) fn search(g: &FunctionGraph, clock: &Value, dir: &Path) -> Result<Val
             .collect::<Vec<_>>();
         setups.extend(packed);
     }
+    setups.extend(super::counter_ports::capture_register(g, parts, clock));
+    setups.extend(super::shift_ports::configurations(g, parts, clock));
+    setups.extend(super::counter_ports::configurations(g, parts, clock));
     setups.extend(super::discrete_capture::edge_clocked(g, parts, clock));
     let capture = g
         .circuits

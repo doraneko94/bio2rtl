@@ -1868,3 +1868,13 @@ miter. Swapping directions or giving either request priority when both are
 asserted produced three SAT counterexamples. Variable arithmetic amounts have
 their own accumulator role. A partial count datapath still needs a qualified
 physical event source.
+
+For a rising count edge the physical interface comparison now includes the
+sampled history, all driven D bits and all 32 OE bits. The package allocator can
+wire a common enable / terminal-count chain, steering and dual-clock
+carry/borrow, and cascaded parallel-load serializers. Counter-only clear is
+distinguished from capture-register clear before using a combined device.
+Yosys checked the numbered pins for the 16-bit batch counter, 12-bit position
+counter, 16-bit serializer and dedicated counter-only-clear fixture. Scope is
+post-initialization at settled, separated input events. Board timing and new
+hardware are NOT_TESTED.

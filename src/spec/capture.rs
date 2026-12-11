@@ -6,7 +6,7 @@ use crate::word_updates::gpio::functions::Sample;
 use serde_json::json;
 use std::collections::{BTreeMap, BTreeSet};
 
-fn input_support(s: &Sample, root: usize) -> BTreeSet<u8> {
+pub(super) fn input_support(s: &Sample, root: usize) -> BTreeSet<u8> {
     let vars = s.bdd.support(root);
     (0..32)
         .filter(|&i| s.bdd.support(s.input[i]).iter().any(|v| vars.contains(v)))
@@ -45,16 +45,20 @@ pub(super) fn edge_register(
                 continue;
             }
             let reset = *control.iter().find(|&&p| p != clock).unwrap();
-            let run = s.bdd.not(s.input[reset as usize]);
-            let mut carry = edge;
-            if !(0..width).all(|i| {
-                let sum = s.bdd.xor(word[i], carry);
-                carry = s.bdd.and(word[i], carry);
-                s.bdd.and(run, sum) == s.next[count][i]
-            }) || s.next[count][width..].iter().any(|&v| v != 0)
-            {
+            let run_high = s.bdd.not(s.input[reset as usize]);
+            let Some((positive_clear, run)) = [(true, run_high), (false, s.input[reset as usize])]
+                .into_iter()
+                .find(|&(_, run)| {
+                    let mut carry = edge;
+                    (0..width).all(|i| {
+                        let sum = s.bdd.xor(word[i], carry);
+                        carry = s.bdd.and(word[i], carry);
+                        s.bdd.and(run, sum) == s.next[count][i]
+                    }) && s.next[count][width..].iter().all(|&v| v == 0)
+                })
+            else {
                 continue;
-            }
+            };
             for &hold in &words {
                 if count == hold
                     || s.initial[hold] != 0
@@ -73,12 +77,22 @@ pub(super) fn edge_register(
                         ("count then capture", s.next[count]),
                         ("capture then count", word),
                     ] {
-                        if !(0..width).all(|i| {
-                            let d = s.bdd.mux(gate, source[i], s.current[hold][i]);
-                            s.bdd.and(run, d) == s.next[hold][i]
-                        }) {
+                        let Some(reset_effect) =
+                            ["clear", "hold", "capture"].into_iter().find(|&effect| {
+                                (0..width).all(|i| {
+                                    let old = s.current[hold][i];
+                                    let update = s.bdd.mux(gate, source[i], old);
+                                    let next = match effect {
+                                        "clear" => s.bdd.and(run, update),
+                                        "hold" => s.bdd.mux(run, update, old),
+                                        _ => update,
+                                    };
+                                    next == s.next[hold][i]
+                                })
+                            })
+                        else {
                             continue;
-                        }
+                        };
                         let mut outputs = BTreeMap::new();
                         for (pin, &v) in s.data.iter().enumerate() {
                             if s.oe[pin] == 1
@@ -103,11 +117,15 @@ pub(super) fn edge_register(
                             history: Some(history),
                             outputs: BTreeMap::new(),
                             evidence: json!({
-                                "word": count, "clear_gpio_active_high": reset,
+                                "word": count, "clear_gpio_active_high": positive_clear.then_some(reset), "clear_gpio":reset,"clear_active_high":positive_clear,
                                 "overflow": "wrap", "operation": "increment on sampled edge"
                             }),
                         });
                         covered.extend(outputs.keys());
+                        let complete_pads = (0..32).all(|p| {
+                            let oe = (s.initial_oe >> p & 1) as usize;
+                            s.oe[p] == oe && (oe == 0 || outputs.contains_key(&(p as u8)))
+                        }) && outputs.len() == width;
                         let held = g.add(Feature {
                             kind: Kind::DataHold,
                             width,
@@ -118,16 +136,16 @@ pub(super) fn edge_register(
                             outputs,
                             evidence: json!({
                                 "word": hold, "count_source": counter,
-                                "clear_gpio_active_high": reset, "simultaneous_order": order
+                                "clear_gpio_active_high": (reset_effect=="clear" && positive_clear).then_some(reset), "during_count_reset":reset_effect,"complete_pads":complete_pads,"simultaneous_order": order
                             }),
                         });
                         g.connections.push(json!({
                             "from": counter, "to": held, "role": "count bus",
                             "width": width, "simultaneous_order": order
                         }));
-                        for to in [&counter, &held] {
+                        for (to, effect) in [(&counter, "clear"), (&held, reset_effect)] {
                             g.connections.push(json!({
-                                "from": format!("GPIO{reset}"), "to": to, "role": "priority clear active high"
+                                "from": format!("GPIO{reset}"), "to": to, "role":effect, "active_high":positive_clear
                             }));
                         }
                         break;

@@ -316,11 +316,17 @@ pub(super) fn evaluate(r: &Value) -> Value {
             && configuration["package_paths"]["zero_skew_hold_closed"] != false;
         let auxiliary = rows(&configuration["assignments"])
             .all(|binding| binding["matched_truth_table"].is_number());
-        let item = json!({"configuration_index":index,"devices":devices,"packages":count,
+        let mut item = json!({"configuration_index":index,"devices":devices,"packages":count,
             "classification":if complete && count==1 {"FULL_FUNCTION_MATCH"}else if complete {"ASSISTED_MATCH"}else{"PARTIAL_IMPLEMENTATION"},
             "coverage":if complete{"CONDITIONAL_WHOLE"}else{"PARTIAL"},
             "auxiliary_logic_only":auxiliary,"method":configuration["implementation"],
             "outstanding":configuration["unassigned"],"scope":placement["scope"]});
+        if configuration["counter_ports"].is_object()
+            || configuration["shift_ports"].is_object()
+            || configuration["counter_state_word"].is_number()
+        {
+            item["operating_conditions"] = configuration["conditions"].clone();
+        }
         discrete.push(((!complete, auxiliary, count), item));
     }
     discrete.sort_by_key(|(priority, _)| *priority);

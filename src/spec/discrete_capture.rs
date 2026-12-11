@@ -409,3 +409,28 @@ pub(super) fn edge_clocked(g: &FunctionGraph, parts: &[Value], clock: &Value) ->
     setup["package_nets"] = super::architecture::package_nets(&setup);
     Some(setup)
 }
+
+pub(super) fn place(d: &mut allocation::Design, p: &Value, role: &str, wire: Wires) {
+    let unit = d.part(p);
+    d.assignments.push(json!({"unit":unit,"device":p["part"],"source":p["source"],"role":role,"function":role,"pins":wire}));
+}
+/// Common evidence boundary for external-clock, settled-pad bindings.
+pub(super) fn settled(
+    design: allocation::Design,
+    clock: &Value,
+    method: &str,
+    scope: &str,
+    conditions: Value,
+) -> Value {
+    let timed = matches!(
+        clock["equivalence"].as_str(),
+        Some("cycle-equivalent" | "timing-equivalent")
+    ) || clock["quantum_sampled"] == false;
+    let mut config = json!({"implementation":method,"logical_scope":scope,"status":if timed{"PARTIAL MATCH"}else{"CONDITIONAL MATCH"},
+        "unassigned":if timed{vec!["Requested timing exceeds the settled-event contract"]}else{vec![]},
+        "devices":design.devices,"assignments":design.assignments,"qualification":"NOT_TESTED","guaranteed_pad_rate_hz":null,
+        "external_components":[{"part":"bypass capacitor","capacitance_nf":100,"quantity":design.assignments.len()}],
+        "conditions":conditions,"cpu_interventions_after_start":0});
+    config["package_nets"] = architecture::package_nets(&config);
+    config
+}

@@ -532,6 +532,19 @@ pub(super) fn write(dir: &Path, mut r: Value, inline: Option<&Path>) -> Result<S
                 .collect::<Vec<_>>()
                 .join(" + ");
             lines.push(format!("{bom} · conditional whole assembly"));
+            for condition in rows(&design["operating_conditions"]).filter_map(Value::as_str) {
+                let mut line = String::new();
+                for word in condition.split_whitespace() {
+                    if line.len() + word.len() > 94 {
+                        lines.push(std::mem::take(&mut line));
+                    }
+                    if !line.is_empty() {
+                        line.push(' ');
+                    }
+                    line.push_str(word);
+                }
+                lines.push(line);
+            }
             let Some(index) = design["configuration_index"].as_u64() else {
                 continue;
             };
@@ -749,6 +762,18 @@ pub(super) fn write(dir: &Path, mut r: Value, inline: Option<&Path>) -> Result<S
         )?;
     }
     html.push_str("</table>");
+    for item in rows(&selection["specialist_ics"]).filter(|i| i["operating_conditions"].is_array())
+    {
+        write!(
+            html,
+            "<details open><summary>{} · operating conditions</summary><ul>",
+            esc(&parts(item))
+        )?;
+        for condition in rows(&item["operating_conditions"]).filter_map(Value::as_str) {
+            write!(html, "<li>{}</li>", esc(condition))?;
+        }
+        html.push_str("</ul></details>");
+    }
     for item in rows(&selection["functional_substitutions"]) {
         write!(
             html,

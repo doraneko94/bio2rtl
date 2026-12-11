@@ -176,8 +176,9 @@ pub(super) fn compare(g: &FunctionGraph, db: &[Value], direct: &[Value]) -> Vec<
             {
                 let mismatched_edge =
                     r["count_edge"] != counter.edge || r["capture_edge"] != f.edge;
-                let clear_missing =
-                    f.evidence["clear_gpio_active_high"].is_number() && r["storage_clear"] == false;
+                let clear_missing = (f.evidence["during_count_reset"] == "clear"
+                    || f.evidence["clear_gpio_active_high"].is_number())
+                    && r["storage_clear"] == false;
                 offers.push(json!({"function":id,"part":d["part"],"packages":1,"source":d["source"],
                     "classification":if mismatched_edge || clear_missing {"INCOMPATIBLE"} else {"UNDETERMINED"},
                     "required_count_edge":counter.edge,"required_capture_edge":f.edge,
