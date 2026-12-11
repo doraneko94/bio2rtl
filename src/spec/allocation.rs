@@ -385,17 +385,86 @@ impl Catalog<'_> {
         results
     }
 }
+/// Resolve interchangeable packages before graph matching and package counting.
+/// Exact timing recipes bind separately against characterized 3.3 V arcs.
+fn standard_parts(db: &[Value], sampled_counter_path: bool) -> Vec<Value> {
+    let mut omitted = BTreeSet::new();
+    for standard in db.iter().filter(|d| supply(d)) {
+        let Some(group) = standard["standard_for"].as_array() else {
+            continue;
+        };
+        let alternatives: Vec<_> = group.iter().filter_map(Value::as_str).collect();
+        // A sampled counter recipe checks DC margins and launch/capture timing.
+        // Select a characterized member only for the roles that require those arcs.
+        let characterized = |d: &Value| {
+            let r = &d["resource"];
+            match r["model"].as_str() {
+                Some("binary_counter") => {
+                    r["max_input_hz"].is_number() && r["max_clk_q_ns"].is_number()
+                }
+                Some("sample_or_toggle") => {
+                    r["max_clk_q_ps"].is_number() && r["min_setup_ps"].is_number()
+                }
+                Some("positive_d_register") => r["timing"]["max_clk_q_ps"].is_number(),
+                _ => false,
+            }
+        };
+        let preferred = if sampled_counter_path && !characterized(standard) {
+            db.iter()
+                .find(|d| {
+                    d["part"]
+                        .as_str()
+                        .is_some_and(|name| alternatives.contains(&name))
+                        && supply(d)
+                        && characterized(d)
+                })
+                .unwrap_or(standard)
+        } else {
+            standard
+        };
+        for name in alternatives.into_iter().chain(standard["part"].as_str()) {
+            if preferred["part"] != name {
+                omitted.insert(name);
+            }
+        }
+    }
+    db.iter()
+        .filter(|d| !d["part"].as_str().is_some_and(|p| omitted.contains(p)))
+        .cloned()
+        .collect()
+}
+
+pub(super) fn sampling_ff(db: &[Value]) -> Option<&Value> {
+    db.iter().find(|p| {
+        supply(p)
+            && p["resource"]["model"] == "complementary_d_register"
+            && p["resource"]["independent_preset"] == true
+            && p["resource"]["edge"] == "rising"
+    })
+}
+
 pub(super) fn search(g: &FunctionGraph, clock: &Value, dir: &Path) -> Result<Value> {
     let (db, hash) = crate::deploy::selection::catalog(None)?;
-    let parts = db.as_array().ok_or("invalid resource catalog")?;
+    let all = db.as_array().ok_or("invalid resource catalog")?;
+    let standard = standard_parts(all, false);
+    let parts = standard.as_slice();
     let model = |n: &str| {
         parts
             .iter()
             .find(|d| d["resource"]["model"] == n && supply(d))
     };
+    let timed = g.features.values().any(|f| {
+        f.evidence["family"] != "edge-sequence" && f.input.is_some() && taps(f, f.width).is_some()
+    });
+    let sampled = standard_parts(all, timed);
+    let sample_model = |name: &str| {
+        sampled
+            .iter()
+            .find(|d| supply(d) && d["resource"]["model"] == name)
+    };
     let catalog = Catalog {
-        parts,
-        dff: model("sample_or_toggle"),
+        parts: &sampled,
+        dff: sample_model("sample_or_toggle").or_else(|| sampling_ff(&sampled)),
         osc: model("resistor_clock"),
         inv: model("inverter"),
         clock,
@@ -512,7 +581,7 @@ pub(super) fn search(g: &FunctionGraph, clock: &Value, dir: &Path) -> Result<Val
         }));
         false
     });
-    if let (Some(single), Some(bank)) = (catalog.dff, model("positive_d_register")) {
+    if let (Some(single), Some(bank)) = (catalog.dff, sample_model("positive_d_register")) {
         let packed = setups
             .iter()
             .filter_map(|d| super::registers::pack(d, single, bank))
@@ -532,13 +601,13 @@ pub(super) fn search(g: &FunctionGraph, clock: &Value, dir: &Path) -> Result<Val
     {
         let name = "Discrete sampled capture with registered publication";
         let bind = |p: &super::discrete_capture::PackagePlan| {
-            super::discrete_capture::bind(p, name, parts, &clock_design.assignments[0])
+            super::discrete_capture::bind(p, name, all, &clock_design.assignments[0])
         };
         if let Some(c) = bind(plan) {
-            if let Ok(paths) = super::package_paths::analyze(&c, parts)
+            if let Ok(paths) = super::package_paths::analyze(&c, all)
                 && let Some(alternate) = plan.delay_publication(&paths["insufficient_hold_paths"])
                 && let Some(mut wired) = bind(&alternate)
-                && let Ok(rechecked) = super::package_paths::analyze(&wired, parts)
+                && let Ok(rechecked) = super::package_paths::analyze(&wired, all)
                 && rechecked["zero_skew_hold_closed"] == true
             {
                 wired["timing_variant"] = json!("Buffered publication data");
@@ -631,6 +700,21 @@ pub(super) fn search(g: &FunctionGraph, clock: &Value, dir: &Path) -> Result<Val
             setup["status"] = json!("PARTIAL MATCH");
             setup["unassigned"].as_array_mut().unwrap().push(json!("Clock tolerance, phase alignment and pad delay against the specified BIO deadline are unverified"));
         }
+        if setup["logic_family_exception"].is_null()
+            && setup["devices"].as_object().is_some_and(|used| {
+                used.keys().any(|name| {
+                    all.iter().any(|p| {
+                        p["standard_for"]
+                            .as_array()
+                            .is_some_and(|aliases| aliases.iter().any(|item| item == name.as_str()))
+                    })
+                })
+            })
+        {
+            setup["logic_family_exception"] = json!(
+                "The sampled counter path requires characterized launch/capture and input timing at 3.3 V. The HC profile lacks the required timing arcs."
+            );
+        }
         setup["decision_scope"] = json!("This configuration and these modeled modes only");
         setup["chip_count"] = json!(
             setup["devices"]
@@ -644,10 +728,10 @@ pub(super) fn search(g: &FunctionGraph, clock: &Value, dir: &Path) -> Result<Val
             || setup["package_conditions"].is_object()
             || setup["external_wiring"].is_array()
         {
-            setup["package_paths"] = super::package_paths::analyze(setup, parts)
+            setup["package_paths"] = super::package_paths::analyze(setup, all)
                 .unwrap_or_else(|e| json!({"status":"UNKNOWN","reason":e.to_string()}));
         }
-        super::parts::attach(setup, parts)?;
+        super::parts::attach(setup, all)?;
     }
     for setup in &mut setups {
         if setup["logical_scope"].is_string()
@@ -690,7 +774,7 @@ pub(super) fn search(g: &FunctionGraph, clock: &Value, dir: &Path) -> Result<Val
     }
     let specialist_checks = super::specialists::compare(g, parts, &comparisons);
     let mut result = json!({"specialist_checks":specialist_checks,"configurations":setups,"direct_comparisons":comparisons,"search_nodes":search.visited,"node_limit":LIMIT,"truncated":search.truncated,
-        "catalog_sha256":hash,"catalog_profiles":parts.iter().map(|d|json!({"part":d["part"],"source":d["source"],"class":d["class"],"silicon":d["silicon"],"max_gpio":d["max_gpio"],"max_gpio_source":d["max_gpio_source"],"input_only_gpio":d["input_only_gpio"],"io_mv":d["io_mv"],"target_bus":d["target_bus"],"byte_service":d["target_bus"].is_object().then(||super::workload::byte_service(d)),"gpio_banks":d["sample_port"]["additional_gpio_banks"],"modeled_gpio_port_pins":d["sample_port"]["pa0_up_pins"],"model":d["resource"]["model"]})).collect::<Vec<_>>(),
+        "catalog_sha256":hash,"catalog_profiles":all.iter().map(|d|json!({"part":d["part"],"source":d["source"],"class":d["class"],"silicon":d["silicon"],"max_gpio":d["max_gpio"],"max_gpio_source":d["max_gpio_source"],"input_only_gpio":d["input_only_gpio"],"io_mv":d["io_mv"],"target_bus":d["target_bus"],"byte_service":d["target_bus"].is_object().then(||super::workload::byte_service(d)),"gpio_banks":d["sample_port"]["additional_gpio_banks"],"modeled_gpio_port_pins":d["sample_port"]["pa0_up_pins"],"model":d["resource"]["model"]})).collect::<Vec<_>>(),
         "discrete_equivalence":"One wiring representative per permutation of independent, identical sampled counter contracts; part counts and lane capacity are preserved.","scope":"Enumerates listed counter channels, shared sample clock and individual sample registers; PWM-strobed PIO proposals place programs across available blocks; the five-cycle schedule uses one block. Search limits apply to discrete enumeration; model coverage does not establish global optimality."});
     if let Some(rel) = g.evidence.get("event_relation") {
         result["event_controller"] = json!(controller);

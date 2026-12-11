@@ -5,10 +5,24 @@ use crate::word_updates::gpio::cuts::ParallelCapture;
 pub(super) type Wires = BTreeMap<u64, String>;
 
 pub(super) fn pins(d: &Value, roles: &[(&str, &str)]) -> Option<Wires> {
-    roles
+    let resource = &d["resource"];
+    let mut wire: Wires = roles
         .iter()
-        .map(|(pin, net)| Some((d["resource"]["pins"][pin].as_u64()?, net.to_string())))
-        .collect()
+        .map(|(pin, net)| Some((resource["pins"][pin].as_u64()?, net.to_string())))
+        .collect::<Option<_>>()?;
+    if let Some(nc) = resource["pins"]["NC"].as_u64() {
+        wire.insert(nc, "NC".into());
+    }
+    if let Some(spare) = resource["idle_pins"].as_object() {
+        for (net, numbers) in spare {
+            for number in numbers.as_array()? {
+                if wire.insert(number.as_u64()?, net.clone()).is_some() {
+                    return None;
+                }
+            }
+        }
+    }
+    Some(wire)
 }
 pub(super) fn lanes(
     d: &Value,
@@ -239,7 +253,7 @@ pub(super) fn bind(
     let cap_count = packages.len();
     Some(
         json!({"implementation":implementation,"status":"PARTIAL MATCH","devices":devices,"assignments":packages,"unassigned":[],
-        "logical_scope":"Observable state closure, registered previous-value publication and startup output enable. Compare after reset at settled sample boundaries.",
+        "logic_family_exception":"This rated sample-clock path needs characterized minimum and maximum propagation, setup and hold arcs at 3.3 V. These HC package arcs are not qualified in the catalog.","logical_scope":"Observable state closure, registered previous-value publication and startup output enable. Compare after reset at settled sample boundaries.",
         "timing":osc_row,"external_components":[{"part":"bypass capacitor","capacitance_nf":100,"quantity":cap_count,"from":"3V3","to":"GND","location":"one at each IC"},{"part":"RSET","quantity":1,"ohms":osc_row["settings"]["SET_to_Vplus_ohm"],"from":"3V3","to":"rset"}],
         "conditions":["Regulated 3.3 V. Reset release must meet recovery/removal or be synchronized on the carrier.","Input aperture includes combinational edge and mux propagation, plus D setup/hold. Check fanout, clock skew, output-enable skew and pad load.","The resistor sets a nominal frequency; independent clocks have no guaranteed phase relationship."],
         "guaranteed_pad_rate_hz":null,"cpu_interventions_after_start":0,"qualification":"NOT_TESTED"}),
@@ -362,7 +376,6 @@ pub(super) fn edge_clocked(g: &FunctionGraph, parts: &[Value], clock: &Value) ->
         &[
             ("A", &reset),
             ("Y", "clear_n"),
-            ("NC", "NC"),
             ("VCC", "3V3"),
             ("GND", "GND"),
         ],

@@ -213,21 +213,18 @@ pub(super) fn driver<'a>(
     disable: &str,
     pad: &str,
 ) -> Option<(&'a Value, discrete_capture::Wires)> {
-    let (model, first, second) = if data == "GND" {
-        ("open_drain_buffer", ("NC", "NC"), ("A", disable))
+    let mut roles = vec![("Y", pad), ("VCC", "3V3"), ("GND", "GND")];
+    let model = if data == "GND" {
+        roles.push(("A", disable));
+        "open_drain_buffer"
     } else {
-        ("tristate_buffer", ("OE_n", disable), ("A", data))
+        roles.extend([("OE_n", disable), ("A", data)]);
+        "tristate_buffer"
     };
     let ic = parts
         .iter()
         .find(|d| allocation::supply(d) && d["resource"]["model"] == model)?;
-    Some((
-        ic,
-        discrete_capture::pins(
-            ic,
-            &[first, second, ("Y", pad), ("VCC", "3V3"), ("GND", "GND")],
-        )?,
-    ))
+    Some((ic, discrete_capture::pins(ic, &roles)?))
 }
 
 pub(super) fn pads(rel: &Value, parts: &[Value]) -> Option<Value> {
@@ -262,13 +259,7 @@ pub(super) fn pads(rel: &Value, parts: &[Value]) -> Option<Value> {
             } else {
                 package(
                     "inverter",
-                    &[
-                        ("A", &en),
-                        ("Y", &inv),
-                        ("NC", "NC"),
-                        ("VCC", "3V3"),
-                        ("GND", "GND"),
-                    ],
+                    &[("A", &en), ("Y", &inv), ("VCC", "3V3"), ("GND", "GND")],
                 )?;
                 &inv
             };

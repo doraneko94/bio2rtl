@@ -134,9 +134,7 @@ fn registered_taps(props: &Value, counter: &Value, db: &[Value]) -> Option<Value
                 .as_array()
                 .is_some_and(|s| s.len() == 2)
     })?;
-    let ff = db
-        .iter()
-        .find(|p| allocation::supply(p) && p["resource"]["model"] == "sample_or_toggle")?;
+    let ff = allocation::sampling_ff(db)?;
     let reset = props["reset_output"].as_u64().filter(|&b| b <= 1)?;
     for low in 0..high {
         for invert in [false, true] {
@@ -149,7 +147,7 @@ fn registered_taps(props: &Value, counter: &Value, db: &[Value]) -> Option<Value
                    "implementation":{"counter":resource["settings"],"counter_reset":resource["reset"],
                     "tap_bits_lsb_zero":[low,high],"xor_inputs_and_output":xor["logic_sites"]["sites"][0],
                     "publication":"Clock the counter and D flip-flop together. Connect the two old counter taps to XOR and XOR to D.",
-                    "output_pin":ff["resource"]["pins"][if invert {"Q_n"}else{"Q"}],
+                    "output_pin":ff["resource"]["pins"][if invert {"Q_n"}else{"Q"}][0],
                     "ff_initial_q":reset^u64::from(invert),"ff_pins":ff["resource"]["pins"]},
                    "source":[counter["source"],xor["source"],ff["source"]],"conditions":EDGE_CONDITIONS,
                    "scope":"Counting from clear. The observable taps repeat every complete accepted edge period. All initialized levels were compared; check counter through XOR to D setup and hold."}),
@@ -164,6 +162,28 @@ pub(super) fn compare(g: &FunctionGraph, db: &[Value], direct: &[Value]) -> Vec<
     let mut offers = Vec::new();
     for (id, f) in &g.features {
         for d in db.iter().filter(|d| allocation::supply(d)) {
+            let r = &d["resource"];
+            if r["model"] == "counter_with_capture"
+                && f.kind == Kind::DataHold
+                && let Some(source) = f.evidence["count_source"].as_str()
+                && let Some(counter) = g.features.get(source)
+                && counter.kind == Kind::Counter
+                && counter.width == f.width
+                && r["width"].as_u64().is_some_and(|w| f.width as u64 <= w)
+                && g.connections
+                    .iter()
+                    .any(|e| e["from"] == source && e["to"] == *id && e["width"] == f.width)
+            {
+                let mismatched_edge =
+                    r["count_edge"] != counter.edge || r["capture_edge"] != f.edge;
+                let clear_missing =
+                    f.evidence["clear_gpio_active_high"].is_number() && r["storage_clear"] == false;
+                offers.push(json!({"function":id,"part":d["part"],"packages":1,"source":d["source"],
+                    "classification":if mismatched_edge || clear_missing {"INCOMPATIBLE"} else {"UNDETERMINED"},
+                    "required_count_edge":counter.edge,"required_capture_edge":f.edge,
+                    "compared":r,"count_or_capture_edge_differs":mismatched_edge,"missing_storage_clear":clear_missing,
+                    "conditions":"Direct two-clock substitution. Clocking the output register is required to publish a cleared count. Check enable, startup, simultaneous events and sampling before claiming a match."}));
+            }
             if f.evidence["family"] == "edge-sequence"
                 && let Some(mut v) = registered_taps(&f.evidence["properties"], d, db)
             {

@@ -47,9 +47,12 @@ fn candidates(c: &Circuits, db: &[Value], clock: &Value) -> Vec<Offer> {
                     "q_to_mux_feedback_pin": [bp["Q"][i%nb].clone(),mp[if high{"A"}else{"B"}][i%nm].clone()],
                     "new_data_to_mux_pin":mp[if high{"B"}else{"A"}][i%nm],"mux_out_to_d_pin":[mp["Y"][i%nm].clone(),bp["D"][i%nb].clone()]}));
             }
-            let feedback_ps = br["timing"]["max_clk_q_ps"].as_u64().unwrap()
-                + mr["max_data_y_ps"].as_u64().unwrap()
-                + br["timing"]["min_setup_ps"].as_u64().unwrap();
+            let feedback_ps = (|| {
+                br["timing"]["max_clk_q_ps"]
+                    .as_u64()?
+                    .checked_add(mr["max_data_y_ps"].as_u64()?)?
+                    .checked_add(br["timing"]["min_setup_ps"].as_u64()?)
+            })();
             choices.push(Offer{word:reg.word,root:reg.d,ports:vec![select,reg.write_data],parts:devices,row:json!({
                 "method":"enabled_register","state_word":reg.word,"root":reg.d,"select_net":select,"write_data_net":reg.write_data,
                 "sample":"Rising CLK. Drive mux select from the sampled guard, G low. Connect active-low clear to the initialization controller; release before enabling the sample clock.",

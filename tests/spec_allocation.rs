@@ -51,6 +51,15 @@ fn standalone_spec_accepts_machine_only_and_never_invokes_a_tool_on_path() {
             .unwrap()
             .contains("MCU products (conditional / design candidates): 0/4")
     );
+    let i2c: Value = serde_json::from_slice(&fs::read(root.join("report.json")).unwrap()).unwrap();
+    let pads = i2c["allocation"]["event_pad_interface"]["pads"]
+        .as_array()
+        .unwrap();
+    assert!(pads.iter().any(|p| p["driver"] == "open drain"));
+    for chip in pads.iter().flat_map(|p| p["packages"].as_array().unwrap()) {
+        assert!(chip["part"].as_str().unwrap().contains("74HC"));
+        assert_eq!(chip["pins"].as_object().unwrap().len(), 14);
+    }
     fs::write(&image, "0: 00000013  mv gpset,x7\n").unwrap();
     assert!(!invoke().status.success());
     fs::remove_dir_all(root).unwrap();
@@ -150,9 +159,9 @@ fn edge_clocked_capture_keeps_separate_events_and_honors_the_requested_scope() {
             .unwrap()
             .iter()
             .find(|row| {
-                row["devices"]["SN74LV393A"] == 1
-                    && row["devices"]["SN74LV273A"] == 1
-                    && row["devices"]["SN74LVC1G04"] == 1
+                row["devices"]["SN74HC393N"] == 1
+                    && row["devices"]["SN74HC273N"] == 1
+                    && row["devices"]["SN74HC04N"] == 1
             });
         let graph = &r["functions"];
         let link = graph["connections"]
@@ -171,6 +180,11 @@ fn edge_clocked_capture_keeps_separate_events_and_honors_the_requested_scope() {
             graph["features"][link["to"].as_str().unwrap()]["edge"],
             "rising"
         );
+        let checks = r["allocation"]["specialist_checks"].as_array().unwrap();
+        assert!(checks.iter().any(|c| c["part"] == "SN74HC590AN"
+            && c["classification"] == "INCOMPATIBLE"
+            && c["missing_storage_clear"] == true
+            && c["count_or_capture_edge_differs"] == true));
         specialist.map(|option| {
             assert_eq!(option["packages"], 3);
             option["coverage"].as_str().unwrap().to_owned()

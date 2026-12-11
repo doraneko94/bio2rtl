@@ -126,7 +126,7 @@ def miter(report, fault):
             actual=emit(f"n_{k}_{j}",f"{guard} ? w{u['data']} : {actual}",32)
         emit("d_"+k,f"({actual} & 32'h{mask:08x})",32)
         checks.append(f"(d_{k} == ({ref_value} & 32'h{mask:08x}))")
-    # Pad cells independently decoded from the DBV pin numbers. Invariants
+    # Pad cells independently decoded from the package pin numbers. Invariants
     # are local base and step obligations, never assumptions for word equivalence.
     changed=False
     for p in pad:
@@ -136,23 +136,32 @@ def miter(report, fault):
         active, data="1'b0","1'b0"
         for u in p['packages']:
             pins=u['pins']
-            assert (pins['3'],pins['5'])==("GND","3V3")
-            a=signals[pins['2']]
-            if u['part']=='SN74LVC1G04':
-                assert pins['4'] not in signals
-                signals[pins['4']]=f"!{a}"
-            elif u['part']=='SN74LVC1G07':
-                assert pins['4']==p['sense']
-                active,data=f"!({a})","1'b0"
-                if fault=='active-high':
-                    active,data="1'b1",a
-                    changed=True
-                if fault=='inverted-enable':
-                    active=a
-                    changed=True
+            part = u['part']
+            # Independent package drawings for the selected first lane and legacy DBV.
+            controls = {
+                'SN74HC04N': ('invert', 1, 2, 7, 14),
+                'TC74HC07AP': ('open_drain', 1, 2, 7, 14),
+                'SN74HC125N': ('tristate', 2, 3, 7, 14),
+                'SN74LVC1G04': ('invert', 2, 4, 3, 5),
+                'SN74LVC1G07': ('open_drain', 2, 4, 3, 5),
+                'SN74LVC1G125': ('tristate', 2, 4, 3, 5),
+            }
+            kind, ain, y, ground, vcc = controls[part]
+            assert (pins[str(ground)], pins[str(vcc)]) == ('GND', '3V3')
+            a, out = signals[pins[str(ain)]], pins[str(y)]
+            if kind == 'invert':
+                assert out not in signals
+                signals[out] = f"!{a}"
             else:
-                assert u['part']=='SN74LVC1G125' and pins['4']==p['sense']
-                active,data=f"!({signals[pins['1']]})",a
+                assert out == p['sense']
+                if kind == 'tristate':
+                    active, data = f"!({signals[pins['1']]})", a
+                else:
+                    active, data = f"!({a})", "1'b0"
+                    if fault == 'active-high':
+                        active, data, changed = "1'b1", a, True
+                    if fault == 'inverted-enable':
+                        active, changed = a, True
         assumptions=[]
         for k,field in [('G_DATA','fixed_data'),('G_DIR','fixed_enable')]:
             fixed=p[field]

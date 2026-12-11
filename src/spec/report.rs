@@ -520,6 +520,42 @@ pub(super) fn write(dir: &Path, mut r: Value, inline: Option<&Path>) -> Result<S
             label(&screen["requirements"]["internal_state_bits"]),
             label(&screen["startup"])
         )];
+        for design in
+            rows(&screen["specialist_ics"]).filter(|d| d["coverage"] == "CONDITIONAL_WHOLE")
+        {
+            let Some(devices) = design["devices"].as_object() else {
+                continue;
+            };
+            let bom = devices
+                .iter()
+                .map(|(part, count)| format!("{part} × {count}"))
+                .collect::<Vec<_>>()
+                .join(" + ");
+            lines.push(format!("{bom} · conditional whole assembly"));
+            let Some(index) = design["configuration_index"].as_u64() else {
+                continue;
+            };
+            for component in rows(&r["allocation"]["configurations"][index as usize]["assignments"])
+            {
+                let Some(wires) = component["pins"].as_object() else {
+                    continue;
+                };
+                let unit = label(&component["unit"]);
+                let mut pins: Vec<_> = wires
+                    .iter()
+                    .filter_map(|(pin, net)| Some((pin.parse::<u32>().ok()?, net.as_str()?)))
+                    .collect();
+                pins.sort_unstable_by_key(|&(pin, _)| pin);
+                for group in pins.chunks(6) {
+                    let nets = group
+                        .iter()
+                        .map(|(pin, net)| format!("{pin}={net}"))
+                        .collect::<Vec<_>>()
+                        .join("  ");
+                    lines.push(format!("{unit}   {nets}"));
+                }
+            }
+        }
         for p in rows(&screen["functional_substitutions"]) {
             let name = p["devices"]
                 .as_array()

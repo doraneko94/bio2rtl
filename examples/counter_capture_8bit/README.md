@@ -35,7 +35,7 @@ DabaoをUSBコネクタが上の表側から見て、公式ピンアウトの物
 |---|---|---:|---|---:|---|
 | ホスト出力 | COUNT | 35 | PB5 | 5 | Dabao 29、ULX3S J1-6/B11、U1.1 |
 | ホスト出力 | CAPTURE | 2 | PC12 | 28 | Dabao 31、ULX3S J1-8/A10、U2.11 |
-| ホスト出力 | RESET | 27 | PB11 | 11 | Dabao 32、ULX3S J1-7/A11、U1.2・U1.12・U3.2 |
+| ホスト出力 | RESET | 27 | PB11 | 11 | Dabao 32、ULX3S J1-7/A11、U1.2・U1.12・U3.1 |
 | BIO入力 | COUNT | 29 | PB1 | 1 | Dabao 35からジャンパ |
 | BIO入力 | CAPTURE | 31 | PB2 | 2 | Dabao 2からジャンパ |
 | BIO入力 | RESET | 32 | PB3 | 3 | Dabao 27からジャンパ |
@@ -56,9 +56,9 @@ DabaoをUSBコネクタが上の表側から見て、公式ピンアウトの物
 
 | 部品 | 個数 | 役割 | 電源・制御ピン |
 |---|---:|---|---|
-| U1 SN74LV393A（D、SOIC-14） | 1 | 4ビット立下りカウンタ2回路を直列接続 | 14=3.3 V、7=GND、1=COUNT、2と12=RESET、6→13 |
-| U2 SN74LV273A（PW、TSSOP-20） | 1 | 8ビット立上りレジスタ | 20=3.3 V、10=GND、11=CAPTURE、1=U3.4 |
-| U3 SN74LVC1G04（DBV、SOT-23-5） | 1 | クリア極性の反転 | 5=3.3 V、3=GND、2=RESET、4→U2.1、1=NC |
+| U1 SN74HC393N（N、PDIP-14） | 1 | 4ビット立下りカウンタ2回路を直列接続 | 14=3.3 V、7=GND、1=COUNT、2と12=RESET、6→13 |
+| U2 SN74HC273N（N、PDIP-20） | 1 | 8ビット立上りレジスタ | 20=3.3 V、10=GND、11=CAPTURE、1=U3.2 |
+| U3 SN74HC04N（N、PDIP-14） | 1 | クリア極性の反転 | 14=3.3 V、7=GND、1=RESET、2→U2.1。未使用入力3/5/9/11/13はGND、出力4/6/8/10/12は開放 |
 
 | ビット | U1 Q → U2 D | U2 Q → LED |
 |---:|---|---|
@@ -71,7 +71,7 @@ DabaoをUSBコネクタが上の表側から見て、公式ピンアウトの物
 | 6 | 9 → 17 | 16 → D6 |
 | 7 | 8 → 18 | 19 → D7 |
 
-各ICのVCC–GND直近に100 nFを1個ずつ置きます。入力の既定レベル用に10 kΩを3本用い、COUNTは3.3 V、CAPTUREとRESETはGNDに接続します。表示には低電流LED 8個と各2.2 kΩを用い、各Qから抵抗・LEDを経てGNDへ接続します。BIO出力にも表示する場合は別の抵抗・LED組を使用します。電源安定後にホストからRESETを印加します。[U1 データシート](https://www.ti.com/lit/ds/symlink/sn74lv393a.pdf) · [U2 データシート](https://www.ti.com/lit/ds/symlink/sn74lv273a.pdf) · [U3 データシート](https://www.ti.com/lit/ds/symlink/sn74lvc1g04.pdf)
+各ICのVCC–GND直近に100 nFを1個ずつ置きます。入力の既定レベル用に10 kΩを3本用い、COUNTは3.3 V、CAPTUREとRESETはGNDに接続します。表示には低電流LED 8個と各2.2 kΩを用い、各Qから抵抗・LEDを経てGNDへ接続します。BIO出力にも表示する場合は別の抵抗・LED組を使用します。電源安定後にホストからRESETを印加します。[U1 データシート](https://www.ti.com/lit/ds/symlink/sn74hc393.pdf) · [U2 データシート](https://www.ti.com/lit/ds/symlink/sn74hc273.pdf) · [U3 データシート](https://www.ti.com/lit/ds/symlink/sn74hc04.pdf)
 
 ### ULX3S
 
@@ -127,7 +127,7 @@ Get-Item target/riscv32imac-unknown-xous-elf/release/apps.uf2
 
 初期設定ではHigh・Lowを各10 ms以上保持します。BIOとFPGAの目標サンプリングは20 ksample/s（周期50 µs）で、1レベル当たり約200サンプルあります。Dabaoの実際のQuantumをloadの表示で確認してください。共通試験ではRESET解除の前後でCOUNT/CAPTUREを安定させ、異なる端子のイベントを10 ms以上離し、出力の整定後に観測します。
 
-専門ICのCOUNTは非同期リップルカウンタを駆動します。カタログの3.3 V条件（50 pF）では、2段のCLK→Qに最大26.5 nsずつ、273Aのセットアップに6.5 nsを見込むと59.5 nsです。基板の配線・負荷・スキューはこの小計に含みません。保持時間、クリアの解除条件、入力パルス幅も適用されます。非常に短いパルスはBIO/FPGAではサンプルされないことがあります。COUNTとCAPTUREを重ねると、BIOの「加算後を保存」と専門ICの動作は一致しない場合があります。RESETも専門ICでは非同期です。[U1のスイッチング特性](https://www.ti.com/lit/ds/symlink/sn74lv393a.pdf) · [U2のタイミング要件](https://www.ti.com/lit/ds/symlink/sn74lv273a.pdf)
+専門ICのCOUNTは非同期リップルカウンタを駆動します。COUNTからCAPTUREまでに下位桁と上位桁の伝搬、273のセットアップ、配線と負荷の余裕が必要です。このHC構成の3.3 Vでの最大動作周波数は未確定です。保持時間、クリアの解除条件、入力パルス幅も適用されます。非常に短いパルスはBIO/FPGAではサンプルされないことがあります。COUNTとCAPTUREを重ねると、BIOの「加算後を保存」と専門ICの動作は一致しない場合があります。RESETも専門ICでは非同期です。[U1のスイッチング特性](https://www.ti.com/lit/ds/symlink/sn74hc393.pdf) · [U2のタイミング要件](https://www.ti.com/lit/ds/symlink/sn74hc273.pdf)
 
 [共通試験列](sequence.csv)の行はCOUNT、CAPTURE、RESETと期待DATA（10進）です。全574行を未変更の公式APB BIOシミュレータ、生成RTLと実際のボードラッパー、選定JSONの番号付き端子を結線した[独立ICモデル](ic_models.sv)で再生しました。D0～D7がそれぞれ単独で点灯する8値を含みます。公式APBでは5.12 MHz/Q=256と350 MHz/Q=17500の両方で同じ全行を照合しました。高速化したデジタル試験では1行を200 µs保持します。専用ICモデルは理想論理です。FPGAの配置配線タイミング、機能のサンプル単位のSAT証明、3方式の有限入力列での一致、実機測定は個別の結果です。負例としてU2のD0とD1（3番と4番）を入れ替えると、最初のCAPTUREで期待06に対しIC側だけ05となり、試験が失敗しました。今回のDabao、ULX3S、専門IC実機はすべて **NOT_TESTED** です。
 

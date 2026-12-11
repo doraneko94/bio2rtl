@@ -105,13 +105,16 @@ def circuit_test(out, rows, config, iverilog, vvp):
         net[f'GPIO{p}']=f'physical[{i}]'
     # Pin count, VCC and ground from the package drawing. HDL logic alone
     # cannot detect an open supply pin.
-    chips = {'SN74LV393A':(14,14,7), 'SN74LV273A':(20,20,10), 'SN74LVC1G04':(5,5,3)}
+    chips = {'SN74HC393N':(14,14,7), 'SN74HC273N':(20,20,10), 'SN74HC04N':(14,14,7)}
     wires, instances = set(), []
     for i, part in enumerate(config['assignments']):
         kind, pins = part['device'], part['pins']
         count, vcc, ground = chips[kind]
         assert set(map(int,pins)) == set(range(1,count+1))
         assert pins[str(vcc)] == '3V3' and pins[str(ground)] == 'GND'
+        if kind == 'SN74HC04N':
+            assert all(pins[str(j)] == 'GND' for j in (3,5,9,11,13))
+            assert all(pins[str(j)] == 'NC' for j in (4,6,8,10,12))
         args=[]
         for j in range(1,count+1):
             name=pins[str(j)]

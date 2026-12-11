@@ -1458,5 +1458,1366 @@
       "reference": "SCLS299F, sections 5, 6 and 8. Common asynchronous active-low clear. Tie unused inputs to defined levels. No 3.3 V timing row."
     },
     "class": "fixed-function"
+  },
+  {
+    "part": "SN74HC393N",
+    "standard_for": [
+      "SN74HC393",
+      "SN74LV393A"
+    ],
+    "standard_family": "74HC",
+    "manufacturer": "Texas Instruments",
+    "allocation_only": true,
+    "source": "https://www.ti.com/lit/ds/symlink/sn74hc393.pdf",
+    "io_mv": [
+      2000,
+      6000
+    ],
+    "package": "PDIP-14",
+    "class": "fixed-function",
+    "properties": {
+      "divide_by": [
+        2,
+        4,
+        8,
+        16
+      ],
+      "active_edge": [
+        "falling"
+      ],
+      "prefix": [
+        ""
+      ],
+      "reset_output": [
+        0
+      ],
+      "cycle": [
+        "10",
+        "0110",
+        "00011110",
+        "0000000111111110"
+      ],
+      "high_fraction": [
+        "1/2"
+      ]
+    },
+    "adaptation": "Select a counter tap with the required ratio. Check edge polarity, waveform and reset phase before substitution.",
+    "adaptable_properties": [
+      "active_edge",
+      "cycle"
+    ],
+    "behavior_family": "edge-sequence",
+    "function_description": "dual negative-edge counter",
+    "direction_controlled_gpio": 0,
+    "fixed_signal_pins": 12,
+    "resource": {
+      "model": "binary_counter",
+      "width": 4,
+      "lanes": 2,
+      "edge": "falling",
+      "reset": "asynchronous active high",
+      "settings": "Clear then release reset",
+      "package_channels": [
+        {
+          "CLK": 1,
+          "CLR": 2,
+          "Q": [
+            3,
+            4,
+            5,
+            6
+          ]
+        },
+        {
+          "CLK": 13,
+          "CLR": 12,
+          "Q": [
+            11,
+            10,
+            9,
+            8
+          ]
+        }
+      ],
+      "ground_pin": 7,
+      "supply_pin": 14,
+      "cascade": {
+        "output_bit": 3,
+        "carry_edge": "falling",
+        "reset_to": 0,
+        "direction": "up",
+        "source": "https://www.ti.com/product/SN74HC393",
+        "scope": "Q_D falls at the 15 to 0 transition. Clock the following negative-edge section directly from Q_D."
+      },
+      "package": "PDIP-14",
+      "reference": "https://www.ti.com/lit/ds/symlink/sn74hc393.pdf"
+    },
+    "electrical_scope": "Regulated 3.3 V within the recommended HC supply range. Check VIH/VIL, VOH/VOL at load, input slew and switching conditions in the cited sheet. A guaranteed 3.3 V path delay is not registered."
+  },
+  {
+    "part": "SN74HC161N",
+    "standard_for": [
+      "SN74HC161",
+      "SN74LV161A"
+    ],
+    "standard_family": "74HC",
+    "manufacturer": "Texas Instruments",
+    "allocation_only": true,
+    "source": "https://www.ti.com/lit/ds/symlink/sn74hc161.pdf",
+    "io_mv": [
+      2000,
+      6000
+    ],
+    "package": "PDIP-16",
+    "class": "fixed-function",
+    "function_description": "synchronous positive-edge counter",
+    "resource": {
+      "model": "binary_counter",
+      "width": 4,
+      "lanes": 1,
+      "edge": "rising",
+      "reset": "asynchronous active low",
+      "settings": "Keep LOAD_n, ENP and ENT high; tie A..D low; assert then release CLR_n",
+      "pins": {
+        "CLR_n": 1,
+        "CLK": 2,
+        "D": [
+          3,
+          4,
+          5,
+          6
+        ],
+        "ENP": 7,
+        "GND": 8,
+        "LOAD_n": 9,
+        "ENT": 10,
+        "Q": [
+          14,
+          13,
+          12,
+          11
+        ],
+        "RCO": 15,
+        "VCC": 16
+      },
+      "package": "PDIP-16",
+      "reference": "https://www.ti.com/lit/ds/symlink/sn74hc161.pdf"
+    },
+    "electrical_scope": "Regulated 3.3 V within the recommended HC supply range. Check VIH/VIL, VOH/VOL at load, input slew and switching conditions in the cited sheet. A guaranteed 3.3 V path delay is not registered."
+  },
+  {
+    "part": "SN74HC163N",
+    "standard_for": [
+      "SN74HC163"
+    ],
+    "standard_family": "74HC",
+    "manufacturer": "Texas Instruments",
+    "allocation_only": true,
+    "source": "https://www.ti.com/lit/ds/symlink/sn74hc163.pdf",
+    "io_mv": [
+      2000,
+      6000
+    ],
+    "package": "PDIP-16",
+    "class": "fixed-function",
+    "resource": {
+      "model": "synchronous_binary_counter",
+      "lanes": 4,
+      "pins": {
+        "CLR_n": 1,
+        "CLK": 2,
+        "D": [
+          3,
+          4,
+          5,
+          6
+        ],
+        "ENP": 7,
+        "GND": 8,
+        "LOAD_n": 9,
+        "ENT": 10,
+        "Q": [
+          14,
+          13,
+          12,
+          11
+        ],
+        "RCO": 15,
+        "VCC": 16
+      },
+      "semantics": "Rising CLK: active-low synchronous clear, then active-low parallel load, then increment if ENP and ENT. RCO = ENT and all four Q outputs.",
+      "package": "PDIP-16",
+      "reference": "https://www.ti.com/lit/ds/symlink/sn74hc163.pdf"
+    },
+    "electrical_scope": "Regulated 3.3 V within the recommended HC supply range. Check VIH/VIL, VOH/VOL at load, input slew and switching conditions in the cited sheet. A guaranteed 3.3 V path delay is not registered."
+  },
+  {
+    "part": "SN74HC74N",
+    "standard_for": [
+      "SN74HC74",
+      "SN74LVC1G74"
+    ],
+    "standard_family": "74HC",
+    "manufacturer": "Texas Instruments",
+    "allocation_only": true,
+    "source": "https://www.ti.com/lit/ds/symlink/sn74hc74.pdf",
+    "io_mv": [
+      2000,
+      6000
+    ],
+    "package": "PDIP-14",
+    "class": "fixed-function",
+    "resource": {
+      "model": "complementary_d_register",
+      "lanes": 2,
+      "edge": "rising",
+      "pins": {
+        "CLR_n": [
+          1,
+          13
+        ],
+        "D": [
+          2,
+          12
+        ],
+        "CLK": [
+          3,
+          11
+        ],
+        "PRE_n": [
+          4,
+          10
+        ],
+        "Q": [
+          5,
+          9
+        ],
+        "Q_n": [
+          6,
+          8
+        ],
+        "GND": 7,
+        "VCC": 14
+      },
+      "independent_preset": true,
+      "package": "PDIP-14",
+      "reference": "https://www.ti.com/lit/ds/symlink/sn74hc74.pdf"
+    },
+    "electrical_scope": "Regulated 3.3 V within the recommended HC supply range. Check VIH/VIL, VOH/VOL at load, input slew and switching conditions in the cited sheet. A guaranteed 3.3 V path delay is not registered."
+  },
+  {
+    "part": "SN74HC175N",
+    "standard_for": [
+      "SN74HC175"
+    ],
+    "standard_family": "74HC",
+    "manufacturer": "Texas Instruments",
+    "allocation_only": true,
+    "source": "https://www.ti.com/lit/ds/symlink/sn74hc175.pdf",
+    "io_mv": [
+      2000,
+      6000
+    ],
+    "package": "PDIP-16",
+    "class": "fixed-function",
+    "resource": {
+      "model": "complementary_d_register",
+      "lanes": 4,
+      "edge": "rising",
+      "pins": {
+        "CLR_n": 1,
+        "D": [
+          4,
+          5,
+          12,
+          13
+        ],
+        "CLK": 9,
+        "Q": [
+          2,
+          7,
+          10,
+          15
+        ],
+        "Q_n": [
+          3,
+          6,
+          11,
+          14
+        ],
+        "GND": 8,
+        "VCC": 16
+      },
+      "independent_preset": false,
+      "package": "PDIP-16",
+      "reference": "https://www.ti.com/lit/ds/symlink/sn74hc175.pdf"
+    },
+    "electrical_scope": "Regulated 3.3 V within the recommended HC supply range. Check VIH/VIL, VOH/VOL at load, input slew and switching conditions in the cited sheet. A guaranteed 3.3 V path delay is not registered."
+  },
+  {
+    "part": "CD74HC194E",
+    "standard_for": [
+      "CD74HC194"
+    ],
+    "standard_family": "74HC",
+    "manufacturer": "Texas Instruments",
+    "allocation_only": true,
+    "source": "https://www.ti.com/lit/ds/symlink/cd74hc194.pdf",
+    "io_mv": [
+      2000,
+      6000
+    ],
+    "package": "PDIP-16",
+    "class": "fixed-function",
+    "resource": {
+      "model": "bidirectional_shift_register",
+      "lanes": 4,
+      "pins": {
+        "MR_n": 1,
+        "DSR": 2,
+        "D": [
+          3,
+          4,
+          5,
+          6
+        ],
+        "DSL": 7,
+        "GND": 8,
+        "S0": 9,
+        "S1": 10,
+        "CLK": 11,
+        "Q": [
+          15,
+          14,
+          13,
+          12
+        ],
+        "VCC": 16
+      },
+      "semantics": "Active-low asynchronous master reset. Rising clock S1:S0 = 00 hold, 01 shift DSR into Q0 toward Q3, 10 shift DSL into Q3 toward Q0, 11 load parallel D.",
+      "package": "PDIP-16",
+      "reference": "https://www.ti.com/lit/ds/symlink/cd74hc194.pdf"
+    },
+    "electrical_scope": "Regulated 3.3 V within the recommended HC supply range. Check VIH/VIL, VOH/VOL at load, input slew and switching conditions in the cited sheet. A guaranteed 3.3 V path delay is not registered."
+  },
+  {
+    "part": "CD74HC85E",
+    "standard_for": [
+      "CD74HC85"
+    ],
+    "standard_family": "74HC",
+    "manufacturer": "Texas Instruments",
+    "allocation_only": true,
+    "source": "https://www.ti.com/lit/ds/symlink/cd74hc85.pdf",
+    "io_mv": [
+      2000,
+      6000
+    ],
+    "package": "PDIP-16",
+    "class": "fixed-function",
+    "resource": {
+      "model": "cascaded_unsigned_compare",
+      "lanes": 4,
+      "pins": {
+        "A": [
+          10,
+          12,
+          13,
+          15
+        ],
+        "B": [
+          9,
+          11,
+          14,
+          1
+        ],
+        "cascade": [
+          2,
+          3,
+          4
+        ],
+        "result": [
+          7,
+          6,
+          5
+        ],
+        "VCC": 16,
+        "GND": 8
+      },
+      "semantics": "Compare A and B unsigned; equal digit passes the lower LT, EQ, GT tuple. Least significant cascade is 0,1,0.",
+      "package": "PDIP-16",
+      "reference": "https://www.ti.com/lit/ds/symlink/cd74hc85.pdf"
+    },
+    "electrical_scope": "Regulated 3.3 V within the recommended HC supply range. Check VIH/VIL, VOH/VOL at load, input slew and switching conditions in the cited sheet. A guaranteed 3.3 V path delay is not registered."
+  },
+  {
+    "part": "CD74HC283E",
+    "standard_for": [
+      "CD74HC283"
+    ],
+    "standard_family": "74HC",
+    "manufacturer": "Texas Instruments",
+    "allocation_only": true,
+    "source": "https://www.ti.com/lit/ds/symlink/cd74hc283.pdf",
+    "io_mv": [
+      2000,
+      6000
+    ],
+    "package": "PDIP-16",
+    "class": "fixed-function",
+    "resource": {
+      "model": "binary_full_adder",
+      "lanes": 4,
+      "pins": {
+        "A": [
+          5,
+          3,
+          14,
+          12
+        ],
+        "B": [
+          6,
+          2,
+          15,
+          11
+        ],
+        "sum": [
+          4,
+          1,
+          13,
+          10
+        ],
+        "carry_in": 7,
+        "carry_out": 9,
+        "VCC": 16,
+        "GND": 8
+      },
+      "semantics": "Unsigned A + B + carry_in, four sum outputs and a carry into the next digit.",
+      "package": "PDIP-16",
+      "reference": "https://www.ti.com/lit/ds/symlink/cd74hc283.pdf"
+    },
+    "electrical_scope": "Regulated 3.3 V within the recommended HC supply range. Check VIH/VIL, VOH/VOL at load, input slew and switching conditions in the cited sheet. A guaranteed 3.3 V path delay is not registered."
+  },
+  {
+    "part": "SN74HC273N",
+    "standard_for": [
+      "SN74LV273A"
+    ],
+    "standard_family": "74HC",
+    "manufacturer": "Texas Instruments",
+    "allocation_only": true,
+    "source": "https://www.ti.com/lit/ds/symlink/sn74hc273.pdf",
+    "io_mv": [
+      2000,
+      6000
+    ],
+    "package": "PDIP-20",
+    "class": "fixed-function",
+    "resource": {
+      "model": "positive_d_register",
+      "lanes": 8,
+      "pins": {
+        "D": [
+          3,
+          4,
+          7,
+          8,
+          13,
+          14,
+          17,
+          18
+        ],
+        "Q": [
+          2,
+          5,
+          6,
+          9,
+          12,
+          15,
+          16,
+          19
+        ],
+        "CLK": 11,
+        "CLR_n": 1,
+        "VCC": 20,
+        "GND": 10
+      },
+      "package": "PDIP-20",
+      "reference": "https://www.ti.com/lit/ds/symlink/sn74hc273.pdf"
+    },
+    "electrical_scope": "Regulated 3.3 V within the recommended HC supply range. Check VIH/VIL, VOH/VOL at load, input slew and switching conditions in the cited sheet. A guaranteed 3.3 V path delay is not registered."
+  },
+  {
+    "part": "SN74HC595N",
+    "standard_for": [
+      "SN74LV595A"
+    ],
+    "standard_family": "74HC",
+    "manufacturer": "Texas Instruments",
+    "allocation_only": true,
+    "source": "https://www.ti.com/lit/ds/symlink/sn74hc595.pdf",
+    "io_mv": [
+      2000,
+      6000
+    ],
+    "package": "PDIP-16",
+    "class": "fixed-function",
+    "function_description": "8-bit serial shift register and output latch",
+    "resource": {
+      "model": "shift_with_storage",
+      "width": 8,
+      "lanes": 1,
+      "edge": "rising",
+      "pins": {
+        "SER": 14,
+        "RCLK": 12,
+        "SRCLK": 11,
+        "SRCLR_n": 10,
+        "OE_n": 13,
+        "Q": [
+          15,
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7
+        ],
+        "GND": 8,
+        "VCC": 16,
+        "SER_OUT": 9
+      },
+      "package": "PDIP-16",
+      "reference": "https://www.ti.com/lit/ds/symlink/sn74hc595.pdf"
+    },
+    "electrical_scope": "Regulated 3.3 V within the recommended HC supply range. Check VIH/VIL, VOH/VOL at load, input slew and switching conditions in the cited sheet. A guaranteed 3.3 V path delay is not registered."
+  },
+  {
+    "part": "SN74HC165N",
+    "standard_for": [
+      "SN74HC165"
+    ],
+    "standard_family": "74HC",
+    "manufacturer": "Texas Instruments",
+    "allocation_only": true,
+    "source": "https://www.ti.com/lit/ds/symlink/sn74hc165.pdf",
+    "io_mv": [
+      2000,
+      6000
+    ],
+    "package": "PDIP-16",
+    "class": "fixed-function",
+    "function_description": "8-bit parallel-load serial shift register",
+    "resource": {
+      "model": "parallel_load_serial_out",
+      "width": 8,
+      "lanes": 1,
+      "load": "low",
+      "pins": {
+        "LOAD_n": 1,
+        "CLK": 2,
+        "INHIBIT": 15,
+        "SER": 10,
+        "D": [
+          11,
+          12,
+          13,
+          14,
+          3,
+          4,
+          5,
+          6
+        ],
+        "Q": 9,
+        "Q_n": 7,
+        "VCC": 16,
+        "GND": 8
+      },
+      "package": "PDIP-16",
+      "reference": "https://www.ti.com/lit/ds/symlink/sn74hc165.pdf"
+    },
+    "electrical_scope": "Regulated 3.3 V within the recommended HC supply range. Check VIH/VIL, VOH/VOL at load, input slew and switching conditions in the cited sheet. A guaranteed 3.3 V path delay is not registered."
+  },
+  {
+    "part": "SN74HC157N",
+    "standard_for": [
+      "SN74LV157A"
+    ],
+    "standard_family": "74HC",
+    "manufacturer": "Texas Instruments",
+    "allocation_only": true,
+    "source": "https://www.ti.com/lit/ds/symlink/sn74hc157.pdf",
+    "io_mv": [
+      2000,
+      6000
+    ],
+    "package": "PDIP-16",
+    "class": "fixed-function",
+    "resource": {
+      "model": "common_select_mux",
+      "lanes": 4,
+      "pins": {
+        "A": [
+          2,
+          5,
+          11,
+          14
+        ],
+        "B": [
+          3,
+          6,
+          10,
+          13
+        ],
+        "Y": [
+          4,
+          7,
+          9,
+          12
+        ],
+        "select": 1,
+        "enable_n": 15,
+        "VCC": 16,
+        "GND": 8
+      },
+      "package": "PDIP-16",
+      "reference": "https://www.ti.com/lit/ds/symlink/sn74hc157.pdf"
+    },
+    "electrical_scope": "Regulated 3.3 V within the recommended HC supply range. Check VIH/VIL, VOH/VOL at load, input slew and switching conditions in the cited sheet. A guaranteed 3.3 V path delay is not registered."
+  },
+  {
+    "part": "SN74HC00N",
+    "standard_for": [
+      "SN74LVC00A"
+    ],
+    "standard_family": "74HC",
+    "manufacturer": "Texas Instruments",
+    "allocation_only": true,
+    "source": "https://www.ti.com/lit/ds/symlink/sn74hc00.pdf",
+    "io_mv": [
+      2000,
+      6000
+    ],
+    "package": "PDIP-14",
+    "class": "fixed-function",
+    "function_description": "4 independent NAND channels",
+    "logic_sites": {
+      "fixed_truth": 7,
+      "replicate_package": true,
+      "supply_pins": {
+        "VCC": 14,
+        "GND": 7
+      },
+      "sites": [
+        {
+          "name": "NAND1",
+          "inputs": [
+            1,
+            2
+          ],
+          "output": 3
+        },
+        {
+          "name": "NAND2",
+          "inputs": [
+            4,
+            5
+          ],
+          "output": 6
+        },
+        {
+          "name": "NAND3",
+          "inputs": [
+            9,
+            10
+          ],
+          "output": 8
+        },
+        {
+          "name": "NAND4",
+          "inputs": [
+            12,
+            13
+          ],
+          "output": 11
+        }
+      ],
+      "package": "PDIP-14",
+      "setting": "Tie unused logic inputs to a defined level; leave unused outputs open."
+    },
+    "electrical_scope": "Regulated 3.3 V within the recommended HC supply range. Check VIH/VIL, VOH/VOL at load, input slew and switching conditions in the cited sheet. A guaranteed 3.3 V path delay is not registered."
+  },
+  {
+    "part": "SN74HC02N",
+    "standard_for": [
+      "SN74LVC02A"
+    ],
+    "standard_family": "74HC",
+    "manufacturer": "Texas Instruments",
+    "allocation_only": true,
+    "source": "https://www.ti.com/lit/ds/symlink/sn74hc02.pdf",
+    "io_mv": [
+      2000,
+      6000
+    ],
+    "package": "PDIP-14",
+    "class": "fixed-function",
+    "function_description": "4 independent NOR channels",
+    "logic_sites": {
+      "fixed_truth": 1,
+      "replicate_package": true,
+      "supply_pins": {
+        "VCC": 14,
+        "GND": 7
+      },
+      "sites": [
+        {
+          "name": "NOR1",
+          "inputs": [
+            2,
+            3
+          ],
+          "output": 1
+        },
+        {
+          "name": "NOR2",
+          "inputs": [
+            5,
+            6
+          ],
+          "output": 4
+        },
+        {
+          "name": "NOR3",
+          "inputs": [
+            8,
+            9
+          ],
+          "output": 10
+        },
+        {
+          "name": "NOR4",
+          "inputs": [
+            11,
+            12
+          ],
+          "output": 13
+        }
+      ],
+      "package": "PDIP-14",
+      "setting": "Tie unused logic inputs to a defined level; leave unused outputs open."
+    },
+    "electrical_scope": "Regulated 3.3 V within the recommended HC supply range. Check VIH/VIL, VOH/VOL at load, input slew and switching conditions in the cited sheet. A guaranteed 3.3 V path delay is not registered."
+  },
+  {
+    "part": "SN74HC04N",
+    "standard_for": [
+      "SN74LVC04A",
+      "SN74LVC1G04"
+    ],
+    "standard_family": "74HC",
+    "manufacturer": "Texas Instruments",
+    "allocation_only": true,
+    "source": "https://www.ti.com/lit/ds/symlink/sn74hc04.pdf",
+    "io_mv": [
+      2000,
+      6000
+    ],
+    "package": "PDIP-14",
+    "class": "fixed-function",
+    "function_description": "6 independent NOT channels",
+    "logic_sites": {
+      "fixed_truth": 1,
+      "replicate_package": true,
+      "supply_pins": {
+        "VCC": 14,
+        "GND": 7
+      },
+      "sites": [
+        {
+          "name": "NOT1",
+          "inputs": [
+            1
+          ],
+          "output": 2
+        },
+        {
+          "name": "NOT2",
+          "inputs": [
+            3
+          ],
+          "output": 4
+        },
+        {
+          "name": "NOT3",
+          "inputs": [
+            5
+          ],
+          "output": 6
+        },
+        {
+          "name": "NOT4",
+          "inputs": [
+            9
+          ],
+          "output": 8
+        },
+        {
+          "name": "NOT5",
+          "inputs": [
+            11
+          ],
+          "output": 10
+        },
+        {
+          "name": "NOT6",
+          "inputs": [
+            13
+          ],
+          "output": 12
+        }
+      ],
+      "package": "PDIP-14",
+      "setting": "Tie unused logic inputs to a defined level; leave unused outputs open."
+    },
+    "electrical_scope": "Regulated 3.3 V within the recommended HC supply range. Check VIH/VIL, VOH/VOL at load, input slew and switching conditions in the cited sheet. A guaranteed 3.3 V path delay is not registered.",
+    "resource": {
+      "model": "inverter",
+      "idle_pins": {"GND": [3,5,9,11,13], "NC": [4,6,8,10,12]},
+      "lanes": 6,
+      "package": "PDIP-14",
+      "pins": {
+        "A": 1,
+        "Y": 2,
+        "VCC": 14,
+        "GND": 7
+      }
+    }
+  },
+  {
+    "part": "SN74HC08N",
+    "standard_for": [
+      "SN74LVC08A",
+      "SN74LVC1G08"
+    ],
+    "standard_family": "74HC",
+    "manufacturer": "Texas Instruments",
+    "allocation_only": true,
+    "source": "https://www.ti.com/lit/ds/symlink/sn74hc08.pdf",
+    "io_mv": [
+      2000,
+      6000
+    ],
+    "package": "PDIP-14",
+    "class": "fixed-function",
+    "function_description": "4 independent AND channels",
+    "logic_sites": {
+      "fixed_truth": 8,
+      "replicate_package": true,
+      "supply_pins": {
+        "VCC": 14,
+        "GND": 7
+      },
+      "sites": [
+        {
+          "name": "AND1",
+          "inputs": [
+            1,
+            2
+          ],
+          "output": 3
+        },
+        {
+          "name": "AND2",
+          "inputs": [
+            4,
+            5
+          ],
+          "output": 6
+        },
+        {
+          "name": "AND3",
+          "inputs": [
+            9,
+            10
+          ],
+          "output": 8
+        },
+        {
+          "name": "AND4",
+          "inputs": [
+            12,
+            13
+          ],
+          "output": 11
+        }
+      ],
+      "package": "PDIP-14",
+      "setting": "Tie unused logic inputs to a defined level; leave unused outputs open."
+    },
+    "electrical_scope": "Regulated 3.3 V within the recommended HC supply range. Check VIH/VIL, VOH/VOL at load, input slew and switching conditions in the cited sheet. A guaranteed 3.3 V path delay is not registered."
+  },
+  {
+    "part": "SN74HC32N",
+    "standard_for": [
+      "SN74LVC32A"
+    ],
+    "standard_family": "74HC",
+    "manufacturer": "Texas Instruments",
+    "allocation_only": true,
+    "source": "https://www.ti.com/lit/ds/symlink/sn74hc32.pdf",
+    "io_mv": [
+      2000,
+      6000
+    ],
+    "package": "PDIP-14",
+    "class": "fixed-function",
+    "function_description": "4 independent OR channels",
+    "logic_sites": {
+      "fixed_truth": 14,
+      "replicate_package": true,
+      "supply_pins": {
+        "VCC": 14,
+        "GND": 7
+      },
+      "sites": [
+        {
+          "name": "OR1",
+          "inputs": [
+            1,
+            2
+          ],
+          "output": 3
+        },
+        {
+          "name": "OR2",
+          "inputs": [
+            4,
+            5
+          ],
+          "output": 6
+        },
+        {
+          "name": "OR3",
+          "inputs": [
+            9,
+            10
+          ],
+          "output": 8
+        },
+        {
+          "name": "OR4",
+          "inputs": [
+            12,
+            13
+          ],
+          "output": 11
+        }
+      ],
+      "package": "PDIP-14",
+      "setting": "Tie unused logic inputs to a defined level; leave unused outputs open."
+    },
+    "electrical_scope": "Regulated 3.3 V within the recommended HC supply range. Check VIH/VIL, VOH/VOL at load, input slew and switching conditions in the cited sheet. A guaranteed 3.3 V path delay is not registered."
+  },
+  {
+    "part": "SN74HC86N",
+    "standard_for": [
+      "SN74LVC86A"
+    ],
+    "standard_family": "74HC",
+    "manufacturer": "Texas Instruments",
+    "allocation_only": true,
+    "source": "https://www.ti.com/lit/ds/symlink/sn74hc86.pdf",
+    "io_mv": [
+      2000,
+      6000
+    ],
+    "package": "PDIP-14",
+    "class": "fixed-function",
+    "function_description": "4 independent XOR channels",
+    "logic_sites": {
+      "fixed_truth": 6,
+      "replicate_package": true,
+      "supply_pins": {
+        "VCC": 14,
+        "GND": 7
+      },
+      "sites": [
+        {
+          "name": "XOR1",
+          "inputs": [
+            1,
+            2
+          ],
+          "output": 3
+        },
+        {
+          "name": "XOR2",
+          "inputs": [
+            4,
+            5
+          ],
+          "output": 6
+        },
+        {
+          "name": "XOR3",
+          "inputs": [
+            9,
+            10
+          ],
+          "output": 8
+        },
+        {
+          "name": "XOR4",
+          "inputs": [
+            12,
+            13
+          ],
+          "output": 11
+        }
+      ],
+      "package": "PDIP-14",
+      "setting": "Tie unused logic inputs to a defined level; leave unused outputs open."
+    },
+    "electrical_scope": "Regulated 3.3 V within the recommended HC supply range. Check VIH/VIL, VOH/VOL at load, input slew and switching conditions in the cited sheet. A guaranteed 3.3 V path delay is not registered."
+  },
+  {
+    "part": "SN74HC139N",
+    "standard_for": [
+      "SN74LVC139A"
+    ],
+    "standard_family": "74HC",
+    "manufacturer": "Texas Instruments",
+    "allocation_only": true,
+    "source": "https://www.ti.com/lit/ds/symlink/sn74hc139.pdf",
+    "io_mv": [
+      2000,
+      6000
+    ],
+    "package": "PDIP-16",
+    "class": "fixed-function",
+    "resource": {
+      "model": "active_low_decoder",
+      "pins": {
+        "VCC": 16,
+        "GND": 8,
+        "enable_n": [
+          1,
+          15
+        ],
+        "A": [
+          2,
+          14
+        ],
+        "B": [
+          3,
+          13
+        ],
+        "Y": [
+          4,
+          5,
+          6,
+          7,
+          12,
+          11,
+          10,
+          9
+        ]
+      },
+      "package": "PDIP-16",
+      "reference": "https://www.ti.com/lit/ds/symlink/sn74hc139.pdf"
+    },
+    "electrical_scope": "Regulated 3.3 V within the recommended HC supply range. Check VIH/VIL, VOH/VOL at load, input slew and switching conditions in the cited sheet. A guaranteed 3.3 V path delay is not registered."
+  },
+  {
+    "part": "SN74HC193N",
+    "standard_for": [],
+    "standard_family": "74HC",
+    "manufacturer": "Texas Instruments",
+    "allocation_only": true,
+    "source": "https://www.ti.com/lit/ds/symlink/sn74hc193.pdf",
+    "io_mv": [
+      2000,
+      6000
+    ],
+    "package": "PDIP-16",
+    "class": "fixed-function",
+    "resource": {
+      "model": "dual_clock_up_down_counter",
+      "width": 4,
+      "lanes": 1,
+      "edge": "rising",
+      "reset": "asynchronous active high",
+      "settings": "Hold the other clock high; active-low parallel load. Cascade CO_n and BO_n into the next UP and DOWN inputs.",
+      "pins": {
+        "UP": 5,
+        "DOWN": 4,
+        "CLR": 14,
+        "LOAD_n": 11,
+        "D": [
+          15,
+          1,
+          10,
+          9
+        ],
+        "Q": [
+          3,
+          2,
+          6,
+          7
+        ],
+        "CO_n": 12,
+        "BO_n": 13,
+        "VCC": 16,
+        "GND": 8
+      },
+      "package": "PDIP-16",
+      "reference": "https://www.ti.com/lit/ds/symlink/sn74hc193.pdf"
+    },
+    "electrical_scope": "Regulated 3.3 V within the recommended HC supply range. Check VIH/VIL, VOH/VOL at load, input slew and switching conditions in the cited sheet. A guaranteed 3.3 V path delay is not registered."
+  },
+  {
+    "part": "SN74HC590AN",
+    "standard_for": [],
+    "standard_family": "74HC",
+    "manufacturer": "Texas Instruments",
+    "allocation_only": true,
+    "source": "https://www.ti.com/lit/ds/symlink/sn74hc590a.pdf",
+    "io_mv": [
+      2000,
+      6000
+    ],
+    "package": "PDIP-16",
+    "class": "fixed-function",
+    "resource": {
+      "model": "counter_with_capture",
+      "width": 8,
+      "count_edge": "rising",
+      "capture_edge": "rising",
+      "counter_clear": "asynchronous active low",
+      "storage_clear": false,
+      "pins": {
+        "CCLK": 11,
+        "RCLK": 13,
+        "CCLR_n": 10,
+        "CCKEN_n": 12,
+        "OE_n": 14,
+        "RCO_n": 9,
+        "Q": [
+          15,
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7
+        ],
+        "VCC": 16,
+        "GND": 8
+      },
+      "package": "PDIP-16",
+      "reference": "https://www.ti.com/lit/ds/symlink/sn74hc590a.pdf"
+    },
+    "electrical_scope": "Regulated 3.3 V within the recommended HC supply range. Check VIH/VIL, VOH/VOL at load, input slew and switching conditions in the cited sheet. A guaranteed 3.3 V path delay is not registered."
+  },
+  {
+    "part": "CD74HC123E",
+    "standard_for": [
+      "SN74LVC1G123"
+    ],
+    "standard_family": "74HC",
+    "manufacturer": "Texas Instruments",
+    "allocation_only": true,
+    "source": "https://www.ti.com/lit/ds/symlink/cd74hc123.pdf",
+    "io_mv": [
+      2000,
+      6000
+    ],
+    "package": "PDIP-16",
+    "class": "fixed-function",
+    "function_description": "retriggerable monostable",
+    "resource": {
+      "model": "retriggerable_one_shot",
+      "lanes": 2,
+      "external_parts": [
+        "Rext",
+        "Cext"
+      ],
+      "semantics": "Retriggerable RC pulse. Hold CLR_n high, trigger on falling A with B high or rising B with A low. Pulse width and reset-trigger behavior need qualification.",
+      "pins": {
+        "A": [
+          1,
+          9
+        ],
+        "B": [
+          2,
+          10
+        ],
+        "CLR_n": [
+          3,
+          11
+        ],
+        "Q": [
+          13,
+          5
+        ],
+        "Q_n": [
+          4,
+          12
+        ],
+        "Cext": [
+          14,
+          6
+        ],
+        "Rext_Cext": [
+          15,
+          7
+        ],
+        "VCC": 16,
+        "GND": 8
+      },
+      "package": "PDIP-16",
+      "reference": "https://www.ti.com/lit/ds/symlink/cd74hc123.pdf"
+    },
+    "electrical_scope": "Regulated 3.3 V within the recommended HC supply range. Check VIH/VIL, VOH/VOL at load, input slew and switching conditions in the cited sheet. A guaranteed 3.3 V path delay is not registered."
+  },
+  {
+    "part": "CD74HC688E",
+    "standard_for": [],
+    "standard_family": "74HC",
+    "manufacturer": "Texas Instruments",
+    "allocation_only": true,
+    "source": "https://www.ti.com/lit/ds/symlink/cd74hc688.pdf",
+    "io_mv": [
+      2000,
+      6000
+    ],
+    "package": "PDIP-20",
+    "class": "fixed-function",
+    "resource": {
+      "model": "active_low_equality_comparator",
+      "width": 8,
+      "lanes": 1,
+      "semantics": "Y is low exactly when E_n is low and both words are equal.",
+      "pins": {
+        "E_n": 1,
+        "A": [
+          2,
+          4,
+          6,
+          8,
+          11,
+          13,
+          15,
+          17
+        ],
+        "B": [
+          3,
+          5,
+          7,
+          9,
+          12,
+          14,
+          16,
+          18
+        ],
+        "Y_n": 19,
+        "VCC": 20,
+        "GND": 10
+      },
+      "package": "PDIP-20",
+      "reference": "https://www.ti.com/lit/ds/symlink/cd74hc688.pdf"
+    },
+    "electrical_scope": "Regulated 3.3 V within the recommended HC supply range. Check VIH/VIL, VOH/VOL at load, input slew and switching conditions in the cited sheet. A guaranteed 3.3 V path delay is not registered."
+  },
+  {
+    "part": "SN74HC125N",
+    "standard_for": [
+      "SN74LVC1G125"
+    ],
+    "standard_family": "74HC",
+    "manufacturer": "Texas Instruments",
+    "allocation_only": true,
+    "source": "https://www.ti.com/lit/ds/symlink/sn74hc125.pdf",
+    "io_mv": [
+      2000,
+      6000
+    ],
+    "package": "PDIP-14",
+    "class": "fixed-function",
+    "resource": {
+      "model": "tristate_buffer",
+      "pins": {
+        "A": 2,
+        "OE_n": 1,
+        "Y": 3,
+        "VCC": 14,
+        "GND": 7
+      },
+      "idle_pins": {
+        "3V3": [
+          4,
+          10,
+          13
+        ],
+        "GND": [
+          5,
+          9,
+          12
+        ],
+        "NC": [
+          6,
+          8,
+          11
+        ]
+      },
+      "package": "PDIP-14",
+      "reference": "https://www.ti.com/lit/ds/symlink/sn74hc125.pdf"
+    }
+  },
+  {
+    "part": "TC74HC07AP",
+    "standard_for": [
+      "SN74LVC1G07"
+    ],
+    "standard_family": "74HC",
+    "manufacturer": "Toshiba",
+    "allocation_only": true,
+    "source": "https://toshiba.semicon-storage.com/info/TC74HC07AP_datasheet_en_20140301.pdf?did=7456&prodName=TC74HC07AP",
+    "io_mv": [
+      2000,
+      6000
+    ],
+    "package": "PDIP-14",
+    "class": "fixed-function",
+    "resource": {
+      "model": "open_drain_buffer",
+      "pins": {
+        "A": 1,
+        "Y": 2,
+        "GND": 7,
+        "VCC": 14
+      },
+      "idle_pins": {
+        "GND": [
+          3,
+          5,
+          9,
+          11,
+          13
+        ],
+        "NC": [
+          4,
+          6,
+          8,
+          10,
+          12
+        ]
+      },
+      "package": "PDIP-14",
+      "reference": "https://toshiba.semicon-storage.com/info/TC74HC07AP_datasheet_en_20140301.pdf?did=7456&prodName=TC74HC07AP"
+    }
   }
 ]
