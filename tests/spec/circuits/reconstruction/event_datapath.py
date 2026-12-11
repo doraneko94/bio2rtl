@@ -103,6 +103,12 @@ def miter(report, fault):
                 dest=f"n{det} ? {level} : ({dest})"
         checks.append(f"(({src}) == ({dest}))")
     # Combinational miter for every bit in every D word. Preserve simultaneous writes.
+    inhibit = None
+    if fault == 'simultaneous':
+        active = ["b" + str(f["classes"][c["event_class"]]) for c in rel["classes"]
+                  if len(c["required_detectors"]) > 1]
+        assert active, "fixture must have a class with concurrent detector outputs"
+        inhibit = emit("coincident", " || ".join(active))
     for k,s in regs.items():
         reg=f['registers'][k]
         mask=rel['initialization']['gpio_mask_constant'] if s['kind']=='GPIO' else (1<<s['width'])-1
@@ -115,6 +121,8 @@ def miter(report, fault):
         actual="q_"+k
         for j,u in enumerate(reg['writes']):
             guard="0" if fault=='missing-condition' and k=='G_DATA' and j==0 else f"b{u['enable']}"
+            if inhibit:
+                guard = f"({guard} && !{inhibit})"
             actual=emit(f"n_{k}_{j}",f"{guard} ? w{u['data']} : {actual}",32)
         emit("d_"+k,f"({actual} & 32'h{mask:08x})",32)
         checks.append(f"(d_{k} == ({ref_value} & 32'h{mask:08x}))")
@@ -165,7 +173,7 @@ if __name__=='__main__':
     p=argparse.ArgumentParser(description=__doc__)
     for arg in ('folder','yosys'):
         p.add_argument(arg,type=Path)
-    p.add_argument('--fault',choices=['old-state','missing-condition','event-order','active-high','inverted-enable'])
+    p.add_argument('--fault',choices=['old-state','missing-condition','event-order','simultaneous','active-high','inverted-enable'])
     a=p.parse_args()
     folder=a.folder.resolve()
     text=miter(json.loads((folder/'report.json').read_bytes()),a.fault)

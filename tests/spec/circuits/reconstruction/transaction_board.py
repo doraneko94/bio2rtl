@@ -8,7 +8,9 @@ import sys
 sys.path.insert(0,str(Path(__file__).resolve().parents[2]/'production'))
 from packages import miter
 
-def run(folder, compiler, runtime, library):
+def run(folder, compiler, runtime, library, half_ns, rated_only=False):
+    if half_ns <= 0:
+        raise ValueError("Sample clock half-period must be positive")
     r=json.loads((folder/'report.json').read_bytes())
     board,=[c for c in r['allocation']['configurations'] if c.get('event_bank')]
     rtl=miter(board['assignments'],False,0,physical_ports=True)
@@ -25,10 +27,11 @@ endmodule
     path=folder/'bus-board.v'
     path.write_text(rtl)
     tb=Path(__file__).resolve().parents[3]/'deploy/i2c_tb.sv'
-    code=folder/'bus-bench'
-    subprocess.run([compiler,*(['-B',library] if library else []),'-g2012','-s','testbench','-o',code,path,tb],check=True)
+    suffix = '-rated' if rated_only else ''
+    code=folder/f'bus-bench-{half_ns}ns{suffix}'
+    subprocess.run([compiler,*(['-B',library] if library else []),f'-DBOARD_CLOCK_HALF_NS={half_ns}',*(['-DRATED_BUS_ONLY'] if rated_only else []),'-g2012','-s','testbench','-o',code,path,tb],check=True)
     p=subprocess.run([runtime,code],stdout=subprocess.PIPE,stderr=subprocess.STDOUT)
-    (folder/'bus-bench.log').write_bytes(p.stdout)
+    (folder/(code.name+'.log')).write_bytes(p.stdout)
     print(p.stdout.decode(),end='')
     return p.returncode
 
@@ -38,5 +41,7 @@ if __name__=='__main__':
     p.add_argument('--iverilog',default='iverilog')
     p.add_argument('--vvp',default='vvp')
     p.add_argument('--ivl-library',type=Path)
+    p.add_argument('--sample-half-period-ns',type=int,default=20,help='Ideal digital sample clock; independent of the installed oscillator')
+    p.add_argument('--rated-only',action='store_true',help='Start with a clocked reset and only exercise the 100/400 kHz profiles')
     a=p.parse_args()
-    sys.exit(run(a.folder,a.iverilog,a.vvp,a.ivl_library))
+    sys.exit(run(a.folder,a.iverilog,a.vvp,a.ivl_library,a.sample_half_period_ns,a.rated_only))

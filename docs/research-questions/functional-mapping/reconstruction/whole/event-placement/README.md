@@ -1,5 +1,7 @@
 # Qualified-event controllers and partitioned IC placement
 
+The subsequent study places and proves the complete common-clock divider and expander banks, including their numbered pad drivers. [Clocked boards, timing conditions and proofs](clocked/README.md)
+
 Run `bio2rtl spec program.dis` to get the functional circuit, numbered package assignments, and verification scope in HTML, JSON and SVG. The normal CLI runs offline. The development checks below use Yosys to check the rendered design's source data. [Frozen corpus measurements and per-input results](evaluation.json)
 
 ## Event-controlled circuits

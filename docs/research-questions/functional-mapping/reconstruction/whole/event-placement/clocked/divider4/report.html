@@ -1,0 +1,2631 @@
+<!doctype html><html lang=en><meta charset=utf-8><meta name=viewport content='width=device-width,initial-scale=1'><title>BIO functional architecture</title><style>body{font:16px/1.45 system-ui;color:#193d38;max-width:76rem;padding:1.5rem;margin:auto}h2{border-top:2px solid #567870;padding-top:1rem}table{border-collapse:collapse;width:100%}td,th{border-bottom:1px solid #d1deda;padding:.4rem;text-align:left;vertical-align:top}th{background:#eef4f1}svg{max-width:100%;height:auto}pre{font:12px/1.4 monospace;white-space:pre-wrap;overflow-wrap:anywhere}details{margin:.4rem 0}summary{cursor:pointer}main{min-width:0}</style><main><h1>BIO functional architecture</h1><h2>Functional architecture</h2><details><summary>Qualified-event transitions</summary><p>3 event classes, 3 state words, 4 guarded writes. Unwritten words hold their previous value. The JSON report includes each guard and update expression.</p><pre>[
+  {
+    &quot;edge&quot;: &quot;FALL&quot;,
+    &quot;event_id&quot;: &quot;HEVT001&quot;,
+    &quot;input_bit&quot;: 16,
+    &quot;kind&quot;: &quot;QUALIFIED_INPUT_EDGE&quot;,
+    &quot;qualifiers&quot;: [],
+    &quot;software_source_removed&quot;: true
+  },
+  {
+    &quot;edge&quot;: &quot;RISE&quot;,
+    &quot;event_id&quot;: &quot;HEVT002&quot;,
+    &quot;input_bit&quot;: 16,
+    &quot;kind&quot;: &quot;QUALIFIED_INPUT_EDGE&quot;,
+    &quot;qualifiers&quot;: [],
+    &quot;software_source_removed&quot;: true
+  }
+]</pre></details><p>Guard IDs address the shared decision graph. Data IDs address word operations on old state. Simultaneous transfers commit together.</p><details><summary>Controller equations, data ports and pad drivers</summary><pre>{
+  &quot;activation&quot;: &quot;source startup_run_predicates&quot;,
+  &quot;classes&quot;: {
+    &quot;EVENT_FREE&quot;: 9,
+    &quot;HEVT001&quot;: 10,
+    &quot;HEVT002&quot;: 11
+  },
+  &quot;clock&quot;: &quot;qualified scheduler step&quot;,
+  &quot;cycle_equivalence&quot;: &quot;UNKNOWN&quot;,
+  &quot;decisions&quot;: {
+    &quot;10&quot;: [
+      &quot;HEVT001&quot;,
+      0,
+      8
+    ],
+    &quot;11&quot;: [
+      &quot;HEVT001&quot;,
+      3,
+      0
+    ],
+    &quot;12&quot;: [
+      &quot;B001&quot;,
+      1,
+      0
+    ],
+    &quot;16&quot;: [
+      &quot;B000&quot;,
+      12,
+      0
+    ],
+    &quot;17&quot;: [
+      &quot;HEVT002&quot;,
+      0,
+      16
+    ],
+    &quot;18&quot;: [
+      &quot;HEVT001&quot;,
+      17,
+      0
+    ],
+    &quot;19&quot;: [
+      &quot;B002&quot;,
+      1,
+      0
+    ],
+    &quot;20&quot;: [
+      &quot;B001&quot;,
+      19,
+      0
+    ],
+    &quot;21&quot;: [
+      &quot;B000&quot;,
+      20,
+      0
+    ],
+    &quot;22&quot;: [
+      &quot;HEVT002&quot;,
+      0,
+      21
+    ],
+    &quot;23&quot;: [
+      &quot;HEVT001&quot;,
+      22,
+      0
+    ],
+    &quot;28&quot;: [
+      &quot;B001&quot;,
+      6,
+      0
+    ],
+    &quot;29&quot;: [
+      &quot;B000&quot;,
+      28,
+      0
+    ],
+    &quot;3&quot;: [
+      &quot;HEVT002&quot;,
+      0,
+      1
+    ],
+    &quot;30&quot;: [
+      &quot;HEVT002&quot;,
+      0,
+      29
+    ],
+    &quot;31&quot;: [
+      &quot;HEVT001&quot;,
+      30,
+      0
+    ],
+    &quot;6&quot;: [
+      &quot;B002&quot;,
+      0,
+      1
+    ],
+    &quot;8&quot;: [
+      &quot;HEVT002&quot;,
+      1,
+      0
+    ],
+    &quot;9&quot;: [
+      &quot;HEVT001&quot;,
+      8,
+      0
+    ]
+  },
+  &quot;false&quot;: 0,
+  &quot;hardware&quot;: &quot;NOT_TESTED&quot;,
+  &quot;predicates&quot;: {
+    &quot;B000&quot;: 4,
+    &quot;B001&quot;: 6,
+    &quot;B002&quot;: 13
+  },
+  &quot;publication&quot;: {
+    &quot;data&quot;: &quot;G_DATA.Q&quot;,
+    &quot;drive&quot;: &quot;enable ? data : Z&quot;,
+    &quot;enable&quot;: &quot;G_DIR.Q&quot;,
+    &quot;order&quot;: &quot;settled after the parallel commit&quot;,
+    &quot;sense&quot;: &quot;GPIO_INPUT&quot;
+  },
+  &quot;registers&quot;: {
+    &quot;G_DATA&quot;: {
+      &quot;constant_control_candidate&quot;: false,
+      &quot;default&quot;: &quot;old Q&quot;,
+      &quot;feedback_operators&quot;: {},
+      &quot;mask&quot;: 4294967295,
+      &quot;predicates_reading_q&quot;: [],
+      &quot;reset&quot;: [
+        &quot;CONST&quot;,
+        0
+      ],
+      &quot;width&quot;: 32,
+      &quot;writes&quot;: [
+        {
+          &quot;data&quot;: 16,
+          &quot;enable&quot;: 23
+        },
+        {
+          &quot;data&quot;: 18,
+          &quot;enable&quot;: 31
+        }
+      ]
+    },
+    &quot;G_DIR&quot;: {
+      &quot;constant_control_candidate&quot;: false,
+      &quot;default&quot;: &quot;old Q&quot;,
+      &quot;feedback_operators&quot;: {},
+      &quot;mask&quot;: 4294967295,
+      &quot;predicates_reading_q&quot;: [],
+      &quot;reset&quot;: [
+        &quot;CONST&quot;,
+        262144
+      ],
+      &quot;width&quot;: 32,
+      &quot;writes&quot;: []
+    },
+    &quot;S00&quot;: {
+      &quot;constant_control_candidate&quot;: false,
+      &quot;default&quot;: &quot;old Q&quot;,
+      &quot;feedback_operators&quot;: {
+        &quot;9&quot;: &quot;increment old state&quot;
+      },
+      &quot;mask&quot;: 4294967295,
+      &quot;predicates_reading_q&quot;: [
+        &quot;B002&quot;
+      ],
+      &quot;reset&quot;: [
+        &quot;CONST&quot;,
+        0
+      ],
+      &quot;width&quot;: 32,
+      &quot;writes&quot;: [
+        {
+          &quot;data&quot;: 11,
+          &quot;enable&quot;: 18
+        }
+      ]
+    }
+  },
+  &quot;scheduler_circuit&quot;: {
+    &quot;bank&quot;: {
+      &quot;H00&quot;: {
+        &quot;reset&quot;: [
+          &quot;CONST&quot;,
+          0
+        ],
+        &quot;update&quot;: {
+          &quot;capture_bit&quot;: 16
+        }
+      }
+    },
+    &quot;detect&quot;: {
+      &quot;HEVT001&quot;: {
+        &quot;after&quot;: 0,
+        &quot;before&quot;: 1,
+        &quot;history&quot;: &quot;H00&quot;,
+        &quot;input_bit&quot;: 16,
+        &quot;qualify&quot;: []
+      },
+      &quot;HEVT002&quot;: {
+        &quot;after&quot;: 1,
+        &quot;before&quot;: 0,
+        &quot;history&quot;: &quot;H00&quot;,
+        &quot;input_bit&quot;: 16,
+        &quot;qualify&quot;: []
+      }
+    }
+  },
+  &quot;scope&quot;: &quot;One qualified event after activation. Scheduler and architectural banks read old state. All enabled D inputs commit together. Startup progress, pin skew and external bus resolution are separate.&quot;,
+  &quot;source_checks&quot;: {
+    &quot;event_free_architectural_changes&quot;: 0,
+    &quot;forbidden_identity_counts&quot;: {
+      &quot;BB_identity&quot;: 0,
+      &quot;GPIO_SAMPLE&quot;: 0,
+      &quot;GPIO_VALUE&quot;: 0,
+      &quot;NORMALIZATION_RESIDUAL&quot;: 0,
+      &quot;UNRESOLVED_VALUE_MUX&quot;: 0,
+      &quot;edge_&quot;: 0,
+      &quot;reach_&quot;: 0
+    },
+    &quot;relation_checks&quot;: 12,
+    &quot;relation_conflicts&quot;: 0,
+    &quot;relation_misses&quot;: 0,
+    &quot;scheduler_relation_checks&quot;: 4,
+    &quot;scheduler_relation_failures&quot;: 0,
+    &quot;scheduler_unsatisfied_rows&quot;: 0,
+    &quot;semantic_pass&quot;: true,
+    &quot;source_transitions&quot;: 4,
+    &quot;structural_pass&quot;: true
+  },
+  &quot;true&quot;: 1,
+  &quot;words&quot;: [
+    [
+      &quot;GPIO_INPUT&quot;
+    ],
+    [
+      &quot;CONST&quot;,
+      65536
+    ],
+    [
+      &quot;OP&quot;,
+      &quot;AND&quot;,
+      [
+        0,
+        1
+      ]
+    ],
+    [
+      &quot;CONST&quot;,
+      0
+    ],
+    [
+      &quot;EQ&quot;,
+      2,
+      3
+    ],
+    [
+      &quot;SCHED_REG&quot;,
+      &quot;H00&quot;
+    ],
+    [
+      &quot;EQ&quot;,
+      2,
+      5
+    ],
+    [
+      &quot;REG&quot;,
+      &quot;S00&quot;
+    ],
+    [
+      &quot;CONST&quot;,
+      1
+    ],
+    [
+      &quot;OP&quot;,
+      &quot;ADD&quot;,
+      [
+        7,
+        8
+      ]
+    ],
+    [
+      &quot;CONST&quot;,
+      3
+    ],
+    [
+      &quot;OP&quot;,
+      &quot;AND&quot;,
+      [
+        9,
+        10
+      ]
+    ],
+    [
+      &quot;CONST&quot;,
+      2
+    ],
+    [
+      &quot;ULT&quot;,
+      11,
+      12
+    ],
+    [
+      &quot;REG&quot;,
+      &quot;G_DATA&quot;
+    ],
+    [
+      &quot;CONST&quot;,
+      4294705151
+    ],
+    [
+      &quot;OP&quot;,
+      &quot;AND&quot;,
+      [
+        14,
+        15
+      ]
+    ],
+    [
+      &quot;CONST&quot;,
+      262144
+    ],
+    [
+      &quot;OP&quot;,
+      &quot;OR&quot;,
+      [
+        14,
+        17
+      ]
+    ]
+  ]
+}{
+  &quot;hardware&quot;: &quot;NOT_TESTED&quot;,
+  &quot;pads&quot;: [
+    {
+      &quot;bit&quot;: 0,
+      &quot;driver&quot;: &quot;input only&quot;,
+      &quot;fixed_data&quot;: false,
+      &quot;fixed_enable&quot;: false,
+      &quot;packages&quot;: [],
+      &quot;sense&quot;: &quot;GPIO0&quot;
+    },
+    {
+      &quot;bit&quot;: 1,
+      &quot;driver&quot;: &quot;input only&quot;,
+      &quot;fixed_data&quot;: false,
+      &quot;fixed_enable&quot;: false,
+      &quot;packages&quot;: [],
+      &quot;sense&quot;: &quot;GPIO1&quot;
+    },
+    {
+      &quot;bit&quot;: 2,
+      &quot;driver&quot;: &quot;input only&quot;,
+      &quot;fixed_data&quot;: false,
+      &quot;fixed_enable&quot;: false,
+      &quot;packages&quot;: [],
+      &quot;sense&quot;: &quot;GPIO2&quot;
+    },
+    {
+      &quot;bit&quot;: 3,
+      &quot;driver&quot;: &quot;input only&quot;,
+      &quot;fixed_data&quot;: false,
+      &quot;fixed_enable&quot;: false,
+      &quot;packages&quot;: [],
+      &quot;sense&quot;: &quot;GPIO3&quot;
+    },
+    {
+      &quot;bit&quot;: 4,
+      &quot;driver&quot;: &quot;input only&quot;,
+      &quot;fixed_data&quot;: false,
+      &quot;fixed_enable&quot;: false,
+      &quot;packages&quot;: [],
+      &quot;sense&quot;: &quot;GPIO4&quot;
+    },
+    {
+      &quot;bit&quot;: 5,
+      &quot;driver&quot;: &quot;input only&quot;,
+      &quot;fixed_data&quot;: false,
+      &quot;fixed_enable&quot;: false,
+      &quot;packages&quot;: [],
+      &quot;sense&quot;: &quot;GPIO5&quot;
+    },
+    {
+      &quot;bit&quot;: 6,
+      &quot;driver&quot;: &quot;input only&quot;,
+      &quot;fixed_data&quot;: false,
+      &quot;fixed_enable&quot;: false,
+      &quot;packages&quot;: [],
+      &quot;sense&quot;: &quot;GPIO6&quot;
+    },
+    {
+      &quot;bit&quot;: 7,
+      &quot;driver&quot;: &quot;input only&quot;,
+      &quot;fixed_data&quot;: false,
+      &quot;fixed_enable&quot;: false,
+      &quot;packages&quot;: [],
+      &quot;sense&quot;: &quot;GPIO7&quot;
+    },
+    {
+      &quot;bit&quot;: 8,
+      &quot;driver&quot;: &quot;input only&quot;,
+      &quot;fixed_data&quot;: false,
+      &quot;fixed_enable&quot;: false,
+      &quot;packages&quot;: [],
+      &quot;sense&quot;: &quot;GPIO8&quot;
+    },
+    {
+      &quot;bit&quot;: 9,
+      &quot;driver&quot;: &quot;input only&quot;,
+      &quot;fixed_data&quot;: false,
+      &quot;fixed_enable&quot;: false,
+      &quot;packages&quot;: [],
+      &quot;sense&quot;: &quot;GPIO9&quot;
+    },
+    {
+      &quot;bit&quot;: 10,
+      &quot;driver&quot;: &quot;input only&quot;,
+      &quot;fixed_data&quot;: false,
+      &quot;fixed_enable&quot;: false,
+      &quot;packages&quot;: [],
+      &quot;sense&quot;: &quot;GPIO10&quot;
+    },
+    {
+      &quot;bit&quot;: 11,
+      &quot;driver&quot;: &quot;input only&quot;,
+      &quot;fixed_data&quot;: false,
+      &quot;fixed_enable&quot;: false,
+      &quot;packages&quot;: [],
+      &quot;sense&quot;: &quot;GPIO11&quot;
+    },
+    {
+      &quot;bit&quot;: 12,
+      &quot;driver&quot;: &quot;input only&quot;,
+      &quot;fixed_data&quot;: false,
+      &quot;fixed_enable&quot;: false,
+      &quot;packages&quot;: [],
+      &quot;sense&quot;: &quot;GPIO12&quot;
+    },
+    {
+      &quot;bit&quot;: 13,
+      &quot;driver&quot;: &quot;input only&quot;,
+      &quot;fixed_data&quot;: false,
+      &quot;fixed_enable&quot;: false,
+      &quot;packages&quot;: [],
+      &quot;sense&quot;: &quot;GPIO13&quot;
+    },
+    {
+      &quot;bit&quot;: 14,
+      &quot;driver&quot;: &quot;input only&quot;,
+      &quot;fixed_data&quot;: false,
+      &quot;fixed_enable&quot;: false,
+      &quot;packages&quot;: [],
+      &quot;sense&quot;: &quot;GPIO14&quot;
+    },
+    {
+      &quot;bit&quot;: 15,
+      &quot;driver&quot;: &quot;input only&quot;,
+      &quot;fixed_data&quot;: false,
+      &quot;fixed_enable&quot;: false,
+      &quot;packages&quot;: [],
+      &quot;sense&quot;: &quot;GPIO15&quot;
+    },
+    {
+      &quot;bit&quot;: 16,
+      &quot;driver&quot;: &quot;input only&quot;,
+      &quot;fixed_data&quot;: false,
+      &quot;fixed_enable&quot;: false,
+      &quot;packages&quot;: [],
+      &quot;sense&quot;: &quot;GPIO16&quot;
+    },
+    {
+      &quot;bit&quot;: 17,
+      &quot;driver&quot;: &quot;input only&quot;,
+      &quot;fixed_data&quot;: false,
+      &quot;fixed_enable&quot;: false,
+      &quot;packages&quot;: [],
+      &quot;sense&quot;: &quot;GPIO17&quot;
+    },
+    {
+      &quot;bit&quot;: 18,
+      &quot;driver&quot;: &quot;three state&quot;,
+      &quot;fixed_data&quot;: null,
+      &quot;fixed_enable&quot;: true,
+      &quot;packages&quot;: [
+        {
+          &quot;package&quot;: &quot;DBV&quot;,
+          &quot;part&quot;: &quot;SN74LVC1G125&quot;,
+          &quot;pins&quot;: {
+            &quot;1&quot;: &quot;GND&quot;,
+            &quot;2&quot;: &quot;G_DATA.Q[18]&quot;,
+            &quot;3&quot;: &quot;GND&quot;,
+            &quot;4&quot;: &quot;GPIO18&quot;,
+            &quot;5&quot;: &quot;3V3&quot;
+          },
+          &quot;unit&quot;: &quot;pad18_0&quot;
+        }
+      ],
+      &quot;sense&quot;: &quot;GPIO18&quot;
+    },
+    {
+      &quot;bit&quot;: 19,
+      &quot;driver&quot;: &quot;input only&quot;,
+      &quot;fixed_data&quot;: false,
+      &quot;fixed_enable&quot;: false,
+      &quot;packages&quot;: [],
+      &quot;sense&quot;: &quot;GPIO19&quot;
+    },
+    {
+      &quot;bit&quot;: 20,
+      &quot;driver&quot;: &quot;input only&quot;,
+      &quot;fixed_data&quot;: false,
+      &quot;fixed_enable&quot;: false,
+      &quot;packages&quot;: [],
+      &quot;sense&quot;: &quot;GPIO20&quot;
+    },
+    {
+      &quot;bit&quot;: 21,
+      &quot;driver&quot;: &quot;input only&quot;,
+      &quot;fixed_data&quot;: false,
+      &quot;fixed_enable&quot;: false,
+      &quot;packages&quot;: [],
+      &quot;sense&quot;: &quot;GPIO21&quot;
+    },
+    {
+      &quot;bit&quot;: 22,
+      &quot;driver&quot;: &quot;input only&quot;,
+      &quot;fixed_data&quot;: false,
+      &quot;fixed_enable&quot;: false,
+      &quot;packages&quot;: [],
+      &quot;sense&quot;: &quot;GPIO22&quot;
+    },
+    {
+      &quot;bit&quot;: 23,
+      &quot;driver&quot;: &quot;input only&quot;,
+      &quot;fixed_data&quot;: false,
+      &quot;fixed_enable&quot;: false,
+      &quot;packages&quot;: [],
+      &quot;sense&quot;: &quot;GPIO23&quot;
+    },
+    {
+      &quot;bit&quot;: 24,
+      &quot;driver&quot;: &quot;input only&quot;,
+      &quot;fixed_data&quot;: false,
+      &quot;fixed_enable&quot;: false,
+      &quot;packages&quot;: [],
+      &quot;sense&quot;: &quot;GPIO24&quot;
+    },
+    {
+      &quot;bit&quot;: 25,
+      &quot;driver&quot;: &quot;input only&quot;,
+      &quot;fixed_data&quot;: false,
+      &quot;fixed_enable&quot;: false,
+      &quot;packages&quot;: [],
+      &quot;sense&quot;: &quot;GPIO25&quot;
+    },
+    {
+      &quot;bit&quot;: 26,
+      &quot;driver&quot;: &quot;input only&quot;,
+      &quot;fixed_data&quot;: false,
+      &quot;fixed_enable&quot;: false,
+      &quot;packages&quot;: [],
+      &quot;sense&quot;: &quot;GPIO26&quot;
+    },
+    {
+      &quot;bit&quot;: 27,
+      &quot;driver&quot;: &quot;input only&quot;,
+      &quot;fixed_data&quot;: false,
+      &quot;fixed_enable&quot;: false,
+      &quot;packages&quot;: [],
+      &quot;sense&quot;: &quot;GPIO27&quot;
+    },
+    {
+      &quot;bit&quot;: 28,
+      &quot;driver&quot;: &quot;input only&quot;,
+      &quot;fixed_data&quot;: false,
+      &quot;fixed_enable&quot;: false,
+      &quot;packages&quot;: [],
+      &quot;sense&quot;: &quot;GPIO28&quot;
+    },
+    {
+      &quot;bit&quot;: 29,
+      &quot;driver&quot;: &quot;input only&quot;,
+      &quot;fixed_data&quot;: false,
+      &quot;fixed_enable&quot;: false,
+      &quot;packages&quot;: [],
+      &quot;sense&quot;: &quot;GPIO29&quot;
+    },
+    {
+      &quot;bit&quot;: 30,
+      &quot;driver&quot;: &quot;input only&quot;,
+      &quot;fixed_data&quot;: false,
+      &quot;fixed_enable&quot;: false,
+      &quot;packages&quot;: [],
+      &quot;sense&quot;: &quot;GPIO30&quot;
+    },
+    {
+      &quot;bit&quot;: 31,
+      &quot;driver&quot;: &quot;input only&quot;,
+      &quot;fixed_data&quot;: false,
+      &quot;fixed_enable&quot;: false,
+      &quot;packages&quot;: [],
+      &quot;sense&quot;: &quot;GPIO31&quot;
+    }
+  ],
+  &quot;pullup&quot;: &quot;Open-drain buses require an external pull-up for a passive high. Size it for the bus load and sink current.&quot;,
+  &quot;scope&quot;: &quot;Settled pad interface only. Source Q banks and scheduler control remain external to this placement.&quot;,
+  &quot;timing&quot;: &quot;UNKNOWN&quot;
+}</pre></details><p>Recovered digital event relation · <a href='architecture.svg'>Standalone SVG</a>. Repeated IDs identify shared circuits. Dashed lines carry control, events or initialization. The update clock belongs to the indicated domain.</p><svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 970 588'><title>Functional circuit and qualified-event transfers</title><desc>Common-clock event controller and registered GPIO: CD74HC283 × 1, CD74HC85 × 1, LTC6900 × 1, MCP100T-300I/TT × 1, SN74LV157A × 5, SN74LV273A × 1, SN74LVC04A × 1, SN74LVC08A × 2, SN74LVC1G125 × 1, SN74LVC32A × 1. Numbered pin diagrams and residual connections are in report.html.</desc><svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 970 220' width='970' height='220' role='img' font-family='system-ui,sans-serif'><title>Functional circuit and directed signal nets</title><defs><marker id='wire-arrow' viewBox='0 0 8 8' refX='7' refY='4' markerWidth='6' markerHeight='6' orient='auto'><path d='M0 0L8 4L0 8' fill='#365b60'/></marker></defs><rect width='100%' height='100%' fill='white'/><text x='24' y='24' font-size='14'>Solid: data and outputs · Dashed: events and guards · Dotted: initialization</text><path class='signal' data-source='GPIO16' data-target='F1' d='M233 99C281 99 287 99 335 99' fill='none' stroke='#375989' stroke-dasharray='5 3' marker-end='url(#wire-arrow)'><title>GPIO16.level → F1.rising · 1 bits · input</title></path><path class='signal' data-source='F1' data-target='GPIO18' d='M533 99C581 99 587 99 635 99' fill='none' stroke='#1a7163' stroke-dasharray='none' marker-end='url(#wire-arrow)'><title>F1.out[0] → GPIO18.output · 1 bits · output</title></path><g data-node='F1'><title>divider · unknownb · edge rising · divide by 4</title><rect x='335' y='55' width='198' height='88' rx='7' fill='#edf4f2' stroke='#557e76'/><text x='344' y='74' font-size='13'>F1</text><text x='344' y='98' font-weight='bold' font-size='15'>divider</text><text x='344' y='122' font-size='11'>unknownb · edge rising · divid…</text></g><g data-node='GPIO16'><title>GPIO · 1b · </title><rect x='35' y='55' width='198' height='88' rx='7' fill='#edf4f2' stroke='#557e76'/><text x='44' y='74' font-size='13'>GPIO16</text><text x='44' y='98' font-weight='bold' font-size='15'>GPIO</text><text x='44' y='122' font-size='11'>1b · </text></g><g data-node='GPIO18'><title>GPIO · 1b · </title><rect x='635' y='55' width='198' height='88' rx='7' fill='#edf4f2' stroke='#557e76'/><text x='644' y='74' font-size='13'>GPIO18</text><text x='644' y='98' font-weight='bold' font-size='15'>GPIO</text><text x='644' y='122' font-size='11'>1b · </text></g></svg><svg y='220' xmlns='http://www.w3.org/2000/svg' width='920' height='368' viewBox='0 0 920 368' font-family='system-ui' font-size='13' role='img'><title>Qualified-event controller and datapath</title><rect width='100%' height='100%' fill='white'/><g fill='#193d38'><text x='12' y='22' font-size='17'>Qualified-event controller and datapath</text><text x='12' y='49'>Event / predicate decision outputs</text><text x='310' y='49'>Word data sources</text><text x='602' y='49'>Parallel state bank</text><g><title>G_DATA enables [23, 31], data words [16, 18]; default holds Q</title><path d='M187 77h85 M470 77h108' fill='none' stroke='#278376'/><text x='12' y='77'>g: 23, 31</text><text x='314' y='77'>d: 16, 18</text><text x='600' y='77'>G_DATA [32] · state → pad data</text></g><g><title>G_DIR enables [], data words []; default holds Q</title><path d='M187 115h85 M470 115h108' fill='none' stroke='#278376'/><text x='12' y='115'>g: hold</text><text x='314' y='115'>d: </text><text x='600' y='115'>G_DIR [32] · state → pad enable</text></g><g><title>S00 enables [18], data words [11]; default holds Q</title><path d='M187 153h85 M470 153h108' fill='none' stroke='#278376'/><text x='12' y='153'>g: 18</text><text x='314' y='153'>d: 11</text><text x='600' y='153'>S00 [32] · state</text></g><text x='12' y='210' font-weight='bold'>Event inputs and history</text><text x='12' y='234'>HEVT001 = (H00 = 1) and (GPIO16 = 0)</text><text x='12' y='258'>HEVT002 = (H00 = 0) and (GPIO16 = 1)</text><text x='12' y='284' font-weight='bold'>Settled outputs after the parallel state update</text><text x='12' y='308'>G_DIR.Q[18], G_DATA.Q[18] → SN74LVC1G125 → GPIO18 · three state</text><text x='12' y='335'>Common rising sample clock · 15 packages · 4 variable state bits · 9 combinational levels · physical timing UNKNOWN</text></g></svg></svg><details><summary>Expand F1 · event recurrence</summary><svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1270 386' width='1270' height='386' role='img' font-family='system-ui,sans-serif'><title>Functional circuit and directed signal nets</title><defs><marker id='wire-arrow' viewBox='0 0 8 8' refX='7' refY='4' markerWidth='6' markerHeight='6' orient='auto'><path d='M0 0L8 4L0 8' fill='#365b60'/></marker></defs><rect width='100%' height='100%' fill='white'/><text x='24' y='24' font-size='14'>Solid: data and outputs · Dashed: events and guards · Dotted: initialization</text><path class='signal' data-source='GPIO16' data-target='phase' d='M233 99C281 99 287 244 335 244' fill='none' stroke='#375989' stroke-dasharray='5 3' marker-end='url(#wire-arrow)'><title>GPIO16.level → phase.rising · 1 bits · event</title></path><path class='signal' data-source='phase' data-target='decode' d='M533 244C581 244 587 87 635 87' fill='none' stroke='#1a7163' stroke-dasharray='none' marker-end='url(#wire-arrow)'><title>phase.Q → decode.phase · 2 bits · data</title></path><path class='signal' data-source='GPIO16' data-target='active' d='M233 99C281 99 287 99 335 99' fill='none' stroke='#375989' stroke-dasharray='5 3' marker-end='url(#wire-arrow)'><title>GPIO16.level → active.set on edge · 1 bits · event</title></path><path class='signal' data-source='active' data-target='decode' d='M533 99C581 99 587 110 635 110' fill='none' stroke='#375989' stroke-dasharray='5 3' marker-end='url(#wire-arrow)'><title>active.Q → decode.use reset output until first edge · 1 bits · control</title></path><path class='signal' data-source='decode' data-target='GPIO18' d='M833 99C881 99 887 99 935 99' fill='none' stroke='#1a7163' stroke-dasharray='none' marker-end='url(#wire-arrow)'><title>decode.value → GPIO18.drive · 1 bits · output</title></path><g data-node='GPIO16'><title>GPIO · 1b · </title><rect x='35' y='55' width='198' height='88' rx='7' fill='#edf4f2' stroke='#557e76'/><text x='44' y='74' font-size='13'>GPIO16</text><text x='44' y='98' font-weight='bold' font-size='15'>GPIO</text><text x='44' y='122' font-size='11'>1b · </text></g><g data-node='GPIO18'><title>GPIO · 1b · </title><rect x='935' y='55' width='198' height='88' rx='7' fill='#edf4f2' stroke='#557e76'/><text x='944' y='74' font-size='13'>GPIO18</text><text x='944' y='98' font-weight='bold' font-size='15'>GPIO</text><text x='944' y='122' font-size='11'>1b · </text></g><g data-node='active'><title>first edge seen · 1b · edge rising</title><rect x='335' y='55' width='198' height='88' rx='7' fill='#edf4f2' stroke='#557e76'/><text x='344' y='74' font-size='13'>active</text><text x='344' y='98' font-weight='bold' font-size='15'>first edge seen</text><text x='344' y='122' font-size='11'>1b · edge rising</text></g><g data-node='decode'><title>phase decoder · 1b · </title><rect x='635' y='55' width='198' height='88' rx='7' fill='#edf4f2' stroke='#557e76'/><text x='644' y='74' font-size='13'>decode</text><text x='644' y='98' font-weight='bold' font-size='15'>phase decoder</text><text x='644' y='122' font-size='11'>1b · </text></g><g data-node='phase'><title>modulo counter · 2b · edge rising · modulus 4</title><rect x='335' y='200' width='198' height='88' rx='7' fill='#edf4f2' stroke='#557e76'/><text x='344' y='219' font-size='13'>phase</text><text x='344' y='243' font-weight='bold' font-size='15'>modulo counter</text><text x='344' y='267' font-size='11'>2b · edge rising · modulus 4</text></g></svg></details><h2>Functional requirements</h2><p>Each ID identifies one instance in its view. Counts at different levels overlap. Circuit timebase and publication order:</p><pre>null</pre><details><summary>Recognized functions and external signals · 3 nodes</summary><table><tr><th>Instance</th><th>Bits</th><th>Timing and state</th><th>Input ports and sources</th><th>Output ports and sinks</th></tr><tr data-instance="F1"><td>F1<br>divider</td><td>unknown</td><td>edge rising · divide by 4<details><summary>State and source</summary><pre>{
+  &quot;edge&quot;: &quot;rising&quot;,
+  &quot;evidence&quot;: {
+    &quot;clock_gpio&quot;: 16,
+    &quot;family&quot;: &quot;edge-sequence&quot;,
+    &quot;high_edges_per_period&quot;: 2,
+    &quot;method&quot;: &quot;event IR state recurrence&quot;,
+    &quot;output_gpio&quot;: 18,
+    &quot;period_edges&quot;: 4,
+    &quot;properties&quot;: {
+      &quot;active_edge&quot;: &quot;rising&quot;,
+      &quot;cycle&quot;: &quot;1001&quot;,
+      &quot;divide_by&quot;: 4,
+      &quot;high_fraction&quot;: &quot;1/2&quot;,
+      &quot;prefix&quot;: &quot;&quot;,
+      &quot;reset_output&quot;: 0
+    },
+    &quot;scope&quot;: &quot;Reset with clock low. One digital input, one continuously driven output. Full IR state repeats at the same clock phase; holding either input level is a fixed point.&quot;,
+    &quot;visited_states&quot;: 5
+  },
+  &quot;history&quot;: 0,
+  &quot;initial&quot;: &quot;0&quot;,
+  &quot;input&quot;: 16,
+  &quot;kind&quot;: &quot;divider&quot;,
+  &quot;outputs&quot;: {
+    &quot;18&quot;: 0
+  },
+  &quot;width&quot;: null
+}</pre></details></td><td><pre>rising · GPIO16.level · 1b · input</pre></td><td><pre>out[0] · GPIO18.output · 1b · output</pre></td></tr><tr data-instance="GPIO16"><td>GPIO16<br>GPIO</td><td>1</td><td><details><summary>State and source</summary><pre>null</pre></details></td><td><pre></pre></td><td><pre>level · F1.rising · 1b · input</pre></td></tr><tr data-instance="GPIO18"><td>GPIO18<br>GPIO</td><td>1</td><td><details><summary>State and source</summary><pre>null</pre></details></td><td><pre>output · F1.out[0] · 1b · output</pre></td><td><pre></pre></td></tr></table></details><details><summary>Subgraph membership and alternatives</summary><pre>null
+{}</pre></details><h2>Discrete IC mapping</h2><p>Coverage and timing evidence, then package count and installed SRAM. SRAM is a size indicator only; compare different architectures using the per-implementation throughput.</p><details><summary>CD74HC283 × 1, CD74HC85 × 1, LTC6900 × 1, MCP100T-300I/TT × 1, SN74LV157A × 5, SN74LV273A × 1, SN74LVC04A × 1, SN74LVC08A × 2, SN74LVC1G125 × 1, SN74LVC32A × 1 · Common-clock event controller and registered GPIO · Complete on corresponding sample edges; physical timing unverified</summary><pre>[
+  {
+    &quot;part&quot;: &quot;SN74LV157A&quot;,
+    &quot;pins&quot;: {
+      &quot;1&quot;: &quot;expanded1&quot;,
+      &quot;10&quot;: &quot;GND&quot;,
+      &quot;11&quot;: &quot;expanded5&quot;,
+      &quot;12&quot;: &quot;NC&quot;,
+      &quot;13&quot;: &quot;GND&quot;,
+      &quot;14&quot;: &quot;GND&quot;,
+      &quot;15&quot;: &quot;GND&quot;,
+      &quot;16&quot;: &quot;3V3&quot;,
+      &quot;2&quot;: &quot;expanded15&quot;,
+      &quot;3&quot;: &quot;GND&quot;,
+      &quot;4&quot;: &quot;expanded16&quot;,
+      &quot;5&quot;: &quot;expanded20&quot;,
+      &quot;6&quot;: &quot;GND&quot;,
+      &quot;7&quot;: &quot;expanded21&quot;,
+      &quot;8&quot;: &quot;GND&quot;,
+      &quot;9&quot;: &quot;expanded26&quot;
+    },
+    &quot;role&quot;: &quot;shared select&quot;,
+    &quot;unit&quot;: &quot;SN74LV157A#1&quot;
+  },
+  {
+    &quot;part&quot;: &quot;SN74LV157A&quot;,
+    &quot;pins&quot;: {
+      &quot;1&quot;: &quot;expanded2&quot;,
+      &quot;10&quot;: &quot;GND&quot;,
+      &quot;11&quot;: &quot;expanded27&quot;,
+      &quot;12&quot;: &quot;NC&quot;,
+      &quot;13&quot;: &quot;GND&quot;,
+      &quot;14&quot;: &quot;GND&quot;,
+      &quot;15&quot;: &quot;GND&quot;,
+      &quot;16&quot;: &quot;3V3&quot;,
+      &quot;2&quot;: &quot;expanded17&quot;,
+      &quot;3&quot;: &quot;GND&quot;,
+      &quot;4&quot;: &quot;expanded18&quot;,
+      &quot;5&quot;: &quot;expanded22&quot;,
+      &quot;6&quot;: &quot;GND&quot;,
+      &quot;7&quot;: &quot;expanded23&quot;,
+      &quot;8&quot;: &quot;GND&quot;,
+      &quot;9&quot;: &quot;expanded28&quot;
+    },
+    &quot;role&quot;: &quot;shared select&quot;,
+    &quot;unit&quot;: &quot;SN74LV157A#2&quot;
+  },
+  {
+    &quot;part&quot;: &quot;SN74LV157A&quot;,
+    &quot;pins&quot;: {
+      &quot;1&quot;: &quot;expanded23&quot;,
+      &quot;10&quot;: &quot;GND&quot;,
+      &quot;11&quot;: &quot;GND&quot;,
+      &quot;12&quot;: &quot;NC&quot;,
+      &quot;13&quot;: &quot;GND&quot;,
+      &quot;14&quot;: &quot;GND&quot;,
+      &quot;15&quot;: &quot;GND&quot;,
+      &quot;16&quot;: &quot;3V3&quot;,
+      &quot;2&quot;: &quot;state0b18&quot;,
+      &quot;3&quot;: &quot;GND&quot;,
+      &quot;4&quot;: &quot;expanded24&quot;,
+      &quot;5&quot;: &quot;GND&quot;,
+      &quot;6&quot;: &quot;GND&quot;,
+      &quot;7&quot;: &quot;NC&quot;,
+      &quot;8&quot;: &quot;GND&quot;,
+      &quot;9&quot;: &quot;NC&quot;
+    },
+    &quot;role&quot;: &quot;shared select&quot;,
+    &quot;unit&quot;: &quot;SN74LV157A#3&quot;
+  },
+  {
+    &quot;part&quot;: &quot;SN74LV157A&quot;,
+    &quot;pins&quot;: {
+      &quot;1&quot;: &quot;expanded28&quot;,
+      &quot;10&quot;: &quot;GND&quot;,
+      &quot;11&quot;: &quot;GND&quot;,
+      &quot;12&quot;: &quot;NC&quot;,
+      &quot;13&quot;: &quot;GND&quot;,
+      &quot;14&quot;: &quot;GND&quot;,
+      &quot;15&quot;: &quot;GND&quot;,
+      &quot;16&quot;: &quot;3V3&quot;,
+      &quot;2&quot;: &quot;state2b0&quot;,
+      &quot;3&quot;: &quot;expanded7&quot;,
+      &quot;4&quot;: &quot;expanded29&quot;,
+      &quot;5&quot;: &quot;state2b1&quot;,
+      &quot;6&quot;: &quot;expanded8&quot;,
+      &quot;7&quot;: &quot;expanded30&quot;,
+      &quot;8&quot;: &quot;GND&quot;,
+      &quot;9&quot;: &quot;NC&quot;
+    },
+    &quot;role&quot;: &quot;shared select&quot;,
+    &quot;unit&quot;: &quot;SN74LV157A#4&quot;
+  },
+  {
+    &quot;part&quot;: &quot;SN74LV157A&quot;,
+    &quot;pins&quot;: {
+      &quot;1&quot;: &quot;expanded6&quot;,
+      &quot;10&quot;: &quot;GND&quot;,
+      &quot;11&quot;: &quot;GND&quot;,
+      &quot;12&quot;: &quot;NC&quot;,
+      &quot;13&quot;: &quot;GND&quot;,
+      &quot;14&quot;: &quot;GND&quot;,
+      &quot;15&quot;: &quot;GND&quot;,
+      &quot;16&quot;: &quot;3V3&quot;,
+      &quot;2&quot;: &quot;expanded12&quot;,
+      &quot;3&quot;: &quot;GND&quot;,
+      &quot;4&quot;: &quot;expanded15&quot;,
+      &quot;5&quot;: &quot;expanded19&quot;,
+      &quot;6&quot;: &quot;GND&quot;,
+      &quot;7&quot;: &quot;expanded20&quot;,
+      &quot;8&quot;: &quot;GND&quot;,
+      &quot;9&quot;: &quot;NC&quot;
+    },
+    &quot;role&quot;: &quot;shared select&quot;,
+    &quot;unit&quot;: &quot;SN74LV157A#5&quot;
+  },
+  {
+    &quot;part&quot;: &quot;SN74LV273A&quot;,
+    &quot;pins&quot;: {
+      &quot;1&quot;: &quot;reset_n&quot;,
+      &quot;10&quot;: &quot;GND&quot;,
+      &quot;11&quot;: &quot;sample&quot;,
+      &quot;12&quot;: &quot;NC&quot;,
+      &quot;13&quot;: &quot;GND&quot;,
+      &quot;14&quot;: &quot;GND&quot;,
+      &quot;15&quot;: &quot;NC&quot;,
+      &quot;16&quot;: &quot;NC&quot;,
+      &quot;17&quot;: &quot;GND&quot;,
+      &quot;18&quot;: &quot;GND&quot;,
+      &quot;19&quot;: &quot;NC&quot;,
+      &quot;2&quot;: &quot;state3b0&quot;,
+      &quot;20&quot;: &quot;3V3&quot;,
+      &quot;3&quot;: &quot;GPIO16&quot;,
+      &quot;4&quot;: &quot;expanded25&quot;,
+      &quot;5&quot;: &quot;state0b18&quot;,
+      &quot;6&quot;: &quot;state2b0&quot;,
+      &quot;7&quot;: &quot;expanded29&quot;,
+      &quot;8&quot;: &quot;expanded30&quot;,
+      &quot;9&quot;: &quot;state2b1&quot;
+    },
+    &quot;role&quot;: &quot;sample history and retained data&quot;,
+    &quot;unit&quot;: &quot;SN74LV273A#1&quot;
+  },
+  {
+    &quot;part&quot;: &quot;LTC6900&quot;,
+    &quot;pins&quot;: {
+      &quot;1&quot;: &quot;3V3&quot;,
+      &quot;2&quot;: &quot;GND&quot;,
+      &quot;3&quot;: &quot;rset&quot;,
+      &quot;4&quot;: &quot;3V3&quot;,
+      &quot;5&quot;: &quot;sample&quot;
+    },
+    &quot;role&quot;: &quot;sample timebase&quot;,
+    &quot;unit&quot;: &quot;LTC6900#1&quot;
+  },
+  {
+    &quot;part&quot;: &quot;MCP100T-300I/TT&quot;,
+    &quot;pins&quot;: {
+      &quot;1&quot;: &quot;reset_n&quot;,
+      &quot;2&quot;: &quot;3V3&quot;,
+      &quot;3&quot;: &quot;GND&quot;
+    },
+    &quot;role&quot;: &quot;power-on reset&quot;,
+    &quot;unit&quot;: &quot;MCP100T-300I/TT#1&quot;
+  },
+  {
+    &quot;part&quot;: &quot;SN74LVC1G125&quot;,
+    &quot;pins&quot;: {
+      &quot;1&quot;: &quot;GND&quot;,
+      &quot;2&quot;: &quot;state0b18&quot;,
+      &quot;3&quot;: &quot;GND&quot;,
+      &quot;4&quot;: &quot;GPIO18&quot;,
+      &quot;5&quot;: &quot;3V3&quot;
+    },
+    &quot;role&quot;: &quot;tristate_buffer&quot;,
+    &quot;unit&quot;: &quot;SN74LVC1G125#1&quot;
+  },
+  {
+    &quot;part&quot;: &quot;SN74LVC04A&quot;,
+    &quot;pins&quot;: {
+      &quot;1&quot;: &quot;GPIO16&quot;,
+      &quot;10&quot;: &quot;NC&quot;,
+      &quot;11&quot;: &quot;GND&quot;,
+      &quot;12&quot;: &quot;NC&quot;,
+      &quot;13&quot;: &quot;GND&quot;,
+      &quot;14&quot;: &quot;3V3&quot;,
+      &quot;2&quot;: &quot;expanded1&quot;,
+      &quot;3&quot;: &quot;expanded12&quot;,
+      &quot;4&quot;: &quot;expanded19&quot;,
+      &quot;5&quot;: &quot;expanded5&quot;,
+      &quot;6&quot;: &quot;expanded6&quot;,
+      &quot;7&quot;: &quot;GND&quot;,
+      &quot;8&quot;: &quot;expanded3&quot;,
+      &quot;9&quot;: &quot;state3b0&quot;
+    },
+    &quot;role&quot;: &quot;independent gate channels&quot;,
+    &quot;unit&quot;: &quot;SN74LVC04A#1&quot;
+  },
+  {
+    &quot;part&quot;: &quot;SN74LVC08A&quot;,
+    &quot;pins&quot;: {
+      &quot;1&quot;: &quot;expanded3&quot;,
+      &quot;10&quot;: &quot;expanded21&quot;,
+      &quot;11&quot;: &quot;expanded27&quot;,
+      &quot;12&quot;: &quot;expanded4&quot;,
+      &quot;13&quot;: &quot;expanded26&quot;,
+      &quot;14&quot;: &quot;3V3&quot;,
+      &quot;2&quot;: &quot;GPIO16&quot;,
+      &quot;3&quot;: &quot;expanded4&quot;,
+      &quot;4&quot;: &quot;expanded4&quot;,
+      &quot;5&quot;: &quot;expanded16&quot;,
+      &quot;6&quot;: &quot;expanded17&quot;,
+      &quot;7&quot;: &quot;GND&quot;,
+      &quot;8&quot;: &quot;expanded22&quot;,
+      &quot;9&quot;: &quot;expanded4&quot;
+    },
+    &quot;role&quot;: &quot;independent gate channels&quot;,
+    &quot;unit&quot;: &quot;SN74LVC08A#1&quot;
+  },
+  {
+    &quot;part&quot;: &quot;SN74LVC08A&quot;,
+    &quot;pins&quot;: {
+      &quot;1&quot;: &quot;state3b0&quot;,
+      &quot;10&quot;: &quot;GND&quot;,
+      &quot;11&quot;: &quot;NC&quot;,
+      &quot;12&quot;: &quot;GND&quot;,
+      &quot;13&quot;: &quot;GND&quot;,
+      &quot;14&quot;: &quot;3V3&quot;,
+      &quot;2&quot;: &quot;expanded1&quot;,
+      &quot;3&quot;: &quot;expanded2&quot;,
+      &quot;4&quot;: &quot;GND&quot;,
+      &quot;5&quot;: &quot;GND&quot;,
+      &quot;6&quot;: &quot;NC&quot;,
+      &quot;7&quot;: &quot;GND&quot;,
+      &quot;8&quot;: &quot;NC&quot;,
+      &quot;9&quot;: &quot;GND&quot;
+    },
+    &quot;role&quot;: &quot;independent gate channels&quot;,
+    &quot;unit&quot;: &quot;SN74LVC08A#2&quot;
+  },
+  {
+    &quot;part&quot;: &quot;SN74LVC32A&quot;,
+    &quot;pins&quot;: {
+      &quot;1&quot;: &quot;expanded18&quot;,
+      &quot;10&quot;: &quot;GND&quot;,
+      &quot;11&quot;: &quot;NC&quot;,
+      &quot;12&quot;: &quot;GND&quot;,
+      &quot;13&quot;: &quot;GND&quot;,
+      &quot;14&quot;: &quot;3V3&quot;,
+      &quot;2&quot;: &quot;expanded24&quot;,
+      &quot;3&quot;: &quot;expanded25&quot;,
+      &quot;4&quot;: &quot;state3b0&quot;,
+      &quot;5&quot;: &quot;GPIO16&quot;,
+      &quot;6&quot;: &quot;expanded5&quot;,
+      &quot;7&quot;: &quot;GND&quot;,
+      &quot;8&quot;: &quot;NC&quot;,
+      &quot;9&quot;: &quot;GND&quot;
+    },
+    &quot;role&quot;: &quot;independent gate channels&quot;,
+    &quot;unit&quot;: &quot;SN74LVC32A#1&quot;
+  },
+  {
+    &quot;first_lane_in_cascade&quot;: 0,
+    &quot;part&quot;: &quot;CD74HC283&quot;,
+    &quot;pins&quot;: {
+      &quot;1&quot;: &quot;expanded8&quot;,
+      &quot;10&quot;: &quot;expanded10&quot;,
+      &quot;11&quot;: &quot;GND&quot;,
+      &quot;12&quot;: &quot;GND&quot;,
+      &quot;13&quot;: &quot;expanded9&quot;,
+      &quot;14&quot;: &quot;GND&quot;,
+      &quot;15&quot;: &quot;GND&quot;,
+      &quot;16&quot;: &quot;3V3&quot;,
+      &quot;2&quot;: &quot;GND&quot;,
+      &quot;3&quot;: &quot;state2b1&quot;,
+      &quot;4&quot;: &quot;expanded7&quot;,
+      &quot;5&quot;: &quot;state2b0&quot;,
+      &quot;6&quot;: &quot;3V3&quot;,
+      &quot;7&quot;: &quot;GND&quot;,
+      &quot;8&quot;: &quot;GND&quot;,
+      &quot;9&quot;: &quot;expanded11&quot;
+    },
+    &quot;role&quot;: &quot;binary_full_adder&quot;,
+    &quot;root&quot;: 20,
+    &quot;unit&quot;: &quot;CD74HC283#1&quot;
+  },
+  {
+    &quot;part&quot;: &quot;CD74HC85&quot;,
+    &quot;pins&quot;: {
+      &quot;1&quot;: &quot;GND&quot;,
+      &quot;10&quot;: &quot;expanded7&quot;,
+      &quot;11&quot;: &quot;3V3&quot;,
+      &quot;12&quot;: &quot;expanded8&quot;,
+      &quot;13&quot;: &quot;GND&quot;,
+      &quot;14&quot;: &quot;GND&quot;,
+      &quot;15&quot;: &quot;GND&quot;,
+      &quot;16&quot;: &quot;3V3&quot;,
+      &quot;2&quot;: &quot;GND&quot;,
+      &quot;3&quot;: &quot;3V3&quot;,
+      &quot;4&quot;: &quot;GND&quot;,
+      &quot;5&quot;: &quot;expanded14&quot;,
+      &quot;6&quot;: &quot;expanded13&quot;,
+      &quot;7&quot;: &quot;expanded12&quot;,
+      &quot;8&quot;: &quot;GND&quot;,
+      &quot;9&quot;: &quot;GND&quot;
+    },
+    &quot;role&quot;: &quot;cascaded_unsigned_compare&quot;,
+    &quot;unit&quot;: &quot;CD74HC85#1&quot;
+  }
+]</pre><h4>Common-clock input and publication contract</h4><pre>{
+  &quot;activation&quot;: &quot;source startup_run_predicates&quot;,
+  &quot;common_clock&quot;: &quot;sample rising edge&quot;,
+  &quot;input&quot;: &quot;Each sample must see the same settled levels as the source event observer. No added synchronizer.&quot;,
+  &quot;physical_timing&quot;: &quot;UNKNOWN&quot;,
+  &quot;publication&quot;: &quot;Settled Q following the same edge, with combinational pad drivers.&quot;,
+  &quot;pulse&quot;: &quot;To guarantee observing an asynchronous level at unknown phase it must persist longer than a sample period plus the input setup and hold aperture. Both levels of an edge pair must be observed.&quot;,
+  &quot;simultaneity&quot;: &quot;Transitions between samples are visible only through their final levels. Ordered input changes must be separated by an observation if their order matters.&quot;,
+  &quot;source_retirement_timing&quot;: &quot;UNKNOWN&quot;
+}</pre><p>5 combinational regions · 9 package levels · 22 occupied gate or selector channels · 16 spare. Delays and board loading require separate checks.</p><details><summary>Structural path, physical resources and catalog timing</summary><pre>{
+  &quot;combinational_package_levels&quot;: 9,
+  &quot;known_package_arcs_ps&quot;: {
+    &quot;SN74LV157A&quot;: {
+      &quot;conditions&quot;: &quot;SCLS397G tables 5-1, 6.7 and 8-1; 3.3 V +/- 0.3 V, -40 to 85 C, 50 pF.&quot;,
+      &quot;max_data_y_ps&quot;: 15000,
+      &quot;max_select_y_ps&quot;: 19000,
+      &quot;min_input_y_ps&quot;: 1000
+    },
+    &quot;SN74LV273A&quot;: {
+      &quot;clear_release_before_clock_ps&quot;: 2500,
+      &quot;conditions&quot;: &quot;SCLS399O sections 6.7, 6.10; VCC 3.3 V +/-0.3 V, -40 to 85 C, output load 50 pF&quot;,
+      &quot;max_clk_q_ps&quot;: 19500,
+      &quot;max_clock_hz&quot;: 45000000,
+      &quot;min_clear_low_ps&quot;: 6000,
+      &quot;min_clk_q_ps&quot;: 1000,
+      &quot;min_clock_high_low_ps&quot;: 6500,
+      &quot;min_hold_ps&quot;: 1000,
+      &quot;min_setup_ps&quot;: 6500
+    }
+  },
+  &quot;largest_non_supply_pin_net&quot;: {
+    &quot;net&quot;: &quot;state3b0&quot;,
+    &quot;pins&quot;: 4
+  },
+  &quot;longest_path_package_histogram&quot;: {
+    &quot;CD74HC283&quot;: 1,
+    &quot;CD74HC85&quot;: 1,
+    &quot;SN74LV157A&quot;: 4,
+    &quot;SN74LVC04A&quot;: 1,
+    &quot;SN74LVC08A&quot;: 1,
+    &quot;SN74LVC32A&quot;: 1
+  },
+  &quot;packages_without_registered_delay_model&quot;: [
+    &quot;CD74HC283&quot;,
+    &quot;CD74HC85&quot;,
+    &quot;SN74LVC04A&quot;,
+    &quot;SN74LVC08A&quot;,
+    &quot;SN74LVC1G125&quot;,
+    &quot;SN74LVC32A&quot;
+  ],
+  &quot;scope&quot;: &quot;Worst structural depth between clocked boundaries; an arithmetic digit counts as one package level.&quot;,
+  &quot;stored_variable_lanes&quot;: 4,
+  &quot;unused_gate_or_mux_channels&quot;: 16,
+  &quot;used_gate_or_mux_channels&quot;: 22
+}</pre><pre>{
+  &quot;reason&quot;: &quot;unsupported clock or package arc: tristate_buffer&quot;,
+  &quot;status&quot;: &quot;UNKNOWN&quot;
+}</pre></details><details><summary>Combinational regions and shared word buses</summary><table><tr><th>Region</th><th>State D owner</th><th>Imported word nets</th><th>Local words</th></tr><tr><td>1</td><td>0</td><td>[]</td><td>[
+  7,
+  0,
+  8,
+  9,
+  10,
+  11,
+  2,
+  12,
+  13,
+  14,
+  15,
+  16,
+  17,
+  18,
+  19,
+  6,
+  20,
+  21,
+  22,
+  23,
+  24,
+  29,
+  43,
+  44,
+  45,
+  46,
+  27,
+  38,
+  39,
+  40,
+  41,
+  42
+]</td></tr><tr><td>2</td><td>0</td><td>[
+  27,
+  42,
+  46
+]</td><td>[
+  26,
+  1,
+  47,
+  48,
+  49,
+  50
+]</td></tr><tr><td>3</td><td>1</td><td>[]</td><td>[
+  52
+]</td></tr><tr><td>4</td><td>2</td><td>[
+  2,
+  6,
+  10,
+  13,
+  15,
+  18,
+  19,
+  22,
+  49
+]</td><td>[
+  34,
+  35,
+  36,
+  37,
+  53,
+  54
+]</td></tr><tr><td>5</td><td>3</td><td>[
+  10,
+  11
+]</td><td>[
+  55
+]</td></tr></table></details><p>Every required digital connection is bound at a common sample edge. 46 residual word nets were visited. Board delay and reset recovery require separate qualification.</p><details><summary>State ownership and shared register outputs</summary><pre>[]
+{}</pre></details><details><summary>Physical wiring diagram</summary><svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 775 3614' width='775' height='3614' font-size='12' font-family='monospace' role='img'><title>Package wiring by shared signal</title><text x='6' y='28'>3V3</text><path d='M315 24H375V348' fill='none' stroke='#436b64'/><path d='M375 24h30' stroke='#436b64'/><text x='412' y='28'>CD74HC283#1.16</text><path d='M375 42h30' stroke='#436b64'/><text x='412' y='46'>CD74HC283#1.6</text><path d='M375 60h30' stroke='#436b64'/><text x='412' y='64'>CD74HC85#1.11</text><path d='M375 78h30' stroke='#436b64'/><text x='412' y='82'>CD74HC85#1.16</text><path d='M375 96h30' stroke='#436b64'/><text x='412' y='100'>CD74HC85#1.3</text><path d='M375 114h30' stroke='#436b64'/><text x='412' y='118'>LTC6900#1.1</text><path d='M375 132h30' stroke='#436b64'/><text x='412' y='136'>LTC6900#1.4</text><path d='M375 150h30' stroke='#436b64'/><text x='412' y='154'>MCP100T-300I/TT#1.2</text><path d='M375 168h30' stroke='#436b64'/><text x='412' y='172'>SN74LV157A#1.16</text><path d='M375 186h30' stroke='#436b64'/><text x='412' y='190'>SN74LV157A#2.16</text><path d='M375 204h30' stroke='#436b64'/><text x='412' y='208'>SN74LV157A#3.16</text><path d='M375 222h30' stroke='#436b64'/><text x='412' y='226'>SN74LV157A#4.16</text><path d='M375 240h30' stroke='#436b64'/><text x='412' y='244'>SN74LV157A#5.16</text><path d='M375 258h30' stroke='#436b64'/><text x='412' y='262'>SN74LV273A#1.20</text><path d='M375 276h30' stroke='#436b64'/><text x='412' y='280'>SN74LVC04A#1.14</text><path d='M375 294h30' stroke='#436b64'/><text x='412' y='298'>SN74LVC08A#1.14</text><path d='M375 312h30' stroke='#436b64'/><text x='412' y='316'>SN74LVC08A#2.14</text><path d='M375 330h30' stroke='#436b64'/><text x='412' y='334'>SN74LVC1G125#1.5</text><path d='M375 348h30' stroke='#436b64'/><text x='412' y='352'>SN74LVC32A#1.14</text><text x='6' y='378'>GND</text><path d='M315 374H375V1742' fill='none' stroke='#436b64'/><path d='M375 374h30' stroke='#436b64'/><text x='412' y='378'>CD74HC283#1.11</text><path d='M375 392h30' stroke='#436b64'/><text x='412' y='396'>CD74HC283#1.12</text><path d='M375 410h30' stroke='#436b64'/><text x='412' y='414'>CD74HC283#1.14</text><path d='M375 428h30' stroke='#436b64'/><text x='412' y='432'>CD74HC283#1.15</text><path d='M375 446h30' stroke='#436b64'/><text x='412' y='450'>CD74HC283#1.2</text><path d='M375 464h30' stroke='#436b64'/><text x='412' y='468'>CD74HC283#1.7</text><path d='M375 482h30' stroke='#436b64'/><text x='412' y='486'>CD74HC283#1.8</text><path d='M375 500h30' stroke='#436b64'/><text x='412' y='504'>CD74HC85#1.1</text><path d='M375 518h30' stroke='#436b64'/><text x='412' y='522'>CD74HC85#1.13</text><path d='M375 536h30' stroke='#436b64'/><text x='412' y='540'>CD74HC85#1.14</text><path d='M375 554h30' stroke='#436b64'/><text x='412' y='558'>CD74HC85#1.15</text><path d='M375 572h30' stroke='#436b64'/><text x='412' y='576'>CD74HC85#1.2</text><path d='M375 590h30' stroke='#436b64'/><text x='412' y='594'>CD74HC85#1.4</text><path d='M375 608h30' stroke='#436b64'/><text x='412' y='612'>CD74HC85#1.8</text><path d='M375 626h30' stroke='#436b64'/><text x='412' y='630'>CD74HC85#1.9</text><path d='M375 644h30' stroke='#436b64'/><text x='412' y='648'>LTC6900#1.2</text><path d='M375 662h30' stroke='#436b64'/><text x='412' y='666'>MCP100T-300I/TT#1.3</text><path d='M375 680h30' stroke='#436b64'/><text x='412' y='684'>SN74LV157A#1.10</text><path d='M375 698h30' stroke='#436b64'/><text x='412' y='702'>SN74LV157A#1.13</text><path d='M375 716h30' stroke='#436b64'/><text x='412' y='720'>SN74LV157A#1.14</text><path d='M375 734h30' stroke='#436b64'/><text x='412' y='738'>SN74LV157A#1.15</text><path d='M375 752h30' stroke='#436b64'/><text x='412' y='756'>SN74LV157A#1.3</text><path d='M375 770h30' stroke='#436b64'/><text x='412' y='774'>SN74LV157A#1.6</text><path d='M375 788h30' stroke='#436b64'/><text x='412' y='792'>SN74LV157A#1.8</text><path d='M375 806h30' stroke='#436b64'/><text x='412' y='810'>SN74LV157A#2.10</text><path d='M375 824h30' stroke='#436b64'/><text x='412' y='828'>SN74LV157A#2.13</text><path d='M375 842h30' stroke='#436b64'/><text x='412' y='846'>SN74LV157A#2.14</text><path d='M375 860h30' stroke='#436b64'/><text x='412' y='864'>SN74LV157A#2.15</text><path d='M375 878h30' stroke='#436b64'/><text x='412' y='882'>SN74LV157A#2.3</text><path d='M375 896h30' stroke='#436b64'/><text x='412' y='900'>SN74LV157A#2.6</text><path d='M375 914h30' stroke='#436b64'/><text x='412' y='918'>SN74LV157A#2.8</text><path d='M375 932h30' stroke='#436b64'/><text x='412' y='936'>SN74LV157A#3.10</text><path d='M375 950h30' stroke='#436b64'/><text x='412' y='954'>SN74LV157A#3.11</text><path d='M375 968h30' stroke='#436b64'/><text x='412' y='972'>SN74LV157A#3.13</text><path d='M375 986h30' stroke='#436b64'/><text x='412' y='990'>SN74LV157A#3.14</text><path d='M375 1004h30' stroke='#436b64'/><text x='412' y='1008'>SN74LV157A#3.15</text><path d='M375 1022h30' stroke='#436b64'/><text x='412' y='1026'>SN74LV157A#3.3</text><path d='M375 1040h30' stroke='#436b64'/><text x='412' y='1044'>SN74LV157A#3.5</text><path d='M375 1058h30' stroke='#436b64'/><text x='412' y='1062'>SN74LV157A#3.6</text><path d='M375 1076h30' stroke='#436b64'/><text x='412' y='1080'>SN74LV157A#3.8</text><path d='M375 1094h30' stroke='#436b64'/><text x='412' y='1098'>SN74LV157A#4.10</text><path d='M375 1112h30' stroke='#436b64'/><text x='412' y='1116'>SN74LV157A#4.11</text><path d='M375 1130h30' stroke='#436b64'/><text x='412' y='1134'>SN74LV157A#4.13</text><path d='M375 1148h30' stroke='#436b64'/><text x='412' y='1152'>SN74LV157A#4.14</text><path d='M375 1166h30' stroke='#436b64'/><text x='412' y='1170'>SN74LV157A#4.15</text><path d='M375 1184h30' stroke='#436b64'/><text x='412' y='1188'>SN74LV157A#4.8</text><path d='M375 1202h30' stroke='#436b64'/><text x='412' y='1206'>SN74LV157A#5.10</text><path d='M375 1220h30' stroke='#436b64'/><text x='412' y='1224'>SN74LV157A#5.11</text><path d='M375 1238h30' stroke='#436b64'/><text x='412' y='1242'>SN74LV157A#5.13</text><path d='M375 1256h30' stroke='#436b64'/><text x='412' y='1260'>SN74LV157A#5.14</text><path d='M375 1274h30' stroke='#436b64'/><text x='412' y='1278'>SN74LV157A#5.15</text><path d='M375 1292h30' stroke='#436b64'/><text x='412' y='1296'>SN74LV157A#5.3</text><path d='M375 1310h30' stroke='#436b64'/><text x='412' y='1314'>SN74LV157A#5.6</text><path d='M375 1328h30' stroke='#436b64'/><text x='412' y='1332'>SN74LV157A#5.8</text><path d='M375 1346h30' stroke='#436b64'/><text x='412' y='1350'>SN74LV273A#1.10</text><path d='M375 1364h30' stroke='#436b64'/><text x='412' y='1368'>SN74LV273A#1.13</text><path d='M375 1382h30' stroke='#436b64'/><text x='412' y='1386'>SN74LV273A#1.14</text><path d='M375 1400h30' stroke='#436b64'/><text x='412' y='1404'>SN74LV273A#1.17</text><path d='M375 1418h30' stroke='#436b64'/><text x='412' y='1422'>SN74LV273A#1.18</text><path d='M375 1436h30' stroke='#436b64'/><text x='412' y='1440'>SN74LVC04A#1.11</text><path d='M375 1454h30' stroke='#436b64'/><text x='412' y='1458'>SN74LVC04A#1.13</text><path d='M375 1472h30' stroke='#436b64'/><text x='412' y='1476'>SN74LVC04A#1.7</text><path d='M375 1490h30' stroke='#436b64'/><text x='412' y='1494'>SN74LVC08A#1.7</text><path d='M375 1508h30' stroke='#436b64'/><text x='412' y='1512'>SN74LVC08A#2.10</text><path d='M375 1526h30' stroke='#436b64'/><text x='412' y='1530'>SN74LVC08A#2.12</text><path d='M375 1544h30' stroke='#436b64'/><text x='412' y='1548'>SN74LVC08A#2.13</text><path d='M375 1562h30' stroke='#436b64'/><text x='412' y='1566'>SN74LVC08A#2.4</text><path d='M375 1580h30' stroke='#436b64'/><text x='412' y='1584'>SN74LVC08A#2.5</text><path d='M375 1598h30' stroke='#436b64'/><text x='412' y='1602'>SN74LVC08A#2.7</text><path d='M375 1616h30' stroke='#436b64'/><text x='412' y='1620'>SN74LVC08A#2.9</text><path d='M375 1634h30' stroke='#436b64'/><text x='412' y='1638'>SN74LVC1G125#1.1</text><path d='M375 1652h30' stroke='#436b64'/><text x='412' y='1656'>SN74LVC1G125#1.3</text><path d='M375 1670h30' stroke='#436b64'/><text x='412' y='1674'>SN74LVC32A#1.10</text><path d='M375 1688h30' stroke='#436b64'/><text x='412' y='1692'>SN74LVC32A#1.12</text><path d='M375 1706h30' stroke='#436b64'/><text x='412' y='1710'>SN74LVC32A#1.13</text><path d='M375 1724h30' stroke='#436b64'/><text x='412' y='1728'>SN74LVC32A#1.7</text><path d='M375 1742h30' stroke='#436b64'/><text x='412' y='1746'>SN74LVC32A#1.9</text><text x='6' y='1772'>GPIO16</text><path d='M315 1768H375V1822' fill='none' stroke='#436b64'/><path d='M375 1768h30' stroke='#436b64'/><text x='412' y='1772'>SN74LV273A#1.3</text><path d='M375 1786h30' stroke='#436b64'/><text x='412' y='1790'>SN74LVC04A#1.1</text><path d='M375 1804h30' stroke='#436b64'/><text x='412' y='1808'>SN74LVC08A#1.2</text><path d='M375 1822h30' stroke='#436b64'/><text x='412' y='1826'>SN74LVC32A#1.5</text><text x='6' y='1852'>GPIO18</text><path d='M315 1848H375V1848' fill='none' stroke='#436b64'/><path d='M375 1848h30' stroke='#436b64'/><text x='412' y='1852'>SN74LVC1G125#1.4</text><text x='6' y='1878'>expanded1</text><path d='M315 1874H375V1910' fill='none' stroke='#436b64'/><path d='M375 1874h30' stroke='#436b64'/><text x='412' y='1878'>SN74LV157A#1.1</text><path d='M375 1892h30' stroke='#436b64'/><text x='412' y='1896'>SN74LVC04A#1.2</text><path d='M375 1910h30' stroke='#436b64'/><text x='412' y='1914'>SN74LVC08A#2.2</text><text x='6' y='1940'>expanded10</text><path d='M315 1936H375V1936' fill='none' stroke='#436b64'/><path d='M375 1936h30' stroke='#436b64'/><text x='412' y='1940'>CD74HC283#1.10</text><text x='6' y='1966'>expanded11</text><path d='M315 1962H375V1962' fill='none' stroke='#436b64'/><path d='M375 1962h30' stroke='#436b64'/><text x='412' y='1966'>CD74HC283#1.9</text><text x='6' y='1992'>expanded12</text><path d='M315 1988H375V2024' fill='none' stroke='#436b64'/><path d='M375 1988h30' stroke='#436b64'/><text x='412' y='1992'>CD74HC85#1.7</text><path d='M375 2006h30' stroke='#436b64'/><text x='412' y='2010'>SN74LV157A#5.2</text><path d='M375 2024h30' stroke='#436b64'/><text x='412' y='2028'>SN74LVC04A#1.3</text><text x='6' y='2054'>expanded13</text><path d='M315 2050H375V2050' fill='none' stroke='#436b64'/><path d='M375 2050h30' stroke='#436b64'/><text x='412' y='2054'>CD74HC85#1.6</text><text x='6' y='2080'>expanded14</text><path d='M315 2076H375V2076' fill='none' stroke='#436b64'/><path d='M375 2076h30' stroke='#436b64'/><text x='412' y='2080'>CD74HC85#1.5</text><text x='6' y='2106'>expanded15</text><path d='M315 2102H375V2120' fill='none' stroke='#436b64'/><path d='M375 2102h30' stroke='#436b64'/><text x='412' y='2106'>SN74LV157A#1.2</text><path d='M375 2120h30' stroke='#436b64'/><text x='412' y='2124'>SN74LV157A#5.4</text><text x='6' y='2150'>expanded16</text><path d='M315 2146H375V2164' fill='none' stroke='#436b64'/><path d='M375 2146h30' stroke='#436b64'/><text x='412' y='2150'>SN74LV157A#1.4</text><path d='M375 2164h30' stroke='#436b64'/><text x='412' y='2168'>SN74LVC08A#1.5</text><text x='6' y='2194'>expanded17</text><path d='M315 2190H375V2208' fill='none' stroke='#436b64'/><path d='M375 2190h30' stroke='#436b64'/><text x='412' y='2194'>SN74LV157A#2.2</text><path d='M375 2208h30' stroke='#436b64'/><text x='412' y='2212'>SN74LVC08A#1.6</text><text x='6' y='2238'>expanded18</text><path d='M315 2234H375V2252' fill='none' stroke='#436b64'/><path d='M375 2234h30' stroke='#436b64'/><text x='412' y='2238'>SN74LV157A#2.4</text><path d='M375 2252h30' stroke='#436b64'/><text x='412' y='2256'>SN74LVC32A#1.1</text><text x='6' y='2282'>expanded19</text><path d='M315 2278H375V2296' fill='none' stroke='#436b64'/><path d='M375 2278h30' stroke='#436b64'/><text x='412' y='2282'>SN74LV157A#5.5</text><path d='M375 2296h30' stroke='#436b64'/><text x='412' y='2300'>SN74LVC04A#1.4</text><text x='6' y='2326'>expanded2</text><path d='M315 2322H375V2340' fill='none' stroke='#436b64'/><path d='M375 2322h30' stroke='#436b64'/><text x='412' y='2326'>SN74LV157A#2.1</text><path d='M375 2340h30' stroke='#436b64'/><text x='412' y='2344'>SN74LVC08A#2.3</text><text x='6' y='2370'>expanded20</text><path d='M315 2366H375V2384' fill='none' stroke='#436b64'/><path d='M375 2366h30' stroke='#436b64'/><text x='412' y='2370'>SN74LV157A#1.5</text><path d='M375 2384h30' stroke='#436b64'/><text x='412' y='2388'>SN74LV157A#5.7</text><text x='6' y='2414'>expanded21</text><path d='M315 2410H375V2428' fill='none' stroke='#436b64'/><path d='M375 2410h30' stroke='#436b64'/><text x='412' y='2414'>SN74LV157A#1.7</text><path d='M375 2428h30' stroke='#436b64'/><text x='412' y='2432'>SN74LVC08A#1.10</text><text x='6' y='2458'>expanded22</text><path d='M315 2454H375V2472' fill='none' stroke='#436b64'/><path d='M375 2454h30' stroke='#436b64'/><text x='412' y='2458'>SN74LV157A#2.5</text><path d='M375 2472h30' stroke='#436b64'/><text x='412' y='2476'>SN74LVC08A#1.8</text><text x='6' y='2502'>expanded23</text><path d='M315 2498H375V2516' fill='none' stroke='#436b64'/><path d='M375 2498h30' stroke='#436b64'/><text x='412' y='2502'>SN74LV157A#2.7</text><path d='M375 2516h30' stroke='#436b64'/><text x='412' y='2520'>SN74LV157A#3.1</text><text x='6' y='2546'>expanded24</text><path d='M315 2542H375V2560' fill='none' stroke='#436b64'/><path d='M375 2542h30' stroke='#436b64'/><text x='412' y='2546'>SN74LV157A#3.4</text><path d='M375 2560h30' stroke='#436b64'/><text x='412' y='2564'>SN74LVC32A#1.2</text><text x='6' y='2590'>expanded25</text><path d='M315 2586H375V2604' fill='none' stroke='#436b64'/><path d='M375 2586h30' stroke='#436b64'/><text x='412' y='2590'>SN74LV273A#1.4</text><path d='M375 2604h30' stroke='#436b64'/><text x='412' y='2608'>SN74LVC32A#1.3</text><text x='6' y='2634'>expanded26</text><path d='M315 2630H375V2648' fill='none' stroke='#436b64'/><path d='M375 2630h30' stroke='#436b64'/><text x='412' y='2634'>SN74LV157A#1.9</text><path d='M375 2648h30' stroke='#436b64'/><text x='412' y='2652'>SN74LVC08A#1.13</text><text x='6' y='2678'>expanded27</text><path d='M315 2674H375V2692' fill='none' stroke='#436b64'/><path d='M375 2674h30' stroke='#436b64'/><text x='412' y='2678'>SN74LV157A#2.11</text><path d='M375 2692h30' stroke='#436b64'/><text x='412' y='2696'>SN74LVC08A#1.11</text><text x='6' y='2722'>expanded28</text><path d='M315 2718H375V2736' fill='none' stroke='#436b64'/><path d='M375 2718h30' stroke='#436b64'/><text x='412' y='2722'>SN74LV157A#2.9</text><path d='M375 2736h30' stroke='#436b64'/><text x='412' y='2740'>SN74LV157A#4.1</text><text x='6' y='2766'>expanded29</text><path d='M315 2762H375V2780' fill='none' stroke='#436b64'/><path d='M375 2762h30' stroke='#436b64'/><text x='412' y='2766'>SN74LV157A#4.4</text><path d='M375 2780h30' stroke='#436b64'/><text x='412' y='2784'>SN74LV273A#1.7</text><text x='6' y='2810'>expanded3</text><path d='M315 2806H375V2824' fill='none' stroke='#436b64'/><path d='M375 2806h30' stroke='#436b64'/><text x='412' y='2810'>SN74LVC04A#1.8</text><path d='M375 2824h30' stroke='#436b64'/><text x='412' y='2828'>SN74LVC08A#1.1</text><text x='6' y='2854'>expanded30</text><path d='M315 2850H375V2868' fill='none' stroke='#436b64'/><path d='M375 2850h30' stroke='#436b64'/><text x='412' y='2854'>SN74LV157A#4.7</text><path d='M375 2868h30' stroke='#436b64'/><text x='412' y='2872'>SN74LV273A#1.8</text><text x='6' y='2898'>expanded4</text><path d='M315 2894H375V2948' fill='none' stroke='#436b64'/><path d='M375 2894h30' stroke='#436b64'/><text x='412' y='2898'>SN74LVC08A#1.12</text><path d='M375 2912h30' stroke='#436b64'/><text x='412' y='2916'>SN74LVC08A#1.3</text><path d='M375 2930h30' stroke='#436b64'/><text x='412' y='2934'>SN74LVC08A#1.4</text><path d='M375 2948h30' stroke='#436b64'/><text x='412' y='2952'>SN74LVC08A#1.9</text><text x='6' y='2978'>expanded5</text><path d='M315 2974H375V3010' fill='none' stroke='#436b64'/><path d='M375 2974h30' stroke='#436b64'/><text x='412' y='2978'>SN74LV157A#1.11</text><path d='M375 2992h30' stroke='#436b64'/><text x='412' y='2996'>SN74LVC04A#1.5</text><path d='M375 3010h30' stroke='#436b64'/><text x='412' y='3014'>SN74LVC32A#1.6</text><text x='6' y='3040'>expanded6</text><path d='M315 3036H375V3054' fill='none' stroke='#436b64'/><path d='M375 3036h30' stroke='#436b64'/><text x='412' y='3040'>SN74LV157A#5.1</text><path d='M375 3054h30' stroke='#436b64'/><text x='412' y='3058'>SN74LVC04A#1.6</text><text x='6' y='3084'>expanded7</text><path d='M315 3080H375V3116' fill='none' stroke='#436b64'/><path d='M375 3080h30' stroke='#436b64'/><text x='412' y='3084'>CD74HC283#1.4</text><path d='M375 3098h30' stroke='#436b64'/><text x='412' y='3102'>CD74HC85#1.10</text><path d='M375 3116h30' stroke='#436b64'/><text x='412' y='3120'>SN74LV157A#4.3</text><text x='6' y='3146'>expanded8</text><path d='M315 3142H375V3178' fill='none' stroke='#436b64'/><path d='M375 3142h30' stroke='#436b64'/><text x='412' y='3146'>CD74HC283#1.1</text><path d='M375 3160h30' stroke='#436b64'/><text x='412' y='3164'>CD74HC85#1.12</text><path d='M375 3178h30' stroke='#436b64'/><text x='412' y='3182'>SN74LV157A#4.6</text><text x='6' y='3208'>expanded9</text><path d='M315 3204H375V3204' fill='none' stroke='#436b64'/><path d='M375 3204h30' stroke='#436b64'/><text x='412' y='3208'>CD74HC283#1.13</text><text x='6' y='3234'>reset_n</text><path d='M315 3230H375V3248' fill='none' stroke='#436b64'/><path d='M375 3230h30' stroke='#436b64'/><text x='412' y='3234'>MCP100T-300I/TT#1.1</text><path d='M375 3248h30' stroke='#436b64'/><text x='412' y='3252'>SN74LV273A#1.1</text><text x='6' y='3278'>rset</text><path d='M315 3274H375V3274' fill='none' stroke='#436b64'/><path d='M375 3274h30' stroke='#436b64'/><text x='412' y='3278'>LTC6900#1.3</text><text x='6' y='3304'>sample</text><path d='M315 3300H375V3318' fill='none' stroke='#436b64'/><path d='M375 3300h30' stroke='#436b64'/><text x='412' y='3304'>LTC6900#1.5</text><path d='M375 3318h30' stroke='#436b64'/><text x='412' y='3322'>SN74LV273A#1.11</text><text x='6' y='3348'>state0b18</text><path d='M315 3344H375V3380' fill='none' stroke='#436b64'/><path d='M375 3344h30' stroke='#436b64'/><text x='412' y='3348'>SN74LV157A#3.2</text><path d='M375 3362h30' stroke='#436b64'/><text x='412' y='3366'>SN74LV273A#1.5</text><path d='M375 3380h30' stroke='#436b64'/><text x='412' y='3384'>SN74LVC1G125#1.2</text><text x='6' y='3410'>state2b0</text><path d='M315 3406H375V3442' fill='none' stroke='#436b64'/><path d='M375 3406h30' stroke='#436b64'/><text x='412' y='3410'>CD74HC283#1.5</text><path d='M375 3424h30' stroke='#436b64'/><text x='412' y='3428'>SN74LV157A#4.2</text><path d='M375 3442h30' stroke='#436b64'/><text x='412' y='3446'>SN74LV273A#1.6</text><text x='6' y='3472'>state2b1</text><path d='M315 3468H375V3504' fill='none' stroke='#436b64'/><path d='M375 3468h30' stroke='#436b64'/><text x='412' y='3472'>CD74HC283#1.3</text><path d='M375 3486h30' stroke='#436b64'/><text x='412' y='3490'>SN74LV157A#4.5</text><path d='M375 3504h30' stroke='#436b64'/><text x='412' y='3508'>SN74LV273A#1.9</text><text x='6' y='3534'>state3b0</text><path d='M315 3530H375V3584' fill='none' stroke='#436b64'/><path d='M375 3530h30' stroke='#436b64'/><text x='412' y='3534'>SN74LV273A#1.2</text><path d='M375 3548h30' stroke='#436b64'/><text x='412' y='3552'>SN74LVC04A#1.9</text><path d='M375 3566h30' stroke='#436b64'/><text x='412' y='3570'>SN74LVC08A#2.1</text><path d='M375 3584h30' stroke='#436b64'/><text x='412' y='3588'>SN74LVC32A#1.4</text></svg></details><details><summary>Package connections · shared net and physical terminals</summary><table><tr><th>Signal</th><th>Connected pins</th></tr><tr><td>3V3</td><td>CD74HC283#1.16 ─ CD74HC283#1.6 ─ CD74HC85#1.11 ─ CD74HC85#1.16 ─ CD74HC85#1.3 ─ LTC6900#1.1 ─ LTC6900#1.4 ─ MCP100T-300I/TT#1.2 ─ SN74LV157A#1.16 ─ SN74LV157A#2.16 ─ SN74LV157A#3.16 ─ SN74LV157A#4.16 ─ SN74LV157A#5.16 ─ SN74LV273A#1.20 ─ SN74LVC04A#1.14 ─ SN74LVC08A#1.14 ─ SN74LVC08A#2.14 ─ SN74LVC1G125#1.5 ─ SN74LVC32A#1.14</td></tr><tr><td>GND</td><td>CD74HC283#1.11 ─ CD74HC283#1.12 ─ CD74HC283#1.14 ─ CD74HC283#1.15 ─ CD74HC283#1.2 ─ CD74HC283#1.7 ─ CD74HC283#1.8 ─ CD74HC85#1.1 ─ CD74HC85#1.13 ─ CD74HC85#1.14 ─ CD74HC85#1.15 ─ CD74HC85#1.2 ─ CD74HC85#1.4 ─ CD74HC85#1.8 ─ CD74HC85#1.9 ─ LTC6900#1.2 ─ MCP100T-300I/TT#1.3 ─ SN74LV157A#1.10 ─ SN74LV157A#1.13 ─ SN74LV157A#1.14 ─ SN74LV157A#1.15 ─ SN74LV157A#1.3 ─ SN74LV157A#1.6 ─ SN74LV157A#1.8 ─ SN74LV157A#2.10 ─ SN74LV157A#2.13 ─ SN74LV157A#2.14 ─ SN74LV157A#2.15 ─ SN74LV157A#2.3 ─ SN74LV157A#2.6 ─ SN74LV157A#2.8 ─ SN74LV157A#3.10 ─ SN74LV157A#3.11 ─ SN74LV157A#3.13 ─ SN74LV157A#3.14 ─ SN74LV157A#3.15 ─ SN74LV157A#3.3 ─ SN74LV157A#3.5 ─ SN74LV157A#3.6 ─ SN74LV157A#3.8 ─ SN74LV157A#4.10 ─ SN74LV157A#4.11 ─ SN74LV157A#4.13 ─ SN74LV157A#4.14 ─ SN74LV157A#4.15 ─ SN74LV157A#4.8 ─ SN74LV157A#5.10 ─ SN74LV157A#5.11 ─ SN74LV157A#5.13 ─ SN74LV157A#5.14 ─ SN74LV157A#5.15 ─ SN74LV157A#5.3 ─ SN74LV157A#5.6 ─ SN74LV157A#5.8 ─ SN74LV273A#1.10 ─ SN74LV273A#1.13 ─ SN74LV273A#1.14 ─ SN74LV273A#1.17 ─ SN74LV273A#1.18 ─ SN74LVC04A#1.11 ─ SN74LVC04A#1.13 ─ SN74LVC04A#1.7 ─ SN74LVC08A#1.7 ─ SN74LVC08A#2.10 ─ SN74LVC08A#2.12 ─ SN74LVC08A#2.13 ─ SN74LVC08A#2.4 ─ SN74LVC08A#2.5 ─ SN74LVC08A#2.7 ─ SN74LVC08A#2.9 ─ SN74LVC1G125#1.1 ─ SN74LVC1G125#1.3 ─ SN74LVC32A#1.10 ─ SN74LVC32A#1.12 ─ SN74LVC32A#1.13 ─ SN74LVC32A#1.7 ─ SN74LVC32A#1.9</td></tr><tr><td>GPIO16</td><td>SN74LV273A#1.3 ─ SN74LVC04A#1.1 ─ SN74LVC08A#1.2 ─ SN74LVC32A#1.5</td></tr><tr><td>GPIO18</td><td>SN74LVC1G125#1.4</td></tr><tr><td>expanded1</td><td>SN74LV157A#1.1 ─ SN74LVC04A#1.2 ─ SN74LVC08A#2.2</td></tr><tr><td>expanded10</td><td>CD74HC283#1.10</td></tr><tr><td>expanded11</td><td>CD74HC283#1.9</td></tr><tr><td>expanded12</td><td>CD74HC85#1.7 ─ SN74LV157A#5.2 ─ SN74LVC04A#1.3</td></tr><tr><td>expanded13</td><td>CD74HC85#1.6</td></tr><tr><td>expanded14</td><td>CD74HC85#1.5</td></tr><tr><td>expanded15</td><td>SN74LV157A#1.2 ─ SN74LV157A#5.4</td></tr><tr><td>expanded16</td><td>SN74LV157A#1.4 ─ SN74LVC08A#1.5</td></tr><tr><td>expanded17</td><td>SN74LV157A#2.2 ─ SN74LVC08A#1.6</td></tr><tr><td>expanded18</td><td>SN74LV157A#2.4 ─ SN74LVC32A#1.1</td></tr><tr><td>expanded19</td><td>SN74LV157A#5.5 ─ SN74LVC04A#1.4</td></tr><tr><td>expanded2</td><td>SN74LV157A#2.1 ─ SN74LVC08A#2.3</td></tr><tr><td>expanded20</td><td>SN74LV157A#1.5 ─ SN74LV157A#5.7</td></tr><tr><td>expanded21</td><td>SN74LV157A#1.7 ─ SN74LVC08A#1.10</td></tr><tr><td>expanded22</td><td>SN74LV157A#2.5 ─ SN74LVC08A#1.8</td></tr><tr><td>expanded23</td><td>SN74LV157A#2.7 ─ SN74LV157A#3.1</td></tr><tr><td>expanded24</td><td>SN74LV157A#3.4 ─ SN74LVC32A#1.2</td></tr><tr><td>expanded25</td><td>SN74LV273A#1.4 ─ SN74LVC32A#1.3</td></tr><tr><td>expanded26</td><td>SN74LV157A#1.9 ─ SN74LVC08A#1.13</td></tr><tr><td>expanded27</td><td>SN74LV157A#2.11 ─ SN74LVC08A#1.11</td></tr><tr><td>expanded28</td><td>SN74LV157A#2.9 ─ SN74LV157A#4.1</td></tr><tr><td>expanded29</td><td>SN74LV157A#4.4 ─ SN74LV273A#1.7</td></tr><tr><td>expanded3</td><td>SN74LVC04A#1.8 ─ SN74LVC08A#1.1</td></tr><tr><td>expanded30</td><td>SN74LV157A#4.7 ─ SN74LV273A#1.8</td></tr><tr><td>expanded4</td><td>SN74LVC08A#1.12 ─ SN74LVC08A#1.3 ─ SN74LVC08A#1.4 ─ SN74LVC08A#1.9</td></tr><tr><td>expanded5</td><td>SN74LV157A#1.11 ─ SN74LVC04A#1.5 ─ SN74LVC32A#1.6</td></tr><tr><td>expanded6</td><td>SN74LV157A#5.1 ─ SN74LVC04A#1.6</td></tr><tr><td>expanded7</td><td>CD74HC283#1.4 ─ CD74HC85#1.10 ─ SN74LV157A#4.3</td></tr><tr><td>expanded8</td><td>CD74HC283#1.1 ─ CD74HC85#1.12 ─ SN74LV157A#4.6</td></tr><tr><td>expanded9</td><td>CD74HC283#1.13</td></tr><tr><td>reset_n</td><td>MCP100T-300I/TT#1.1 ─ SN74LV273A#1.1</td></tr><tr><td>rset</td><td>LTC6900#1.3</td></tr><tr><td>sample</td><td>LTC6900#1.5 ─ SN74LV273A#1.11</td></tr><tr><td>state0b18</td><td>SN74LV157A#3.2 ─ SN74LV273A#1.5 ─ SN74LVC1G125#1.2</td></tr><tr><td>state2b0</td><td>CD74HC283#1.5 ─ SN74LV157A#4.2 ─ SN74LV273A#1.6</td></tr><tr><td>state2b1</td><td>CD74HC283#1.3 ─ SN74LV157A#4.5 ─ SN74LV273A#1.9</td></tr><tr><td>state3b0</td><td>SN74LV273A#1.2 ─ SN74LVC04A#1.9 ─ SN74LVC08A#2.1 ─ SN74LVC32A#1.4</td></tr></table></details><details><summary>Resources, timing, external parts and uncovered requirements</summary><pre>{
+  &quot;assessment&quot;: {
+    &quot;electrical&quot;: &quot;NOT_TESTED&quot;,
+    &quot;initialized_output_coverage&quot;: true,
+    &quot;period_setting&quot;: &quot;See frequency_selection.configured_source for the exact divider test&quot;,
+    &quot;qualified_event_output_coverage&quot;: true,
+    &quot;resources_assigned&quot;: true,
+    &quot;sampled_semantics&quot;: false,
+    &quot;semantic_scope&quot;: &quot;Recovered digital event relation&quot;,
+    &quot;startup&quot;: &quot;UNVERIFIED&quot;,
+    &quot;throughput_screen_eligible&quot;: false
+  },
+  &quot;assignments&quot;: [
+    {
+      &quot;part&quot;: &quot;SN74LV157A&quot;,
+      &quot;pins&quot;: {
+        &quot;1&quot;: &quot;expanded1&quot;,
+        &quot;10&quot;: &quot;GND&quot;,
+        &quot;11&quot;: &quot;expanded5&quot;,
+        &quot;12&quot;: &quot;NC&quot;,
+        &quot;13&quot;: &quot;GND&quot;,
+        &quot;14&quot;: &quot;GND&quot;,
+        &quot;15&quot;: &quot;GND&quot;,
+        &quot;16&quot;: &quot;3V3&quot;,
+        &quot;2&quot;: &quot;expanded15&quot;,
+        &quot;3&quot;: &quot;GND&quot;,
+        &quot;4&quot;: &quot;expanded16&quot;,
+        &quot;5&quot;: &quot;expanded20&quot;,
+        &quot;6&quot;: &quot;GND&quot;,
+        &quot;7&quot;: &quot;expanded21&quot;,
+        &quot;8&quot;: &quot;GND&quot;,
+        &quot;9&quot;: &quot;expanded26&quot;
+      },
+      &quot;role&quot;: &quot;shared select&quot;,
+      &quot;unit&quot;: &quot;SN74LV157A#1&quot;
+    },
+    {
+      &quot;part&quot;: &quot;SN74LV157A&quot;,
+      &quot;pins&quot;: {
+        &quot;1&quot;: &quot;expanded2&quot;,
+        &quot;10&quot;: &quot;GND&quot;,
+        &quot;11&quot;: &quot;expanded27&quot;,
+        &quot;12&quot;: &quot;NC&quot;,
+        &quot;13&quot;: &quot;GND&quot;,
+        &quot;14&quot;: &quot;GND&quot;,
+        &quot;15&quot;: &quot;GND&quot;,
+        &quot;16&quot;: &quot;3V3&quot;,
+        &quot;2&quot;: &quot;expanded17&quot;,
+        &quot;3&quot;: &quot;GND&quot;,
+        &quot;4&quot;: &quot;expanded18&quot;,
+        &quot;5&quot;: &quot;expanded22&quot;,
+        &quot;6&quot;: &quot;GND&quot;,
+        &quot;7&quot;: &quot;expanded23&quot;,
+        &quot;8&quot;: &quot;GND&quot;,
+        &quot;9&quot;: &quot;expanded28&quot;
+      },
+      &quot;role&quot;: &quot;shared select&quot;,
+      &quot;unit&quot;: &quot;SN74LV157A#2&quot;
+    },
+    {
+      &quot;part&quot;: &quot;SN74LV157A&quot;,
+      &quot;pins&quot;: {
+        &quot;1&quot;: &quot;expanded23&quot;,
+        &quot;10&quot;: &quot;GND&quot;,
+        &quot;11&quot;: &quot;GND&quot;,
+        &quot;12&quot;: &quot;NC&quot;,
+        &quot;13&quot;: &quot;GND&quot;,
+        &quot;14&quot;: &quot;GND&quot;,
+        &quot;15&quot;: &quot;GND&quot;,
+        &quot;16&quot;: &quot;3V3&quot;,
+        &quot;2&quot;: &quot;state0b18&quot;,
+        &quot;3&quot;: &quot;GND&quot;,
+        &quot;4&quot;: &quot;expanded24&quot;,
+        &quot;5&quot;: &quot;GND&quot;,
+        &quot;6&quot;: &quot;GND&quot;,
+        &quot;7&quot;: &quot;NC&quot;,
+        &quot;8&quot;: &quot;GND&quot;,
+        &quot;9&quot;: &quot;NC&quot;
+      },
+      &quot;role&quot;: &quot;shared select&quot;,
+      &quot;unit&quot;: &quot;SN74LV157A#3&quot;
+    },
+    {
+      &quot;part&quot;: &quot;SN74LV157A&quot;,
+      &quot;pins&quot;: {
+        &quot;1&quot;: &quot;expanded28&quot;,
+        &quot;10&quot;: &quot;GND&quot;,
+        &quot;11&quot;: &quot;GND&quot;,
+        &quot;12&quot;: &quot;NC&quot;,
+        &quot;13&quot;: &quot;GND&quot;,
+        &quot;14&quot;: &quot;GND&quot;,
+        &quot;15&quot;: &quot;GND&quot;,
+        &quot;16&quot;: &quot;3V3&quot;,
+        &quot;2&quot;: &quot;state2b0&quot;,
+        &quot;3&quot;: &quot;expanded7&quot;,
+        &quot;4&quot;: &quot;expanded29&quot;,
+        &quot;5&quot;: &quot;state2b1&quot;,
+        &quot;6&quot;: &quot;expanded8&quot;,
+        &quot;7&quot;: &quot;expanded30&quot;,
+        &quot;8&quot;: &quot;GND&quot;,
+        &quot;9&quot;: &quot;NC&quot;
+      },
+      &quot;role&quot;: &quot;shared select&quot;,
+      &quot;unit&quot;: &quot;SN74LV157A#4&quot;
+    },
+    {
+      &quot;part&quot;: &quot;SN74LV157A&quot;,
+      &quot;pins&quot;: {
+        &quot;1&quot;: &quot;expanded6&quot;,
+        &quot;10&quot;: &quot;GND&quot;,
+        &quot;11&quot;: &quot;GND&quot;,
+        &quot;12&quot;: &quot;NC&quot;,
+        &quot;13&quot;: &quot;GND&quot;,
+        &quot;14&quot;: &quot;GND&quot;,
+        &quot;15&quot;: &quot;GND&quot;,
+        &quot;16&quot;: &quot;3V3&quot;,
+        &quot;2&quot;: &quot;expanded12&quot;,
+        &quot;3&quot;: &quot;GND&quot;,
+        &quot;4&quot;: &quot;expanded15&quot;,
+        &quot;5&quot;: &quot;expanded19&quot;,
+        &quot;6&quot;: &quot;GND&quot;,
+        &quot;7&quot;: &quot;expanded20&quot;,
+        &quot;8&quot;: &quot;GND&quot;,
+        &quot;9&quot;: &quot;NC&quot;
+      },
+      &quot;role&quot;: &quot;shared select&quot;,
+      &quot;unit&quot;: &quot;SN74LV157A#5&quot;
+    },
+    {
+      &quot;part&quot;: &quot;SN74LV273A&quot;,
+      &quot;pins&quot;: {
+        &quot;1&quot;: &quot;reset_n&quot;,
+        &quot;10&quot;: &quot;GND&quot;,
+        &quot;11&quot;: &quot;sample&quot;,
+        &quot;12&quot;: &quot;NC&quot;,
+        &quot;13&quot;: &quot;GND&quot;,
+        &quot;14&quot;: &quot;GND&quot;,
+        &quot;15&quot;: &quot;NC&quot;,
+        &quot;16&quot;: &quot;NC&quot;,
+        &quot;17&quot;: &quot;GND&quot;,
+        &quot;18&quot;: &quot;GND&quot;,
+        &quot;19&quot;: &quot;NC&quot;,
+        &quot;2&quot;: &quot;state3b0&quot;,
+        &quot;20&quot;: &quot;3V3&quot;,
+        &quot;3&quot;: &quot;GPIO16&quot;,
+        &quot;4&quot;: &quot;expanded25&quot;,
+        &quot;5&quot;: &quot;state0b18&quot;,
+        &quot;6&quot;: &quot;state2b0&quot;,
+        &quot;7&quot;: &quot;expanded29&quot;,
+        &quot;8&quot;: &quot;expanded30&quot;,
+        &quot;9&quot;: &quot;state2b1&quot;
+      },
+      &quot;role&quot;: &quot;sample history and retained data&quot;,
+      &quot;unit&quot;: &quot;SN74LV273A#1&quot;
+    },
+    {
+      &quot;part&quot;: &quot;LTC6900&quot;,
+      &quot;pins&quot;: {
+        &quot;1&quot;: &quot;3V3&quot;,
+        &quot;2&quot;: &quot;GND&quot;,
+        &quot;3&quot;: &quot;rset&quot;,
+        &quot;4&quot;: &quot;3V3&quot;,
+        &quot;5&quot;: &quot;sample&quot;
+      },
+      &quot;role&quot;: &quot;sample timebase&quot;,
+      &quot;unit&quot;: &quot;LTC6900#1&quot;
+    },
+    {
+      &quot;part&quot;: &quot;MCP100T-300I/TT&quot;,
+      &quot;pins&quot;: {
+        &quot;1&quot;: &quot;reset_n&quot;,
+        &quot;2&quot;: &quot;3V3&quot;,
+        &quot;3&quot;: &quot;GND&quot;
+      },
+      &quot;role&quot;: &quot;power-on reset&quot;,
+      &quot;unit&quot;: &quot;MCP100T-300I/TT#1&quot;
+    },
+    {
+      &quot;part&quot;: &quot;SN74LVC1G125&quot;,
+      &quot;pins&quot;: {
+        &quot;1&quot;: &quot;GND&quot;,
+        &quot;2&quot;: &quot;state0b18&quot;,
+        &quot;3&quot;: &quot;GND&quot;,
+        &quot;4&quot;: &quot;GPIO18&quot;,
+        &quot;5&quot;: &quot;3V3&quot;
+      },
+      &quot;role&quot;: &quot;tristate_buffer&quot;,
+      &quot;unit&quot;: &quot;SN74LVC1G125#1&quot;
+    },
+    {
+      &quot;part&quot;: &quot;SN74LVC04A&quot;,
+      &quot;pins&quot;: {
+        &quot;1&quot;: &quot;GPIO16&quot;,
+        &quot;10&quot;: &quot;NC&quot;,
+        &quot;11&quot;: &quot;GND&quot;,
+        &quot;12&quot;: &quot;NC&quot;,
+        &quot;13&quot;: &quot;GND&quot;,
+        &quot;14&quot;: &quot;3V3&quot;,
+        &quot;2&quot;: &quot;expanded1&quot;,
+        &quot;3&quot;: &quot;expanded12&quot;,
+        &quot;4&quot;: &quot;expanded19&quot;,
+        &quot;5&quot;: &quot;expanded5&quot;,
+        &quot;6&quot;: &quot;expanded6&quot;,
+        &quot;7&quot;: &quot;GND&quot;,
+        &quot;8&quot;: &quot;expanded3&quot;,
+        &quot;9&quot;: &quot;state3b0&quot;
+      },
+      &quot;role&quot;: &quot;independent gate channels&quot;,
+      &quot;unit&quot;: &quot;SN74LVC04A#1&quot;
+    },
+    {
+      &quot;part&quot;: &quot;SN74LVC08A&quot;,
+      &quot;pins&quot;: {
+        &quot;1&quot;: &quot;expanded3&quot;,
+        &quot;10&quot;: &quot;expanded21&quot;,
+        &quot;11&quot;: &quot;expanded27&quot;,
+        &quot;12&quot;: &quot;expanded4&quot;,
+        &quot;13&quot;: &quot;expanded26&quot;,
+        &quot;14&quot;: &quot;3V3&quot;,
+        &quot;2&quot;: &quot;GPIO16&quot;,
+        &quot;3&quot;: &quot;expanded4&quot;,
+        &quot;4&quot;: &quot;expanded4&quot;,
+        &quot;5&quot;: &quot;expanded16&quot;,
+        &quot;6&quot;: &quot;expanded17&quot;,
+        &quot;7&quot;: &quot;GND&quot;,
+        &quot;8&quot;: &quot;expanded22&quot;,
+        &quot;9&quot;: &quot;expanded4&quot;
+      },
+      &quot;role&quot;: &quot;independent gate channels&quot;,
+      &quot;unit&quot;: &quot;SN74LVC08A#1&quot;
+    },
+    {
+      &quot;part&quot;: &quot;SN74LVC08A&quot;,
+      &quot;pins&quot;: {
+        &quot;1&quot;: &quot;state3b0&quot;,
+        &quot;10&quot;: &quot;GND&quot;,
+        &quot;11&quot;: &quot;NC&quot;,
+        &quot;12&quot;: &quot;GND&quot;,
+        &quot;13&quot;: &quot;GND&quot;,
+        &quot;14&quot;: &quot;3V3&quot;,
+        &quot;2&quot;: &quot;expanded1&quot;,
+        &quot;3&quot;: &quot;expanded2&quot;,
+        &quot;4&quot;: &quot;GND&quot;,
+        &quot;5&quot;: &quot;GND&quot;,
+        &quot;6&quot;: &quot;NC&quot;,
+        &quot;7&quot;: &quot;GND&quot;,
+        &quot;8&quot;: &quot;NC&quot;,
+        &quot;9&quot;: &quot;GND&quot;
+      },
+      &quot;role&quot;: &quot;independent gate channels&quot;,
+      &quot;unit&quot;: &quot;SN74LVC08A#2&quot;
+    },
+    {
+      &quot;part&quot;: &quot;SN74LVC32A&quot;,
+      &quot;pins&quot;: {
+        &quot;1&quot;: &quot;expanded18&quot;,
+        &quot;10&quot;: &quot;GND&quot;,
+        &quot;11&quot;: &quot;NC&quot;,
+        &quot;12&quot;: &quot;GND&quot;,
+        &quot;13&quot;: &quot;GND&quot;,
+        &quot;14&quot;: &quot;3V3&quot;,
+        &quot;2&quot;: &quot;expanded24&quot;,
+        &quot;3&quot;: &quot;expanded25&quot;,
+        &quot;4&quot;: &quot;state3b0&quot;,
+        &quot;5&quot;: &quot;GPIO16&quot;,
+        &quot;6&quot;: &quot;expanded5&quot;,
+        &quot;7&quot;: &quot;GND&quot;,
+        &quot;8&quot;: &quot;NC&quot;,
+        &quot;9&quot;: &quot;GND&quot;
+      },
+      &quot;role&quot;: &quot;independent gate channels&quot;,
+      &quot;unit&quot;: &quot;SN74LVC32A#1&quot;
+    },
+    {
+      &quot;first_lane_in_cascade&quot;: 0,
+      &quot;part&quot;: &quot;CD74HC283&quot;,
+      &quot;pins&quot;: {
+        &quot;1&quot;: &quot;expanded8&quot;,
+        &quot;10&quot;: &quot;expanded10&quot;,
+        &quot;11&quot;: &quot;GND&quot;,
+        &quot;12&quot;: &quot;GND&quot;,
+        &quot;13&quot;: &quot;expanded9&quot;,
+        &quot;14&quot;: &quot;GND&quot;,
+        &quot;15&quot;: &quot;GND&quot;,
+        &quot;16&quot;: &quot;3V3&quot;,
+        &quot;2&quot;: &quot;GND&quot;,
+        &quot;3&quot;: &quot;state2b1&quot;,
+        &quot;4&quot;: &quot;expanded7&quot;,
+        &quot;5&quot;: &quot;state2b0&quot;,
+        &quot;6&quot;: &quot;3V3&quot;,
+        &quot;7&quot;: &quot;GND&quot;,
+        &quot;8&quot;: &quot;GND&quot;,
+        &quot;9&quot;: &quot;expanded11&quot;
+      },
+      &quot;role&quot;: &quot;binary_full_adder&quot;,
+      &quot;root&quot;: 20,
+      &quot;unit&quot;: &quot;CD74HC283#1&quot;
+    },
+    {
+      &quot;part&quot;: &quot;CD74HC85&quot;,
+      &quot;pins&quot;: {
+        &quot;1&quot;: &quot;GND&quot;,
+        &quot;10&quot;: &quot;expanded7&quot;,
+        &quot;11&quot;: &quot;3V3&quot;,
+        &quot;12&quot;: &quot;expanded8&quot;,
+        &quot;13&quot;: &quot;GND&quot;,
+        &quot;14&quot;: &quot;GND&quot;,
+        &quot;15&quot;: &quot;GND&quot;,
+        &quot;16&quot;: &quot;3V3&quot;,
+        &quot;2&quot;: &quot;GND&quot;,
+        &quot;3&quot;: &quot;3V3&quot;,
+        &quot;4&quot;: &quot;GND&quot;,
+        &quot;5&quot;: &quot;expanded14&quot;,
+        &quot;6&quot;: &quot;expanded13&quot;,
+        &quot;7&quot;: &quot;expanded12&quot;,
+        &quot;8&quot;: &quot;GND&quot;,
+        &quot;9&quot;: &quot;GND&quot;
+      },
+      &quot;role&quot;: &quot;cascaded_unsigned_compare&quot;,
+      &quot;unit&quot;: &quot;CD74HC85#1&quot;
+    }
+  ],
+  &quot;board_parts&quot;: {
+    &quot;885012206046&quot;: 15,
+    &quot;CD74HC283&quot;: 1,
+    &quot;CD74HC85&quot;: 1,
+    &quot;LTC6900&quot;: 1,
+    &quot;MCP100T-300I/TT&quot;: 1,
+    &quot;RC0603FR-0720KL&quot;: 1,
+    &quot;SN74LV157A&quot;: 5,
+    &quot;SN74LV273A&quot;: 1,
+    &quot;SN74LVC04A&quot;: 1,
+    &quot;SN74LVC08A&quot;: 2,
+    &quot;SN74LVC1G125&quot;: 1,
+    &quot;SN74LVC32A&quot;: 1
+  },
+  &quot;chip_count&quot;: 15,
+  &quot;combinational_regions&quot;: [
+    {
+      &quot;allocated_bit_nets_after&quot;: 23,
+      &quot;input_words&quot;: [],
+      &quot;last_word&quot;: 42,
+      &quot;state_d_owner&quot;: 0,
+      &quot;words&quot;: [
+        7,
+        0,
+        8,
+        9,
+        10,
+        11,
+        2,
+        12,
+        13,
+        14,
+        15,
+        16,
+        17,
+        18,
+        19,
+        6,
+        20,
+        21,
+        22,
+        23,
+        24,
+        29,
+        43,
+        44,
+        45,
+        46,
+        27,
+        38,
+        39,
+        40,
+        41,
+        42
+      ]
+    },
+    {
+      &quot;allocated_bit_nets_after&quot;: 25,
+      &quot;input_words&quot;: [
+        27,
+        42,
+        46
+      ],
+      &quot;last_word&quot;: 50,
+      &quot;state_d_owner&quot;: 0,
+      &quot;words&quot;: [
+        26,
+        1,
+        47,
+        48,
+        49,
+        50
+      ]
+    },
+    {
+      &quot;allocated_bit_nets_after&quot;: 25,
+      &quot;input_words&quot;: [],
+      &quot;last_word&quot;: 52,
+      &quot;state_d_owner&quot;: 1,
+      &quot;words&quot;: [
+        52
+      ]
+    },
+    {
+      &quot;allocated_bit_nets_after&quot;: 30,
+      &quot;input_words&quot;: [
+        2,
+        6,
+        10,
+        13,
+        15,
+        18,
+        19,
+        22,
+        49
+      ],
+      &quot;last_word&quot;: 54,
+      &quot;state_d_owner&quot;: 2,
+      &quot;words&quot;: [
+        34,
+        35,
+        36,
+        37,
+        53,
+        54
+      ]
+    },
+    {
+      &quot;allocated_bit_nets_after&quot;: 30,
+      &quot;input_words&quot;: [
+        10,
+        11
+      ],
+      &quot;last_word&quot;: 55,
+      &quot;state_d_owner&quot;: 3,
+      &quot;words&quot;: [
+        55
+      ]
+    }
+  ],
+  &quot;conditions&quot;: [
+    &quot;Regulated 3.3 V. Reset release must meet recovery/removal or be synchronized on the carrier.&quot;,
+    &quot;Input aperture includes combinational edge and mux propagation, plus D setup/hold. Check fanout, clock skew, output-enable skew and pad load.&quot;,
+    &quot;The resistor sets a nominal frequency; independent clocks have no guaranteed phase relationship.&quot;
+  ],
+  &quot;cpu_interventions_after_start&quot;: 0,
+  &quot;decision_scope&quot;: &quot;This configuration and these modeled modes only&quot;,
+  &quot;devices&quot;: {
+    &quot;CD74HC283&quot;: 1,
+    &quot;CD74HC85&quot;: 1,
+    &quot;LTC6900&quot;: 1,
+    &quot;MCP100T-300I/TT&quot;: 1,
+    &quot;SN74LV157A&quot;: 5,
+    &quot;SN74LV273A&quot;: 1,
+    &quot;SN74LVC04A&quot;: 1,
+    &quot;SN74LVC08A&quot;: 2,
+    &quot;SN74LVC1G125&quot;: 1,
+    &quot;SN74LVC32A&quot;: 1
+  },
+  &quot;dynamic_pad_enable&quot;: true,
+  &quot;event_bank&quot;: [
+    {
+      &quot;mask&quot;: 4294967295,
+      &quot;name&quot;: &quot;G_DATA&quot;,
+      &quot;reset&quot;: 0,
+      &quot;role&quot;: &quot;pad_data&quot;,
+      &quot;variable_mask&quot;: 262144,
+      &quot;word&quot;: 0
+    },
+    {
+      &quot;mask&quot;: 4294967295,
+      &quot;name&quot;: &quot;G_DIR&quot;,
+      &quot;reset&quot;: 262144,
+      &quot;role&quot;: &quot;pad_enable&quot;,
+      &quot;variable_mask&quot;: 0,
+      &quot;word&quot;: 1
+    },
+    {
+      &quot;mask&quot;: 4294967295,
+      &quot;name&quot;: &quot;S00&quot;,
+      &quot;reset&quot;: 0,
+      &quot;role&quot;: &quot;state&quot;,
+      &quot;variable_mask&quot;: 3,
+      &quot;word&quot;: 2
+    },
+    {
+      &quot;mask&quot;: 1,
+      &quot;name&quot;: &quot;H00&quot;,
+      &quot;reset&quot;: 0,
+      &quot;role&quot;: &quot;state&quot;,
+      &quot;variable_mask&quot;: 1,
+      &quot;word&quot;: 3
+    }
+  ],
+  &quot;event_contract&quot;: {
+    &quot;activation&quot;: &quot;source startup_run_predicates&quot;,
+    &quot;common_clock&quot;: &quot;sample rising edge&quot;,
+    &quot;input&quot;: &quot;Each sample must see the same settled levels as the source event observer. No added synchronizer.&quot;,
+    &quot;physical_timing&quot;: &quot;UNKNOWN&quot;,
+    &quot;publication&quot;: &quot;Settled Q following the same edge, with combinational pad drivers.&quot;,
+    &quot;pulse&quot;: &quot;To guarantee observing an asynchronous level at unknown phase it must persist longer than a sample period plus the input setup and hold aperture. Both levels of an edge pair must be observed.&quot;,
+    &quot;simultaneity&quot;: &quot;Transitions between samples are visible only through their final levels. Ordered input changes must be separated by an observation if their order matters.&quot;,
+    &quot;source_retirement_timing&quot;: &quot;UNKNOWN&quot;
+  },
+  &quot;external_components&quot;: [
+    {
+      &quot;capacitance_nf&quot;: 100,
+      &quot;from&quot;: &quot;3V3&quot;,
+      &quot;location&quot;: &quot;one at each IC&quot;,
+      &quot;part&quot;: &quot;bypass capacitor&quot;,
+      &quot;quantity&quot;: 15,
+      &quot;to&quot;: &quot;GND&quot;
+    },
+    {
+      &quot;from&quot;: &quot;3V3&quot;,
+      &quot;ohms&quot;: 20000,
+      &quot;part&quot;: &quot;RSET&quot;,
+      &quot;quantity&quot;: 1,
+      &quot;to&quot;: &quot;rset&quot;
+    }
+  ],
+  &quot;fabric_metrics&quot;: {
+    &quot;combinational_package_levels&quot;: 9,
+    &quot;known_package_arcs_ps&quot;: {
+      &quot;SN74LV157A&quot;: {
+        &quot;conditions&quot;: &quot;SCLS397G tables 5-1, 6.7 and 8-1; 3.3 V +/- 0.3 V, -40 to 85 C, 50 pF.&quot;,
+        &quot;max_data_y_ps&quot;: 15000,
+        &quot;max_select_y_ps&quot;: 19000,
+        &quot;min_input_y_ps&quot;: 1000
+      },
+      &quot;SN74LV273A&quot;: {
+        &quot;clear_release_before_clock_ps&quot;: 2500,
+        &quot;conditions&quot;: &quot;SCLS399O sections 6.7, 6.10; VCC 3.3 V +/-0.3 V, -40 to 85 C, output load 50 pF&quot;,
+        &quot;max_clk_q_ps&quot;: 19500,
+        &quot;max_clock_hz&quot;: 45000000,
+        &quot;min_clear_low_ps&quot;: 6000,
+        &quot;min_clk_q_ps&quot;: 1000,
+        &quot;min_clock_high_low_ps&quot;: 6500,
+        &quot;min_hold_ps&quot;: 1000,
+        &quot;min_setup_ps&quot;: 6500
+      }
+    },
+    &quot;largest_non_supply_pin_net&quot;: {
+      &quot;net&quot;: &quot;state3b0&quot;,
+      &quot;pins&quot;: 4
+    },
+    &quot;longest_path_package_histogram&quot;: {
+      &quot;CD74HC283&quot;: 1,
+      &quot;CD74HC85&quot;: 1,
+      &quot;SN74LV157A&quot;: 4,
+      &quot;SN74LVC04A&quot;: 1,
+      &quot;SN74LVC08A&quot;: 1,
+      &quot;SN74LVC32A&quot;: 1
+    },
+    &quot;packages_without_registered_delay_model&quot;: [
+      &quot;CD74HC283&quot;,
+      &quot;CD74HC85&quot;,
+      &quot;SN74LVC04A&quot;,
+      &quot;SN74LVC08A&quot;,
+      &quot;SN74LVC1G125&quot;,
+      &quot;SN74LVC32A&quot;
+    ],
+    &quot;scope&quot;: &quot;Worst structural depth between clocked boundaries; an arithmetic digit counts as one package level.&quot;,
+    &quot;stored_variable_lanes&quot;: 4,
+    &quot;unused_gate_or_mux_channels&quot;: 16,
+    &quot;used_gate_or_mux_channels&quot;: 22
+  },
+  &quot;guaranteed_pad_rate_hz&quot;: null,
+  &quot;implementation&quot;: &quot;Common-clock event controller and registered GPIO&quot;,
+  &quot;integrated_state_cells&quot;: [],
+  &quot;logical_scope&quot;: &quot;After source activation and reset, every active sample reads the resolved pads and old history, commits all enabled state together and publishes the new registered data and enable.&quot;,
+  &quot;package_nets&quot;: {
+    &quot;3V3&quot;: [
+      &quot;CD74HC283#1.16&quot;,
+      &quot;CD74HC283#1.6&quot;,
+      &quot;CD74HC85#1.11&quot;,
+      &quot;CD74HC85#1.16&quot;,
+      &quot;CD74HC85#1.3&quot;,
+      &quot;LTC6900#1.1&quot;,
+      &quot;LTC6900#1.4&quot;,
+      &quot;MCP100T-300I/TT#1.2&quot;,
+      &quot;SN74LV157A#1.16&quot;,
+      &quot;SN74LV157A#2.16&quot;,
+      &quot;SN74LV157A#3.16&quot;,
+      &quot;SN74LV157A#4.16&quot;,
+      &quot;SN74LV157A#5.16&quot;,
+      &quot;SN74LV273A#1.20&quot;,
+      &quot;SN74LVC04A#1.14&quot;,
+      &quot;SN74LVC08A#1.14&quot;,
+      &quot;SN74LVC08A#2.14&quot;,
+      &quot;SN74LVC1G125#1.5&quot;,
+      &quot;SN74LVC32A#1.14&quot;
+    ],
+    &quot;GND&quot;: [
+      &quot;CD74HC283#1.11&quot;,
+      &quot;CD74HC283#1.12&quot;,
+      &quot;CD74HC283#1.14&quot;,
+      &quot;CD74HC283#1.15&quot;,
+      &quot;CD74HC283#1.2&quot;,
+      &quot;CD74HC283#1.7&quot;,
+      &quot;CD74HC283#1.8&quot;,
+      &quot;CD74HC85#1.1&quot;,
+      &quot;CD74HC85#1.13&quot;,
+      &quot;CD74HC85#1.14&quot;,
+      &quot;CD74HC85#1.15&quot;,
+      &quot;CD74HC85#1.2&quot;,
+      &quot;CD74HC85#1.4&quot;,
+      &quot;CD74HC85#1.8&quot;,
+      &quot;CD74HC85#1.9&quot;,
+      &quot;LTC6900#1.2&quot;,
+      &quot;MCP100T-300I/TT#1.3&quot;,
+      &quot;SN74LV157A#1.10&quot;,
+      &quot;SN74LV157A#1.13&quot;,
+      &quot;SN74LV157A#1.14&quot;,
+      &quot;SN74LV157A#1.15&quot;,
+      &quot;SN74LV157A#1.3&quot;,
+      &quot;SN74LV157A#1.6&quot;,
+      &quot;SN74LV157A#1.8&quot;,
+      &quot;SN74LV157A#2.10&quot;,
+      &quot;SN74LV157A#2.13&quot;,
+      &quot;SN74LV157A#2.14&quot;,
+      &quot;SN74LV157A#2.15&quot;,
+      &quot;SN74LV157A#2.3&quot;,
+      &quot;SN74LV157A#2.6&quot;,
+      &quot;SN74LV157A#2.8&quot;,
+      &quot;SN74LV157A#3.10&quot;,
+      &quot;SN74LV157A#3.11&quot;,
+      &quot;SN74LV157A#3.13&quot;,
+      &quot;SN74LV157A#3.14&quot;,
+      &quot;SN74LV157A#3.15&quot;,
+      &quot;SN74LV157A#3.3&quot;,
+      &quot;SN74LV157A#3.5&quot;,
+      &quot;SN74LV157A#3.6&quot;,
+      &quot;SN74LV157A#3.8&quot;,
+      &quot;SN74LV157A#4.10&quot;,
+      &quot;SN74LV157A#4.11&quot;,
+      &quot;SN74LV157A#4.13&quot;,
+      &quot;SN74LV157A#4.14&quot;,
+      &quot;SN74LV157A#4.15&quot;,
+      &quot;SN74LV157A#4.8&quot;,
+      &quot;SN74LV157A#5.10&quot;,
+      &quot;SN74LV157A#5.11&quot;,
+      &quot;SN74LV157A#5.13&quot;,
+      &quot;SN74LV157A#5.14&quot;,
+      &quot;SN74LV157A#5.15&quot;,
+      &quot;SN74LV157A#5.3&quot;,
+      &quot;SN74LV157A#5.6&quot;,
+      &quot;SN74LV157A#5.8&quot;,
+      &quot;SN74LV273A#1.10&quot;,
+      &quot;SN74LV273A#1.13&quot;,
+      &quot;SN74LV273A#1.14&quot;,
+      &quot;SN74LV273A#1.17&quot;,
+      &quot;SN74LV273A#1.18&quot;,
+      &quot;SN74LVC04A#1.11&quot;,
+      &quot;SN74LVC04A#1.13&quot;,
+      &quot;SN74LVC04A#1.7&quot;,
+      &quot;SN74LVC08A#1.7&quot;,
+      &quot;SN74LVC08A#2.10&quot;,
+      &quot;SN74LVC08A#2.12&quot;,
+      &quot;SN74LVC08A#2.13&quot;,
+      &quot;SN74LVC08A#2.4&quot;,
+      &quot;SN74LVC08A#2.5&quot;,
+      &quot;SN74LVC08A#2.7&quot;,
+      &quot;SN74LVC08A#2.9&quot;,
+      &quot;SN74LVC1G125#1.1&quot;,
+      &quot;SN74LVC1G125#1.3&quot;,
+      &quot;SN74LVC32A#1.10&quot;,
+      &quot;SN74LVC32A#1.12&quot;,
+      &quot;SN74LVC32A#1.13&quot;,
+      &quot;SN74LVC32A#1.7&quot;,
+      &quot;SN74LVC32A#1.9&quot;
+    ],
+    &quot;GPIO16&quot;: [
+      &quot;SN74LV273A#1.3&quot;,
+      &quot;SN74LVC04A#1.1&quot;,
+      &quot;SN74LVC08A#1.2&quot;,
+      &quot;SN74LVC32A#1.5&quot;
+    ],
+    &quot;GPIO18&quot;: [
+      &quot;SN74LVC1G125#1.4&quot;
+    ],
+    &quot;expanded1&quot;: [
+      &quot;SN74LV157A#1.1&quot;,
+      &quot;SN74LVC04A#1.2&quot;,
+      &quot;SN74LVC08A#2.2&quot;
+    ],
+    &quot;expanded10&quot;: [
+      &quot;CD74HC283#1.10&quot;
+    ],
+    &quot;expanded11&quot;: [
+      &quot;CD74HC283#1.9&quot;
+    ],
+    &quot;expanded12&quot;: [
+      &quot;CD74HC85#1.7&quot;,
+      &quot;SN74LV157A#5.2&quot;,
+      &quot;SN74LVC04A#1.3&quot;
+    ],
+    &quot;expanded13&quot;: [
+      &quot;CD74HC85#1.6&quot;
+    ],
+    &quot;expanded14&quot;: [
+      &quot;CD74HC85#1.5&quot;
+    ],
+    &quot;expanded15&quot;: [
+      &quot;SN74LV157A#1.2&quot;,
+      &quot;SN74LV157A#5.4&quot;
+    ],
+    &quot;expanded16&quot;: [
+      &quot;SN74LV157A#1.4&quot;,
+      &quot;SN74LVC08A#1.5&quot;
+    ],
+    &quot;expanded17&quot;: [
+      &quot;SN74LV157A#2.2&quot;,
+      &quot;SN74LVC08A#1.6&quot;
+    ],
+    &quot;expanded18&quot;: [
+      &quot;SN74LV157A#2.4&quot;,
+      &quot;SN74LVC32A#1.1&quot;
+    ],
+    &quot;expanded19&quot;: [
+      &quot;SN74LV157A#5.5&quot;,
+      &quot;SN74LVC04A#1.4&quot;
+    ],
+    &quot;expanded2&quot;: [
+      &quot;SN74LV157A#2.1&quot;,
+      &quot;SN74LVC08A#2.3&quot;
+    ],
+    &quot;expanded20&quot;: [
+      &quot;SN74LV157A#1.5&quot;,
+      &quot;SN74LV157A#5.7&quot;
+    ],
+    &quot;expanded21&quot;: [
+      &quot;SN74LV157A#1.7&quot;,
+      &quot;SN74LVC08A#1.10&quot;
+    ],
+    &quot;expanded22&quot;: [
+      &quot;SN74LV157A#2.5&quot;,
+      &quot;SN74LVC08A#1.8&quot;
+    ],
+    &quot;expanded23&quot;: [
+      &quot;SN74LV157A#2.7&quot;,
+      &quot;SN74LV157A#3.1&quot;
+    ],
+    &quot;expanded24&quot;: [
+      &quot;SN74LV157A#3.4&quot;,
+      &quot;SN74LVC32A#1.2&quot;
+    ],
+    &quot;expanded25&quot;: [
+      &quot;SN74LV273A#1.4&quot;,
+      &quot;SN74LVC32A#1.3&quot;
+    ],
+    &quot;expanded26&quot;: [
+      &quot;SN74LV157A#1.9&quot;,
+      &quot;SN74LVC08A#1.13&quot;
+    ],
+    &quot;expanded27&quot;: [
+      &quot;SN74LV157A#2.11&quot;,
+      &quot;SN74LVC08A#1.11&quot;
+    ],
+    &quot;expanded28&quot;: [
+      &quot;SN74LV157A#2.9&quot;,
+      &quot;SN74LV157A#4.1&quot;
+    ],
+    &quot;expanded29&quot;: [
+      &quot;SN74LV157A#4.4&quot;,
+      &quot;SN74LV273A#1.7&quot;
+    ],
+    &quot;expanded3&quot;: [
+      &quot;SN74LVC04A#1.8&quot;,
+      &quot;SN74LVC08A#1.1&quot;
+    ],
+    &quot;expanded30&quot;: [
+      &quot;SN74LV157A#4.7&quot;,
+      &quot;SN74LV273A#1.8&quot;
+    ],
+    &quot;expanded4&quot;: [
+      &quot;SN74LVC08A#1.12&quot;,
+      &quot;SN74LVC08A#1.3&quot;,
+      &quot;SN74LVC08A#1.4&quot;,
+      &quot;SN74LVC08A#1.9&quot;
+    ],
+    &quot;expanded5&quot;: [
+      &quot;SN74LV157A#1.11&quot;,
+      &quot;SN74LVC04A#1.5&quot;,
+      &quot;SN74LVC32A#1.6&quot;
+    ],
+    &quot;expanded6&quot;: [
+      &quot;SN74LV157A#5.1&quot;,
+      &quot;SN74LVC04A#1.6&quot;
+    ],
+    &quot;expanded7&quot;: [
+      &quot;CD74HC283#1.4&quot;,
+      &quot;CD74HC85#1.10&quot;,
+      &quot;SN74LV157A#4.3&quot;
+    ],
+    &quot;expanded8&quot;: [
+      &quot;CD74HC283#1.1&quot;,
+      &quot;CD74HC85#1.12&quot;,
+      &quot;SN74LV157A#4.6&quot;
+    ],
+    &quot;expanded9&quot;: [
+      &quot;CD74HC283#1.13&quot;
+    ],
+    &quot;reset_n&quot;: [
+      &quot;MCP100T-300I/TT#1.1&quot;,
+      &quot;SN74LV273A#1.1&quot;
+    ],
+    &quot;rset&quot;: [
+      &quot;LTC6900#1.3&quot;
+    ],
+    &quot;sample&quot;: [
+      &quot;LTC6900#1.5&quot;,
+      &quot;SN74LV273A#1.11&quot;
+    ],
+    &quot;state0b18&quot;: [
+      &quot;SN74LV157A#3.2&quot;,
+      &quot;SN74LV273A#1.5&quot;,
+      &quot;SN74LVC1G125#1.2&quot;
+    ],
+    &quot;state2b0&quot;: [
+      &quot;CD74HC283#1.5&quot;,
+      &quot;SN74LV157A#4.2&quot;,
+      &quot;SN74LV273A#1.6&quot;
+    ],
+    &quot;state2b1&quot;: [
+      &quot;CD74HC283#1.3&quot;,
+      &quot;SN74LV157A#4.5&quot;,
+      &quot;SN74LV273A#1.9&quot;
+    ],
+    &quot;state3b0&quot;: [
+      &quot;SN74LV273A#1.2&quot;,
+      &quot;SN74LVC04A#1.9&quot;,
+      &quot;SN74LVC08A#2.1&quot;,
+      &quot;SN74LVC32A#1.4&quot;
+    ]
+  },
+  &quot;package_paths&quot;: {
+    &quot;reason&quot;: &quot;unsupported clock or package arc: tristate_buffer&quot;,
+    &quot;status&quot;: &quot;UNKNOWN&quot;
+  },
+  &quot;qualification&quot;: &quot;NOT_TESTED&quot;,
+  &quot;region_ports&quot;: {
+    &quot;10&quot;: [
+      &quot;3V3&quot;
+    ],
+    &quot;11&quot;: [
+      &quot;GPIO16&quot;
+    ],
+    &quot;13&quot;: [
+      &quot;expanded2&quot;
+    ],
+    &quot;15&quot;: [
+      &quot;expanded4&quot;
+    ],
+    &quot;18&quot;: [
+      &quot;expanded1&quot;
+    ],
+    &quot;19&quot;: [
+      &quot;expanded6&quot;
+    ],
+    &quot;2&quot;: [
+      &quot;GND&quot;
+    ],
+    &quot;22&quot;: [
+      &quot;expanded7&quot;,
+      &quot;expanded8&quot;
+    ],
+    &quot;27&quot;: [
+      &quot;GND&quot;,
+      &quot;GND&quot;,
+      &quot;GND&quot;,
+      &quot;GND&quot;,
+      &quot;GND&quot;,
+      &quot;GND&quot;,
+      &quot;GND&quot;,
+      &quot;GND&quot;,
+      &quot;GND&quot;,
+      &quot;GND&quot;,
+      &quot;GND&quot;,
+      &quot;GND&quot;,
+      &quot;GND&quot;,
+      &quot;GND&quot;,
+      &quot;GND&quot;,
+      &quot;GND&quot;,
+      &quot;GND&quot;,
+      &quot;GND&quot;,
+      &quot;3V3&quot;
+    ],
+    &quot;42&quot;: [
+      &quot;expanded23&quot;
+    ],
+    &quot;46&quot;: [
+      &quot;expanded18&quot;
+    ],
+    &quot;49&quot;: [
+      &quot;3V3&quot;,
+      &quot;3V3&quot;,
+      &quot;3V3&quot;,
+      &quot;3V3&quot;,
+      &quot;3V3&quot;,
+      &quot;3V3&quot;,
+      &quot;3V3&quot;,
+      &quot;3V3&quot;,
+      &quot;3V3&quot;,
+      &quot;3V3&quot;,
+      &quot;3V3&quot;,
+      &quot;3V3&quot;,
+      &quot;3V3&quot;,
+      &quot;3V3&quot;,
+      &quot;3V3&quot;,
+      &quot;3V3&quot;,
+      &quot;3V3&quot;,
+      &quot;3V3&quot;,
+      &quot;3V3&quot;,
+      &quot;3V3&quot;,
+      &quot;3V3&quot;,
+      &quot;3V3&quot;,
+      &quot;3V3&quot;,
+      &quot;3V3&quot;,
+      &quot;3V3&quot;,
+      &quot;3V3&quot;,
+      &quot;3V3&quot;,
+      &quot;3V3&quot;,
+      &quot;3V3&quot;,
+      &quot;3V3&quot;,
+      &quot;3V3&quot;,
+      &quot;3V3&quot;
+    ],
+    &quot;50&quot;: [
+      &quot;GND&quot;,
+      &quot;GND&quot;,
+      &quot;GND&quot;,
+      &quot;GND&quot;,
+      &quot;GND&quot;,
+      &quot;GND&quot;,
+      &quot;GND&quot;,
+      &quot;GND&quot;,
+      &quot;GND&quot;,
+      &quot;GND&quot;,
+      &quot;GND&quot;,
+      &quot;GND&quot;,
+      &quot;GND&quot;,
+      &quot;GND&quot;,
+      &quot;GND&quot;,
+      &quot;GND&quot;,
+      &quot;GND&quot;,
+      &quot;GND&quot;,
+      &quot;expanded25&quot;
+    ],
+    &quot;52&quot;: [
+      &quot;GND&quot;
+    ],
+    &quot;54&quot;: [
+      &quot;expanded29&quot;,
+      &quot;expanded30&quot;
+    ],
+    &quot;55&quot;: [
+      &quot;GPIO16&quot;
+    ],
+    &quot;6&quot;: [
+      &quot;state2b0&quot;,
+      &quot;state2b1&quot;
+    ]
+  },
+  &quot;residual_word_nets&quot;: [
+    0,
+    1,
+    2,
+    6,
+    7,
+    8,
+    9,
+    10,
+    11,
+    12,
+    13,
+    14,
+    15,
+    16,
+    17,
+    18,
+    19,
+    20,
+    21,
+    22,
+    23,
+    24,
+    26,
+    27,
+    29,
+    34,
+    35,
+    36,
+    37,
+    38,
+    39,
+    40,
+    41,
+    42,
+    43,
+    44,
+    45,
+    46,
+    47,
+    48,
+    49,
+    50,
+    52,
+    53,
+    54,
+    55
+  ],
+  &quot;shared_registers&quot;: {},
+  &quot;status&quot;: &quot;PARTIAL MATCH&quot;,
+  &quot;timing&quot;: {
+    &quot;nominal_hz&quot;: {
+      &quot;denominator&quot;: 1,
+      &quot;numerator&quot;: 100000
+    },
+    &quot;nominal_rate_family&quot;: {
+      &quot;K&quot;: 200000000000,
+      &quot;R_ohm&quot;: [
+        20000,
+        400000
+      ],
+      &quot;dividers&quot;: [
+        {
+          &quot;factor&quot;: 100,
+          &quot;min_half_cycle_percent&quot;: 49,
+          &quot;pin&quot;: &quot;V+&quot;
+        },
+        {
+          &quot;factor&quot;: 10,
+          &quot;min_half_cycle_percent&quot;: 49,
+          &quot;pin&quot;: &quot;open&quot;
+        },
+        {
+          &quot;factor&quot;: 1,
+          &quot;min_half_cycle_percent&quot;: 45,
+          &quot;pin&quot;: &quot;GND&quot;
+        }
+      ],
+      &quot;formula_hz&quot;: &quot;K / (DIV * R_ohm)&quot;,
+      &quot;scope&quot;: &quot;Nominal resistor tuning only; downstream setup and propagation further limit the assembly.&quot;
+    },
+    &quot;origin&quot;: &quot;candidate operating point; original clock unspecified&quot;,
+    &quot;role&quot;: &quot;sample timebase&quot;,
+    &quot;settings&quot;: {
+      &quot;DIV&quot;: &quot;V+&quot;,
+      &quot;SET_to_Vplus_ohm&quot;: 20000,
+      &quot;bypass&quot;: &quot;V+ to GND per datasheet&quot;,
+      &quot;divider&quot;: 100
+    },
+    &quot;tolerance&quot;: &quot;Nominal frequency only; resistor availability, tolerance, oscillator error and startup must meet the application contract.&quot;,
+    &quot;unit&quot;: &quot;LTC6900#1&quot;
+  },
+  &quot;unassigned&quot;: []
+}</pre></details></details><details><summary> · Functional channels · partial or unverified coverage</summary><pre>[]</pre><details><summary>Resources, timing, external parts and uncovered requirements</summary><pre>{
+  &quot;assessment&quot;: {
+    &quot;electrical&quot;: &quot;NOT_TESTED&quot;,
+    &quot;initialized_output_coverage&quot;: false,
+    &quot;period_setting&quot;: &quot;See frequency_selection.configured_source for the exact divider test&quot;,
+    &quot;qualified_event_output_coverage&quot;: false,
+    &quot;resources_assigned&quot;: false,
+    &quot;sampled_semantics&quot;: false,
+    &quot;semantic_scope&quot;: &quot;Recovered digital event relation&quot;,
+    &quot;startup&quot;: &quot;UNVERIFIED&quot;,
+    &quot;throughput_screen_eligible&quot;: false
+  },
+  &quot;assignments&quot;: [],
+  &quot;chip_count&quot;: 0,
+  &quot;conditions&quot;: &quot;Compare initialized observations under each assignment&#39;s input, publication and timing conditions. Verify pad settling and output loading.&quot;,
+  &quot;decision_scope&quot;: &quot;This configuration and these modeled modes only&quot;,
+  &quot;devices&quot;: {},
+  &quot;qualification&quot;: &quot;NOT_TESTED&quot;,
+  &quot;status&quot;: &quot;UNSUPPORTED&quot;,
+  &quot;unassigned&quot;: [
+    &quot;F1: no compatible fixed-function channel or timebase&quot;
+  ]
+}</pre></details></details><h2>Compatible microcontrollers</h2><p>Coverage and timing evidence, then package count and installed SRAM. SRAM is a size indicator only; compare different architectures using the per-implementation throughput.</p><details><summary>RP2040 × 1 · Functional channels · open timing</summary><pre>[
+  {
+    &quot;block&quot;: 0,
+    &quot;cpu_interventions_after_start&quot;: 0,
+    &quot;dma_channels&quot;: 0,
+    &quot;entry_label&quot;: &quot;start&quot;,
+    &quot;fifo_words&quot;: 0,
+    &quot;function&quot;: &quot;F1&quot;,
+    &quot;initial_output_word&quot;: 0,
+    &quot;initialize_X_to&quot;: 4294967295,
+    &quot;input_base_and_jmp_pin&quot;: 0,
+    &quot;input_gpio&quot;: 0,
+    &quot;out_and_set_base&quot;: 1,
+    &quot;outputs_bio_to_gpio&quot;: {
+      &quot;18&quot;: 1
+    },
+    &quot;program&quot;: &quot;.program edge_sequence\nstart:\n.wrap_target\nwait 0 pin 0\nwait 1 pin 0\nset pins, 1\nwait 0 pin 0\nwait 1 pin 0\nset pins, 0\nwait 0 pin 0\nwait 1 pin 0\nset pins, 0\nwait 0 pin 0\nwait 1 pin 0\nset pins, 1\n.wrap\n&quot;,
+    &quot;program_offset&quot;: 0,
+    &quot;shift_control&quot;: &quot;IN_SHIFTDIR=left, AUTOPUSH=0, initialize ISR=Y=0&quot;,
+    &quot;sm&quot;: 0,
+    &quot;words&quot;: 12
+  }
+]</pre><details><summary>Installed MCU resources</summary><pre>[
+  {
+    &quot;class&quot;: &quot;MCU-PIO&quot;,
+    &quot;max_gpio&quot;: 30,
+    &quot;model&quot;: &quot;pio&quot;,
+    &quot;part&quot;: &quot;RP2040&quot;,
+    &quot;silicon&quot;: {
+      &quot;architecture&quot;: &quot;Cortex-M0+&quot;,
+      &quot;cores&quot;: 2,
+      &quot;internal_flash_bytes&quot;: 0,
+      &quot;sram_bytes&quot;: 270336
+    },
+    &quot;source&quot;: &quot;https://datasheets.raspberrypi.com/rp2040/rp2040-datasheet.pdf&quot;
+  }
+]</pre></details><details><summary>Resources, timing, external parts and uncovered requirements</summary><pre>{
+  &quot;assessment&quot;: {
+    &quot;electrical&quot;: &quot;NOT_TESTED&quot;,
+    &quot;initialized_output_coverage&quot;: true,
+    &quot;period_setting&quot;: &quot;See frequency_selection.configured_source for the exact divider test&quot;,
+    &quot;qualified_event_output_coverage&quot;: false,
+    &quot;resources_assigned&quot;: true,
+    &quot;sampled_semantics&quot;: false,
+    &quot;semantic_scope&quot;: &quot;Recovered digital event relation&quot;,
+    &quot;startup&quot;: &quot;UNVERIFIED&quot;,
+    &quot;throughput_screen_eligible&quot;: false
+  },
+  &quot;assignments&quot;: [
+    {
+      &quot;block&quot;: 0,
+      &quot;cpu_interventions_after_start&quot;: 0,
+      &quot;dma_channels&quot;: 0,
+      &quot;entry_label&quot;: &quot;start&quot;,
+      &quot;fifo_words&quot;: 0,
+      &quot;function&quot;: &quot;F1&quot;,
+      &quot;initial_output_word&quot;: 0,
+      &quot;initialize_X_to&quot;: 4294967295,
+      &quot;input_base_and_jmp_pin&quot;: 0,
+      &quot;input_gpio&quot;: 0,
+      &quot;out_and_set_base&quot;: 1,
+      &quot;outputs_bio_to_gpio&quot;: {
+        &quot;18&quot;: 1
+      },
+      &quot;program&quot;: &quot;.program edge_sequence\nstart:\n.wrap_target\nwait 0 pin 0\nwait 1 pin 0\nset pins, 1\nwait 0 pin 0\nwait 1 pin 0\nset pins, 0\nwait 0 pin 0\nwait 1 pin 0\nset pins, 0\nwait 0 pin 0\nwait 1 pin 0\nset pins, 1\n.wrap\n&quot;,
+      &quot;program_offset&quot;: 0,
+      &quot;shift_control&quot;: &quot;IN_SHIFTDIR=left, AUTOPUSH=0, initialize ISR=Y=0&quot;,
+      &quot;sm&quot;: 0,
+      &quot;words&quot;: 12
+    }
+  ],
+  &quot;block_words_available&quot;: 32,
+  &quot;block_words_used&quot;: 12,
+  &quot;chip_count&quot;: 1,
+  &quot;clk_sys_hz_proposed&quot;: 12000000,
+  &quot;conditions&quot;: &quot;CLKDIV=1 at 12 MHz; hold each synchronized level for at least 3 SM clocks (250 ns); reset at input Low. WAIT reads synchronized GPIO; exclude transitions in the synchronizer aperture. Check the independent BIO polling envelope.&quot;,
+  &quot;decision_scope&quot;: &quot;This configuration and these modeled modes only&quot;,
+  &quot;devices&quot;: {
+    &quot;RP2040&quot;: 1
+  },
+  &quot;mismatch&quot;: null,
+  &quot;production_bom_requirements&quot;: {
+    &quot;parts&quot;: {
+      &quot;ABM8-272-T3&quot;: 1,
+      &quot;CL05A105KO5NNNC&quot;: 2,
+      &quot;CL05B104KO5NNNC&quot;: 10,
+      &quot;GRM1555C1H150JA01D&quot;: 2,
+      &quot;RC0402FR-071KL&quot;: 1,
+      &quot;W25Q128JVSIQ TR&quot;: 1
+    },
+    &quot;scope&quot;: &quot;Primary QSPI directly wired, populated 16 MiB reference flash, SWD-programmed, regulated 3.3 V input; crystal network and MCU/flash supply passives included. No USB connector or BOOTSEL switch. Board, assembly, taxes, handling and shipping excluded.&quot;,
+    &quot;silicon_quote_note&quot;: &quot;Listed cut-tape tier from one unit applies at 100; next published break is the 3400-unit reel&quot;,
+    &quot;source&quot;: &quot;https://datasheets.raspberrypi.com/rp2040/hardware-design-with-rp2040.pdf&quot;
+  },
+  &quot;qualification&quot;: &quot;NOT_TESTED&quot;,
+  &quot;remaining_gpio&quot;: 28,
+  &quot;remaining_sm_in_block&quot;: 3,
+  &quot;required_clkdiv&quot;: null,
+  &quot;sample_frame_cycles&quot;: null,
+  &quot;status&quot;: &quot;CONDITIONAL MATCH&quot;,
+  &quot;sys_clock_setup&quot;: &quot;Select 12 MHz crystal clock&quot;,
+  &quot;unassigned&quot;: [],
+  &quot;uniform_sample_rate_hz&quot;: null,
+  &quot;unused_blocks&quot;: 1
+}</pre></details></details><details><summary>RP2350A × 1 · Functional channels · open timing</summary><pre>[
+  {
+    &quot;block&quot;: 0,
+    &quot;cpu_interventions_after_start&quot;: 0,
+    &quot;dma_channels&quot;: 0,
+    &quot;entry_label&quot;: &quot;start&quot;,
+    &quot;fifo_words&quot;: 0,
+    &quot;function&quot;: &quot;F1&quot;,
+    &quot;initial_output_word&quot;: 0,
+    &quot;initialize_X_to&quot;: 4294967295,
+    &quot;input_base_and_jmp_pin&quot;: 0,
+    &quot;input_gpio&quot;: 0,
+    &quot;out_and_set_base&quot;: 1,
+    &quot;outputs_bio_to_gpio&quot;: {
+      &quot;18&quot;: 1
+    },
+    &quot;program&quot;: &quot;.program edge_sequence\nstart:\n.wrap_target\nwait 0 pin 0\nwait 1 pin 0\nset pins, 1\nwait 0 pin 0\nwait 1 pin 0\nset pins, 0\nwait 0 pin 0\nwait 1 pin 0\nset pins, 0\nwait 0 pin 0\nwait 1 pin 0\nset pins, 1\n.wrap\n&quot;,
+    &quot;program_offset&quot;: 0,
+    &quot;shift_control&quot;: &quot;IN_SHIFTDIR=left, AUTOPUSH=0, initialize ISR=Y=0&quot;,
+    &quot;sm&quot;: 0,
+    &quot;words&quot;: 12
+  }
+]</pre><details><summary>Installed MCU resources</summary><pre>[
+  {
+    &quot;class&quot;: &quot;MCU-PIO&quot;,
+    &quot;max_gpio&quot;: 30,
+    &quot;model&quot;: &quot;pio&quot;,
+    &quot;part&quot;: &quot;RP2350A&quot;,
+    &quot;silicon&quot;: {
+      &quot;architecture&quot;: &quot;Cortex-M33 or Hazard3&quot;,
+      &quot;cores&quot;: 2,
+      &quot;internal_flash_bytes&quot;: 0,
+      &quot;sram_bytes&quot;: 532480
+    },
+    &quot;source&quot;: &quot;https://datasheets.raspberrypi.com/rp2350/rp2350-datasheet.pdf&quot;
+  }
+]</pre></details><details><summary>Resources, timing, external parts and uncovered requirements</summary><pre>{
+  &quot;assessment&quot;: {
+    &quot;electrical&quot;: &quot;NOT_TESTED&quot;,
+    &quot;initialized_output_coverage&quot;: true,
+    &quot;period_setting&quot;: &quot;See frequency_selection.configured_source for the exact divider test&quot;,
+    &quot;qualified_event_output_coverage&quot;: false,
+    &quot;resources_assigned&quot;: true,
+    &quot;sampled_semantics&quot;: false,
+    &quot;semantic_scope&quot;: &quot;Recovered digital event relation&quot;,
+    &quot;startup&quot;: &quot;UNVERIFIED&quot;,
+    &quot;throughput_screen_eligible&quot;: false
+  },
+  &quot;assignments&quot;: [
+    {
+      &quot;block&quot;: 0,
+      &quot;cpu_interventions_after_start&quot;: 0,
+      &quot;dma_channels&quot;: 0,
+      &quot;entry_label&quot;: &quot;start&quot;,
+      &quot;fifo_words&quot;: 0,
+      &quot;function&quot;: &quot;F1&quot;,
+      &quot;initial_output_word&quot;: 0,
+      &quot;initialize_X_to&quot;: 4294967295,
+      &quot;input_base_and_jmp_pin&quot;: 0,
+      &quot;input_gpio&quot;: 0,
+      &quot;out_and_set_base&quot;: 1,
+      &quot;outputs_bio_to_gpio&quot;: {
+        &quot;18&quot;: 1
+      },
+      &quot;program&quot;: &quot;.program edge_sequence\nstart:\n.wrap_target\nwait 0 pin 0\nwait 1 pin 0\nset pins, 1\nwait 0 pin 0\nwait 1 pin 0\nset pins, 0\nwait 0 pin 0\nwait 1 pin 0\nset pins, 0\nwait 0 pin 0\nwait 1 pin 0\nset pins, 1\n.wrap\n&quot;,
+      &quot;program_offset&quot;: 0,
+      &quot;shift_control&quot;: &quot;IN_SHIFTDIR=left, AUTOPUSH=0, initialize ISR=Y=0&quot;,
+      &quot;sm&quot;: 0,
+      &quot;words&quot;: 12
+    }
+  ],
+  &quot;block_words_available&quot;: 32,
+  &quot;block_words_used&quot;: 12,
+  &quot;chip_count&quot;: 1,
+  &quot;clk_sys_hz_proposed&quot;: 12000000,
+  &quot;conditions&quot;: &quot;CLKDIV=1 at 12 MHz; hold each synchronized level for at least 3 SM clocks (250 ns); reset at input Low. WAIT reads synchronized GPIO; exclude transitions in the synchronizer aperture. Check the independent BIO polling envelope.&quot;,
+  &quot;decision_scope&quot;: &quot;This configuration and these modeled modes only&quot;,
+  &quot;devices&quot;: {
+    &quot;RP2350A&quot;: 1
+  },
+  &quot;mismatch&quot;: null,
+  &quot;production_bom_requirements&quot;: {
+    &quot;parts&quot;: {
+      &quot;ABM8-272-T3&quot;: 1,
+      &quot;AOTA-B201610S3R3-101-T&quot;: 1,
+      &quot;CL05B104KO5NNNC&quot;: 11,
+      &quot;GRM1555C1H150JA01D&quot;: 2,
+      &quot;GRM155R60J475ME47D&quot;: 3,
+      &quot;RC0402FR-071KL&quot;: 1,
+      &quot;RC0402FR-0733RL&quot;: 1,
+      &quot;W25Q128JVSIQ TR&quot;: 1
+    },
+    &quot;scope&quot;: &quot;Primary QSPI directly wired, populated 16 MiB reference flash, SWD-programmed, regulated 3.3 V input; crystal network and MCU/flash supply passives included. No USB connector or BOOTSEL switch. Board, assembly, taxes, handling and shipping excluded.&quot;,
+    &quot;source&quot;: &quot;https://datasheets.raspberrypi.com/rp2350/hardware-design-with-rp2350.pdf&quot;
+  },
+  &quot;qualification&quot;: &quot;NOT_TESTED&quot;,
+  &quot;remaining_gpio&quot;: 28,
+  &quot;remaining_sm_in_block&quot;: 3,
+  &quot;required_clkdiv&quot;: null,
+  &quot;sample_frame_cycles&quot;: null,
+  &quot;status&quot;: &quot;CONDITIONAL MATCH&quot;,
+  &quot;sys_clock_setup&quot;: &quot;Select 12 MHz crystal clock&quot;,
+  &quot;unassigned&quot;: [],
+  &quot;uniform_sample_rate_hz&quot;: null,
+  &quot;unused_blocks&quot;: 2
+}</pre></details></details><details><summary>ATtiny402 × 1 · Functional channels · partial or unverified coverage</summary><pre>[]</pre><details><summary>Installed MCU resources</summary><pre>[
+  {
+    &quot;class&quot;: &quot;MCU&quot;,
+    &quot;max_gpio&quot;: 6,
+    &quot;model&quot;: null,
+    &quot;part&quot;: &quot;ATtiny402&quot;,
+    &quot;silicon&quot;: {
+      &quot;architecture&quot;: &quot;AVRxt&quot;,
+      &quot;cores&quot;: 1,
+      &quot;internal_flash_bytes&quot;: 4096,
+      &quot;sram_bytes&quot;: 256
+    },
+    &quot;source&quot;: &quot;https://www.microchip.com/en-us/product/attiny402&quot;
+  }
+]</pre></details><details><summary>Resources, timing, external parts and uncovered requirements</summary><pre>{
+  &quot;assessment&quot;: {
+    &quot;electrical&quot;: &quot;NOT_TESTED&quot;,
+    &quot;initialized_output_coverage&quot;: false,
+    &quot;period_setting&quot;: &quot;See frequency_selection.configured_source for the exact divider test&quot;,
+    &quot;qualified_event_output_coverage&quot;: false,
+    &quot;resources_assigned&quot;: false,
+    &quot;sampled_semantics&quot;: false,
+    &quot;semantic_scope&quot;: &quot;Recovered digital event relation&quot;,
+    &quot;startup&quot;: &quot;UNVERIFIED&quot;,
+    &quot;throughput_screen_eligible&quot;: false
+  },
+  &quot;assignments&quot;: [],
+  &quot;chip_count&quot;: 1,
+  &quot;clock_setup&quot;: &quot;Select CLK_PER = 1 MHz and DIV1, verify the board oscillator&quot;,
+  &quot;conditions&quot;: &quot;Align counter phase to the initialized sample boundary. Proposed clock and mux must be configured before enabling outputs. Pad timing and board clock tolerance require verification.&quot;,
+  &quot;decision_scope&quot;: &quot;This configuration and these modeled modes only&quot;,
+  &quot;devices&quot;: {
+    &quot;ATtiny402&quot;: 1
+  },
+  &quot;qualification&quot;: &quot;NOT_TESTED&quot;,
+  &quot;remaining_modeled_channels&quot;: 1,
+  &quot;source&quot;: &quot;https://ww1.microchip.com/downloads/en/DeviceDoc/ATtiny202-204-402-404-406-DataSheet-DS40002318A.pdf&quot;,
+  &quot;status&quot;: &quot;UNSUPPORTED&quot;,
+  &quot;timer_tick_hz_proposed&quot;: 1000000,
+  &quot;timer_ticks_per_sample&quot;: 1,
+  &quot;unassigned&quot;: [
+    &quot;F1: no static compare waveform&quot;
+  ]
+}</pre></details></details><details><summary>AVR32DA28 × 1 · Functional channels · partial or unverified coverage</summary><pre>[]</pre><details><summary>Installed MCU resources</summary><pre>[
+  {
+    &quot;class&quot;: &quot;MCU&quot;,
+    &quot;max_gpio&quot;: null,
+    &quot;model&quot;: null,
+    &quot;part&quot;: &quot;AVR32DA28&quot;,
+    &quot;silicon&quot;: {
+      &quot;architecture&quot;: &quot;AVRxt&quot;,
+      &quot;cores&quot;: 1,
+      &quot;internal_flash_bytes&quot;: 32768,
+      &quot;sram_bytes&quot;: 4096
+    },
+    &quot;source&quot;: &quot;https://www.microchip.com/en-us/product/avr32da28&quot;
+  }
+]</pre></details><details><summary>Resources, timing, external parts and uncovered requirements</summary><pre>{
+  &quot;assessment&quot;: {
+    &quot;electrical&quot;: &quot;NOT_TESTED&quot;,
+    &quot;initialized_output_coverage&quot;: false,
+    &quot;period_setting&quot;: &quot;See frequency_selection.configured_source for the exact divider test&quot;,
+    &quot;qualified_event_output_coverage&quot;: false,
+    &quot;resources_assigned&quot;: false,
+    &quot;sampled_semantics&quot;: false,
+    &quot;semantic_scope&quot;: &quot;Recovered digital event relation&quot;,
+    &quot;startup&quot;: &quot;UNVERIFIED&quot;,
+    &quot;throughput_screen_eligible&quot;: false
+  },
+  &quot;assignments&quot;: [],
+  &quot;chip_count&quot;: 1,
+  &quot;clock_setup&quot;: &quot;Set CLK_PER to 1 MHz, timer DIV1&quot;,
+  &quot;conditions&quot;: &quot;Align counter phase to the initialized sample boundary. Proposed clock and mux must be configured before enabling outputs. Pad timing and board clock tolerance require verification.&quot;,
+  &quot;decision_scope&quot;: &quot;This configuration and these modeled modes only&quot;,
+  &quot;devices&quot;: {
+    &quot;AVR32DA28&quot;: 1
+  },
+  &quot;qualification&quot;: &quot;NOT_TESTED&quot;,
+  &quot;remaining_modeled_channels&quot;: 3,
+  &quot;source&quot;: &quot;https://onlinedocs.microchip.com/oxy/GUID-16F5E27A-59F0-45F6-A80B-11D134E7327C-en-US-16/GUID-A7F733C9-DB47-4648-90B3-75618ED282E0.html&quot;,
+  &quot;status&quot;: &quot;UNSUPPORTED&quot;,
+  &quot;timer_tick_hz_proposed&quot;: 1000000,
+  &quot;timer_ticks_per_sample&quot;: 1,
+  &quot;unassigned&quot;: [
+    &quot;F1: no static compare waveform&quot;
+  ]
+}</pre></details></details><details><summary>STM32G031K8 × 1 · Functional channels · partial or unverified coverage</summary><pre>[]</pre><details><summary>Installed MCU resources</summary><pre>[
+  {
+    &quot;class&quot;: &quot;MCU&quot;,
+    &quot;max_gpio&quot;: null,
+    &quot;model&quot;: null,
+    &quot;part&quot;: &quot;STM32G031K8&quot;,
+    &quot;silicon&quot;: {
+      &quot;architecture&quot;: &quot;Cortex-M0+&quot;,
+      &quot;cores&quot;: 1,
+      &quot;internal_flash_bytes&quot;: 65536,
+      &quot;sram_bytes&quot;: 8192
+    },
+    &quot;source&quot;: &quot;https://www.st.com/en/microcontrollers-microprocessors/stm32g031k8.html&quot;
+  }
+]</pre></details><details><summary>Resources, timing, external parts and uncovered requirements</summary><pre>{
+  &quot;assessment&quot;: {
+    &quot;electrical&quot;: &quot;NOT_TESTED&quot;,
+    &quot;initialized_output_coverage&quot;: false,
+    &quot;period_setting&quot;: &quot;See frequency_selection.configured_source for the exact divider test&quot;,
+    &quot;qualified_event_output_coverage&quot;: false,
+    &quot;resources_assigned&quot;: false,
+    &quot;sampled_semantics&quot;: false,
+    &quot;semantic_scope&quot;: &quot;Recovered digital event relation&quot;,
+    &quot;startup&quot;: &quot;UNVERIFIED&quot;,
+    &quot;throughput_screen_eligible&quot;: false
+  },
+  &quot;assignments&quot;: [],
+  &quot;chip_count&quot;: 1,
+  &quot;clock_setup&quot;: &quot;Select a 16 MHz TIM3 kernel clock; PSC=15 and issue update before launch&quot;,
+  &quot;conditions&quot;: &quot;Align counter phase to the initialized sample boundary. Proposed clock and mux must be configured before enabling outputs. Pad timing and board clock tolerance require verification.&quot;,
+  &quot;decision_scope&quot;: &quot;This configuration and these modeled modes only&quot;,
+  &quot;devices&quot;: {
+    &quot;STM32G031K8&quot;: 1
+  },
+  &quot;qualification&quot;: &quot;NOT_TESTED&quot;,
+  &quot;remaining_modeled_channels&quot;: 2,
+  &quot;source&quot;: &quot;https://www.st.com/resource/en/datasheet/stm32g031k8.pdf&quot;,
+  &quot;status&quot;: &quot;UNSUPPORTED&quot;,
+  &quot;timer_tick_hz_proposed&quot;: 1000000,
+  &quot;timer_ticks_per_sample&quot;: 1,
+  &quot;unassigned&quot;: [
+    &quot;F1: no static compare waveform&quot;
+  ]
+}</pre></details></details><h3>Operating frequency bands</h3><p>Eligible placements must also satisfy the discrete timer setting, phase and pin conditions.</p><p>1–∞ samples/s · No modeled operating point</p>
+<details><summary>Exact settings and model conditions</summary><pre>{
+  &quot;bands&quot;: [
+    {
+      &quot;bio_clock_hz_at_integer_sample_rates&quot;: null,
+      &quot;objectives&quot;: {
+        &quot;autonomous&quot;: [],
+        &quot;closest_modeled_publication&quot;: [],
+        &quot;eligible&quot;: [],
+        &quot;fastest&quot;: [],
+        &quot;fewest_ics&quot;: [],
+        &quot;fewest_ics_count&quot;: null
+      },
+      &quot;resistor_retuning&quot;: [],
+      &quot;sample_hz_max&quot;: null,
+      &quot;sample_hz_min&quot;: 1
+    }
+  ],
+  &quot;configured_sample_period_seconds&quot;: null,
+  &quot;configured_settings&quot;: [],
+  &quot;configured_source&quot;: null,
+  &quot;quantum_clocks&quot;: null,
+  &quot;resistor_tuning_families&quot;: [],
+  &quot;scope&quot;: &quot;Integer requested samples/s. Each band lists candidates subject to their exact setting formula. At a known source period the timer divisor is checked exactly. Check initial phase, source retirement, input aperture, output skew and tolerance separately. All rates are models; board qualification is NOT_TESTED.&quot;,
+  &quot;settings&quot;: [],
+  &quot;source_clock_rule&quot;: &quot;For a single sample per integer Quantum, BIO clock = Q times sample rate. With unknown Q this relation is symbolic.&quot;,
+  &quot;source_startup_discrepancy&quot;: false,
+  &quot;timebase_in_scope&quot;: false
+}</pre></details><h2>Timing and verification</h2><h3>Machine observation boundary</h3><pre>{
+  &quot;observation&quot;: null,
+  &quot;retirement_events&quot;: null,
+  &quot;sample_read_pc&quot;: null,
+  &quot;wait_pc&quot;: null
+}</pre><h3>Mapping equivalence scope</h3><pre>&quot;One wiring representative per permutation of independent, identical sampled counter contracts; part counts and lane capacity are preserved.&quot;</pre><h3>Source and startup</h3><pre>{
+  &quot;all_outputs_recognized&quot;: true,
+  &quot;fixture_conditions&quot;: null,
+  &quot;historical_quantum_relation&quot;: null,
+  &quot;sample_contract_applicable&quot;: false,
+  &quot;sample_entry&quot;: null,
+  &quot;sampled_semantics_available&quot;: false,
+  &quot;semantic_scope&quot;: &quot;Recovered digital event relation&quot;,
+  &quot;startup&quot;: &quot;UNVERIFIED&quot;,
+  &quot;strict_pin_timing&quot;: &quot;UNVERIFIED&quot;
+}</pre><h3>Unresolved behavior</h3><pre>[]</pre><h3>Direct part comparisons</h3><pre>[
+  {
+    &quot;compared&quot;: [
+      {
+        &quot;available&quot;: [
+          &quot;falling&quot;
+        ],
+        &quot;equal&quot;: false,
+        &quot;parameter&quot;: &quot;active_edge&quot;,
+        &quot;required&quot;: &quot;rising&quot;
+      },
+      {
+        &quot;available&quot;: [
+          &quot;10&quot;,
+          &quot;0110&quot;,
+          &quot;00011110&quot;,
+          &quot;0000000111111110&quot;
+        ],
+        &quot;equal&quot;: false,
+        &quot;parameter&quot;: &quot;cycle&quot;,
+        &quot;required&quot;: &quot;1001&quot;
+      },
+      {
+        &quot;available&quot;: [
+          2,
+          4,
+          8,
+          16
+        ],
+        &quot;equal&quot;: true,
+        &quot;parameter&quot;: &quot;divide_by&quot;,
+        &quot;required&quot;: 4
+      },
+      {
+        &quot;available&quot;: [
+          &quot;1/2&quot;
+        ],
+        &quot;equal&quot;: true,
+        &quot;parameter&quot;: &quot;high_fraction&quot;,
+        &quot;required&quot;: &quot;1/2&quot;
+      },
+      {
+        &quot;available&quot;: [
+          &quot;&quot;
+        ],
+        &quot;equal&quot;: true,
+        &quot;parameter&quot;: &quot;prefix&quot;,
+        &quot;required&quot;: &quot;&quot;
+      },
+      {
+        &quot;available&quot;: [
+          0
+        ],
+        &quot;equal&quot;: true,
+        &quot;parameter&quot;: &quot;reset_output&quot;,
+        &quot;required&quot;: 0
+      }
+    ],
+    &quot;function&quot;: &quot;F1&quot;,
+    &quot;host_changes&quot;: &quot;Select a counter tap with the required ratio. Check edge polarity, waveform and reset phase before substitution.&quot;,
+    &quot;part&quot;: &quot;SN74HC393&quot;,
+    &quot;scope&quot;: &quot;Direct replacement; remaining register behavior, electrical timing and qualification open&quot;,
+    &quot;status&quot;: &quot;NO MATCH&quot;
+  }
+]</pre><h3>Physical test</h3><pre>&quot;NOT_TESTED&quot;</pre><details id='model-pio-9021a2ef3d55e2b2234cc989ba2916147655d90926b8cd3a8dea17f84f9a76fa.pio'><summary>pio-9021a2ef3d55e2b2234cc989ba2916147655d90926b8cd3a8dea17f84f9a76fa.pio</summary><pre>.program edge_sequence
+start:
+.wrap_target
+wait 0 pin 0
+wait 1 pin 0
+set pins, 1
+wait 0 pin 0
+wait 1 pin 0
+set pins, 0
+wait 0 pin 0
+wait 1 pin 0
+set pins, 0
+wait 0 pin 0
+wait 1 pin 0
+set pins, 1
+.wrap
+</pre></details></main></html>

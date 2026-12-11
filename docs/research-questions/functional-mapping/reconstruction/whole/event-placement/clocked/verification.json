@@ -1,0 +1,260 @@
+{
+  "additional_inputs": {
+    "edge_toggle_mask": {
+      "levels": 8,
+      "nets": 42,
+      "numbered_proof": "PASS",
+      "packages": 15,
+      "q": 5
+    },
+    "modular_pair": {
+      "levels": 5,
+      "nets": 65,
+      "numbered_proof": "PASS",
+      "packages": 14,
+      "q": 21
+    }
+  },
+  "cohort": "Unmodified 44 machine images and independent fixed-29 scorer; see evaluation.json and comparison.json.",
+  "cycle_equivalent_bio2rtl": {
+    "divider": {
+      "cold_boot_half_clocks": 1592,
+      "compared_half_clocks": 68256,
+      "direct_sequences": 12,
+      "source_states": 1977825,
+      "status": "PASS"
+    },
+    "sync1": {
+      "cold_boot_half_clocks": 1400,
+      "compared_half_clocks": 65952,
+      "direct_sequences": 12,
+      "source_states": 604261,
+      "status": "PASS"
+    },
+    "sync2": {
+      "cold_boot_half_clocks": 1400,
+      "compared_half_clocks": 65952,
+      "direct_sequences": 12,
+      "source_states": 612825,
+      "status": "PASS"
+    }
+  },
+  "event_scopes": {
+    "divider4": {
+      "assembly_phase_oracle": "PASS",
+      "hardware": "NOT_TESTED",
+      "input": "Arbitrary sequence of identical resolved pin samples",
+      "numbered_pins": "PASS",
+      "original_transfers": "PASS",
+      "real_time": "UNKNOWN",
+      "seed": "Corresponding activated source and reset board"
+    },
+    "i2c": {
+      "bus_transactions": [
+        {
+          "method": "Ideal zero-delay physical-pin model",
+          "offsets_per_rate": 40,
+          "sample_clock_hz": 5000000,
+          "scl_hz": [
+            100000,
+            400000
+          ],
+          "status": "PASS"
+        },
+        {
+          "method": "Ideal zero-delay physical-pin model",
+          "offsets_per_rate": 40,
+          "sample_clock_hz": 25000000,
+          "scl_hz": [
+            100000,
+            400000
+          ],
+          "status": "PASS"
+        }
+      ],
+      "hardware": "NOT_TESTED",
+      "input": "Arbitrary sequence of identical resolved pin samples",
+      "installed_nominal_clock_test": {
+        "first_observation": "SDA/OE at rising edge: got 1/0 expected 0/1",
+        "sample_clock_hz": 100000,
+        "scl_hz": 100000,
+        "scope": "Finite resolved-pad simulation after a three-period reset",
+        "simulation_time_ns": 178801,
+        "status": "COUNTEREXAMPLE"
+      },
+      "numbered_pins": "PASS",
+      "original_transfers": "PASS",
+      "real_time": "UNKNOWN",
+      "seed": "Corresponding activated source and reset board"
+    }
+  },
+  "filter_partition": {
+    "partition": {
+      "obligations": 51,
+      "publication": "PASS",
+      "publication_obligations": 2,
+      "status": "PASS"
+    },
+    "region-boundary-fault": {
+      "obligations": 3,
+      "status": "COUNTEREXAMPLE"
+    },
+    "region-fault": {
+      "obligations": 2,
+      "status": "COUNTEREXAMPLE"
+    },
+    "region-proof": {
+      "obligations": 48,
+      "status": "PASS"
+    },
+    "region-proof-factored": {
+      "obligations": 42,
+      "status": "PASS"
+    }
+  },
+  "fixed_pwm": {
+    "positive_original_and_variant": "PASS",
+    "unsafe_asynchronous_timing_request": "REJECTED",
+    "wrong_width_and_inverted_output": "COUNTEREXAMPLE"
+  },
+  "initialized_sample_miters": {
+    "NO_SAMPLED_MITER": 6,
+    "PASS": 37,
+    "TIMEOUT": 1
+  },
+  "lut_configurations": 87,
+  "mutations": {
+    "baseline_count": 8,
+    "baseline_semantic": "PASS",
+    "broken_restoration_offset": "COUNTEREXAMPLE",
+    "clocked-event-loss": "COUNTEREXAMPLE",
+    "clocked-publication": "COUNTEREXAMPLE",
+    "event-active-high": "COUNTEREXAMPLE",
+    "event-event-order": "COUNTEREXAMPLE",
+    "event-inverted-enable": "COUNTEREXAMPLE",
+    "event-missing-condition": "COUNTEREXAMPLE",
+    "event-old-state": "COUNTEREXAMPLE",
+    "event-simultaneous": "COUNTEREXAMPLE",
+    "rounding_after_shift": "COUNTEREXAMPLE",
+    "simultaneous_witness": {
+      "gpio": 196608,
+      "q_G_DATA": 786432,
+      "q_G_DIR": 196608,
+      "q_H00": 0,
+      "q_P00": 2,
+      "q_P01": 2,
+      "q_P02": 0,
+      "q_P03": 1,
+      "q_P04": 0,
+      "q_P05": 0,
+      "q_P06": 0,
+      "q_P07": 0,
+      "q_P08": 0,
+      "q_P09": 0,
+      "q_P10": 6,
+      "q_P11": 31,
+      "q_P12": 0,
+      "q_P13": 2,
+      "q_P14": 3,
+      "q_PH00": 0,
+      "q_S00": 0,
+      "q_S01": 0,
+      "q_S02": 1,
+      "q_S03": 0
+    }
+  },
+  "official_boot": {
+    "FAIL": 6,
+    "PASS": 30
+  },
+  "release_handshake": {
+    "assumptions": "Persistent valid local RAM request, valid_d initially set, reset inactive, one core edge per release",
+    "rtl_sha256": "40c0e91f5d55050c6f029da52b155959560bb1b4268b9bd7f7a63bb85b8d2ecd",
+    "trials": [
+      {
+        "both_phases_and_arbitrary_halt": true,
+        "dead_first_release": "handshake on second release",
+        "q": 255,
+        "release_recurrence": "PASS"
+      },
+      {
+        "both_phases_and_arbitrary_halt": true,
+        "dead_first_release": "closed non-accepting loop",
+        "q": 256,
+        "release_recurrence": "PASS"
+      },
+      {
+        "both_phases_and_arbitrary_halt": true,
+        "dead_first_release": "handshake on second release",
+        "q": 257,
+        "release_recurrence": "PASS"
+      }
+    ],
+    "whole_core_progress": "UNKNOWN"
+  },
+  "rust_checks": [
+    "cargo fmt --all -- --check",
+    "cargo clippy --all-features --all-targets --offline --locked -- -D warnings",
+    "cargo build --release --offline --locked",
+    "cargo test --all-features --all-targets --offline --locked"
+  ],
+  "rust_tests": {
+    "failed": 0,
+    "ignored": 0,
+    "passed": 151
+  },
+  "source_code_revision": "b3837410f51e63950d247819e1bcea17d3a48c50",
+  "state_bound_induction": {
+    "12": "PASS",
+    "2": "PASS",
+    "3": "PASS",
+    "9": "PASS"
+  },
+  "tr1um": [
+    "clock_divider_by4 core: 12 cells (+0), 42862.22 um^2 (+0.00)",
+    "clock_divider_by4 with support: 16 cells (+0), 51526.06 um^2 (+0.00)",
+    "clock_divider_by4_75pct core: 11 cells (+0), 40351.96 um^2 (+0.00)",
+    "clock_divider_by4_75pct with support: 15 cells (+0), 49015.80 um^2 (+0.00)",
+    "i2c_gpio_2bit core: 122 cells (+0), 422625.12 um^2 (-0.00)",
+    "i2c_gpio_2bit with support: 135 cells (+0), 450094.00 um^2 (-0.00)",
+    "serial_pattern_1101 core: 29 cells (+0), 95521.34 um^2 (+0.00)",
+    "serial_pattern_1101 with support: 33 cells (+0), 104185.18 um^2 (+0.00)",
+    "set_after_3_rises core: 16 cells (+0), 51870.36 um^2 (+0.00)",
+    "set_after_3_rises with support: 20 cells (+0), 60534.20 um^2 (+0.00)"
+  ],
+  "ulx3s": {
+    "divider": {
+      "byte_identical_sha256": {
+        "core.sv": "713da07d33e869321cabbce01c7a96eb4aabe3fe19a6188c6fb4daad4095c52b",
+        "ulx3s-85/top.bit": "c524a9ef555e70cb37d80c82000680ebd9602908258c2490dfec3738afb57f9b",
+        "ulx3s-85/top.sv": "183761afa4f0b4c43b9ab5c820db0d25143d1a551133b6f2885ac4bc38b06748"
+      },
+      "formal": "PASS",
+      "place_route": "PASS",
+      "simulation": "PASS",
+      "synthesis": "PASS"
+    },
+    "i2c": {
+      "byte_identical_sha256": {
+        "core.sv": "4970b4b9087e6edf6de2c9596a5b57c620b048619fe8c73feda9fb00ccbd6b57",
+        "ulx3s-85/top.bit": "f940e3a1e1713ea06fe048c3e0cb7ec36d46620c3b1891ff7c85365e86698891",
+        "ulx3s-85/top.sv": "9635c895e7fcd72efeb0019db226a4a2c3a8fbc5fd1885ad6da41e436fec77ee"
+      },
+      "formal": "NOT_TESTED",
+      "place_route": "PASS",
+      "simulation": "PASS",
+      "synthesis": "PASS"
+    }
+  },
+  "wide": {
+    "L4": "UNKNOWN",
+    "area_comparisons": 25,
+    "initialized_transactions": {
+      "count32": "PASS",
+      "count4x8": "PASS",
+      "count64": "PASS",
+      "crc32": "PASS",
+      "shift32": "PASS"
+    }
+  }
+}

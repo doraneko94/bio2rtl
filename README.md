@@ -27,7 +27,7 @@ A six-bit minimum/maximum tracker illustrates the functional netlist. Two regist
 
 The five-bit falling-edge tally fits in 10 ICs using two synchronous counters. The six-bit minimum/maximum circuit uses 16 ICs, including comparison, feedback and registered publication. The rounded eight-bit history uses 14 ICs and retains the ten-bit intermediate sum. These digital boards pass an independent initialized proof from their numbered pins. The 4,076-byte filter passes a separate partitioned proof through GPIO data and output enable. [Wiring diagrams, alternatives and proof conditions](docs/research-questions/functional-mapping/reconstruction/whole/README.md)
 
-The clock divider and GPIO expander reports show detector history, shared guarded writes and separate pad data and enable. The 4,076-byte filter closes digitally across 44 regions. Its board timing remains open. [Event diagrams, numbered boards and proof results](docs/research-questions/functional-mapping/reconstruction/whole/event-placement/README.md)
+The common-clock IC boards use 15 packages for the divider and 368 for the GPIO expander. Each keeps the previous sampled input, evaluates the enabled transfers and publishes registered GPIO data and drive enables. The 4,076-byte filter has alternatives with 1,535 ICs and 577 package levels or 1,067 ICs and 665 levels. Board timing is open. [Diagrams, parts, input contracts and independent proofs](docs/research-questions/functional-mapping/reconstruction/whole/event-placement/clocked/README.md)
 
 ## What comes out?
 
