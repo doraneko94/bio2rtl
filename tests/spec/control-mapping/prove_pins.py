@@ -134,6 +134,24 @@ def circuit(report, config):
     else:
         for pin,initial in config['startup_clock_levels']:
             rules.append(f'(!first || last[{pin}]=={initial})')
+    # Power-up state is arbitrary. These pin checks establish the setup
+    # sequence which seeds the physical zero state used in the base miter.
+    # Loading the 590 output bank requires a second, real register clock.
+    if shifts:
+        info=config['shift_ports']
+        for j in shifts:
+            _,p=units[j]
+            assert p[2]==f"GPIO{info['clock_gpio']}" and p[15]=='GND'
+            load_net=f"GPIO{info['load_gpio']}"
+            if info['load_active_high']:
+                assert p[1] in drivers, 'missing active-high load inverter'
+                dj,dp=drivers[p[1]]
+                assert units[dj][0]==INV and dp==2 and units[dj][1][1]==load_net
+            else:
+                assert p[1]==load_net
+        assert units[min(shifts,key=shifts.get)][1][10]=='GND'
+        # A common edge moves one arbitrary initial bit out of the connected
+        # chain. After 8*packages pulses its arbitrary prefix is empty.
     mask=0
     for j,(k,p) in enumerate(units):
         if k==SHIFT:
@@ -159,8 +177,8 @@ def circuit(report, config):
             parallel='{'+','.join(get(t) for t in reversed(D[k]))+'}'
         if k==UP:
             up,down=rise(5),rise(4)
-            assert p[14] in ('INIT_CLEAR',) or p[14].startswith('GPIO')
-            base.append(f'{int(p[14]!="GND")}')
+            clear=clock_ports['clear_high_gpio']
+            assert p[14]==('INIT_CLEAR' if clear is None else f'GPIO{clear}')
             expr=f'{get(14)} ? 0 : !{get(11)} ? {parallel} : ({up} && {get(4)}) ? q{j}+1 : ({down} && {get(5)}) ? q{j}-1 : q{j}'
         elif k==EN:
             expr=f'!{get(1)} ? 0 : !{rise(2)} ? q{j} : !{get(9)} ? {parallel} : ({get(7)} && {get(10)}) ? q{j}+1 : q{j}'
@@ -176,8 +194,18 @@ def circuit(report, config):
             expr=f'{rise(13)} ? hidden : q{j}'
             body.append(f'wire [7:0] count_next=!{get(10)} ? 0 : ({rise(11)} && !{get(12)}) ? hidden+1 : hidden;')
             compare.append(f'count_next==after[{32*c}+:8]')
-            rules += [f'!({rise(13)} && ({rise(11)} || !{get(10)} || !{net(p[10],0)}))',
-                      f'({get(10)}=={net(p[10],0)} || !{rise(11)})']
+            features=data['functions']['features']
+            counter=next(f for f in features.values() if f['evidence'].get('word')==c and 'clear_gpio' in f['evidence'])
+            clear=counter['evidence']['clear_gpio']
+            count,cap=(pair[0] for pair in config['startup_clock_levels'])
+            cap_edge=f'(!last[{cap}] && now[{cap}])'
+            count_edge=f'(!last[{count}] && now[{count}])'
+            run=f'now[{clear}]' if not counter['evidence']['clear_active_high'] else f'!now[{clear}]'
+            old_run=run.replace('now','last')
+            rules += [f'!({cap_edge} && ({count_edge} || !({run}) || !({old_run})))',
+                      f'(({run})==({old_run}) || !{count_edge})']
+            base.append(f'(({run})=={get(10)})')
+            assert p[13]==f'GPIO{cap}'
             assert p[14]=='GND' and p[10] not in ('GND','3V3') and p[13].startswith('GPIO')
         w=len(Q[k])
         body.append(f'wire [{w-1}:0] newq{j}={expr};')
@@ -196,9 +224,14 @@ def circuit(report, config):
     return '\n'.join(body)
 
 
-def verify(folder, config, yosys, out):
+def verify(folder, config, yosys, out, fault=None):
     out.mkdir(parents=True,exist_ok=True)
-    (out/'m.v').write_text(circuit(folder/'report.json',config))
+    design=circuit(folder/'report.json',config)
+    if fault:
+        old,new=fault
+        assert old in design
+        design=design.replace(old,new,1)
+    (out/'m.v').write_text(design)
     ys='read_verilog -sv -noautowire m.v; prep -flatten -top m; check -assert; sat -timeout 40 -prove ok 1 -verify'
     # Require reachable witnesses for both initialization and continuation.
     for first in (0,1):
@@ -247,6 +280,16 @@ def main():
             accepted=False
         if accepted:
             raise SystemExit(f'Undetected changed binding {changes[index]}')
+    if SHIFT in groups:
+        j=next(index for index,a in enumerate(config['assignments']) if a['device']==SHIFT and a['pins']['10']=='GND')
+        if verify(args.report,config,args.yosys.resolve(),args.out/'shift-direction',
+                  (f"{{q{j}[6:0],1'b0}}",f"{{1'b0,q{j}[7:1]}}")):
+            raise SystemExit('Incorrect shift wiring accepted')
+    if REG in groups:
+        # Publishing the new count at every count edge destroys capture/hold.
+        if verify(args.report,config,args.yosys.resolve(),args.out/'publication',
+                  (' ? hidden : q',' ? count_next : hidden /* bypass hold */ + 0*q')):
+            raise SystemExit('Bypassed capture register accepted')
     print(f'{config["devices"]}: settled-event induction PASS; {len(changes)} changed bindings rejected')
 
 if __name__=='__main__':

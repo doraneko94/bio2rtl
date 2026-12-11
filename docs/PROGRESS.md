@@ -1878,3 +1878,10 @@ Yosys checked the numbered pins for the 16-bit batch counter, 12-bit position
 counter, 16-bit serializer and dedicated counter-only-clear fixture. Scope is
 post-initialization at settled, separated input events. Board timing and new
 hardware are NOT_TESTED.
+
+The four held-out images passed the stock BIO pad traces, deployed sampled RTL
+and initialized graph induction. A report consistency check on the separate
+HC590A development fixture found that the earlier part-only check still said
+UNDETERMINED alongside the new wired assembly. The first measurement is saved
+in docs/control-mapping/first-pass.json. An additional gated arbiter log and
+248 expected observations were frozen before correcting the duplicate.
