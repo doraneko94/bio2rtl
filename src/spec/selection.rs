@@ -321,13 +321,20 @@ pub(super) fn evaluate(r: &Value) -> Value {
             "coverage":if complete{"CONDITIONAL_WHOLE"}else{"PARTIAL"},
             "auxiliary_logic_only":auxiliary,"method":configuration["implementation"],
             "outstanding":configuration["unassigned"],"scope":placement["scope"]});
-        if configuration["counter_ports"].is_object()
+        if configuration["phase_control"].is_object()
+            || configuration["counter_ports"].is_object()
             || configuration["shift_ports"].is_object()
             || configuration["counter_state_word"].is_number()
         {
             item["operating_conditions"] = configuration["conditions"].clone();
         }
-        discrete.push(((!complete, auxiliary, count), item));
+        let external_controls = if let Some(control) = configuration["phase_control"].as_object() {
+            item["phase_control"] = control.clone().into();
+            rows(&configuration["required_external_clock_signals"]).count()
+        } else {
+            0
+        };
+        discrete.push(((!complete, auxiliary, external_controls, count), item));
     }
     discrete.sort_by_key(|(priority, _)| *priority);
     let discrete: Vec<_> = discrete.into_iter().map(|(_, item)| item).collect();

@@ -532,6 +532,12 @@ pub(super) fn write(dir: &Path, mut r: Value, inline: Option<&Path>) -> Result<S
                 .collect::<Vec<_>>()
                 .join(" + ");
             lines.push(format!("{bom} · conditional whole assembly"));
+            if let Some(class) = design["phase_control"]["class"].as_str() {
+                lines.push(format!(
+                    "Phase source: {class} · {}",
+                    label(&design["method"])
+                ));
+            }
             for condition in rows(&design["operating_conditions"]).filter_map(Value::as_str) {
                 let mut line = String::new();
                 for word in condition.split_whitespace() {
@@ -785,7 +791,14 @@ pub(super) fn write(dir: &Path, mut r: Value, inline: Option<&Path>) -> Result<S
         for condition in rows(&item["operating_conditions"]).filter_map(Value::as_str) {
             write!(html, "<li>{}</li>", esc(condition))?;
         }
-        html.push_str("</ul></details>");
+        html.push_str("</ul>");
+        if item["phase_control"].is_object() {
+            write!(html, "<pre>{}</pre>", data(&item["phase_control"]))?;
+            let config = &r["allocation"]["configurations"]
+                [item["configuration_index"].as_u64().unwrap() as usize];
+            write!(html, "<pre>{}</pre>", data(&config["external_components"]))?;
+        }
+        html.push_str("</details>");
     }
     for item in rows(&selection["functional_substitutions"]) {
         write!(

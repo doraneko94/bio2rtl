@@ -1,4 +1,5 @@
 //! Compare the entire projected serial word before assigning parallel load pins.
+mod history;
 mod storage;
 use super::discrete_capture::{lanes, pins, place, settled};
 use super::*;
@@ -81,7 +82,7 @@ pub(super) fn annotate(s: &mut Sample, c: &mut Circuits, edges: &[recognition::T
         .collect();
     for g in &mut c.groups {
         if g["kind"] == "serial_shift"
-            && let Some(i) = storage::identify(s, g, &holds)
+            && let Some(i) = storage::identify(s, g, &holds).or_else(|| history::identify(s, g))
         {
             g["parameters"]["shift_ports"] = i;
         }
@@ -94,6 +95,9 @@ pub(super) fn annotate(s: &mut Sample, c: &mut Circuits, edges: &[recognition::T
 }
 
 fn bind(i: &Value, parts: &[Value], clock: &Value) -> Option<Value> {
+    if i["mode"] == "sampled_consensus" {
+        return history::bind(i, parts, clock);
+    }
     if i["mode"] == "sampled_shift_and_store" {
         return storage::bind(i, parts, clock);
     }

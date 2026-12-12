@@ -119,7 +119,7 @@ pub(super) fn attach(setup: &mut Value, parts: &[Value]) -> Result<()> {
         let mut bom = setup["devices"].as_object().unwrap().clone();
         let mut complete = true;
         for item in items {
-            let key = if item["part"] == "RSET" {
+            let key = if item["ohms"].is_u64() {
                 "resistance_ohm"
             } else if item["capacitance_pf"].is_u64() {
                 "capacitance_pf"

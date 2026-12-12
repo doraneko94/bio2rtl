@@ -2883,5 +2883,83 @@
     "setting": "Hold all unused CMOS inputs at ground. Each Y is actively driven high for equal inputs."
   },
   "electrical_scope": "Regulated 3.3 V within the recommended HC supply range. Check VIH/VIL, VOH/VOL at load, input slew and switching conditions in the cited sheet. A guaranteed 3.3 V path delay is not registered."
-}
+},
+  {
+    "part": "CD74HC4017E",
+    "manufacturer": "Texas Instruments",
+    "standard_family": "74HC",
+    "allocation_only": true,
+    "source": "https://www.ti.com/lit/ds/symlink/cd74hc4017.pdf",
+    "io_mv": [
+      2000,
+      6000
+    ],
+    "package": "PDIP-16",
+    "class": "fixed-function",
+    "resource": {
+      "model": "decoded_decade",
+      "package": "PDIP-16",
+      "pins": {
+        "VCC": 16,
+        "GND": 8,
+        "MR": 15,
+        "CP": 14,
+        "CE_n": 13,
+        "TC": 12,
+        "Q": [
+          3,
+          2,
+          4,
+          7,
+          10,
+          1,
+          5,
+          6,
+          9,
+          11
+        ]
+      },
+      "semantics": "High MR selects Q0. With CE low advance modulo ten on rising CP. One active-high decoded output per count. Tie CE low throughout."
+    }
+  },
+  {
+    "part": "SN74HC132N",
+    "manufacturer": "Texas Instruments",
+    "standard_family": "74HC",
+    "allocation_only": true,
+    "source": "https://www.ti.com/lit/ds/symlink/sn74hc132.pdf",
+    "io_mv": [
+      2000,
+      6000
+    ],
+    "package": "PDIP-14",
+    "class": "fixed-function",
+    "resource": {
+      "model": "schmitt_nand_quad",
+      "package": "PDIP-14",
+      "pins": {
+        "VCC": 14,
+        "GND": 7,
+        "A": [
+          1,
+          4,
+          9,
+          12
+        ],
+        "B": [
+          2,
+          5,
+          10,
+          13
+        ],
+        "Y": [
+          3,
+          6,
+          8,
+          11
+        ]
+      },
+      "semantics": "Four independent two-input NAND gates with Schmitt hysteresis. Characterize threshold extrema, output swing and switching delays at actual supply and load."
+    }
+  }
 ]

@@ -1,6 +1,7 @@
 //! Bind a proved sampled word and its entire output bus to counter controls.
 //! Physical clocks replace sampled edges only under the stated input contract.
 mod requests;
+mod terminal;
 use super::discrete_capture::{lanes, pins};
 use super::discrete_capture::{place, settled};
 use super::*;
@@ -128,13 +129,19 @@ pub(super) fn annotate(s: &mut Sample, c: &mut Circuits, edges: &[recognition::T
             w as usize,
             kind == Some("up_down_counter"),
             edges,
-        ) {
+        )
+        .or_else(|| {
+            terminal::identify(s, r as usize, &g["parameters"]["initialized_state_ceiling"])
+        }) {
             g["parameters"]["external_ports"] = i;
         }
     }
 }
 
 fn bind(i: &Value, parts: &[Value], clock: &Value) -> Option<Value> {
+    if i["mode"] == "sampled_terminal" {
+        return terminal::bind(i, parts, clock);
+    }
     if i["mode"] == "sampled_requests" {
         return requests::bind(i, parts, clock);
     }

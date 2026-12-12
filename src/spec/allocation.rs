@@ -591,6 +591,11 @@ pub(super) fn search(g: &FunctionGraph, clock: &Value, dir: &Path) -> Result<Val
     setups.extend(super::counter_ports::capture_register(g, parts, clock));
     setups.extend(super::shift_ports::configurations(g, parts, clock));
     setups.extend(super::counter_ports::configurations(g, parts, clock));
+    let phase_variants = setups
+        .iter_mut()
+        .flat_map(|base| super::phase_source::configurations(base, parts, clock))
+        .collect::<Vec<_>>();
+    setups.extend(phase_variants);
     setups.extend(super::discrete_capture::edge_clocked(g, parts, clock));
     let capture = g
         .circuits

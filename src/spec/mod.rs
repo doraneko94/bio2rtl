@@ -22,6 +22,7 @@ mod multicore;
 mod package_paths;
 mod partition;
 mod parts;
+mod phase_source;
 mod pico;
 mod pico_service;
 mod pio;
