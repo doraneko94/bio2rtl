@@ -38,3 +38,5 @@ python3 tests/spec/mcu-resources/freeze.py /path/to/bio-sim build/frozen /path/t
 ```
 
 The official simulator trace and initialized transfer proofs cover the BIO and its extracted circuit. MCU assessments are product and service estimates. Board measurements and hard deadlines remain open. [Evaluation](evaluation.md)
+
+For the final blind replay use `python3 tests/spec/mcu-resources/blind/check.py check build/blind target/release/bio2rtl /path/to/yosys`. To reproduce the before/after product status census, run the base executable with `architectures.py` into a second directory and pass that directory with `--base-fixed` to `evaluate.py`. [Full regression receipts](regression.json) · [Blind suite outcomes](blind.json)

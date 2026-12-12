@@ -1,0 +1,553 @@
+{
+  "cross_counts": {
+    "products": {
+      "RP2040": {
+        "status": "CONDITIONAL",
+        "options": [
+          {
+            "method": "CPU sampled transfer with PWM wrap polling",
+            "status": "CONDITIONAL",
+            "execution": "CPU_DATAPATH",
+            "cpu_cycles": 697,
+            "cpu_hz": 120000000,
+            "ram": 2964,
+            "byte_cycles": null
+          },
+          {
+            "method": "Sampled circuit partition (INTERP)",
+            "status": "DESIGN",
+            "execution": "PERIPHERAL_AND_CPU",
+            "cpu_cycles": 686,
+            "cpu_hz": 120000000,
+            "ram": 2916,
+            "byte_cycles": null
+          },
+          {
+            "method": "Sampled circuit partition (PIO)",
+            "status": "DESIGN",
+            "execution": "PERIPHERAL_AND_CPU",
+            "cpu_cycles": 728,
+            "cpu_hz": 120000000,
+            "ram": 3088,
+            "byte_cycles": null
+          },
+          {
+            "method": "Sampled circuit partition (INTERP + PIO)",
+            "status": "DESIGN",
+            "execution": "PERIPHERAL_AND_CPU",
+            "cpu_cycles": 717,
+            "cpu_hz": 120000000,
+            "ram": 3040,
+            "byte_cycles": null
+          },
+          {
+            "method": "Sampled circuit partition (packed PIO)",
+            "status": "DESIGN",
+            "execution": "PERIPHERAL_AND_CPU",
+            "cpu_cycles": 717,
+            "cpu_hz": 120000000,
+            "ram": 3044,
+            "byte_cycles": null
+          },
+          {
+            "method": "PIO snapshot with request-paced DMA",
+            "status": "DESIGN",
+            "execution": "PERIPHERAL_AND_CPU",
+            "cpu_cycles": 700,
+            "cpu_hz": 120000000,
+            "ram": 3084,
+            "byte_cycles": null
+          }
+        ]
+      },
+      "RP2350A": {
+        "status": "CONDITIONAL",
+        "options": [
+          {
+            "method": "CPU sampled transfer with PWM wrap polling",
+            "status": "CONDITIONAL",
+            "execution": "CPU_DATAPATH",
+            "cpu_cycles": 1007,
+            "cpu_hz": 120000000,
+            "ram": 4204,
+            "byte_cycles": null
+          },
+          {
+            "method": "Sampled circuit partition (INTERP)",
+            "status": "DESIGN",
+            "execution": "PERIPHERAL_AND_CPU",
+            "cpu_cycles": 990,
+            "cpu_hz": 120000000,
+            "ram": 4132,
+            "byte_cycles": null
+          },
+          {
+            "method": "Sampled circuit partition (PIO)",
+            "status": "DESIGN",
+            "execution": "PERIPHERAL_AND_CPU",
+            "cpu_cycles": 1048,
+            "cpu_hz": 120000000,
+            "ram": 4368,
+            "byte_cycles": null
+          },
+          {
+            "method": "Sampled circuit partition (INTERP + PIO)",
+            "status": "DESIGN",
+            "execution": "PERIPHERAL_AND_CPU",
+            "cpu_cycles": 1031,
+            "cpu_hz": 120000000,
+            "ram": 4296,
+            "byte_cycles": null
+          },
+          {
+            "method": "Sampled circuit partition (packed PIO)",
+            "status": "DESIGN",
+            "execution": "PERIPHERAL_AND_CPU",
+            "cpu_cycles": 1032,
+            "cpu_hz": 120000000,
+            "ram": 4304,
+            "byte_cycles": null
+          },
+          {
+            "method": "PIO snapshot with request-paced DMA",
+            "status": "DESIGN",
+            "execution": "PERIPHERAL_AND_CPU",
+            "cpu_cycles": 1012,
+            "cpu_hz": 120000000,
+            "ram": 4376,
+            "byte_cycles": null
+          }
+        ]
+      },
+      "AVR32DA28": {
+        "status": "DESIGN_CANDIDATE",
+        "options": [
+          {
+            "method": "CPU on multiple GPIO banks",
+            "status": "DESIGN",
+            "execution": "CPU_DATAPATH",
+            "cpu_cycles": null,
+            "cpu_hz": null,
+            "ram": null,
+            "byte_cycles": null
+          }
+        ]
+      },
+      "STM32G031K8": {
+        "status": "DESIGN_CANDIDATE",
+        "options": [
+          {
+            "method": "CPU using additional pins on the same GPIO bank",
+            "status": "DESIGN",
+            "execution": "CPU_DATAPATH",
+            "cpu_cycles": null,
+            "cpu_hz": null,
+            "ram": null,
+            "byte_cycles": null
+          }
+        ]
+      },
+      "ATtiny402": {
+        "status": "INSUFFICIENT",
+        "options": []
+      }
+    },
+    "machine_sha256": "d2dba2bdb728b2d6e719a236af85dfb8494cb85a6341fa91852ba39a21fb307c",
+    "finite": "PASS",
+    "initialized": "PASS",
+    "samples": 176
+  },
+  "phase_window": {
+    "products": {
+      "AVR32DA28": {
+        "status": "CONDITIONAL",
+        "options": [
+          {
+            "method": "Timer-paced CPU on a single GPIO port",
+            "status": "CONDITIONAL",
+            "execution": "CPU_DATAPATH",
+            "cpu_cycles": 698,
+            "cpu_hz": 4000000,
+            "ram": 140,
+            "byte_cycles": null
+          },
+          {
+            "method": "Periodic CPU publication with edge capture",
+            "status": "DESIGN",
+            "execution": "PERIPHERAL_AND_CPU",
+            "cpu_cycles": null,
+            "cpu_hz": null,
+            "ram": null,
+            "byte_cycles": null
+          }
+        ]
+      },
+      "STM32G031K8": {
+        "status": "CONDITIONAL",
+        "options": [
+          {
+            "method": "Timer-paced CPU on a single GPIO port",
+            "status": "CONDITIONAL",
+            "execution": "CPU_DATAPATH",
+            "cpu_cycles": 990,
+            "cpu_hz": 16000000,
+            "ram": 140,
+            "byte_cycles": null
+          },
+          {
+            "method": "Independent timer PWM, edge capture and CPU publication",
+            "status": "DESIGN",
+            "execution": "PERIPHERAL_AND_CPU",
+            "cpu_cycles": null,
+            "cpu_hz": null,
+            "ram": null,
+            "byte_cycles": null
+          },
+          {
+            "method": "Periodic CPU publication with edge capture",
+            "status": "DESIGN",
+            "execution": "PERIPHERAL_AND_CPU",
+            "cpu_cycles": null,
+            "cpu_hz": null,
+            "ram": null,
+            "byte_cycles": null
+          }
+        ]
+      },
+      "RP2040": {
+        "status": "CONDITIONAL",
+        "options": [
+          {
+            "method": "CPU sampled transfer with PWM wrap polling",
+            "status": "CONDITIONAL",
+            "execution": "CPU_DATAPATH",
+            "cpu_cycles": 528,
+            "cpu_hz": 120000000,
+            "ram": 2252,
+            "byte_cycles": null
+          },
+          {
+            "method": "Sampled circuit partition (PIO)",
+            "status": "DESIGN",
+            "execution": "PERIPHERAL_AND_CPU",
+            "cpu_cycles": 546,
+            "cpu_hz": 120000000,
+            "ram": 2320,
+            "byte_cycles": null
+          },
+          {
+            "method": "Sampled circuit partition (packed PIO)",
+            "status": "DESIGN",
+            "execution": "PERIPHERAL_AND_CPU",
+            "cpu_cycles": 535,
+            "cpu_hz": 120000000,
+            "ram": 2276,
+            "byte_cycles": null
+          },
+          {
+            "method": "Sampled circuit partition (PIO counter)",
+            "status": "DESIGN",
+            "execution": "PERIPHERAL_AND_CPU",
+            "cpu_cycles": 514,
+            "cpu_hz": 120000000,
+            "ram": 2184,
+            "byte_cycles": null
+          },
+          {
+            "method": "PIO snapshot with request-paced DMA",
+            "status": "DESIGN",
+            "execution": "PERIPHERAL_AND_CPU",
+            "cpu_cycles": 531,
+            "cpu_hz": 120000000,
+            "ram": 2372,
+            "byte_cycles": null
+          }
+        ]
+      },
+      "RP2350A": {
+        "status": "CONDITIONAL",
+        "options": [
+          {
+            "method": "CPU sampled transfer with PWM wrap polling",
+            "status": "CONDITIONAL",
+            "execution": "CPU_DATAPATH",
+            "cpu_cycles": 765,
+            "cpu_hz": 120000000,
+            "ram": 3200,
+            "byte_cycles": null
+          },
+          {
+            "method": "Sampled circuit partition (PIO)",
+            "status": "DESIGN",
+            "execution": "PERIPHERAL_AND_CPU",
+            "cpu_cycles": 787,
+            "cpu_hz": 120000000,
+            "ram": 3284,
+            "byte_cycles": null
+          },
+          {
+            "method": "Sampled circuit partition (packed PIO)",
+            "status": "DESIGN",
+            "execution": "PERIPHERAL_AND_CPU",
+            "cpu_cycles": 771,
+            "cpu_hz": 120000000,
+            "ram": 3220,
+            "byte_cycles": null
+          },
+          {
+            "method": "Sampled circuit partition (PIO counter)",
+            "status": "DESIGN",
+            "execution": "PERIPHERAL_AND_CPU",
+            "cpu_cycles": 742,
+            "cpu_hz": 120000000,
+            "ram": 3096,
+            "byte_cycles": null
+          },
+          {
+            "method": "PIO snapshot with request-paced DMA",
+            "status": "DESIGN",
+            "execution": "PERIPHERAL_AND_CPU",
+            "cpu_cycles": 770,
+            "cpu_hz": 120000000,
+            "ram": 3372,
+            "byte_cycles": null
+          }
+        ]
+      },
+      "ATtiny402": {
+        "status": "UNDETERMINED",
+        "options": []
+      }
+    },
+    "machine_sha256": "fd45516bd9785a2c17d83248475ea94b48bacaf6d43faa1dd4f6bf8fe1387414",
+    "finite": "PASS",
+    "initialized": "PASS",
+    "samples": 176
+  },
+  "framed_bank": {
+    "products": {
+      "AVR32DA28": {
+        "status": "CONDITIONAL",
+        "options": [
+          {
+            "method": "Timer-paced CPU on a single GPIO port",
+            "status": "CONDITIONAL",
+            "execution": "CPU_DATAPATH",
+            "cpu_cycles": 679,
+            "cpu_hz": 4000000,
+            "ram": 148,
+            "byte_cycles": null
+          },
+          {
+            "method": "Periodic CPU publication with edge capture",
+            "status": "DESIGN",
+            "execution": "PERIPHERAL_AND_CPU",
+            "cpu_cycles": null,
+            "cpu_hz": null,
+            "ram": null,
+            "byte_cycles": null
+          }
+        ]
+      },
+      "STM32G031K8": {
+        "status": "CONDITIONAL",
+        "options": [
+          {
+            "method": "Timer-paced CPU on a single GPIO port",
+            "status": "CONDITIONAL",
+            "execution": "CPU_DATAPATH",
+            "cpu_cycles": 1082,
+            "cpu_hz": 16000000,
+            "ram": 148,
+            "byte_cycles": null
+          },
+          {
+            "method": "Periodic CPU publication with edge capture",
+            "status": "DESIGN",
+            "execution": "PERIPHERAL_AND_CPU",
+            "cpu_cycles": null,
+            "cpu_hz": null,
+            "ram": null,
+            "byte_cycles": null
+          }
+        ]
+      },
+      "RP2040": {
+        "status": "CONDITIONAL",
+        "options": [
+          {
+            "method": "CPU sampled transfer with PWM wrap polling",
+            "status": "CONDITIONAL",
+            "execution": "CPU_DATAPATH",
+            "cpu_cycles": 580,
+            "cpu_hz": 120000000,
+            "ram": 2468,
+            "byte_cycles": null
+          },
+          {
+            "method": "Sampled circuit partition (PIO)",
+            "status": "DESIGN",
+            "execution": "PERIPHERAL_AND_CPU",
+            "cpu_cycles": 629,
+            "cpu_hz": 120000000,
+            "ram": 2660,
+            "byte_cycles": null
+          },
+          {
+            "method": "Sampled circuit partition (packed PIO)",
+            "status": "DESIGN",
+            "execution": "PERIPHERAL_AND_CPU",
+            "cpu_cycles": 607,
+            "cpu_hz": 120000000,
+            "ram": 2572,
+            "byte_cycles": null
+          },
+          {
+            "method": "PIO snapshot with request-paced DMA",
+            "status": "DESIGN",
+            "execution": "PERIPHERAL_AND_CPU",
+            "cpu_cycles": 583,
+            "cpu_hz": 120000000,
+            "ram": 2588,
+            "byte_cycles": null
+          }
+        ]
+      },
+      "RP2350A": {
+        "status": "CONDITIONAL",
+        "options": [
+          {
+            "method": "CPU sampled transfer with PWM wrap polling",
+            "status": "CONDITIONAL",
+            "execution": "CPU_DATAPATH",
+            "cpu_cycles": 839,
+            "cpu_hz": 120000000,
+            "ram": 3504,
+            "byte_cycles": null
+          },
+          {
+            "method": "Sampled circuit partition (PIO)",
+            "status": "DESIGN",
+            "execution": "PERIPHERAL_AND_CPU",
+            "cpu_cycles": 902,
+            "cpu_hz": 120000000,
+            "ram": 3752,
+            "byte_cycles": null
+          },
+          {
+            "method": "Sampled circuit partition (packed PIO)",
+            "status": "DESIGN",
+            "execution": "PERIPHERAL_AND_CPU",
+            "cpu_cycles": 870,
+            "cpu_hz": 120000000,
+            "ram": 3624,
+            "byte_cycles": null
+          },
+          {
+            "method": "PIO snapshot with request-paced DMA",
+            "status": "DESIGN",
+            "execution": "PERIPHERAL_AND_CPU",
+            "cpu_cycles": 844,
+            "cpu_hz": 120000000,
+            "ram": 3676,
+            "byte_cycles": null
+          }
+        ]
+      },
+      "ATtiny402": {
+        "status": "INSUFFICIENT",
+        "options": []
+      }
+    },
+    "machine_sha256": "7d3d092543330579b3e37fe8e056638736bc4b76a49ee4c4a9c3c6df8777a815",
+    "finite": "PASS",
+    "initialized": "PASS",
+    "samples": 176
+  },
+  "residue": {
+    "products": {
+      "RP2040": {
+        "status": "CONDITIONAL",
+        "options": [
+          {
+            "method": "CPU sampled transfer with PWM wrap polling",
+            "status": "CONDITIONAL",
+            "execution": "CPU_DATAPATH",
+            "cpu_cycles": 435,
+            "cpu_hz": 120000000,
+            "ram": 1848,
+            "byte_cycles": null
+          },
+          {
+            "method": "PIO snapshot with request-paced DMA",
+            "status": "DESIGN",
+            "execution": "PERIPHERAL_AND_CPU",
+            "cpu_cycles": 438,
+            "cpu_hz": 120000000,
+            "ram": 1968,
+            "byte_cycles": null
+          }
+        ]
+      },
+      "RP2350A": {
+        "status": "CONDITIONAL",
+        "options": [
+          {
+            "method": "CPU sampled transfer with PWM wrap polling",
+            "status": "CONDITIONAL",
+            "execution": "CPU_DATAPATH",
+            "cpu_cycles": 629,
+            "cpu_hz": 120000000,
+            "ram": 2624,
+            "byte_cycles": null
+          },
+          {
+            "method": "PIO snapshot with request-paced DMA",
+            "status": "DESIGN",
+            "execution": "PERIPHERAL_AND_CPU",
+            "cpu_cycles": 634,
+            "cpu_hz": 120000000,
+            "ram": 2796,
+            "byte_cycles": null
+          }
+        ]
+      },
+      "AVR32DA28": {
+        "status": "DESIGN_CANDIDATE",
+        "options": [
+          {
+            "method": "CPU on multiple GPIO banks",
+            "status": "DESIGN",
+            "execution": "CPU_DATAPATH",
+            "cpu_cycles": null,
+            "cpu_hz": null,
+            "ram": null,
+            "byte_cycles": null
+          }
+        ]
+      },
+      "STM32G031K8": {
+        "status": "DESIGN_CANDIDATE",
+        "options": [
+          {
+            "method": "CPU using additional pins on the same GPIO bank",
+            "status": "DESIGN",
+            "execution": "CPU_DATAPATH",
+            "cpu_cycles": null,
+            "cpu_hz": null,
+            "ram": null,
+            "byte_cycles": null
+          }
+        ]
+      },
+      "ATtiny402": {
+        "status": "INSUFFICIENT",
+        "options": []
+      }
+    },
+    "machine_sha256": "ec94bf102babfb4882fbd7c0642a7cc0c7e35b4fa7098c2a8fc6ec647ad56c6c",
+    "finite": "PASS",
+    "initialized": "PASS",
+    "samples": 176
+  }
+}
