@@ -363,6 +363,13 @@ fn analyze(a: Args) -> Result<(String, FunctionGraph)> {
     });
     let all_outputs_recognized = !graph.features.is_empty() && graph.residual.is_empty();
     use sha2::{Digest, Sha256};
+    if matches!(
+        graph.model.as_str(),
+        "Quantum sample transfer" | "Quantum word transfer"
+    ) {
+        graph.evidence["io_sequence"] =
+            json!(crate::word_updates::gpio::sampled::io_sequence(&dis));
+    }
     let image = disassembly::firmware_image(dis)?;
     let mut clock = Value::Null;
     if let Some(cfg) = path
@@ -404,6 +411,13 @@ fn analyze(a: Args) -> Result<(String, FunctionGraph)> {
             (Some(hz), Some(q)) if hz > 0 && q >= 65536 && q & 65535 == 0 => Some((q >> 16, hz)),
             _ => None,
         };
+        graph.evidence["snapped_io_schedule"] = crate::timing::io_schedule(
+            clock["quantum_divider_raw"]
+                .as_u64()
+                .filter(|q| q & 65535 == 0 && *q >= 131072)
+                .map(|q| q >> 16),
+            clock["bio_clock_hz"].as_u64(),
+        );
         graph.evidence["sample_contract"] = json!({
             "sample_period_seconds":period.map(|(cycles,hz)|json!({"numerator":cycles,"denominator":hz})),
             "consecutive_same_polarity_edges_min_samples":2,

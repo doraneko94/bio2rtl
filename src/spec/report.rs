@@ -598,6 +598,9 @@ pub(super) fn write(dir: &Path, mut r: Value, inline: Option<&Path>) -> Result<S
             .map(|m| format!("{} ({})", label(&m["part"]), label(&m["status"])))
             .collect::<Vec<_>>();
         lines.extend(mcus.chunks(2).map(|chunk| chunk.join(" · ")));
+        if r["functions"]["evidence"]["snapped_io_schedule"].is_object() {
+            lines.push("Conditional snapped I/O: acquire at T - 2 ACLK; publish DATA and OE at the following snap.".into());
+        }
         lines.push(
             "See report.html for host changes, reset, throughput and electrical conditions.".into(),
         );
@@ -727,6 +730,16 @@ pub(super) fn write(dir: &Path, mut r: Value, inline: Option<&Path>) -> Result<S
         req["bio_image_bytes"],
         data(req)
     )?;
+    if let Some(sequence) = r["functions"]["evidence"]
+        .get("io_sequence")
+        .filter(|s| s.is_object())
+    {
+        write!(
+            html,
+            "<details><summary>Retired input, state and pad-bank updates</summary><pre>{}</pre></details>",
+            data(sequence)
+        )?;
+    }
     let wait = &r["functions"]["evidence"]["wait_paths"];
     if wait["liveness"] == "UNKNOWN" {
         let pcs = [
@@ -957,6 +970,10 @@ pub(super) fn write(dir: &Path, mut r: Value, inline: Option<&Path>) -> Result<S
         data(selection)
     )?;
     for (k, v) in [
+        (
+            "Conditional snapped GPIO timing",
+            &r["functions"]["evidence"]["snapped_io_schedule"],
+        ),
         ("Machine observation boundary", &a["machine_boundary"]),
         (
             "Mapping equivalence scope",

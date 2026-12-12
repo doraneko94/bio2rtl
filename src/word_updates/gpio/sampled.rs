@@ -112,6 +112,52 @@ pub(super) struct SampledTransfer {
     pub(super) wait: u64,
 }
 
+/// Retired ordering of one sampled transaction, preserving branch successors.
+pub(crate) fn io_sequence(dis: &crate::disassembly::Disassembly) -> Option<Value> {
+    use crate::disassembly::machine::Operand;
+    let p = Program::sampled(dis).ok()?;
+    if p.reads.len() != 1 {
+        return None;
+    }
+    let read = *p.reads.first()?;
+    let indices = dis
+        .instructions
+        .iter()
+        .map(|i| (i.address, i))
+        .collect::<std::collections::BTreeMap<_, _>>();
+    let mut ranges = std::collections::BTreeMap::from([(read, (0usize, 0usize))]);
+    let mut events = Vec::new();
+    for pc in p.sorted(read).ok()? {
+        let op = &p.code[&pc];
+        let (lo, hi) = ranges[&pc];
+        for target in &op.successors {
+            if *target != read {
+                let span = ranges.entry(*target).or_insert((lo + 1, hi + 1));
+                span.0 = span.0.min(lo + 1);
+                span.1 = span.1.max(hi + 1);
+            }
+        }
+        let writes_rd = !matches!(
+            op.code.0,
+            "beq" | "bne" | "blt" | "bge" | "bltu" | "bgeu" | "sb" | "sh" | "sw"
+        );
+        let dest = match op.code.1.first() {
+            Some(Operand::Reg(r)) if writes_rd && *r != 0 => Some(*r),
+            _ => None,
+        };
+        events.push(
+            json!({"pc":pc,"instruction":indices[&pc].text,"min_retired_index":lo,
+            "max_retired_index":hi,"successors":op.successors,"destination_register":dest,
+            "reads_snapped_input":pc==read,"pad_bank_write":crate::timing::pad_update(indices[&pc]),
+            "wait_write":p.barriers.contains(&pc),"implicit_wait":p.implicit_waits.contains(&pc)}),
+        );
+    }
+    Some(
+        json!({"origin":"GPIO operand instruction, index zero. Follow successor PCs to preserve conditions and ordering. Distances count retired instructions; CPU clocks depend on retirement, stalls and the selected RAM.",
+        "read_pc":read,"events":events}),
+    )
+}
+
 /// CFG bounds between retired GPIO reads. A visit to a wait instruction
 /// does not establish a release time, instruction retirement or boot reachability.
 pub(crate) fn wait_profile(dis: &crate::disassembly::Disassembly) -> Option<Value> {

@@ -1922,3 +1922,14 @@ Published inputs, per-input measurements and commands are in
 [control mapping](control-mapping/README.md). The remaining production question
 is how to implement a sampled level request or shared end-of-window comparison
 with the documented priority, latency and electrical contract in few packages.
+
+### Snapped GPIO acquisition and publication
+
+Four independent workloads and their 268-step oracles were fixed in 23ae11a.
+The ordinary selector now reports the decoded instruction order. The strict
+portable deployment composes the image-specific official CPU cutpoints,
+registered RAM and snap/clock-gate checks with an independent induction on the
+actual emitted RTL. Eleven of twelve acceptance programs fit the Q=16384
+deadline, and all four new programs fit Q=512. The large feedback mixer exceeded
+the 120-second conversion budget. Those results assume the initialized relation
+and matched phases; boot, board timing and hardware are separate obligations.

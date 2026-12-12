@@ -1,5 +1,6 @@
 //! Compose the instruction transformers checked against the official CPU up to
 //! the next physical GPIO read, then compare with the production segment.
+mod portable;
 mod reset;
 mod sampled;
 mod schedule;
@@ -28,7 +29,10 @@ struct Args {
     peripherals: PathBuf,
     /// Independent all-bit checker result for the physical netlist.
     #[arg(long)]
-    pin_proof: PathBuf,
+    pin_proof: Option<PathBuf>,
+    /// Prove the portable clocked RTL against decoded transfers and the pad schedule.
+    #[arg(long, conflicts_with = "pin_proof")]
+    portable_pins: bool,
     /// Final scalar TR-1um Verilog exported by the normal CLI.
     #[arg(long)]
     physical: PathBuf,
@@ -399,7 +403,7 @@ fn main() -> Result<()> {
     }
     let inputs = read(&a.peripherals.join("gpio-sampling/result.json"))?;
     let outputs = read(&a.peripherals.join("gpio-writes/result.json"))?;
-    let pin = read(&a.pin_proof)?;
+    let pin = read(a.pin_proof.as_ref().ok_or("missing physical pin proof")?)?;
     let mapped_dir = transfer_dir.join("handshake");
     let control = read(&mapped_dir.join("result.json"))?;
     let mapped = &control["mapped_event_circuit"];
@@ -448,7 +452,7 @@ fn main() -> Result<()> {
             "peripheral_write":sha256(&a.peripherals.join("gpio-writes/result.json"))?,
             "decoded_control_and_gate_induction":sha256(&mapped_dir.join("result.json"))?,
             "published_netlist_proof":sha256(&a.published.join("SELECTED_PHYSICAL_MAP_PROOF.json"))?,
-            "independent_pin_proof":sha256(&a.pin_proof)?},
+            "independent_pin_proof":sha256(a.pin_proof.as_ref().ok_or("missing physical pin proof")?)?},
         "physical_verilog_sha256":physical_hash,"mapped_gpio_verilog_sha256":map_hash,
         "control_clock_bounds":proof.gpio_sampling,"whole_program":"NOT_PROVED","composition":"Retired official CPU instruction rules and checked GPIO writes to compiled polling segments, all 15 GPRs, data, OE, mask, observed pad changes and next PC for all 32-bit samples. Conditional on reaching the CPU proof's initial boundary and supplying the physical register/pad semantics.","starts":stages,"proved_sites":edges.len(),"cpu_proof_sha256":sha256(&a.cpu.join("result.json"))?,"transfers_sha256":sha256(&transfer_dir.join("transfers.v"))?,"gpio_rules_sha256":sha256(&transfer_dir.join("gpio_write_rules.v"))?,"firmware_sha256":sha256(&a.firmware)?,"load":load["layout"],"whole_startup":"NOT_PROVED"});
     fs::write(out, serde_json::to_string_pretty(&result)? + "\n")?;

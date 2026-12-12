@@ -9,6 +9,7 @@ mod requirements;
 mod rtl;
 mod sampled;
 pub(crate) mod selection;
+mod timed;
 use clap::Parser;
 use serde_json::{Value, json};
 use std::{
@@ -60,6 +61,9 @@ struct Args {
     /// Run installed synthesis, place-and-route and bitstream tools.
     #[arg(long, requires = "board")]
     run_tools: bool,
+    /// Official CPU and peripheral proof directories for strict snapped GPIO timing.
+    #[arg(long)]
+    timing_evidence: Option<PathBuf>,
     /// Optional independent rising-edge contract used only after RTL generation.
     #[arg(long)]
     verify_events: Option<PathBuf>,
@@ -92,7 +96,11 @@ fn deploy(a: Args) -> Result<String> {
     let config = crate::project::config_for(&dis, a.config.as_deref())?;
     let cfg = crate::project::validate_pair(&dis, &config)?;
     let sample_mode = cfg.mode == crate::timing::Mode::SampleEquivalent;
-    if !sample_mode {
+    let timed = a.timing_evidence.is_some();
+    if timed && cfg.mode != crate::timing::Mode::TimingEquivalent {
+        return Err("--timing-evidence requires timing-equivalent mode".into());
+    }
+    if !sample_mode && !timed {
         cfg.mode.require_event_backend()?;
     }
     let image = crate::disassembly::image_from_listing(&dis)?.bytes;
@@ -114,6 +122,9 @@ fn deploy(a: Args) -> Result<String> {
     }
     fs::create_dir_all(&a.out)?;
     let out = a.out.canonicalize()?;
+    if let Some(evidence) = &a.timing_evidence {
+        return timed::deploy(&a, &cfg, &dis, &config, evidence, &out);
+    }
     if sample_mode {
         return sampled::deploy(&a, &cfg, &dis, &out, &image);
     }

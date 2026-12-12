@@ -11,7 +11,7 @@ struct SampledPads { uint32_t data, oe; };
 
 template<class Input, class Step>
 void trace_sampled(const char *image, const char *manifest, unsigned period, unsigned samples,
-                   uint32_t drive, Input input, Step step, unsigned reference_hz=1000000, uint32_t initial_pad=0, uint32_t idle_inputs=0) {
+                   uint32_t drive, Input input, Step step, unsigned reference_hz=1000000, uint32_t initial_pad=0, uint32_t idle_inputs=0, unsigned warmup_clocks=1024) {
     std::ifstream file(manifest);
     const json record=json::parse(file);
     VerilatedContext ctx;
@@ -24,7 +24,7 @@ void trace_sampled(const char *image, const char *manifest, unsigned period, uns
     sim.apb_write(sim.ports.at("sfr"),SFR.at("sfr_qdiv0").offset,period<<16);
     execute_command(sim,{{"cmd","io_config"},{"sync_bypass",0},{"snap_inputs",0},{"snap_outputs",0}});
     execute_command(sim,{{"cmd","start"},{"cores",{0}}});
-    sim.run_fclk_cycles(1024);
+    sim.run_fclk_cycles(warmup_clocks);
     auto *r=sim.dut->rootp;
     auto *c=r->__PVT__bio_bdma_wrapper__DOT__bio_bdma__DOT__mach__BRA__0__KET____DOT__core;
     unsigned first=0, observed=0;
