@@ -4,10 +4,16 @@
 if {![info exists env(PDK_ROOT)] || $env(PDK_ROOT) eq {}} { set env(PDK_ROOT) "$env(HOME)/pdk" }
 if {![info exists env(PDK)] || $env(PDK) eq {}} { set env(PDK) "TR-1um" }
 set tr1base "$env(PDK_ROOT)/$env(PDK)"
-if {[file exists "$env(PDK_ROOT)/libs.tech/xschem/xschemrc"]} { set tr1base "$env(PDK_ROOT)" }
+if {[file exists "$env(PDK_ROOT)/libs.tech/xschem/xschemrc"]} {
+    set tr1base [file normalize $env(PDK_ROOT)]
+    # The PDK's own startup file builds nested library paths from these two names.
+    set env(PDK_ROOT) [file dirname $tr1base]
+    set env(PDK) [file tail $tr1base]
+}
 set tr1rc "$tr1base/libs.tech/xschem/xschemrc"
 if {![file exists $tr1rc]} { puts stderr "BIO2RTL_FATAL: TR-1um xschemrc not found: $tr1rc"; exit 91 }
 source $tr1rc
+append XSCHEM_LIBRARY_PATH ":$XSCHEM_SHAREDIR/xschem_library/devices"
 if {![info exists env(BIO2RTL_XSCHEM_DIR)]} { set env(BIO2RTL_XSCHEM_DIR) [pwd] }
 append XSCHEM_LIBRARY_PATH ":$env(BIO2RTL_XSCHEM_DIR)"
 append XSCHEM_LIBRARY_PATH ":$env(BIO2RTL_XSCHEM_DIR)/support"

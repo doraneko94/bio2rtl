@@ -31,17 +31,14 @@ fn selected_max(g: &Graph, values: &[Range], guard: usize, value: usize, depth: 
     match g.nodes[guard] {
         Expr::Binary("ltu", x, limit) if x == value => values[limit].1.checked_sub(1),
         Expr::Binary("eq", a, b) => {
-            let cmp = if values[a] == Range(0, 0) {
-                b
-            } else if values[b] == Range(0, 0) {
-                a
-            } else {
-                return None;
-            };
-            match g.nodes[cmp] {
-                Expr::Binary("ltu", limit, x) if x == value => Some(values[limit].1),
-                _ => None,
-            }
+            [(a, b), (b, a)]
+                .into_iter()
+                .find_map(|(zero, cmp)| match g.nodes[cmp] {
+                    Expr::Binary("ltu", limit, x) if x == value && values[zero] == Range(0, 0) => {
+                        Some(values[limit].1)
+                    }
+                    _ => None,
+                })
         }
         Expr::Binary("both" | "and", a, b) if depth > 0 => {
             selected_max(g, values, a, value, depth - 1)
@@ -49,6 +46,15 @@ fn selected_max(g: &Graph, values: &[Range], guard: usize, value: usize, depth: 
                 .chain(selected_max(g, values, b, value, depth - 1))
                 .min()
         }
+        Expr::Binary("either" | "or", a, b) if depth > 0 => Some(
+            selected_max(g, values, a, value, depth - 1)?.max(selected_max(
+                g,
+                values,
+                b,
+                value,
+                depth - 1,
+            )?),
+        ),
         _ => None,
     }
 }
@@ -201,6 +207,79 @@ pub(super) fn refine(
 mod tests {
     use super::*;
     use crate::word_updates::invariant::ANY;
+    #[test]
+    fn selected_max_distinguishes_unsigned_comparison_polarity() {
+        for limit in [0, 1, 255, 256, 0x7fff_ffff, 0x8000_0000, u32::MAX] {
+            let mut g = Graph::default();
+            let x = g.add(Expr::Register(0));
+            let k = g.constant(limit);
+            let zero = g.constant(0);
+            let lt = g.op("ltu", x, k);
+            let gt = g.op("ltu", k, x);
+            let le = g.op("eq", gt, zero);
+            let ge = g.op("eq", zero, lt);
+            let signed = g.op("lts", x, k);
+            let and = g.op("both", ge, le);
+            let bounded_or = g.op("either", lt, le);
+            let unbounded_or = g.op("or", lt, gt);
+            let (ranges, _) = evaluate(&g, &[ANY]);
+            for (guard, expected) in [
+                (lt, limit.checked_sub(1)),
+                (gt, None),
+                (le, Some(limit)),
+                (ge, None),
+                (and, Some(limit)),
+                (bounded_or, limit.checked_sub(1).map(|_| limit)),
+                (unbounded_or, None),
+                (signed, None),
+            ] {
+                assert_eq!(selected_max(&g, &ranges, guard, x, 8), expected);
+            }
+        }
+    }
+
+    #[test]
+    fn conditional_range_contains_every_selected_modular_value() {
+        let mut g = Graph::default();
+        let x = g.add(Expr::Register(0));
+        let y = g.add(Expr::Register(1));
+        let z = g.constant(0);
+        let limit = g.constant(7);
+        let one = g.constant(1);
+        let max = g.constant(u32::MAX);
+        let a = g.op("ltu", x, limit);
+        let b = g.op("ltu", y, x);
+        let le = g.op("eq", z, b);
+        let either = g.op("either", a, le);
+        let both = g.op("and", a, le);
+        let wrapped = g.op("add", x, max);
+        let incr = g.op("add", wrapped, one);
+        let selection = [a, b, le, either, both].map(|cond| g.select(cond, incr, y));
+        let nibble = Bits {
+            ones: 0,
+            possible: 15,
+        };
+        let (hulls, _) = evaluate(&g, &[nibble, nibble]);
+        for xv in 0u32..16 {
+            for yv in 0u32..16 {
+                let cases = [
+                    xv < 7,
+                    yv < xv,
+                    xv <= yv,
+                    xv < 7 || xv <= yv,
+                    xv < 7 && xv <= yv,
+                ];
+                for (&root, guard) in selection.iter().zip(cases) {
+                    let value = if guard {
+                        xv.wrapping_add(u32::MAX).wrapping_add(1)
+                    } else {
+                        yv
+                    };
+                    assert!((hulls[root].0..=hulls[root].1).contains(&value));
+                }
+            }
+        }
+    }
     #[test]
     fn wrapped_arcs_and_shared_operands() {
         assert_eq!(modular(-2, 3, Range(0, 31)), Range(0, 3));

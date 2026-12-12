@@ -142,6 +142,10 @@ pub(super) fn write(
         return Err(text);
     }
     std::fs::create_dir_all(&dir).map_err(|e| e.to_string())?;
+    write_file(
+        &dir.join("xschemrc.bio2rtl"),
+        include_str!("../templates/xschemrc.bio2rtl"),
+    )?;
     let sym = symbol(c)?;
     write_file(&dir.join(format!("{name}_core.sch")), &schematic(c, p, r))?;
     for suffix in ["_core.sym", "_tb.sym"] {

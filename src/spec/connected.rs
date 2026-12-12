@@ -4,16 +4,47 @@ use super::{recognition::Trigger, *};
 use crate::word_updates::gpio::{cuts::Circuits, functions::Sample};
 use serde::{Deserialize, Serialize};
 
+#[derive(Serialize, Deserialize, Debug)]
+pub(super) struct SerialSource {
+    pub width: usize,
+    pub serial: usize,
+    pub shift: usize,
+    pub store: usize,
+}
+
+#[derive(Serialize, Deserialize)]
+#[serde(untagged)]
+pub(super) enum Operand {
+    Parallel(Vec<usize>),
+    Stored(SerialSource),
+}
+
+impl Operand {
+    pub fn len(&self) -> usize {
+        match self {
+            Self::Parallel(pins) => pins.len(),
+            Self::Stored(source) => source.width,
+        }
+    }
+
+    fn input_pins(&self) -> Vec<usize> {
+        match self {
+            Self::Parallel(pins) => pins.clone(),
+            Self::Stored(s) => vec![s.serial, s.shift, s.store],
+        }
+    }
+}
+
 #[derive(Serialize, Deserialize)]
 pub(super) enum Transfer {
     Carry {
-        operand: Vec<usize>,
+        operand: Operand,
         tick: usize,
         clear_n: usize,
         output: usize,
     },
     Clamp {
-        operand: Vec<usize>,
+        operand: Operand,
         tick: usize,
         clear_n: usize,
         outputs: Vec<usize>,
@@ -75,13 +106,22 @@ fn arithmetic(s: &mut Sample, c: &Circuits, triggers: &[Trigger<'_>]) -> Option<
                 continue;
             };
             let bus = s.net_bits[op];
-            let Some(operand) = bus[..w]
+            let operand = if let Some(pins) = bus[..w]
                 .iter()
                 .map(|&v| s.input.iter().position(|&x| x == v && v > 1))
                 .collect::<Option<Vec<_>>>()
-            else {
+            {
+                Operand::Parallel(pins)
+            } else if let Some(source) = states
+                .iter()
+                .find(|&&(r, width)| width == w && s.current[r] == bus)
+                .and_then(|&(hold, _)| serial_source(s, triggers, &states, hold, w))
+            {
+                Operand::Stored(source)
+            } else {
                 continue;
             };
+            let pins = operand.input_pins();
             if bus[w..].iter().any(|&v| v != 0) {
                 continue;
             }
@@ -92,26 +132,36 @@ fn arithmetic(s: &mut Sample, c: &Circuits, triggers: &[Trigger<'_>]) -> Option<
                     let clear_n = usize::from(reset);
                     if [tick, clear_n]
                         .into_iter()
-                        .chain(operand.iter().copied())
+                        .chain(pins.iter().copied())
                         .any(|p| s.initial_oe >> p & 1 != 0)
                         || clear_n == tick
-                        || operand.contains(&clear_n)
+                        || pins.contains(&clear_n)
                     {
                         continue;
                     }
-                    if operand.contains(&tick) || operand.iter().collect::<BTreeSet<_>>().len() != w
+                    if pins.contains(&tick)
+                        || pins.iter().collect::<BTreeSet<_>>().len() != pins.len()
                     {
                         continue;
                     }
                     let run = s.input[clear_n];
                     // Reuse the exact sum and carry functions built by the machine
                     // transfer. A pruned bit cannot stand for the physical carry.
-                    let required = u32::MAX >> (31 - w);
-                    if add.variable_mask & required != required {
+                    let sum = s.net_bits[id];
+                    if add.variable_mask & ((1u32 << w) - 1) != (1u32 << w) - 1 {
                         continue;
                     }
-                    let sum = s.net_bits[id];
-                    let carry = sum[w];
+                    let carry = if add.variable_mask & (1 << w) != 0 {
+                        sum[w]
+                    } else {
+                        // The program may use a wrap comparison in place of a high sum bit.
+                        let mut carry = 0;
+                        for i in 0..w {
+                            let propagate = s.bdd.xor(old[i], bus[i]);
+                            carry = s.bdd.mux(propagate, carry, old[i]);
+                        }
+                        carry
+                    };
                     let mut matches = |clamp| {
                         (0..w).all(|i| {
                             let value = if clamp {
@@ -157,6 +207,53 @@ fn arithmetic(s: &mut Sample, c: &Circuits, triggers: &[Trigger<'_>]) -> Option<
     None
 }
 
+fn serial_source(
+    s: &mut Sample,
+    triggers: &[Trigger<'_>],
+    states: &[(usize, usize)],
+    hold: usize,
+    w: usize,
+) -> Option<SerialSource> {
+    for &(rx, rw) in states {
+        if rw != w || rx == hold {
+            continue;
+        }
+        for (commit, store) in rising(triggers) {
+            if !(0..w)
+                .all(|i| s.bdd.mux(commit, s.current[rx][i], s.current[hold][i]) == s.next[hold][i])
+            {
+                continue;
+            }
+            for (receive, shift) in rising(triggers) {
+                if !(1..w).all(|i| {
+                    s.bdd.mux(receive, s.current[rx][i - 1], s.current[rx][i]) == s.next[rx][i]
+                }) {
+                    continue;
+                }
+                let Some(serial) = (0..32)
+                    .find(|&i| s.bdd.mux(receive, s.input[i], s.current[rx][0]) == s.next[rx][0])
+                else {
+                    continue;
+                };
+                if [serial, shift, store]
+                    .into_iter()
+                    .collect::<BTreeSet<_>>()
+                    .len()
+                    == 3
+                {
+                    return Some(SerialSource {
+                        width: w,
+                        serial,
+                        shift,
+                        store,
+                    });
+                }
+            }
+        }
+    }
+    None
+}
+
 fn serial(s: &mut Sample, triggers: &[Trigger<'_>]) -> Option<Transfer> {
     let states = state_words(s);
     for &(tx, w) in &states {
@@ -170,57 +267,39 @@ fn serial(s: &mut Sample, triggers: &[Trigger<'_>]) -> Option<Transfer> {
             if hw != w || hold == tx {
                 continue;
             }
-            for &(rx, rw) in &states {
-                if rw != w || rx == hold || rx == tx {
-                    continue;
-                }
-                for (commit, store) in rising(triggers) {
-                    if !(0..w).all(|i| {
-                        s.bdd.mux(commit, s.current[rx][i], s.current[hold][i]) == s.next[hold][i]
-                    }) {
-                        continue;
-                    }
-                    for (receive, shift) in rising(triggers) {
-                        if !(1..w).all(|i| {
-                            s.bdd.mux(receive, s.current[rx][i - 1], s.current[rx][i])
-                                == s.next[rx][i]
-                        }) {
+            if let Some(SerialSource {
+                shift,
+                store,
+                serial,
+                ..
+            }) = serial_source(s, triggers, &states, hold, w)
+            {
+                let ctrl = super::capture::input_support(s, s.next[tx][0]);
+                for (send, read) in rising(triggers) {
+                    for &pin in &ctrl {
+                        let load_n = usize::from(pin);
+                        if [shift, store, serial, read, load_n, p[0]]
+                            .into_iter()
+                            .collect::<BTreeSet<_>>()
+                            .len()
+                            != 6
+                        {
                             continue;
                         }
-                        let Some(serial) = (0..32).find(|&i| {
-                            s.bdd.mux(receive, s.input[i], s.current[rx][0]) == s.next[rx][0]
-                        }) else {
-                            continue;
-                        };
-                        let ctrl = super::capture::input_support(s, s.next[tx][0]);
-                        for (send, read) in rising(triggers) {
-                            for &pin in &ctrl {
-                                let load_n = usize::from(pin);
-                                if [shift, store, serial, read, load_n, p[0]]
-                                    .into_iter()
-                                    .collect::<BTreeSet<_>>()
-                                    .len()
-                                    != 6
-                                {
-                                    continue;
-                                }
-                                if (0..w).all(|i| {
-                                    let val = if i == 0 { 0 } else { s.current[tx][i - 1] };
-                                    let shift = s.bdd.mux(send, val, s.current[tx][i]);
-                                    s.bdd.mux(s.input[load_n], shift, s.current[hold][i])
-                                        == s.next[tx][i]
-                                }) {
-                                    return Some(Transfer::Serial {
-                                        width: w,
-                                        serial,
-                                        shift,
-                                        store,
-                                        load_n,
-                                        read,
-                                        output: p[0],
-                                    });
-                                }
-                            }
+                        if (0..w).all(|i| {
+                            let val = if i == 0 { 0 } else { s.current[tx][i - 1] };
+                            let shift = s.bdd.mux(send, val, s.current[tx][i]);
+                            s.bdd.mux(s.input[load_n], shift, s.current[hold][i]) == s.next[tx][i]
+                        }) {
+                            return Some(Transfer::Serial {
+                                width: w,
+                                serial,
+                                shift,
+                                store,
+                                load_n,
+                                read,
+                                output: p[0],
+                            });
                         }
                     }
                 }
@@ -278,7 +357,26 @@ impl Transfer {
             } => {
                 let w = operand.len();
                 let clock = format!("GPIO{tick} rising, GPIO{clear_n} clear low");
-                node("Operand", "parallel input", w, gpio(operand));
+                match operand {
+                    Operand::Parallel(pins) => node("Operand", "parallel input", w, gpio(pins)),
+                    Operand::Stored(source) => {
+                        node("Input", "serial data", 1, gpio(&[source.serial]));
+                        node(
+                            "Receive",
+                            "receive shift register",
+                            w,
+                            format!("GPIO{} rising", source.shift),
+                        );
+                        node(
+                            "Operand",
+                            "parallel storage",
+                            w,
+                            format!("GPIO{} rising", source.store),
+                        );
+                        connect("Input", "bit", "Receive", "serial", 1, "data");
+                        connect("Receive", "Q", "Operand", "D", w, "old_state");
+                    }
+                }
                 node(
                     "Sum",
                     "unsigned addition",
@@ -406,5 +504,40 @@ impl Transfer {
             evidence:json!({"connected_word_transfer":self,"stages":stages,"proof":"BDD identity for all modeled old words and sampled inputs, constant OE and zero seed; physical sampling and initial training are conditional"})});
         graph.evidence["connected_word_transfer"] = json!(self);
         graph.evidence["connected_stages"] = self.network();
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::word_updates::gpio::functions::inspect_or_words;
+
+    #[test]
+    fn serial_adder_requires_old_committed_word_and_held_carry() {
+        let code = include_str!("../../examples/serial_pdm_8bit/program.dis");
+        let dis = disassembly::parse(code).unwrap();
+        for mutation in 0..5 {
+            let graph = inspect_or_words(
+                &dis,
+                true,
+                |mut s, cuts| {
+                    // Register numbers here describe the frozen fixture, not a recognition rule.
+                    match mutation {
+                        1 => s.next[9] = s.next[8], // publish receive before latch
+                        2 => s.next[8].swap(2, 3),
+                        3 => s.data[16] = s.current[11][0], // stale output
+                        4 => s.next[10][0] = s.input[1],    // break residue feedback
+                        _ => (),
+                    }
+                    recognition::sampled(s, cuts)
+                },
+                |reason, _, _| panic!("{reason}"),
+            )
+            .unwrap();
+            assert_eq!(
+                graph.evidence["connected_word_transfer"]["Carry"]["operand"]["width"] == 8,
+                mutation == 0
+            );
+        }
     }
 }

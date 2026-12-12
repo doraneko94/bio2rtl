@@ -1,5 +1,5 @@
 //! Numbered package pins for connected, BDD-certified transfer functions.
-use super::connected::Transfer;
+use super::connected::{Operand, Transfer};
 use super::discrete_capture::{lanes, pins, place, settled};
 use super::*;
 fn gpio(n: usize) -> String {
@@ -7,6 +7,41 @@ fn gpio(n: usize) -> String {
 }
 fn nets(prefix: &str, n: usize) -> Vec<String> {
     (0..n).map(|i| format!("{prefix}{i}")).collect()
+}
+fn receive(
+    design: &mut allocation::Design,
+    rx: &Value,
+    width: usize,
+    serial: usize,
+    shift: usize,
+    store: usize,
+) -> Option<Vec<String>> {
+    if rx["resource"]["width"].as_u64() != Some(width as u64) || rx["resource"]["edge"] != "rising"
+    {
+        return None;
+    }
+    let bus = nets("stored", width);
+    let mut w = pins(
+        rx,
+        &[
+            ("VCC", "3V3"),
+            ("GND", "GND"),
+            ("SER", &gpio(serial)),
+            ("RCLK", &gpio(store)),
+            ("SRCLK", &gpio(shift)),
+            ("OE_n", "GND"),
+            ("SRCLR_n", "3V3"),
+            ("SER_OUT", "NC"),
+        ],
+    )?;
+    lanes(rx, &mut w, "Q", &bus, "NC")?;
+    place(
+        design,
+        rx,
+        "receive shift and independent parallel storage",
+        w,
+    );
+    Some(bus)
 }
 pub(super) fn configuration(
     graph: &FunctionGraph,
@@ -42,27 +77,7 @@ pub(super) fn configuration(
             {
                 return None;
             }
-            let bus = nets("stored", *width);
-            let mut w = pins(
-                rx,
-                &[
-                    ("VCC", "3V3"),
-                    ("GND", "GND"),
-                    ("SER", &gpio(*serial)),
-                    ("RCLK", &gpio(*store)),
-                    ("SRCLK", &gpio(*shift)),
-                    ("OE_n", "GND"),
-                    ("SRCLR_n", "3V3"),
-                    ("SER_OUT", "NC"),
-                ],
-            )?;
-            lanes(rx, &mut w, "Q", &bus, "NC")?;
-            place(
-                &mut design,
-                rx,
-                "receive shift and independent parallel storage",
-                w,
-            );
+            let bus = receive(&mut design, rx, *width, *serial, *shift, *store)?;
             let mut w = pins(
                 tx,
                 &[
@@ -108,12 +123,26 @@ pub(super) fn configuration(
             } else {
                 nets("residue", width)
             };
-            let inputs: Vec<_> = operand.iter().copied().map(gpio).collect();
+            let inputs = match operand {
+                Operand::Parallel(pins) => pins.iter().copied().map(gpio).collect(),
+                Operand::Stored(s) => receive(
+                    &mut design,
+                    part("shift_with_storage")?,
+                    width,
+                    s.serial,
+                    s.shift,
+                    s.store,
+                )?,
+            };
             let adder = part("binary_full_adder")?;
             let digit = adder["resource"]["lanes"].as_u64()? as usize;
             let bank = part("positive_d_register")?;
             let bank_width = bank["resource"]["lanes"].as_u64()? as usize;
-            if digit == 0 || bank_width == 0 || !width.is_multiple_of(digit) {
+            if bank["resource"]["edge"] != "rising"
+                || digit == 0
+                || bank_width == 0
+                || !width.is_multiple_of(digit)
+            {
                 return None;
             }
             let chunks = width / digit;
@@ -208,13 +237,71 @@ pub(super) fn configuration(
             )
         }
     };
+    if design.assignments.len() > 9 {
+        return None;
+    }
+    let mut conditions = vec![conditions];
+    if matches!(
+        &transfer,
+        Transfer::Carry {
+            operand: Operand::Stored(_),
+            ..
+        } | Transfer::Clamp {
+            operand: Operand::Stored(_),
+            ..
+        }
+    ) {
+        conditions.push("Initialize by shifting a full word MSB first, then latch before ticking. Hold serial data stable and separate shift, latch and tick edges across distinct BIO samples. Clear resets arithmetic storage only. Hold the committed operand through adder settling and tick setup/hold.");
+    }
     let mut cfg = settled(
         design,
         clock,
         method,
         "All enabled GPIO data and OE at settled event observations",
-        json!([conditions]),
+        json!(conditions),
     );
     cfg["transfer"] = json!(transfer);
     Some(cfg)
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn product_ports_require_matching_clock_width_and_carry_chain() {
+        let mut g = FunctionGraph::new("test");
+        g.evidence = json!({"connected_word_transfer":{"Carry":{"operand":{"width":8,"serial":2,"shift":7,"store":1},"tick":3,"clear_n":5,"output":17}}});
+        let all: Vec<Value> =
+            serde_json::from_str(include_str!("../../technology/deployment/devices.json")).unwrap();
+        let devices: Vec<_> = all
+            .into_iter()
+            .filter(|d| {
+                ["SN74HC595N", "CD74HC283E", "SN74HC273N", "SN74HC175N"]
+                    .contains(&d["part"].as_str().unwrap_or(""))
+            })
+            .collect();
+        let design = configuration(&g, &devices, &Value::Null).unwrap();
+        let stages = design["assignments"].as_array().unwrap();
+        assert_eq!(stages.len(), 5);
+        let adders: Vec<_> = stages
+            .iter()
+            .filter(|a| a["device"] == "CD74HC283E")
+            .collect();
+        assert_eq!(adders.len(), 2);
+        assert_eq!(adders[0]["pins"]["7"], "GND");
+        assert_eq!(adders[0]["pins"]["9"], adders[1]["pins"]["7"]);
+        assert_eq!(stages[0]["pins"]["12"], "GPIO1");
+        assert_eq!(stages[4]["pins"]["4"], adders[1]["pins"]["9"]);
+        for (product, key, value) in [
+            ("SN74HC595N", "width", json!(4)),
+            ("SN74HC595N", "edge", json!("falling")),
+            ("SN74HC273N", "edge", json!("falling")),
+            ("SN74HC175N", "edge", json!("falling")),
+        ] {
+            let mut parts = devices.clone();
+            parts.iter_mut().find(|p| p["part"] == product).unwrap()["resource"][key] = value;
+            assert!(configuration(&g, &parts, &Value::Null).is_none());
+        }
+    }
 }

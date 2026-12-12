@@ -107,7 +107,7 @@ def read_report(directory):
         candidate = parts[part]
         assert verdict == verdicts[candidate["screening"]]
         check = next(c for c in candidate["comparisons"] if c["metric"] == "Signal pins")
-        mark = {"WITHIN_LIMIT":"✓", "CONFLICT":"×", "UNKNOWN":"?"}[check["result"]]
+        mark = {"WITHIN_LIMIT":"Fits", "CONFLICT":"Conflict", "UNKNOWN":"Unknown"}[check["result"]]
         amount = check["capability"] if check["capability"] is not None else "Unknown"
         assert pins == f"{mark} {amount}", (part, pins, check)
         assert rest[-1].strip()
