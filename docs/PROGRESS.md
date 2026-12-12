@@ -2074,3 +2074,7 @@ Changed the loader request to 50 kHz (20 µs) for the capture counter and serial
 On stock bio-sim, both walkthrough sequences passed at 25 MHz / 500 (574 and 286 settled observations). The six counter LED readings matched at 10 ms per level. At a nominal 1 kHz TICK, all 65,536 PDM bits and all 256 High counts matched the independent reference (10 MHz / 200). At 700 MHz / 14,000 the APB model also matched the 26 counter and 286 PDM observations with four Quantum periods per input level. These are simulator clock configurations. The two original 20 kHz simulator controls also passed. [Bench commands and conditions](practical/README.md#bio-loader-50-khz)
 
 All 165 Rust tests passed with all targets and features. The executable-listing TR-1um regression matched the cell counts and areas for five circuits, core and with support (10 comparisons). The 90 tracked non-README files in the two demo directories, shared practical cell library and saved verification results matched their base-commit Git objects. The board test is pending access to the hardware.
+
+## Comprehensive QA fixtures
+
+Frozen ten new external specifications (eleven machine images including the long dual-lane filter), independent pin oracles, deterministic input sequences and linked errata results before changing conversion or selection. The default traces include all threshold/measurement pairs, signed hysteresis transitions and a timestamp wrap. The machine images, source and expected-trace digests are in tests/comprehensive/.
