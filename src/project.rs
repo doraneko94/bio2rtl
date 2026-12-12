@@ -169,6 +169,10 @@ impl Project {
         supported_keys(clock, &["mode", "source"], "[clock]")?;
         let mode = crate::timing::Mode::parse(clock.get("mode").and_then(Value::as_str))?;
         let timing = crate::timing::Requirements::parse(cfg.get("timing"), &names)?;
+        if !timing.word_implementation.is_default() && mode != crate::timing::Mode::SampleEquivalent
+        {
+            return Err("UNSUPPORTED: word_implementation requires sample-equivalent mode".into());
+        }
         let source = clock
             .get("source")
             .map(identifier)

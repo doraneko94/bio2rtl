@@ -34,11 +34,7 @@ pub(super) fn deploy(
     }
     let decoded = crate::disassembly::parse(&fs::read_to_string(dis)?)?;
     let (cuts, may_drive, always_drive) = functions::deployment_cuts(&decoded)?;
-    let reads = cuts
-        .nets
-        .values()
-        .filter(|n| n.op == "sample")
-        .fold(0, |bits, n| bits | n.variable_mask);
+    let reads = cuts.sample_mask();
     let configured = cfg.io.iter().fold(0, |bits, p| bits | (1u32 << p.gpio));
     let missing = (reads | may_drive) & !configured;
     if missing != 0 {
@@ -59,7 +55,25 @@ pub(super) fn deploy(
             json!({"name":p.name,"bio_gpio":p.gpio,"electrical_kind":kind,"clock_source":false})
         })
         .collect();
-    fs::write(out.join("core.sv"), cuts.rtl())?;
+    let mut timer = crate::word_updates::gpio::profile::Profile::start();
+    let schedule = if cfg.timing.word_implementation == crate::timing::WordImplementation::Shared {
+        let (rtl, schedule) = cuts.scheduled_rtl(period, false)?;
+        fs::write(out.join("core.sv"), rtl)?;
+        write_json(&out.join("schedule.json"), &schedule)?;
+        Some(
+            json!({"path":"schedule.json","minimum_strobe_spacing":schedule["minimum_strobe_spacing"],"temporary_words":schedule["temporary_words"],"operators":schedule["operators"]}),
+        )
+    } else {
+        let rtl = if cfg.timing.word_implementation == crate::timing::WordImplementation::Simplified
+        {
+            cuts.simplified_rtl(false)
+        } else {
+            cuts.rtl()
+        };
+        fs::write(out.join("core.sv"), rtl)?;
+        None
+    };
+    timer.mark("emit_sampled_rtl", cuts.nets.len());
     fs::write(out.join("program.bin"), image)?;
     let mut boards = Vec::new();
     let mut failed = false;
@@ -86,7 +100,8 @@ pub(super) fn deploy(
         "schema":"bio2rtl-sample-deployment-v1","mode":cfg.mode.name(),"project":cfg.name,
         "firmware_sha256":crate::file_hash::sha256(&out.join("program.bin"))?,
         "portable_rtl":{"path":"core.sv","module":"bio_sampled","sha256":crate::file_hash::sha256(&out.join("core.sv"))?},
-        "contract":"At restart the core restores the initialized boundary. Each enabled rising clock samples one GPIO word, advances all live state and publishes the preceding pad data and direction. Disabled edges hold all three.",
+        "word_implementation":cfg.timing.word_implementation, "word_schedule":schedule,
+        "contract":if schedule.is_some() {"Restart cancels pending work and restores the initialized boundary. A strobe samples the input and publishes the preceding pad state. The next transfer commits before the next strobe. Strobes must respect minimum_strobe_spacing; pad values hold between strobes."}else{"At restart the core restores the initialized boundary. Each enabled rising clock samples one GPIO word, advances all live state and publishes the preceding pad data and direction. Disabled edges hold all three."},
         "input_mask":reads,"may_drive_mask":may_drive,"io":io,"boards":boards,
         "source_timing_equivalence":"NOT_PROVED","startup_equivalence":"NOT_PROVED","hardware":"NOT_TESTED",
         "sample_induction":"NOT_RUN","tr1um":"Run bio2rtl build with the same listing and project; sampled_proof.json records the mapped proof scope."

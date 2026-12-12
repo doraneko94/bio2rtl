@@ -142,12 +142,27 @@ pub(crate) fn profile(cfg: &crate::project::Project) -> Result<(), String> {
         periodic::profile(cfg)
     }
 }
+#[derive(Default, Debug, Deserialize, Serialize, PartialEq, Eq)]
+#[serde(rename_all = "kebab-case")]
+pub enum WordImplementation {
+    #[default]
+    Combinational,
+    Simplified,
+    Shared,
+}
+impl WordImplementation {
+    pub fn is_default(&self) -> bool {
+        *self == Self::Combinational
+    }
+}
 #[derive(Default, Debug, Deserialize, Serialize)]
 #[serde(deny_unknown_fields)]
 pub struct Requirements {
     /// Sample and publish the GPIO vector on core-zero Quantum boundaries.
     #[serde(default, skip_serializing_if = "std::ops::Not::not")]
     pub quantum_sampled: bool,
+    #[serde(default, skip_serializing_if = "WordImplementation::is_default")]
+    pub word_implementation: WordImplementation,
     /// Align reset with core zero's divider restart and release the pads until the first prepared snap.
     #[serde(default, skip_serializing_if = "std::ops::Not::not")]
     pub sampled_divider_restart: bool,

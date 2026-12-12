@@ -61,7 +61,16 @@ fn invariant_miter(
         MASK => "32'hffffffff".into(),
         _ => port(i),
     });
-    v += &protocol::instance(step, "original", port);
+    // A free word projected into the known-bit box ranges over every member
+    // (each member is its own preimage). Give both copies the same live bits
+    // by construction; leave every non-live word arbitrary on the golden side.
+    v += &protocol::instance(step, "original", |i| {
+        if live.contains(&i) {
+            bounds[i].restricted(&port(i))
+        } else {
+            port(i)
+        }
+    });
     v += &protocol::instance(step, "specialized", |i| {
         if i == usize::from(SAMPLE) {
             port(i)
@@ -91,8 +100,7 @@ fn invariant_miter(
             .collect())
     };
     format!(
-        "{v}assign ok=({basis}) && (!({}) || (({}) && ({equal}))); endmodule\n{}{}",
-        member(""),
+        "{v}assign ok=({basis}) && (({}) && ({equal})); endmodule\n{}{}",
         member("original_next_"),
         boot.verilog(),
         step.verilog()
@@ -242,6 +250,7 @@ pub(super) fn transfer_at_reads(
     dis: &crate::disassembly::Disassembly,
     single_tick: bool,
 ) -> Result<SampledTransfer> {
+    let mut timer = super::profile::Profile::start();
     let p = Program::sampled(dis)?;
     let (Some(&read), Some(wait)) = (p.reads.first(), p.barriers.first()) else {
         return Err("UNSUPPORTED: expected a reachable Quantum wait and GPIO read".into());
@@ -275,8 +284,13 @@ pub(super) fn transfer_at_reads(
         .into_iter()
         .filter(|pc| p.implicit_waits.contains(pc))
         .collect();
+    timer.mark("retirement_cfg", p.code.len());
     let boot = segment(&p, 0)?;
     let step = segment(&p, read)?;
+    timer.mark(
+        "boot_and_step_dags",
+        boot.graph.nodes.len() + step.graph.nodes.len(),
+    );
 
     let mut live = protocol::live_at_reads(&p)[&read].clone();
     live.extend([DATA, OE, MASK]);
@@ -309,6 +323,7 @@ pub(super) fn transfer_at_reads(
             break;
         }
     }
+    timer.mark("live_state_and_bit_closure", live.len());
     Ok(SampledTransfer {
         boot_wait_sites,
         boot,
@@ -354,65 +369,86 @@ pub(crate) fn compile(root: &Path, cfg: &Project) -> Result<()> {
     let output_mask = input[OE].possible;
     let variable_direction = input[OE].ones != output_mask;
     let width = u32::BITS - (period - 1).leading_zeros();
-    let wrap = if cold { "wrap" } else { "tick" };
-    let mut v = format!(
-        "module sampled_loop(input reset,time_ref,input [31:0] gpio_sample,output [31:0] data,oe);\nreg [{}:0] phase; wire {wrap}=(phase=={}'d{});\nreg [31:0] sync1,sync2,published;\n",
-        width - 1,
-        width,
-        period - 1
-    );
-    if cold {
-        // The reset divider emits an empty early strobe. After one wrap its
-        // registered enable is sampled at index two (pio_divider.v).
-        v.push_str("reg elapsed; always @(posedge time_ref or posedge reset) begin if(reset) elapsed<=0; else if(wrap) elapsed<=1; end\nwire tick=elapsed && phase==2;\n");
-    }
-    for &i in &live {
-        let name = port(i);
-        let raw = format!("stored_{name}");
-        writeln!(
-            v,
-            "reg [31:0] {raw}; wire [31:0] {name}={};",
-            input[i].restricted(&raw)
-        )?;
-    }
-    v.push_str(&protocol::instance(&step, "sampled", |i| {
-        if i == usize::from(SAMPLE) {
-            "sync2".into()
-        } else if live.contains(&i) {
-            port(i)
-        } else {
-            "32'b0".into()
-        }
-    }));
-    let direction = if variable_direction || cold {
-        writeln!(
-            v,
-            "reg [31:0] published_oe; always @(posedge time_ref or posedge reset) begin if(reset) published_oe<=32'h{:08x}; else if(tick) published_oe<=pad_oe; end",
-            if cold { 0 } else { seed[OE] }
-        )?;
-        "published_oe".to_owned()
-    } else {
-        format!("32'h{output_mask:08x}")
-    };
-    writeln!(
-        v,
-        "assign data=published & 32'h{output_mask:08x}; assign oe=reset ? 32'b0 : {direction};\nalways @(posedge time_ref or posedge reset) begin if(reset) begin phase<=0; sync1<=0; sync2<=0; published<=32'h{:08x};",
-        if cold { 0 } else { seed[DATA] & output_mask }
-    )?;
-    for &i in &live {
-        writeln!(v, "stored_{}<=32'h{:08x};", port(i), seed[i])?;
-    }
-    writeln!(
-        v,
-        "end else begin phase<={wrap} ? 0 : phase+1'b1; sync1<=gpio_sample; sync2<=sync1; if(tick) begin published<=pad_data & 32'h{:08x};",
-        output_mask
-    )?;
-    for &i in &live {
-        writeln!(v, "stored_{}<=sampled_next_{};", port(i), port(i))?;
-    }
-    v.push_str("end end end\nendmodule\n");
-    v.push_str(&step.verilog());
     let dir = root.join("build");
+    let v = if !cfg.timing.word_implementation.is_default() {
+        let (cuts, _, _) = super::functions::deployment_cuts(&dis)?;
+        let core = if cfg.timing.word_implementation == crate::timing::WordImplementation::Shared {
+            let (core, schedule) = cuts.scheduled_rtl(period, true)?;
+            fs::write(
+                dir.join("schedule.json"),
+                serde_json::to_vec_pretty(&schedule)?,
+            )?;
+            core
+        } else {
+            cuts.simplified_rtl(true)
+        };
+        let reads = cuts.sample_mask();
+        format!(
+            "module sampled_loop(input reset,time_ref,input [31:0] gpio_sample,output [31:0] data,oe);\nreg [{}:0] phase; wire tick=phase=={}; reg [31:0] sync1,sync2; wire [31:0] d,en;\nalways @(posedge time_ref or posedge reset) if(reset) begin phase<=0; sync1<=0; sync2<=0; end else begin phase<=tick ? 0 : phase+1'b1; sync1<=gpio_sample & 32'h{reads:08x}; sync2<=sync1; end\nbio_sampled core(time_ref,reset,tick,sync2,d,en); assign data=d & 32'h{output_mask:08x}; assign oe=reset ? 32'b0 : en; endmodule\n{core}",
+            width - 1,
+            period - 1
+        )
+    } else {
+        let wrap = if cold { "wrap" } else { "tick" };
+        let mut v = format!(
+            "module sampled_loop(input reset,time_ref,input [31:0] gpio_sample,output [31:0] data,oe);\nreg [{}:0] phase; wire {wrap}=(phase=={}'d{});\nreg [31:0] sync1,sync2,published;\n",
+            width - 1,
+            width,
+            period - 1
+        );
+        if cold {
+            // The reset divider emits an empty early strobe. After one wrap its
+            // registered enable is sampled at index two (pio_divider.v).
+            v.push_str("reg elapsed; always @(posedge time_ref or posedge reset) begin if(reset) elapsed<=0; else if(wrap) elapsed<=1; end\nwire tick=elapsed && phase==2;\n");
+        }
+        for &i in &live {
+            let name = port(i);
+            let raw = format!("stored_{name}");
+            writeln!(
+                v,
+                "reg [31:0] {raw}; wire [31:0] {name}={};",
+                input[i].restricted(&raw)
+            )?;
+        }
+        v.push_str(&protocol::instance(&step, "sampled", |i| {
+            if i == usize::from(SAMPLE) {
+                "sync2".into()
+            } else if live.contains(&i) {
+                port(i)
+            } else {
+                "32'b0".into()
+            }
+        }));
+        let direction = if variable_direction || cold {
+            writeln!(
+                v,
+                "reg [31:0] published_oe; always @(posedge time_ref or posedge reset) begin if(reset) published_oe<=32'h{:08x}; else if(tick) published_oe<=pad_oe; end",
+                if cold { 0 } else { seed[OE] }
+            )?;
+            "published_oe".to_owned()
+        } else {
+            format!("32'h{output_mask:08x}")
+        };
+        writeln!(
+            v,
+            "assign data=published & 32'h{output_mask:08x}; assign oe=reset ? 32'b0 : {direction};\nalways @(posedge time_ref or posedge reset) begin if(reset) begin phase<=0; sync1<=0; sync2<=0; published<=32'h{:08x};",
+            if cold { 0 } else { seed[DATA] & output_mask }
+        )?;
+        for &i in &live {
+            writeln!(v, "stored_{}<=32'h{:08x};", port(i), seed[i])?;
+        }
+        writeln!(
+            v,
+            "end else begin phase<={wrap} ? 0 : phase+1'b1; sync1<=gpio_sample; sync2<=sync1; if(tick) begin published<=pad_data & 32'h{:08x};",
+            output_mask
+        )?;
+        for &i in &live {
+            writeln!(v, "stored_{}<=sampled_next_{};", port(i), port(i))?;
+        }
+        v.push_str("end end end\nendmodule\n");
+        v.push_str(&step.verilog());
+        v
+    };
     let firmware = dir.join("bio_program.bin");
     fs::write(
         &firmware,

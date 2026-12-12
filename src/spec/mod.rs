@@ -306,8 +306,10 @@ pub(crate) fn run(args: &[OsString]) -> std::result::Result<String, String> {
         .map_err(|e| e.to_string())
 }
 fn analyze(a: Args) -> Result<(String, FunctionGraph)> {
+    let mut timer = crate::word_updates::gpio::profile::Profile::start();
     let path = fs::canonicalize(&a.dis)?;
     let dis = disassembly::parse(&fs::read_to_string(&path)?)?;
+    timer.mark("decode", dis.instructions.len());
     fs::create_dir_all(&a.out)?;
     let scratch = a.model_scratch()?;
     let models = scratch

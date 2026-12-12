@@ -12,9 +12,10 @@ def observe(folder, name, binary):
     return compare_pads(folder, binary, stimulus(), list(outputs(name)), WIDTH[name])
 
 
-def compare_pads(folder, binary, pads, expected, width):
+def compare_pads(folder, binary, pads, expected, width, q=None):
     # Leave enough free-running core clocks for one transfer including the long mixer.
-    q = 16384 if (folder / "code.bin").stat().st_size > 2048 else 512
+    if q is None:
+        q = 16384 if (folder / "code.bin").stat().st_size > 2048 else 512
     events = []
     for i, byte in enumerate(pads):
         for bit in range(8):

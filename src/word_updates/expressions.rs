@@ -137,29 +137,7 @@ impl Graph {
                 Expr::Register(r) => input(*r),
                 Expr::Constant(c) => format!("32'h{c:08x}"),
                 Expr::Select(g, t, f) => format!("n{g} ? n{t} : n{f}"),
-                Expr::Binary(op, a, b) => match *op {
-                    "lts" => format!("$signed(n{a}) < $signed(n{b})"),
-                    "sar" => format!("$signed(n{a}) >>> n{b}[4:0]"),
-                    "shl" | "shr" => {
-                        format!("n{a} {} n{b}[4:0]", if *op == "shl" { "<<" } else { ">>" })
-                    }
-                    op => {
-                        let v = match op {
-                            "add" => "+",
-                            "sub" => "-",
-                            "and" => "&",
-                            "or" => "|",
-                            "xor" => "^",
-                            "ltu" => "<",
-                            "eq" => "==",
-                            "ne" => "!=",
-                            "both" => "&&",
-                            "either" => "||",
-                            _ => unreachable!(),
-                        };
-                        format!("n{a} {v} n{b}")
-                    }
-                },
+                Expr::Binary(op, a, b) => binary_rtl(op, &format!("n{a}"), &format!("n{b}")),
             };
             writeln!(s, "wire [31:0] n{i} = {rhs};").unwrap();
         }
@@ -186,5 +164,31 @@ impl Graph {
         }
         s.push_str("endmodule\n");
         s
+    }
+}
+
+pub(super) fn binary_rtl(op: &str, a: &str, b: &str) -> String {
+    match op {
+        "lts" => format!("$signed({a}) < $signed({b})"),
+        "sar" => format!("$signed({a}) >>> {b}[4:0]"),
+        "shl" | "shr" => {
+            format!("{a} {} {b}[4:0]", if op == "shl" { "<<" } else { ">>" })
+        }
+        op => {
+            let v = match op {
+                "add" => "+",
+                "sub" => "-",
+                "and" => "&",
+                "or" => "|",
+                "xor" => "^",
+                "ltu" => "<",
+                "eq" => "==",
+                "ne" => "!=",
+                "both" => "&&",
+                "either" => "||",
+                _ => unreachable!(),
+            };
+            format!("{a} {v} {b}")
+        }
     }
 }

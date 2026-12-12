@@ -71,11 +71,32 @@ pub(crate) fn bits(n: u32) -> Word {
     std::array::from_fn(|i| ((n >> i) & 1) as usize)
 }
 pub(crate) fn binary(b: &mut Bdd, op: &str, x: Word, y: Word, mask: u32) -> Result<Word, String> {
+    binary_with_limit(b, op, x, y, mask, usize::MAX)
+}
+fn binary_with_limit(
+    b: &mut Bdd,
+    op: &str,
+    x: Word,
+    y: Word,
+    mask: u32,
+    limit: usize,
+) -> Result<Word, String> {
+    let check = |bdd: &Bdd| {
+        if bdd.len() > limit {
+            Err(format!(
+                "Bit-function node budget exceeded after {} BDD nodes during {op}; retained word transfer",
+                bdd.len()
+            ))
+        } else {
+            Ok(())
+        }
+    };
     let mut carry = usize::from(op == "sub");
     let mut value = [0; 32];
     match op {
         "add" | "sub" => {
             for i in 0..(32 - mask.leading_zeros()) as usize {
+                check(b)?;
                 let k = if op == "sub" { b.not(y[i]) } else { y[i] };
                 let xy = b.xor(x[i], k);
                 value[i] = b.xor(xy, carry);
@@ -86,6 +107,7 @@ pub(crate) fn binary(b: &mut Bdd, op: &str, x: Word, y: Word, mask: u32) -> Resu
         }
         "and" | "or" | "xor" => {
             for i in 0..32 {
+                check(b)?;
                 if mask >> i & 1 == 0 {
                     continue;
                 }
@@ -99,9 +121,11 @@ pub(crate) fn binary(b: &mut Bdd, op: &str, x: Word, y: Word, mask: u32) -> Resu
         "shr" | "sar" | "shl" => {
             value = x;
             for (i, &selector) in y.iter().take(5).enumerate() {
+                check(b)?;
                 let shift = 1 << i;
                 let prev = value;
                 for (j, v) in value.iter_mut().enumerate() {
+                    check(b)?;
                     let k = if op == "shl" {
                         j.checked_sub(shift)
                     } else {
@@ -127,6 +151,7 @@ pub(crate) fn binary(b: &mut Bdd, op: &str, x: Word, y: Word, mask: u32) -> Resu
         "eq" | "ne" | "lts" | "ltu" => {
             let mut result = 0;
             for i in 0..32 {
+                check(b)?;
                 let diff = b.xor(x[i], y[i]);
                 result = if matches!(op, "eq" | "ne") {
                     b.or(result, diff)
@@ -152,6 +177,7 @@ fn function_transfer(
     single_tick: bool,
 ) -> Result<sampled::SampledTransfer, String> {
     let mut t = sampled::transfer_at_reads(dis, single_tick).map_err(|e| e.to_string())?;
+    let mut timer = super::profile::Profile::start();
     let (graph, ids) = t.step.graph.normalized();
     t.step.graph = graph;
     for root in &mut t.step.end.words {
@@ -180,6 +206,7 @@ fn function_transfer(
             t.bounds[word] = bounds[word];
         }
     }
+    timer.mark("normalize_and_refine", nodes.len());
     t.certified_nodes = Some(nodes);
     Ok(t)
 }
@@ -208,16 +235,25 @@ pub(crate) fn inspect_or_words<T>(
     partial: impl FnOnce(String, serde_json::Value, super::cuts::Circuits) -> T,
 ) -> Result<T, String> {
     let t = function_transfer(dis, single_tick)?;
+    let mut timer = super::profile::Profile::start();
     let cone = Cone::new(&t);
     let cuts = super::cuts::Circuits::extract(&t);
-    Ok(match bit_functions(&t, &cone, &cuts) {
+    timer.mark("live_word_cuts", cuts.nets.len());
+    let functions = bit_functions(&t, &cone, &cuts);
+    timer.mark(
+        "bit_functions",
+        functions.as_ref().map_or(0, |s| s.bdd.len()),
+    );
+    let result = match functions {
         Ok(sample) => full(sample, cuts),
         Err(reason) => partial(
             reason,
             serde_json::json!({"word_resources":cone.inventory(&t),"word_transfer":serialized(&t),"live_words":t.live,"wait_pc":t.wait,"read_pc":t.read,"max_retired_instructions_per_iteration":t.step.end.longest,"initial_output_enable":t.seed[OE],"initial_output_data":t.seed[DATA]}),
             cuts,
         ),
-    })
+    };
+    timer.mark("functional_matching", 1);
+    Ok(result)
 }
 
 #[cfg(test)]
@@ -264,7 +300,9 @@ fn bit_functions(
         nodes[index] = match *n {
             Expr::Constant(x) => bits(x),
             Expr::Register(r) => current[r as usize],
-            Expr::Binary(op, l, r) => binary(&mut bdd, op, nodes[l], nodes[r], mask)?,
+            Expr::Binary(op, l, r) => {
+                binary_with_limit(&mut bdd, op, nodes[l], nodes[r], mask, 160_000)?
+            }
             Expr::Select(c, t, f) => {
                 let cond = nodes[c].into_iter().fold(0, |a, x| bdd.or(a, x));
                 std::array::from_fn(|i| bdd.mux(cond, nodes[t][i], nodes[f][i]))

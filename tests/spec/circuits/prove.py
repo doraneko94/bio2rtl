@@ -13,7 +13,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "decomposition"))
 from prove_words import module
 
 
-def miter(report, word=None, boundary=None, interface=""):
+def miter(report, word=None, boundary=None, interface="", projected=False):
     data = json.loads(report.read_text())
     graph = data["functions"]["circuits"]
     transfer = data["functions"]["evidence"]["word_transfer"]
@@ -41,6 +41,8 @@ def miter(report, word=None, boundary=None, interface=""):
     observations = closed + tests
     if boundary is not None:
         observations = ["original_cut == impl_cut", f"(original_cut & ~32'h{boundary:08x}) == 0"]
+        if projected:
+            observations = [f"(original_cut & 32'h{boundary:08x}) == impl_cut"]
     outputs = ", original_cut" if boundary is not None else ""
     impl_outputs = ", impl_cut" if boundary is not None else ""
     return module(report, "original") + f"""

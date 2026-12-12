@@ -65,6 +65,13 @@ pub(crate) struct Replacement {
     pub expression: String,
 }
 impl Circuits {
+    pub(crate) fn sample_mask(&self) -> u32 {
+        self.nets
+            .values()
+            .filter(|n| n.op == "sample")
+            .fold(0, |bits, n| bits | n.variable_mask)
+    }
+
     pub(super) fn extract(t: &SampledTransfer) -> Self {
         let (cone, roots) = Cone::observable(t);
         let live: Vec<_> = t.live.iter().copied().filter(|&r| roots[r] != 0).collect();

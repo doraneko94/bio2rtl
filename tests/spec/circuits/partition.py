@@ -59,7 +59,7 @@ def checkpoints(r, stride):
             yield max(candidates)[-1], 0xffffffff
 
 
-def expose(module, proved, target, iface):
+def expose(module, proved, target, iface, preserve_source_bits=False):
     header, body = module.split(");", 1)
     header += (", " + iface if iface else "") + (", output [31:0] observation" if target is not None else "")
     def replace(match):
@@ -67,14 +67,17 @@ def expose(module, proved, target, iface):
         if idx not in proved:
             return match[0]
         lane, mask = proved[idx]
-        return f"wire [31:0] n{idx} = cuts[{lane*32}+:32] & 32'h{mask:08x};"
-    body = re.sub(r"wire \[31:0\] n(\d+)\s*=[^;]+;", replace, body)
+        shared = f"(cuts[{lane*32}+:32] & 32'h{mask:08x})"
+        if preserve_source_bits and mask != 0xffffffff:
+            shared += f" | (({match[2]}) & 32'h{0xffffffff ^ mask:08x})"
+        return f"wire [31:0] n{idx} = {shared};"
+    body = re.sub(r"wire \[31:0\] n(\d+)\s*=([^;]+);", replace, body)
     if target is not None:
         body = body.replace("endmodule", f"assign observation=n{target};\nendmodule")
     return header + ");" + body
 
 
-def run(folder, yosys, stride=56, timeout=16):
+def run(folder, yosys, stride=56, timeout=16, per_root=False):
     folder = Path(folder)
     path = folder/"report.json"
     r = json.loads(path.read_bytes())
@@ -113,13 +116,35 @@ def run(folder, yosys, stride=56, timeout=16):
 
     def check(name, target=None, mask=None, word=None):
         iface = f"input [{32*len(proved)-1}:0] cuts" if proved else ""
-        src, harness = miter(path, word, mask, iface).split("module m(",1)
-        body = expose(src,proved,target,iface) + "\n" + expose(cut,proved,target,iface) + "\nmodule m(" + harness
+        src, harness = miter(path, word, mask, iface, projected=per_root).split("module m(",1)
+        body = expose(src,proved,target,iface,preserve_source_bits=per_root) + "\n" + expose(cut,proved,target,iface) + "\nmodule m(" + harness
         return solve(name,body)
 
     # Checkpoints are numbered in source topological order. Each theorem
     # holds for all previous boundary values in their certified bit boxes.
-    for idx, mask in checkpoints(r,stride):
+    proposed = checkpoints(r,stride)
+    if per_root:
+        # Long independent state updates may share source-order windows. Bound
+        # the distance between cuts for each live cone, including the upper
+        # source bits that were removed by output-cone slicing.
+        nets = functions["circuits"]["nets"]
+        selected = {}
+        for reg in storage:
+            pending = [reg["d"]]
+            cone = set()
+            while pending:
+                n = pending.pop()
+                if n in cone:
+                    continue
+                cone.add(n)
+                pending.extend(nets[str(n)]["inputs"])
+            candidates = [n for n in sorted(cone) if transfer["nodes"][n]["op"] in ("Binary","Select")
+                          and f"n{n}" in view["nodes"]]
+            for offset in range(stride-1,len(candidates),stride):
+                n=candidates[offset]
+                selected[n]=nets[str(n)]["variable_mask"] | nets[str(n)]["fixed_ones"]
+        proposed=sorted(selected.items())
+    for idx, mask in proposed:
         if check("cut-"+str(idx), idx, mask):
             proved[idx] = len(proved),mask
         else:
@@ -196,7 +221,8 @@ if __name__=="__main__":
     p=argparse.ArgumentParser(description=__doc__)
     p.add_argument("yosys",type=Path)
     p.add_argument("folder",type=Path)
+    p.add_argument("--per-root",action="store_true",help="Partition each state cone and preserve unsliced golden bits at projected cuts")
     args=p.parse_args()
-    result=run(args.folder,args.yosys.resolve())["status"]
+    result=run(args.folder,args.yosys.resolve(),per_root=args.per_root)["status"]
     print(result)
     raise SystemExit(result != "PASS")
