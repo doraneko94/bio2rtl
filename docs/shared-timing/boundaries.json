@@ -1,0 +1,4403 @@
+{
+  "alternator-512-cold": {
+    "q": 512,
+    "result": "REJECTED",
+    "deadline": {
+      "advancing_loop_edges_range": [
+        899,
+        900
+      ],
+      "branch_suffixes": [
+        {
+          "advancing_edges": 5,
+          "maximum_edges_from_branch_to_wait": 900,
+          "minimum_edges_from_branch_to_wait": 900,
+          "pc": 24,
+          "successor": 28
+        },
+        {
+          "advancing_edges": 4,
+          "maximum_edges_from_branch_to_wait": 899,
+          "minimum_edges_from_branch_to_wait": 899,
+          "pc": 24,
+          "successor": 28
+        }
+      ],
+      "cpu_back_at_wait_by": 903,
+      "cpu_proof_sha256": "74c1311b6322ed5b13965cac9c2fdce5ea40ddb8434cfee8531f4c5b0fd6ca81",
+      "deadline_met": false,
+      "hardware_minimum_spacing": 308,
+      "period": 512,
+      "program_sha256": "171a75970e906aa6c701673e31d932234b9e1885b4e9cd971c06c8dec81d3639",
+      "safe_cpu_period": 904,
+      "scope": "Bound from registered-bus successor clocks. Boot entry, snapped pins and mapped logic are separate obligations.",
+      "sufficient_steady_period": 904
+    },
+    "diagnostic": "Error: \"UNSUPPORTED: CPU returns by edge 903; hardware spacing 308; need Q >= 904 under the proved bounds, configured 512\"",
+    "official_trace": {
+      "q": 512,
+      "input_count": 12,
+      "first_unparked_processing_tick": {
+        "index": 1,
+        "aclk": 34223,
+        "pc": 536,
+        "stage": [
+          0,
+          4294901760
+        ]
+      },
+      "first_wrong_staging": {
+        "index": 0,
+        "expected": [
+          4046061568,
+          4294901760
+        ],
+        "actual": [
+          0,
+          4294901760
+        ]
+      }
+    }
+  },
+  "channels-512-cold": {
+    "q": 512,
+    "result": "REJECTED",
+    "diagnostic": "bio2rtl-rs: UNSUPPORTED: shared word datapath needs 520 clocks between samples; project allows 512",
+    "official_trace": {
+      "q": 512,
+      "input_count": 12,
+      "first_unparked_processing_tick": {
+        "index": 1,
+        "aclk": 34223,
+        "pc": 536,
+        "stage": [
+          0,
+          4294901760
+        ]
+      },
+      "first_wrong_staging": {
+        "index": 0,
+        "expected": [
+          1240793088,
+          4294901760
+        ],
+        "actual": [
+          0,
+          4294901760
+        ]
+      }
+    }
+  },
+  "dual_lane-56-cold": {
+    "q": 56,
+    "result": "REJECTED",
+    "deadline": {
+      "advancing_loop_edges_range": [
+        52,
+        53
+      ],
+      "branch_suffixes": [
+        {
+          "advancing_edges": 5,
+          "maximum_edges_from_branch_to_wait": 53,
+          "minimum_edges_from_branch_to_wait": 53,
+          "pc": 20,
+          "successor": 24
+        },
+        {
+          "advancing_edges": 4,
+          "maximum_edges_from_branch_to_wait": 52,
+          "minimum_edges_from_branch_to_wait": 52,
+          "pc": 20,
+          "successor": 24
+        }
+      ],
+      "cpu_back_at_wait_by": 56,
+      "cpu_proof_sha256": "1c2f5662dc3bd7c8f45d85b623d58a0630840a025a99b14dc08db4d8cb00376b",
+      "deadline_met": false,
+      "hardware_minimum_spacing": 26,
+      "period": 56,
+      "program_sha256": "d807eb0b4c1a7d20e0b51cefc59e18a7edefe17be7c3009639ec40cc313d31ad",
+      "safe_cpu_period": 57,
+      "scope": "Bound from registered-bus successor clocks. Boot entry, snapped pins and mapped logic are separate obligations.",
+      "sufficient_steady_period": 57
+    },
+    "diagnostic": "Error: \"UNSUPPORTED: CPU returns by edge 56; hardware spacing 26; need Q >= 57 under the proved bounds, configured 56\""
+  },
+  "dual_lane-57-warm": {
+    "q": 57,
+    "result": "PASS",
+    "deadline": {
+      "advancing_loop_edges_range": [
+        52,
+        53
+      ],
+      "branch_suffixes": [
+        {
+          "advancing_edges": 5,
+          "maximum_edges_from_branch_to_wait": 53,
+          "minimum_edges_from_branch_to_wait": 53,
+          "pc": 20,
+          "successor": 24
+        },
+        {
+          "advancing_edges": 4,
+          "maximum_edges_from_branch_to_wait": 52,
+          "minimum_edges_from_branch_to_wait": 52,
+          "pc": 20,
+          "successor": 24
+        }
+      ],
+      "cpu_back_at_wait_by": 56,
+      "cpu_proof_sha256": "1c2f5662dc3bd7c8f45d85b623d58a0630840a025a99b14dc08db4d8cb00376b",
+      "deadline_met": true,
+      "hardware_minimum_spacing": 26,
+      "period": 57,
+      "program_sha256": "d807eb0b4c1a7d20e0b51cefc59e18a7edefe17be7c3009639ec40cc313d31ad",
+      "safe_cpu_period": 57,
+      "scope": "Bound from registered-bus successor clocks. Boot entry, snapped pins and mapped logic are separate obligations.",
+      "sufficient_steady_period": 57
+    }
+  },
+  "filter-2604-cold": {
+    "q": 2604,
+    "result": "REJECTED",
+    "deadline": {
+      "advancing_loop_edges_range": [
+        3919,
+        4064
+      ],
+      "branch_suffixes": [
+        {
+          "advancing_edges": 7,
+          "maximum_edges_from_branch_to_wait": 38,
+          "minimum_edges_from_branch_to_wait": 38,
+          "pc": 4040,
+          "successor": 4048
+        },
+        {
+          "advancing_edges": 4,
+          "maximum_edges_from_branch_to_wait": 39,
+          "minimum_edges_from_branch_to_wait": 39,
+          "pc": 4040,
+          "successor": 4044
+        },
+        {
+          "advancing_edges": 7,
+          "maximum_edges_from_branch_to_wait": 66,
+          "minimum_edges_from_branch_to_wait": 65,
+          "pc": 4012,
+          "successor": 4020
+        },
+        {
+          "advancing_edges": 4,
+          "maximum_edges_from_branch_to_wait": 67,
+          "minimum_edges_from_branch_to_wait": 66,
+          "pc": 4012,
+          "successor": 4016
+        },
+        {
+          "advancing_edges": 7,
+          "maximum_edges_from_branch_to_wait": 94,
+          "minimum_edges_from_branch_to_wait": 92,
+          "pc": 3984,
+          "successor": 3992
+        },
+        {
+          "advancing_edges": 4,
+          "maximum_edges_from_branch_to_wait": 95,
+          "minimum_edges_from_branch_to_wait": 93,
+          "pc": 3984,
+          "successor": 3988
+        },
+        {
+          "advancing_edges": 7,
+          "maximum_edges_from_branch_to_wait": 122,
+          "minimum_edges_from_branch_to_wait": 119,
+          "pc": 3956,
+          "successor": 3964
+        },
+        {
+          "advancing_edges": 4,
+          "maximum_edges_from_branch_to_wait": 123,
+          "minimum_edges_from_branch_to_wait": 120,
+          "pc": 3956,
+          "successor": 3960
+        },
+        {
+          "advancing_edges": 7,
+          "maximum_edges_from_branch_to_wait": 150,
+          "minimum_edges_from_branch_to_wait": 146,
+          "pc": 3928,
+          "successor": 3936
+        },
+        {
+          "advancing_edges": 4,
+          "maximum_edges_from_branch_to_wait": 151,
+          "minimum_edges_from_branch_to_wait": 147,
+          "pc": 3928,
+          "successor": 3932
+        },
+        {
+          "advancing_edges": 7,
+          "maximum_edges_from_branch_to_wait": 178,
+          "minimum_edges_from_branch_to_wait": 173,
+          "pc": 3900,
+          "successor": 3908
+        },
+        {
+          "advancing_edges": 4,
+          "maximum_edges_from_branch_to_wait": 179,
+          "minimum_edges_from_branch_to_wait": 174,
+          "pc": 3900,
+          "successor": 3904
+        },
+        {
+          "advancing_edges": 7,
+          "maximum_edges_from_branch_to_wait": 206,
+          "minimum_edges_from_branch_to_wait": 200,
+          "pc": 3872,
+          "successor": 3880
+        },
+        {
+          "advancing_edges": 4,
+          "maximum_edges_from_branch_to_wait": 207,
+          "minimum_edges_from_branch_to_wait": 201,
+          "pc": 3872,
+          "successor": 3876
+        },
+        {
+          "advancing_edges": 7,
+          "maximum_edges_from_branch_to_wait": 234,
+          "minimum_edges_from_branch_to_wait": 227,
+          "pc": 3844,
+          "successor": 3852
+        },
+        {
+          "advancing_edges": 4,
+          "maximum_edges_from_branch_to_wait": 235,
+          "minimum_edges_from_branch_to_wait": 228,
+          "pc": 3844,
+          "successor": 3848
+        },
+        {
+          "advancing_edges": 7,
+          "maximum_edges_from_branch_to_wait": 262,
+          "minimum_edges_from_branch_to_wait": 254,
+          "pc": 3816,
+          "successor": 3824
+        },
+        {
+          "advancing_edges": 4,
+          "maximum_edges_from_branch_to_wait": 263,
+          "minimum_edges_from_branch_to_wait": 255,
+          "pc": 3816,
+          "successor": 3820
+        },
+        {
+          "advancing_edges": 7,
+          "maximum_edges_from_branch_to_wait": 290,
+          "minimum_edges_from_branch_to_wait": 281,
+          "pc": 3788,
+          "successor": 3796
+        },
+        {
+          "advancing_edges": 4,
+          "maximum_edges_from_branch_to_wait": 291,
+          "minimum_edges_from_branch_to_wait": 282,
+          "pc": 3788,
+          "successor": 3792
+        },
+        {
+          "advancing_edges": 7,
+          "maximum_edges_from_branch_to_wait": 318,
+          "minimum_edges_from_branch_to_wait": 308,
+          "pc": 3760,
+          "successor": 3768
+        },
+        {
+          "advancing_edges": 4,
+          "maximum_edges_from_branch_to_wait": 319,
+          "minimum_edges_from_branch_to_wait": 309,
+          "pc": 3760,
+          "successor": 3764
+        },
+        {
+          "advancing_edges": 7,
+          "maximum_edges_from_branch_to_wait": 346,
+          "minimum_edges_from_branch_to_wait": 335,
+          "pc": 3732,
+          "successor": 3740
+        },
+        {
+          "advancing_edges": 4,
+          "maximum_edges_from_branch_to_wait": 347,
+          "minimum_edges_from_branch_to_wait": 336,
+          "pc": 3732,
+          "successor": 3736
+        },
+        {
+          "advancing_edges": 7,
+          "maximum_edges_from_branch_to_wait": 374,
+          "minimum_edges_from_branch_to_wait": 362,
+          "pc": 3704,
+          "successor": 3712
+        },
+        {
+          "advancing_edges": 4,
+          "maximum_edges_from_branch_to_wait": 375,
+          "minimum_edges_from_branch_to_wait": 363,
+          "pc": 3704,
+          "successor": 3708
+        },
+        {
+          "advancing_edges": 7,
+          "maximum_edges_from_branch_to_wait": 402,
+          "minimum_edges_from_branch_to_wait": 389,
+          "pc": 3676,
+          "successor": 3684
+        },
+        {
+          "advancing_edges": 4,
+          "maximum_edges_from_branch_to_wait": 403,
+          "minimum_edges_from_branch_to_wait": 390,
+          "pc": 3676,
+          "successor": 3680
+        },
+        {
+          "advancing_edges": 7,
+          "maximum_edges_from_branch_to_wait": 430,
+          "minimum_edges_from_branch_to_wait": 416,
+          "pc": 3648,
+          "successor": 3656
+        },
+        {
+          "advancing_edges": 4,
+          "maximum_edges_from_branch_to_wait": 431,
+          "minimum_edges_from_branch_to_wait": 417,
+          "pc": 3648,
+          "successor": 3652
+        },
+        {
+          "advancing_edges": 7,
+          "maximum_edges_from_branch_to_wait": 458,
+          "minimum_edges_from_branch_to_wait": 443,
+          "pc": 3620,
+          "successor": 3628
+        },
+        {
+          "advancing_edges": 4,
+          "maximum_edges_from_branch_to_wait": 459,
+          "minimum_edges_from_branch_to_wait": 444,
+          "pc": 3620,
+          "successor": 3624
+        },
+        {
+          "advancing_edges": 7,
+          "maximum_edges_from_branch_to_wait": 486,
+          "minimum_edges_from_branch_to_wait": 470,
+          "pc": 3592,
+          "successor": 3600
+        },
+        {
+          "advancing_edges": 4,
+          "maximum_edges_from_branch_to_wait": 487,
+          "minimum_edges_from_branch_to_wait": 471,
+          "pc": 3592,
+          "successor": 3596
+        },
+        {
+          "advancing_edges": 7,
+          "maximum_edges_from_branch_to_wait": 514,
+          "minimum_edges_from_branch_to_wait": 497,
+          "pc": 3564,
+          "successor": 3572
+        },
+        {
+          "advancing_edges": 4,
+          "maximum_edges_from_branch_to_wait": 515,
+          "minimum_edges_from_branch_to_wait": 498,
+          "pc": 3564,
+          "successor": 3568
+        },
+        {
+          "advancing_edges": 7,
+          "maximum_edges_from_branch_to_wait": 542,
+          "minimum_edges_from_branch_to_wait": 524,
+          "pc": 3536,
+          "successor": 3544
+        },
+        {
+          "advancing_edges": 4,
+          "maximum_edges_from_branch_to_wait": 543,
+          "minimum_edges_from_branch_to_wait": 525,
+          "pc": 3536,
+          "successor": 3540
+        },
+        {
+          "advancing_edges": 7,
+          "maximum_edges_from_branch_to_wait": 570,
+          "minimum_edges_from_branch_to_wait": 551,
+          "pc": 3508,
+          "successor": 3516
+        },
+        {
+          "advancing_edges": 4,
+          "maximum_edges_from_branch_to_wait": 571,
+          "minimum_edges_from_branch_to_wait": 552,
+          "pc": 3508,
+          "successor": 3512
+        },
+        {
+          "advancing_edges": 7,
+          "maximum_edges_from_branch_to_wait": 598,
+          "minimum_edges_from_branch_to_wait": 578,
+          "pc": 3480,
+          "successor": 3488
+        },
+        {
+          "advancing_edges": 4,
+          "maximum_edges_from_branch_to_wait": 599,
+          "minimum_edges_from_branch_to_wait": 579,
+          "pc": 3480,
+          "successor": 3484
+        },
+        {
+          "advancing_edges": 7,
+          "maximum_edges_from_branch_to_wait": 626,
+          "minimum_edges_from_branch_to_wait": 605,
+          "pc": 3452,
+          "successor": 3460
+        },
+        {
+          "advancing_edges": 4,
+          "maximum_edges_from_branch_to_wait": 627,
+          "minimum_edges_from_branch_to_wait": 606,
+          "pc": 3452,
+          "successor": 3456
+        },
+        {
+          "advancing_edges": 7,
+          "maximum_edges_from_branch_to_wait": 654,
+          "minimum_edges_from_branch_to_wait": 632,
+          "pc": 3424,
+          "successor": 3432
+        },
+        {
+          "advancing_edges": 4,
+          "maximum_edges_from_branch_to_wait": 655,
+          "minimum_edges_from_branch_to_wait": 633,
+          "pc": 3424,
+          "successor": 3428
+        },
+        {
+          "advancing_edges": 7,
+          "maximum_edges_from_branch_to_wait": 682,
+          "minimum_edges_from_branch_to_wait": 659,
+          "pc": 3396,
+          "successor": 3404
+        },
+        {
+          "advancing_edges": 4,
+          "maximum_edges_from_branch_to_wait": 683,
+          "minimum_edges_from_branch_to_wait": 660,
+          "pc": 3396,
+          "successor": 3400
+        },
+        {
+          "advancing_edges": 7,
+          "maximum_edges_from_branch_to_wait": 710,
+          "minimum_edges_from_branch_to_wait": 686,
+          "pc": 3368,
+          "successor": 3376
+        },
+        {
+          "advancing_edges": 4,
+          "maximum_edges_from_branch_to_wait": 711,
+          "minimum_edges_from_branch_to_wait": 687,
+          "pc": 3368,
+          "successor": 3372
+        },
+        {
+          "advancing_edges": 7,
+          "maximum_edges_from_branch_to_wait": 738,
+          "minimum_edges_from_branch_to_wait": 713,
+          "pc": 3340,
+          "successor": 3348
+        },
+        {
+          "advancing_edges": 4,
+          "maximum_edges_from_branch_to_wait": 739,
+          "minimum_edges_from_branch_to_wait": 714,
+          "pc": 3340,
+          "successor": 3344
+        },
+        {
+          "advancing_edges": 7,
+          "maximum_edges_from_branch_to_wait": 766,
+          "minimum_edges_from_branch_to_wait": 740,
+          "pc": 3312,
+          "successor": 3320
+        },
+        {
+          "advancing_edges": 4,
+          "maximum_edges_from_branch_to_wait": 767,
+          "minimum_edges_from_branch_to_wait": 741,
+          "pc": 3312,
+          "successor": 3316
+        },
+        {
+          "advancing_edges": 7,
+          "maximum_edges_from_branch_to_wait": 794,
+          "minimum_edges_from_branch_to_wait": 767,
+          "pc": 3284,
+          "successor": 3292
+        },
+        {
+          "advancing_edges": 4,
+          "maximum_edges_from_branch_to_wait": 795,
+          "minimum_edges_from_branch_to_wait": 768,
+          "pc": 3284,
+          "successor": 3288
+        },
+        {
+          "advancing_edges": 7,
+          "maximum_edges_from_branch_to_wait": 822,
+          "minimum_edges_from_branch_to_wait": 794,
+          "pc": 3256,
+          "successor": 3264
+        },
+        {
+          "advancing_edges": 4,
+          "maximum_edges_from_branch_to_wait": 823,
+          "minimum_edges_from_branch_to_wait": 795,
+          "pc": 3256,
+          "successor": 3260
+        },
+        {
+          "advancing_edges": 7,
+          "maximum_edges_from_branch_to_wait": 850,
+          "minimum_edges_from_branch_to_wait": 821,
+          "pc": 3228,
+          "successor": 3236
+        },
+        {
+          "advancing_edges": 4,
+          "maximum_edges_from_branch_to_wait": 851,
+          "minimum_edges_from_branch_to_wait": 822,
+          "pc": 3228,
+          "successor": 3232
+        },
+        {
+          "advancing_edges": 7,
+          "maximum_edges_from_branch_to_wait": 878,
+          "minimum_edges_from_branch_to_wait": 848,
+          "pc": 3200,
+          "successor": 3208
+        },
+        {
+          "advancing_edges": 4,
+          "maximum_edges_from_branch_to_wait": 879,
+          "minimum_edges_from_branch_to_wait": 849,
+          "pc": 3200,
+          "successor": 3204
+        },
+        {
+          "advancing_edges": 7,
+          "maximum_edges_from_branch_to_wait": 906,
+          "minimum_edges_from_branch_to_wait": 875,
+          "pc": 3172,
+          "successor": 3180
+        },
+        {
+          "advancing_edges": 4,
+          "maximum_edges_from_branch_to_wait": 907,
+          "minimum_edges_from_branch_to_wait": 876,
+          "pc": 3172,
+          "successor": 3176
+        },
+        {
+          "advancing_edges": 7,
+          "maximum_edges_from_branch_to_wait": 934,
+          "minimum_edges_from_branch_to_wait": 902,
+          "pc": 3144,
+          "successor": 3152
+        },
+        {
+          "advancing_edges": 4,
+          "maximum_edges_from_branch_to_wait": 935,
+          "minimum_edges_from_branch_to_wait": 903,
+          "pc": 3144,
+          "successor": 3148
+        },
+        {
+          "advancing_edges": 7,
+          "maximum_edges_from_branch_to_wait": 962,
+          "minimum_edges_from_branch_to_wait": 929,
+          "pc": 3116,
+          "successor": 3124
+        },
+        {
+          "advancing_edges": 4,
+          "maximum_edges_from_branch_to_wait": 963,
+          "minimum_edges_from_branch_to_wait": 930,
+          "pc": 3116,
+          "successor": 3120
+        },
+        {
+          "advancing_edges": 7,
+          "maximum_edges_from_branch_to_wait": 990,
+          "minimum_edges_from_branch_to_wait": 956,
+          "pc": 3088,
+          "successor": 3096
+        },
+        {
+          "advancing_edges": 4,
+          "maximum_edges_from_branch_to_wait": 991,
+          "minimum_edges_from_branch_to_wait": 957,
+          "pc": 3088,
+          "successor": 3092
+        },
+        {
+          "advancing_edges": 7,
+          "maximum_edges_from_branch_to_wait": 1018,
+          "minimum_edges_from_branch_to_wait": 983,
+          "pc": 3060,
+          "successor": 3068
+        },
+        {
+          "advancing_edges": 4,
+          "maximum_edges_from_branch_to_wait": 1019,
+          "minimum_edges_from_branch_to_wait": 984,
+          "pc": 3060,
+          "successor": 3064
+        },
+        {
+          "advancing_edges": 7,
+          "maximum_edges_from_branch_to_wait": 1046,
+          "minimum_edges_from_branch_to_wait": 1010,
+          "pc": 3032,
+          "successor": 3040
+        },
+        {
+          "advancing_edges": 4,
+          "maximum_edges_from_branch_to_wait": 1047,
+          "minimum_edges_from_branch_to_wait": 1011,
+          "pc": 3032,
+          "successor": 3036
+        },
+        {
+          "advancing_edges": 7,
+          "maximum_edges_from_branch_to_wait": 1074,
+          "minimum_edges_from_branch_to_wait": 1037,
+          "pc": 3004,
+          "successor": 3012
+        },
+        {
+          "advancing_edges": 4,
+          "maximum_edges_from_branch_to_wait": 1075,
+          "minimum_edges_from_branch_to_wait": 1038,
+          "pc": 3004,
+          "successor": 3008
+        },
+        {
+          "advancing_edges": 7,
+          "maximum_edges_from_branch_to_wait": 1102,
+          "minimum_edges_from_branch_to_wait": 1064,
+          "pc": 2976,
+          "successor": 2984
+        },
+        {
+          "advancing_edges": 4,
+          "maximum_edges_from_branch_to_wait": 1103,
+          "minimum_edges_from_branch_to_wait": 1065,
+          "pc": 2976,
+          "successor": 2980
+        },
+        {
+          "advancing_edges": 7,
+          "maximum_edges_from_branch_to_wait": 1130,
+          "minimum_edges_from_branch_to_wait": 1091,
+          "pc": 2948,
+          "successor": 2956
+        },
+        {
+          "advancing_edges": 4,
+          "maximum_edges_from_branch_to_wait": 1131,
+          "minimum_edges_from_branch_to_wait": 1092,
+          "pc": 2948,
+          "successor": 2952
+        },
+        {
+          "advancing_edges": 7,
+          "maximum_edges_from_branch_to_wait": 1158,
+          "minimum_edges_from_branch_to_wait": 1118,
+          "pc": 2920,
+          "successor": 2928
+        },
+        {
+          "advancing_edges": 4,
+          "maximum_edges_from_branch_to_wait": 1159,
+          "minimum_edges_from_branch_to_wait": 1119,
+          "pc": 2920,
+          "successor": 2924
+        },
+        {
+          "advancing_edges": 7,
+          "maximum_edges_from_branch_to_wait": 1186,
+          "minimum_edges_from_branch_to_wait": 1145,
+          "pc": 2892,
+          "successor": 2900
+        },
+        {
+          "advancing_edges": 4,
+          "maximum_edges_from_branch_to_wait": 1187,
+          "minimum_edges_from_branch_to_wait": 1146,
+          "pc": 2892,
+          "successor": 2896
+        },
+        {
+          "advancing_edges": 7,
+          "maximum_edges_from_branch_to_wait": 1214,
+          "minimum_edges_from_branch_to_wait": 1172,
+          "pc": 2864,
+          "successor": 2872
+        },
+        {
+          "advancing_edges": 4,
+          "maximum_edges_from_branch_to_wait": 1215,
+          "minimum_edges_from_branch_to_wait": 1173,
+          "pc": 2864,
+          "successor": 2868
+        },
+        {
+          "advancing_edges": 7,
+          "maximum_edges_from_branch_to_wait": 1242,
+          "minimum_edges_from_branch_to_wait": 1199,
+          "pc": 2836,
+          "successor": 2844
+        },
+        {
+          "advancing_edges": 4,
+          "maximum_edges_from_branch_to_wait": 1243,
+          "minimum_edges_from_branch_to_wait": 1200,
+          "pc": 2836,
+          "successor": 2840
+        },
+        {
+          "advancing_edges": 7,
+          "maximum_edges_from_branch_to_wait": 1270,
+          "minimum_edges_from_branch_to_wait": 1226,
+          "pc": 2808,
+          "successor": 2816
+        },
+        {
+          "advancing_edges": 4,
+          "maximum_edges_from_branch_to_wait": 1271,
+          "minimum_edges_from_branch_to_wait": 1227,
+          "pc": 2808,
+          "successor": 2812
+        },
+        {
+          "advancing_edges": 7,
+          "maximum_edges_from_branch_to_wait": 1298,
+          "minimum_edges_from_branch_to_wait": 1253,
+          "pc": 2780,
+          "successor": 2788
+        },
+        {
+          "advancing_edges": 4,
+          "maximum_edges_from_branch_to_wait": 1299,
+          "minimum_edges_from_branch_to_wait": 1254,
+          "pc": 2780,
+          "successor": 2784
+        },
+        {
+          "advancing_edges": 7,
+          "maximum_edges_from_branch_to_wait": 1326,
+          "minimum_edges_from_branch_to_wait": 1280,
+          "pc": 2752,
+          "successor": 2760
+        },
+        {
+          "advancing_edges": 4,
+          "maximum_edges_from_branch_to_wait": 1327,
+          "minimum_edges_from_branch_to_wait": 1281,
+          "pc": 2752,
+          "successor": 2756
+        },
+        {
+          "advancing_edges": 7,
+          "maximum_edges_from_branch_to_wait": 1354,
+          "minimum_edges_from_branch_to_wait": 1307,
+          "pc": 2724,
+          "successor": 2732
+        },
+        {
+          "advancing_edges": 4,
+          "maximum_edges_from_branch_to_wait": 1355,
+          "minimum_edges_from_branch_to_wait": 1308,
+          "pc": 2724,
+          "successor": 2728
+        },
+        {
+          "advancing_edges": 7,
+          "maximum_edges_from_branch_to_wait": 1382,
+          "minimum_edges_from_branch_to_wait": 1334,
+          "pc": 2696,
+          "successor": 2704
+        },
+        {
+          "advancing_edges": 4,
+          "maximum_edges_from_branch_to_wait": 1383,
+          "minimum_edges_from_branch_to_wait": 1335,
+          "pc": 2696,
+          "successor": 2700
+        },
+        {
+          "advancing_edges": 7,
+          "maximum_edges_from_branch_to_wait": 1410,
+          "minimum_edges_from_branch_to_wait": 1361,
+          "pc": 2668,
+          "successor": 2676
+        },
+        {
+          "advancing_edges": 4,
+          "maximum_edges_from_branch_to_wait": 1411,
+          "minimum_edges_from_branch_to_wait": 1362,
+          "pc": 2668,
+          "successor": 2672
+        },
+        {
+          "advancing_edges": 7,
+          "maximum_edges_from_branch_to_wait": 1438,
+          "minimum_edges_from_branch_to_wait": 1388,
+          "pc": 2640,
+          "successor": 2648
+        },
+        {
+          "advancing_edges": 4,
+          "maximum_edges_from_branch_to_wait": 1439,
+          "minimum_edges_from_branch_to_wait": 1389,
+          "pc": 2640,
+          "successor": 2644
+        },
+        {
+          "advancing_edges": 7,
+          "maximum_edges_from_branch_to_wait": 1466,
+          "minimum_edges_from_branch_to_wait": 1415,
+          "pc": 2612,
+          "successor": 2620
+        },
+        {
+          "advancing_edges": 4,
+          "maximum_edges_from_branch_to_wait": 1467,
+          "minimum_edges_from_branch_to_wait": 1416,
+          "pc": 2612,
+          "successor": 2616
+        },
+        {
+          "advancing_edges": 7,
+          "maximum_edges_from_branch_to_wait": 1494,
+          "minimum_edges_from_branch_to_wait": 1442,
+          "pc": 2584,
+          "successor": 2592
+        },
+        {
+          "advancing_edges": 4,
+          "maximum_edges_from_branch_to_wait": 1495,
+          "minimum_edges_from_branch_to_wait": 1443,
+          "pc": 2584,
+          "successor": 2588
+        },
+        {
+          "advancing_edges": 7,
+          "maximum_edges_from_branch_to_wait": 1522,
+          "minimum_edges_from_branch_to_wait": 1469,
+          "pc": 2556,
+          "successor": 2564
+        },
+        {
+          "advancing_edges": 4,
+          "maximum_edges_from_branch_to_wait": 1523,
+          "minimum_edges_from_branch_to_wait": 1470,
+          "pc": 2556,
+          "successor": 2560
+        },
+        {
+          "advancing_edges": 7,
+          "maximum_edges_from_branch_to_wait": 1550,
+          "minimum_edges_from_branch_to_wait": 1496,
+          "pc": 2528,
+          "successor": 2536
+        },
+        {
+          "advancing_edges": 4,
+          "maximum_edges_from_branch_to_wait": 1551,
+          "minimum_edges_from_branch_to_wait": 1497,
+          "pc": 2528,
+          "successor": 2532
+        },
+        {
+          "advancing_edges": 7,
+          "maximum_edges_from_branch_to_wait": 1578,
+          "minimum_edges_from_branch_to_wait": 1523,
+          "pc": 2500,
+          "successor": 2508
+        },
+        {
+          "advancing_edges": 4,
+          "maximum_edges_from_branch_to_wait": 1579,
+          "minimum_edges_from_branch_to_wait": 1524,
+          "pc": 2500,
+          "successor": 2504
+        },
+        {
+          "advancing_edges": 7,
+          "maximum_edges_from_branch_to_wait": 1606,
+          "minimum_edges_from_branch_to_wait": 1550,
+          "pc": 2472,
+          "successor": 2480
+        },
+        {
+          "advancing_edges": 4,
+          "maximum_edges_from_branch_to_wait": 1607,
+          "minimum_edges_from_branch_to_wait": 1551,
+          "pc": 2472,
+          "successor": 2476
+        },
+        {
+          "advancing_edges": 7,
+          "maximum_edges_from_branch_to_wait": 1634,
+          "minimum_edges_from_branch_to_wait": 1577,
+          "pc": 2444,
+          "successor": 2452
+        },
+        {
+          "advancing_edges": 4,
+          "maximum_edges_from_branch_to_wait": 1635,
+          "minimum_edges_from_branch_to_wait": 1578,
+          "pc": 2444,
+          "successor": 2448
+        },
+        {
+          "advancing_edges": 7,
+          "maximum_edges_from_branch_to_wait": 1662,
+          "minimum_edges_from_branch_to_wait": 1604,
+          "pc": 2416,
+          "successor": 2424
+        },
+        {
+          "advancing_edges": 4,
+          "maximum_edges_from_branch_to_wait": 1663,
+          "minimum_edges_from_branch_to_wait": 1605,
+          "pc": 2416,
+          "successor": 2420
+        },
+        {
+          "advancing_edges": 7,
+          "maximum_edges_from_branch_to_wait": 1690,
+          "minimum_edges_from_branch_to_wait": 1631,
+          "pc": 2388,
+          "successor": 2396
+        },
+        {
+          "advancing_edges": 4,
+          "maximum_edges_from_branch_to_wait": 1691,
+          "minimum_edges_from_branch_to_wait": 1632,
+          "pc": 2388,
+          "successor": 2392
+        },
+        {
+          "advancing_edges": 7,
+          "maximum_edges_from_branch_to_wait": 1718,
+          "minimum_edges_from_branch_to_wait": 1658,
+          "pc": 2360,
+          "successor": 2368
+        },
+        {
+          "advancing_edges": 4,
+          "maximum_edges_from_branch_to_wait": 1719,
+          "minimum_edges_from_branch_to_wait": 1659,
+          "pc": 2360,
+          "successor": 2364
+        },
+        {
+          "advancing_edges": 7,
+          "maximum_edges_from_branch_to_wait": 1746,
+          "minimum_edges_from_branch_to_wait": 1685,
+          "pc": 2332,
+          "successor": 2340
+        },
+        {
+          "advancing_edges": 4,
+          "maximum_edges_from_branch_to_wait": 1747,
+          "minimum_edges_from_branch_to_wait": 1686,
+          "pc": 2332,
+          "successor": 2336
+        },
+        {
+          "advancing_edges": 7,
+          "maximum_edges_from_branch_to_wait": 1774,
+          "minimum_edges_from_branch_to_wait": 1712,
+          "pc": 2304,
+          "successor": 2312
+        },
+        {
+          "advancing_edges": 4,
+          "maximum_edges_from_branch_to_wait": 1775,
+          "minimum_edges_from_branch_to_wait": 1713,
+          "pc": 2304,
+          "successor": 2308
+        },
+        {
+          "advancing_edges": 7,
+          "maximum_edges_from_branch_to_wait": 1802,
+          "minimum_edges_from_branch_to_wait": 1739,
+          "pc": 2276,
+          "successor": 2284
+        },
+        {
+          "advancing_edges": 4,
+          "maximum_edges_from_branch_to_wait": 1803,
+          "minimum_edges_from_branch_to_wait": 1740,
+          "pc": 2276,
+          "successor": 2280
+        },
+        {
+          "advancing_edges": 7,
+          "maximum_edges_from_branch_to_wait": 1830,
+          "minimum_edges_from_branch_to_wait": 1766,
+          "pc": 2248,
+          "successor": 2256
+        },
+        {
+          "advancing_edges": 4,
+          "maximum_edges_from_branch_to_wait": 1831,
+          "minimum_edges_from_branch_to_wait": 1767,
+          "pc": 2248,
+          "successor": 2252
+        },
+        {
+          "advancing_edges": 7,
+          "maximum_edges_from_branch_to_wait": 1858,
+          "minimum_edges_from_branch_to_wait": 1793,
+          "pc": 2220,
+          "successor": 2228
+        },
+        {
+          "advancing_edges": 4,
+          "maximum_edges_from_branch_to_wait": 1859,
+          "minimum_edges_from_branch_to_wait": 1794,
+          "pc": 2220,
+          "successor": 2224
+        },
+        {
+          "advancing_edges": 7,
+          "maximum_edges_from_branch_to_wait": 1886,
+          "minimum_edges_from_branch_to_wait": 1820,
+          "pc": 2192,
+          "successor": 2200
+        },
+        {
+          "advancing_edges": 4,
+          "maximum_edges_from_branch_to_wait": 1887,
+          "minimum_edges_from_branch_to_wait": 1821,
+          "pc": 2192,
+          "successor": 2196
+        },
+        {
+          "advancing_edges": 7,
+          "maximum_edges_from_branch_to_wait": 1914,
+          "minimum_edges_from_branch_to_wait": 1847,
+          "pc": 2164,
+          "successor": 2172
+        },
+        {
+          "advancing_edges": 4,
+          "maximum_edges_from_branch_to_wait": 1915,
+          "minimum_edges_from_branch_to_wait": 1848,
+          "pc": 2164,
+          "successor": 2168
+        },
+        {
+          "advancing_edges": 7,
+          "maximum_edges_from_branch_to_wait": 1942,
+          "minimum_edges_from_branch_to_wait": 1874,
+          "pc": 2136,
+          "successor": 2144
+        },
+        {
+          "advancing_edges": 4,
+          "maximum_edges_from_branch_to_wait": 1943,
+          "minimum_edges_from_branch_to_wait": 1875,
+          "pc": 2136,
+          "successor": 2140
+        },
+        {
+          "advancing_edges": 7,
+          "maximum_edges_from_branch_to_wait": 1970,
+          "minimum_edges_from_branch_to_wait": 1901,
+          "pc": 2108,
+          "successor": 2116
+        },
+        {
+          "advancing_edges": 4,
+          "maximum_edges_from_branch_to_wait": 1971,
+          "minimum_edges_from_branch_to_wait": 1902,
+          "pc": 2108,
+          "successor": 2112
+        },
+        {
+          "advancing_edges": 7,
+          "maximum_edges_from_branch_to_wait": 1998,
+          "minimum_edges_from_branch_to_wait": 1928,
+          "pc": 2080,
+          "successor": 2088
+        },
+        {
+          "advancing_edges": 4,
+          "maximum_edges_from_branch_to_wait": 1999,
+          "minimum_edges_from_branch_to_wait": 1929,
+          "pc": 2080,
+          "successor": 2084
+        },
+        {
+          "advancing_edges": 7,
+          "maximum_edges_from_branch_to_wait": 2026,
+          "minimum_edges_from_branch_to_wait": 1955,
+          "pc": 2052,
+          "successor": 2060
+        },
+        {
+          "advancing_edges": 4,
+          "maximum_edges_from_branch_to_wait": 2027,
+          "minimum_edges_from_branch_to_wait": 1956,
+          "pc": 2052,
+          "successor": 2056
+        },
+        {
+          "advancing_edges": 7,
+          "maximum_edges_from_branch_to_wait": 2054,
+          "minimum_edges_from_branch_to_wait": 1982,
+          "pc": 2024,
+          "successor": 2032
+        },
+        {
+          "advancing_edges": 4,
+          "maximum_edges_from_branch_to_wait": 2055,
+          "minimum_edges_from_branch_to_wait": 1983,
+          "pc": 2024,
+          "successor": 2028
+        },
+        {
+          "advancing_edges": 7,
+          "maximum_edges_from_branch_to_wait": 2082,
+          "minimum_edges_from_branch_to_wait": 2009,
+          "pc": 1996,
+          "successor": 2004
+        },
+        {
+          "advancing_edges": 4,
+          "maximum_edges_from_branch_to_wait": 2083,
+          "minimum_edges_from_branch_to_wait": 2010,
+          "pc": 1996,
+          "successor": 2000
+        },
+        {
+          "advancing_edges": 7,
+          "maximum_edges_from_branch_to_wait": 2110,
+          "minimum_edges_from_branch_to_wait": 2036,
+          "pc": 1968,
+          "successor": 1976
+        },
+        {
+          "advancing_edges": 4,
+          "maximum_edges_from_branch_to_wait": 2111,
+          "minimum_edges_from_branch_to_wait": 2037,
+          "pc": 1968,
+          "successor": 1972
+        },
+        {
+          "advancing_edges": 7,
+          "maximum_edges_from_branch_to_wait": 2138,
+          "minimum_edges_from_branch_to_wait": 2063,
+          "pc": 1940,
+          "successor": 1948
+        },
+        {
+          "advancing_edges": 4,
+          "maximum_edges_from_branch_to_wait": 2139,
+          "minimum_edges_from_branch_to_wait": 2064,
+          "pc": 1940,
+          "successor": 1944
+        },
+        {
+          "advancing_edges": 7,
+          "maximum_edges_from_branch_to_wait": 2166,
+          "minimum_edges_from_branch_to_wait": 2090,
+          "pc": 1912,
+          "successor": 1920
+        },
+        {
+          "advancing_edges": 4,
+          "maximum_edges_from_branch_to_wait": 2167,
+          "minimum_edges_from_branch_to_wait": 2091,
+          "pc": 1912,
+          "successor": 1916
+        },
+        {
+          "advancing_edges": 7,
+          "maximum_edges_from_branch_to_wait": 2194,
+          "minimum_edges_from_branch_to_wait": 2117,
+          "pc": 1884,
+          "successor": 1892
+        },
+        {
+          "advancing_edges": 4,
+          "maximum_edges_from_branch_to_wait": 2195,
+          "minimum_edges_from_branch_to_wait": 2118,
+          "pc": 1884,
+          "successor": 1888
+        },
+        {
+          "advancing_edges": 7,
+          "maximum_edges_from_branch_to_wait": 2222,
+          "minimum_edges_from_branch_to_wait": 2144,
+          "pc": 1856,
+          "successor": 1864
+        },
+        {
+          "advancing_edges": 4,
+          "maximum_edges_from_branch_to_wait": 2223,
+          "minimum_edges_from_branch_to_wait": 2145,
+          "pc": 1856,
+          "successor": 1860
+        },
+        {
+          "advancing_edges": 7,
+          "maximum_edges_from_branch_to_wait": 2250,
+          "minimum_edges_from_branch_to_wait": 2171,
+          "pc": 1828,
+          "successor": 1836
+        },
+        {
+          "advancing_edges": 4,
+          "maximum_edges_from_branch_to_wait": 2251,
+          "minimum_edges_from_branch_to_wait": 2172,
+          "pc": 1828,
+          "successor": 1832
+        },
+        {
+          "advancing_edges": 7,
+          "maximum_edges_from_branch_to_wait": 2278,
+          "minimum_edges_from_branch_to_wait": 2198,
+          "pc": 1800,
+          "successor": 1808
+        },
+        {
+          "advancing_edges": 4,
+          "maximum_edges_from_branch_to_wait": 2279,
+          "minimum_edges_from_branch_to_wait": 2199,
+          "pc": 1800,
+          "successor": 1804
+        },
+        {
+          "advancing_edges": 7,
+          "maximum_edges_from_branch_to_wait": 2306,
+          "minimum_edges_from_branch_to_wait": 2225,
+          "pc": 1772,
+          "successor": 1780
+        },
+        {
+          "advancing_edges": 4,
+          "maximum_edges_from_branch_to_wait": 2307,
+          "minimum_edges_from_branch_to_wait": 2226,
+          "pc": 1772,
+          "successor": 1776
+        },
+        {
+          "advancing_edges": 7,
+          "maximum_edges_from_branch_to_wait": 2334,
+          "minimum_edges_from_branch_to_wait": 2252,
+          "pc": 1744,
+          "successor": 1752
+        },
+        {
+          "advancing_edges": 4,
+          "maximum_edges_from_branch_to_wait": 2335,
+          "minimum_edges_from_branch_to_wait": 2253,
+          "pc": 1744,
+          "successor": 1748
+        },
+        {
+          "advancing_edges": 7,
+          "maximum_edges_from_branch_to_wait": 2362,
+          "minimum_edges_from_branch_to_wait": 2279,
+          "pc": 1716,
+          "successor": 1724
+        },
+        {
+          "advancing_edges": 4,
+          "maximum_edges_from_branch_to_wait": 2363,
+          "minimum_edges_from_branch_to_wait": 2280,
+          "pc": 1716,
+          "successor": 1720
+        },
+        {
+          "advancing_edges": 7,
+          "maximum_edges_from_branch_to_wait": 2390,
+          "minimum_edges_from_branch_to_wait": 2306,
+          "pc": 1688,
+          "successor": 1696
+        },
+        {
+          "advancing_edges": 4,
+          "maximum_edges_from_branch_to_wait": 2391,
+          "minimum_edges_from_branch_to_wait": 2307,
+          "pc": 1688,
+          "successor": 1692
+        },
+        {
+          "advancing_edges": 7,
+          "maximum_edges_from_branch_to_wait": 2418,
+          "minimum_edges_from_branch_to_wait": 2333,
+          "pc": 1660,
+          "successor": 1668
+        },
+        {
+          "advancing_edges": 4,
+          "maximum_edges_from_branch_to_wait": 2419,
+          "minimum_edges_from_branch_to_wait": 2334,
+          "pc": 1660,
+          "successor": 1664
+        },
+        {
+          "advancing_edges": 7,
+          "maximum_edges_from_branch_to_wait": 2446,
+          "minimum_edges_from_branch_to_wait": 2360,
+          "pc": 1632,
+          "successor": 1640
+        },
+        {
+          "advancing_edges": 4,
+          "maximum_edges_from_branch_to_wait": 2447,
+          "minimum_edges_from_branch_to_wait": 2361,
+          "pc": 1632,
+          "successor": 1636
+        },
+        {
+          "advancing_edges": 7,
+          "maximum_edges_from_branch_to_wait": 2474,
+          "minimum_edges_from_branch_to_wait": 2387,
+          "pc": 1604,
+          "successor": 1612
+        },
+        {
+          "advancing_edges": 4,
+          "maximum_edges_from_branch_to_wait": 2475,
+          "minimum_edges_from_branch_to_wait": 2388,
+          "pc": 1604,
+          "successor": 1608
+        },
+        {
+          "advancing_edges": 7,
+          "maximum_edges_from_branch_to_wait": 2502,
+          "minimum_edges_from_branch_to_wait": 2414,
+          "pc": 1576,
+          "successor": 1584
+        },
+        {
+          "advancing_edges": 4,
+          "maximum_edges_from_branch_to_wait": 2503,
+          "minimum_edges_from_branch_to_wait": 2415,
+          "pc": 1576,
+          "successor": 1580
+        },
+        {
+          "advancing_edges": 7,
+          "maximum_edges_from_branch_to_wait": 2530,
+          "minimum_edges_from_branch_to_wait": 2441,
+          "pc": 1548,
+          "successor": 1556
+        },
+        {
+          "advancing_edges": 4,
+          "maximum_edges_from_branch_to_wait": 2531,
+          "minimum_edges_from_branch_to_wait": 2442,
+          "pc": 1548,
+          "successor": 1552
+        },
+        {
+          "advancing_edges": 7,
+          "maximum_edges_from_branch_to_wait": 2558,
+          "minimum_edges_from_branch_to_wait": 2468,
+          "pc": 1520,
+          "successor": 1528
+        },
+        {
+          "advancing_edges": 4,
+          "maximum_edges_from_branch_to_wait": 2559,
+          "minimum_edges_from_branch_to_wait": 2469,
+          "pc": 1520,
+          "successor": 1524
+        },
+        {
+          "advancing_edges": 7,
+          "maximum_edges_from_branch_to_wait": 2586,
+          "minimum_edges_from_branch_to_wait": 2495,
+          "pc": 1492,
+          "successor": 1500
+        },
+        {
+          "advancing_edges": 4,
+          "maximum_edges_from_branch_to_wait": 2587,
+          "minimum_edges_from_branch_to_wait": 2496,
+          "pc": 1492,
+          "successor": 1496
+        },
+        {
+          "advancing_edges": 7,
+          "maximum_edges_from_branch_to_wait": 2614,
+          "minimum_edges_from_branch_to_wait": 2522,
+          "pc": 1464,
+          "successor": 1472
+        },
+        {
+          "advancing_edges": 4,
+          "maximum_edges_from_branch_to_wait": 2615,
+          "minimum_edges_from_branch_to_wait": 2523,
+          "pc": 1464,
+          "successor": 1468
+        },
+        {
+          "advancing_edges": 7,
+          "maximum_edges_from_branch_to_wait": 2642,
+          "minimum_edges_from_branch_to_wait": 2549,
+          "pc": 1436,
+          "successor": 1444
+        },
+        {
+          "advancing_edges": 4,
+          "maximum_edges_from_branch_to_wait": 2643,
+          "minimum_edges_from_branch_to_wait": 2550,
+          "pc": 1436,
+          "successor": 1440
+        },
+        {
+          "advancing_edges": 7,
+          "maximum_edges_from_branch_to_wait": 2670,
+          "minimum_edges_from_branch_to_wait": 2576,
+          "pc": 1408,
+          "successor": 1416
+        },
+        {
+          "advancing_edges": 4,
+          "maximum_edges_from_branch_to_wait": 2671,
+          "minimum_edges_from_branch_to_wait": 2577,
+          "pc": 1408,
+          "successor": 1412
+        },
+        {
+          "advancing_edges": 7,
+          "maximum_edges_from_branch_to_wait": 2698,
+          "minimum_edges_from_branch_to_wait": 2603,
+          "pc": 1380,
+          "successor": 1388
+        },
+        {
+          "advancing_edges": 4,
+          "maximum_edges_from_branch_to_wait": 2699,
+          "minimum_edges_from_branch_to_wait": 2604,
+          "pc": 1380,
+          "successor": 1384
+        },
+        {
+          "advancing_edges": 7,
+          "maximum_edges_from_branch_to_wait": 2726,
+          "minimum_edges_from_branch_to_wait": 2630,
+          "pc": 1352,
+          "successor": 1360
+        },
+        {
+          "advancing_edges": 4,
+          "maximum_edges_from_branch_to_wait": 2727,
+          "minimum_edges_from_branch_to_wait": 2631,
+          "pc": 1352,
+          "successor": 1356
+        },
+        {
+          "advancing_edges": 7,
+          "maximum_edges_from_branch_to_wait": 2754,
+          "minimum_edges_from_branch_to_wait": 2657,
+          "pc": 1324,
+          "successor": 1332
+        },
+        {
+          "advancing_edges": 4,
+          "maximum_edges_from_branch_to_wait": 2755,
+          "minimum_edges_from_branch_to_wait": 2658,
+          "pc": 1324,
+          "successor": 1328
+        },
+        {
+          "advancing_edges": 7,
+          "maximum_edges_from_branch_to_wait": 2782,
+          "minimum_edges_from_branch_to_wait": 2684,
+          "pc": 1296,
+          "successor": 1304
+        },
+        {
+          "advancing_edges": 4,
+          "maximum_edges_from_branch_to_wait": 2783,
+          "minimum_edges_from_branch_to_wait": 2685,
+          "pc": 1296,
+          "successor": 1300
+        },
+        {
+          "advancing_edges": 7,
+          "maximum_edges_from_branch_to_wait": 2810,
+          "minimum_edges_from_branch_to_wait": 2711,
+          "pc": 1268,
+          "successor": 1276
+        },
+        {
+          "advancing_edges": 4,
+          "maximum_edges_from_branch_to_wait": 2811,
+          "minimum_edges_from_branch_to_wait": 2712,
+          "pc": 1268,
+          "successor": 1272
+        },
+        {
+          "advancing_edges": 7,
+          "maximum_edges_from_branch_to_wait": 2838,
+          "minimum_edges_from_branch_to_wait": 2738,
+          "pc": 1240,
+          "successor": 1248
+        },
+        {
+          "advancing_edges": 4,
+          "maximum_edges_from_branch_to_wait": 2839,
+          "minimum_edges_from_branch_to_wait": 2739,
+          "pc": 1240,
+          "successor": 1244
+        },
+        {
+          "advancing_edges": 7,
+          "maximum_edges_from_branch_to_wait": 2866,
+          "minimum_edges_from_branch_to_wait": 2765,
+          "pc": 1212,
+          "successor": 1220
+        },
+        {
+          "advancing_edges": 4,
+          "maximum_edges_from_branch_to_wait": 2867,
+          "minimum_edges_from_branch_to_wait": 2766,
+          "pc": 1212,
+          "successor": 1216
+        },
+        {
+          "advancing_edges": 7,
+          "maximum_edges_from_branch_to_wait": 2894,
+          "minimum_edges_from_branch_to_wait": 2792,
+          "pc": 1184,
+          "successor": 1192
+        },
+        {
+          "advancing_edges": 4,
+          "maximum_edges_from_branch_to_wait": 2895,
+          "minimum_edges_from_branch_to_wait": 2793,
+          "pc": 1184,
+          "successor": 1188
+        },
+        {
+          "advancing_edges": 7,
+          "maximum_edges_from_branch_to_wait": 2922,
+          "minimum_edges_from_branch_to_wait": 2819,
+          "pc": 1156,
+          "successor": 1164
+        },
+        {
+          "advancing_edges": 4,
+          "maximum_edges_from_branch_to_wait": 2923,
+          "minimum_edges_from_branch_to_wait": 2820,
+          "pc": 1156,
+          "successor": 1160
+        },
+        {
+          "advancing_edges": 7,
+          "maximum_edges_from_branch_to_wait": 2950,
+          "minimum_edges_from_branch_to_wait": 2846,
+          "pc": 1128,
+          "successor": 1136
+        },
+        {
+          "advancing_edges": 4,
+          "maximum_edges_from_branch_to_wait": 2951,
+          "minimum_edges_from_branch_to_wait": 2847,
+          "pc": 1128,
+          "successor": 1132
+        },
+        {
+          "advancing_edges": 7,
+          "maximum_edges_from_branch_to_wait": 2978,
+          "minimum_edges_from_branch_to_wait": 2873,
+          "pc": 1100,
+          "successor": 1108
+        },
+        {
+          "advancing_edges": 4,
+          "maximum_edges_from_branch_to_wait": 2979,
+          "minimum_edges_from_branch_to_wait": 2874,
+          "pc": 1100,
+          "successor": 1104
+        },
+        {
+          "advancing_edges": 7,
+          "maximum_edges_from_branch_to_wait": 3006,
+          "minimum_edges_from_branch_to_wait": 2900,
+          "pc": 1072,
+          "successor": 1080
+        },
+        {
+          "advancing_edges": 4,
+          "maximum_edges_from_branch_to_wait": 3007,
+          "minimum_edges_from_branch_to_wait": 2901,
+          "pc": 1072,
+          "successor": 1076
+        },
+        {
+          "advancing_edges": 7,
+          "maximum_edges_from_branch_to_wait": 3034,
+          "minimum_edges_from_branch_to_wait": 2927,
+          "pc": 1044,
+          "successor": 1052
+        },
+        {
+          "advancing_edges": 4,
+          "maximum_edges_from_branch_to_wait": 3035,
+          "minimum_edges_from_branch_to_wait": 2928,
+          "pc": 1044,
+          "successor": 1048
+        },
+        {
+          "advancing_edges": 7,
+          "maximum_edges_from_branch_to_wait": 3062,
+          "minimum_edges_from_branch_to_wait": 2954,
+          "pc": 1016,
+          "successor": 1024
+        },
+        {
+          "advancing_edges": 4,
+          "maximum_edges_from_branch_to_wait": 3063,
+          "minimum_edges_from_branch_to_wait": 2955,
+          "pc": 1016,
+          "successor": 1020
+        },
+        {
+          "advancing_edges": 7,
+          "maximum_edges_from_branch_to_wait": 3090,
+          "minimum_edges_from_branch_to_wait": 2981,
+          "pc": 988,
+          "successor": 996
+        },
+        {
+          "advancing_edges": 4,
+          "maximum_edges_from_branch_to_wait": 3091,
+          "minimum_edges_from_branch_to_wait": 2982,
+          "pc": 988,
+          "successor": 992
+        },
+        {
+          "advancing_edges": 7,
+          "maximum_edges_from_branch_to_wait": 3118,
+          "minimum_edges_from_branch_to_wait": 3008,
+          "pc": 960,
+          "successor": 968
+        },
+        {
+          "advancing_edges": 4,
+          "maximum_edges_from_branch_to_wait": 3119,
+          "minimum_edges_from_branch_to_wait": 3009,
+          "pc": 960,
+          "successor": 964
+        },
+        {
+          "advancing_edges": 7,
+          "maximum_edges_from_branch_to_wait": 3146,
+          "minimum_edges_from_branch_to_wait": 3035,
+          "pc": 932,
+          "successor": 940
+        },
+        {
+          "advancing_edges": 4,
+          "maximum_edges_from_branch_to_wait": 3147,
+          "minimum_edges_from_branch_to_wait": 3036,
+          "pc": 932,
+          "successor": 936
+        },
+        {
+          "advancing_edges": 7,
+          "maximum_edges_from_branch_to_wait": 3174,
+          "minimum_edges_from_branch_to_wait": 3062,
+          "pc": 904,
+          "successor": 912
+        },
+        {
+          "advancing_edges": 4,
+          "maximum_edges_from_branch_to_wait": 3175,
+          "minimum_edges_from_branch_to_wait": 3063,
+          "pc": 904,
+          "successor": 908
+        },
+        {
+          "advancing_edges": 7,
+          "maximum_edges_from_branch_to_wait": 3202,
+          "minimum_edges_from_branch_to_wait": 3089,
+          "pc": 876,
+          "successor": 884
+        },
+        {
+          "advancing_edges": 4,
+          "maximum_edges_from_branch_to_wait": 3203,
+          "minimum_edges_from_branch_to_wait": 3090,
+          "pc": 876,
+          "successor": 880
+        },
+        {
+          "advancing_edges": 7,
+          "maximum_edges_from_branch_to_wait": 3230,
+          "minimum_edges_from_branch_to_wait": 3116,
+          "pc": 848,
+          "successor": 856
+        },
+        {
+          "advancing_edges": 4,
+          "maximum_edges_from_branch_to_wait": 3231,
+          "minimum_edges_from_branch_to_wait": 3117,
+          "pc": 848,
+          "successor": 852
+        },
+        {
+          "advancing_edges": 7,
+          "maximum_edges_from_branch_to_wait": 3258,
+          "minimum_edges_from_branch_to_wait": 3143,
+          "pc": 820,
+          "successor": 828
+        },
+        {
+          "advancing_edges": 4,
+          "maximum_edges_from_branch_to_wait": 3259,
+          "minimum_edges_from_branch_to_wait": 3144,
+          "pc": 820,
+          "successor": 824
+        },
+        {
+          "advancing_edges": 7,
+          "maximum_edges_from_branch_to_wait": 3286,
+          "minimum_edges_from_branch_to_wait": 3170,
+          "pc": 792,
+          "successor": 800
+        },
+        {
+          "advancing_edges": 4,
+          "maximum_edges_from_branch_to_wait": 3287,
+          "minimum_edges_from_branch_to_wait": 3171,
+          "pc": 792,
+          "successor": 796
+        },
+        {
+          "advancing_edges": 7,
+          "maximum_edges_from_branch_to_wait": 3314,
+          "minimum_edges_from_branch_to_wait": 3197,
+          "pc": 764,
+          "successor": 772
+        },
+        {
+          "advancing_edges": 4,
+          "maximum_edges_from_branch_to_wait": 3315,
+          "minimum_edges_from_branch_to_wait": 3198,
+          "pc": 764,
+          "successor": 768
+        },
+        {
+          "advancing_edges": 7,
+          "maximum_edges_from_branch_to_wait": 3342,
+          "minimum_edges_from_branch_to_wait": 3224,
+          "pc": 736,
+          "successor": 744
+        },
+        {
+          "advancing_edges": 4,
+          "maximum_edges_from_branch_to_wait": 3343,
+          "minimum_edges_from_branch_to_wait": 3225,
+          "pc": 736,
+          "successor": 740
+        },
+        {
+          "advancing_edges": 7,
+          "maximum_edges_from_branch_to_wait": 3370,
+          "minimum_edges_from_branch_to_wait": 3251,
+          "pc": 708,
+          "successor": 716
+        },
+        {
+          "advancing_edges": 4,
+          "maximum_edges_from_branch_to_wait": 3371,
+          "minimum_edges_from_branch_to_wait": 3252,
+          "pc": 708,
+          "successor": 712
+        },
+        {
+          "advancing_edges": 7,
+          "maximum_edges_from_branch_to_wait": 3398,
+          "minimum_edges_from_branch_to_wait": 3278,
+          "pc": 680,
+          "successor": 688
+        },
+        {
+          "advancing_edges": 4,
+          "maximum_edges_from_branch_to_wait": 3399,
+          "minimum_edges_from_branch_to_wait": 3279,
+          "pc": 680,
+          "successor": 684
+        },
+        {
+          "advancing_edges": 7,
+          "maximum_edges_from_branch_to_wait": 3426,
+          "minimum_edges_from_branch_to_wait": 3305,
+          "pc": 652,
+          "successor": 660
+        },
+        {
+          "advancing_edges": 4,
+          "maximum_edges_from_branch_to_wait": 3427,
+          "minimum_edges_from_branch_to_wait": 3306,
+          "pc": 652,
+          "successor": 656
+        },
+        {
+          "advancing_edges": 7,
+          "maximum_edges_from_branch_to_wait": 3454,
+          "minimum_edges_from_branch_to_wait": 3332,
+          "pc": 624,
+          "successor": 632
+        },
+        {
+          "advancing_edges": 4,
+          "maximum_edges_from_branch_to_wait": 3455,
+          "minimum_edges_from_branch_to_wait": 3333,
+          "pc": 624,
+          "successor": 628
+        },
+        {
+          "advancing_edges": 7,
+          "maximum_edges_from_branch_to_wait": 3482,
+          "minimum_edges_from_branch_to_wait": 3359,
+          "pc": 596,
+          "successor": 604
+        },
+        {
+          "advancing_edges": 4,
+          "maximum_edges_from_branch_to_wait": 3483,
+          "minimum_edges_from_branch_to_wait": 3360,
+          "pc": 596,
+          "successor": 600
+        },
+        {
+          "advancing_edges": 7,
+          "maximum_edges_from_branch_to_wait": 3510,
+          "minimum_edges_from_branch_to_wait": 3386,
+          "pc": 568,
+          "successor": 576
+        },
+        {
+          "advancing_edges": 4,
+          "maximum_edges_from_branch_to_wait": 3511,
+          "minimum_edges_from_branch_to_wait": 3387,
+          "pc": 568,
+          "successor": 572
+        },
+        {
+          "advancing_edges": 7,
+          "maximum_edges_from_branch_to_wait": 3538,
+          "minimum_edges_from_branch_to_wait": 3413,
+          "pc": 540,
+          "successor": 548
+        },
+        {
+          "advancing_edges": 4,
+          "maximum_edges_from_branch_to_wait": 3539,
+          "minimum_edges_from_branch_to_wait": 3414,
+          "pc": 540,
+          "successor": 544
+        },
+        {
+          "advancing_edges": 7,
+          "maximum_edges_from_branch_to_wait": 3566,
+          "minimum_edges_from_branch_to_wait": 3440,
+          "pc": 512,
+          "successor": 520
+        },
+        {
+          "advancing_edges": 4,
+          "maximum_edges_from_branch_to_wait": 3567,
+          "minimum_edges_from_branch_to_wait": 3441,
+          "pc": 512,
+          "successor": 516
+        },
+        {
+          "advancing_edges": 7,
+          "maximum_edges_from_branch_to_wait": 3594,
+          "minimum_edges_from_branch_to_wait": 3467,
+          "pc": 484,
+          "successor": 492
+        },
+        {
+          "advancing_edges": 4,
+          "maximum_edges_from_branch_to_wait": 3595,
+          "minimum_edges_from_branch_to_wait": 3468,
+          "pc": 484,
+          "successor": 488
+        },
+        {
+          "advancing_edges": 7,
+          "maximum_edges_from_branch_to_wait": 3622,
+          "minimum_edges_from_branch_to_wait": 3494,
+          "pc": 456,
+          "successor": 464
+        },
+        {
+          "advancing_edges": 4,
+          "maximum_edges_from_branch_to_wait": 3623,
+          "minimum_edges_from_branch_to_wait": 3495,
+          "pc": 456,
+          "successor": 460
+        },
+        {
+          "advancing_edges": 7,
+          "maximum_edges_from_branch_to_wait": 3650,
+          "minimum_edges_from_branch_to_wait": 3521,
+          "pc": 428,
+          "successor": 436
+        },
+        {
+          "advancing_edges": 4,
+          "maximum_edges_from_branch_to_wait": 3651,
+          "minimum_edges_from_branch_to_wait": 3522,
+          "pc": 428,
+          "successor": 432
+        },
+        {
+          "advancing_edges": 7,
+          "maximum_edges_from_branch_to_wait": 3678,
+          "minimum_edges_from_branch_to_wait": 3548,
+          "pc": 400,
+          "successor": 408
+        },
+        {
+          "advancing_edges": 4,
+          "maximum_edges_from_branch_to_wait": 3679,
+          "minimum_edges_from_branch_to_wait": 3549,
+          "pc": 400,
+          "successor": 404
+        },
+        {
+          "advancing_edges": 7,
+          "maximum_edges_from_branch_to_wait": 3706,
+          "minimum_edges_from_branch_to_wait": 3575,
+          "pc": 372,
+          "successor": 380
+        },
+        {
+          "advancing_edges": 4,
+          "maximum_edges_from_branch_to_wait": 3707,
+          "minimum_edges_from_branch_to_wait": 3576,
+          "pc": 372,
+          "successor": 376
+        },
+        {
+          "advancing_edges": 7,
+          "maximum_edges_from_branch_to_wait": 3734,
+          "minimum_edges_from_branch_to_wait": 3602,
+          "pc": 344,
+          "successor": 352
+        },
+        {
+          "advancing_edges": 4,
+          "maximum_edges_from_branch_to_wait": 3735,
+          "minimum_edges_from_branch_to_wait": 3603,
+          "pc": 344,
+          "successor": 348
+        },
+        {
+          "advancing_edges": 7,
+          "maximum_edges_from_branch_to_wait": 3762,
+          "minimum_edges_from_branch_to_wait": 3629,
+          "pc": 316,
+          "successor": 324
+        },
+        {
+          "advancing_edges": 4,
+          "maximum_edges_from_branch_to_wait": 3763,
+          "minimum_edges_from_branch_to_wait": 3630,
+          "pc": 316,
+          "successor": 320
+        },
+        {
+          "advancing_edges": 7,
+          "maximum_edges_from_branch_to_wait": 3790,
+          "minimum_edges_from_branch_to_wait": 3656,
+          "pc": 288,
+          "successor": 296
+        },
+        {
+          "advancing_edges": 4,
+          "maximum_edges_from_branch_to_wait": 3791,
+          "minimum_edges_from_branch_to_wait": 3657,
+          "pc": 288,
+          "successor": 292
+        },
+        {
+          "advancing_edges": 7,
+          "maximum_edges_from_branch_to_wait": 3818,
+          "minimum_edges_from_branch_to_wait": 3683,
+          "pc": 260,
+          "successor": 268
+        },
+        {
+          "advancing_edges": 4,
+          "maximum_edges_from_branch_to_wait": 3819,
+          "minimum_edges_from_branch_to_wait": 3684,
+          "pc": 260,
+          "successor": 264
+        },
+        {
+          "advancing_edges": 7,
+          "maximum_edges_from_branch_to_wait": 3846,
+          "minimum_edges_from_branch_to_wait": 3710,
+          "pc": 232,
+          "successor": 240
+        },
+        {
+          "advancing_edges": 4,
+          "maximum_edges_from_branch_to_wait": 3847,
+          "minimum_edges_from_branch_to_wait": 3711,
+          "pc": 232,
+          "successor": 236
+        },
+        {
+          "advancing_edges": 7,
+          "maximum_edges_from_branch_to_wait": 3874,
+          "minimum_edges_from_branch_to_wait": 3737,
+          "pc": 204,
+          "successor": 212
+        },
+        {
+          "advancing_edges": 4,
+          "maximum_edges_from_branch_to_wait": 3875,
+          "minimum_edges_from_branch_to_wait": 3738,
+          "pc": 204,
+          "successor": 208
+        },
+        {
+          "advancing_edges": 7,
+          "maximum_edges_from_branch_to_wait": 3902,
+          "minimum_edges_from_branch_to_wait": 3764,
+          "pc": 176,
+          "successor": 184
+        },
+        {
+          "advancing_edges": 4,
+          "maximum_edges_from_branch_to_wait": 3903,
+          "minimum_edges_from_branch_to_wait": 3765,
+          "pc": 176,
+          "successor": 180
+        },
+        {
+          "advancing_edges": 7,
+          "maximum_edges_from_branch_to_wait": 3930,
+          "minimum_edges_from_branch_to_wait": 3791,
+          "pc": 148,
+          "successor": 156
+        },
+        {
+          "advancing_edges": 4,
+          "maximum_edges_from_branch_to_wait": 3931,
+          "minimum_edges_from_branch_to_wait": 3792,
+          "pc": 148,
+          "successor": 152
+        },
+        {
+          "advancing_edges": 7,
+          "maximum_edges_from_branch_to_wait": 3958,
+          "minimum_edges_from_branch_to_wait": 3818,
+          "pc": 120,
+          "successor": 128
+        },
+        {
+          "advancing_edges": 4,
+          "maximum_edges_from_branch_to_wait": 3959,
+          "minimum_edges_from_branch_to_wait": 3819,
+          "pc": 120,
+          "successor": 124
+        },
+        {
+          "advancing_edges": 7,
+          "maximum_edges_from_branch_to_wait": 3986,
+          "minimum_edges_from_branch_to_wait": 3845,
+          "pc": 92,
+          "successor": 100
+        },
+        {
+          "advancing_edges": 4,
+          "maximum_edges_from_branch_to_wait": 3987,
+          "minimum_edges_from_branch_to_wait": 3846,
+          "pc": 92,
+          "successor": 96
+        },
+        {
+          "advancing_edges": 7,
+          "maximum_edges_from_branch_to_wait": 4014,
+          "minimum_edges_from_branch_to_wait": 3872,
+          "pc": 64,
+          "successor": 72
+        },
+        {
+          "advancing_edges": 4,
+          "maximum_edges_from_branch_to_wait": 4015,
+          "minimum_edges_from_branch_to_wait": 3873,
+          "pc": 64,
+          "successor": 68
+        },
+        {
+          "advancing_edges": 7,
+          "maximum_edges_from_branch_to_wait": 4042,
+          "minimum_edges_from_branch_to_wait": 3899,
+          "pc": 36,
+          "successor": 44
+        },
+        {
+          "advancing_edges": 4,
+          "maximum_edges_from_branch_to_wait": 4043,
+          "minimum_edges_from_branch_to_wait": 3900,
+          "pc": 36,
+          "successor": 40
+        },
+        {
+          "advancing_edges": 5,
+          "maximum_edges_from_branch_to_wait": 4064,
+          "minimum_edges_from_branch_to_wait": 3920,
+          "pc": 16,
+          "successor": 20
+        },
+        {
+          "advancing_edges": 4,
+          "maximum_edges_from_branch_to_wait": 4063,
+          "minimum_edges_from_branch_to_wait": 3919,
+          "pc": 16,
+          "successor": 20
+        }
+      ],
+      "cpu_back_at_wait_by": 4067,
+      "cpu_proof_sha256": "65af30676eeb3204329be62b0375693100f3b058dd2abbca613f5bc774a47905",
+      "deadline_met": false,
+      "hardware_minimum_spacing": 2604,
+      "period": 2604,
+      "program_sha256": "1a52ede1216fd60d042f8e59650e6d5b486ff0e4b45ceac00d44d4da683b6807",
+      "safe_cpu_period": 4068,
+      "scope": "Bound from registered-bus successor clocks. Boot entry, snapped pins and mapped logic are separate obligations.",
+      "sufficient_steady_period": 4068
+    },
+    "diagnostic": "Error: \"UNSUPPORTED: CPU returns by edge 4067; hardware spacing 2604; need Q >= 4068 under the proved bounds, configured 2604\"",
+    "official_trace": {
+      "q": 2604,
+      "input_count": 12,
+      "first_unparked_processing_tick": {
+        "index": 1,
+        "aclk": 38407,
+        "pc": 2716,
+        "stage": [
+          0,
+          256
+        ]
+      },
+      "first_wrong_staging": {
+        "index": 1,
+        "expected": [
+          256,
+          256
+        ],
+        "actual": [
+          0,
+          256
+        ]
+      }
+    }
+  },
+  "filter-2605-cold": {
+    "q": 2605,
+    "result": "REJECTED",
+    "deadline": {
+      "advancing_loop_edges_range": [
+        3919,
+        4064
+      ],
+      "branch_suffixes": [
+        {
+          "advancing_edges": 7,
+          "maximum_edges_from_branch_to_wait": 38,
+          "minimum_edges_from_branch_to_wait": 38,
+          "pc": 4040,
+          "successor": 4048
+        },
+        {
+          "advancing_edges": 4,
+          "maximum_edges_from_branch_to_wait": 39,
+          "minimum_edges_from_branch_to_wait": 39,
+          "pc": 4040,
+          "successor": 4044
+        },
+        {
+          "advancing_edges": 7,
+          "maximum_edges_from_branch_to_wait": 66,
+          "minimum_edges_from_branch_to_wait": 65,
+          "pc": 4012,
+          "successor": 4020
+        },
+        {
+          "advancing_edges": 4,
+          "maximum_edges_from_branch_to_wait": 67,
+          "minimum_edges_from_branch_to_wait": 66,
+          "pc": 4012,
+          "successor": 4016
+        },
+        {
+          "advancing_edges": 7,
+          "maximum_edges_from_branch_to_wait": 94,
+          "minimum_edges_from_branch_to_wait": 92,
+          "pc": 3984,
+          "successor": 3992
+        },
+        {
+          "advancing_edges": 4,
+          "maximum_edges_from_branch_to_wait": 95,
+          "minimum_edges_from_branch_to_wait": 93,
+          "pc": 3984,
+          "successor": 3988
+        },
+        {
+          "advancing_edges": 7,
+          "maximum_edges_from_branch_to_wait": 122,
+          "minimum_edges_from_branch_to_wait": 119,
+          "pc": 3956,
+          "successor": 3964
+        },
+        {
+          "advancing_edges": 4,
+          "maximum_edges_from_branch_to_wait": 123,
+          "minimum_edges_from_branch_to_wait": 120,
+          "pc": 3956,
+          "successor": 3960
+        },
+        {
+          "advancing_edges": 7,
+          "maximum_edges_from_branch_to_wait": 150,
+          "minimum_edges_from_branch_to_wait": 146,
+          "pc": 3928,
+          "successor": 3936
+        },
+        {
+          "advancing_edges": 4,
+          "maximum_edges_from_branch_to_wait": 151,
+          "minimum_edges_from_branch_to_wait": 147,
+          "pc": 3928,
+          "successor": 3932
+        },
+        {
+          "advancing_edges": 7,
+          "maximum_edges_from_branch_to_wait": 178,
+          "minimum_edges_from_branch_to_wait": 173,
+          "pc": 3900,
+          "successor": 3908
+        },
+        {
+          "advancing_edges": 4,
+          "maximum_edges_from_branch_to_wait": 179,
+          "minimum_edges_from_branch_to_wait": 174,
+          "pc": 3900,
+          "successor": 3904
+        },
+        {
+          "advancing_edges": 7,
+          "maximum_edges_from_branch_to_wait": 206,
+          "minimum_edges_from_branch_to_wait": 200,
+          "pc": 3872,
+          "successor": 3880
+        },
+        {
+          "advancing_edges": 4,
+          "maximum_edges_from_branch_to_wait": 207,
+          "minimum_edges_from_branch_to_wait": 201,
+          "pc": 3872,
+          "successor": 3876
+        },
+        {
+          "advancing_edges": 7,
+          "maximum_edges_from_branch_to_wait": 234,
+          "minimum_edges_from_branch_to_wait": 227,
+          "pc": 3844,
+          "successor": 3852
+        },
+        {
+          "advancing_edges": 4,
+          "maximum_edges_from_branch_to_wait": 235,
+          "minimum_edges_from_branch_to_wait": 228,
+          "pc": 3844,
+          "successor": 3848
+        },
+        {
+          "advancing_edges": 7,
+          "maximum_edges_from_branch_to_wait": 262,
+          "minimum_edges_from_branch_to_wait": 254,
+          "pc": 3816,
+          "successor": 3824
+        },
+        {
+          "advancing_edges": 4,
+          "maximum_edges_from_branch_to_wait": 263,
+          "minimum_edges_from_branch_to_wait": 255,
+          "pc": 3816,
+          "successor": 3820
+        },
+        {
+          "advancing_edges": 7,
+          "maximum_edges_from_branch_to_wait": 290,
+          "minimum_edges_from_branch_to_wait": 281,
+          "pc": 3788,
+          "successor": 3796
+        },
+        {
+          "advancing_edges": 4,
+          "maximum_edges_from_branch_to_wait": 291,
+          "minimum_edges_from_branch_to_wait": 282,
+          "pc": 3788,
+          "successor": 3792
+        },
+        {
+          "advancing_edges": 7,
+          "maximum_edges_from_branch_to_wait": 318,
+          "minimum_edges_from_branch_to_wait": 308,
+          "pc": 3760,
+          "successor": 3768
+        },
+        {
+          "advancing_edges": 4,
+          "maximum_edges_from_branch_to_wait": 319,
+          "minimum_edges_from_branch_to_wait": 309,
+          "pc": 3760,
+          "successor": 3764
+        },
+        {
+          "advancing_edges": 7,
+          "maximum_edges_from_branch_to_wait": 346,
+          "minimum_edges_from_branch_to_wait": 335,
+          "pc": 3732,
+          "successor": 3740
+        },
+        {
+          "advancing_edges": 4,
+          "maximum_edges_from_branch_to_wait": 347,
+          "minimum_edges_from_branch_to_wait": 336,
+          "pc": 3732,
+          "successor": 3736
+        },
+        {
+          "advancing_edges": 7,
+          "maximum_edges_from_branch_to_wait": 374,
+          "minimum_edges_from_branch_to_wait": 362,
+          "pc": 3704,
+          "successor": 3712
+        },
+        {
+          "advancing_edges": 4,
+          "maximum_edges_from_branch_to_wait": 375,
+          "minimum_edges_from_branch_to_wait": 363,
+          "pc": 3704,
+          "successor": 3708
+        },
+        {
+          "advancing_edges": 7,
+          "maximum_edges_from_branch_to_wait": 402,
+          "minimum_edges_from_branch_to_wait": 389,
+          "pc": 3676,
+          "successor": 3684
+        },
+        {
+          "advancing_edges": 4,
+          "maximum_edges_from_branch_to_wait": 403,
+          "minimum_edges_from_branch_to_wait": 390,
+          "pc": 3676,
+          "successor": 3680
+        },
+        {
+          "advancing_edges": 7,
+          "maximum_edges_from_branch_to_wait": 430,
+          "minimum_edges_from_branch_to_wait": 416,
+          "pc": 3648,
+          "successor": 3656
+        },
+        {
+          "advancing_edges": 4,
+          "maximum_edges_from_branch_to_wait": 431,
+          "minimum_edges_from_branch_to_wait": 417,
+          "pc": 3648,
+          "successor": 3652
+        },
+        {
+          "advancing_edges": 7,
+          "maximum_edges_from_branch_to_wait": 458,
+          "minimum_edges_from_branch_to_wait": 443,
+          "pc": 3620,
+          "successor": 3628
+        },
+        {
+          "advancing_edges": 4,
+          "maximum_edges_from_branch_to_wait": 459,
+          "minimum_edges_from_branch_to_wait": 444,
+          "pc": 3620,
+          "successor": 3624
+        },
+        {
+          "advancing_edges": 7,
+          "maximum_edges_from_branch_to_wait": 486,
+          "minimum_edges_from_branch_to_wait": 470,
+          "pc": 3592,
+          "successor": 3600
+        },
+        {
+          "advancing_edges": 4,
+          "maximum_edges_from_branch_to_wait": 487,
+          "minimum_edges_from_branch_to_wait": 471,
+          "pc": 3592,
+          "successor": 3596
+        },
+        {
+          "advancing_edges": 7,
+          "maximum_edges_from_branch_to_wait": 514,
+          "minimum_edges_from_branch_to_wait": 497,
+          "pc": 3564,
+          "successor": 3572
+        },
+        {
+          "advancing_edges": 4,
+          "maximum_edges_from_branch_to_wait": 515,
+          "minimum_edges_from_branch_to_wait": 498,
+          "pc": 3564,
+          "successor": 3568
+        },
+        {
+          "advancing_edges": 7,
+          "maximum_edges_from_branch_to_wait": 542,
+          "minimum_edges_from_branch_to_wait": 524,
+          "pc": 3536,
+          "successor": 3544
+        },
+        {
+          "advancing_edges": 4,
+          "maximum_edges_from_branch_to_wait": 543,
+          "minimum_edges_from_branch_to_wait": 525,
+          "pc": 3536,
+          "successor": 3540
+        },
+        {
+          "advancing_edges": 7,
+          "maximum_edges_from_branch_to_wait": 570,
+          "minimum_edges_from_branch_to_wait": 551,
+          "pc": 3508,
+          "successor": 3516
+        },
+        {
+          "advancing_edges": 4,
+          "maximum_edges_from_branch_to_wait": 571,
+          "minimum_edges_from_branch_to_wait": 552,
+          "pc": 3508,
+          "successor": 3512
+        },
+        {
+          "advancing_edges": 7,
+          "maximum_edges_from_branch_to_wait": 598,
+          "minimum_edges_from_branch_to_wait": 578,
+          "pc": 3480,
+          "successor": 3488
+        },
+        {
+          "advancing_edges": 4,
+          "maximum_edges_from_branch_to_wait": 599,
+          "minimum_edges_from_branch_to_wait": 579,
+          "pc": 3480,
+          "successor": 3484
+        },
+        {
+          "advancing_edges": 7,
+          "maximum_edges_from_branch_to_wait": 626,
+          "minimum_edges_from_branch_to_wait": 605,
+          "pc": 3452,
+          "successor": 3460
+        },
+        {
+          "advancing_edges": 4,
+          "maximum_edges_from_branch_to_wait": 627,
+          "minimum_edges_from_branch_to_wait": 606,
+          "pc": 3452,
+          "successor": 3456
+        },
+        {
+          "advancing_edges": 7,
+          "maximum_edges_from_branch_to_wait": 654,
+          "minimum_edges_from_branch_to_wait": 632,
+          "pc": 3424,
+          "successor": 3432
+        },
+        {
+          "advancing_edges": 4,
+          "maximum_edges_from_branch_to_wait": 655,
+          "minimum_edges_from_branch_to_wait": 633,
+          "pc": 3424,
+          "successor": 3428
+        },
+        {
+          "advancing_edges": 7,
+          "maximum_edges_from_branch_to_wait": 682,
+          "minimum_edges_from_branch_to_wait": 659,
+          "pc": 3396,
+          "successor": 3404
+        },
+        {
+          "advancing_edges": 4,
+          "maximum_edges_from_branch_to_wait": 683,
+          "minimum_edges_from_branch_to_wait": 660,
+          "pc": 3396,
+          "successor": 3400
+        },
+        {
+          "advancing_edges": 7,
+          "maximum_edges_from_branch_to_wait": 710,
+          "minimum_edges_from_branch_to_wait": 686,
+          "pc": 3368,
+          "successor": 3376
+        },
+        {
+          "advancing_edges": 4,
+          "maximum_edges_from_branch_to_wait": 711,
+          "minimum_edges_from_branch_to_wait": 687,
+          "pc": 3368,
+          "successor": 3372
+        },
+        {
+          "advancing_edges": 7,
+          "maximum_edges_from_branch_to_wait": 738,
+          "minimum_edges_from_branch_to_wait": 713,
+          "pc": 3340,
+          "successor": 3348
+        },
+        {
+          "advancing_edges": 4,
+          "maximum_edges_from_branch_to_wait": 739,
+          "minimum_edges_from_branch_to_wait": 714,
+          "pc": 3340,
+          "successor": 3344
+        },
+        {
+          "advancing_edges": 7,
+          "maximum_edges_from_branch_to_wait": 766,
+          "minimum_edges_from_branch_to_wait": 740,
+          "pc": 3312,
+          "successor": 3320
+        },
+        {
+          "advancing_edges": 4,
+          "maximum_edges_from_branch_to_wait": 767,
+          "minimum_edges_from_branch_to_wait": 741,
+          "pc": 3312,
+          "successor": 3316
+        },
+        {
+          "advancing_edges": 7,
+          "maximum_edges_from_branch_to_wait": 794,
+          "minimum_edges_from_branch_to_wait": 767,
+          "pc": 3284,
+          "successor": 3292
+        },
+        {
+          "advancing_edges": 4,
+          "maximum_edges_from_branch_to_wait": 795,
+          "minimum_edges_from_branch_to_wait": 768,
+          "pc": 3284,
+          "successor": 3288
+        },
+        {
+          "advancing_edges": 7,
+          "maximum_edges_from_branch_to_wait": 822,
+          "minimum_edges_from_branch_to_wait": 794,
+          "pc": 3256,
+          "successor": 3264
+        },
+        {
+          "advancing_edges": 4,
+          "maximum_edges_from_branch_to_wait": 823,
+          "minimum_edges_from_branch_to_wait": 795,
+          "pc": 3256,
+          "successor": 3260
+        },
+        {
+          "advancing_edges": 7,
+          "maximum_edges_from_branch_to_wait": 850,
+          "minimum_edges_from_branch_to_wait": 821,
+          "pc": 3228,
+          "successor": 3236
+        },
+        {
+          "advancing_edges": 4,
+          "maximum_edges_from_branch_to_wait": 851,
+          "minimum_edges_from_branch_to_wait": 822,
+          "pc": 3228,
+          "successor": 3232
+        },
+        {
+          "advancing_edges": 7,
+          "maximum_edges_from_branch_to_wait": 878,
+          "minimum_edges_from_branch_to_wait": 848,
+          "pc": 3200,
+          "successor": 3208
+        },
+        {
+          "advancing_edges": 4,
+          "maximum_edges_from_branch_to_wait": 879,
+          "minimum_edges_from_branch_to_wait": 849,
+          "pc": 3200,
+          "successor": 3204
+        },
+        {
+          "advancing_edges": 7,
+          "maximum_edges_from_branch_to_wait": 906,
+          "minimum_edges_from_branch_to_wait": 875,
+          "pc": 3172,
+          "successor": 3180
+        },
+        {
+          "advancing_edges": 4,
+          "maximum_edges_from_branch_to_wait": 907,
+          "minimum_edges_from_branch_to_wait": 876,
+          "pc": 3172,
+          "successor": 3176
+        },
+        {
+          "advancing_edges": 7,
+          "maximum_edges_from_branch_to_wait": 934,
+          "minimum_edges_from_branch_to_wait": 902,
+          "pc": 3144,
+          "successor": 3152
+        },
+        {
+          "advancing_edges": 4,
+          "maximum_edges_from_branch_to_wait": 935,
+          "minimum_edges_from_branch_to_wait": 903,
+          "pc": 3144,
+          "successor": 3148
+        },
+        {
+          "advancing_edges": 7,
+          "maximum_edges_from_branch_to_wait": 962,
+          "minimum_edges_from_branch_to_wait": 929,
+          "pc": 3116,
+          "successor": 3124
+        },
+        {
+          "advancing_edges": 4,
+          "maximum_edges_from_branch_to_wait": 963,
+          "minimum_edges_from_branch_to_wait": 930,
+          "pc": 3116,
+          "successor": 3120
+        },
+        {
+          "advancing_edges": 7,
+          "maximum_edges_from_branch_to_wait": 990,
+          "minimum_edges_from_branch_to_wait": 956,
+          "pc": 3088,
+          "successor": 3096
+        },
+        {
+          "advancing_edges": 4,
+          "maximum_edges_from_branch_to_wait": 991,
+          "minimum_edges_from_branch_to_wait": 957,
+          "pc": 3088,
+          "successor": 3092
+        },
+        {
+          "advancing_edges": 7,
+          "maximum_edges_from_branch_to_wait": 1018,
+          "minimum_edges_from_branch_to_wait": 983,
+          "pc": 3060,
+          "successor": 3068
+        },
+        {
+          "advancing_edges": 4,
+          "maximum_edges_from_branch_to_wait": 1019,
+          "minimum_edges_from_branch_to_wait": 984,
+          "pc": 3060,
+          "successor": 3064
+        },
+        {
+          "advancing_edges": 7,
+          "maximum_edges_from_branch_to_wait": 1046,
+          "minimum_edges_from_branch_to_wait": 1010,
+          "pc": 3032,
+          "successor": 3040
+        },
+        {
+          "advancing_edges": 4,
+          "maximum_edges_from_branch_to_wait": 1047,
+          "minimum_edges_from_branch_to_wait": 1011,
+          "pc": 3032,
+          "successor": 3036
+        },
+        {
+          "advancing_edges": 7,
+          "maximum_edges_from_branch_to_wait": 1074,
+          "minimum_edges_from_branch_to_wait": 1037,
+          "pc": 3004,
+          "successor": 3012
+        },
+        {
+          "advancing_edges": 4,
+          "maximum_edges_from_branch_to_wait": 1075,
+          "minimum_edges_from_branch_to_wait": 1038,
+          "pc": 3004,
+          "successor": 3008
+        },
+        {
+          "advancing_edges": 7,
+          "maximum_edges_from_branch_to_wait": 1102,
+          "minimum_edges_from_branch_to_wait": 1064,
+          "pc": 2976,
+          "successor": 2984
+        },
+        {
+          "advancing_edges": 4,
+          "maximum_edges_from_branch_to_wait": 1103,
+          "minimum_edges_from_branch_to_wait": 1065,
+          "pc": 2976,
+          "successor": 2980
+        },
+        {
+          "advancing_edges": 7,
+          "maximum_edges_from_branch_to_wait": 1130,
+          "minimum_edges_from_branch_to_wait": 1091,
+          "pc": 2948,
+          "successor": 2956
+        },
+        {
+          "advancing_edges": 4,
+          "maximum_edges_from_branch_to_wait": 1131,
+          "minimum_edges_from_branch_to_wait": 1092,
+          "pc": 2948,
+          "successor": 2952
+        },
+        {
+          "advancing_edges": 7,
+          "maximum_edges_from_branch_to_wait": 1158,
+          "minimum_edges_from_branch_to_wait": 1118,
+          "pc": 2920,
+          "successor": 2928
+        },
+        {
+          "advancing_edges": 4,
+          "maximum_edges_from_branch_to_wait": 1159,
+          "minimum_edges_from_branch_to_wait": 1119,
+          "pc": 2920,
+          "successor": 2924
+        },
+        {
+          "advancing_edges": 7,
+          "maximum_edges_from_branch_to_wait": 1186,
+          "minimum_edges_from_branch_to_wait": 1145,
+          "pc": 2892,
+          "successor": 2900
+        },
+        {
+          "advancing_edges": 4,
+          "maximum_edges_from_branch_to_wait": 1187,
+          "minimum_edges_from_branch_to_wait": 1146,
+          "pc": 2892,
+          "successor": 2896
+        },
+        {
+          "advancing_edges": 7,
+          "maximum_edges_from_branch_to_wait": 1214,
+          "minimum_edges_from_branch_to_wait": 1172,
+          "pc": 2864,
+          "successor": 2872
+        },
+        {
+          "advancing_edges": 4,
+          "maximum_edges_from_branch_to_wait": 1215,
+          "minimum_edges_from_branch_to_wait": 1173,
+          "pc": 2864,
+          "successor": 2868
+        },
+        {
+          "advancing_edges": 7,
+          "maximum_edges_from_branch_to_wait": 1242,
+          "minimum_edges_from_branch_to_wait": 1199,
+          "pc": 2836,
+          "successor": 2844
+        },
+        {
+          "advancing_edges": 4,
+          "maximum_edges_from_branch_to_wait": 1243,
+          "minimum_edges_from_branch_to_wait": 1200,
+          "pc": 2836,
+          "successor": 2840
+        },
+        {
+          "advancing_edges": 7,
+          "maximum_edges_from_branch_to_wait": 1270,
+          "minimum_edges_from_branch_to_wait": 1226,
+          "pc": 2808,
+          "successor": 2816
+        },
+        {
+          "advancing_edges": 4,
+          "maximum_edges_from_branch_to_wait": 1271,
+          "minimum_edges_from_branch_to_wait": 1227,
+          "pc": 2808,
+          "successor": 2812
+        },
+        {
+          "advancing_edges": 7,
+          "maximum_edges_from_branch_to_wait": 1298,
+          "minimum_edges_from_branch_to_wait": 1253,
+          "pc": 2780,
+          "successor": 2788
+        },
+        {
+          "advancing_edges": 4,
+          "maximum_edges_from_branch_to_wait": 1299,
+          "minimum_edges_from_branch_to_wait": 1254,
+          "pc": 2780,
+          "successor": 2784
+        },
+        {
+          "advancing_edges": 7,
+          "maximum_edges_from_branch_to_wait": 1326,
+          "minimum_edges_from_branch_to_wait": 1280,
+          "pc": 2752,
+          "successor": 2760
+        },
+        {
+          "advancing_edges": 4,
+          "maximum_edges_from_branch_to_wait": 1327,
+          "minimum_edges_from_branch_to_wait": 1281,
+          "pc": 2752,
+          "successor": 2756
+        },
+        {
+          "advancing_edges": 7,
+          "maximum_edges_from_branch_to_wait": 1354,
+          "minimum_edges_from_branch_to_wait": 1307,
+          "pc": 2724,
+          "successor": 2732
+        },
+        {
+          "advancing_edges": 4,
+          "maximum_edges_from_branch_to_wait": 1355,
+          "minimum_edges_from_branch_to_wait": 1308,
+          "pc": 2724,
+          "successor": 2728
+        },
+        {
+          "advancing_edges": 7,
+          "maximum_edges_from_branch_to_wait": 1382,
+          "minimum_edges_from_branch_to_wait": 1334,
+          "pc": 2696,
+          "successor": 2704
+        },
+        {
+          "advancing_edges": 4,
+          "maximum_edges_from_branch_to_wait": 1383,
+          "minimum_edges_from_branch_to_wait": 1335,
+          "pc": 2696,
+          "successor": 2700
+        },
+        {
+          "advancing_edges": 7,
+          "maximum_edges_from_branch_to_wait": 1410,
+          "minimum_edges_from_branch_to_wait": 1361,
+          "pc": 2668,
+          "successor": 2676
+        },
+        {
+          "advancing_edges": 4,
+          "maximum_edges_from_branch_to_wait": 1411,
+          "minimum_edges_from_branch_to_wait": 1362,
+          "pc": 2668,
+          "successor": 2672
+        },
+        {
+          "advancing_edges": 7,
+          "maximum_edges_from_branch_to_wait": 1438,
+          "minimum_edges_from_branch_to_wait": 1388,
+          "pc": 2640,
+          "successor": 2648
+        },
+        {
+          "advancing_edges": 4,
+          "maximum_edges_from_branch_to_wait": 1439,
+          "minimum_edges_from_branch_to_wait": 1389,
+          "pc": 2640,
+          "successor": 2644
+        },
+        {
+          "advancing_edges": 7,
+          "maximum_edges_from_branch_to_wait": 1466,
+          "minimum_edges_from_branch_to_wait": 1415,
+          "pc": 2612,
+          "successor": 2620
+        },
+        {
+          "advancing_edges": 4,
+          "maximum_edges_from_branch_to_wait": 1467,
+          "minimum_edges_from_branch_to_wait": 1416,
+          "pc": 2612,
+          "successor": 2616
+        },
+        {
+          "advancing_edges": 7,
+          "maximum_edges_from_branch_to_wait": 1494,
+          "minimum_edges_from_branch_to_wait": 1442,
+          "pc": 2584,
+          "successor": 2592
+        },
+        {
+          "advancing_edges": 4,
+          "maximum_edges_from_branch_to_wait": 1495,
+          "minimum_edges_from_branch_to_wait": 1443,
+          "pc": 2584,
+          "successor": 2588
+        },
+        {
+          "advancing_edges": 7,
+          "maximum_edges_from_branch_to_wait": 1522,
+          "minimum_edges_from_branch_to_wait": 1469,
+          "pc": 2556,
+          "successor": 2564
+        },
+        {
+          "advancing_edges": 4,
+          "maximum_edges_from_branch_to_wait": 1523,
+          "minimum_edges_from_branch_to_wait": 1470,
+          "pc": 2556,
+          "successor": 2560
+        },
+        {
+          "advancing_edges": 7,
+          "maximum_edges_from_branch_to_wait": 1550,
+          "minimum_edges_from_branch_to_wait": 1496,
+          "pc": 2528,
+          "successor": 2536
+        },
+        {
+          "advancing_edges": 4,
+          "maximum_edges_from_branch_to_wait": 1551,
+          "minimum_edges_from_branch_to_wait": 1497,
+          "pc": 2528,
+          "successor": 2532
+        },
+        {
+          "advancing_edges": 7,
+          "maximum_edges_from_branch_to_wait": 1578,
+          "minimum_edges_from_branch_to_wait": 1523,
+          "pc": 2500,
+          "successor": 2508
+        },
+        {
+          "advancing_edges": 4,
+          "maximum_edges_from_branch_to_wait": 1579,
+          "minimum_edges_from_branch_to_wait": 1524,
+          "pc": 2500,
+          "successor": 2504
+        },
+        {
+          "advancing_edges": 7,
+          "maximum_edges_from_branch_to_wait": 1606,
+          "minimum_edges_from_branch_to_wait": 1550,
+          "pc": 2472,
+          "successor": 2480
+        },
+        {
+          "advancing_edges": 4,
+          "maximum_edges_from_branch_to_wait": 1607,
+          "minimum_edges_from_branch_to_wait": 1551,
+          "pc": 2472,
+          "successor": 2476
+        },
+        {
+          "advancing_edges": 7,
+          "maximum_edges_from_branch_to_wait": 1634,
+          "minimum_edges_from_branch_to_wait": 1577,
+          "pc": 2444,
+          "successor": 2452
+        },
+        {
+          "advancing_edges": 4,
+          "maximum_edges_from_branch_to_wait": 1635,
+          "minimum_edges_from_branch_to_wait": 1578,
+          "pc": 2444,
+          "successor": 2448
+        },
+        {
+          "advancing_edges": 7,
+          "maximum_edges_from_branch_to_wait": 1662,
+          "minimum_edges_from_branch_to_wait": 1604,
+          "pc": 2416,
+          "successor": 2424
+        },
+        {
+          "advancing_edges": 4,
+          "maximum_edges_from_branch_to_wait": 1663,
+          "minimum_edges_from_branch_to_wait": 1605,
+          "pc": 2416,
+          "successor": 2420
+        },
+        {
+          "advancing_edges": 7,
+          "maximum_edges_from_branch_to_wait": 1690,
+          "minimum_edges_from_branch_to_wait": 1631,
+          "pc": 2388,
+          "successor": 2396
+        },
+        {
+          "advancing_edges": 4,
+          "maximum_edges_from_branch_to_wait": 1691,
+          "minimum_edges_from_branch_to_wait": 1632,
+          "pc": 2388,
+          "successor": 2392
+        },
+        {
+          "advancing_edges": 7,
+          "maximum_edges_from_branch_to_wait": 1718,
+          "minimum_edges_from_branch_to_wait": 1658,
+          "pc": 2360,
+          "successor": 2368
+        },
+        {
+          "advancing_edges": 4,
+          "maximum_edges_from_branch_to_wait": 1719,
+          "minimum_edges_from_branch_to_wait": 1659,
+          "pc": 2360,
+          "successor": 2364
+        },
+        {
+          "advancing_edges": 7,
+          "maximum_edges_from_branch_to_wait": 1746,
+          "minimum_edges_from_branch_to_wait": 1685,
+          "pc": 2332,
+          "successor": 2340
+        },
+        {
+          "advancing_edges": 4,
+          "maximum_edges_from_branch_to_wait": 1747,
+          "minimum_edges_from_branch_to_wait": 1686,
+          "pc": 2332,
+          "successor": 2336
+        },
+        {
+          "advancing_edges": 7,
+          "maximum_edges_from_branch_to_wait": 1774,
+          "minimum_edges_from_branch_to_wait": 1712,
+          "pc": 2304,
+          "successor": 2312
+        },
+        {
+          "advancing_edges": 4,
+          "maximum_edges_from_branch_to_wait": 1775,
+          "minimum_edges_from_branch_to_wait": 1713,
+          "pc": 2304,
+          "successor": 2308
+        },
+        {
+          "advancing_edges": 7,
+          "maximum_edges_from_branch_to_wait": 1802,
+          "minimum_edges_from_branch_to_wait": 1739,
+          "pc": 2276,
+          "successor": 2284
+        },
+        {
+          "advancing_edges": 4,
+          "maximum_edges_from_branch_to_wait": 1803,
+          "minimum_edges_from_branch_to_wait": 1740,
+          "pc": 2276,
+          "successor": 2280
+        },
+        {
+          "advancing_edges": 7,
+          "maximum_edges_from_branch_to_wait": 1830,
+          "minimum_edges_from_branch_to_wait": 1766,
+          "pc": 2248,
+          "successor": 2256
+        },
+        {
+          "advancing_edges": 4,
+          "maximum_edges_from_branch_to_wait": 1831,
+          "minimum_edges_from_branch_to_wait": 1767,
+          "pc": 2248,
+          "successor": 2252
+        },
+        {
+          "advancing_edges": 7,
+          "maximum_edges_from_branch_to_wait": 1858,
+          "minimum_edges_from_branch_to_wait": 1793,
+          "pc": 2220,
+          "successor": 2228
+        },
+        {
+          "advancing_edges": 4,
+          "maximum_edges_from_branch_to_wait": 1859,
+          "minimum_edges_from_branch_to_wait": 1794,
+          "pc": 2220,
+          "successor": 2224
+        },
+        {
+          "advancing_edges": 7,
+          "maximum_edges_from_branch_to_wait": 1886,
+          "minimum_edges_from_branch_to_wait": 1820,
+          "pc": 2192,
+          "successor": 2200
+        },
+        {
+          "advancing_edges": 4,
+          "maximum_edges_from_branch_to_wait": 1887,
+          "minimum_edges_from_branch_to_wait": 1821,
+          "pc": 2192,
+          "successor": 2196
+        },
+        {
+          "advancing_edges": 7,
+          "maximum_edges_from_branch_to_wait": 1914,
+          "minimum_edges_from_branch_to_wait": 1847,
+          "pc": 2164,
+          "successor": 2172
+        },
+        {
+          "advancing_edges": 4,
+          "maximum_edges_from_branch_to_wait": 1915,
+          "minimum_edges_from_branch_to_wait": 1848,
+          "pc": 2164,
+          "successor": 2168
+        },
+        {
+          "advancing_edges": 7,
+          "maximum_edges_from_branch_to_wait": 1942,
+          "minimum_edges_from_branch_to_wait": 1874,
+          "pc": 2136,
+          "successor": 2144
+        },
+        {
+          "advancing_edges": 4,
+          "maximum_edges_from_branch_to_wait": 1943,
+          "minimum_edges_from_branch_to_wait": 1875,
+          "pc": 2136,
+          "successor": 2140
+        },
+        {
+          "advancing_edges": 7,
+          "maximum_edges_from_branch_to_wait": 1970,
+          "minimum_edges_from_branch_to_wait": 1901,
+          "pc": 2108,
+          "successor": 2116
+        },
+        {
+          "advancing_edges": 4,
+          "maximum_edges_from_branch_to_wait": 1971,
+          "minimum_edges_from_branch_to_wait": 1902,
+          "pc": 2108,
+          "successor": 2112
+        },
+        {
+          "advancing_edges": 7,
+          "maximum_edges_from_branch_to_wait": 1998,
+          "minimum_edges_from_branch_to_wait": 1928,
+          "pc": 2080,
+          "successor": 2088
+        },
+        {
+          "advancing_edges": 4,
+          "maximum_edges_from_branch_to_wait": 1999,
+          "minimum_edges_from_branch_to_wait": 1929,
+          "pc": 2080,
+          "successor": 2084
+        },
+        {
+          "advancing_edges": 7,
+          "maximum_edges_from_branch_to_wait": 2026,
+          "minimum_edges_from_branch_to_wait": 1955,
+          "pc": 2052,
+          "successor": 2060
+        },
+        {
+          "advancing_edges": 4,
+          "maximum_edges_from_branch_to_wait": 2027,
+          "minimum_edges_from_branch_to_wait": 1956,
+          "pc": 2052,
+          "successor": 2056
+        },
+        {
+          "advancing_edges": 7,
+          "maximum_edges_from_branch_to_wait": 2054,
+          "minimum_edges_from_branch_to_wait": 1982,
+          "pc": 2024,
+          "successor": 2032
+        },
+        {
+          "advancing_edges": 4,
+          "maximum_edges_from_branch_to_wait": 2055,
+          "minimum_edges_from_branch_to_wait": 1983,
+          "pc": 2024,
+          "successor": 2028
+        },
+        {
+          "advancing_edges": 7,
+          "maximum_edges_from_branch_to_wait": 2082,
+          "minimum_edges_from_branch_to_wait": 2009,
+          "pc": 1996,
+          "successor": 2004
+        },
+        {
+          "advancing_edges": 4,
+          "maximum_edges_from_branch_to_wait": 2083,
+          "minimum_edges_from_branch_to_wait": 2010,
+          "pc": 1996,
+          "successor": 2000
+        },
+        {
+          "advancing_edges": 7,
+          "maximum_edges_from_branch_to_wait": 2110,
+          "minimum_edges_from_branch_to_wait": 2036,
+          "pc": 1968,
+          "successor": 1976
+        },
+        {
+          "advancing_edges": 4,
+          "maximum_edges_from_branch_to_wait": 2111,
+          "minimum_edges_from_branch_to_wait": 2037,
+          "pc": 1968,
+          "successor": 1972
+        },
+        {
+          "advancing_edges": 7,
+          "maximum_edges_from_branch_to_wait": 2138,
+          "minimum_edges_from_branch_to_wait": 2063,
+          "pc": 1940,
+          "successor": 1948
+        },
+        {
+          "advancing_edges": 4,
+          "maximum_edges_from_branch_to_wait": 2139,
+          "minimum_edges_from_branch_to_wait": 2064,
+          "pc": 1940,
+          "successor": 1944
+        },
+        {
+          "advancing_edges": 7,
+          "maximum_edges_from_branch_to_wait": 2166,
+          "minimum_edges_from_branch_to_wait": 2090,
+          "pc": 1912,
+          "successor": 1920
+        },
+        {
+          "advancing_edges": 4,
+          "maximum_edges_from_branch_to_wait": 2167,
+          "minimum_edges_from_branch_to_wait": 2091,
+          "pc": 1912,
+          "successor": 1916
+        },
+        {
+          "advancing_edges": 7,
+          "maximum_edges_from_branch_to_wait": 2194,
+          "minimum_edges_from_branch_to_wait": 2117,
+          "pc": 1884,
+          "successor": 1892
+        },
+        {
+          "advancing_edges": 4,
+          "maximum_edges_from_branch_to_wait": 2195,
+          "minimum_edges_from_branch_to_wait": 2118,
+          "pc": 1884,
+          "successor": 1888
+        },
+        {
+          "advancing_edges": 7,
+          "maximum_edges_from_branch_to_wait": 2222,
+          "minimum_edges_from_branch_to_wait": 2144,
+          "pc": 1856,
+          "successor": 1864
+        },
+        {
+          "advancing_edges": 4,
+          "maximum_edges_from_branch_to_wait": 2223,
+          "minimum_edges_from_branch_to_wait": 2145,
+          "pc": 1856,
+          "successor": 1860
+        },
+        {
+          "advancing_edges": 7,
+          "maximum_edges_from_branch_to_wait": 2250,
+          "minimum_edges_from_branch_to_wait": 2171,
+          "pc": 1828,
+          "successor": 1836
+        },
+        {
+          "advancing_edges": 4,
+          "maximum_edges_from_branch_to_wait": 2251,
+          "minimum_edges_from_branch_to_wait": 2172,
+          "pc": 1828,
+          "successor": 1832
+        },
+        {
+          "advancing_edges": 7,
+          "maximum_edges_from_branch_to_wait": 2278,
+          "minimum_edges_from_branch_to_wait": 2198,
+          "pc": 1800,
+          "successor": 1808
+        },
+        {
+          "advancing_edges": 4,
+          "maximum_edges_from_branch_to_wait": 2279,
+          "minimum_edges_from_branch_to_wait": 2199,
+          "pc": 1800,
+          "successor": 1804
+        },
+        {
+          "advancing_edges": 7,
+          "maximum_edges_from_branch_to_wait": 2306,
+          "minimum_edges_from_branch_to_wait": 2225,
+          "pc": 1772,
+          "successor": 1780
+        },
+        {
+          "advancing_edges": 4,
+          "maximum_edges_from_branch_to_wait": 2307,
+          "minimum_edges_from_branch_to_wait": 2226,
+          "pc": 1772,
+          "successor": 1776
+        },
+        {
+          "advancing_edges": 7,
+          "maximum_edges_from_branch_to_wait": 2334,
+          "minimum_edges_from_branch_to_wait": 2252,
+          "pc": 1744,
+          "successor": 1752
+        },
+        {
+          "advancing_edges": 4,
+          "maximum_edges_from_branch_to_wait": 2335,
+          "minimum_edges_from_branch_to_wait": 2253,
+          "pc": 1744,
+          "successor": 1748
+        },
+        {
+          "advancing_edges": 7,
+          "maximum_edges_from_branch_to_wait": 2362,
+          "minimum_edges_from_branch_to_wait": 2279,
+          "pc": 1716,
+          "successor": 1724
+        },
+        {
+          "advancing_edges": 4,
+          "maximum_edges_from_branch_to_wait": 2363,
+          "minimum_edges_from_branch_to_wait": 2280,
+          "pc": 1716,
+          "successor": 1720
+        },
+        {
+          "advancing_edges": 7,
+          "maximum_edges_from_branch_to_wait": 2390,
+          "minimum_edges_from_branch_to_wait": 2306,
+          "pc": 1688,
+          "successor": 1696
+        },
+        {
+          "advancing_edges": 4,
+          "maximum_edges_from_branch_to_wait": 2391,
+          "minimum_edges_from_branch_to_wait": 2307,
+          "pc": 1688,
+          "successor": 1692
+        },
+        {
+          "advancing_edges": 7,
+          "maximum_edges_from_branch_to_wait": 2418,
+          "minimum_edges_from_branch_to_wait": 2333,
+          "pc": 1660,
+          "successor": 1668
+        },
+        {
+          "advancing_edges": 4,
+          "maximum_edges_from_branch_to_wait": 2419,
+          "minimum_edges_from_branch_to_wait": 2334,
+          "pc": 1660,
+          "successor": 1664
+        },
+        {
+          "advancing_edges": 7,
+          "maximum_edges_from_branch_to_wait": 2446,
+          "minimum_edges_from_branch_to_wait": 2360,
+          "pc": 1632,
+          "successor": 1640
+        },
+        {
+          "advancing_edges": 4,
+          "maximum_edges_from_branch_to_wait": 2447,
+          "minimum_edges_from_branch_to_wait": 2361,
+          "pc": 1632,
+          "successor": 1636
+        },
+        {
+          "advancing_edges": 7,
+          "maximum_edges_from_branch_to_wait": 2474,
+          "minimum_edges_from_branch_to_wait": 2387,
+          "pc": 1604,
+          "successor": 1612
+        },
+        {
+          "advancing_edges": 4,
+          "maximum_edges_from_branch_to_wait": 2475,
+          "minimum_edges_from_branch_to_wait": 2388,
+          "pc": 1604,
+          "successor": 1608
+        },
+        {
+          "advancing_edges": 7,
+          "maximum_edges_from_branch_to_wait": 2502,
+          "minimum_edges_from_branch_to_wait": 2414,
+          "pc": 1576,
+          "successor": 1584
+        },
+        {
+          "advancing_edges": 4,
+          "maximum_edges_from_branch_to_wait": 2503,
+          "minimum_edges_from_branch_to_wait": 2415,
+          "pc": 1576,
+          "successor": 1580
+        },
+        {
+          "advancing_edges": 7,
+          "maximum_edges_from_branch_to_wait": 2530,
+          "minimum_edges_from_branch_to_wait": 2441,
+          "pc": 1548,
+          "successor": 1556
+        },
+        {
+          "advancing_edges": 4,
+          "maximum_edges_from_branch_to_wait": 2531,
+          "minimum_edges_from_branch_to_wait": 2442,
+          "pc": 1548,
+          "successor": 1552
+        },
+        {
+          "advancing_edges": 7,
+          "maximum_edges_from_branch_to_wait": 2558,
+          "minimum_edges_from_branch_to_wait": 2468,
+          "pc": 1520,
+          "successor": 1528
+        },
+        {
+          "advancing_edges": 4,
+          "maximum_edges_from_branch_to_wait": 2559,
+          "minimum_edges_from_branch_to_wait": 2469,
+          "pc": 1520,
+          "successor": 1524
+        },
+        {
+          "advancing_edges": 7,
+          "maximum_edges_from_branch_to_wait": 2586,
+          "minimum_edges_from_branch_to_wait": 2495,
+          "pc": 1492,
+          "successor": 1500
+        },
+        {
+          "advancing_edges": 4,
+          "maximum_edges_from_branch_to_wait": 2587,
+          "minimum_edges_from_branch_to_wait": 2496,
+          "pc": 1492,
+          "successor": 1496
+        },
+        {
+          "advancing_edges": 7,
+          "maximum_edges_from_branch_to_wait": 2614,
+          "minimum_edges_from_branch_to_wait": 2522,
+          "pc": 1464,
+          "successor": 1472
+        },
+        {
+          "advancing_edges": 4,
+          "maximum_edges_from_branch_to_wait": 2615,
+          "minimum_edges_from_branch_to_wait": 2523,
+          "pc": 1464,
+          "successor": 1468
+        },
+        {
+          "advancing_edges": 7,
+          "maximum_edges_from_branch_to_wait": 2642,
+          "minimum_edges_from_branch_to_wait": 2549,
+          "pc": 1436,
+          "successor": 1444
+        },
+        {
+          "advancing_edges": 4,
+          "maximum_edges_from_branch_to_wait": 2643,
+          "minimum_edges_from_branch_to_wait": 2550,
+          "pc": 1436,
+          "successor": 1440
+        },
+        {
+          "advancing_edges": 7,
+          "maximum_edges_from_branch_to_wait": 2670,
+          "minimum_edges_from_branch_to_wait": 2576,
+          "pc": 1408,
+          "successor": 1416
+        },
+        {
+          "advancing_edges": 4,
+          "maximum_edges_from_branch_to_wait": 2671,
+          "minimum_edges_from_branch_to_wait": 2577,
+          "pc": 1408,
+          "successor": 1412
+        },
+        {
+          "advancing_edges": 7,
+          "maximum_edges_from_branch_to_wait": 2698,
+          "minimum_edges_from_branch_to_wait": 2603,
+          "pc": 1380,
+          "successor": 1388
+        },
+        {
+          "advancing_edges": 4,
+          "maximum_edges_from_branch_to_wait": 2699,
+          "minimum_edges_from_branch_to_wait": 2604,
+          "pc": 1380,
+          "successor": 1384
+        },
+        {
+          "advancing_edges": 7,
+          "maximum_edges_from_branch_to_wait": 2726,
+          "minimum_edges_from_branch_to_wait": 2630,
+          "pc": 1352,
+          "successor": 1360
+        },
+        {
+          "advancing_edges": 4,
+          "maximum_edges_from_branch_to_wait": 2727,
+          "minimum_edges_from_branch_to_wait": 2631,
+          "pc": 1352,
+          "successor": 1356
+        },
+        {
+          "advancing_edges": 7,
+          "maximum_edges_from_branch_to_wait": 2754,
+          "minimum_edges_from_branch_to_wait": 2657,
+          "pc": 1324,
+          "successor": 1332
+        },
+        {
+          "advancing_edges": 4,
+          "maximum_edges_from_branch_to_wait": 2755,
+          "minimum_edges_from_branch_to_wait": 2658,
+          "pc": 1324,
+          "successor": 1328
+        },
+        {
+          "advancing_edges": 7,
+          "maximum_edges_from_branch_to_wait": 2782,
+          "minimum_edges_from_branch_to_wait": 2684,
+          "pc": 1296,
+          "successor": 1304
+        },
+        {
+          "advancing_edges": 4,
+          "maximum_edges_from_branch_to_wait": 2783,
+          "minimum_edges_from_branch_to_wait": 2685,
+          "pc": 1296,
+          "successor": 1300
+        },
+        {
+          "advancing_edges": 7,
+          "maximum_edges_from_branch_to_wait": 2810,
+          "minimum_edges_from_branch_to_wait": 2711,
+          "pc": 1268,
+          "successor": 1276
+        },
+        {
+          "advancing_edges": 4,
+          "maximum_edges_from_branch_to_wait": 2811,
+          "minimum_edges_from_branch_to_wait": 2712,
+          "pc": 1268,
+          "successor": 1272
+        },
+        {
+          "advancing_edges": 7,
+          "maximum_edges_from_branch_to_wait": 2838,
+          "minimum_edges_from_branch_to_wait": 2738,
+          "pc": 1240,
+          "successor": 1248
+        },
+        {
+          "advancing_edges": 4,
+          "maximum_edges_from_branch_to_wait": 2839,
+          "minimum_edges_from_branch_to_wait": 2739,
+          "pc": 1240,
+          "successor": 1244
+        },
+        {
+          "advancing_edges": 7,
+          "maximum_edges_from_branch_to_wait": 2866,
+          "minimum_edges_from_branch_to_wait": 2765,
+          "pc": 1212,
+          "successor": 1220
+        },
+        {
+          "advancing_edges": 4,
+          "maximum_edges_from_branch_to_wait": 2867,
+          "minimum_edges_from_branch_to_wait": 2766,
+          "pc": 1212,
+          "successor": 1216
+        },
+        {
+          "advancing_edges": 7,
+          "maximum_edges_from_branch_to_wait": 2894,
+          "minimum_edges_from_branch_to_wait": 2792,
+          "pc": 1184,
+          "successor": 1192
+        },
+        {
+          "advancing_edges": 4,
+          "maximum_edges_from_branch_to_wait": 2895,
+          "minimum_edges_from_branch_to_wait": 2793,
+          "pc": 1184,
+          "successor": 1188
+        },
+        {
+          "advancing_edges": 7,
+          "maximum_edges_from_branch_to_wait": 2922,
+          "minimum_edges_from_branch_to_wait": 2819,
+          "pc": 1156,
+          "successor": 1164
+        },
+        {
+          "advancing_edges": 4,
+          "maximum_edges_from_branch_to_wait": 2923,
+          "minimum_edges_from_branch_to_wait": 2820,
+          "pc": 1156,
+          "successor": 1160
+        },
+        {
+          "advancing_edges": 7,
+          "maximum_edges_from_branch_to_wait": 2950,
+          "minimum_edges_from_branch_to_wait": 2846,
+          "pc": 1128,
+          "successor": 1136
+        },
+        {
+          "advancing_edges": 4,
+          "maximum_edges_from_branch_to_wait": 2951,
+          "minimum_edges_from_branch_to_wait": 2847,
+          "pc": 1128,
+          "successor": 1132
+        },
+        {
+          "advancing_edges": 7,
+          "maximum_edges_from_branch_to_wait": 2978,
+          "minimum_edges_from_branch_to_wait": 2873,
+          "pc": 1100,
+          "successor": 1108
+        },
+        {
+          "advancing_edges": 4,
+          "maximum_edges_from_branch_to_wait": 2979,
+          "minimum_edges_from_branch_to_wait": 2874,
+          "pc": 1100,
+          "successor": 1104
+        },
+        {
+          "advancing_edges": 7,
+          "maximum_edges_from_branch_to_wait": 3006,
+          "minimum_edges_from_branch_to_wait": 2900,
+          "pc": 1072,
+          "successor": 1080
+        },
+        {
+          "advancing_edges": 4,
+          "maximum_edges_from_branch_to_wait": 3007,
+          "minimum_edges_from_branch_to_wait": 2901,
+          "pc": 1072,
+          "successor": 1076
+        },
+        {
+          "advancing_edges": 7,
+          "maximum_edges_from_branch_to_wait": 3034,
+          "minimum_edges_from_branch_to_wait": 2927,
+          "pc": 1044,
+          "successor": 1052
+        },
+        {
+          "advancing_edges": 4,
+          "maximum_edges_from_branch_to_wait": 3035,
+          "minimum_edges_from_branch_to_wait": 2928,
+          "pc": 1044,
+          "successor": 1048
+        },
+        {
+          "advancing_edges": 7,
+          "maximum_edges_from_branch_to_wait": 3062,
+          "minimum_edges_from_branch_to_wait": 2954,
+          "pc": 1016,
+          "successor": 1024
+        },
+        {
+          "advancing_edges": 4,
+          "maximum_edges_from_branch_to_wait": 3063,
+          "minimum_edges_from_branch_to_wait": 2955,
+          "pc": 1016,
+          "successor": 1020
+        },
+        {
+          "advancing_edges": 7,
+          "maximum_edges_from_branch_to_wait": 3090,
+          "minimum_edges_from_branch_to_wait": 2981,
+          "pc": 988,
+          "successor": 996
+        },
+        {
+          "advancing_edges": 4,
+          "maximum_edges_from_branch_to_wait": 3091,
+          "minimum_edges_from_branch_to_wait": 2982,
+          "pc": 988,
+          "successor": 992
+        },
+        {
+          "advancing_edges": 7,
+          "maximum_edges_from_branch_to_wait": 3118,
+          "minimum_edges_from_branch_to_wait": 3008,
+          "pc": 960,
+          "successor": 968
+        },
+        {
+          "advancing_edges": 4,
+          "maximum_edges_from_branch_to_wait": 3119,
+          "minimum_edges_from_branch_to_wait": 3009,
+          "pc": 960,
+          "successor": 964
+        },
+        {
+          "advancing_edges": 7,
+          "maximum_edges_from_branch_to_wait": 3146,
+          "minimum_edges_from_branch_to_wait": 3035,
+          "pc": 932,
+          "successor": 940
+        },
+        {
+          "advancing_edges": 4,
+          "maximum_edges_from_branch_to_wait": 3147,
+          "minimum_edges_from_branch_to_wait": 3036,
+          "pc": 932,
+          "successor": 936
+        },
+        {
+          "advancing_edges": 7,
+          "maximum_edges_from_branch_to_wait": 3174,
+          "minimum_edges_from_branch_to_wait": 3062,
+          "pc": 904,
+          "successor": 912
+        },
+        {
+          "advancing_edges": 4,
+          "maximum_edges_from_branch_to_wait": 3175,
+          "minimum_edges_from_branch_to_wait": 3063,
+          "pc": 904,
+          "successor": 908
+        },
+        {
+          "advancing_edges": 7,
+          "maximum_edges_from_branch_to_wait": 3202,
+          "minimum_edges_from_branch_to_wait": 3089,
+          "pc": 876,
+          "successor": 884
+        },
+        {
+          "advancing_edges": 4,
+          "maximum_edges_from_branch_to_wait": 3203,
+          "minimum_edges_from_branch_to_wait": 3090,
+          "pc": 876,
+          "successor": 880
+        },
+        {
+          "advancing_edges": 7,
+          "maximum_edges_from_branch_to_wait": 3230,
+          "minimum_edges_from_branch_to_wait": 3116,
+          "pc": 848,
+          "successor": 856
+        },
+        {
+          "advancing_edges": 4,
+          "maximum_edges_from_branch_to_wait": 3231,
+          "minimum_edges_from_branch_to_wait": 3117,
+          "pc": 848,
+          "successor": 852
+        },
+        {
+          "advancing_edges": 7,
+          "maximum_edges_from_branch_to_wait": 3258,
+          "minimum_edges_from_branch_to_wait": 3143,
+          "pc": 820,
+          "successor": 828
+        },
+        {
+          "advancing_edges": 4,
+          "maximum_edges_from_branch_to_wait": 3259,
+          "minimum_edges_from_branch_to_wait": 3144,
+          "pc": 820,
+          "successor": 824
+        },
+        {
+          "advancing_edges": 7,
+          "maximum_edges_from_branch_to_wait": 3286,
+          "minimum_edges_from_branch_to_wait": 3170,
+          "pc": 792,
+          "successor": 800
+        },
+        {
+          "advancing_edges": 4,
+          "maximum_edges_from_branch_to_wait": 3287,
+          "minimum_edges_from_branch_to_wait": 3171,
+          "pc": 792,
+          "successor": 796
+        },
+        {
+          "advancing_edges": 7,
+          "maximum_edges_from_branch_to_wait": 3314,
+          "minimum_edges_from_branch_to_wait": 3197,
+          "pc": 764,
+          "successor": 772
+        },
+        {
+          "advancing_edges": 4,
+          "maximum_edges_from_branch_to_wait": 3315,
+          "minimum_edges_from_branch_to_wait": 3198,
+          "pc": 764,
+          "successor": 768
+        },
+        {
+          "advancing_edges": 7,
+          "maximum_edges_from_branch_to_wait": 3342,
+          "minimum_edges_from_branch_to_wait": 3224,
+          "pc": 736,
+          "successor": 744
+        },
+        {
+          "advancing_edges": 4,
+          "maximum_edges_from_branch_to_wait": 3343,
+          "minimum_edges_from_branch_to_wait": 3225,
+          "pc": 736,
+          "successor": 740
+        },
+        {
+          "advancing_edges": 7,
+          "maximum_edges_from_branch_to_wait": 3370,
+          "minimum_edges_from_branch_to_wait": 3251,
+          "pc": 708,
+          "successor": 716
+        },
+        {
+          "advancing_edges": 4,
+          "maximum_edges_from_branch_to_wait": 3371,
+          "minimum_edges_from_branch_to_wait": 3252,
+          "pc": 708,
+          "successor": 712
+        },
+        {
+          "advancing_edges": 7,
+          "maximum_edges_from_branch_to_wait": 3398,
+          "minimum_edges_from_branch_to_wait": 3278,
+          "pc": 680,
+          "successor": 688
+        },
+        {
+          "advancing_edges": 4,
+          "maximum_edges_from_branch_to_wait": 3399,
+          "minimum_edges_from_branch_to_wait": 3279,
+          "pc": 680,
+          "successor": 684
+        },
+        {
+          "advancing_edges": 7,
+          "maximum_edges_from_branch_to_wait": 3426,
+          "minimum_edges_from_branch_to_wait": 3305,
+          "pc": 652,
+          "successor": 660
+        },
+        {
+          "advancing_edges": 4,
+          "maximum_edges_from_branch_to_wait": 3427,
+          "minimum_edges_from_branch_to_wait": 3306,
+          "pc": 652,
+          "successor": 656
+        },
+        {
+          "advancing_edges": 7,
+          "maximum_edges_from_branch_to_wait": 3454,
+          "minimum_edges_from_branch_to_wait": 3332,
+          "pc": 624,
+          "successor": 632
+        },
+        {
+          "advancing_edges": 4,
+          "maximum_edges_from_branch_to_wait": 3455,
+          "minimum_edges_from_branch_to_wait": 3333,
+          "pc": 624,
+          "successor": 628
+        },
+        {
+          "advancing_edges": 7,
+          "maximum_edges_from_branch_to_wait": 3482,
+          "minimum_edges_from_branch_to_wait": 3359,
+          "pc": 596,
+          "successor": 604
+        },
+        {
+          "advancing_edges": 4,
+          "maximum_edges_from_branch_to_wait": 3483,
+          "minimum_edges_from_branch_to_wait": 3360,
+          "pc": 596,
+          "successor": 600
+        },
+        {
+          "advancing_edges": 7,
+          "maximum_edges_from_branch_to_wait": 3510,
+          "minimum_edges_from_branch_to_wait": 3386,
+          "pc": 568,
+          "successor": 576
+        },
+        {
+          "advancing_edges": 4,
+          "maximum_edges_from_branch_to_wait": 3511,
+          "minimum_edges_from_branch_to_wait": 3387,
+          "pc": 568,
+          "successor": 572
+        },
+        {
+          "advancing_edges": 7,
+          "maximum_edges_from_branch_to_wait": 3538,
+          "minimum_edges_from_branch_to_wait": 3413,
+          "pc": 540,
+          "successor": 548
+        },
+        {
+          "advancing_edges": 4,
+          "maximum_edges_from_branch_to_wait": 3539,
+          "minimum_edges_from_branch_to_wait": 3414,
+          "pc": 540,
+          "successor": 544
+        },
+        {
+          "advancing_edges": 7,
+          "maximum_edges_from_branch_to_wait": 3566,
+          "minimum_edges_from_branch_to_wait": 3440,
+          "pc": 512,
+          "successor": 520
+        },
+        {
+          "advancing_edges": 4,
+          "maximum_edges_from_branch_to_wait": 3567,
+          "minimum_edges_from_branch_to_wait": 3441,
+          "pc": 512,
+          "successor": 516
+        },
+        {
+          "advancing_edges": 7,
+          "maximum_edges_from_branch_to_wait": 3594,
+          "minimum_edges_from_branch_to_wait": 3467,
+          "pc": 484,
+          "successor": 492
+        },
+        {
+          "advancing_edges": 4,
+          "maximum_edges_from_branch_to_wait": 3595,
+          "minimum_edges_from_branch_to_wait": 3468,
+          "pc": 484,
+          "successor": 488
+        },
+        {
+          "advancing_edges": 7,
+          "maximum_edges_from_branch_to_wait": 3622,
+          "minimum_edges_from_branch_to_wait": 3494,
+          "pc": 456,
+          "successor": 464
+        },
+        {
+          "advancing_edges": 4,
+          "maximum_edges_from_branch_to_wait": 3623,
+          "minimum_edges_from_branch_to_wait": 3495,
+          "pc": 456,
+          "successor": 460
+        },
+        {
+          "advancing_edges": 7,
+          "maximum_edges_from_branch_to_wait": 3650,
+          "minimum_edges_from_branch_to_wait": 3521,
+          "pc": 428,
+          "successor": 436
+        },
+        {
+          "advancing_edges": 4,
+          "maximum_edges_from_branch_to_wait": 3651,
+          "minimum_edges_from_branch_to_wait": 3522,
+          "pc": 428,
+          "successor": 432
+        },
+        {
+          "advancing_edges": 7,
+          "maximum_edges_from_branch_to_wait": 3678,
+          "minimum_edges_from_branch_to_wait": 3548,
+          "pc": 400,
+          "successor": 408
+        },
+        {
+          "advancing_edges": 4,
+          "maximum_edges_from_branch_to_wait": 3679,
+          "minimum_edges_from_branch_to_wait": 3549,
+          "pc": 400,
+          "successor": 404
+        },
+        {
+          "advancing_edges": 7,
+          "maximum_edges_from_branch_to_wait": 3706,
+          "minimum_edges_from_branch_to_wait": 3575,
+          "pc": 372,
+          "successor": 380
+        },
+        {
+          "advancing_edges": 4,
+          "maximum_edges_from_branch_to_wait": 3707,
+          "minimum_edges_from_branch_to_wait": 3576,
+          "pc": 372,
+          "successor": 376
+        },
+        {
+          "advancing_edges": 7,
+          "maximum_edges_from_branch_to_wait": 3734,
+          "minimum_edges_from_branch_to_wait": 3602,
+          "pc": 344,
+          "successor": 352
+        },
+        {
+          "advancing_edges": 4,
+          "maximum_edges_from_branch_to_wait": 3735,
+          "minimum_edges_from_branch_to_wait": 3603,
+          "pc": 344,
+          "successor": 348
+        },
+        {
+          "advancing_edges": 7,
+          "maximum_edges_from_branch_to_wait": 3762,
+          "minimum_edges_from_branch_to_wait": 3629,
+          "pc": 316,
+          "successor": 324
+        },
+        {
+          "advancing_edges": 4,
+          "maximum_edges_from_branch_to_wait": 3763,
+          "minimum_edges_from_branch_to_wait": 3630,
+          "pc": 316,
+          "successor": 320
+        },
+        {
+          "advancing_edges": 7,
+          "maximum_edges_from_branch_to_wait": 3790,
+          "minimum_edges_from_branch_to_wait": 3656,
+          "pc": 288,
+          "successor": 296
+        },
+        {
+          "advancing_edges": 4,
+          "maximum_edges_from_branch_to_wait": 3791,
+          "minimum_edges_from_branch_to_wait": 3657,
+          "pc": 288,
+          "successor": 292
+        },
+        {
+          "advancing_edges": 7,
+          "maximum_edges_from_branch_to_wait": 3818,
+          "minimum_edges_from_branch_to_wait": 3683,
+          "pc": 260,
+          "successor": 268
+        },
+        {
+          "advancing_edges": 4,
+          "maximum_edges_from_branch_to_wait": 3819,
+          "minimum_edges_from_branch_to_wait": 3684,
+          "pc": 260,
+          "successor": 264
+        },
+        {
+          "advancing_edges": 7,
+          "maximum_edges_from_branch_to_wait": 3846,
+          "minimum_edges_from_branch_to_wait": 3710,
+          "pc": 232,
+          "successor": 240
+        },
+        {
+          "advancing_edges": 4,
+          "maximum_edges_from_branch_to_wait": 3847,
+          "minimum_edges_from_branch_to_wait": 3711,
+          "pc": 232,
+          "successor": 236
+        },
+        {
+          "advancing_edges": 7,
+          "maximum_edges_from_branch_to_wait": 3874,
+          "minimum_edges_from_branch_to_wait": 3737,
+          "pc": 204,
+          "successor": 212
+        },
+        {
+          "advancing_edges": 4,
+          "maximum_edges_from_branch_to_wait": 3875,
+          "minimum_edges_from_branch_to_wait": 3738,
+          "pc": 204,
+          "successor": 208
+        },
+        {
+          "advancing_edges": 7,
+          "maximum_edges_from_branch_to_wait": 3902,
+          "minimum_edges_from_branch_to_wait": 3764,
+          "pc": 176,
+          "successor": 184
+        },
+        {
+          "advancing_edges": 4,
+          "maximum_edges_from_branch_to_wait": 3903,
+          "minimum_edges_from_branch_to_wait": 3765,
+          "pc": 176,
+          "successor": 180
+        },
+        {
+          "advancing_edges": 7,
+          "maximum_edges_from_branch_to_wait": 3930,
+          "minimum_edges_from_branch_to_wait": 3791,
+          "pc": 148,
+          "successor": 156
+        },
+        {
+          "advancing_edges": 4,
+          "maximum_edges_from_branch_to_wait": 3931,
+          "minimum_edges_from_branch_to_wait": 3792,
+          "pc": 148,
+          "successor": 152
+        },
+        {
+          "advancing_edges": 7,
+          "maximum_edges_from_branch_to_wait": 3958,
+          "minimum_edges_from_branch_to_wait": 3818,
+          "pc": 120,
+          "successor": 128
+        },
+        {
+          "advancing_edges": 4,
+          "maximum_edges_from_branch_to_wait": 3959,
+          "minimum_edges_from_branch_to_wait": 3819,
+          "pc": 120,
+          "successor": 124
+        },
+        {
+          "advancing_edges": 7,
+          "maximum_edges_from_branch_to_wait": 3986,
+          "minimum_edges_from_branch_to_wait": 3845,
+          "pc": 92,
+          "successor": 100
+        },
+        {
+          "advancing_edges": 4,
+          "maximum_edges_from_branch_to_wait": 3987,
+          "minimum_edges_from_branch_to_wait": 3846,
+          "pc": 92,
+          "successor": 96
+        },
+        {
+          "advancing_edges": 7,
+          "maximum_edges_from_branch_to_wait": 4014,
+          "minimum_edges_from_branch_to_wait": 3872,
+          "pc": 64,
+          "successor": 72
+        },
+        {
+          "advancing_edges": 4,
+          "maximum_edges_from_branch_to_wait": 4015,
+          "minimum_edges_from_branch_to_wait": 3873,
+          "pc": 64,
+          "successor": 68
+        },
+        {
+          "advancing_edges": 7,
+          "maximum_edges_from_branch_to_wait": 4042,
+          "minimum_edges_from_branch_to_wait": 3899,
+          "pc": 36,
+          "successor": 44
+        },
+        {
+          "advancing_edges": 4,
+          "maximum_edges_from_branch_to_wait": 4043,
+          "minimum_edges_from_branch_to_wait": 3900,
+          "pc": 36,
+          "successor": 40
+        },
+        {
+          "advancing_edges": 5,
+          "maximum_edges_from_branch_to_wait": 4064,
+          "minimum_edges_from_branch_to_wait": 3920,
+          "pc": 16,
+          "successor": 20
+        },
+        {
+          "advancing_edges": 4,
+          "maximum_edges_from_branch_to_wait": 4063,
+          "minimum_edges_from_branch_to_wait": 3919,
+          "pc": 16,
+          "successor": 20
+        }
+      ],
+      "cpu_back_at_wait_by": 4067,
+      "cpu_proof_sha256": "65af30676eeb3204329be62b0375693100f3b058dd2abbca613f5bc774a47905",
+      "deadline_met": false,
+      "hardware_minimum_spacing": 2604,
+      "period": 2605,
+      "program_sha256": "1a52ede1216fd60d042f8e59650e6d5b486ff0e4b45ceac00d44d4da683b6807",
+      "safe_cpu_period": 4068,
+      "scope": "Bound from registered-bus successor clocks. Boot entry, snapped pins and mapped logic are separate obligations.",
+      "sufficient_steady_period": 4068
+    },
+    "diagnostic": "Error: \"UNSUPPORTED: CPU returns by edge 4067; hardware spacing 2604; need Q >= 4068 under the proved bounds, configured 2605\"",
+    "official_trace": {
+      "q": 2605,
+      "input_count": 12,
+      "first_unparked_processing_tick": {
+        "index": 1,
+        "aclk": 38409,
+        "pc": 2716,
+        "stage": [
+          0,
+          256
+        ]
+      },
+      "first_wrong_staging": {
+        "index": 1,
+        "expected": [
+          256,
+          256
+        ],
+        "actual": [
+          0,
+          256
+        ]
+      }
+    }
+  },
+  "mixer-1370-cold": {
+    "q": 1370,
+    "result": "REJECTED",
+    "diagnostic": "bio2rtl-rs: UNSUPPORTED: shared word datapath needs 1371 clocks between samples; project allows 1370",
+    "official_trace": {
+      "q": 1370,
+      "input_count": 12,
+      "first_unparked_processing_tick": {
+        "index": 1,
+        "aclk": 35939,
+        "pc": 1396,
+        "stage": [
+          0,
+          4294901760
+        ]
+      },
+      "first_wrong_staging": {
+        "index": 0,
+        "expected": [
+          996409344,
+          4294901760
+        ],
+        "actual": [
+          0,
+          4294901760
+        ]
+      }
+    }
+  },
+  "mixer-1371-cold": {
+    "q": 1371,
+    "result": "REJECTED",
+    "deadline": {
+      "advancing_loop_edges_range": [
+        3915,
+        3916
+      ],
+      "branch_suffixes": [
+        {
+          "advancing_edges": 5,
+          "maximum_edges_from_branch_to_wait": 3916,
+          "minimum_edges_from_branch_to_wait": 3916,
+          "pc": 28,
+          "successor": 32
+        },
+        {
+          "advancing_edges": 4,
+          "maximum_edges_from_branch_to_wait": 3915,
+          "minimum_edges_from_branch_to_wait": 3915,
+          "pc": 28,
+          "successor": 32
+        }
+      ],
+      "cpu_back_at_wait_by": 3919,
+      "cpu_proof_sha256": "b4502999d7f7575a4fcc72a61af3c3c50501129d6ad9cac781644732ef1b8183",
+      "deadline_met": false,
+      "hardware_minimum_spacing": 1371,
+      "period": 1371,
+      "program_sha256": "775355bb5cbf880de605067e536d8b0ab52d09b7410edb7ff61fda422ff514ab",
+      "safe_cpu_period": 3920,
+      "scope": "Bound from registered-bus successor clocks. Boot entry, snapped pins and mapped logic are separate obligations.",
+      "sufficient_steady_period": 3920
+    },
+    "diagnostic": "Error: \"UNSUPPORTED: CPU returns by edge 3919; hardware spacing 1371; need Q >= 3920 under the proved bounds, configured 1371\"",
+    "official_trace": {
+      "q": 1371,
+      "input_count": 12,
+      "first_unparked_processing_tick": {
+        "index": 1,
+        "aclk": 35941,
+        "pc": 1400,
+        "stage": [
+          0,
+          4294901760
+        ]
+      },
+      "first_wrong_staging": {
+        "index": 0,
+        "expected": [
+          996409344,
+          4294901760
+        ],
+        "actual": [
+          0,
+          4294901760
+        ]
+      }
+    }
+  }
+}

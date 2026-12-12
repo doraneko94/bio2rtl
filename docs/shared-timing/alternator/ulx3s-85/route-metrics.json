@@ -1,0 +1,638 @@
+{
+  "resources": {
+    "TRELLIS_COMB": 732,
+    "TRELLIS_FF": 180,
+    "DP16KD": 0,
+    "MULT18X18D": 0
+  },
+  "fmax": {
+    "achieved": 99.9400405883789,
+    "constraint": 25
+  },
+  "critical_paths": [
+    {
+      "from": "posedge $glbnet$clk$TRELLIS_IO_IN",
+      "path": [
+        {
+          "delay": 0.5249999761581421,
+          "from": {
+            "cell": "pin7_TRELLIS_FF_DI_Q_TRELLIS_FF_DI_Q_TRELLIS_FF_DI_Q_LUT4_A_Z_CCU2C_S1_CIN_CCU2C_COUT_S0_LUT4_D_Z_TRELLIS_FF_DI_Q_TRELLIS_FF_Q_DI_LUT4_Z_C_CCU2C_S0_CIN_CCU2C_COUT_CIN_CCU2C_COUT_S0_LUT4_C_Z_TRELLIS_FF_DI",
+            "loc": [
+              4,
+              8
+            ],
+            "port": "Q"
+          },
+          "to": {
+            "cell": "pin7_TRELLIS_FF_DI_Q_TRELLIS_FF_DI_Q_TRELLIS_FF_DI_Q_LUT4_A_Z_CCU2C_S1_CIN_CCU2C_COUT_S0_LUT4_D_Z_TRELLIS_FF_DI_Q_TRELLIS_FF_Q_DI_LUT4_Z_C_CCU2C_S0_CIN_CCU2C_COUT_CIN_CCU2C_COUT_S0_LUT4_C_Z_TRELLIS_FF_DI",
+            "loc": [
+              4,
+              8
+            ],
+            "port": "Q"
+          },
+          "type": "clk-to-q"
+        },
+        {
+          "delay": 0.9269999861717224,
+          "from": {
+            "cell": "pin7_TRELLIS_FF_DI_Q_TRELLIS_FF_DI_Q_TRELLIS_FF_DI_Q_LUT4_A_Z_CCU2C_S1_CIN_CCU2C_COUT_S0_LUT4_D_Z_TRELLIS_FF_DI_Q_TRELLIS_FF_Q_DI_LUT4_Z_C_CCU2C_S0_CIN_CCU2C_COUT_CIN_CCU2C_COUT_S0_LUT4_C_Z_TRELLIS_FF_DI",
+            "loc": [
+              4,
+              8
+            ],
+            "port": "Q"
+          },
+          "net": "pin4_TRELLIS_FF_DI_Q_TRELLIS_FF_DI_Q_TRELLIS_FF_DI_Q_LUT4_Z_B_LUT4_B_C_LUT4_A_B[3]",
+          "sources": [
+            "/share/lattice/cells_map_trellis.v:108.23-108.24"
+          ],
+          "to": {
+            "cell": "pin4_TRELLIS_FF_DI_Q_TRELLIS_FF_DI_Q_TRELLIS_FF_DI_Q_LUT4_Z_B_LUT4_B_C_LUT4_A_B_LUT4_C_Z_LUT4_D_Z_LUT4_Z_B_PFUMX_C0_Z_LUT4_Z",
+            "loc": [
+              5,
+              8
+            ],
+            "port": "D"
+          },
+          "type": "routing"
+        },
+        {
+          "delay": 0.23600000143051147,
+          "from": {
+            "cell": "pin4_TRELLIS_FF_DI_Q_TRELLIS_FF_DI_Q_TRELLIS_FF_DI_Q_LUT4_Z_B_LUT4_B_C_LUT4_A_B_LUT4_C_Z_LUT4_D_Z_LUT4_Z_B_PFUMX_C0_Z_LUT4_Z",
+            "loc": [
+              5,
+              8
+            ],
+            "port": "D"
+          },
+          "to": {
+            "cell": "pin4_TRELLIS_FF_DI_Q_TRELLIS_FF_DI_Q_TRELLIS_FF_DI_Q_LUT4_Z_B_LUT4_B_C_LUT4_A_B_LUT4_C_Z_LUT4_D_Z_LUT4_Z_B_PFUMX_C0_Z_LUT4_Z",
+            "loc": [
+              5,
+              8
+            ],
+            "port": "F"
+          },
+          "type": "logic"
+        },
+        {
+          "delay": 0.9010000228881836,
+          "from": {
+            "cell": "pin4_TRELLIS_FF_DI_Q_TRELLIS_FF_DI_Q_TRELLIS_FF_DI_Q_LUT4_Z_B_LUT4_B_C_LUT4_A_B_LUT4_C_Z_LUT4_D_Z_LUT4_Z_B_PFUMX_C0_Z_LUT4_Z",
+            "loc": [
+              5,
+              8
+            ],
+            "port": "F"
+          },
+          "net": "pin4_TRELLIS_FF_DI_Q_TRELLIS_FF_DI_Q_TRELLIS_FF_DI_Q_LUT4_Z_B_LUT4_B_C_LUT4_A_B_LUT4_C_Z_LUT4_D_Z[0]",
+          "sources": [
+            "/share/lattice/cells_map_trellis.v:108.23-108.24"
+          ],
+          "to": {
+            "cell": "pin4_TRELLIS_FF_DI_Q_TRELLIS_FF_DI_Q_TRELLIS_FF_DI_Q_LUT4_Z_B_LUT4_B_C_LUT4_A_Z_LUT4_Z_2_B_LUT4_B_2_Z_LUT4_Z",
+            "loc": [
+              5,
+              9
+            ],
+            "port": "D"
+          },
+          "type": "routing"
+        },
+        {
+          "delay": 0.23600000143051147,
+          "from": {
+            "cell": "pin4_TRELLIS_FF_DI_Q_TRELLIS_FF_DI_Q_TRELLIS_FF_DI_Q_LUT4_Z_B_LUT4_B_C_LUT4_A_Z_LUT4_Z_2_B_LUT4_B_2_Z_LUT4_Z",
+            "loc": [
+              5,
+              9
+            ],
+            "port": "D"
+          },
+          "to": {
+            "cell": "pin4_TRELLIS_FF_DI_Q_TRELLIS_FF_DI_Q_TRELLIS_FF_DI_Q_LUT4_Z_B_LUT4_B_C_LUT4_A_Z_LUT4_Z_2_B_LUT4_B_2_Z_LUT4_Z",
+            "loc": [
+              5,
+              9
+            ],
+            "port": "F"
+          },
+          "type": "logic"
+        },
+        {
+          "delay": 1.059999942779541,
+          "from": {
+            "cell": "pin4_TRELLIS_FF_DI_Q_TRELLIS_FF_DI_Q_TRELLIS_FF_DI_Q_LUT4_Z_B_LUT4_B_C_LUT4_A_Z_LUT4_Z_2_B_LUT4_B_2_Z_LUT4_Z",
+            "loc": [
+              5,
+              9
+            ],
+            "port": "F"
+          },
+          "net": "pin4_TRELLIS_FF_DI_Q_TRELLIS_FF_DI_Q_TRELLIS_FF_DI_Q_LUT4_Z_B_LUT4_B_C_LUT4_A_Z_LUT4_Z_2_B_LUT4_B_2_Z[3]",
+          "sources": [
+            "/share/lattice/cells_map_trellis.v:108.23-108.24"
+          ],
+          "to": {
+            "cell": "pin4_TRELLIS_FF_DI_Q_TRELLIS_FF_DI_Q_TRELLIS_FF_DI_Q_LUT4_Z_B_LUT4_B_C_LUT4_A_Z_LUT4_Z_2_B_LUT4_B_Z_LUT4_Z_D_LUT4_Z_1",
+            "loc": [
+              4,
+              14
+            ],
+            "port": "D"
+          },
+          "type": "routing"
+        },
+        {
+          "delay": 0.23600000143051147,
+          "from": {
+            "cell": "pin4_TRELLIS_FF_DI_Q_TRELLIS_FF_DI_Q_TRELLIS_FF_DI_Q_LUT4_Z_B_LUT4_B_C_LUT4_A_Z_LUT4_Z_2_B_LUT4_B_Z_LUT4_Z_D_LUT4_Z_1",
+            "loc": [
+              4,
+              14
+            ],
+            "port": "D"
+          },
+          "to": {
+            "cell": "pin4_TRELLIS_FF_DI_Q_TRELLIS_FF_DI_Q_TRELLIS_FF_DI_Q_LUT4_Z_B_LUT4_B_C_LUT4_A_Z_LUT4_Z_2_B_LUT4_B_Z_LUT4_Z_D_LUT4_Z_1",
+            "loc": [
+              4,
+              14
+            ],
+            "port": "F"
+          },
+          "type": "logic"
+        },
+        {
+          "delay": 0.41999998688697815,
+          "from": {
+            "cell": "pin4_TRELLIS_FF_DI_Q_TRELLIS_FF_DI_Q_TRELLIS_FF_DI_Q_LUT4_Z_B_LUT4_B_C_LUT4_A_Z_LUT4_Z_2_B_LUT4_B_Z_LUT4_Z_D_LUT4_Z_1",
+            "loc": [
+              4,
+              14
+            ],
+            "port": "F"
+          },
+          "net": "pin4_TRELLIS_FF_DI_Q_TRELLIS_FF_DI_Q_TRELLIS_FF_DI_Q_LUT4_Z_B_LUT4_B_C_LUT4_A_Z_LUT4_Z_2_B_LUT4_B_Z_LUT4_Z_D[2]",
+          "sources": [
+            "/share/lattice/cells_map_trellis.v:108.23-108.24"
+          ],
+          "to": {
+            "cell": "pin4_TRELLIS_FF_DI_Q_TRELLIS_FF_DI_Q_TRELLIS_FF_DI_Q_LUT4_Z_B_LUT4_B_C_LUT4_A_Z_LUT4_Z_2_B_LUT4_B_Z_LUT4_Z",
+            "loc": [
+              4,
+              14
+            ],
+            "port": "D"
+          },
+          "type": "routing"
+        },
+        {
+          "delay": 0.23600000143051147,
+          "from": {
+            "cell": "pin4_TRELLIS_FF_DI_Q_TRELLIS_FF_DI_Q_TRELLIS_FF_DI_Q_LUT4_Z_B_LUT4_B_C_LUT4_A_Z_LUT4_Z_2_B_LUT4_B_Z_LUT4_Z",
+            "loc": [
+              4,
+              14
+            ],
+            "port": "D"
+          },
+          "to": {
+            "cell": "pin4_TRELLIS_FF_DI_Q_TRELLIS_FF_DI_Q_TRELLIS_FF_DI_Q_LUT4_Z_B_LUT4_B_C_LUT4_A_Z_LUT4_Z_2_B_LUT4_B_Z_LUT4_Z",
+            "loc": [
+              4,
+              14
+            ],
+            "port": "F"
+          },
+          "type": "logic"
+        },
+        {
+          "delay": 0.6140000224113464,
+          "from": {
+            "cell": "pin4_TRELLIS_FF_DI_Q_TRELLIS_FF_DI_Q_TRELLIS_FF_DI_Q_LUT4_Z_B_LUT4_B_C_LUT4_A_Z_LUT4_Z_2_B_LUT4_B_Z_LUT4_Z",
+            "loc": [
+              4,
+              14
+            ],
+            "port": "F"
+          },
+          "net": "pin4_TRELLIS_FF_DI_Q_TRELLIS_FF_DI_Q_TRELLIS_FF_DI_Q_LUT4_Z_B_LUT4_B_C_LUT4_A_Z_LUT4_Z_2_B_LUT4_B_Z[3]",
+          "sources": [
+            "/share/lattice/cells_map_trellis.v:108.23-108.24"
+          ],
+          "to": {
+            "cell": "pin4_TRELLIS_FF_DI_Q_TRELLIS_FF_DI_Q_TRELLIS_FF_DI_Q_LUT4_Z_B_LUT4_B_C_LUT4_C_Z_LUT4_C_D_LUT4_D_C_LUT4_D_Z_LUT4_D_Z_LUT4_Z_D_LUT4_D_Z_LUT4_Z",
+            "loc": [
+              4,
+              14
+            ],
+            "port": "D"
+          },
+          "type": "routing"
+        },
+        {
+          "delay": 0.23600000143051147,
+          "from": {
+            "cell": "pin4_TRELLIS_FF_DI_Q_TRELLIS_FF_DI_Q_TRELLIS_FF_DI_Q_LUT4_Z_B_LUT4_B_C_LUT4_C_Z_LUT4_C_D_LUT4_D_C_LUT4_D_Z_LUT4_D_Z_LUT4_Z_D_LUT4_D_Z_LUT4_Z",
+            "loc": [
+              4,
+              14
+            ],
+            "port": "D"
+          },
+          "to": {
+            "cell": "pin4_TRELLIS_FF_DI_Q_TRELLIS_FF_DI_Q_TRELLIS_FF_DI_Q_LUT4_Z_B_LUT4_B_C_LUT4_C_Z_LUT4_C_D_LUT4_D_C_LUT4_D_Z_LUT4_D_Z_LUT4_Z_D_LUT4_D_Z_LUT4_Z",
+            "loc": [
+              4,
+              14
+            ],
+            "port": "F"
+          },
+          "type": "logic"
+        },
+        {
+          "delay": 0.9610000252723694,
+          "from": {
+            "cell": "pin4_TRELLIS_FF_DI_Q_TRELLIS_FF_DI_Q_TRELLIS_FF_DI_Q_LUT4_Z_B_LUT4_B_C_LUT4_C_Z_LUT4_C_D_LUT4_D_C_LUT4_D_Z_LUT4_D_Z_LUT4_Z_D_LUT4_D_Z_LUT4_Z",
+            "loc": [
+              4,
+              14
+            ],
+            "port": "F"
+          },
+          "net": "pin4_TRELLIS_FF_DI_Q_TRELLIS_FF_DI_Q_TRELLIS_FF_DI_Q_LUT4_Z_B_LUT4_B_C_LUT4_C_Z_LUT4_C_D_LUT4_D_C_LUT4_D_Z_LUT4_D_Z_LUT4_Z_D_LUT4_D_Z[1]",
+          "sources": [
+            "/share/lattice/cells_map_trellis.v:108.23-108.24"
+          ],
+          "to": {
+            "cell": "pin4_TRELLIS_FF_DI_Q_TRELLIS_FF_DI_Q_TRELLIS_FF_DI_Q_LUT4_Z_B_LUT4_B_C_LUT4_C_Z_LUT4_C_Z_LUT4_Z",
+            "loc": [
+              9,
+              13
+            ],
+            "port": "D"
+          },
+          "type": "routing"
+        },
+        {
+          "delay": 0.23600000143051147,
+          "from": {
+            "cell": "pin4_TRELLIS_FF_DI_Q_TRELLIS_FF_DI_Q_TRELLIS_FF_DI_Q_LUT4_Z_B_LUT4_B_C_LUT4_C_Z_LUT4_C_Z_LUT4_Z",
+            "loc": [
+              9,
+              13
+            ],
+            "port": "D"
+          },
+          "to": {
+            "cell": "pin4_TRELLIS_FF_DI_Q_TRELLIS_FF_DI_Q_TRELLIS_FF_DI_Q_LUT4_Z_B_LUT4_B_C_LUT4_C_Z_LUT4_C_Z_LUT4_Z",
+            "loc": [
+              9,
+              13
+            ],
+            "port": "F"
+          },
+          "type": "logic"
+        },
+        {
+          "delay": 1.7660000324249268,
+          "from": {
+            "cell": "pin4_TRELLIS_FF_DI_Q_TRELLIS_FF_DI_Q_TRELLIS_FF_DI_Q_LUT4_Z_B_LUT4_B_C_LUT4_C_Z_LUT4_C_Z_LUT4_Z",
+            "loc": [
+              9,
+              13
+            ],
+            "port": "F"
+          },
+          "net": "pin4_TRELLIS_FF_DI_Q_TRELLIS_FF_DI_Q_TRELLIS_FF_DI_Q_LUT4_Z_B_LUT4_B_C_LUT4_C_Z_LUT4_C_Z[2]",
+          "sources": [
+            "/share/lattice/cells_map_trellis.v:108.23-108.24"
+          ],
+          "to": {
+            "cell": "pin16_$_TBUF__Y_A_TRELLIS_FF_Q_DI_TRELLIS_FF_Q_DI_LUT4_A",
+            "loc": [
+              11,
+              4
+            ],
+            "port": "C"
+          },
+          "type": "routing"
+        },
+        {
+          "delay": 0.23600000143051147,
+          "from": {
+            "cell": "pin16_$_TBUF__Y_A_TRELLIS_FF_Q_DI_TRELLIS_FF_Q_DI_LUT4_A",
+            "loc": [
+              11,
+              4
+            ],
+            "port": "C"
+          },
+          "to": {
+            "cell": "pin16_$_TBUF__Y_A_TRELLIS_FF_Q_DI_TRELLIS_FF_Q_DI_LUT4_A",
+            "loc": [
+              11,
+              4
+            ],
+            "port": "F"
+          },
+          "type": "logic"
+        },
+        {
+          "delay": 0.8140000104904175,
+          "from": {
+            "cell": "pin16_$_TBUF__Y_A_TRELLIS_FF_Q_DI_TRELLIS_FF_Q_DI_LUT4_A",
+            "loc": [
+              11,
+              4
+            ],
+            "port": "F"
+          },
+          "net": "pin16_$_TBUF__Y_A_TRELLIS_FF_Q_DI_TRELLIS_FF_Q_DI_LUT4_A_Z[3]",
+          "sources": [
+            "/share/lattice/cells_map_trellis.v:108.23-108.24"
+          ],
+          "to": {
+            "cell": "pin16_$_TBUF__Y_A_TRELLIS_FF_Q_DI_TRELLIS_FF_Q_DI_TRELLIS_FF_Q_DI_LUT4_Z",
+            "loc": [
+              11,
+              4
+            ],
+            "port": "D"
+          },
+          "type": "routing"
+        },
+        {
+          "delay": 0.23600000143051147,
+          "from": {
+            "cell": "pin16_$_TBUF__Y_A_TRELLIS_FF_Q_DI_TRELLIS_FF_Q_DI_TRELLIS_FF_Q_DI_LUT4_Z",
+            "loc": [
+              11,
+              4
+            ],
+            "port": "D"
+          },
+          "to": {
+            "cell": "pin16_$_TBUF__Y_A_TRELLIS_FF_Q_DI_TRELLIS_FF_Q_DI_TRELLIS_FF_Q_DI_LUT4_Z",
+            "loc": [
+              11,
+              4
+            ],
+            "port": "F"
+          },
+          "type": "logic"
+        },
+        {
+          "delay": 0.12999999523162842,
+          "from": {
+            "cell": "pin16_$_TBUF__Y_A_TRELLIS_FF_Q_DI_TRELLIS_FF_Q_DI_TRELLIS_FF_Q_DI_LUT4_Z",
+            "loc": [
+              11,
+              4
+            ],
+            "port": "F"
+          },
+          "net": "pin16_$_TBUF__Y_A_TRELLIS_FF_Q_DI_TRELLIS_FF_Q_DI_TRELLIS_FF_Q_DI",
+          "sources": [],
+          "to": {
+            "cell": "pin16_$_TBUF__Y_A_TRELLIS_FF_Q_DI_TRELLIS_FF_Q_DI_TRELLIS_FF_Q",
+            "loc": [
+              11,
+              4
+            ],
+            "port": "DI"
+          },
+          "type": "routing"
+        },
+        {
+          "delay": 0,
+          "from": {
+            "cell": "pin16_$_TBUF__Y_A_TRELLIS_FF_Q_DI_TRELLIS_FF_Q_DI_TRELLIS_FF_Q",
+            "loc": [
+              11,
+              4
+            ],
+            "port": "DI"
+          },
+          "to": {
+            "cell": "pin16_$_TBUF__Y_A_TRELLIS_FF_Q_DI_TRELLIS_FF_Q_DI_TRELLIS_FF_Q",
+            "loc": [
+              11,
+              4
+            ],
+            "port": "DI"
+          },
+          "type": "setup"
+        }
+      ],
+      "to": "posedge $glbnet$clk$TRELLIS_IO_IN"
+    },
+    {
+      "from": "<async>",
+      "path": [
+        {
+          "delay": 0,
+          "from": {
+            "cell": "reset$tr_io",
+            "loc": [
+              63,
+              0
+            ],
+            "port": "O"
+          },
+          "to": {
+            "cell": "reset$tr_io",
+            "loc": [
+              63,
+              0
+            ],
+            "port": "O"
+          },
+          "type": "source"
+        },
+        {
+          "delay": 2.4000000953674316,
+          "from": {
+            "cell": "reset$tr_io",
+            "loc": [
+              63,
+              0
+            ],
+            "port": "O"
+          },
+          "net": "reset$TRELLIS_IO_IN",
+          "sources": [
+            "top.sv:1.23-1.28"
+          ],
+          "to": {
+            "cell": "reset_TRELLIS_FF_LSR_1",
+            "loc": [
+              30,
+              2
+            ],
+            "port": "LSR"
+          },
+          "type": "routing"
+        },
+        {
+          "delay": 0.42399999499320984,
+          "from": {
+            "cell": "reset_TRELLIS_FF_LSR_1",
+            "loc": [
+              30,
+              2
+            ],
+            "port": "LSR"
+          },
+          "to": {
+            "cell": "reset_TRELLIS_FF_LSR_1",
+            "loc": [
+              30,
+              2
+            ],
+            "port": "LSR"
+          },
+          "type": "setup"
+        }
+      ],
+      "to": "posedge $glbnet$clk$TRELLIS_IO_IN"
+    },
+    {
+      "from": "posedge $glbnet$clk$TRELLIS_IO_IN",
+      "path": [
+        {
+          "delay": 0.5249999761581421,
+          "from": {
+            "cell": "reset_TRELLIS_FF_LSR",
+            "loc": [
+              30,
+              2
+            ],
+            "port": "Q"
+          },
+          "to": {
+            "cell": "reset_TRELLIS_FF_LSR",
+            "loc": [
+              30,
+              2
+            ],
+            "port": "Q"
+          },
+          "type": "clk-to-q"
+        },
+        {
+          "delay": 2.2160000801086426,
+          "from": {
+            "cell": "reset_TRELLIS_FF_LSR",
+            "loc": [
+              30,
+              2
+            ],
+            "port": "Q"
+          },
+          "net": "reset_TRELLIS_FF_LSR_Q[1]",
+          "sources": [
+            "/share/lattice/cells_map_trellis.v:108.23-108.24"
+          ],
+          "to": {
+            "cell": "pin16_$_TBUF__Y_E_LUT4_Z",
+            "loc": [
+              2,
+              3
+            ],
+            "port": "D"
+          },
+          "type": "routing"
+        },
+        {
+          "delay": 0.23600000143051147,
+          "from": {
+            "cell": "pin16_$_TBUF__Y_E_LUT4_Z",
+            "loc": [
+              2,
+              3
+            ],
+            "port": "D"
+          },
+          "to": {
+            "cell": "pin16_$_TBUF__Y_E_LUT4_Z",
+            "loc": [
+              2,
+              3
+            ],
+            "port": "F"
+          },
+          "type": "logic"
+        },
+        {
+          "delay": 7.831999778747559,
+          "from": {
+            "cell": "pin16_$_TBUF__Y_E_LUT4_Z",
+            "loc": [
+              2,
+              3
+            ],
+            "port": "F"
+          },
+          "net": "pin16_$_TBUF__Y_E",
+          "sources": [],
+          "to": {
+            "cell": "pin30$tr_io$invert_T",
+            "loc": [
+              124,
+              20
+            ],
+            "port": "A"
+          },
+          "type": "routing"
+        },
+        {
+          "delay": 0.23600000143051147,
+          "from": {
+            "cell": "pin30$tr_io$invert_T",
+            "loc": [
+              124,
+              20
+            ],
+            "port": "A"
+          },
+          "to": {
+            "cell": "pin30$tr_io$invert_T",
+            "loc": [
+              124,
+              20
+            ],
+            "port": "F"
+          },
+          "type": "logic"
+        },
+        {
+          "delay": 0.9269999861717224,
+          "from": {
+            "cell": "pin30$tr_io$invert_T",
+            "loc": [
+              124,
+              20
+            ],
+            "port": "F"
+          },
+          "net": "pin30$tr_io$invert_T$conn$Z",
+          "sources": [],
+          "to": {
+            "cell": "pin30$tr_io",
+            "loc": [
+              126,
+              20
+            ],
+            "port": "T"
+          },
+          "type": "routing"
+        }
+      ],
+      "to": "<async>"
+    }
+  ]
+}

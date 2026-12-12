@@ -1,0 +1,330 @@
+{
+  "advancing_loop_clocks_upper_bound": 44,
+  "area_um2": 4767935.26,
+  "back_at_wait_by_aclk_after_tick": 47,
+  "cells": 1276,
+  "commit_after_accept": 24,
+  "config_sha256": "49487c225dacb64063835e72b92fa955b4884b5174d3c3d83997f9b55745942f",
+  "cpu_proof_sha256": "79347598565671dc2e5b45232e55bdb62220f3b44471c4ef80fa7fed277402f0",
+  "deadline": {
+    "advancing_loop_edges_range": [
+      40,
+      44
+    ],
+    "branch_suffixes": [
+      {
+        "advancing_edges": 7,
+        "maximum_edges_from_branch_to_wait": 31,
+        "minimum_edges_from_branch_to_wait": 31,
+        "pc": 28,
+        "successor": 40
+      },
+      {
+        "advancing_edges": 4,
+        "maximum_edges_from_branch_to_wait": 28,
+        "minimum_edges_from_branch_to_wait": 28,
+        "pc": 28,
+        "successor": 32
+      },
+      {
+        "advancing_edges": 5,
+        "maximum_edges_from_branch_to_wait": 44,
+        "minimum_edges_from_branch_to_wait": 41,
+        "pc": 16,
+        "successor": 20
+      },
+      {
+        "advancing_edges": 4,
+        "maximum_edges_from_branch_to_wait": 43,
+        "minimum_edges_from_branch_to_wait": 40,
+        "pc": 16,
+        "successor": 20
+      }
+    ],
+    "cpu_back_at_wait_by": 47,
+    "cpu_proof_sha256": "79347598565671dc2e5b45232e55bdb62220f3b44471c4ef80fa7fed277402f0",
+    "deadline_met": true,
+    "hardware_minimum_spacing": 25,
+    "period": 512,
+    "program_sha256": "90378494bb2c21448d70d32508004fad1451fdcbc0a312efbee143bc28196bbc",
+    "safe_cpu_period": 48,
+    "scope": "Bound from registered-bus successor clocks. Boot entry, snapped pins and mapped logic are separate obligations.",
+    "sufficient_steady_period": 48
+  },
+  "induction": "The snapped input remains fixed through the only subsequent operand read. The releasing CPU edge occurs one ACLK after the tick. The closed instruction path executes exactly once, establishes its next image-derived words and pad bank and reaches the next x20 before the following tick. Parked RAM is closed under either dead-response parity, with no register or pad side effects. The next capture publishes the previous bank. Holding clock and configuration active repeats the relation for arbitrary input and any number of periods.",
+  "initial_relation": {
+    "boot_values": [
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      7,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      983040,
+      983040
+    ],
+    "live": [
+      8,
+      16,
+      17,
+      18
+    ],
+    "phase": "Immediately before a common Quantum capture, the active core is parked on the sole x20 strobe in its proved cutpoint path, its mask/GPR and staged/published pad words agree with the dedicated circuit, and its two synchronized samples agree. The byte-enable registered instruction RAM contains the verified image. Other cores quiet, core enabled, bank selected, reset and test overrides inactive, inversions off, input/output snap both select this core. Reachability from a particular boot needs separate evidence."
+  },
+  "io_schedule": {
+    "between_publications": "DATA and OE hold. At T the old staged bank is published while the next synchronized input is captured. Operand reads use this frozen word.",
+    "capture_rate_hz": {
+      "denominator": 512,
+      "numerator": 25000000
+    },
+    "data_publication_delay_in_snaps": 1,
+    "input_snap_edge": 0,
+    "input_to_publication_aclk": 514,
+    "oe_publication_delay_in_snaps": 1,
+    "period_aclk": 512,
+    "physical_aperture_ps": null,
+    "physical_timing": "UNKNOWN",
+    "pulse_visibility": "A pulse must cover an acquisition edge outside its aperture. Pulses strictly between consecutive acquisition edges can be missed. The ideal phase-independent width is greater than one period, plus actual aperture and clock uncertainty.",
+    "raw_input_edge_relative_to_snap_aclk": -2,
+    "reference_clock_hz": 25000000,
+    "released_core_edge_relative_to_snap_aclk": 1,
+    "reset": "Comparison starts at an aligned initialized boundary. Reset release alone does not establish the official divider phase or boot state.",
+    "route_fmax_hz": null,
+    "scope": "Core 0 input and output snap, two synchronous input stages, equal phase-aligned reference clocks, no inversion or host changes. Conditional on completing exactly one transfer before the next snap."
+  },
+  "levels": {
+    "L1": "PASS",
+    "L2": "PASS",
+    "L3": "PASS",
+    "L4": "UNKNOWN"
+  },
+  "load": "full-bank",
+  "loop_pc_count": 12,
+  "mode": "timing-equivalent",
+  "period": 512,
+  "physical_sha256": "b0c9b98fa077e67a847e73a44e95127ece595c7a9adce288a8adc75ba40b1052",
+  "physical_timing": "NOT_TESTED",
+  "pin_checker": "decoded transfers and independent pad scheduler",
+  "pin_proof_sha256": "361ad50d01ad5e8c3771442b23086b955b224f13845b22d439d68fea51ea1eb2",
+  "portable_rtl": {
+    "clock": "time_ref",
+    "path": "core.sv",
+    "top": "sampled_loop"
+  },
+  "portable_rtl_sha256": "c819fea717e21d421df76bd53a3f9dc5292dfc76c40455755d02851ef8aee655",
+  "program_sha256": "90378494bb2c21448d70d32508004fad1451fdcbc0a312efbee143bc28196bbc",
+  "register_write_strobes": {
+    "edges": [
+      {
+        "destination_register": 5,
+        "max_aclk": 2,
+        "min_aclk": 2,
+        "pc": 20,
+        "successor_pc": 24
+      },
+      {
+        "destination_register": 6,
+        "max_aclk": 6,
+        "min_aclk": 6,
+        "pc": 24,
+        "successor_pc": 28
+      },
+      {
+        "destination_register": 6,
+        "max_aclk": 17,
+        "min_aclk": 17,
+        "pc": 40,
+        "successor_pc": 44
+      },
+      {
+        "destination_register": 8,
+        "max_aclk": 21,
+        "min_aclk": 21,
+        "pc": 44,
+        "successor_pc": 48
+      },
+      {
+        "destination_register": 8,
+        "max_aclk": 14,
+        "min_aclk": 14,
+        "pc": 32,
+        "successor_pc": 36
+      },
+      {
+        "destination_register": 8,
+        "max_aclk": 25,
+        "min_aclk": 22,
+        "pc": 48,
+        "successor_pc": 52
+      },
+      {
+        "destination_register": 7,
+        "max_aclk": 29,
+        "min_aclk": 26,
+        "pc": 52,
+        "successor_pc": 56
+      },
+      {
+        "destination_register": 21,
+        "max_aclk": 33,
+        "min_aclk": 30,
+        "pc": 56,
+        "successor_pc": 60
+      }
+    ],
+    "origin": "Entry to the proved GPIO instruction cutpoint after release. Branch-specific exit delays, measured in advancing ACLK edges; extrema may overapproximate feasible data paths."
+  },
+  "shared_binding": {
+    "core_sha256": "bb43bb26a1a5a973b93709ad6d0efe80c8c456659ce630f28f86e0b398207047",
+    "minimum_spacing": 25,
+    "operand_groups": 22,
+    "operator_steps": 23,
+    "partitions": {
+      "routing": {
+        "clauses": 31872,
+        "peak_rss_kib": 26244,
+        "status": "PASS",
+        "variables": 12501,
+        "wall_seconds": 3.381
+      },
+      "transition": {
+        "clauses": 80813,
+        "peak_rss_kib": 42924,
+        "status": "PASS",
+        "variables": 31344,
+        "wall_seconds": 3.292
+      },
+      "unit-add": {
+        "clauses": 4,
+        "peak_rss_kib": 16128,
+        "status": "PASS",
+        "variables": 66,
+        "wall_seconds": 0.056
+      },
+      "unit-and": {
+        "clauses": 4,
+        "peak_rss_kib": 16000,
+        "status": "PASS",
+        "variables": 66,
+        "wall_seconds": 0.056
+      },
+      "unit-eq": {
+        "clauses": 4,
+        "peak_rss_kib": 16128,
+        "status": "PASS",
+        "variables": 66,
+        "wall_seconds": 0.062
+      },
+      "unit-select": {
+        "clauses": 4,
+        "peak_rss_kib": 16128,
+        "status": "PASS",
+        "variables": 98,
+        "wall_seconds": 0.066
+      },
+      "unit-shl": {
+        "clauses": 4,
+        "peak_rss_kib": 16128,
+        "status": "PASS",
+        "variables": 66,
+        "wall_seconds": 0.06
+      }
+    },
+    "reference_sha256": "155c7fdda73b3a1a28ac07840ad7f266d79b2786f6b41f74f44c51474124a2c6",
+    "scope": "Initialized sample transfer vs the emitted combinational cut RTL, any input words and reset at any clock; phase counter and strobe spacing compose the steps.",
+    "status": "PASS"
+  },
+  "shared_proof_inputs": {
+    "cut_reference_sha256": "155c7fdda73b3a1a28ac07840ad7f266d79b2786f6b41f74f44c51474124a2c6",
+    "gpio_write_proof_sha256": "e364b5fe2c615390c6e6d92a30cf523f9209ba2bdedf19b3e2b8a308872043bf",
+    "mapped_verilog_sha256": "abc1fc11e956666ccb624a33016acfdf945771229c6ade6389d831d6b689c594",
+    "pin_contract_sha256": "44e03df9391f5cbacb0043ee7d79bc3ddec5cc9a5d3707ca866769b3743fe5a2",
+    "schedule_sha256": "00191da82fad6a7c3ec3208064c89b2cbee5364b6d3491f0ebf4dbbd1be8bc2f",
+    "snap_proof_sha256": "19b801e6c74a4917e35f445be6956fec552c470a9ffc67ad8416c089cd4e5b4c",
+    "word_contract_sha256": "428c7c199da8afeffa0d2c6f58095b4ca6e5df655d6f1be0ad443eea15a9fa49"
+  },
+  "startup": {
+    "L4": "UNKNOWN",
+    "arbitrary_host_boot": "NOT_PROVED",
+    "conditional_prefix": "PASS",
+    "early_empty_snap_after_restart": 2,
+    "entry_contract": "R is the last effective divider reset edge. Stable integer divisor and snapped core-zero I/O. Published DATA and OE initially zero. Both staging banks must still be zero at R+2. At PC zero the pad staging and mask must have reset values; live GPRs are derived from the decoded boot transfer with arbitrary incoming register values. The loaded core runs from the proved PC-zero cutpoint without intervening stalls until the sole explicit wait, before R+Q+3. No other core or host pad writer. Two synchronized samples at the first functional snap come from the same pins.",
+    "first_processing_snap_after_restart": 515,
+    "latest_pc_zero_entry_after_divider_restart": 496,
+    "pc_zero_to_first_park_advancing_clocks_upper_bound": 18,
+    "reset_live_projection": {
+      "constant_after_prefix": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        7,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        983040,
+        983040
+      ],
+      "first_input": "arbitrary second synchronizer stage at the functional snap",
+      "live_slots": [
+        8,
+        16,
+        17,
+        18
+      ],
+      "other_gprs": "unconstrained at prefix entry",
+      "published_before_first_functional_snap": [
+        0,
+        0
+      ],
+      "staged_data_oe": [
+        0,
+        983040
+      ]
+    },
+    "reset_to_pc_zero": {
+      "arbitrary_response_reaches_first_pc_with_clean_prefix": "PASS",
+      "arbitrary_response_to_entry_cube": "FAIL",
+      "effective_reset": {
+        "idle_premise_satisfiable": true,
+        "scope": "Three consecutive common CPU and RAM clock edges with reset asserted, last pre-edge halt low. Idle after the third edge supplies the reset-to-PC-zero proof premise. Host configuration and unused-core isolation are separate.",
+        "three_consecutive_effective_resets_to_idle": "FAIL",
+        "three_with_last_hold_clear_to_idle": "PASS"
+      },
+      "fixed_flop_bits": 388,
+      "idle_response_to_entry_cube": "PASS",
+      "model_steps": 12,
+      "no_store_extends_over_frozen_core": "PASS: valid and every write strobe are positive-edge CPU flip-flop outputs. A state reached within the proved store-free execution remains store-free while its CPU clock is frozen, through the first resuming edge (pre-edge RAM observation). Further advancing execution on a replaced image needs separate proof.",
+      "pending_clear_dead_arbitrary_to_entry_cube": "PASS",
+      "readback_word_at_reset": {
+        "distinct_loaded_words": 17,
+        "eligible_values_nonempty": true,
+        "scope": "At the effective reset the registered RAM output has a value from the checked image. A completed read and no subsequent writes establish this for a full bank. The short bank also needs the last enabled read to be in its loaded prefix. No host-to-reset no-write or read-address restriction is assumed in the whole-system verdict.",
+        "to_entry_cube": "FAIL"
+      },
+      "scope": "Initial CPU flops, RAM output and response bits free before a clocked reset; advancing common clock and retained ROM. Checks PC zero and exactly one stack initialization before first instruction, no trap, store, external request or FIFO/event strobe on this prefix. Fixed Q bits are compared to the independently closed invariant. A cube mismatch is not a whole-circuit pin counterexample.",
+      "two_reset_edges_arbitrary_response_to_entry_cube": "FAIL"
+    }
+  },
+  "status": "PASS"
+}
