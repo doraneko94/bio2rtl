@@ -2012,3 +2012,7 @@ Four independent programs freeze edge and level counters, periodic output with t
 The MCU screen now reuses the bound word roots to estimate residual CPU, FIFO and MMIO service. Fixed package routes cover timer capture with DMA, a PIO RX mailbox, and capture concurrent with static PWM. The I²C target comparison covers the routed ATtiny402 and screens the byte-handler body at each example bus rate. Resource and GPIO ownership, shared timer settings and deadline failures have targeted tests. All 158 Rust tests, format and Clippy checks passed. Implementation estimates require validation on hardware. See [MCU peripheral selection](mcu-resources/README.md).
 
 The final 44 offline reports offered an MCU for 40 inputs, including 36 with a routed multi-unit design and 12 newly offered ATtiny402 designs. Four source entry conditions remain unresolved. Four additional blind images passed 176 official samples each and their initialized graph proofs. The source transfer, discrete selection, FPGA, TR-1um and shared timing contracts retained their regression results. The next measurement for the counter/capture and PWM routes is firmware handoff latency on hardware. [Results, operating conditions and receipts](mcu-resources/evaluation.md)
+
+### 複数GPIO取得の事前固定
+
+基準 47c7151 で同一スナップ、条件付き直列読取り、連続する異なるスナップ、双方向応答待ちの4本を固定した。tests/timing/multiple_gpio に仕様、独立参照、32サンプルの刺激・期待バンク値、機械語を保存した。公式リンク後検査は4本とも残件0。次工程は退役区間と端子公開の検証。
