@@ -23,9 +23,7 @@ pub(super) fn configuration(
         })
     };
     let mut design = allocation::Design::default();
-    let method;
-    let conditions;
-    match &transfer {
+    let (method, conditions) = match &transfer {
         Transfer::Serial {
             width,
             serial,
@@ -85,8 +83,10 @@ pub(super) fn configuration(
                 "parallel snapshot and zero-filled serial readout",
                 w,
             );
-            method = "Buffered shift with independent serial readout";
-            conditions = "Train with one full word of serial zeros, then store and load. Present stable serial data before receive. Separate store from receive and the parallel-load window. Release load with read clock low. Observe the high stage before each rising read clock. Receive and read may shift together. Hold each input level across a BIO sample and observe after publication.";
+            (
+                "Buffered shift with independent serial readout",
+                "Train with one full word of serial zeros, then store and load. Present stable serial data before receive. Separate store from receive and the parallel-load window. Release load with read clock low. Observe the high stage before each rising read clock. Receive and read may shift together. Hold each input level across a BIO sample and observe after publication.",
+            )
         }
         Transfer::Carry {
             operand,
@@ -198,20 +198,22 @@ pub(super) fn configuration(
                 lanes(flag, &mut w, "Q_n", &[], "NC")?;
                 place(&mut design, flag, "registered carry output", w);
             }
-            method = if select {
-                "Saturating feedback adder"
-            } else {
-                "Feedback adder with registered carry"
-            };
-            conditions = "Assert active-low clear with tick low and hold across a sample. Release clear away from tick. Keep the parallel operand stable across the physical edge and BIO acquisition. Allow clock-to-Q, all carry stages, selection and register setup before the next tick. Meet hold and clear recovery; observe after BIO publication.";
+            (
+                if select {
+                    "Saturating feedback adder"
+                } else {
+                    "Feedback adder with registered carry"
+                },
+                "Assert active-low clear with tick low and hold across a sample. Release clear away from tick. Keep the parallel operand stable across the physical edge and BIO acquisition. Allow clock-to-Q, all carry stages, selection and register setup before the next tick. Meet hold and clear recovery; observe after BIO publication.",
+            )
         }
-    }
+    };
     let mut cfg = settled(
         design,
         clock,
         method,
         "All enabled GPIO data and OE at settled event observations",
-        json!(conditions),
+        json!([conditions]),
     );
     cfg["transfer"] = json!(transfer);
     Some(cfg)

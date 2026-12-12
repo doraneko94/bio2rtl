@@ -138,15 +138,15 @@ fn arithmetic(s: &mut Sample, c: &Circuits, triggers: &[Trigger<'_>]) -> Option<
                                 continue;
                             }
                             let update = s.bdd.mux(edge, carry, s.current[flag][0]);
-                            if s.bdd.and(run, update) == s.next[flag][0] {
-                                if let Some(p) = pads(s, &[s.next[flag][0]]) {
-                                    return Some(Transfer::Carry {
-                                        operand,
-                                        tick,
-                                        clear_n,
-                                        output: p[0],
-                                    });
-                                }
+                            if s.bdd.and(run, update) == s.next[flag][0]
+                                && let Some(p) = pads(s, &[s.next[flag][0]])
+                            {
+                                return Some(Transfer::Carry {
+                                    operand,
+                                    tick,
+                                    clear_n,
+                                    output: p[0],
+                                });
                             }
                         }
                     }
@@ -238,6 +238,113 @@ pub(super) fn recognize(s: &mut Sample, c: &Circuits, t: &[Trigger<'_>]) -> Opti
 }
 
 impl Transfer {
+    /// Netlist of the checked stage equations. Port names refer to old-state
+    /// outputs and next-state inputs at a single sample boundary.
+    fn network(&self) -> Value {
+        let mut nodes = BTreeMap::new();
+        let mut links = Vec::new();
+        let mut node = |id: &str, kind: &str, width: usize, control: String| {
+            nodes.insert(
+                id.to_owned(),
+                json!({"kind":kind,"width":width,"spec":control}),
+            );
+        };
+        let mut connect = |from: &str,
+                           output: &str,
+                           to: &str,
+                           input: &str,
+                           width: usize,
+                           role: &str| {
+            links.push(json!({"from":from,"output":output,"to":to,"input":input,"width":width,"role":role}));
+        };
+        let gpio = |pins: &[usize]| {
+            pins.iter()
+                .map(|p| format!("GPIO{p}"))
+                .collect::<Vec<_>>()
+                .join(", ")
+        };
+        match self {
+            Self::Carry {
+                operand,
+                tick,
+                clear_n,
+                ..
+            }
+            | Self::Clamp {
+                operand,
+                tick,
+                clear_n,
+                ..
+            } => {
+                let w = operand.len();
+                let clock = format!("GPIO{tick} rising, GPIO{clear_n} clear low");
+                node("Operand", "parallel input", w, gpio(operand));
+                node(
+                    "Sum",
+                    "unsigned addition",
+                    w + 1,
+                    "carry and low result".into(),
+                );
+                node("State", "feedback register", w, clock.clone());
+                connect("Operand", "value", "Sum", "B", w, "data");
+                connect("State", "Q", "Sum", "A", w, "old_state");
+                if let Self::Carry { output, .. } = self {
+                    node("Carry", "carry register", 1, clock);
+                    node("Output", "GPIO output", 1, gpio(&[*output]));
+                    connect("Sum", "low", "State", "D", w, "data");
+                    connect("Sum", "carry", "Carry", "D", 1, "data");
+                    connect("Carry", "Q", "Output", "DATA", 1, "output");
+                } else if let Self::Clamp { outputs, .. } = self {
+                    node(
+                        "Limit",
+                        "saturation selector",
+                        w,
+                        "carry selects all ones".into(),
+                    );
+                    node("Output", "GPIO output", w, gpio(outputs));
+                    connect("Sum", "low", "Limit", "sum", w, "data");
+                    connect("Sum", "carry", "Limit", "select", 1, "control");
+                    connect("Limit", "result", "State", "D", w, "data");
+                    connect("State", "Q", "Output", "DATA", w, "output");
+                }
+            }
+            Self::Serial {
+                width,
+                serial,
+                shift,
+                store,
+                load_n,
+                read,
+                output,
+            } => {
+                node("Input", "serial data", 1, gpio(&[*serial]));
+                node(
+                    "Receive",
+                    "receive shift register",
+                    *width,
+                    format!("GPIO{shift} rising"),
+                );
+                node(
+                    "Store",
+                    "parallel storage",
+                    *width,
+                    format!("GPIO{store} rising"),
+                );
+                node(
+                    "Transmit",
+                    "parallel load and shift",
+                    *width,
+                    format!("GPIO{load_n} load low, GPIO{read} rising"),
+                );
+                node("Output", "serial output", 1, gpio(&[*output]));
+                connect("Input", "bit", "Receive", "serial", 1, "data");
+                connect("Receive", "Q", "Store", "D", *width, "old_state");
+                connect("Store", "Q", "Transmit", "parallel", *width, "old_state");
+                connect("Transmit", "MSB", "Output", "DATA", 1, "output");
+            }
+        }
+        json!({"nodes":nodes,"connections":links})
+    }
     pub(super) fn record(&self, graph: &mut FunctionGraph, covered: &mut BTreeSet<u8>) {
         let (kind, width, clk, pins, stages) = match self {
             Self::Carry {
@@ -298,5 +405,6 @@ impl Transfer {
         graph.add(Feature{kind,width,input:Some(clk as u8),edge:"rising".into(),initial:"initialized sample boundary".into(),history:None,outputs,
             evidence:json!({"connected_word_transfer":self,"stages":stages,"proof":"BDD identity for all modeled old words and sampled inputs, constant OE and zero seed; physical sampling and initial training are conditional"})});
         graph.evidence["connected_word_transfer"] = json!(self);
+        graph.evidence["connected_stages"] = self.network();
     }
 }

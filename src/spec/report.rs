@@ -131,7 +131,7 @@ fn diagram(view: &Value, ids: &[&str], ports: &Ports, title: &str) -> String {
         let h = 84.max(20 * (left.len().max(right.len()) + 1));
         let _ = write!(
             svg,
-            "<g data-node=\"{}\"><rect x=\"355\" y=\"{y}\" width=\"330\" height=\"{h}\" rx=\"7\" fill=\"#edf4f2\" stroke=\"#63877d\"/><text x=\"371\" y=\"{}\" font-size=\"12\">{}</text><text x=\"371\" y=\"{}\" font-weight=\"bold\">{}</text>",
+            "<g data-node=\"{}\"><rect x=\"355\" y=\"{y}\" width=\"330\" height=\"{h}\" rx=\"1\" fill=\"white\" stroke=\"#555\"/><text x=\"371\" y=\"{}\" font-size=\"12\">{}</text><text x=\"371\" y=\"{}\" font-weight=\"bold\">{}</text>",
             esc(id),
             y + 18,
             esc(id),
@@ -151,10 +151,10 @@ fn diagram(view: &Value, ids: &[&str], ports: &Ports, title: &str) -> String {
                 let py = y + 17 + i * 20;
                 let role = label(&e["role"]);
                 let (color, dash) = match role.as_str() {
-                    "event" | "sample_clock" => ("#85550c", "5 2"),
-                    "initialization" | "sync_clear" => ("#9d3547", "2 2"),
-                    "data" | "output" | "old_state" | "prior_publication" => ("#176858", "none"),
-                    _ => ("#38558d", "4 2"),
+                    "event" | "sample_clock" => ("#222", "5 2"),
+                    "initialization" | "sync_clear" => ("#222", "2 2"),
+                    "data" | "output" | "old_state" | "prior_publication" => ("#222", "none"),
+                    _ => ("#222", "4 2"),
                 };
                 let (x1, x2, tx) = if incoming {
                     (284, 355, 12)
@@ -177,7 +177,7 @@ fn diagram(view: &Value, ids: &[&str], ports: &Ports, title: &str) -> String {
         y += h + 14;
     }
     format!(
-        "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 1060 {y}\" width=\"1060\" height=\"{y}\" role=\"img\" font-family=\"system-ui,sans-serif\" fill=\"#183c36\"><title>{}</title><rect width=\"100%\" height=\"100%\" fill=\"white\"/><text x=\"12\" y=\"23\" font-size=\"17\" font-weight=\"bold\">{}</text><text x=\"12\" y=\"42\" font-size=\"12\">Source port</text><text x=\"370\" y=\"42\" font-size=\"12\">Circuit instance</text><text x=\"760\" y=\"42\" font-size=\"12\">Destination port</text>{svg}</svg>",
+        "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 1060 {y}\" width=\"1060\" height=\"{y}\" role=\"img\" font-family=\"system-ui,sans-serif\" fill=\"#222\"><title>{}</title><rect width=\"100%\" height=\"100%\" fill=\"white\"/><text x=\"12\" y=\"23\" font-size=\"17\" font-weight=\"bold\">{}</text><text x=\"12\" y=\"42\" font-size=\"12\">Source port</text><text x=\"370\" y=\"42\" font-size=\"12\">Circuit instance</text><text x=\"760\" y=\"42\" font-size=\"12\">Destination port</text>{svg}</svg>",
         esc(title),
         esc(title)
     )
@@ -225,8 +225,17 @@ fn connected_diagram(view: &Value) -> Option<String> {
     }
     let (width, height) = (300 * level + 70, base + 25 + edges.len() * 7);
     let mut svg = format!(
-        "<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 {width} {height}' width='{width}' height='{height}' role='img' font-family='system-ui,sans-serif'><title>Functional circuit and directed signal nets</title><defs><marker id='wire-arrow' viewBox='0 0 8 8' refX='7' refY='4' markerWidth='6' markerHeight='6' orient='auto'><path d='M0 0L8 4L0 8' fill='#365b60'/></marker></defs><rect width='100%' height='100%' fill='white'/><text x='24' y='24' font-size='14'>Solid: data and outputs · Dashed: events and guards · Dotted: initialization</text>"
+        "<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 {width} {height}' width='{width}' height='{height}' role='img' font-family='system-ui,sans-serif'><title>Functional circuit and directed signal nets</title><defs><marker id='wire-arrow' viewBox='0 0 8 8' refX='7' refY='4' markerWidth='6' markerHeight='6' orient='auto'><path d='M0 0L8 4L0 8' fill='#222'/></marker></defs><rect width='100%' height='100%' fill='white'/><text x='24' y='24' font-size='14'>Solid: data and outputs · Dashed: events and guards · Dotted: initialization</text>"
     );
+    // A word sum and its carry are different ports even when both leave the same symbol.
+    let mut ports = BTreeMap::<&str, BTreeMap<&str, usize>>::new();
+    for edge in &edges {
+        *ports
+            .entry(edge["from"].as_str()?)
+            .or_default()
+            .entry(edge["output"].as_str().unwrap_or("Q"))
+            .or_default() += 1;
+    }
     let mut sinks = BTreeMap::<&str, usize>::new();
     for (i, e) in edges.iter().enumerate() {
         let (src, dst) = (e["from"].as_str()?, e["to"].as_str()?);
@@ -234,20 +243,33 @@ fn connected_diagram(view: &Value) -> Option<String> {
         let (end, ey) = positions[dst];
         let count = edges.iter().filter(|e| e["to"] == dst).count();
         let slot = sinks.entry(dst).or_default();
-        let (x, y, ey) = (x + 198, y + 44, ey + 10 + 68 * (*slot + 1) / (count + 1));
+        let outputs = &ports[src];
+        let port = e["output"].as_str().unwrap_or("Q");
+        let output_slot = outputs.keys().position(|&v| v == port)?;
+        let (x, y, ey) = (
+            x + 198,
+            y + 10 + 68 * (output_slot + 1) / (outputs.len() + 1),
+            ey + 10 + 68 * (*slot + 1) / (count + 1),
+        );
+        if outputs[port] > 1 {
+            write!(svg, "<circle cx='{}' cy='{y}' r='2' fill='#222'/>", x + 4).ok()?;
+        }
         *slot += 1;
         let d = if x < end && end - x <= 300 {
-            format!("M{x} {y}C{} {y} {} {ey} {end} {ey}", x + 48, end - 48)
+            format!(
+                "M{x} {y}H{}V{ey}H{end}",
+                x + 15 + (i * 7 % 65).min((end - x) / 2)
+            )
         } else {
             let track = base + 7 * i;
             format!("M{x} {y}h14V{track}H{}V{ey}H{end}", end - 14)
         };
         let (color, dash) = match e["role"].as_str()? {
             "data" | "output" | "old_state" | "prior_publication" | "gpio_input" => {
-                ("#1a7163", "none")
+                ("#222", "none")
             }
-            "initialization" | "sync_clear" => ("#a03945", "2 2"),
-            _ => ("#375989", "5 3"),
+            "initialization" | "sync_clear" => ("#222", "2 2"),
+            _ => ("#222", "5 3"),
         };
         write!(svg,"<path class='signal' data-source='{}' data-target='{}' d='{d}' fill='none' stroke='{color}' stroke-dasharray='{dash}' marker-end='url(#wire-arrow)'><title>{}</title></path>", esc(src),esc(dst),wire_title(e)).ok()?;
     }
@@ -255,7 +277,7 @@ fn connected_diagram(view: &Value) -> Option<String> {
         let n = &nodes[id];
         let kind = label(&n["kind"]).replace('_', " ");
         let details = format!("{}b · {}", label(&n["width"]), params(n));
-        write!(svg,"<g data-node='{}'><title>{} · {}</title><rect x='{x}' y='{y}' width='198' height='88' rx='7' fill='#edf4f2' stroke='#557e76'/><text x='{}' y='{}' font-size='13'>{}</text><text x='{}' y='{}' font-weight='bold' font-size='15'>{}</text><text x='{}' y='{}' font-size='11'>{}</text></g>",esc(id),esc(&kind),esc(&details),x+9,y+19,esc(id),x+9,y+43,short(&kind,24),x+9,y+67,short(&details,31)).ok()?;
+        write!(svg,"<g data-node='{}'><title>{} · {}</title><rect x='{x}' y='{y}' width='198' height='88' rx='1' fill='white' stroke='#555'/><text x='{}' y='{}' font-size='13'>{}</text><text x='{}' y='{}' font-weight='bold' font-size='15'>{}</text><text x='{}' y='{}' font-size='11'>{}</text></g>",esc(id),esc(&kind),esc(&details),x+9,y+19,esc(id),x+9,y+43,short(&kind,24),x+9,y+67,short(&details,31)).ok()?;
     }
     svg.push_str("</svg>");
     Some(svg)
@@ -272,7 +294,7 @@ fn package_diagram<'a>(nets: impl IntoIterator<Item = (&'a String, &'a Value)>) 
         let last = y + 18 * (names.len() - 1);
         let _ = write!(
             body,
-            "<text x='6' y='{y}'>{}</text><path d='M315 {}H375V{}' fill='none' stroke='#436b64'/>",
+            "<text x='6' y='{y}'>{}</text><path d='M315 {}H375V{}' fill='none' stroke='#222'/>",
             esc(net),
             y - 4,
             last - 4
@@ -280,7 +302,7 @@ fn package_diagram<'a>(nets: impl IntoIterator<Item = (&'a String, &'a Value)>) 
         for pin in names {
             let _ = write!(
                 body,
-                "<path d='M375 {}h30' stroke='#436b64'/><text x='412' y='{y}'>{}</text>",
+                "<path d='M375 {}h30' stroke='#222'/><text x='412' y='{y}'>{}</text>",
                 y - 4,
                 esc(&pin)
             );
@@ -405,7 +427,7 @@ fn event_diagram(net: &Value, pads: &Value) -> Option<String> {
             "G_DATA" => " → pad data",
             _ => "",
         };
-        write!(svg,"<g><title>{} enables [{}], data words [{}]; default holds Q</title><path d='M187 {y}h85 M470 {y}h108' fill='none' stroke='#278376'/><text x='12' y='{y}'>g: {}</text><text x='314' y='{y}'>d: {}</text><text x='600' y='{y}'>{} [{}] · {kind}{publication}</text></g>",esc(id), all_en,all_d,if en.is_empty(){"hold"}else{&en},d,esc(id),state["width"]).ok()?;
+        write!(svg,"<g><title>{} enables [{}], data words [{}]; default holds Q</title><path d='M187 {y}h85 M470 {y}h108' fill='none' stroke='#222'/><text x='12' y='{y}'>g: {}</text><text x='314' y='{y}'>d: {}</text><text x='600' y='{y}'>{} [{}] · {kind}{publication}</text></g>",esc(id), all_en,all_d,if en.is_empty(){"hold"}else{&en},d,esc(id),state["width"]).ok()?;
     }
     let mut y = 96 + 38 * registers.len();
     write!(
@@ -472,10 +494,31 @@ pub(super) fn write(dir: &Path, mut r: Value, inline: Option<&Path>) -> Result<S
     let view = &a[a["default_view"].as_str().unwrap()];
     let ids = focus(view);
     let ports = Ports::new(view);
-    let mut html = String::from(
-        "<!doctype html><html lang=en><meta charset=utf-8><meta name=viewport content='width=device-width,initial-scale=1'><title>BIO functional architecture</title><style>body{font:16px/1.45 system-ui;color:#193d38;max-width:76rem;padding:1.5rem;margin:auto}h2{border-top:2px solid #567870;padding-top:1rem}table{border-collapse:collapse;width:100%}td,th{border-bottom:1px solid #d1deda;padding:.4rem;text-align:left;vertical-align:top}th{background:#eef4f1}svg{max-width:100%;height:auto}pre{font:12px/1.4 monospace;white-space:pre-wrap;overflow-wrap:anywhere}details{margin:.4rem 0}summary{cursor:pointer}main{min-width:0}</style><main><h1>BIO functional architecture</h1><h2>Functional architecture</h2>",
+    let mut html = format!(
+        "<!doctype html><html lang=en><meta charset=utf-8><meta name=viewport content='width=device-width,initial-scale=1'><title>BIO functional architecture</title><style>{}</style><main><h1>BIO functional architecture</h1><p>{} bytes · Machine SHA-256 <code>{}</code></p>",
+        include_str!("../deploy/report.css"),
+        r["bio_image_bytes"],
+        esc(&label(&r["machine_sha256"]))
     );
-    let connected = connected_diagram(view);
+    for (id, f) in r["functions"]["features"].as_object().into_iter().flatten() {
+        write!(
+            html,
+            "<p><b>{}</b> · {} · {} bits</p>",
+            esc(id),
+            esc(&label(&f["kind"]).replace('_', " ")),
+            esc(&label(&f["width"]))
+        )?;
+        if let Some(stages) = f["evidence"]["stages"].as_array() {
+            write!(html, "<ol>")?;
+            for stage in stages {
+                write!(html, "<li>{}</li>", esc(&label(stage)))?;
+            }
+            html.push_str("</ol>");
+        }
+    }
+    html.push_str("<h2>Functional architecture</h2>");
+    let connected = connected_diagram(&r["functions"]["evidence"]["connected_stages"])
+        .or_else(|| connected_diagram(view));
     let show_whole = connected.is_some() || ids.len() <= 16;
     let drawing =
         connected.unwrap_or_else(|| diagram(view, &ids, &ports, "Functional signal connections"));
@@ -512,6 +555,7 @@ pub(super) fn write(dir: &Path, mut r: Value, inline: Option<&Path>) -> Result<S
             );
         }
     }
+    let functional_drawing = drawing.clone();
     let screen = &r["semiconductor_selection"];
     if let Some((width, height)) = dimensions(&drawing) {
         let mut lines = vec![format!(
@@ -646,7 +690,10 @@ pub(super) fn write(dir: &Path, mut r: Value, inline: Option<&Path>) -> Result<S
         esc(&label(&a["semantic_model"]))
     )?;
     if show_whole {
-        html.push_str(&drawing);
+        write!(
+            html,
+            "<div class='functional-figure'>{functional_drawing}</div>"
+        )?;
     } else {
         for chunk in ids.chunks(12) {
             write!(
@@ -658,8 +705,9 @@ pub(super) fn write(dir: &Path, mut r: Value, inline: Option<&Path>) -> Result<S
             )?;
         }
     }
+    let mut detail = String::new();
     if let Some(net) = a.get("functional_netlist").filter(|v| v.is_object()) {
-        html.push_str("<details><summary>Executable functional circuit · direct port connections</summary><p>The overview can omit intermediate operators. This circuit connects library equations and residual operators to the simultaneous register bank and GPIO publication ports.</p>");
+        detail.push_str("<details><summary>Executable functional circuit · direct port connections</summary><p>The overview can omit intermediate operators. This circuit connects library equations and residual operators to the simultaneous register bank and GPIO publication ports.</p>");
         let ports = Ports::new(net);
         let ids = net["nodes"]
             .as_object()
@@ -668,18 +716,18 @@ pub(super) fn write(dir: &Path, mut r: Value, inline: Option<&Path>) -> Result<S
             .map(String::as_str)
             .collect::<Vec<_>>();
         if let Some(svg) = connected_diagram(net) {
-            html.push_str(&svg)
+            detail.push_str(&svg)
         } else {
             for chunk in ids.chunks(12) {
-                html.push_str(&diagram(net, chunk, &ports, "Direct functional cell ports"));
+                detail.push_str(&diagram(net, chunk, &ports, "Direct functional cell ports"));
             }
         }
-        html.push_str("</details>");
+        detail.push_str("</details>");
     }
     for (id, expansion) in a["event_expansions"].as_object().into_iter().flatten() {
         if let Some(svg) = connected_diagram(expansion) {
             write!(
-                html,
+                detail,
                 "<details><summary>Expand {} · event recurrence</summary>{svg}</details>",
                 esc(id)
             )?;
@@ -689,7 +737,7 @@ pub(super) fn write(dir: &Path, mut r: Value, inline: Option<&Path>) -> Result<S
         let bp = Ports::new(block);
         for chunk in focus(block).chunks(12) {
             write!(
-                html,
+                detail,
                 "<details><summary>Expand state and control · {} … {}</summary>{}</details>",
                 esc(chunk[0]),
                 esc(chunk[chunk.len() - 1]),
@@ -698,17 +746,17 @@ pub(super) fn write(dir: &Path, mut r: Value, inline: Option<&Path>) -> Result<S
         }
     }
     write!(
-        html,
+        detail,
         "<h2>Functional requirements</h2><p>Each ID identifies one instance in its view. Counts at different levels overlap. Circuit timebase and publication order:</p><pre>{}</pre>",
         data(&a["sample_contract"])
     )?;
     let reductions = &r["functions"]["evidence"]["word_transfer"]["proved_width_reductions"];
     if reductions.as_array().is_some_and(|a| !a.is_empty()) {
-        html.push_str("<h3>Inductive storage bounds</h3><table><tr><th>State word</th><th>Original possible bits</th><th>Certified range</th><th>Storage width</th></tr>");
+        detail.push_str("<h3>Inductive storage bounds</h3><table><tr><th>State word</th><th>Original possible bits</th><th>Certified range</th><th>Storage width</th></tr>");
         for row in rows(reductions) {
             let width = |v: &Value| 64 - v.as_u64().unwrap_or(0).leading_zeros();
             write!(
-                html,
+                detail,
                 "<tr><td>x{}</td><td>{}</td><td>{}–{}</td><td>{} bits</td></tr>",
                 row["word"],
                 width(&row["before_possible"]),
@@ -717,23 +765,31 @@ pub(super) fn write(dir: &Path, mut r: Value, inline: Option<&Path>) -> Result<S
                 width(&row["possible"])
             )?;
         }
-        html.push_str("</table>");
+        detail.push_str("</table>");
     }
     if a["machine_boundary"]["retirement_events"].is_object() {
         write!(
-            html,
+            detail,
             "<details><summary>Instruction retirement and pad publication</summary><pre>{}</pre></details>",
             data(&a["machine_boundary"]["retirement_events"])
         )?;
     }
-    requirements(&mut html, &a["block_groups"], "Grouped block inventory")?;
-    requirements(&mut html, over, "Recognized functions and external signals")?;
-    requirements(&mut html, block, "Functional blocks")?;
-    html.push_str("<details><summary>Detailed word operations and state feedback</summary>");
-    requirements(&mut html, &a["logic"], "Logic, operands and state feedback")?;
-    html.push_str("</details>");
+    requirements(&mut detail, &a["block_groups"], "Grouped block inventory")?;
+    requirements(
+        &mut detail,
+        over,
+        "Recognized functions and external signals",
+    )?;
+    requirements(&mut detail, block, "Functional blocks")?;
+    detail.push_str("<details><summary>Detailed word operations and state feedback</summary>");
+    requirements(
+        &mut detail,
+        &a["logic"],
+        "Logic, operands and state feedback",
+    )?;
+    detail.push_str("</details>");
     write!(
-        html,
+        detail,
         "<details><summary>Subgraph membership and alternatives</summary><pre>{}\n{}</pre></details>",
         data(&a["groups"]),
         data(&a["feature_state_members"])
@@ -797,7 +853,7 @@ pub(super) fn write(dir: &Path, mut r: Value, inline: Option<&Path>) -> Result<S
     {
         write!(
             html,
-            "<details open><summary>{} · operating conditions</summary><ul>",
+            "<details><summary>{} · operating conditions</summary><ul>",
             esc(&parts(item))
         )?;
         for condition in rows(&item["operating_conditions"]).filter_map(Value::as_str) {
@@ -815,7 +871,7 @@ pub(super) fn write(dir: &Path, mut r: Value, inline: Option<&Path>) -> Result<S
     for item in rows(&selection["functional_substitutions"]) {
         write!(
             html,
-            "<details open><summary>{} · {} · {} package(s)</summary><pre>{}</pre></details>",
+            "<details><summary>{} · {} · {} package(s)</summary><pre>{}</pre></details>",
             esc(&label(&item["part"])),
             esc(&label(&item["classification"])),
             item["packages"],
@@ -831,13 +887,13 @@ pub(super) fn write(dir: &Path, mut r: Value, inline: Option<&Path>) -> Result<S
             data(&item["compared"])
         )?;
     }
-    html.push_str("<h2>MCU specification comparison</h2><table><tr><th>Product</th><th>CPU / SRAM / internal flash (bytes)</th><th>Assessment</th><th>Implementation and limitations</th></tr>");
+    html.push_str("<h2>MCU specification comparison</h2><table><tr><th>Product</th><th>Architecture / SRAM / internal flash (bytes)</th><th>Assessment</th><th>CPU and peripherals</th><th>Estimated sample ceiling</th></tr>");
     for m in rows(&selection["microcontrollers"]) {
         let spec = &m["specifications"];
         let preferred = m["preferred"].as_u64().map(|i| &m["attempts"][i as usize]);
         write!(
             html,
-            "<tr><td>{}</td><td>{} / {} / {}</td><td>{}</td><td>{}<details><summary>Resource and timing checks</summary><pre>{}</pre></details></td></tr>",
+            "<tr><td>{}</td><td>{} / {} / {}</td><td>{}</td><td>{}<br>{}<details><summary>Resource and timing checks</summary><pre>{}</pre></details></td><td>{}</td></tr>",
             esc(&label(&m["part"])),
             esc(&label(&spec["architecture"])),
             spec["sram_bytes"],
@@ -849,7 +905,11 @@ pub(super) fn write(dir: &Path, mut r: Value, inline: Option<&Path>) -> Result<S
                     .unwrap_or("See outstanding requirements"),
                 |v| v["method"].as_str().unwrap_or("")
             )),
-            data(m)
+            esc(preferred.and_then(|v| v["cpu_role"].as_str()).unwrap_or("")),
+            data(m),
+            preferred
+                .and_then(|p| p["sample_ceiling_hz"].as_u64())
+                .map_or_else(|| "Unknown".into(), |v| format!("{v} Hz"))
         )?;
     }
     html.push_str("</table>");
@@ -1107,6 +1167,8 @@ pub(super) fn write(dir: &Path, mut r: Value, inline: Option<&Path>) -> Result<S
         r["implementation_models"] = json!({"output":"sidecars"});
     }
     let serialized = serde_json::to_string_pretty(&r)?;
+    html.push_str("<h2>Detailed functional analysis</h2>");
+    html.push_str(&detail);
     html.push_str("</main></html>");
     fs::write(dir.join("report.json"), serialized)?;
     fs::write(dir.join("report.html"), html)?;
