@@ -1,4 +1,5 @@
 //! Compare the entire projected serial word before assigning parallel load pins.
+mod storage;
 use super::discrete_capture::{lanes, pins, place, settled};
 use super::*;
 use crate::word_updates::gpio::{cuts::Circuits, functions::Sample};
@@ -72,7 +73,18 @@ fn match_ports(s: &mut Sample, g: &Value, edges: &[recognition::Trigger<'_>]) ->
 }
 
 pub(super) fn annotate(s: &mut Sample, c: &mut Circuits, edges: &[recognition::Trigger<'_>]) {
+    let holds: Vec<_> = c
+        .groups
+        .iter()
+        .filter(|g| g["kind"] == "enabled_register")
+        .filter_map(|g| g["parameters"]["state_word"].as_u64())
+        .collect();
     for g in &mut c.groups {
+        if g["kind"] == "serial_shift"
+            && let Some(i) = storage::identify(s, g, &holds)
+        {
+            g["parameters"]["shift_ports"] = i;
+        }
         if g["kind"] == "parallel_load_shift_register"
             && let Some(i) = match_ports(s, g, edges)
         {
@@ -82,6 +94,9 @@ pub(super) fn annotate(s: &mut Sample, c: &mut Circuits, edges: &[recognition::T
 }
 
 fn bind(i: &Value, parts: &[Value], clock: &Value) -> Option<Value> {
+    if i["mode"] == "sampled_shift_and_store" {
+        return storage::bind(i, parts, clock);
+    }
     let parallel = i["parallel"]
         .as_array()?
         .iter()

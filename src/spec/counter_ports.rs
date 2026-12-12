@@ -1,5 +1,6 @@
 //! Bind a proved sampled word and its entire output bus to counter controls.
 //! Physical clocks replace sampled edges only under the stated input contract.
+mod requests;
 use super::discrete_capture::{lanes, pins};
 use super::discrete_capture::{place, settled};
 use super::*;
@@ -16,24 +17,47 @@ fn interface(
     edges: &[recognition::Trigger<'_>],
 ) -> Option<Value> {
     let q = s.current[word];
-    let d = s.next[word];
+
     if width == 0
         || width > 32
         || s.initial[word] != 0
         || s.initial_data & s.initial_oe != 0
         || q[..width].iter().any(|&v| v < 2)
-        || q[width..].iter().chain(&d[width..]).any(|&v| v != 0)
     {
         return None;
     }
+    // Project only raw, positive state variables. Prove the zero high bits
+    // are closed on the original D word before using the cofactor on pads.
+    let mut upper = BTreeSet::new();
+    for &bit in &q[width..] {
+        if bit != 0 {
+            let (var, 0, 1) = s.bdd.decision(bit)? else {
+                return None;
+            };
+            upper.insert(var);
+        }
+    }
+    let restricted = |bdd: &mut crate::structural_sv::bdd::Bdd, roots| {
+        if upper.is_empty() {
+            roots
+        } else {
+            bdd.restrict_word(roots, &|v| upper.contains(&v).then_some(false))
+        }
+    };
+    let d = restricted(&mut s.bdd, s.next[word]);
+    if d[width..].iter().any(|&b| b != 0) {
+        return None;
+    }
+    let data = restricted(&mut s.bdd, s.data);
+    let oe = restricted(&mut s.bdd, s.oe);
     let mut pads = vec![None; width];
     for pin in 0..32 {
         let enabled = (s.initial_oe >> pin & 1) as usize;
-        if s.oe[pin] != enabled {
+        if oe[pin] != enabled {
             return None;
         }
         if enabled == 1 {
-            let bit = d[..width].iter().position(|&v| v > 1 && v == s.data[pin])?;
+            let bit = d[..width].iter().position(|&v| v > 1 && v == data[pin])?;
             if pads[bit].replace(pin).is_some() {
                 return None;
             }
@@ -86,7 +110,7 @@ fn interface(
             }
         }
     }
-    None
+    requests::identify(s, word, &d[..width], bidirectional, &controls, &outputs)
 }
 
 pub(super) fn annotate(s: &mut Sample, c: &mut Circuits, edges: &[recognition::Trigger<'_>]) {
@@ -111,6 +135,9 @@ pub(super) fn annotate(s: &mut Sample, c: &mut Circuits, edges: &[recognition::T
 }
 
 fn bind(i: &Value, parts: &[Value], clock: &Value) -> Option<Value> {
+    if i["mode"] == "sampled_requests" {
+        return requests::bind(i, parts, clock);
+    }
     let model = |m: &str| {
         parts
             .iter()

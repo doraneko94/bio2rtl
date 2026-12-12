@@ -414,6 +414,39 @@ pub(super) fn place(d: &mut allocation::Design, p: &Value, role: &str, wire: Wir
     let unit = d.part(p);
     d.assignments.push(json!({"unit":unit,"device":p["part"],"source":p["source"],"role":role,"function":role,"pins":wire}));
 }
+/// Pack independent lanes sharing the external sample edge. Startup requires
+/// a real sample of initialized inputs; the asynchronous clear stays inactive.
+pub(super) fn sample_registers(
+    design: &mut allocation::Design,
+    bank: &Value,
+    d: &[String],
+    q: &[String],
+) -> Option<()> {
+    let width = bank["resource"]["lanes"].as_u64()? as usize;
+    if width == 0 || d.len() != q.len() {
+        return None;
+    }
+    for (inputs, outputs) in d.chunks(width).zip(q.chunks(width)) {
+        let mut w = pins(
+            bank,
+            &[
+                ("VCC", "3V3"),
+                ("GND", "GND"),
+                ("CLK", "SAMPLE"),
+                ("CLR_n", "3V3"),
+            ],
+        )?;
+        lanes(bank, &mut w, "D", inputs, "GND")?;
+        lanes(bank, &mut w, "Q", outputs, "NC")?;
+        place(
+            design,
+            bank,
+            "latch external requests and publish the prior sample",
+            w,
+        );
+    }
+    Some(())
+}
 /// Common evidence boundary for external-clock, settled-pad bindings.
 pub(super) fn settled(
     design: allocation::Design,

@@ -1933,3 +1933,12 @@ actual emitted RTL. Eleven of twelve acceptance programs fit the Q=16384
 deadline, and all four new programs fit Q=512. The large feedback mixer exceeded
 the 120-second conversion budget. Those results assume the initialized relation
 and matched phases; boot, board timing and hardware are separate obligations.
+
+Latched independent count requests now drive an HC139 and cascaded HC193s
+under an externally supplied sample/strobe contract. The numbered-pin check
+passes for travel, inventory and credit, including the sampled zero comparator
+and load priority of credit. An HC595 and independent publication bank preserve
+pre-shift capture in serial_panel. Swapping capture and shift, changing cascade
+wires, using an asynchronous request during a strobe, and changing the previous
+publication all failed independent checks. A 3.3 V board still needs timing
+qualification and a source of the specified nonoverlapping phases.
