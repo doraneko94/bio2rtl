@@ -1,0 +1,36 @@
+
+text.bin:     file format binary
+
+
+Disassembly of section .data:
+
+00000000 <.data>:
+   0:	ff010113          	addi	x2,x2,-16
+   4:	00112623          	sw	x1,12(x2)
+   8:	00812423          	sw	x8,8(x2)
+   c:	01010413          	addi	x8,x2,16
+  10:	00000613          	addi	x12,x0,0
+  14:	001f05b7          	lui	x11,0x1f0
+  18:	00200513          	addi	x10,x0,2
+  1c:	00000a93          	addi	x21,x0,0
+  20:	00058c13          	addi	x24,x11,0 # 0x1f0000
+  24:	00100593          	addi	x11,x0,1
+  28:	00000a63          	beq	x0,x0,0x3c
+  2c:	00068613          	addi	x12,x13,0
+  30:	01b61693          	slli	x13,x12,0x1b
+  34:	00b6d693          	srli	x13,x13,0xb
+  38:	00068a93          	addi	x21,x13,0
+  3c:	00000a13          	addi	x20,x0,0
+  40:	000a8693          	addi	x13,x21,0
+  44:	0036f693          	andi	x13,x13,3
+  48:	00a68c63          	beq	x13,x10,0x60
+  4c:	feb692e3          	bne	x13,x11,0x30
+  50:	01f00693          	addi	x13,x0,31
+  54:	fcd60ce3          	beq	x12,x13,0x2c
+  58:	00160693          	addi	x13,x12,1
+  5c:	fd1ff06f          	jal	x0,0x2c
+  60:	fff60693          	addi	x13,x12,-1
+  64:	00d63633          	sltu	x12,x12,x13
+  68:	fff60613          	addi	x12,x12,-1
+  6c:	00d67633          	and	x12,x12,x13
+  70:	fc1ff06f          	jal	x0,0x30

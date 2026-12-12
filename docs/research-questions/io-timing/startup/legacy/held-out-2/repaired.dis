@@ -1,0 +1,41 @@
+
+text.bin:     file format binary
+
+
+Disassembly of section .data:
+
+00000000 <.data>:
+   0:	ff010113          	addi	x2,x2,-16
+   4:	00112623          	sw	x1,12(x2)
+   8:	00812423          	sw	x8,8(x2)
+   c:	01010413          	addi	x8,x2,16
+  10:	00000693          	addi	x13,x0,0
+  14:	00000593          	addi	x11,x0,0
+  18:	00000613          	addi	x12,x0,0
+  1c:	0fff0537          	lui	x10,0xfff0
+  20:	00000a93          	addi	x21,x0,0
+  24:	00050c13          	addi	x24,x10,0 # 0xfff0000
+  28:	0180006f          	jal	x0,0x40
+  2c:	01859713          	slli	x14,x11,0x18
+  30:	01061793          	slli	x15,x12,0x10
+  34:	00e7e733          	or	x14,x15,x14
+  38:	00a77733          	and	x14,x14,x10
+  3c:	00070a93          	addi	x21,x14,0
+  40:	0016f713          	andi	x14,x13,1
+  44:	00000a13          	addi	x20,x0,0
+  48:	000a8693          	addi	x13,x21,0
+  4c:	fe0710e3          	bne	x14,x0,0x2c
+  50:	0016f713          	andi	x14,x13,1
+  54:	fc070ce3          	beq	x14,x0,0x2c
+  58:	01e69713          	slli	x14,x13,0x1e
+  5c:	01961613          	slli	x12,x12,0x19
+  60:	00158593          	addi	x11,x11,1
+  64:	01f75713          	srli	x14,x14,0x1f
+  68:	01865613          	srli	x12,x12,0x18
+  6c:	00c76633          	or	x12,x14,x12
+  70:	ff358713          	addi	x14,x11,-13
+  74:	00170713          	addi	x14,x14,1
+  78:	00173713          	sltiu	x14,x14,1
+  7c:	fff70713          	addi	x14,x14,-1
+  80:	00b775b3          	and	x11,x14,x11
+  84:	fa9ff06f          	jal	x0,0x2c

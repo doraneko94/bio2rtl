@@ -31,7 +31,7 @@ The CPU proof starts with arbitrary controller and registered response bits. Thr
 
 ## Reproduce
 
-Work in the repository root. Use the pinned bio-sim checkout and the same Rust/EDA tools as the [initialized timing qualification](../README.md). The simulator build directory must contain the stock Verilated APB objects. Development tools include RV32 GNU binutils, Yosys, Verilator, a C++17 compiler, Icarus and Python 3. The upstream RTL hashes are checked before use.
+Work in the repository root. Use the pinned bio-sim checkout and the same Rust/EDA tools as the [initialized timing qualification](../README.md). The simulator build directory must contain the stock APB objects built with Verilator 5.020 and the generated internal names used by the observer. The upstream simulator build supplies its JSON header. Development tools include RV32 GNU binutils, Yosys, Verilator, a C++17 compiler, Icarus and Python 3. The upstream RTL hashes are checked before use.
 
 ```bash
 cargo build --locked --release --bin bio2rtl --example check-gpio-composition \
@@ -44,7 +44,34 @@ mkdir -p "$D"
 "$(dirname "$BIO2RTL")/examples/prove-counter-projection" "$BIO_SIM" "$D/projection" --yosys "$BIO2RTL_PROOF_YOSYS"
 bash tools/bio_reference/composition/build_observer.sh "$BIO_SIM" "$OBJ" tests/timing/startup/trace.cpp "$D/observer"
 bash tests/timing/startup/run.sh tests/timing/startup/listings/commission.dis 257 "$D/commission" "$D/projection" "$D/observer/observe"
-python3 tests/timing/startup/mutations.py "$D/commission/deployment" "$D/commission/replay" "$D/faults" "$BIO2RTL_PROOF_YOSYS"
+bash tests/timing/startup/run.sh tests/timing/startup/listings/bias_tick.dis 512 "$D/bias_tick" "$D/projection" "$D/observer/observe"
+python3 tests/timing/startup/mutations.py "$D/bias_tick/deployment" "$D/bias_tick/replay" "$D/faults" "$BIO2RTL_PROOF_YOSYS"
 ```
 
-Use a fresh output folder for each listing and Q. For the 11 acceptance listings use Q=16384; for the previous four I/O timing listings use Q=512. The helper emits a project, the formal inputs and results, portable and mapped RTL, elapsed-clock trace, per-edge pin file and Icarus replay. The published traces keep only changes through the second transaction and per-snap observations. To exercise host order, run `tests/timing/startup/replay.py` with the same arguments as in `run.sh` and `--variant 1` (19 extra ACLK before the start write and changed startup input) or `--variant 2` (I/O configuration after start). The trace clock origin is the first rising ACLK in the stock simulator. GPIO samples use the pre-edge synchronizer and the recorded pad values use the post-edge outputs.
+Use a fresh output folder for each listing and Q. For the 11 acceptance listings use Q=16384; for the previous four I/O timing listings use Q=512. The helper emits a project, the formal inputs and results, portable and mapped RTL, elapsed-clock trace, per-edge pin file and Icarus replay. The published traces keep only changes through the second transaction and per-snap observations. To exercise host order, run `tests/timing/startup/replay.py` with the same arguments as in `run.sh` and `--variant 1` (19 extra ACLK before the start write and changed startup input), `--variant 2` (I/O configuration after start), or `--variant 3` (restart the divider while stopped, then enable/restart core zero separately). The trace clock origin is the first rising ACLK in the stock simulator. GPIO samples use the pre-edge synchronizer and the recorded pad values use the post-edge outputs.
+
+## Measured startup boundaries
+
+All clocks below are rising edges counted from the first ACLK in the official simulator. The 25 MHz clock and integer divider are common to the BIO and the generated circuit. The verifier checks the 1,024 instruction words both after the host load and after the last transaction. During reset and load it monitors the official pin banks. From the start APB transaction onward it also replays every rising-edge input on the generated RTL and compares both 32-bit output banks, including DATA on released pins.
+
+| Inputs | Q | Default-host finite comparison | Conditional reset/prefix and steady induction | Arbitrary host and four-core power-on |
+|---|---:|---:|---:|---|
+| 11 strict acceptance cases | 16,384 | 11/11, 557,088 compared ACLK per case | 11/11 | UNKNOWN |
+| Previous four timing cases | 512 | 4/4, 138,272 ACLK per case | 4/4 | UNKNOWN |
+| Three frozen startup cases, each run at both Q | 257, 512 | 6/6, respectively 8,770 and 17,440 ACLK per case | 6/6 | UNKNOWN |
+
+On the default host, reset returned at 252, IMEM load at 33,020, divider configuration at 33,052, snapped I/O configuration at 33,148 and the start write at 33,180. R was 33,196. Core zero actually received reset on 16 consecutive clock edges from 33,184 through 33,199. PC zero reached its operand cutpoint at 33,204. The acceptance prefix parked at 33,234. Earlier initialized RTL exposed staged OE at 33,197 on every one of those eleven images. The official stage remained empty at the 33,198 startup snap. On the watchdog the instruction at PC 0x04 updated the write mask at 33,211 and PC 0x0c staged OE at 33,219. The port first enabled at 49,583; the second functional snap was 65,967. The compact traces preserve the snapped word, both synchronizer stages, write mask, live GPRs, write strobe and both pad banks. Tick records are **pre-edge**. Change records are **post-edge**.
+
+The old witness started its independent recurrence at its selected observation boundary. With 1,024 preparation clocks, all eleven comparisons found a pin difference. With 17,408 clocks, eight passed. The three remaining programs had executed an idle-input transaction before that boundary. Their first post-snap live-state changes account for the three failures.
+
+| Image | ACLK of first change | Retiring PC | Live change |
+|---|---:|---:|---|
+| interval_alarm | 49,617 | 0x3c | x8 increments from 0 to 1 |
+| watchdog | 49,613 | 0x38 | x8 increments from 0 to 1 |
+| window_trip | 49,608 | 0x50 | x8 takes the constant 1 |
+
+For the new cases we varied the host order and the phase of the core reset independently of the divider. The extra start delay with changed initial inputs passed 6/6. Separating the divider restart from the core start moved the last effective CPU reset from R+3 to R+67 and PC-zero entry from R+8 to R+72. All six cases still reached the first functional snap. With I/O configuration deliberately delayed until after start, the first difference was at ACLK 33,128 on bias_tick and 33,132 on commission, at both Q values. The turn_port boot stage was zero and both traces agreed under this ordering. Across the 39 replay runs, 35 agreed and four exposed a host-order counterexample.
+
+The [per-program results](results.json) include actual host timelines, clock bounds, SAT problem sizes and all L4 statuses. [Detailed change traces](traces), [three generated designs and deployment reports](generated), [old preparation-window results](original-warmups.json), [mutation results](negative-results.json) and the [historical six-image investigation](../../research-questions/io-timing/startup/README.md) accompany them. Each example project includes its own disassembly. Detailed replay evidence can be regenerated with the commands above.
+
+The [regression record](regressions.json) contains the actual TR-1um cell and area deltas, ULX3S bitstream hashes, all three cycle-check sizes, fixed-cohort proof counts and counterexamples. The 15 prior initialized-only timing designs regenerated byte-for-byte. The eleven qualifying acceptance designs used the new reset contract in a separate deployment. The twelfth, mixer, retains its previous strict timing TIMEOUT. See the [fixed regression commands](../../acceptance-hc/reproduce.md) for the independent functional, FPGA and ASIC tests.

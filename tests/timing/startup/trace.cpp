@@ -19,7 +19,7 @@ int main(int argc,char **argv) try {
     const auto live=rec.at("live").get<std::vector<unsigned>>();
     const auto seed=rec.at("seed").get<std::vector<uint32_t>>();
     const unsigned wait=rec.at("wait_pc"), count=inputs.size();
-    if (!count || q < 4 || q > 65535 || variant > 2) return 2;
+    if (!count || q < 4 || q > 65535 || variant > 3) return 2;
     VerilatedContext ctx;
     Sim sim(&ctx,rec.at("reference_clock_hz").get<unsigned>() / 1e6);
     auto *r=sim.dut->rootp;
@@ -28,7 +28,15 @@ int main(int argc,char **argv) try {
     auto *stage_oe=r->__PVT__bio_bdma_wrapper__DOT__bio_bdma__DOT__gpdir_aggregator;
     unsigned rise=0, origin=0, held=0, snaps=0, effective_resets=0, clk=0;
     bool tracing=false, tick=false, core_reset=false, divider_reset=false;
-    unsigned last_restart=0;
+    unsigned last_restart=0, first_pc_zero=0;
+    bool halt_before=false;
+    const auto image=read_bin_words(argv[1]);
+    if (image.size()!=1024) throw std::runtime_error("expected a full IMEM0 bank");
+    const auto check_bank=[&]() {
+        const auto &mem=BIO(mach__BRA__0__KET____DOT__imem__DOT__gen_RAM_SP_1024_32__DOT__m__DOT__mem);
+        for (size_t i=0;i<image.size();++i)
+            if (mem[i]!=image[i]) throw std::runtime_error("loaded IMEM0 differs");
+    };
     json pre_start_pins=json::array(), core_resets=json::array();
     std::array<uint32_t,2> last_pins={0,0};
     json events=json::array(), timeline=json::array(), ticks=json::array();
@@ -42,6 +50,7 @@ int main(int argc,char **argv) try {
             const unsigned pins=inputs[t<q/2 ? (variant==1 && count>1 ? 1 : 0) : i ? i-1 : 0];
             sim.dut->gpio_in=(pins & ~sim.dut->gpio_dir) | (sim.dut->gpio_out & sim.dut->gpio_dir);
         }
+        halt_before=BIO(quanta_halt)&1;
         divider_reset=BIO(__Vcellinp__mach__BRA__0__KET____DOT__clk_divider__reset);
         clk=BIO(core_clk);
         core_reset=!BIO(__Vcellinp__mach__BRA__0__KET____DOT__core__resetn);
@@ -59,7 +68,7 @@ int main(int argc,char **argv) try {
     sim.after_half=[&](Sim &) {
         if (!(clk&1) && (BIO(core_clk)&1) && core_reset) {
             ++effective_resets;
-            core_resets.push_back({rise+unsigned(sim.dut->fclk),BIO(mem_valid_d)&1,BIO(dead_cycle)&1});
+            core_resets.push_back({rise+unsigned(sim.dut->fclk),BIO(mem_valid_d)&1,BIO(dead_cycle)&1,halt_before});
         }
         if (!sim.dut->fclk) return;
         ++rise;
@@ -70,6 +79,8 @@ int main(int argc,char **argv) try {
             last_pins=pins;
             return;
         }
+        if (!first_pc_zero && effective_resets && c->__PVT__cpu_state==0x20 && c->__PVT__reg_pc==0)
+            first_pc_zero=rise;
         edges<<std::hex<<sim.dut->gpio_in<<' '<<sim.dut->gpio_out<<' '<<sim.dut->gpio_dir<<'\n';
         if (snaps>2) return;
         json gprs=json::array();
@@ -85,18 +96,27 @@ int main(int argc,char **argv) try {
         if (!held && (BIO(quanta_halt)&1) && c->__PVT__reg_pc==wait) held=rise;
     };
     sim.reset(); mark("reset_done");
-    execute_command(sim,{{"cmd","load"},{"core",0},{"bin",argv[1]}}); mark("load_done");
+    execute_command(sim,{{"cmd","load"},{"core",0},{"bin",argv[1]}}); mark("load_done"); check_bank();
     sim.apb_write(sim.ports.at("sfr"),SFR.at("sfr_qdiv0").offset,q<<16); mark("qdiv_done");
     auto io=[&](){execute_command(sim,{{"cmd","io_config"},{"sync_bypass",0},{"snap_inputs",0},{"snap_outputs",0}});mark("io_done");};
     if (variant!=2) io();
     if (variant==1) sim.run_fclk_cycles(19);
     origin=rise; tracing=true; mark("before_start_apb");
-    execute_command(sim,{{"cmd","start"},{"cores",{0}}});mark("start_done");
+    if (variant==3) {
+        // Restart the divider while core zero remains stopped. Its later
+        // enable/reset must still leave time to park before the useful snap.
+        sim.apb_write(sim.ports.at("sfr"),SFR.at("sfr_ctrl").offset,0x100);
+        mark("divider_restart_only_done");
+        sim.run_fclk_cycles(37);
+    }
+    execute_command(sim,{{"cmd","start"},{"cores",{0}},{"clkdiv_restart",variant!=3}});
+    mark("start_done");
     if (variant==2) io();
     sim.run_fclk_cycles(q*(count+2));
+    check_bank();
     std::ofstream out(argv[4]);
     out<<json({{"period",q},{"origin",origin},{"end_aclk",rise},{"host",timeline},
-        {"last_divider_reset",last_restart},{"pre_start_pins",pre_start_pins},{"core_reset_aclk_pending_dead",core_resets},{"effective_core_reset_edges",effective_resets},{"first_park",held},{"parked_ticks",snaps},
+        {"first_pc_zero_operand",first_pc_zero},{"imem0_words_checked_at_load_and_end",image.size()},{"last_divider_reset",last_restart},{"pre_start_pins",pre_start_pins},{"core_reset_aclk_pending_dead",core_resets},{"effective_core_reset_edges",effective_resets},{"first_park",held},{"parked_ticks",snaps},
         {"ticks",ticks},{"changes",events},
         {"row_fields",{"pc","cpu_state","write","rd","halt","sync1","sync2","snap","mask","live_gpr","stage_data","stage_oe","data","oe"}}}).dump()<<'\n';
     return out&&edges?0:1;

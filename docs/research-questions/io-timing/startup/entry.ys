@@ -1,0 +1,17 @@
+read_json entry.json
+read_verilog entry.v
+hierarchy -check -top reset_entry
+proc
+flatten
+opt
+check -assert
+sat -seq 12 -set rst 0 -set-at 1 rst 1 -set-at 2 idle 1 -prove-skip 11 -prove joined 1 -show prefix_ok,joined -verify
+sat -seq 12 -set rst 0 -set-at 1 rst 1  -prove-skip 11 -prove prefix_ok 1 -show prefix_ok,joined -verify
+sat -seq 12 -set rst 0 -set-at 1 rst 1 -set-at 2 drained 1 -prove-skip 11 -prove joined 1 -show prefix_ok,joined
+sat -seq 12 -set rst 0 -set-at 1 rst 1  -prove-skip 11 -prove joined 1 -show prefix_ok,joined
+sat -seq 13 -set rst 0 -set-at 1 rst 1 -set-at 2 rst 1 -prove-skip 12 -prove joined 1 -show prefix_ok,joined
+sat -seq 1 -prove image_response 0 -falsify -show image_response
+sat -seq 12 -set rst 0 -set-at 1 rst 1 -set-at 1 image_response 1 -prove-skip 11 -prove joined 1 -show prefix_ok,joined
+sat -seq 2 -set rst 1 -set-at 2 idle 1 -prove-skip 1 -prove idle 0 -falsify
+sat -seq 4 -set rst 1 -prove-skip 3 -prove idle 1 -dump_json retained-response.json
+sat -seq 4 -set rst 1 -set-at 3 dut.halt 0 -prove-skip 3 -prove idle 1 -verify

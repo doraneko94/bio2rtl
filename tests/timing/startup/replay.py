@@ -28,14 +28,16 @@ def check_trace(trace, rec, vec):
         assert t['stage'] == [data, oe] and t['published'] == published
         published = [data, oe]
         data, oe = vec['data'][i]<<16, direction[i]
-    assert ticks[len(vec['input'])+1]['stage'] == [data, oe]
+    final = ticks[len(vec['input'])+1]
+    assert final['aclk'] == r+(len(vec['input'])+1)*q+3 and final['parked']
+    assert final['stage'] == [data, oe] and final['published'] == published
 
 
 def main():
     p=argparse.ArgumentParser(description=__doc__)
     for key in ['observer','imem','deployment','vectors','out']:
         p.add_argument(key,type=Path)
-    p.add_argument('--variant',type=int,choices=range(3),default=0)
+    p.add_argument('--variant',type=int,choices=range(4),default=0)
     args=p.parse_args()
     d=args.deployment
     recpath=d/'tr1um/sampled_proof.json'
@@ -44,12 +46,22 @@ def main():
         raise ValueError('expected a deployment with the divider-restart contract')
     out=args.out.resolve()
     out.mkdir(parents=True,exist_ok=True)
+    result_path = out/'result.json'
+    result_path.unlink(missing_ok=True)
     vec=json.loads(args.vectors.read_text())
     tracefile=out/'trace.json'
     with (out/'host.log').open('w') as log:
         subprocess.run([args.observer,args.imem,recpath,args.vectors,tracefile,
                         str(rec['period_clocks']),str(args.variant)],check=True,stdout=log)
     trace=json.loads(tracefile.read_text())
+    proof=json.loads((d/'report.json').read_text())['startup']
+    reset=trace['core_reset_aclk_pending_dead'][-3:]
+    assert len(reset)==3 and reset[0][0]+2==reset[1][0]+1==reset[2][0]
+    assert reset[2][1:]==[0, 0, False]
+    pc_zero=trace['first_pc_zero_operand']
+    assert 0 < pc_zero < trace['first_park']
+    assert trace['first_park']-pc_zero <= proof['pc_zero_to_first_park_advancing_clocks_upper_bound']
+    assert pc_zero-trace['last_divider_reset'] <= trace['period']+2-proof['pc_zero_to_first_park_advancing_clocks_upper_bound']
     iv=[os.getenv('IVERILOG','iverilog')]
     if 'IVERILOG_BASE' in os.environ:
         iv+=['-B',os.environ['IVERILOG_BASE']]
@@ -61,9 +73,10 @@ def main():
     result=dict(period=trace['period'],variant=args.variant,samples=len(vec['input']),
                 observed_aclk=trace['end_aclk']-trace['origin'],host=trace['host'],
                 last_divider_reset=trace['last_divider_reset'],effective_resets=trace['core_reset_aclk_pending_dead'],
+                first_pc_zero_operand=pc_zero,imem0_words_checked=trace['imem0_words_checked_at_load_and_end'],
                 first_park=trace['first_park'],first_functional_snap=ticks[0],next_snap=ticks[1],
                 finite_pin_comparison='PASS',live_seed_at_first_wait='PASS',hardware='NOT_TESTED')
-    (out/'result.json').write_text(json.dumps(result,indent=2)+'\n')
+    result_path.write_text(json.dumps(result,indent=2)+'\n')
 
 
 if __name__ == '__main__':
