@@ -10,3 +10,7 @@ The cases and oracle were fixed on top of 47c715135c17369d6789da2cc80e7a948634f6
 | open_reply | Start released. A request on bit 0 enables a low driver. Ignore further requests until bit 1 is sampled high on a later tick. Release and repeat. Either wait can continue indefinitely. |
 
 Run `python3 tests/timing/multiple_gpio/freeze.py /path/to/bio-sim build/multiple-gpio/freeze` with the RISC-V binutils and bio-sim at 7e9c9615e1c900c7ddae1c4645a87078b217abc3. Compare vectors.json and the four program.dis files to the tracked files. The listing contains the complete linked machine words.
+
+The supplemental feedback/readback image was added after implementing the controller. A request stages the OE of an open-drain output on pin 16. Reading the same pad after this staging write must still see the level acquired before the opening tick. Pin 17 publishes the observed value. The independent oracle in feedback/vectors.py resolves a pull-up against the previously published OE. This case is separate from the four precommitted cases.
+
+Recreate the feedback vectors with `python3 tests/timing/multiple_gpio/feedback/vectors.py` and compare to feedback/readback.json. [Board, proof and official replay commands](../../../docs/io-timing/multiple-gpio/README.md) use the same IMEM image for all targets.
