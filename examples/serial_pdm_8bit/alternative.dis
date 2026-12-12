@@ -1,0 +1,60 @@
+
+program.elf:     file format elf32-littleriscv
+
+
+Disassembly of section .text:
+
+00000000 <_start>:
+   0:	000022b7          	lui	x5,0x2
+   4:	80e28293          	addi	x5,x5,-2034 # 180e <__BSS_END__+0x762>
+   8:	00028d13          	addi	x26,x5,0
+   c:	00028c93          	addi	x25,x5,0
+  10:	000102b7          	lui	x5,0x10
+  14:	00028d13          	addi	x26,x5,0 # 10000 <__global_pointer$+0xe754>
+  18:	00000a93          	addi	x21,x0,0
+  1c:	00028c13          	addi	x24,x5,0
+  20:	00000313          	addi	x6,x0,0
+  24:	00000793          	addi	x15,x0,0
+  28:	00000713          	addi	x14,x0,0
+  2c:	00000413          	addi	x8,x0,0
+  30:	00000593          	addi	x11,x0,0
+
+00000034 <sample>:
+  34:	00000a13          	addi	x20,x0,0
+  38:	000a8293          	addi	x5,x21,0
+  3c:	fff34393          	xori	x7,x6,-1
+  40:	0053f3b3          	and	x7,x7,x5
+  44:	00028313          	addi	x6,x5,0
+  48:	00b2d613          	srli	x12,x5,0xb
+  4c:	00167613          	andi	x12,x12,1
+  50:	02060063          	beq	x12,x0,70 <clear>
+  54:	00c3d613          	srli	x12,x7,0xc
+  58:	00167613          	andi	x12,x12,1
+  5c:	00060e63          	beq	x12,x0,78 <latch>
+  60:	00e40633          	add	x12,x8,x14
+  64:	0ff67413          	andi	x8,x12,255
+  68:	00e435b3          	sltu	x11,x8,x14
+  6c:	00c0006f          	jal	x0,78 <latch>
+
+00000070 <clear>:
+  70:	00000413          	addi	x8,x0,0
+  74:	00000593          	addi	x11,x0,0
+
+00000078 <latch>:
+  78:	0083f613          	andi	x12,x7,8
+  7c:	00060463          	beq	x12,x0,84 <receive>
+  80:	00078713          	addi	x14,x15,0
+
+00000084 <receive>:
+  84:	0043f613          	andi	x12,x7,4
+  88:	00060c63          	beq	x12,x0,a0 <publish>
+  8c:	00f787b3          	add	x15,x15,x15
+  90:	0012d613          	srli	x12,x5,0x1
+  94:	00167613          	andi	x12,x12,1
+  98:	00c7e7b3          	or	x15,x15,x12
+  9c:	0ff7f793          	andi	x15,x15,255
+
+000000a0 <publish>:
+  a0:	01059613          	slli	x12,x11,0x10
+  a4:	00060a93          	addi	x21,x12,0
+  a8:	f8dff06f          	jal	x0,34 <sample>

@@ -1,0 +1,21 @@
+schema="bio2rtl-project-v1.1"
+name="serial_pdm_8bit"
+program="program.dis"
+io=[
+ {name="DATA",gpio=1},
+ {name="SHIFT_CLK",gpio=2},
+ {name="LATCH",gpio=3},
+ {name="RESET_n",gpio=11},
+ {name="TICK",gpio=12},
+ {name="PDM_OUT",gpio=16}
+]
+[clock]
+mode="timing-equivalent"
+source="time_ref"
+[timing]
+quantum_sampled=true
+sampled_divider_restart=true
+bio_clock_hz=25000000
+quantum_divider_raw=33554432
+gpio_sync_bypass_mask=0
+tolerance_ps=0
