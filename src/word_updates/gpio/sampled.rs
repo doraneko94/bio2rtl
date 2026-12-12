@@ -402,8 +402,13 @@ pub(crate) fn compile(root: &Path, cfg: &Project) -> Result<()> {
                 let (_, lowered, _) = cuts.circuit_graph();
                 let mut boundaries = Vec::new();
                 let mut last = (0, 0);
+                // A word at a control-flow join is a common dataflow boundary
+                // on both implementations. Cutting inside sibling alternatives
+                // independently can lose the correlation used by a later MUX.
+                let joins: std::collections::BTreeSet<_> =
+                    step.retirement_cuts.iter().map(|entry| entry.2).collect();
                 for (raw, id) in normalized.into_iter().enumerate() {
-                    if raw < last.0 + 12 {
+                    if raw < last.0 + 12 || (joins.len() >= 4 && !joins.contains(&raw)) {
                         continue;
                     }
                     if let (Some(&physical), Some(net)) = (lowered.get(&id), cuts.nets.get(&id))
