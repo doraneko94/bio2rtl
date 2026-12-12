@@ -16,6 +16,17 @@ def validate(mapped, routed, library):
             assert name not in result, f'duplicate instance {name}'
             result[name] = fields[-1], fields[1:-1]
         return result
+    def aliases(lines):
+        ties = {}
+        for line in lines:
+            fields = line.split()
+            if fields and fields[0].lower().startswith('vportalias'):
+                name, a, b, volts = fields
+                assert float(volts) == 0 and name.lower() not in ties, line
+                ties[name.lower()] = sorted((a, b))
+        return ties
+
+    assert aliases(spice) == aliases(schematic), 'missing or incorrect external port tie'
     source,target=cells(spice),cells(schematic)
     assert source and source.keys()==target.keys(), 'missing or extra cell'
     subckts={a[1]:[p.upper() for p in a[2:]] for line in schematic if (a:=line.split()) and a[0].lower()=='.subckt'}

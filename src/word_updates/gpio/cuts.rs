@@ -177,7 +177,11 @@ impl Circuits {
             let is_q =
                 |id: usize| nets[&id].op == "previous" && nets[&id].value == Some(word as u32);
             let mut priority_clear = None;
-            if let [c, a, b] = nets[&d].inputs.as_slice() {
+            // A zero arm in the variable-bit cone clears only those bits.
+            // Expose a full-register clear only when no fixed-one bit survives.
+            if nets[&d].fixed_ones == 0
+                && let [c, a, b] = nets[&d].inputs.as_slice()
+            {
                 let clear = |id: usize| nets[&id].op == "literal" && nets[&id].value == Some(0);
                 if clear(*a) {
                     priority_clear = Some((*c, true));
@@ -218,8 +222,7 @@ impl Circuits {
                     && ((nets[&data].variable_mask
                         | (nets[&data].fixed_ones ^ nets[&d].fixed_ones))
                         & !nets[&d].variable_mask
-                        != 0
-                        || priority_clear.is_some() && nets[&d].fixed_ones != 0),
+                        != 0),
                 priority_clear,
                 write_when: guards,
                 reload: None,
@@ -447,6 +450,11 @@ mod tests {
         )
         .unwrap();
         let (graph, _, roots) = cuts.circuit_graph();
+        let enable = cuts.storage.iter().find(|s| s.word == OE).unwrap();
+        assert!(
+            enable.priority_clear.is_none(),
+            "partial clear exposed as full-word clear"
+        );
         let mut bank = [Bits::exact(0); WORDS + 1];
         for storage in &cuts.storage {
             bank[storage.word] = Bits::exact(storage.initial);

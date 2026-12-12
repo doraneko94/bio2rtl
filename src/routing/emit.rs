@@ -94,7 +94,21 @@ fn schematic(c: &Circuit, p: &Placement, r: &Routed) -> String {
         .unwrap();
     }
     let mut number = 0;
-    let mut port = |sym: &str, n: &str, (x, y): Point| {
+    let mut port = |sym: &str, n: &str, (x, y): Point, alias: bool| {
+        // Xschem gives a connected wire one net name. Keep port identities
+        // distinct with the same ideal short used by the mapped SPICE deck.
+        let x = if alias {
+            let dx = if sym == "opin" { 30 } else { -30 };
+            let center = x + dx;
+            writeln!(
+                s,
+                "C {{devices/vsource.sym}} {center} {y} 1 0 {{name=Vportalias{number} value=0}}"
+            )
+            .unwrap();
+            x + 2 * dx
+        } else {
+            x
+        };
         number += 1;
         writeln!(
             s,
@@ -103,10 +117,15 @@ fn schematic(c: &Circuit, p: &Placement, r: &Routed) -> String {
         .unwrap();
     };
     for e in &r.ends.all[r.ends.cell_pins..] {
-        port(if e.output { "opin" } else { "ipin" }, &e.pin, e.xy);
+        port(
+            if e.output { "opin" } else { "ipin" },
+            &e.pin,
+            e.xy,
+            e.pin != e.net,
+        );
     }
     for &(n, xy) in &r.power {
-        port("ipin", n, xy);
+        port("ipin", n, xy, false);
     }
     for (i, id) in r.nc_order.iter().enumerate() {
         let (x, y) = r.ends.all[*id].xy;
