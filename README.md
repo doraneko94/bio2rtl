@@ -248,3 +248,5 @@ The divider's portable RTL passed the event proof. The archived BIO comparison u
 For your own program, place its executable listing beside a project TOML, declare its external GPIOs and event or time source, then use the same commands. In the ISHI-kai image, `make release-regression` checks the five bundled event designs. Rust tests run with `cargo test --all-features --all-targets --locked`. [Project settings](docs/TOML.md) · [CLI](docs/CLI.md) · [Examples](examples) · [Apache-2.0 license](LICENSE)
 
 The optional `spec --cpu-paths` command measures instruction paths in compiled target objects. A simulator launch file can also be used to inspect multiple loaded cores. The [evaluation and reproduction guide](docs/BIO2SPEC_DECOMPOSITION.md) distinguishes recovered functions, proposed chip wiring, sampled software behavior and unverified deadlines.
+
+Large sampled programs can use a shared word datapath within a declared sample period. The 3,940-byte mixer uses 1,168 ECP5 COMB and 182 FF at a post-route estimate of 83.73 MHz. [Project settings, measured results and proof scope](docs/word-scheduling/README.md)

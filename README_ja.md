@@ -246,3 +246,5 @@ target/release/bio2rtl deploy examples/i2c_gpio_2bit/i2c-gpio-hw.dis \
 自分のBIOプログラムでは、実行可能な逆アセンブルと同じ場所にプロジェクトTOMLを置き、外部GPIOとイベント源または時間基準を宣言して、同じコマンドに入力します。ISHI会イメージでは `make release-regression` で同梱のイベント回路5例を確認できます。Rustの全テストは `cargo test --all-features --all-targets --locked` です。[プロジェクト設定](docs/TOML.md)・[CLI](docs/CLI.md)・[サンプル](examples)・[Apache-2.0ライセンス](LICENSE)
 
 `bio2rtl spec 入力.dis --cpu-paths -o build/spec` は、生成した更新処理を対象CPU用にコンパイルし、命令経路の長さを出力します。公式シミュレータの起動ファイルを渡すと、複数BIOコアの入出力と共有資源も調べられます。12本の独立評価、部品候補、処理速度の検証範囲、再現手順を記録しています。[評価結果と再現手順](docs/BIO2SPEC_DECOMPOSITION.md)
+
+大規模なサンプル回路では、設定した処理周期内で演算器を共有できる。3,940バイトのmixerはULX3Sで1,168 COMB、182 FFとなり、配置後推定83.73 MHzで25 MHz制約を満たした。[設定・再現手順と証明範囲](docs/word-scheduling/README.md)

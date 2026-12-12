@@ -1,0 +1,321 @@
+{
+  "boards": [
+    {
+      "bitstream": "NOT_TESTED",
+      "board": "ulx3s-85",
+      "clock_constraint_mhz": 25,
+      "clock_role": "Board oscillator with two-stage GPIO synchronizers. Input order and dwell are external conditions.",
+      "constraint_source": "https://github.com/ulx3s/ulx3s/blob/master/ulx3s.kicad_pcb",
+      "directory": "ulx3s-85",
+      "formal": "NOT_TESTED",
+      "formal_scope": "Portable functional core; simulation covers board wrapper. Post-route netlist equivalence is not tested.",
+      "functional_rtl": {
+        "input": "../core.sv",
+        "sha256": "335a0446491c4ee8a02c4fc85fdcbd67a91b4b26fa974bb2d3526662f4e5132c"
+      },
+      "hardware": "NOT_TESTED",
+      "input_observation": {
+        "sample_period_reference_edges": 16384,
+        "scope": "The core accepts the previous second-stage value only at an enabled edge; an input between samples can be missed. Digital aperture and pad delays are uncharacterized.",
+        "synchronizer_stages": 2
+      },
+      "package_pins": [
+        [
+          "reset",
+          "A11"
+        ],
+        [
+          "clk",
+          "G2"
+        ],
+        [
+          "pin0",
+          "B11"
+        ],
+        [
+          "pin1",
+          "C11"
+        ],
+        [
+          "pin2",
+          "A10"
+        ],
+        [
+          "pin3",
+          "A9"
+        ],
+        [
+          "pin4",
+          "B10"
+        ],
+        [
+          "pin5",
+          "B9"
+        ],
+        [
+          "pin6",
+          "C10"
+        ],
+        [
+          "pin7",
+          "A7"
+        ],
+        [
+          "pin16",
+          "A8"
+        ],
+        [
+          "pin17",
+          "C8"
+        ],
+        [
+          "pin18",
+          "B8"
+        ],
+        [
+          "pin19",
+          "C6"
+        ],
+        [
+          "pin20",
+          "C7"
+        ],
+        [
+          "pin21",
+          "A6"
+        ],
+        [
+          "pin22",
+          "B6"
+        ],
+        [
+          "pin23",
+          "A4"
+        ],
+        [
+          "pin24",
+          "A5"
+        ],
+        [
+          "pin25",
+          "A2"
+        ],
+        [
+          "pin26",
+          "B1"
+        ],
+        [
+          "pin27",
+          "C4"
+        ],
+        [
+          "pin28",
+          "B4"
+        ],
+        [
+          "pin29",
+          "H18"
+        ],
+        [
+          "pin30",
+          "H17"
+        ],
+        [
+          "pin31",
+          "F17"
+        ]
+      ],
+      "pad_timing": {
+        "maximum_communication_hz": null,
+        "measured_frequency_hz": null,
+        "minimum_high_ns": null,
+        "minimum_low_ns": null,
+        "origin": "unconfirmed",
+        "pad_to_pad_delay_ns": null
+      },
+      "physical_part_verified": false,
+      "place_route": "NOT_TESTED",
+      "sample_period_clocks": 16384,
+      "simulation": "NOT_TESTED",
+      "synthesis": "NOT_TESTED",
+      "target": "LFE5U-85F-6BG381C",
+      "timing": "NOT_TESTED"
+    }
+  ],
+  "contract": "Restart cancels pending work and restores the initialized boundary. A strobe samples the input and publishes the preceding pad state. The next transfer commits before the next strobe. Strobes must respect minimum_strobe_spacing; pad values hold between strobes.",
+  "firmware_sha256": "fddd0917363c865e7fb1e3e5839b859c0e0024d9feeea5679c67a19993085738",
+  "hardware": "NOT_TESTED",
+  "input_mask": 255,
+  "io": [
+    {
+      "bio_gpio": 0,
+      "clock_source": false,
+      "electrical_kind": "direct_input",
+      "name": "PAD0"
+    },
+    {
+      "bio_gpio": 1,
+      "clock_source": false,
+      "electrical_kind": "direct_input",
+      "name": "PAD1"
+    },
+    {
+      "bio_gpio": 2,
+      "clock_source": false,
+      "electrical_kind": "direct_input",
+      "name": "PAD2"
+    },
+    {
+      "bio_gpio": 3,
+      "clock_source": false,
+      "electrical_kind": "direct_input",
+      "name": "PAD3"
+    },
+    {
+      "bio_gpio": 4,
+      "clock_source": false,
+      "electrical_kind": "direct_input",
+      "name": "PAD4"
+    },
+    {
+      "bio_gpio": 5,
+      "clock_source": false,
+      "electrical_kind": "direct_input",
+      "name": "PAD5"
+    },
+    {
+      "bio_gpio": 6,
+      "clock_source": false,
+      "electrical_kind": "direct_input",
+      "name": "PAD6"
+    },
+    {
+      "bio_gpio": 7,
+      "clock_source": false,
+      "electrical_kind": "direct_input",
+      "name": "PAD7"
+    },
+    {
+      "bio_gpio": 16,
+      "clock_source": false,
+      "electrical_kind": "push_pull_output",
+      "name": "PAD16"
+    },
+    {
+      "bio_gpio": 17,
+      "clock_source": false,
+      "electrical_kind": "push_pull_output",
+      "name": "PAD17"
+    },
+    {
+      "bio_gpio": 18,
+      "clock_source": false,
+      "electrical_kind": "push_pull_output",
+      "name": "PAD18"
+    },
+    {
+      "bio_gpio": 19,
+      "clock_source": false,
+      "electrical_kind": "push_pull_output",
+      "name": "PAD19"
+    },
+    {
+      "bio_gpio": 20,
+      "clock_source": false,
+      "electrical_kind": "push_pull_output",
+      "name": "PAD20"
+    },
+    {
+      "bio_gpio": 21,
+      "clock_source": false,
+      "electrical_kind": "push_pull_output",
+      "name": "PAD21"
+    },
+    {
+      "bio_gpio": 22,
+      "clock_source": false,
+      "electrical_kind": "push_pull_output",
+      "name": "PAD22"
+    },
+    {
+      "bio_gpio": 23,
+      "clock_source": false,
+      "electrical_kind": "push_pull_output",
+      "name": "PAD23"
+    },
+    {
+      "bio_gpio": 24,
+      "clock_source": false,
+      "electrical_kind": "push_pull_output",
+      "name": "PAD24"
+    },
+    {
+      "bio_gpio": 25,
+      "clock_source": false,
+      "electrical_kind": "push_pull_output",
+      "name": "PAD25"
+    },
+    {
+      "bio_gpio": 26,
+      "clock_source": false,
+      "electrical_kind": "push_pull_output",
+      "name": "PAD26"
+    },
+    {
+      "bio_gpio": 27,
+      "clock_source": false,
+      "electrical_kind": "push_pull_output",
+      "name": "PAD27"
+    },
+    {
+      "bio_gpio": 28,
+      "clock_source": false,
+      "electrical_kind": "push_pull_output",
+      "name": "PAD28"
+    },
+    {
+      "bio_gpio": 29,
+      "clock_source": false,
+      "electrical_kind": "push_pull_output",
+      "name": "PAD29"
+    },
+    {
+      "bio_gpio": 30,
+      "clock_source": false,
+      "electrical_kind": "push_pull_output",
+      "name": "PAD30"
+    },
+    {
+      "bio_gpio": 31,
+      "clock_source": false,
+      "electrical_kind": "push_pull_output",
+      "name": "PAD31"
+    }
+  ],
+  "may_drive_mask": 4294901760,
+  "mode": "sample-equivalent",
+  "portable_rtl": {
+    "module": "bio_sampled",
+    "path": "core.sv",
+    "sha256": "335a0446491c4ee8a02c4fc85fdcbd67a91b4b26fa974bb2d3526662f4e5132c"
+  },
+  "project": "channels",
+  "sample_induction": "NOT_RUN",
+  "schema": "bio2rtl-sample-deployment-v1",
+  "source_timing_equivalence": "NOT_PROVED",
+  "startup_equivalence": "NOT_PROVED",
+  "tr1um": "Run bio2rtl build with the same listing and project; sampled_proof.json records the mapped proof scope.",
+  "word_implementation": "shared",
+  "word_schedule": {
+    "minimum_strobe_spacing": 648,
+    "operators": [
+      "add",
+      "and",
+      "shl",
+      "shr",
+      "xor"
+    ],
+    "path": "schedule.json",
+    "temporary_words": 3
+  }
+}

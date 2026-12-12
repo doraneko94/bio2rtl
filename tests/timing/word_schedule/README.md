@@ -7,3 +7,23 @@ The three independent oracles in freeze.py specify modulo-2^32 state. Each enabl
 * channels retains two independent words and combines one with the high bits of the other only for publication.
 
 The fixed vectors include consecutive equal inputs, zero and all input bits set. Proofs must also cover arbitrary sampled input and prior reachable state.
+
+The assembler, upstream workaround and linked-text check are development tools. To reproduce the three frozen images and observations, set `BIO_SIM` to the bio-sim checkout recorded in `manifest.json` and `BIO_APB_SIM` to its built APB simulator. Run from the repository root.
+
+```sh
+python3 tests/timing/word_schedule/freeze.py "$BIO_SIM" build/word-fixtures
+cmp tests/timing/word_schedule/manifest.json build/word-fixtures/manifest.json
+PYTHONPATH=tests/timing/word_schedule python3 - "$BIO_APB_SIM" <<'PY'
+from pathlib import Path
+import sys
+from freeze import CASES, SAMPLES, outputs
+from observe import compare_pads
+for case in CASES:
+    image = Path('build/word-fixtures', case).resolve()
+    result = compare_pads(image, Path(sys.argv[1]).resolve(), SAMPLES, list(outputs(case)), 16, q=16384)
+    print(case, result)
+    assert result['status'] == 'PASS'
+PY
+```
+
+The machine specifications, vectors and listings were frozen in commit `65209f4374cd6d7e89aa6486cb3703c2fd1b5e1c`. [Evaluation commands and measured circuits](../../../docs/word-scheduling/README.md)

@@ -87,3 +87,5 @@ python3 tests/spec/circuits/partition.py "$BIO2RTL_PROOF_YOSYS" build/recheck/fi
 cargo test --all-features --all-targets --locked
 make release-regression
 ```
+
+このページの測定は既定の組み合わせ回路の記録である。追加の `word_implementation = "shared"` によるmixerとフィルタの25 MHz配置配線結果、TR-1umセル数、分割証明は[演算器共有の評価](../word-scheduling/README.md)に掲載した。
