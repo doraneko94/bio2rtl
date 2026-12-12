@@ -56,12 +56,12 @@ def sequence(name):
     yield from load()
 
 
-def vectors(name):
+def vectors(name, levels=None):
     old = 1 << 11 if name == CASES[2] else 0
     acc = output = rx = committed = tx = 0
     inputs, data = [], []
     pins = [16] if name == CASES[2] else [3] if name == CASES[0] else TOTAL
-    for sample in sequence(name):
+    for sample in (sequence(name) if levels is None else levels):
         rising = sample & ~old
         if name == CASES[2]:
             rx_old, bank_old = rx, committed

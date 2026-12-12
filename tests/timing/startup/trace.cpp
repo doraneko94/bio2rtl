@@ -16,6 +16,9 @@ int main(int argc,char **argv) try {
     const json rec=json::parse(manifest), vec=json::parse(vectors);
     const unsigned q=std::stoul(argv[5]), variant=std::stoul(argv[6]);
     const auto inputs=vec.at("input").get<std::vector<unsigned>>();
+    const auto external=vec.value("external_levels",std::vector<unsigned>{});
+    const unsigned dwell=vec.value("level_aclk",1u);
+    if (!dwell) return 2;
     const auto live=rec.at("live").get<std::vector<unsigned>>();
     const auto seed=rec.at("seed").get<std::vector<uint32_t>>();
     const unsigned wait=rec.at("wait_pc"), count=inputs.size();
@@ -51,7 +54,7 @@ int main(int argc,char **argv) try {
         if (tracing) {
             const unsigned t=rise-origin;
             const unsigned i=std::min(count,(t+q/2)/q);
-            const unsigned pins=inputs[t<q/2 ? (variant==1 && count>1 ? 1 : 0) : i ? i-1 : 0];
+            const unsigned pins=external.empty() ? inputs[t<q/2 ? (variant==1 && count>1 ? 1 : 0) : i ? i-1 : 0] : external[std::min<size_t>(external.size()-1,t/dwell)];
             sim.dut->gpio_in=(pins & ~sim.dut->gpio_dir) | (sim.dut->gpio_out & sim.dut->gpio_dir);
         }
         halt_before=BIO(quanta_halt)&1;
