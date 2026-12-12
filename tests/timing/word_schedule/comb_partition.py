@@ -7,7 +7,7 @@ import sys
 from evaluate import run
 
 sys.path.insert(0,str(Path(__file__).resolve().parents[2]/'spec/circuits'))
-from partition import expose
+from partition import checkpoints, expose
 
 
 def compare(yosys, ordinary, simple, spec, out):
@@ -15,13 +15,13 @@ def compare(yosys, ordinary, simple, spec, out):
     raw,wrapper=ordinary.read_text().split('module bio_sampled',1)
     alt,alt_wrapper=simple.read_text().split('module bio_sampled',1)
     assert wrapper==alt_wrapper
-    nets=json.loads(spec.read_bytes())['functions']['circuits']['nets']
+    report=json.loads(spec.read_bytes())
+    nets=report['functions']['circuits']['nets']
     def ids(rtl):
         return {int(n):int(w) for n,w in re.findall(r'// word-cut (\d+) n(\d+)',rtl)}
     left,right=ids(raw),ids(alt)
     # A cut can be shared only after equality AND the retained bit box are proved.
     certified=[{},{}]
-    last=[-1,-1]
     bounds=[]
     results=[]
     def check(cut=None):
@@ -52,14 +52,16 @@ def compare(yosys, ordinary, simple, spec, out):
         if size:stat.update(variables=int(size[-1][0]),clauses=int(size[-1][1]))
         results.append(dict(obligation=name,**stat))
         return stat['status']=='PASS'
-    for c in sorted(left.keys() & right.keys()):
+    # Shared arithmetic checkpoints in the decoded cone also cut reconvergent
+    # paths through both operands. A checkpoint is a proposal until SAT passes.
+    for c,_ in checkpoints(report, 56):
+        if c not in left or c not in right:
+            continue
         l,r=left[c],right[c]
-        if min(l-last[0], r-last[1])<30: continue
         if not check(c): break
         info=nets[str(c)]
         for d,key in zip(certified,[l,r]):d[key]=(len(bounds),info['variable_mask'])
         bounds.append((info['variable_mask'],info['fixed_ones']))
-        last=[l,r]
     if all(entry['status']=='PASS' for entry in results):
         check()
     ok=results[-1]['obligation']=='outputs' and results[-1]['status']=='PASS'
