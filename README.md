@@ -16,6 +16,20 @@ For sampled counters, independent serial storage and history decisions, the sele
 
 The strict sampled-I/O deployment checks the acquisition edge, per-branch retirement deadline and registered DATA/OE publication against pinned BIO RTL. Commands, initialization limits and measured deadlines are in the [timing guide](docs/io-timing/README.md).
 
+## From an algorithm to a bench circuit
+
+| BIO behavior | Recovered signal path | Hardware |
+|---|---|---|
+| One-bit pulse density proportional to a byte | Registered residue and carry from the same addition | [4 ICs, RTL and wiring](docs/performance/hardware/pulse_density_8bit/) |
+| Accumulate sensor increments up to a ceiling | The carry selects the saturated value before storage | [5 ICs, RTL and wiring](docs/performance/hardware/saturating_integrator_8bit/) |
+| Read a saved serial message while receiving its successor | Separate receive, commit and transmit storage | [2 ICs, RTL and wiring](docs/performance/hardware/serial_mailbox_8bit/) |
+
+Try `bio2rtl spec examples/performance/pulse_density_8bit/program.dis`. Open `build/spec/report.html` for the functional diagram, package pins, MCU workload and operating conditions. [Machine code and independent vectors](examples/performance/) · [Bench instructions and performance](docs/performance/README.md) · [I²C clock scenarios](docs/performance/i2c/README.md) · [Report gallery](docs/performance/reports/)
+
+### Choose the contract and implementation
+
+Use `sample-equivalent` for registered results on the same input samples, `timing-equivalent` to check input capture and DATA/OE publication on the configured clock and Quantum, and `cycle-equivalent` for the supported per-clock contracts. `word_implementation = "shared"` selects an implementation with internal execution stages and a checked deadline. Power-on, loading and arbitrary initial state have a separate L4 verdict. [Project settings and timing evidence](docs/io-timing/README.md) · [Shared operators and startup](docs/shared-timing/README.md)
+
 ## Quick start for chip selection
 
 ```sh

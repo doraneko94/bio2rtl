@@ -3,7 +3,9 @@ use bao1x_api::bio::{BioApi, ClockMode, CoreConfig, IoConfig, IoConfigMode};
 use bao1x_api::bio_resources::{BioResources, ResourceGrant, ResourceSpec};
 use bao1x_api::{IoSetup, IoxDir, IoxFunction, IoxHal, IoxPort, IoxValue};
 use bao1x_hal::bio::Bio;
+use std::sync::atomic::{AtomicU32, Ordering};
 use std::{sync::Mutex, time::Duration};
+static DWELL_MS: AtomicU32 = AtomicU32::new(10);
 static HOST: Mutex<Option<(&'static str, ResourceGrant)>> = Mutex::new(None);
 static CORE: Mutex<Option<ResourceGrant>> = Mutex::new(None);
 
@@ -57,7 +59,9 @@ fn port(p: u8) -> (IoxPort, u8) {
 fn drive(io: &IoxHal, p: u8, v: bool) {
     let (bank, bit) = port(p);
     io.set_gpio_pin_value(bank, bit, if v { IoxValue::High } else { IoxValue::Low });
-    std::thread::sleep(Duration::from_millis(10));
+    std::thread::sleep(Duration::from_millis(u64::from(
+        DWELL_MS.load(Ordering::Relaxed),
+    )));
 }
 fn pulse(io: &IoxHal, p: u8, idle: bool) {
     drive(io, p, !idle);
@@ -70,7 +74,7 @@ fn send(io: &IoxHal, b: u8) {
     }
 }
 pub(super) fn run(args: &[&str]) -> String {
-    let usage="test perf pdm|integrator|mailbox init|start|reset|tick [N]|receive HH|commit|load|shift|demo";
+    let usage="test perf pdm|integrator|mailbox init|start|dwell MS|reset|tick [N]|receive HH|commit|load|shift|demo";
     let Some((name, cmd)) = args.split_first() else {
         return usage.into();
     };
@@ -108,6 +112,18 @@ pub(super) fn run(args: &[&str]) -> String {
     }
     if cmd == ["init"] {
         return "Stimulus ready; set the data switches before ticking".into();
+    }
+    if let ["dwell", value] = cmd {
+        match value.parse::<u32>() {
+            Ok(ms @ 1..=100) => {
+                DWELL_MS.store(ms, Ordering::Relaxed);
+                return format!(
+                    "Minimum commanded hold {} ms; measure the actual edge interval",
+                    ms
+                );
+            }
+            _ => return "Select a hold time of 1..100 ms".into(),
+        }
     }
     if cmd == ["start"] {
         let mut core = CORE.lock().unwrap();

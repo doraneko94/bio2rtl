@@ -16,6 +16,20 @@ Dabaoホストの3本のGPIOで、同じBIOから得た8ビットカウンタと
 
 入出力の時間等価を要求する場合は、公式RTLを使ってGPIO取得エッジ、分岐ごとの待機復帰期限、DATA・OEの公開を検証できます。[コマンド・評価結果・初期化条件](docs/io-timing/README.md)
 
+## BIOの処理から市販ICを選ぶ
+
+| 外部機能 | 機械語から認識する関係 | 結果 |
+|---|---|---|
+| 1ビットのパルス密度変調 | 加算の下位8ビットを帰還し、キャリーを別に保持 | [4 ICと機能図](docs/performance/reports/pulse_density_8bit/architecture.svg) |
+| 8ビット飽和積算 | 比較・分岐と等価なキャリーがMUXを選択 | [5 ICと機能図](docs/performance/reports/saturating_integrator_8bit/architecture.svg) |
+| 読出しと受信が独立したメールボックス | 受信・確定・送信中の3状態を2個のシフトレジスタICに配置 | [2 ICと機能図](docs/performance/reports/serial_mailbox_8bit/architecture.svg) |
+
+`bio2rtl spec examples/performance/pulse_density_8bit/program.dis` で部品指定なしに再現できる。[デモのソース](examples/performance/)・[配線・操作・FPGA/ASIC評価](docs/performance/README.md)・[I²C再評価](docs/performance/i2c/README.md)・[12例の選定レポート](docs/performance/reports/)
+
+### 等価性と実装方式の選択
+
+`sample-equivalent` は取得済みの入力列に対する状態・公開値を比較する。`timing-equivalent` はプロジェクトの基準クロック、Quantum、起動手順に従い、入力取得とDATA/OE公開の時刻まで検査する。`cycle-equivalent` はサポートする回路の各クロックの契約を検査する。演算器共有は実装方式であり、`word_implementation = "shared"` を選ぶ場合も処理期限と公開条件を満たす必要がある。L4は電源投入・ロードを含む別の証明である。[設定・生成例](docs/io-timing/README.md)・[共有演算器と起動条件](docs/shared-timing/README.md)
+
 ## チップ選定のクイックスタート
 
 ```sh

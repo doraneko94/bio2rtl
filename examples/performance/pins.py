@@ -10,12 +10,15 @@ HERE=Path(__file__).resolve().parent
 parser=argparse.ArgumentParser()
 parser.add_argument('reports',type=Path)
 parser.add_argument('out',type=Path)
+parser.add_argument('--header',type=Path,help='also check the USB-safe integrator report.json')
 args=parser.parse_args()
 args.out.mkdir(parents=True,exist_ok=True)
 results={}
 
 def harness(name,cfg,mutation=None):
+    header = name == 'fixtures/usb_integrator'
     v=json.loads((HERE/name/'vectors.json').read_bytes())
+    if header: name=CASES[1]
     m=v['oe']
     stmts=['module fixture; reg [31:0] drive; wire [31:0] sensed;']
     def wire(value):
@@ -50,7 +53,7 @@ def harness(name,cfg,mutation=None):
                 'sum=residue+a; residue=sum[7:0]; if(sensed[3]!==sum[8]) $fatal(1,"carry sequence"); highs=highs+sensed[3]; end',
                 'if(highs!=a) $fatal(1,"density"); end']
     if name==CASES[1]:
-        total='{'+','.join(f'sensed[{i}]' for i in reversed(TOTAL))+'}'
+        total='{'+','.join(f'sensed[{i}]' for i in reversed([3,4,5,12,25,28,13,14] if header else TOTAL))+'}'
         stmts+=['for (a=0;a<256;a=a+1) for (b=0;b<256;b=b+1) begin drive=0; #2;',
                 f'drive={data}|4; #2; drive[1]=1; #2; drive={data_b}|4; #2; drive[1]=1; #2;',
                 f'if ({total} != (a+b>255?255:a+b)) $fatal(1,"sum %d %d",a,b); end']
@@ -85,4 +88,8 @@ for n in CASES:
             if part['device']=='SN74HC165N':cases={'overwrite while sending':{1:'GND'}}
             for label,change in cases.items(): evidence[label]=simulate(n,cfg,(i,change))
         results[n+'/'+style]=dict(status='PASS',mutations=evidence,exhaustive_updates=65536 if n!=CASES[2] else None,hardware='NOT_TESTED')
+if args.header:
+    cfg=next(v for v in json.loads(args.header.read_bytes())['allocation']['configurations'] if 'transfer' in v)
+    simulate('fixtures/usb_integrator', cfg)
+    results['usb_integrator/program']=dict(status='PASS',exhaustive_updates=65536,hardware='NOT_TESTED')
 (args.out/'results.json').write_text(json.dumps(results,indent=2)+'\n')
