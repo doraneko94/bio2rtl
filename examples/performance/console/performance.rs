@@ -26,7 +26,7 @@ fn fixture(n: &str) -> Option<Fixture> {
         },
         "integrator" => Fixture {
             name: "integrator",
-            pins: ARITH,
+            pins: &[(11, false)],
             image: include_bytes!("perf-integrator.bin"),
             pads: BUS
                 | 14
@@ -34,7 +34,7 @@ fn fixture(n: &str) -> Option<Fixture> {
                 | (1 << 5)
                 | (1 << 12)
                 | (1 << 25)
-                | (1 << 29)
+                | (1 << 28)
                 | (1 << 13)
                 | (1 << 14),
         },
@@ -183,6 +183,9 @@ pub(super) fn run(args: &[&str]) -> String {
         }
     } else {
         match cmd {
+            ["reset"] if f.name == "integrator" => {
+                return "Assert common RESET_n low, then release before tick or demo".into()
+            }
             ["reset"] => pulse(&io, 28, true),
             ["tick"] => pulse(&io, 11, false),
             ["tick", count] => match count.parse::<u16>() {
@@ -194,7 +197,9 @@ pub(super) fn run(args: &[&str]) -> String {
                 _ => return "Select 0..256 ticks".into(),
             },
             ["demo"] => {
-                pulse(&io, 28, true);
+                if f.name == "pdm" {
+                    pulse(&io, 28, true);
+                }
                 let n = if f.name == "pdm" { 256 } else { 7 };
                 for _ in 0..n {
                     pulse(&io, 11, false)

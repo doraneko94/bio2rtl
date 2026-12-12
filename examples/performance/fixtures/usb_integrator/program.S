@@ -6,7 +6,7 @@ _start:
     li x5,227475462
     mv x26,x5
     mv x25,x5
-    li x5,570454072
+    li x5,302018616
     mv x26,x5
     mv x21,x0
     mv x24,x5
@@ -53,7 +53,7 @@ publish:
     or x11,x11,x12
     srli x12,x8,5
     andi x12,x12,1
-    slli x12,x12,29
+    slli x12,x12,28
     or x11,x11,x12
     srli x12,x8,6
     andi x12,x12,1
