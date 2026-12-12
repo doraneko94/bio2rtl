@@ -1,16 +1,18 @@
 use bao1x_api::bio_resources::{BioResources, ResourceGrant, ResourceSpec};
 use bao1x_api::{IoSetup, IoxDir, IoxFunction, IoxHal, IoxPort, IoxValue};
 use bao1x_hal::bio::Bio;
-use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::Mutex;
 use std::time::Duration;
 
 const COUNT: (IoxPort, u8) = (IoxPort::PB, 5);
 const CAPTURE: (IoxPort, u8) = (IoxPort::PC, 12);
 const RESET: (IoxPort, u8) = (IoxPort::PB, 11);
-static READY: AtomicBool = AtomicBool::new(false);
+struct Host {
+    grant: ResourceGrant,
+    enabled: bool,
+}
 
-static HOST: Mutex<Option<ResourceGrant>> = Mutex::new(None);
+static HOST: Mutex<Option<Host>> = Mutex::new(None);
 fn drive(io: &IoxHal, (port, bit): (IoxPort, u8), high: bool) {
     io.set_gpio_pin_value(port, bit, if high { IoxValue::High } else { IoxValue::Low });
     std::thread::sleep(Duration::from_millis(10));
@@ -24,17 +26,24 @@ fn pulse(io: &IoxHal, pin: (IoxPort, u8), active: bool) {
 pub(super) fn run(args: &[&str]) -> String {
     let usage = "test counter init | count <N> | capture | reset | close";
     if args == ["close"] {
-        close();
-        return "Released".into();
+        return close().map(|()| "Released".into()).unwrap_or_else(|e| e);
     }
     let io = IoxHal::new();
+    let mut host = HOST.lock().unwrap();
     if args == ["init"] {
-        let mut host = HOST.lock().unwrap();
+        if host.as_ref().is_some_and(|h| !h.enabled) {
+            return "Retry test counter close first".into();
+        }
         if host.is_none() {
             match Bio::new()
                 .claim_resources(&ResourceSpec::new("counter stimulus").pin(5).pin(28).pin(11))
             {
-                Ok(g) => *host = Some(g),
+                Ok(grant) => {
+                    *host = Some(Host {
+                        grant,
+                        enabled: true,
+                    })
+                }
                 Err(e) => return format!("Host pads unavailable: {:?}", e),
             }
         }
@@ -51,10 +60,9 @@ pub(super) fn run(args: &[&str]) -> String {
                 None,
             );
         }
-        READY.store(true, Ordering::SeqCst);
         return "COUNT high, CAPTURE low, RESET low".into();
     }
-    if !READY.load(Ordering::SeqCst) {
+    if !host.as_ref().is_some_and(|h| h.enabled) {
         return "Run test counter init first".into();
     }
     match args {
@@ -73,10 +81,10 @@ pub(super) fn run(args: &[&str]) -> String {
     "Counter signal sequence complete".into()
 }
 
-pub(super) fn close() {
+pub(super) fn close() -> Result<(), String> {
     let mut host = HOST.lock().unwrap();
-    if let Some(grant) = host.take() {
-        READY.store(false, Ordering::SeqCst);
+    if let Some(h) = host.as_mut() {
+        h.enabled = false;
         let io = IoxHal::new();
         for (port, pin) in [COUNT, CAPTURE, RESET] {
             io.setup_pin(
@@ -90,6 +98,10 @@ pub(super) fn close() {
                 None,
             );
         }
-        let _ = Bio::new().release_resources(grant.grant_id);
+        Bio::new()
+            .release_resources(h.grant.grant_id)
+            .map_err(|e| format!("Host pad release failed: {:?}", e))?;
+        *host = None;
     }
+    Ok(())
 }

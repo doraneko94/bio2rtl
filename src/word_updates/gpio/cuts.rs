@@ -433,6 +433,29 @@ impl Circuits {
 mod tests {
     use super::*;
     #[test]
+    fn clearing_one_direction_preserves_other_enabled_pads() {
+        use crate::word_updates::invariant::{Bits, evaluate};
+        let dis = crate::disassembly::parse(include_str!(
+            "../../../tests/comprehensive/listings/open_drain_handshake.dis"
+        ))
+        .unwrap();
+        let (_, cuts) = super::super::functions::inspect_or_words(
+            &dis,
+            true,
+            |s, c| (Some(s), c),
+            |_, _, c| (None, c),
+        )
+        .unwrap();
+        let (graph, _, roots) = cuts.circuit_graph();
+        let mut bank = [Bits::exact(0); WORDS + 1];
+        for storage in &cuts.storage {
+            bank[storage.word] = Bits::exact(storage.initial);
+        }
+        bank[SAMPLE as usize] = Bits::exact(8);
+        assert_eq!(evaluate(&graph, &bank)[roots[&OE]].ones, 1 << 16);
+    }
+
+    #[test]
     fn cut_replacement_keeps_shared_uses_and_old_state() {
         let dis =
             crate::disassembly::parse(include_str!("../../../tests/spec/parallel.dis")).unwrap();

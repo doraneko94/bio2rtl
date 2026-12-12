@@ -28,6 +28,8 @@ pub struct IoxHal;
 pub trait IoSetup {}
 impl IoSetup for IoxHal {}
 static LOG: Mutex<Vec<(IoxPort, u8, bool)>> = Mutex::new(Vec::new());
+static RELEASE_FAIL: AtomicBool = AtomicBool::new(false);
+static CRASH: AtomicBool = AtomicBool::new(false);
 static OWN: AtomicBool = AtomicBool::new(false);
 impl IoxHal {
     pub fn new() -> Self {
@@ -35,6 +37,9 @@ impl IoxHal {
     }
     pub fn set_gpio_pin_value(&self, p: IoxPort, b: u8, v: IoxValue) {
         assert!(OWN.load(Ordering::SeqCst));
+        if CRASH.swap(false, Ordering::SeqCst) {
+            panic!("mock worker stopped");
+        }
         LOG.lock()
             .unwrap()
             .push((p, b, matches!(v, IoxValue::High)));
@@ -58,6 +63,9 @@ pub mod bio_resources {
         pub fn new(_: &str) -> Self {
             Self(0)
         }
+        pub fn pin(self, pin: u8) -> Self {
+            Self(self.0 | (1 << pin))
+        }
         pub fn pins_from_mask(self, mask: u32) -> Self {
             Self(mask)
         }
@@ -80,21 +88,28 @@ pub mod bio {
     }
     impl BioResources for Bio {
         fn claim_resources(&self, s: &ResourceSpec) -> Result<ResourceGrant, ()> {
-            assert_eq!(s.0, 0x1c00_0030);
+            assert!(matches!(s.0, 0x1c00_0030 | 0x1000_0820));
             if OWN.swap(true, Ordering::SeqCst) {
                 Err(())
             } else {
                 Ok(ResourceGrant { grant_id: 1 })
             }
         }
-        fn release_resources(&self, _: u32) -> Result<(), ()> {
+        fn release_resources(&self, grant: u32) -> Result<(), ()> {
+            assert_eq!(grant, 1);
+            if RELEASE_FAIL.load(Ordering::SeqCst) {
+                return Err(());
+            }
             assert!(OWN.swap(false, Ordering::SeqCst));
             Ok(())
         }
     }
 }
+#[path = "../../examples/counter_capture_8bit/dabao-console/replacement/apps-dabao/dabao-console/src/cmds/counter.rs"]
+mod counter;
 #[path = "../../examples/serial_pdm_8bit/dabao-console/replacement/apps-dabao/dabao-console/src/cmds/serialpdm.rs"]
 mod fixture;
+static SERIAL: Mutex<()> = Mutex::new(());
 fn wait_tick() {
     let start = Instant::now();
     while !LOG
@@ -109,6 +124,8 @@ fn wait_tick() {
 }
 #[test]
 fn interactive_level_and_reset_leave_clock_quiet_then_resume() {
+    let _guard = SERIAL.lock().unwrap_or_else(|e| e.into_inner());
+    LOG.lock().unwrap().clear();
     OWN.store(true, Ordering::SeqCst);
     assert!(fixture::run(&["init"]).contains("unavailable"));
     assert!(LOG.lock().unwrap().is_empty());
@@ -160,4 +177,42 @@ fn interactive_level_and_reset_leave_clock_quiet_then_resume() {
         fixture::close();
         assert!(!OWN.load(Ordering::SeqCst));
     }
+}
+
+#[test]
+fn release_failure_preserves_grant_for_retry() {
+    let _guard = SERIAL.lock().unwrap_or_else(|e| e.into_inner());
+    for run in [counter::run as fn(&[&str]) -> String, fixture::run] {
+        OWN.store(true, Ordering::SeqCst);
+        LOG.lock().unwrap().clear();
+        assert!(run(&["init"]).contains("unavailable"));
+        assert!(LOG.lock().unwrap().is_empty());
+        OWN.store(false, Ordering::SeqCst);
+        run(&["init"]);
+        RELEASE_FAIL.store(true, Ordering::SeqCst);
+        assert!(run(&["close"]).contains("failed"));
+        assert!(OWN.load(Ordering::SeqCst));
+        let before = LOG.lock().unwrap().len();
+        run(&["init"]);
+        run(&["reset"]);
+        assert_eq!(before, LOG.lock().unwrap().len());
+        RELEASE_FAIL.store(false, Ordering::SeqCst);
+        run(&["close"]);
+        assert!(!OWN.load(Ordering::SeqCst));
+        run(&["init"]);
+        assert!(OWN.load(Ordering::SeqCst));
+        run(&["close"]);
+    }
+}
+
+#[test]
+fn disconnected_worker_reports_failure_and_can_recover() {
+    let _guard = SERIAL.lock().unwrap_or_else(|e| e.into_inner());
+    assert!(fixture::run(&["init"]).contains("ready"));
+    CRASH.store(true, Ordering::SeqCst);
+    assert!(fixture::run(&["reset"]).contains("stopped"));
+    fixture::run(&["close"]);
+    assert!(!OWN.load(Ordering::SeqCst));
+    assert!(fixture::run(&["init"]).contains("ready"));
+    fixture::run(&["close"]);
 }

@@ -132,5 +132,7 @@ impl<'a> ShellCmdApi<'a> for Test {
 }
 
 impl Drop for Test {
-    fn drop(&mut self) { counter::close(); }
+    fn drop(&mut self) {
+        if let Err(e) = counter::close() { log::warn!("{}", e); }
+    }
 }

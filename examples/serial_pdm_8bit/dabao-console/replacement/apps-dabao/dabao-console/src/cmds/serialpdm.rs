@@ -1,5 +1,5 @@
 // Host stimulus. The normal BIO loader owns its core, instruction image and BIO pads.
-use bao1x_api::bio_resources::{BioResources, ResourceSpec};
+use bao1x_api::bio_resources::{BioResources, ResourceGrant, ResourceSpec};
 use bao1x_api::{IoSetup, IoxDir, IoxFunction, IoxHal, IoxPort, IoxValue};
 use bao1x_hal::bio::Bio;
 use std::sync::{mpsc, Mutex};
@@ -21,7 +21,15 @@ enum Command {
     Close,
 }
 type Request = (Command, mpsc::Sender<String>);
-static WORKER: Mutex<Option<mpsc::Sender<Request>>> = Mutex::new(None);
+struct Worker {
+    tx: mpsc::Sender<Request>,
+    thread: std::thread::JoinHandle<()>,
+}
+struct Host {
+    grant: ResourceGrant,
+    worker: Option<Worker>,
+}
+static HOST: Mutex<Option<Host>> = Mutex::new(None);
 
 fn drive(io: &IoxHal, (port, pin): Pin, high: bool) {
     io.set_gpio_pin_value(port, pin, if high { IoxValue::High } else { IoxValue::Low });
@@ -57,17 +65,7 @@ fn calibrate() -> u32 {
     fastest
 }
 
-fn worker(rx: mpsc::Receiver<Request>, ready: mpsc::Sender<Result<(), String>>) {
-    let bio = Bio::new();
-    let claim = ResourceSpec::new("serial modulator host stimulus")
-        .pins_from_mask((1 << 5) | (1 << 28) | (1 << 4) | (1 << 26) | (1 << 27));
-    let grant = match bio.claim_resources(&claim) {
-        Ok(g) => g,
-        Err(e) => {
-            let _ = ready.send(Err(format!("Host pads unavailable: {:?}", e)));
-            return;
-        }
-    };
+fn worker(rx: mpsc::Receiver<Request>, ready: mpsc::Sender<()>) {
     let io = IoxHal::new();
     for pin in PINS {
         drive(&io, pin, false);
@@ -84,10 +82,9 @@ fn worker(rx: mpsc::Receiver<Request>, ready: mpsc::Sender<Result<(), String>>) 
     }
     let iterations = calibrate();
     let mut ticking = false;
-    let mut closing = None;
     let mut trained = false;
     let mut cleared = false;
-    if ready.send(Ok(())).is_ok() {
+    if ready.send(()).is_ok() {
         loop {
             let req = if ticking {
                 match rx.try_recv() {
@@ -138,14 +135,26 @@ fn worker(rx: mpsc::Receiver<Request>, ready: mpsc::Sender<Result<(), String>>) 
                     "TICK low".into()
                 }
                 Command::Close => {
-                    closing = Some(done);
+                    let _ = done.send("Stopped".into());
                     break;
                 }
             };
             let _ = done.send(msg);
         }
     }
-    drive(&io, TICK, false);
+}
+
+fn shutdown(slot: &mut Option<Host>) -> Result<(), String> {
+    let Some(host) = slot.as_mut() else {
+        return Ok(());
+    };
+    let mut stopped_unexpectedly = false;
+    if let Some(worker) = host.worker.take() {
+        let (done, reply) = mpsc::channel();
+        let acknowledged = worker.tx.send((Command::Close, done)).is_ok() && reply.recv().is_ok();
+        stopped_unexpectedly = worker.thread.join().is_err() || !acknowledged;
+    }
+    let io = IoxHal::new();
     for (port, pin) in PINS {
         io.setup_pin(
             port,
@@ -158,34 +167,63 @@ fn worker(rx: mpsc::Receiver<Request>, ready: mpsc::Sender<Result<(), String>>) 
             None,
         );
     }
-    let _ = bio.release_resources(grant.grant_id);
-    if let Some(done) = closing {
-        let _ = done.send("Released".into());
+    Bio::new()
+        .release_resources(host.grant.grant_id)
+        .map_err(|e| format!("Host pad release failed: {:?}; retry close", e))?;
+    *slot = None;
+    if stopped_unexpectedly {
+        Err("Stimulus worker stopped unexpectedly; host pads released".into())
+    } else {
+        Ok(())
     }
 }
 
+pub(super) fn close() -> Result<(), String> {
+    shutdown(&mut HOST.lock().unwrap())
+}
+
 pub(super) fn run(args: &[&str]) -> String {
-    let mut slot = WORKER.lock().unwrap();
+    let mut slot = HOST.lock().unwrap();
+    if args == ["close"] {
+        return shutdown(&mut slot)
+            .map(|()| "Host pads released".into())
+            .unwrap_or_else(|e| e);
+    }
     if args == ["init"] {
-        if slot.is_some() {
-            return "Host pads already initialized".into();
+        if let Some(host) = slot.as_ref() {
+            return if host
+                .worker
+                .as_ref()
+                .is_some_and(|w| !w.thread.is_finished())
+            {
+                "Host pads already initialized".into()
+            } else {
+                "Retry test serialpdm close first".into()
+            };
         }
+        let claim = ResourceSpec::new("serial modulator host stimulus")
+            .pins_from_mask((1 << 5) | (1 << 28) | (1 << 4) | (1 << 26) | (1 << 27));
+        let grant = match Bio::new().claim_resources(&claim) {
+            Ok(g) => g,
+            Err(e) => return format!("Host pads unavailable: {:?}", e),
+        };
+        let host = slot.insert(Host {
+            grant,
+            worker: None,
+        });
         let (tx, rx) = mpsc::channel();
         let (ready, reply) = mpsc::channel();
-        if std::thread::Builder::new()
-            .spawn(move || worker(rx, ready))
-            .is_err()
-        {
-            return "Worker unavailable".into();
-        }
-        return match reply.recv() {
-            Ok(Ok(())) => {
-                *slot = Some(tx);
-                "Host pads ready, TICK low, reset asserted".into()
+        let error = match std::thread::Builder::new().spawn(move || worker(rx, ready)) {
+            Ok(thread) => {
+                host.worker = Some(Worker { tx, thread });
+                if reply.recv().is_ok() {
+                    return "Host pads ready, TICK low, reset asserted".into();
+                }
+                "Stimulus worker stopped"
             }
-            Ok(Err(e)) => e,
-            Err(_) => "Worker stopped".into(),
+            Err(_) => "Worker unavailable",
         };
+        return shutdown(&mut slot).err().unwrap_or_else(|| error.into());
     }
     let cmd = match args {
         ["level", n] => match n.parse::<u8>() {
@@ -195,31 +233,18 @@ pub(super) fn run(args: &[&str]) -> String {
         ["reset"] => Command::Reset,
         ["start"] => Command::Start,
         ["stop"] => Command::Stop,
-        ["close"] => {
-            drop(slot);
-            close();
-            return "Host pads released".into();
-        }
         _ => return "test serialpdm init | level N | reset | start | stop | close".into(),
     };
-    let Some(tx) = slot.as_ref() else {
-        return "Run test serialpdm init first".into();
+    let Some(worker) = slot.as_ref().and_then(|h| h.worker.as_ref()) else {
+        return "Run test serialpdm init first (retry close if release failed)".into();
     };
     let (done, reply) = mpsc::channel();
-    if tx.send((cmd, done)).is_ok() {
+    if worker.tx.send((cmd, done)).is_ok() {
         if let Ok(msg) = reply.recv() {
             return msg;
         }
     }
-    *slot = None;
-    "Stimulus worker stopped".into()
-}
-
-pub(super) fn close() {
-    let mut slot = WORKER.lock().unwrap();
-    if let Some(tx) = slot.take() {
-        let (done, reply) = mpsc::channel();
-        let _ = tx.send((Command::Close, done));
-        let _ = reply.recv();
-    }
+    shutdown(&mut slot)
+        .err()
+        .unwrap_or_else(|| "Stimulus worker stopped".into())
 }

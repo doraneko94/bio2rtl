@@ -26,6 +26,12 @@ impl Circuits {
         }
         let mut roots = BTreeMap::new();
         for s in &self.storage {
+            // Extracted enables and clears describe the variable bits. The original
+            // D bus also carries any fixed bits needed at publication.
+            if s.preserve_write_bus {
+                roots.insert(s.word, ids[&s.d]);
+                continue;
+            }
             let old = graph.add(Expr::Register(s.word as u8));
             let mut data = ids[&s.write_data];
             for &(c, polarity) in s.write_when.iter().rev() {

@@ -132,5 +132,7 @@ impl<'a> ShellCmdApi<'a> for Test {
 }
 
 impl Drop for Test {
-    fn drop(&mut self) { serialpdm::close(); }
+    fn drop(&mut self) {
+        if let Err(e) = serialpdm::close() { log::warn!("{}", e); }
+    }
 }
