@@ -8,6 +8,7 @@ import sys
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]/'word_schedule'))
 from prove import check
+from frontier import estimate
 
 
 def test(checker, yosys, evidence, deploy, other_snap, out):
@@ -55,6 +56,10 @@ def test(checker, yosys, evidence, deploy, other_snap, out):
     stages.insert(j,dep)
     d=out/'raw_hazard'; d.mkdir(exist_ok=True)
     (d/'core.sv').write_text(core);(d/'schedule.json').write_text(json.dumps(plan))
+    try:estimate(plan, 2)
+    except ValueError as e:
+        if 'before its producer' not in str(e):raise
+    else:raise ValueError('parallel scheduler accepted dependent issue')
     try:check(yosys,mapped/'sampled_reference.v',d,d/'proof')
     except (ValueError,KeyError) as e:report['raw_hazard']=dict(consumer=dep['node'],producer_stage=j,consumer_stage=i,missing_operand=str(e))
     else:raise ValueError('dependent issue accepted')

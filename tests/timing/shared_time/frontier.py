@@ -7,9 +7,12 @@ import sys
 
 def estimate(schedule, units_per_op):
     stages = schedule['stages']
+    produced = {row['node'] for row in stages}
     ready, occupancy, last = {}, defaultdict(Counter), {}
     for row in stages:
         operands = row['args']
+        if any(v in produced and v not in ready for v in operands):
+            raise ValueError('operand is used before its producer completes')
         cycle = max((ready.get(v, 0) for v in operands), default=0)
         op = row['op']
         while units_per_op and occupancy[cycle][op] >= units_per_op:

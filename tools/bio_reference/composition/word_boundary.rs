@@ -116,7 +116,11 @@ fn single_state(source: &str, top: &str) -> Result<String> {
     if !defined.contains(&output) {
         return Err("missing combinational proof output".into());
     }
-    writeln!(out, "(check-sat)\n(assert (not {output}))\n(check-sat)")?;
+    // Eliminate the acyclic wiring equations separately for each obligation.
+    // Incremental bit blasting would otherwise retain all unconstrained nets
+    // from the domain-feasibility check in the counterexample query.
+    let check = "(check-sat-using (then simplify solve-eqs smt))";
+    writeln!(out, "{check}\n(assert (not {output}))\n{check}")?;
     Ok(out)
 }
 
@@ -148,7 +152,8 @@ mod tests {
         let valid = "(declare-sort |m_s| 0)\n(declare-fun |a| (|m_s|) Bool)\n(define-fun |m_n ok| ((state |m_s|)) Bool (= (|a| state) (|a| state)))";
         let query = single_state(valid, "m").unwrap();
         assert!(query.contains("(assert (= |m_n ok| (= |a| |a|)))"));
-        assert!(query.ends_with("(check-sat)\n(assert (not |m_n ok|))\n(check-sat)\n"));
+        assert_eq!(query.matches("(check-sat-using ").count(), 2);
+        assert!(query.contains("\n(assert (not |m_n ok|))\n"));
         assert!(single_state(&valid.replace("(|a| state)", "(|m_n ok| state)"), "m").is_err());
         assert!(single_state(&format!("{valid}\n(assert false)"), "m").is_err());
     }
