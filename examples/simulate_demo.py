@@ -1,0 +1,61 @@
+"""Replay a bench pin sequence on the stock APB simulator, checking actual DATA and OE monitors."""
+import argparse
+import csv
+import json
+from pathlib import Path
+import re
+import subprocess
+
+def fixture(path):
+    if path.suffix == '.csv':
+        outputs=[16,17,18,19,23,24,26,27]
+        def scatter(word):
+            return sum((word>>i & 1)<<p for i,p in enumerate(outputs))
+        rows=list(csv.DictReader(path.open()))
+        return ([sum(int(row[n])<<p for p,n in enumerate(['COUNT','CAPTURE','RESET'],1)) for row in rows],
+                [scatter(int(row['DATA'])) for row in rows],scatter(255))
+    v=json.loads(path.read_text())
+    return v['input'],v['expected_data'],v['oe']
+
+def main():
+    p=argparse.ArgumentParser(description=__doc__)
+    for a in ('image','vectors','simulator','out'): p.add_argument(a,type=Path)
+    p.add_argument('--divider',type=int,default=1250)
+    a=p.parse_args(); a.out.mkdir(parents=True,exist_ok=True)
+    inputs,expected,oe=fixture(a.vectors)
+    q=a.divider; dwell=start=4*q
+    edges=[]; previous=0
+    for i,word in enumerate(inputs):
+        for pin in range(32):
+            if (word^previous)>>pin&1:edges.append(dict(cycle=start+dwell*i,pin=pin,value=word>>pin&1))
+        previous=word
+    commands=[dict(cmd='load',core=0,bin=str(a.image.resolve())),
+              dict(cmd='clock',core=0,style='fixed',div_int=q,div_frac=0),
+              dict(cmd='poke',name='sfr_config',value=0),
+              *[dict(cmd='monitor',signal=n) for n in ('gpio_dir','gpio_out')],
+              dict(cmd='inject',events=edges),dict(cmd='start',cores=[0]),
+              dict(cmd='run',cycles=start+dwell*(len(inputs)+1))]
+    config=a.out/'simulation.json'
+    config.write_text(json.dumps(dict(fclk_mhz=q*.02,commands=commands),indent=2))
+    log=a.out/'official.log'
+    with log.open('w') as f, (a.out/'simulator.stderr').open('w') as diagnostics:
+        subprocess.run([a.simulator.resolve(),config.resolve()],cwd=a.out,stdout=f,stderr=diagnostics,check=True,timeout=600)
+    text=log.read_text()
+    if not ('[selftest]' in text and '-> PASS' in text) or 'core0 trap' in text: raise ValueError(log)
+    rows = [line for line in text.splitlines() if '[mon] cyc=' in line]
+    pattern = re.compile(r'\[mon\] cyc=(\d+) \(\d+ ps\)\s+(gpio_out|gpio_dir): 0x[0-9a-fA-F]{8} -> 0x([0-9a-fA-F]{8})')
+    observations = []
+    for row in rows:
+        match = pattern.fullmatch(row)
+        if not match:
+            raise ValueError(f'Incomplete simulator observation: {row}')
+        observations.append(match.groups())
+    observations = iter(observations)
+    obs=next(observations,None);pins=dict(gpio_out=0,gpio_dir=0)
+    for i,v in enumerate(expected):
+        while obs and int(obs[0])<start+(i+1)*dwell:
+            pins[obs[1]]=int(obs[2],16);obs=next(observations,None)
+        if (pins['gpio_out'] & oe,pins['gpio_dir'])!=(v,oe):raise ValueError((i,pins,v,oe))
+    print(f'{len(expected)} settled DATA/OE observations matched, Q={q}, 20 kHz target')
+if __name__=='__main__':
+    main()

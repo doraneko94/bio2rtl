@@ -11,6 +11,7 @@ except ImportError:
 from pathlib import Path
 from reports import SOURCES, ROOT
 from reference import CASES
+from wiring import package_table
 
 p = argparse.ArgumentParser()
 p.add_argument('gallery', type=Path)
@@ -39,17 +40,7 @@ def wiring(name, run, target):
         site = package[str(gpio)]
         lines.append(f"| {s['name']} | {gpio} | {dabao.get(gpio,'未引出し')} | {j1[site]} | {site} |")
     lines += ['', '## 部品表と番号付き配線', '', '各見出しの部品を1個使用する。表全体で同名の信号を接続する。GPIO番号の機能名は上表に示す。NCは出力開放。3V3とGNDを各パッケージの近くで100 nFによりデカップリングする。', '']
-    for i, part in enumerate(cfg['assignments'],1):
-        standard = part['device']
-        alt = catalog[standard].get('assembly_equivalent',catalog[standard])
-        lines += [f"### U{i} {alt['part']}", '', f"標準選定 {standard}。{part['function']}。[データシート]({alt['source']})", '',
-                  '| DIP端子 | 信号 | DIP端子 | 信号 |','|---:|---|---:|---|']
-        pins = part['pins']
-        half=len(pins)//2
-        for pin in range(1,half+1):
-            other = len(pins)+1-pin
-            lines.append(f"| {pin} | {pins[str(pin)]} | {other} | {pins[str(other)]} |")
-        lines.append('')
+    lines += package_table(cfg, catalog)
     lines += ['## 使用条件','',*cfg['conditions'],'','[共通配線・抵抗・操作手順](../../README.md)']
     (target/'wiring.md').write_text('\n'.join(lines)+'\n')
 

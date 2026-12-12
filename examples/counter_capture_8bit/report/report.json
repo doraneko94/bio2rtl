@@ -35,12 +35,38 @@
         "model": null,
         "modeled_gpio_port_pins": null,
         "part": "Baochip-1x",
+        "peripheral_profile": null,
         "silicon": null,
         "source": "https://github.com/baochip/baochip-1x",
         "target_bus": null
       },
       {
-        "byte_service": null,
+        "byte_service": {
+          "assumptions": "One interrupt per address/data byte. Four status, byte or state loads; three stores; eight ALU operations; three branches. ISR entry, exit, START/STOP, arbitration and preemption are extra.",
+          "body_cycles": 35,
+          "clock_hz": 1000000,
+          "scenarios": [
+            {
+              "body_fits_byte_interval": true,
+              "body_load_fraction": 0.3888888888888889,
+              "byte_interrupts_per_second": 11111.111111111111,
+              "byte_period_ns": 90000,
+              "cycles_left_for_unpriced_work": 55,
+              "cycles_per_nine_clocks": 90,
+              "scl_hz": 100000
+            },
+            {
+              "body_fits_byte_interval": false,
+              "body_load_fraction": 1.5555555555555556,
+              "byte_interrupts_per_second": 44444.444444444445,
+              "byte_period_ns": 22500,
+              "cycles_left_for_unpriced_work": null,
+              "cycles_per_nine_clocks": 22,
+              "scl_hz": 400000
+            }
+          ],
+          "scope": "Offered traffic examples. A target may have to ACK or fill its data register before the end of a byte. Interrupt entry, stretch tolerance and pad timings remain open."
+        },
         "class": "MCU",
         "gpio_banks": null,
         "input_only_gpio": null,
@@ -53,6 +79,38 @@
         "model": null,
         "modeled_gpio_port_pins": null,
         "part": "ATtiny402",
+        "peripheral_profile": {
+          "available_pa": [
+            1,
+            2,
+            3,
+            6,
+            7
+          ],
+          "backend": "avr_porta",
+          "clock_hz": 1000000,
+          "clock_setup": "16 MHz internal oscillator divided by 16; keep PA0/UPDI reserved",
+          "dma_channels": 0,
+          "edge_capture": {
+            "bits": 16,
+            "mode": "CAPTEI=1, input capture on event (CAPT); select active edge; read CCMP, clear CAPT before overwrite",
+            "period_timer": "TCA0",
+            "route": "EVSYS.ASYNCCH0=PORTA_PIN1, ASYNCUSER0=ASYNCCH0",
+            "source_pin": "PA1",
+            "timer": "TCB0"
+          },
+          "package": "SOIC8",
+          "period_counts_max": 65536,
+          "source": [
+            "https://ww1.microchip.com/downloads/en/DeviceDoc/ATtiny202-204-402-404-406-DataSheet-DS40002318A.pdf"
+          ],
+          "spi": 1,
+          "tca": 1,
+          "tcb": 1,
+          "tcb_bits": 16,
+          "twi": 1,
+          "usart": 1
+        },
         "silicon": {
           "architecture": "AVRxt",
           "cores": 1,
@@ -60,7 +118,20 @@
           "sram_bytes": 256
         },
         "source": "https://www.microchip.com/en-us/product/attiny402",
-        "target_bus": null
+        "target_bus": {
+          "address_bits": 7,
+          "data_pad_options": [
+            "PA3",
+            "PA6",
+            "PA7"
+          ],
+          "pin_route": "PA1 SDA (4), PA2 SCL (5)",
+          "protocol": "i2c_target",
+          "scl_pad": "PA2",
+          "sda_pad": "PA1",
+          "source": "https://ww1.microchip.com/downloads/en/DeviceDoc/ATtiny202-204-402-404-406-DataSheet-DS40002318A.pdf",
+          "unit": "TWI0"
+        }
       },
       {
         "byte_service": {
@@ -69,16 +140,20 @@
           "clock_hz": 120000000,
           "scenarios": [
             {
+              "body_fits_byte_interval": true,
               "body_load_fraction": 0.0038888888888888888,
               "byte_interrupts_per_second": 11111.111111111111,
               "byte_period_ns": 90000,
+              "cycles_left_for_unpriced_work": 10758,
               "cycles_per_nine_clocks": 10800,
               "scl_hz": 100000
             },
             {
+              "body_fits_byte_interval": true,
               "body_load_fraction": 0.015555555555555555,
               "byte_interrupts_per_second": 44444.444444444445,
               "byte_period_ns": 22500,
+              "cycles_left_for_unpriced_work": 2658,
               "cycles_per_nine_clocks": 2700,
               "scl_hz": 400000
             }
@@ -97,6 +172,23 @@
         "model": "pio",
         "modeled_gpio_port_pins": null,
         "part": "RP2040",
+        "peripheral_profile": {
+          "dma_channels": 12,
+          "dma_endpoint": "PIO0.RXF0",
+          "dma_request": "DREQ_PIO0_RX0",
+          "dreq_number": 4,
+          "fifo_words_per_direction": 4,
+          "i2c_units": 2,
+          "package": "QFN56",
+          "pwm_slices": 8,
+          "routed_pwm_pairs": 8,
+          "source": [
+            "https://datasheets.raspberrypi.com/rp2040/rp2040-datasheet.pdf",
+            "https://www.raspberrypi.com/documentation/pico-sdk/hardware.html"
+          ],
+          "spi_units": 2,
+          "uart_units": 2
+        },
         "silicon": {
           "architecture": "Cortex-M0+",
           "cores": 2,
@@ -106,8 +198,40 @@
         "source": "https://datasheets.raspberrypi.com/rp2040/rp2040-datasheet.pdf",
         "target_bus": {
           "address_bits": 7,
+          "data_pad_options": [
+            "GP2",
+            "GP3",
+            "GP4",
+            "GP5",
+            "GP6",
+            "GP7",
+            "GP8",
+            "GP9",
+            "GP10",
+            "GP11",
+            "GP12",
+            "GP13",
+            "GP14",
+            "GP15",
+            "GP16",
+            "GP17",
+            "GP18",
+            "GP19",
+            "GP20",
+            "GP21",
+            "GP22",
+            "GP23",
+            "GP24",
+            "GP25",
+            "GP26",
+            "GP27",
+            "GP28",
+            "GP29"
+          ],
           "pin_route": "GP0 (SDA), GP1 (SCL)",
           "protocol": "i2c_target",
+          "scl_pad": "GP1",
+          "sda_pad": "GP0",
           "source": "https://datasheets.raspberrypi.com/rp2040/rp2040-datasheet.pdf",
           "unit": "I2C0"
         }
@@ -119,16 +243,20 @@
           "clock_hz": 120000000,
           "scenarios": [
             {
+              "body_fits_byte_interval": true,
               "body_load_fraction": 0.005462962962962963,
               "byte_interrupts_per_second": 11111.111111111111,
               "byte_period_ns": 90000,
+              "cycles_left_for_unpriced_work": 10741,
               "cycles_per_nine_clocks": 10800,
               "scl_hz": 100000
             },
             {
+              "body_fits_byte_interval": true,
               "body_load_fraction": 0.02185185185185185,
               "byte_interrupts_per_second": 44444.444444444445,
               "byte_period_ns": 22500,
+              "cycles_left_for_unpriced_work": 2641,
               "cycles_per_nine_clocks": 2700,
               "scl_hz": 400000
             }
@@ -147,6 +275,23 @@
         "model": "pio",
         "modeled_gpio_port_pins": null,
         "part": "RP2350A",
+        "peripheral_profile": {
+          "dma_channels": 16,
+          "dma_endpoint": "PIO0.RXF0",
+          "dma_request": "DREQ_PIO0_RX0",
+          "dreq_number": 4,
+          "fifo_words_per_direction": 4,
+          "i2c_units": 2,
+          "package": "QFN60",
+          "pwm_slices": 12,
+          "routed_pwm_pairs": 8,
+          "source": [
+            "https://datasheets.raspberrypi.com/rp2350/rp2350-datasheet.pdf",
+            "https://www.raspberrypi.com/documentation/pico-sdk/hardware.html"
+          ],
+          "spi_units": 2,
+          "uart_units": 2
+        },
         "silicon": {
           "architecture": "Cortex-M33 or Hazard3",
           "cores": 2,
@@ -156,8 +301,40 @@
         "source": "https://datasheets.raspberrypi.com/rp2350/rp2350-datasheet.pdf",
         "target_bus": {
           "address_bits": 7,
+          "data_pad_options": [
+            "GP2",
+            "GP3",
+            "GP4",
+            "GP5",
+            "GP6",
+            "GP7",
+            "GP8",
+            "GP9",
+            "GP10",
+            "GP11",
+            "GP12",
+            "GP13",
+            "GP14",
+            "GP15",
+            "GP16",
+            "GP17",
+            "GP18",
+            "GP19",
+            "GP20",
+            "GP21",
+            "GP22",
+            "GP23",
+            "GP24",
+            "GP25",
+            "GP26",
+            "GP27",
+            "GP28",
+            "GP29"
+          ],
           "pin_route": "GP0 (SDA), GP1 (SCL)",
           "protocol": "i2c_target",
+          "scl_pad": "GP1",
+          "sda_pad": "GP0",
           "source": "https://datasheets.raspberrypi.com/rp2350/rp2350-datasheet.pdf",
           "unit": "I2C0"
         }
@@ -176,6 +353,7 @@
         "model": null,
         "modeled_gpio_port_pins": null,
         "part": "TCA9534",
+        "peripheral_profile": null,
         "silicon": null,
         "source": "https://www.ti.com/product/TCA9534",
         "target_bus": null
@@ -194,6 +372,7 @@
         "model": null,
         "modeled_gpio_port_pins": null,
         "part": "MCP23008",
+        "peripheral_profile": null,
         "silicon": null,
         "source": "https://www.microchip.com/en-us/product/MCP23008",
         "target_bus": null
@@ -212,6 +391,7 @@
         "model": "binary_counter",
         "modeled_gpio_port_pins": null,
         "part": "SN74HC393",
+        "peripheral_profile": null,
         "silicon": null,
         "source": "https://www.ti.com/product/SN74HC393",
         "target_bus": null
@@ -227,6 +407,7 @@
         "model": null,
         "modeled_gpio_port_pins": null,
         "part": "xc7a35ticsg324-1L",
+        "peripheral_profile": null,
         "silicon": null,
         "source": "https://digilent.com/reference/programmable-logic/arty-a7/reference-manual",
         "target_bus": null
@@ -242,6 +423,7 @@
         "model": null,
         "modeled_gpio_port_pins": null,
         "part": "xc7a100tcsg324-1",
+        "peripheral_profile": null,
         "silicon": null,
         "source": "https://digilent.com/reference/programmable-logic/arty-a7/reference-manual",
         "target_bus": null
@@ -257,6 +439,7 @@
         "model": null,
         "modeled_gpio_port_pins": null,
         "part": "LFE5U-85F-6BG381C",
+        "peripheral_profile": null,
         "silicon": null,
         "source": "https://www.latticesemi.com/Products/FPGAandCPLD/ECP5",
         "target_bus": null
@@ -272,6 +455,7 @@
         "model": null,
         "modeled_gpio_port_pins": null,
         "part": "TR-1um",
+        "peripheral_profile": null,
         "silicon": null,
         "source": "https://github.com/OpenSUSI/TR-1um",
         "target_bus": null
@@ -290,6 +474,7 @@
         "model": "binary_counter",
         "modeled_gpio_port_pins": null,
         "part": "SN74LV393A",
+        "peripheral_profile": null,
         "silicon": null,
         "source": "https://www.ti.com/lit/ds/symlink/sn74lv393a.pdf",
         "target_bus": null
@@ -308,6 +493,7 @@
         "model": "binary_counter",
         "modeled_gpio_port_pins": null,
         "part": "SN74HC161",
+        "peripheral_profile": null,
         "silicon": null,
         "source": "https://www.ti.com/lit/ds/symlink/sn74hc161.pdf",
         "target_bus": null
@@ -326,6 +512,7 @@
         "model": "binary_counter",
         "modeled_gpio_port_pins": null,
         "part": "SN74LV161A",
+        "peripheral_profile": null,
         "silicon": null,
         "source": "https://www.ti.com/lit/ds/symlink/sn74lv161a.pdf",
         "target_bus": null
@@ -344,6 +531,7 @@
         "model": "sample_or_toggle",
         "modeled_gpio_port_pins": null,
         "part": "SN74LVC1G74",
+        "peripheral_profile": null,
         "silicon": null,
         "source": "https://www.ti.com/lit/ds/symlink/sn74lvc1g74.pdf",
         "target_bus": null
@@ -362,6 +550,7 @@
         "model": "parallel_load_serial_out",
         "modeled_gpio_port_pins": null,
         "part": "SN74HC165",
+        "peripheral_profile": null,
         "silicon": null,
         "source": "https://www.ti.com/lit/ds/symlink/sn74hc165.pdf",
         "target_bus": null
@@ -380,6 +569,7 @@
         "model": "shift_with_storage",
         "modeled_gpio_port_pins": null,
         "part": "SN74LV595A",
+        "peripheral_profile": null,
         "silicon": null,
         "source": "https://www.ti.com/lit/ds/symlink/sn74lv595a.pdf",
         "target_bus": null
@@ -398,6 +588,7 @@
         "model": "rc_timer",
         "modeled_gpio_port_pins": null,
         "part": "TLC555",
+        "peripheral_profile": null,
         "silicon": null,
         "source": "https://www.ti.com/lit/ds/symlink/tlc555.pdf",
         "target_bus": null
@@ -416,6 +607,7 @@
         "model": "retriggerable_one_shot",
         "modeled_gpio_port_pins": null,
         "part": "SN74LVC1G123",
+        "peripheral_profile": null,
         "silicon": null,
         "source": "https://www.ti.com/lit/ds/symlink/sn74lvc1g123.pdf",
         "target_bus": null
@@ -434,6 +626,7 @@
         "model": "inverter",
         "modeled_gpio_port_pins": null,
         "part": "SN74LVC1G04",
+        "peripheral_profile": null,
         "silicon": null,
         "source": "https://www.ti.com/lit/ds/symlink/sn74lvc1g04.pdf",
         "target_bus": null
@@ -452,6 +645,7 @@
         "model": null,
         "modeled_gpio_port_pins": null,
         "part": "SN74LVC1G08",
+        "peripheral_profile": null,
         "silicon": null,
         "source": "https://www.ti.com/lit/ds/symlink/sn74lvc1g08.pdf",
         "target_bus": null
@@ -470,6 +664,7 @@
         "model": null,
         "modeled_gpio_port_pins": null,
         "part": "SN74LVC00A",
+        "peripheral_profile": null,
         "silicon": null,
         "source": "https://www.ti.com/lit/ds/symlink/sn74lvc00a.pdf",
         "target_bus": null
@@ -488,6 +683,7 @@
         "model": null,
         "modeled_gpio_port_pins": null,
         "part": "SN74LVC02A",
+        "peripheral_profile": null,
         "silicon": null,
         "source": "https://www.ti.com/lit/ds/symlink/sn74lvc02a.pdf",
         "target_bus": null
@@ -506,6 +702,7 @@
         "model": null,
         "modeled_gpio_port_pins": null,
         "part": "SN74LVC04A",
+        "peripheral_profile": null,
         "silicon": null,
         "source": "https://www.ti.com/lit/ds/symlink/sn74lvc04a.pdf",
         "target_bus": null
@@ -524,6 +721,7 @@
         "model": null,
         "modeled_gpio_port_pins": null,
         "part": "SN74LVC08A",
+        "peripheral_profile": null,
         "silicon": null,
         "source": "https://www.ti.com/lit/ds/symlink/sn74lvc08a.pdf",
         "target_bus": null
@@ -542,6 +740,7 @@
         "model": null,
         "modeled_gpio_port_pins": null,
         "part": "SN74LVC32A",
+        "peripheral_profile": null,
         "silicon": null,
         "source": "https://www.ti.com/lit/ds/symlink/sn74lvc32a.pdf",
         "target_bus": null
@@ -560,6 +759,7 @@
         "model": null,
         "modeled_gpio_port_pins": null,
         "part": "SN74LVC1G386",
+        "peripheral_profile": null,
         "silicon": null,
         "source": "https://www.ti.com/lit/ds/symlink/sn74lvc1g386.pdf",
         "target_bus": null
@@ -578,6 +778,7 @@
         "model": "active_low_decoder",
         "modeled_gpio_port_pins": null,
         "part": "SN74LVC139A",
+        "peripheral_profile": null,
         "silicon": null,
         "source": "https://www.ti.com/lit/ds/symlink/sn74lvc139a.pdf",
         "target_bus": null
@@ -596,6 +797,7 @@
         "model": null,
         "modeled_gpio_port_pins": null,
         "part": "SN74LVC86A",
+        "peripheral_profile": null,
         "silicon": null,
         "source": "https://www.ti.com/lit/ds/symlink/sn74lvc86a.pdf",
         "target_bus": null
@@ -614,6 +816,7 @@
         "model": "tristate_buffer",
         "modeled_gpio_port_pins": null,
         "part": "SN74LVC1G125",
+        "peripheral_profile": null,
         "silicon": null,
         "source": "https://www.ti.com/lit/ds/symlink/sn74lvc1g125.pdf",
         "target_bus": null
@@ -632,6 +835,7 @@
         "model": "open_drain_buffer",
         "modeled_gpio_port_pins": null,
         "part": "SN74LVC1G07",
+        "peripheral_profile": null,
         "silicon": null,
         "source": "https://www.ti.com/lit/ds/symlink/sn74lvc1g07.pdf",
         "target_bus": null
@@ -650,6 +854,7 @@
         "model": "resistor_clock",
         "modeled_gpio_port_pins": null,
         "part": "LTC6900",
+        "peripheral_profile": null,
         "silicon": null,
         "source": "https://www.analog.com/media/en/technical-documentation/data-sheets/6900fa.pdf",
         "target_bus": null
@@ -668,6 +873,7 @@
         "model": "i2c_pwm_controller",
         "modeled_gpio_port_pins": null,
         "part": "PCA9685",
+        "peripheral_profile": null,
         "silicon": null,
         "source": "https://www.nxp.com/docs/en/data-sheet/PCA9685.pdf",
         "target_bus": null
@@ -679,16 +885,20 @@
           "clock_hz": 4000000,
           "scenarios": [
             {
+              "body_fits_byte_interval": true,
               "body_load_fraction": 0.09722222222222222,
               "byte_interrupts_per_second": 11111.111111111111,
               "byte_period_ns": 90000,
+              "cycles_left_for_unpriced_work": 325,
               "cycles_per_nine_clocks": 360,
               "scl_hz": 100000
             },
             {
+              "body_fits_byte_interval": true,
               "body_load_fraction": 0.3888888888888889,
               "byte_interrupts_per_second": 44444.444444444445,
               "byte_period_ns": 22500,
+              "cycles_left_for_unpriced_work": 55,
               "cycles_per_nine_clocks": 90,
               "scl_hz": 400000
             }
@@ -739,6 +949,31 @@
           1
         ],
         "part": "AVR32DA28",
+        "peripheral_profile": {
+          "ccl_luts": 4,
+          "dma_channels": 0,
+          "edge_capture": {
+            "bits": 16,
+            "mode": "CAPTEI=1, input capture on event (CAPT); select active edge; read CCMP, clear CAPT before overwrite",
+            "period_timer": "TCA0",
+            "route": "EVSYS.CHANNEL0=PORTA_PIN0, USERTCB0CAPT=CHANNEL0",
+            "source_pin": "PA0",
+            "timer": "TCB0"
+          },
+          "evsys_channels": 8,
+          "package": "SOIC28",
+          "source": [
+            "https://ww1.microchip.com/downloads/aemDocuments/documents/MCU08/ProductDocuments/DataSheets/AVR32DA28-32-48-Data-Sheet-DS40002228.pdf#page=3",
+            "https://onlinedocs.microchip.com/oxy/GUID-16F5E27A-59F0-45F6-A80B-11D134E7327C-en-US-16/GUID-A7F733C9-DB47-4648-90B3-75618ED282E0.html"
+          ],
+          "spi": 2,
+          "tca": 1,
+          "tcb": 3,
+          "tcb_bits": 16,
+          "tcd": 1,
+          "twi": 1,
+          "usart": 3
+        },
         "silicon": {
           "architecture": "AVRxt",
           "cores": 1,
@@ -748,8 +983,18 @@
         "source": "https://www.microchip.com/en-us/product/avr32da28",
         "target_bus": {
           "address_bits": 7,
+          "data_pad_options": [
+            "PA0",
+            "PA1",
+            "PA4",
+            "PA5",
+            "PA6",
+            "PA7"
+          ],
           "pin_route": "PA2 (SDA), PA3 (SCL)",
           "protocol": "i2c_target",
+          "scl_pad": "PA3",
+          "sda_pad": "PA2",
           "source": "https://www.microchip.com/en-us/product/AVR32DA28",
           "unit": "TWI0"
         }
@@ -761,16 +1006,20 @@
           "clock_hz": 16000000,
           "scenarios": [
             {
+              "body_fits_byte_interval": true,
               "body_load_fraction": 0.04861111111111111,
               "byte_interrupts_per_second": 11111.111111111111,
               "byte_period_ns": 90000,
+              "cycles_left_for_unpriced_work": 1370,
               "cycles_per_nine_clocks": 1440,
               "scl_hz": 100000
             },
             {
+              "body_fits_byte_interval": true,
               "body_load_fraction": 0.19444444444444445,
               "byte_interrupts_per_second": 44444.444444444445,
               "byte_period_ns": 22500,
+              "cycles_left_for_unpriced_work": 290,
               "cycles_per_nine_clocks": 360,
               "scl_hz": 400000
             }
@@ -822,6 +1071,46 @@
           14
         ],
         "part": "STM32G031K8",
+        "peripheral_profile": {
+          "counter_capture": {
+            "af": 2,
+            "bits": 32,
+            "capture_pin": "PA1",
+            "clear_pin": "PA2",
+            "count_pin": "PA0",
+            "publication_pins": [
+              "PB0",
+              "PB1",
+              "PB2",
+              "PB3",
+              "PB4",
+              "PB5",
+              "PB6",
+              "PB7"
+            ],
+            "timer": "TIM2"
+          },
+          "dma_channels": 5,
+          "dma_endpoint": "TIM2.CCR2",
+          "dma_request": "TIM2_CH2",
+          "edge_capture": {
+            "bits": 32,
+            "mode": "Free running input capture; select CC1P, read CCR1 and check CC1OF",
+            "period_timer": "TIM3",
+            "route": "AF2 TIM2_CH1; direct TI1, DIV1, CC1E=1",
+            "source_pin": "PA0",
+            "timer": "TIM2"
+          },
+          "package": "LQFP32",
+          "source": [
+            "https://www.st.com/resource/en/datasheet/stm32g031k8.pdf",
+            "https://www.st.com/resource/en/reference_manual/rm0444-stm32g0x1-advanced-armbased-32bit-mcus-stmicroelectronics.pdf"
+          ],
+          "timer_channels": {
+            "TIM2": 4,
+            "TIM3": 4
+          }
+        },
         "silicon": {
           "architecture": "Cortex-M0+",
           "cores": 1,
@@ -831,8 +1120,20 @@
         "source": "https://www.st.com/en/microcontrollers-microprocessors/stm32g031k8.html",
         "target_bus": {
           "address_bits": 7,
+          "data_pad_options": [
+            "PA0",
+            "PA1",
+            "PA2",
+            "PA3",
+            "PA4",
+            "PA5",
+            "PA6",
+            "PA7"
+          ],
           "pin_route": "PB7 (SDA), PB6 (SCL)",
           "protocol": "i2c_target",
+          "scl_pad": "PB6",
+          "sda_pad": "PB7",
           "source": "https://www.st.com/resource/en/datasheet/stm32g031k8.pdf",
           "unit": "I2C1"
         }
@@ -851,6 +1152,7 @@
         "model": "positive_d_register",
         "modeled_gpio_port_pins": null,
         "part": "SN74LV273A",
+        "peripheral_profile": null,
         "silicon": null,
         "source": "https://www.ti.com/lit/ds/symlink/sn74lv273a.pdf",
         "target_bus": null
@@ -869,6 +1171,7 @@
         "model": "common_select_mux",
         "modeled_gpio_port_pins": null,
         "part": "SN74LV157A",
+        "peripheral_profile": null,
         "silicon": null,
         "source": "https://www.ti.com/lit/ds/symlink/sn74lv157a.pdf",
         "target_bus": null
@@ -887,6 +1190,7 @@
         "model": "tristate_output_register",
         "modeled_gpio_port_pins": null,
         "part": "SN74LVC574A",
+        "peripheral_profile": null,
         "silicon": null,
         "source": "https://www.ti.com/lit/ds/symlink/sn74lvc574a.pdf",
         "target_bus": null
@@ -905,6 +1209,7 @@
         "model": "active_low_por",
         "modeled_gpio_port_pins": null,
         "part": "MCP100T-300I/TT",
+        "peripheral_profile": null,
         "silicon": null,
         "source": "https://ww1.microchip.com/downloads/en/devicedoc/11187f.pdf",
         "target_bus": null
@@ -920,6 +1225,7 @@
         "model": null,
         "modeled_gpio_port_pins": null,
         "part": "885012206046",
+        "peripheral_profile": null,
         "silicon": null,
         "source": "https://www.digikey.com/en/products/detail/w%C3%BCrth-elektronik/885012206046/5454592",
         "target_bus": null
@@ -935,6 +1241,7 @@
         "model": null,
         "modeled_gpio_port_pins": null,
         "part": "RC0603FR-0720KL",
+        "peripheral_profile": null,
         "silicon": null,
         "source": "https://www.digikey.com/en/products/detail/yageo/RC0603FR-0720KL/729987",
         "target_bus": null
@@ -950,6 +1257,7 @@
         "model": null,
         "modeled_gpio_port_pins": null,
         "part": "C2012X7R1C475K125AB",
+        "peripheral_profile": null,
         "silicon": null,
         "source": "https://www.digikey.com/en/products/detail/tdk/C2012X7R1C475K125AB/2619221",
         "target_bus": null
@@ -965,6 +1273,7 @@
         "model": null,
         "modeled_gpio_port_pins": null,
         "part": "GCJ188R71H472KA01D",
+        "peripheral_profile": null,
         "silicon": null,
         "source": "https://www.digikey.com/en/products/detail/murata-electronics/GCJ188R71H472KA01D/2782209",
         "target_bus": null
@@ -980,6 +1289,7 @@
         "model": null,
         "modeled_gpio_port_pins": null,
         "part": "W25Q16JVSNIQ TR",
+        "peripheral_profile": null,
         "silicon": null,
         "source": "https://www.mouser.com/catalog/specsheets/Winbond%20Electronics%20Corporation_08-25-2025_W25Q16JV.pdf",
         "target_bus": null
@@ -995,6 +1305,7 @@
         "model": null,
         "modeled_gpio_port_pins": null,
         "part": "W25Q128JVSIQ TR",
+        "peripheral_profile": null,
         "silicon": null,
         "source": "https://www.digikey.com/en/products/detail/winbond-electronics/W25Q128JVSIQ-TR/5803944",
         "target_bus": null
@@ -1010,6 +1321,7 @@
         "model": null,
         "modeled_gpio_port_pins": null,
         "part": "ABM8-272-T3",
+        "peripheral_profile": null,
         "silicon": null,
         "source": "https://www.digikey.com/en/products/detail/abracon-llc/ABM8-272-T3/22472366",
         "target_bus": null
@@ -1025,6 +1337,7 @@
         "model": null,
         "modeled_gpio_port_pins": null,
         "part": "GRM1555C1H150JA01D",
+        "peripheral_profile": null,
         "silicon": null,
         "source": "https://www.digikey.com/en/products/detail/murata-electronics/GRM1555C1H150JA01D/2791374",
         "target_bus": null
@@ -1040,6 +1353,7 @@
         "model": null,
         "modeled_gpio_port_pins": null,
         "part": "RC0402FR-071KL",
+        "peripheral_profile": null,
         "silicon": null,
         "source": "https://www.digikey.com/en/products/detail/yageo/RC0402FR-071KL/729460",
         "target_bus": null
@@ -1055,6 +1369,7 @@
         "model": null,
         "modeled_gpio_port_pins": null,
         "part": "CL05B104KO5NNNC",
+        "peripheral_profile": null,
         "silicon": null,
         "source": "https://www.digikey.com/en/products/detail/samsung-electro-mechanics/CL05B104KO5NNNC/3889087",
         "target_bus": null
@@ -1070,6 +1385,7 @@
         "model": null,
         "modeled_gpio_port_pins": null,
         "part": "CL05A105KO5NNNC",
+        "peripheral_profile": null,
         "silicon": null,
         "source": "https://www.digikey.com/en/products/detail/samsung-electro-mechanics/CL05A105KO5NNNC/3889153",
         "target_bus": null
@@ -1085,6 +1401,7 @@
         "model": null,
         "modeled_gpio_port_pins": null,
         "part": "GRM155R60J475ME47D",
+        "peripheral_profile": null,
         "silicon": null,
         "source": "https://www.digikey.com/en/products/detail/murata-electronics/GRM155R60J475ME47D/3719860",
         "target_bus": null
@@ -1100,6 +1417,7 @@
         "model": null,
         "modeled_gpio_port_pins": null,
         "part": "AOTA-B201610S3R3-101-T",
+        "peripheral_profile": null,
         "silicon": null,
         "source": "https://www.digikey.com/en/products/detail/abracon-llc/AOTA-B201610S3R3-101-T/25621527",
         "target_bus": null
@@ -1115,6 +1433,7 @@
         "model": null,
         "modeled_gpio_port_pins": null,
         "part": "RC0402FR-0733RL",
+        "peripheral_profile": null,
         "silicon": null,
         "source": "https://www.digikey.com/en/products/detail/yageo/RC0402FR-0733RL/726593",
         "target_bus": null
@@ -1133,6 +1452,7 @@
         "model": "cascaded_unsigned_compare",
         "modeled_gpio_port_pins": null,
         "part": "CD74HC85",
+        "peripheral_profile": null,
         "silicon": null,
         "source": "https://www.ti.com/lit/ds/symlink/cd74hc85.pdf",
         "target_bus": null
@@ -1151,6 +1471,7 @@
         "model": "binary_full_adder",
         "modeled_gpio_port_pins": null,
         "part": "CD74HC283",
+        "peripheral_profile": null,
         "silicon": null,
         "source": "https://www.ti.com/lit/ds/symlink/cd74hc283.pdf",
         "target_bus": null
@@ -1169,6 +1490,7 @@
         "model": "synchronous_binary_counter",
         "modeled_gpio_port_pins": null,
         "part": "SN74HC163",
+        "peripheral_profile": null,
         "silicon": null,
         "source": "https://www.ti.com/lit/ds/symlink/sn74hc163.pdf",
         "target_bus": null
@@ -1187,6 +1509,7 @@
         "model": "bidirectional_shift_register",
         "modeled_gpio_port_pins": null,
         "part": "CD74HC194",
+        "peripheral_profile": null,
         "silicon": null,
         "source": "https://www.ti.com/lit/ds/symlink/cd74hc194.pdf",
         "target_bus": null
@@ -1205,6 +1528,7 @@
         "model": "complementary_d_register",
         "modeled_gpio_port_pins": null,
         "part": "SN74HC74",
+        "peripheral_profile": null,
         "silicon": null,
         "source": "https://www.ti.com/lit/ds/symlink/sn74hc74.pdf",
         "target_bus": null
@@ -1223,6 +1547,7 @@
         "model": "complementary_d_register",
         "modeled_gpio_port_pins": null,
         "part": "SN74HC175",
+        "peripheral_profile": null,
         "silicon": null,
         "source": "https://www.ti.com/lit/ds/symlink/sn74hc175.pdf",
         "target_bus": null
@@ -1241,6 +1566,7 @@
         "model": "binary_counter",
         "modeled_gpio_port_pins": null,
         "part": "SN74HC393N",
+        "peripheral_profile": null,
         "silicon": null,
         "source": "https://www.ti.com/lit/ds/symlink/sn74hc393.pdf",
         "target_bus": null
@@ -1259,6 +1585,7 @@
         "model": "binary_counter",
         "modeled_gpio_port_pins": null,
         "part": "SN74HC161N",
+        "peripheral_profile": null,
         "silicon": null,
         "source": "https://www.ti.com/lit/ds/symlink/sn74hc161.pdf",
         "target_bus": null
@@ -1277,6 +1604,7 @@
         "model": "synchronous_binary_counter",
         "modeled_gpio_port_pins": null,
         "part": "SN74HC163N",
+        "peripheral_profile": null,
         "silicon": null,
         "source": "https://www.ti.com/lit/ds/symlink/sn74hc163.pdf",
         "target_bus": null
@@ -1295,6 +1623,7 @@
         "model": "complementary_d_register",
         "modeled_gpio_port_pins": null,
         "part": "SN74HC74N",
+        "peripheral_profile": null,
         "silicon": null,
         "source": "https://www.ti.com/lit/ds/symlink/sn74hc74.pdf",
         "target_bus": null
@@ -1313,6 +1642,7 @@
         "model": "complementary_d_register",
         "modeled_gpio_port_pins": null,
         "part": "SN74HC175N",
+        "peripheral_profile": null,
         "silicon": null,
         "source": "https://www.ti.com/lit/ds/symlink/sn74hc175.pdf",
         "target_bus": null
@@ -1331,6 +1661,7 @@
         "model": "bidirectional_shift_register",
         "modeled_gpio_port_pins": null,
         "part": "CD74HC194E",
+        "peripheral_profile": null,
         "silicon": null,
         "source": "https://www.ti.com/lit/ds/symlink/cd74hc194.pdf",
         "target_bus": null
@@ -1349,6 +1680,7 @@
         "model": "cascaded_unsigned_compare",
         "modeled_gpio_port_pins": null,
         "part": "CD74HC85E",
+        "peripheral_profile": null,
         "silicon": null,
         "source": "https://www.ti.com/lit/ds/symlink/cd74hc85.pdf",
         "target_bus": null
@@ -1367,6 +1699,7 @@
         "model": "binary_full_adder",
         "modeled_gpio_port_pins": null,
         "part": "CD74HC283E",
+        "peripheral_profile": null,
         "silicon": null,
         "source": "https://www.ti.com/lit/ds/symlink/cd74hc283.pdf",
         "target_bus": null
@@ -1385,6 +1718,7 @@
         "model": "positive_d_register",
         "modeled_gpio_port_pins": null,
         "part": "SN74HC273N",
+        "peripheral_profile": null,
         "silicon": null,
         "source": "https://www.ti.com/lit/ds/symlink/sn74hc273.pdf",
         "target_bus": null
@@ -1403,6 +1737,7 @@
         "model": "shift_with_storage",
         "modeled_gpio_port_pins": null,
         "part": "SN74HC595N",
+        "peripheral_profile": null,
         "silicon": null,
         "source": "https://www.ti.com/lit/ds/symlink/sn74hc595.pdf",
         "target_bus": null
@@ -1421,6 +1756,7 @@
         "model": "parallel_load_serial_out",
         "modeled_gpio_port_pins": null,
         "part": "SN74HC165N",
+        "peripheral_profile": null,
         "silicon": null,
         "source": "https://www.ti.com/lit/ds/symlink/sn74hc165.pdf",
         "target_bus": null
@@ -1439,6 +1775,7 @@
         "model": "common_select_mux",
         "modeled_gpio_port_pins": null,
         "part": "SN74HC157N",
+        "peripheral_profile": null,
         "silicon": null,
         "source": "https://www.ti.com/lit/ds/symlink/sn74hc157.pdf",
         "target_bus": null
@@ -1457,6 +1794,7 @@
         "model": null,
         "modeled_gpio_port_pins": null,
         "part": "SN74HC00N",
+        "peripheral_profile": null,
         "silicon": null,
         "source": "https://www.ti.com/lit/ds/symlink/sn74hc00.pdf",
         "target_bus": null
@@ -1475,6 +1813,7 @@
         "model": null,
         "modeled_gpio_port_pins": null,
         "part": "SN74HC02N",
+        "peripheral_profile": null,
         "silicon": null,
         "source": "https://www.ti.com/lit/ds/symlink/sn74hc02.pdf",
         "target_bus": null
@@ -1493,6 +1832,7 @@
         "model": "inverter",
         "modeled_gpio_port_pins": null,
         "part": "SN74HC04N",
+        "peripheral_profile": null,
         "silicon": null,
         "source": "https://www.ti.com/lit/ds/symlink/sn74hc04.pdf",
         "target_bus": null
@@ -1511,6 +1851,7 @@
         "model": null,
         "modeled_gpio_port_pins": null,
         "part": "SN74HC08N",
+        "peripheral_profile": null,
         "silicon": null,
         "source": "https://www.ti.com/lit/ds/symlink/sn74hc08.pdf",
         "target_bus": null
@@ -1529,6 +1870,7 @@
         "model": null,
         "modeled_gpio_port_pins": null,
         "part": "SN74HC32N",
+        "peripheral_profile": null,
         "silicon": null,
         "source": "https://www.ti.com/lit/ds/symlink/sn74hc32.pdf",
         "target_bus": null
@@ -1547,6 +1889,7 @@
         "model": null,
         "modeled_gpio_port_pins": null,
         "part": "SN74HC86N",
+        "peripheral_profile": null,
         "silicon": null,
         "source": "https://www.ti.com/lit/ds/symlink/sn74hc86.pdf",
         "target_bus": null
@@ -1565,6 +1908,7 @@
         "model": "active_low_decoder",
         "modeled_gpio_port_pins": null,
         "part": "SN74HC139N",
+        "peripheral_profile": null,
         "silicon": null,
         "source": "https://www.ti.com/lit/ds/symlink/sn74hc139.pdf",
         "target_bus": null
@@ -1583,6 +1927,7 @@
         "model": "dual_clock_up_down_counter",
         "modeled_gpio_port_pins": null,
         "part": "SN74HC193N",
+        "peripheral_profile": null,
         "silicon": null,
         "source": "https://www.ti.com/lit/ds/symlink/sn74hc193.pdf",
         "target_bus": null
@@ -1601,6 +1946,7 @@
         "model": "counter_with_capture",
         "modeled_gpio_port_pins": null,
         "part": "SN74HC590AN",
+        "peripheral_profile": null,
         "silicon": null,
         "source": "https://www.ti.com/lit/ds/symlink/sn74hc590a.pdf",
         "target_bus": null
@@ -1619,6 +1965,7 @@
         "model": "retriggerable_one_shot",
         "modeled_gpio_port_pins": null,
         "part": "CD74HC123E",
+        "peripheral_profile": null,
         "silicon": null,
         "source": "https://www.ti.com/lit/ds/symlink/cd74hc123.pdf",
         "target_bus": null
@@ -1637,6 +1984,7 @@
         "model": "active_low_equality_comparator",
         "modeled_gpio_port_pins": null,
         "part": "CD74HC688E",
+        "peripheral_profile": null,
         "silicon": null,
         "source": "https://www.ti.com/lit/ds/symlink/cd74hc688.pdf",
         "target_bus": null
@@ -1655,6 +2003,7 @@
         "model": "tristate_buffer",
         "modeled_gpio_port_pins": null,
         "part": "SN74HC125N",
+        "peripheral_profile": null,
         "silicon": null,
         "source": "https://www.ti.com/lit/ds/symlink/sn74hc125.pdf",
         "target_bus": null
@@ -1673,6 +2022,7 @@
         "model": "open_drain_buffer",
         "modeled_gpio_port_pins": null,
         "part": "TC74HC07AP",
+        "peripheral_profile": null,
         "silicon": null,
         "source": "https://toshiba.semicon-storage.com/info/TC74HC07AP_datasheet_en_20140301.pdf?did=7456&prodName=TC74HC07AP",
         "target_bus": null
@@ -1691,12 +2041,51 @@
         "model": null,
         "modeled_gpio_port_pins": null,
         "part": "CD74HC7266E",
+        "peripheral_profile": null,
         "silicon": null,
         "source": "https://www.ti.com/lit/ds/symlink/cd74hc7266.pdf",
         "target_bus": null
+      },
+      {
+        "byte_service": null,
+        "class": "fixed-function",
+        "gpio_banks": null,
+        "input_only_gpio": null,
+        "io_mv": [
+          2000,
+          6000
+        ],
+        "max_gpio": null,
+        "max_gpio_source": null,
+        "model": "decoded_decade",
+        "modeled_gpio_port_pins": null,
+        "part": "CD74HC4017E",
+        "peripheral_profile": null,
+        "silicon": null,
+        "source": "https://www.ti.com/lit/ds/symlink/cd74hc4017.pdf",
+        "target_bus": null
+      },
+      {
+        "byte_service": null,
+        "class": "fixed-function",
+        "gpio_banks": null,
+        "input_only_gpio": null,
+        "io_mv": [
+          2000,
+          6000
+        ],
+        "max_gpio": null,
+        "max_gpio_source": null,
+        "model": "schmitt_nand_quad",
+        "modeled_gpio_port_pins": null,
+        "part": "SN74HC132N",
+        "peripheral_profile": null,
+        "silicon": null,
+        "source": "https://www.ti.com/lit/ds/symlink/sn74hc132.pdf",
+        "target_bus": null
       }
     ],
-    "catalog_sha256": "d910bb0e852e0705849c57793fd295a834b5eec282116cb763a61fbbfd6f242c",
+    "catalog_sha256": "2e031bf4563c0fe289c5f0395bc452a1760c721839fd657f59a5d9702b6e644c",
     "configurations": [
       {
         "assessment": {
@@ -2061,6 +2450,7 @@
             65536
           ],
           "cycles": {
+            "accelerator_service": 0,
             "gpio_and_publication": 19,
             "operand_state_and_temporary_access": 804,
             "operators_and_masks": 155,
@@ -2309,6 +2699,7 @@
             65536
           ],
           "cycles": {
+            "accelerator_service": 0,
             "gpio_and_publication": 27,
             "operand_state_and_temporary_access": 1206,
             "operators_and_masks": 176,
@@ -3305,6 +3696,187 @@
       "source_startup_discrepancy": false,
       "timebase_in_scope": true
     },
+    "mcu_peripheral_plans": {
+      "ATtiny402": [],
+      "AVR32DA28": [],
+      "RP2040": [
+        {
+          "budget": {
+            "added_cycles": 29,
+            "clock_hz": 120000000,
+            "cpu_only_cycles": 1028,
+            "cpu_service_fraction_per_hz": 8.591666666666666e-6,
+            "memory_fits": true,
+            "modeled_cpu_ceiling_hz": 116391,
+            "ram_reservation_bytes": 4472,
+            "removed_cycles": 26,
+            "scope": "Same target, GPIO wiring and state kernel. Single outstanding DMA word, two completion polls, SRAM fetch. Additional waiting, bus arbitration and pad latency unmeasured. Busy polling may occupy the entire core.",
+            "service_cycles": 1031
+          },
+          "conditional": false,
+          "configured_cpu_clocks_per_sample": 120000,
+          "cpu_role": "Poll DMA completion, publish the previous staged word via SIO, evaluate the original state transfer on the mailbox value and rearm before the next acquisition.",
+          "design_candidate": true,
+          "execution": "PERIPHERAL_AND_CPU",
+          "guaranteed_sample_hz": null,
+          "hardware": "NOT_TESTED",
+          "method": "PIO snapshot with request-paced DMA",
+          "peripheral_rate_hz": 1000.0,
+          "reason": "PIO fixes the input aperture; the CPU must service each transfer before the next sample. FIFO stalls, DMA arbitration, reset priming and variable SIO publication latency require verification. Strict pad timing remains open.",
+          "resources": {
+            "autopush_bits": 32,
+            "block": 0,
+            "dma_channel": 0,
+            "dreq": "DREQ_PIO0_RX0",
+            "dreq_number": 4,
+            "from": "PIO0.RXF0",
+            "gpio_bio_to_gp": {
+              "1": 0,
+              "16": 3,
+              "17": 4,
+              "18": 5,
+              "19": 6,
+              "2": 1,
+              "23": 7,
+              "24": 8,
+              "26": 9,
+              "27": 10,
+              "3": 2
+            },
+            "gpio_function": "Input pads enabled, PIO observes synchronized pads. Fixed-direction outputs stay with SIO.",
+            "in_base": 0,
+            "input_synchronizers": "enabled",
+            "instruction_delay": 1,
+            "instruction_offset": 0,
+            "instruction_words": 1,
+            "interrupts": [],
+            "program": "wrap: IN PINS, 32 [delay]; wrap to first instruction",
+            "rx_fifo_capacity_words": 4,
+            "rx_words_per_sample": 1,
+            "sm": 0,
+            "sm_clock_divider": 60000,
+            "to": "aligned SRAM snapshot word",
+            "transfer": "32-bit, count=1, no address increment, no chaining. Arm before enabling SM; CPU acknowledges DMA and reloads count/trigger after consuming each word."
+          },
+          "setting_origin": "Bench setting of 1 ksample/s; source clock unknown"
+        }
+      ],
+      "RP2350A": [
+        {
+          "budget": {
+            "added_cycles": 42,
+            "clock_hz": 120000000,
+            "cpu_only_cycles": 1476,
+            "cpu_service_fraction_per_hz": 0.000012341666666666667,
+            "memory_fits": true,
+            "modeled_cpu_ceiling_hz": 81026,
+            "ram_reservation_bytes": 6316,
+            "removed_cycles": 37,
+            "scope": "Same target, GPIO wiring and state kernel. Single outstanding DMA word, two completion polls, SRAM fetch. Additional waiting, bus arbitration and pad latency unmeasured. Busy polling may occupy the entire core.",
+            "service_cycles": 1481
+          },
+          "conditional": false,
+          "configured_cpu_clocks_per_sample": 120000,
+          "cpu_role": "Poll DMA completion, publish the previous staged word via SIO, evaluate the original state transfer on the mailbox value and rearm before the next acquisition.",
+          "design_candidate": true,
+          "execution": "PERIPHERAL_AND_CPU",
+          "guaranteed_sample_hz": null,
+          "hardware": "NOT_TESTED",
+          "method": "PIO snapshot with request-paced DMA",
+          "peripheral_rate_hz": 1000.0,
+          "reason": "PIO fixes the input aperture; the CPU must service each transfer before the next sample. FIFO stalls, DMA arbitration, reset priming and variable SIO publication latency require verification. Strict pad timing remains open.",
+          "resources": {
+            "autopush_bits": 32,
+            "block": 0,
+            "dma_channel": 0,
+            "dreq": "DREQ_PIO0_RX0",
+            "dreq_number": 4,
+            "from": "PIO0.RXF0",
+            "gpio_bio_to_gp": {
+              "1": 0,
+              "16": 3,
+              "17": 4,
+              "18": 5,
+              "19": 6,
+              "2": 1,
+              "23": 7,
+              "24": 8,
+              "26": 9,
+              "27": 10,
+              "3": 2
+            },
+            "gpio_function": "Input pads enabled, PIO observes synchronized pads. Fixed-direction outputs stay with SIO.",
+            "in_base": 0,
+            "input_synchronizers": "enabled",
+            "instruction_delay": 1,
+            "instruction_offset": 0,
+            "instruction_words": 1,
+            "interrupts": [],
+            "program": "wrap: IN PINS, 32 [delay]; wrap to first instruction",
+            "rx_fifo_capacity_words": 4,
+            "rx_words_per_sample": 1,
+            "sm": 0,
+            "sm_clock_divider": 60000,
+            "to": "aligned SRAM snapshot word",
+            "transfer": "32-bit, count=1, no address increment, no chaining. Arm before enabling SM; CPU acknowledges DMA and reloads count/trigger after consuming each word."
+          },
+          "setting_origin": "Bench setting of 1 ksample/s; source clock unknown"
+        }
+      ],
+      "STM32G031K8": [
+        {
+          "conditional": false,
+          "cpu_role": "Implement priority reset, exclude stale DMA on restart, stage captured value, and publish on the next BIO-equivalent sample.",
+          "design_candidate": true,
+          "execution": "PERIPHERAL_AND_CPU",
+          "guaranteed_sample_hz": null,
+          "hardware": "NOT_TESTED",
+          "method": "Timer external count and independent capture to SRAM",
+          "reason": "Raw clock and capture edges must correspond to observed BIO samples. Hold count/capture inactive across reset service; establish count before capture on coincident requests. Validate atomic DMA handoff, overcapture, publication schedule and IRQ latency. Clock input limit and service ceiling are unqualified.",
+          "resources": {
+            "alternate_function": 2,
+            "buffer_bytes": 4,
+            "ccmr": "CH1 direct TI1, CH2 direct TI2, DIV1; enable both, select CC1P and CC2P for listed edges",
+            "ch1_count_edge": "falling",
+            "ch2_capture_edge": "rising",
+            "dma": "DMA1 channel 1, DMAMUX1 channel 0, CC2DE. 32-bit CCR2 to aligned SRAM word, count 1 circular; latest completed capture.",
+            "dreq": "TIM2_CH2",
+            "from": "TIM2.CCR2",
+            "gpio_publication": "software-masked write on one GPIO bank at the following sample",
+            "interrupts": [
+              "clear-input EXTI or sampled software reset service"
+            ],
+            "output_bit_to_count_bit": {
+              "16": 0,
+              "17": 1,
+              "18": 2,
+              "19": 3,
+              "23": 4,
+              "24": 5,
+              "26": 6,
+              "27": 7
+            },
+            "pads": {
+              "PA0": "GPIO1",
+              "PA1": "GPIO2",
+              "PA2": "GPIO3",
+              "PB0": "GPIO16",
+              "PB1": "GPIO17",
+              "PB2": "GPIO18",
+              "PB3": "GPIO19",
+              "PB4": "GPIO23",
+              "PB5": "GPIO24",
+              "PB6": "GPIO26",
+              "PB7": "GPIO27"
+            },
+            "shared_counter": "TI1FP1 external clock mode 1; PSC=0, ARR=255",
+            "timer": "TIM2",
+            "to": "SRAM captured count",
+            "width": 8
+          }
+        }
+      ]
+    },
     "node_limit": 256,
     "prototype_choices": [
       {
@@ -3697,10 +4269,18 @@
         },
         {
           "from": "n34",
-          "input": "D",
+          "input": "false",
           "output": "value",
           "role": "control",
-          "to": "w16",
+          "to": "n52",
+          "width": 1
+        },
+        {
+          "from": "n34",
+          "input": "true",
+          "output": "value",
+          "role": "control",
+          "to": "n52",
           "width": 1
         },
         {
@@ -3708,7 +4288,7 @@
           "input": "D",
           "output": "value",
           "role": "control",
-          "to": "w8",
+          "to": "w16",
           "width": 1
         },
         {
@@ -3753,10 +4333,10 @@
         },
         {
           "from": "n44",
-          "input": "D",
+          "input": "false",
           "output": "value",
           "role": "control",
-          "to": "w16",
+          "to": "n52",
           "width": 1
         },
         {
@@ -3764,7 +4344,7 @@
           "input": "D",
           "output": "value",
           "role": "control",
-          "to": "w8",
+          "to": "w16",
           "width": 1
         },
         {
@@ -3785,6 +4365,14 @@
         },
         {
           "from": "n51",
+          "input": "select",
+          "output": "value",
+          "role": "control",
+          "to": "n52",
+          "width": 1
+        },
+        {
+          "from": "n51",
           "input": "D",
           "output": "value",
           "role": "control",
@@ -3796,16 +4384,16 @@
           "input": "D",
           "output": "value",
           "role": "control",
-          "to": "w8",
+          "to": "w9",
           "width": 1
         },
         {
-          "from": "n51",
+          "from": "n52",
           "input": "D",
           "output": "value",
-          "role": "control",
-          "to": "w9",
-          "width": 1
+          "role": "data",
+          "to": "w8",
+          "width": 32
         },
         {
           "from": "start",
@@ -3897,10 +4485,18 @@
         },
         {
           "from": "w8",
-          "input": "D",
+          "input": "false",
           "output": "Q",
           "role": "data",
-          "to": "w16",
+          "to": "n52",
+          "width": 8
+        },
+        {
+          "from": "w8",
+          "input": "true",
+          "output": "Q",
+          "role": "data",
+          "to": "n52",
           "width": 8
         },
         {
@@ -3908,7 +4504,7 @@
           "input": "D",
           "output": "Q",
           "role": "data",
-          "to": "w8",
+          "to": "w16",
           "width": 8
         },
         {
@@ -4253,6 +4849,74 @@
             "width_bits": 1
           },
           "width": 1
+        },
+        "n52": {
+          "kind": "guarded_counter",
+          "spec": {
+            "boundary_nets": [
+              34,
+              44,
+              51,
+              10
+            ],
+            "kind": "guarded_counter",
+            "member_nets": [
+              35,
+              37,
+              38,
+              45,
+              52
+            ],
+            "parameters": {
+              "actions": [
+                "clear",
+                "increment"
+              ],
+              "bindings": {
+                "enable_34": 34,
+                "enable_44": 44,
+                "enable_51": 51,
+                "q": 10
+              },
+              "cell": "guarded_counter",
+              "equation": [
+                "select",
+                "enable_51",
+                [
+                  "select",
+                  "enable_34",
+                  [
+                    "add",
+                    "q",
+                    1
+                  ],
+                  "q"
+                ],
+                [
+                  "select",
+                  "enable_44",
+                  [
+                    "select",
+                    "enable_34",
+                    [
+                      "add",
+                      "q",
+                      1
+                    ],
+                    "q"
+                  ],
+                  0
+                ]
+              ],
+              "initial": 0,
+              "proof": "Priority-ordered word transfer compared on all retained bits by ROBDD; conditions are bound nets sampled together.",
+              "selected": true,
+              "state_word": 8
+            },
+            "root": 52,
+            "width_bits": 8
+          },
+          "width": 8
         },
         "pad_data": {
           "kind": "pad_data",
@@ -4629,30 +5293,6 @@
           "input": "select",
           "output": "value",
           "role": "control",
-          "to": "n45",
-          "width": 1
-        },
-        {
-          "from": "n38",
-          "input": "true",
-          "output": "value",
-          "role": "data",
-          "to": "n45",
-          "width": 8
-        },
-        {
-          "from": "n0",
-          "input": "false",
-          "output": "value",
-          "role": "data",
-          "to": "n45",
-          "width": 1
-        },
-        {
-          "from": "n44",
-          "input": "select",
-          "output": "value",
-          "role": "control",
           "to": "n46",
           "width": 1
         },
@@ -4671,30 +5311,6 @@
           "role": "data",
           "to": "n46",
           "width": 1
-        },
-        {
-          "from": "n51",
-          "input": "select",
-          "output": "value",
-          "role": "control",
-          "to": "n52",
-          "width": 1
-        },
-        {
-          "from": "n38",
-          "input": "true",
-          "output": "value",
-          "role": "data",
-          "to": "n52",
-          "width": 8
-        },
-        {
-          "from": "n45",
-          "input": "false",
-          "output": "value",
-          "role": "data",
-          "to": "n52",
-          "width": 8
         },
         {
           "from": "n51",
@@ -5087,6 +5703,38 @@
           "role": "data",
           "to": "n44",
           "width": 1
+        },
+        {
+          "from": "n34",
+          "input": "enable_34",
+          "output": "value",
+          "role": "enable",
+          "to": "n52",
+          "width": 1
+        },
+        {
+          "from": "n44",
+          "input": "enable_44",
+          "output": "value",
+          "role": "enable",
+          "to": "n52",
+          "width": 1
+        },
+        {
+          "from": "n51",
+          "input": "enable_51",
+          "output": "value",
+          "role": "enable",
+          "to": "n52",
+          "width": 1
+        },
+        {
+          "from": "n10",
+          "input": "q",
+          "output": "value",
+          "role": "old_state",
+          "to": "n52",
+          "width": 8
         },
         {
           "from": "n26",
@@ -5526,17 +6174,6 @@
           },
           "width": 1
         },
-        "n45": {
-          "kind": "multiplexer",
-          "spec": {
-            "fixed_ones": 0,
-            "op": "select",
-            "sample_edge": null,
-            "value": null,
-            "variable_mask": 255
-          },
-          "width": 8
-        },
         "n46": {
           "kind": "multiplexer",
           "spec": {
@@ -5577,11 +6214,49 @@
           "width": 1
         },
         "n52": {
-          "kind": "multiplexer",
+          "kind": "guarded_counter",
           "spec": {
+            "cell": "guarded_counter",
+            "equation": [
+              "select",
+              "enable_51",
+              [
+                "select",
+                "enable_34",
+                [
+                  "add",
+                  "q",
+                  1
+                ],
+                "q"
+              ],
+              [
+                "select",
+                "enable_44",
+                [
+                  "select",
+                  "enable_34",
+                  [
+                    "add",
+                    "q",
+                    1
+                  ],
+                  "q"
+                ],
+                0
+              ]
+            ],
             "fixed_ones": 0,
-            "op": "select",
+            "members": [
+              35,
+              37,
+              38,
+              45,
+              52
+            ],
+            "op": "functional_cell",
             "sample_edge": null,
+            "state_word": 8,
             "value": null,
             "variable_mask": 255
           },
@@ -6058,6 +6733,70 @@
         },
         "root": 51,
         "width_bits": 1
+      },
+      {
+        "boundary_nets": [
+          34,
+          44,
+          51,
+          10
+        ],
+        "kind": "guarded_counter",
+        "member_nets": [
+          35,
+          37,
+          38,
+          45,
+          52
+        ],
+        "parameters": {
+          "actions": [
+            "clear",
+            "increment"
+          ],
+          "bindings": {
+            "enable_34": 34,
+            "enable_44": 44,
+            "enable_51": 51,
+            "q": 10
+          },
+          "cell": "guarded_counter",
+          "equation": [
+            "select",
+            "enable_51",
+            [
+              "select",
+              "enable_34",
+              [
+                "add",
+                "q",
+                1
+              ],
+              "q"
+            ],
+            [
+              "select",
+              "enable_44",
+              [
+                "select",
+                "enable_34",
+                [
+                  "add",
+                  "q",
+                  1
+                ],
+                "q"
+              ],
+              0
+            ]
+          ],
+          "initial": 0,
+          "proof": "Priority-ordered word transfer compared on all retained bits by ROBDD; conditions are bound nets sampled together.",
+          "selected": true,
+          "state_word": 8
+        },
+        "root": 52,
+        "width_bits": 8
       },
       {
         "boundary_nets": [
@@ -8848,6 +9587,8 @@
           "spec": {
             "edge": "falling",
             "evidence": {
+              "clear_active_high": true,
+              "clear_gpio": 3,
               "clear_gpio_active_high": 3,
               "operation": "increment on sampled edge",
               "overflow": "wrap",
@@ -8868,7 +9609,9 @@
             "edge": "rising",
             "evidence": {
               "clear_gpio_active_high": 3,
+              "complete_pads": true,
               "count_source": "F1",
+              "during_count_reset": "clear",
               "simultaneous_order": "count then capture",
               "word": 9
             },
@@ -9152,6 +9895,70 @@
           },
           "root": 51,
           "width_bits": 1
+        },
+        {
+          "boundary_nets": [
+            34,
+            44,
+            51,
+            10
+          ],
+          "kind": "guarded_counter",
+          "member_nets": [
+            35,
+            37,
+            38,
+            45,
+            52
+          ],
+          "parameters": {
+            "actions": [
+              "clear",
+              "increment"
+            ],
+            "bindings": {
+              "enable_34": 34,
+              "enable_44": 44,
+              "enable_51": 51,
+              "q": 10
+            },
+            "cell": "guarded_counter",
+            "equation": [
+              "select",
+              "enable_51",
+              [
+                "select",
+                "enable_34",
+                [
+                  "add",
+                  "q",
+                  1
+                ],
+                "q"
+              ],
+              [
+                "select",
+                "enable_44",
+                [
+                  "select",
+                  "enable_34",
+                  [
+                    "add",
+                    "q",
+                    1
+                  ],
+                  "q"
+                ],
+                0
+              ]
+            ],
+            "initial": 0,
+            "proof": "Priority-ordered word transfer compared on all retained bits by ROBDD; conditions are bound nets sampled together.",
+            "selected": true,
+            "state_word": 8
+          },
+          "root": 52,
+          "width_bits": 8
         },
         {
           "boundary_nets": [
@@ -11100,12 +11907,485 @@
         "to": "F1"
       },
       {
+        "active_high": true,
         "from": "GPIO3",
         "role": "priority clear active high",
         "to": "F2"
       }
     ],
     "evidence": {
+      "io_sequence": {
+        "entry_pcs": [
+          44
+        ],
+        "events": [
+          {
+            "destination_register": 5,
+            "entry_pc": 44,
+            "implicit_wait": false,
+            "instruction": "2c:\t000a8293          \taddi\tx5,x21,0",
+            "max_retired_index": 0,
+            "min_retired_index": 0,
+            "pad_bank_write": null,
+            "pc": 44,
+            "reads_snapped_input": true,
+            "successors": [
+              48
+            ],
+            "wait_write": false
+          },
+          {
+            "destination_register": 5,
+            "entry_pc": 44,
+            "implicit_wait": false,
+            "instruction": "30:\t00e2f293          \tandi\tx5,x5,14",
+            "max_retired_index": 1,
+            "min_retired_index": 1,
+            "pad_bank_write": null,
+            "pc": 48,
+            "reads_snapped_input": false,
+            "successors": [
+              52
+            ],
+            "wait_write": false
+          },
+          {
+            "destination_register": 10,
+            "entry_pc": 44,
+            "implicit_wait": false,
+            "instruction": "34:\t0082f513          \tandi\tx10,x5,8",
+            "max_retired_index": 2,
+            "min_retired_index": 2,
+            "pad_bank_write": null,
+            "pc": 52,
+            "reads_snapped_input": false,
+            "successors": [
+              56
+            ],
+            "wait_write": false
+          },
+          {
+            "destination_register": null,
+            "entry_pc": 44,
+            "implicit_wait": false,
+            "instruction": "38:\t02051863          \tbne\tx10,x0,68 <clear>",
+            "max_retired_index": 3,
+            "min_retired_index": 3,
+            "pad_bank_write": null,
+            "pc": 56,
+            "reads_snapped_input": false,
+            "successors": [
+              104,
+              60
+            ],
+            "wait_write": false
+          },
+          {
+            "destination_register": 8,
+            "entry_pc": 44,
+            "implicit_wait": false,
+            "instruction": "68:\t00000413          \taddi\tx8,x0,0",
+            "max_retired_index": 4,
+            "min_retired_index": 4,
+            "pad_bank_write": null,
+            "pc": 104,
+            "reads_snapped_input": false,
+            "successors": [
+              108
+            ],
+            "wait_write": false
+          },
+          {
+            "destination_register": 10,
+            "entry_pc": 44,
+            "implicit_wait": false,
+            "instruction": "3c:\t00534533          \txor\tx10,x6,x5",
+            "max_retired_index": 4,
+            "min_retired_index": 4,
+            "pad_bank_write": null,
+            "pc": 60,
+            "reads_snapped_input": false,
+            "successors": [
+              64
+            ],
+            "wait_write": false
+          },
+          {
+            "destination_register": 9,
+            "entry_pc": 44,
+            "implicit_wait": false,
+            "instruction": "6c:\t00000493          \taddi\tx9,x0,0",
+            "max_retired_index": 5,
+            "min_retired_index": 5,
+            "pad_bank_write": null,
+            "pc": 108,
+            "reads_snapped_input": false,
+            "successors": [
+              112
+            ],
+            "wait_write": false
+          },
+          {
+            "destination_register": 11,
+            "entry_pc": 44,
+            "implicit_wait": false,
+            "instruction": "40:\t006575b3          \tand\tx11,x10,x6",
+            "max_retired_index": 5,
+            "min_retired_index": 5,
+            "pad_bank_write": null,
+            "pc": 64,
+            "reads_snapped_input": false,
+            "successors": [
+              68
+            ],
+            "wait_write": false
+          },
+          {
+            "destination_register": 11,
+            "entry_pc": 44,
+            "implicit_wait": false,
+            "instruction": "44:\t0025f593          \tandi\tx11,x11,2",
+            "max_retired_index": 6,
+            "min_retired_index": 6,
+            "pad_bank_write": null,
+            "pc": 68,
+            "reads_snapped_input": false,
+            "successors": [
+              72
+            ],
+            "wait_write": false
+          },
+          {
+            "destination_register": null,
+            "entry_pc": 44,
+            "implicit_wait": false,
+            "instruction": "48:\t00058663          \tbeq\tx11,x0,54 <capture_test>",
+            "max_retired_index": 7,
+            "min_retired_index": 7,
+            "pad_bank_write": null,
+            "pc": 72,
+            "reads_snapped_input": false,
+            "successors": [
+              84,
+              76
+            ],
+            "wait_write": false
+          },
+          {
+            "destination_register": 8,
+            "entry_pc": 44,
+            "implicit_wait": false,
+            "instruction": "4c:\t00140413          \taddi\tx8,x8,1",
+            "max_retired_index": 8,
+            "min_retired_index": 8,
+            "pad_bank_write": null,
+            "pc": 76,
+            "reads_snapped_input": false,
+            "successors": [
+              80
+            ],
+            "wait_write": false
+          },
+          {
+            "destination_register": 8,
+            "entry_pc": 44,
+            "implicit_wait": false,
+            "instruction": "50:\t0ff47413          \tandi\tx8,x8,255",
+            "max_retired_index": 9,
+            "min_retired_index": 9,
+            "pad_bank_write": null,
+            "pc": 80,
+            "reads_snapped_input": false,
+            "successors": [
+              84
+            ],
+            "wait_write": false
+          },
+          {
+            "destination_register": 11,
+            "entry_pc": 44,
+            "implicit_wait": false,
+            "instruction": "54:\t005575b3          \tand\tx11,x10,x5",
+            "max_retired_index": 10,
+            "min_retired_index": 8,
+            "pad_bank_write": null,
+            "pc": 84,
+            "reads_snapped_input": false,
+            "successors": [
+              88
+            ],
+            "wait_write": false
+          },
+          {
+            "destination_register": 11,
+            "entry_pc": 44,
+            "implicit_wait": false,
+            "instruction": "58:\t0045f593          \tandi\tx11,x11,4",
+            "max_retired_index": 11,
+            "min_retired_index": 9,
+            "pad_bank_write": null,
+            "pc": 88,
+            "reads_snapped_input": false,
+            "successors": [
+              92
+            ],
+            "wait_write": false
+          },
+          {
+            "destination_register": null,
+            "entry_pc": 44,
+            "implicit_wait": false,
+            "instruction": "5c:\t00058a63          \tbeq\tx11,x0,70 <publish>",
+            "max_retired_index": 12,
+            "min_retired_index": 10,
+            "pad_bank_write": null,
+            "pc": 92,
+            "reads_snapped_input": false,
+            "successors": [
+              112,
+              96
+            ],
+            "wait_write": false
+          },
+          {
+            "destination_register": 9,
+            "entry_pc": 44,
+            "implicit_wait": false,
+            "instruction": "60:\t00040493          \taddi\tx9,x8,0",
+            "max_retired_index": 13,
+            "min_retired_index": 11,
+            "pad_bank_write": null,
+            "pc": 96,
+            "reads_snapped_input": false,
+            "successors": [
+              100
+            ],
+            "wait_write": false
+          },
+          {
+            "destination_register": null,
+            "entry_pc": 44,
+            "implicit_wait": false,
+            "instruction": "64:\t00c0006f          \tjal\tx0,70 <publish>",
+            "max_retired_index": 14,
+            "min_retired_index": 12,
+            "pad_bank_write": null,
+            "pc": 100,
+            "reads_snapped_input": false,
+            "successors": [
+              112
+            ],
+            "wait_write": false
+          },
+          {
+            "destination_register": 6,
+            "entry_pc": 44,
+            "implicit_wait": false,
+            "instruction": "70:\t00028313          \taddi\tx6,x5,0",
+            "max_retired_index": 15,
+            "min_retired_index": 6,
+            "pad_bank_write": null,
+            "pc": 112,
+            "reads_snapped_input": false,
+            "successors": [
+              116
+            ],
+            "wait_write": false
+          },
+          {
+            "destination_register": 10,
+            "entry_pc": 44,
+            "implicit_wait": false,
+            "instruction": "74:\t00f4f513          \tandi\tx10,x9,15",
+            "max_retired_index": 16,
+            "min_retired_index": 7,
+            "pad_bank_write": null,
+            "pc": 116,
+            "reads_snapped_input": false,
+            "successors": [
+              120
+            ],
+            "wait_write": false
+          },
+          {
+            "destination_register": 10,
+            "entry_pc": 44,
+            "implicit_wait": false,
+            "instruction": "78:\t01051513          \tslli\tx10,x10,0x10",
+            "max_retired_index": 17,
+            "min_retired_index": 8,
+            "pad_bank_write": null,
+            "pc": 120,
+            "reads_snapped_input": false,
+            "successors": [
+              124
+            ],
+            "wait_write": false
+          },
+          {
+            "destination_register": 12,
+            "entry_pc": 44,
+            "implicit_wait": false,
+            "instruction": "7c:\t0c04f613          \tandi\tx12,x9,192",
+            "max_retired_index": 18,
+            "min_retired_index": 9,
+            "pad_bank_write": null,
+            "pc": 124,
+            "reads_snapped_input": false,
+            "successors": [
+              128
+            ],
+            "wait_write": false
+          },
+          {
+            "destination_register": 12,
+            "entry_pc": 44,
+            "implicit_wait": false,
+            "instruction": "80:\t01361613          \tslli\tx12,x12,0x13",
+            "max_retired_index": 19,
+            "min_retired_index": 10,
+            "pad_bank_write": null,
+            "pc": 128,
+            "reads_snapped_input": false,
+            "successors": [
+              132
+            ],
+            "wait_write": false
+          },
+          {
+            "destination_register": 12,
+            "entry_pc": 44,
+            "implicit_wait": false,
+            "instruction": "84:\t00c60633          \tadd\tx12,x12,x12",
+            "max_retired_index": 20,
+            "min_retired_index": 11,
+            "pad_bank_write": null,
+            "pc": 132,
+            "reads_snapped_input": false,
+            "successors": [
+              136
+            ],
+            "wait_write": false
+          },
+          {
+            "destination_register": 11,
+            "entry_pc": 44,
+            "implicit_wait": false,
+            "instruction": "88:\t0304f593          \tandi\tx11,x9,48",
+            "max_retired_index": 21,
+            "min_retired_index": 12,
+            "pad_bank_write": null,
+            "pc": 136,
+            "reads_snapped_input": false,
+            "successors": [
+              140
+            ],
+            "wait_write": false
+          },
+          {
+            "destination_register": 11,
+            "entry_pc": 44,
+            "implicit_wait": false,
+            "instruction": "8c:\t01359593          \tslli\tx11,x11,0x13",
+            "max_retired_index": 22,
+            "min_retired_index": 13,
+            "pad_bank_write": null,
+            "pc": 140,
+            "reads_snapped_input": false,
+            "successors": [
+              144
+            ],
+            "wait_write": false
+          },
+          {
+            "destination_register": 10,
+            "entry_pc": 44,
+            "implicit_wait": false,
+            "instruction": "90:\t00b56533          \tor\tx10,x10,x11",
+            "max_retired_index": 23,
+            "min_retired_index": 14,
+            "pad_bank_write": null,
+            "pc": 144,
+            "reads_snapped_input": false,
+            "successors": [
+              148
+            ],
+            "wait_write": false
+          },
+          {
+            "destination_register": 10,
+            "entry_pc": 44,
+            "implicit_wait": false,
+            "instruction": "94:\t00c56533          \tor\tx10,x10,x12",
+            "max_retired_index": 24,
+            "min_retired_index": 15,
+            "pad_bank_write": null,
+            "pc": 148,
+            "reads_snapped_input": false,
+            "successors": [
+              152
+            ],
+            "wait_write": false
+          },
+          {
+            "destination_register": 21,
+            "entry_pc": 44,
+            "implicit_wait": false,
+            "instruction": "98:\t00050a93          \taddi\tx21,x10,0",
+            "max_retired_index": 25,
+            "min_retired_index": 16,
+            "pad_bank_write": "gpio_data_write",
+            "pc": 152,
+            "reads_snapped_input": false,
+            "successors": [
+              156
+            ],
+            "wait_write": false
+          },
+          {
+            "destination_register": null,
+            "entry_pc": 44,
+            "implicit_wait": false,
+            "instruction": "9c:\tf8dff06f          \tjal\tx0,28 <sample>",
+            "max_retired_index": 26,
+            "min_retired_index": 17,
+            "pad_bank_write": null,
+            "pc": 156,
+            "reads_snapped_input": false,
+            "successors": [
+              40
+            ],
+            "wait_write": false
+          },
+          {
+            "destination_register": 20,
+            "entry_pc": 44,
+            "implicit_wait": false,
+            "instruction": "28:\t00000a13          \taddi\tx20,x0,0",
+            "max_retired_index": 27,
+            "min_retired_index": 18,
+            "pad_bank_write": null,
+            "pc": 40,
+            "reads_snapped_input": false,
+            "successors": [
+              44
+            ],
+            "wait_write": true
+          }
+        ],
+        "initial_entries": [
+          44
+        ],
+        "operand_read_pcs": [
+          44
+        ],
+        "origin": "With input and output snap enabled for this core, each wait successor starts a transfer on the new frozen input. Follow successors for branch conditions and pad staging writes. Retired indices count instructions. Only the strict composition checker establishes ACLK bounds.",
+        "pad_publication": "Both previous staging banks publish on the next output snap. The physical input includes externally resolved pad feedback. No progress assumption on a repeated epoch.",
+        "quantum_wait_pcs": [
+          40
+        ],
+        "read_pc": 44
+      },
       "max_retired_instructions_per_iteration": 28,
       "method": "Reduced ordered BDD identity on the decoded word transfer and inductive constant-bit bounds",
       "observation": "Initialized loop; inputs sampled once per Quantum; final pad data and enables per iteration. Snapped outputs publish the preceding iteration at the next Quantum. Configure snapped I/O and allow each iteration to retire before the next tick.",
@@ -11133,6 +12413,24 @@
         "sampled_result_to_publication_quantum_ticks": 1,
         "verified_cpu_completion_bound_cycles": null
       },
+      "snapped_io_schedule": {
+        "between_publications": "DATA and OE hold. At T the old staged bank is published while the next synchronized input is captured. Operand reads use this frozen word.",
+        "capture_rate_hz": null,
+        "data_publication_delay_in_snaps": 1,
+        "input_snap_edge": 0,
+        "input_to_publication_aclk": null,
+        "oe_publication_delay_in_snaps": 1,
+        "period_aclk": null,
+        "physical_aperture_ps": null,
+        "physical_timing": "UNKNOWN",
+        "pulse_visibility": "A pulse must cover an acquisition edge outside its aperture. Pulses strictly between consecutive acquisition edges can be missed. The ideal phase-independent width is greater than one period, plus actual aperture and clock uncertainty.",
+        "raw_input_edge_relative_to_snap_aclk": -2,
+        "reference_clock_hz": null,
+        "released_core_edge_relative_to_snap_aclk": 1,
+        "reset": "Comparison starts at an aligned initialized boundary. Reset release alone does not establish the official divider phase or boot state.",
+        "route_fmax_hz": null,
+        "scope": "Core 0 input and output snap, two synchronous input stages, equal phase-aligned reference clocks, no inversion or host changes. Conditional on completing exactly one transfer before the next snap."
+      },
       "wait_pc": 40,
       "word_transfer": {
         "bit_function_nodes": 1633,
@@ -11158,6 +12456,7 @@
           227475456,
           227475456
         ],
+        "initialized_state_bounds": [],
         "inputs": "x0..x15, pad_data, pad_oe, gpio_mask, sampled_gpio",
         "invariant": [
           {
@@ -11826,6 +13125,8 @@
       "F1": {
         "edge": "falling",
         "evidence": {
+          "clear_active_high": true,
+          "clear_gpio": 3,
           "clear_gpio_active_high": 3,
           "operation": "increment on sampled edge",
           "overflow": "wrap",
@@ -11842,7 +13143,9 @@
         "edge": "rising",
         "evidence": {
           "clear_gpio_active_high": 3,
+          "complete_pads": true,
           "count_source": "F1",
+          "during_count_reset": "clear",
           "simultaneous_order": "count then capture",
           "word": 9
         },
@@ -12470,16 +13773,20 @@
               "clock_hz": 120000000,
               "scenarios": [
                 {
+                  "body_fits_byte_interval": true,
                   "body_load_fraction": 0.0038888888888888888,
                   "byte_interrupts_per_second": 11111.111111111111,
                   "byte_period_ns": 90000,
+                  "cycles_left_for_unpriced_work": 10758,
                   "cycles_per_nine_clocks": 10800,
                   "scl_hz": 100000
                 },
                 {
+                  "body_fits_byte_interval": true,
                   "body_load_fraction": 0.015555555555555555,
                   "byte_interrupts_per_second": 44444.444444444445,
                   "byte_period_ns": 22500,
+                  "cycles_left_for_unpriced_work": 2658,
                   "cycles_per_nine_clocks": 2700,
                   "scl_hz": 400000
                 }
@@ -12498,6 +13805,23 @@
             "model": "pio",
             "modeled_gpio_port_pins": null,
             "part": "RP2040",
+            "peripheral_profile": {
+              "dma_channels": 12,
+              "dma_endpoint": "PIO0.RXF0",
+              "dma_request": "DREQ_PIO0_RX0",
+              "dreq_number": 4,
+              "fifo_words_per_direction": 4,
+              "i2c_units": 2,
+              "package": "QFN56",
+              "pwm_slices": 8,
+              "routed_pwm_pairs": 8,
+              "source": [
+                "https://datasheets.raspberrypi.com/rp2040/rp2040-datasheet.pdf",
+                "https://www.raspberrypi.com/documentation/pico-sdk/hardware.html"
+              ],
+              "spi_units": 2,
+              "uart_units": 2
+            },
             "silicon": {
               "architecture": "Cortex-M0+",
               "cores": 2,
@@ -12507,8 +13831,40 @@
             "source": "https://datasheets.raspberrypi.com/rp2040/rp2040-datasheet.pdf",
             "target_bus": {
               "address_bits": 7,
+              "data_pad_options": [
+                "GP2",
+                "GP3",
+                "GP4",
+                "GP5",
+                "GP6",
+                "GP7",
+                "GP8",
+                "GP9",
+                "GP10",
+                "GP11",
+                "GP12",
+                "GP13",
+                "GP14",
+                "GP15",
+                "GP16",
+                "GP17",
+                "GP18",
+                "GP19",
+                "GP20",
+                "GP21",
+                "GP22",
+                "GP23",
+                "GP24",
+                "GP25",
+                "GP26",
+                "GP27",
+                "GP28",
+                "GP29"
+              ],
               "pin_route": "GP0 (SDA), GP1 (SCL)",
               "protocol": "i2c_target",
+              "scl_pad": "GP1",
+              "sda_pad": "GP0",
               "source": "https://datasheets.raspberrypi.com/rp2040/rp2040-datasheet.pdf",
               "unit": "I2C0"
             }
@@ -12526,16 +13882,20 @@
               "clock_hz": 120000000,
               "scenarios": [
                 {
+                  "body_fits_byte_interval": true,
                   "body_load_fraction": 0.005462962962962963,
                   "byte_interrupts_per_second": 11111.111111111111,
                   "byte_period_ns": 90000,
+                  "cycles_left_for_unpriced_work": 10741,
                   "cycles_per_nine_clocks": 10800,
                   "scl_hz": 100000
                 },
                 {
+                  "body_fits_byte_interval": true,
                   "body_load_fraction": 0.02185185185185185,
                   "byte_interrupts_per_second": 44444.444444444445,
                   "byte_period_ns": 22500,
+                  "cycles_left_for_unpriced_work": 2641,
                   "cycles_per_nine_clocks": 2700,
                   "scl_hz": 400000
                 }
@@ -12554,6 +13914,23 @@
             "model": "pio",
             "modeled_gpio_port_pins": null,
             "part": "RP2350A",
+            "peripheral_profile": {
+              "dma_channels": 16,
+              "dma_endpoint": "PIO0.RXF0",
+              "dma_request": "DREQ_PIO0_RX0",
+              "dreq_number": 4,
+              "fifo_words_per_direction": 4,
+              "i2c_units": 2,
+              "package": "QFN60",
+              "pwm_slices": 12,
+              "routed_pwm_pairs": 8,
+              "source": [
+                "https://datasheets.raspberrypi.com/rp2350/rp2350-datasheet.pdf",
+                "https://www.raspberrypi.com/documentation/pico-sdk/hardware.html"
+              ],
+              "spi_units": 2,
+              "uart_units": 2
+            },
             "silicon": {
               "architecture": "Cortex-M33 or Hazard3",
               "cores": 2,
@@ -12563,8 +13940,40 @@
             "source": "https://datasheets.raspberrypi.com/rp2350/rp2350-datasheet.pdf",
             "target_bus": {
               "address_bits": 7,
+              "data_pad_options": [
+                "GP2",
+                "GP3",
+                "GP4",
+                "GP5",
+                "GP6",
+                "GP7",
+                "GP8",
+                "GP9",
+                "GP10",
+                "GP11",
+                "GP12",
+                "GP13",
+                "GP14",
+                "GP15",
+                "GP16",
+                "GP17",
+                "GP18",
+                "GP19",
+                "GP20",
+                "GP21",
+                "GP22",
+                "GP23",
+                "GP24",
+                "GP25",
+                "GP26",
+                "GP27",
+                "GP28",
+                "GP29"
+              ],
               "pin_route": "GP0 (SDA), GP1 (SCL)",
               "protocol": "i2c_target",
+              "scl_pad": "GP1",
+              "sda_pad": "GP0",
               "source": "https://datasheets.raspberrypi.com/rp2350/rp2350-datasheet.pdf",
               "unit": "I2C0"
             }
@@ -12576,7 +13985,32 @@
         "scope": "partial or unverified coverage",
         "silicon": [
           {
-            "byte_service": null,
+            "byte_service": {
+              "assumptions": "One interrupt per address/data byte. Four status, byte or state loads; three stores; eight ALU operations; three branches. ISR entry, exit, START/STOP, arbitration and preemption are extra.",
+              "body_cycles": 35,
+              "clock_hz": 1000000,
+              "scenarios": [
+                {
+                  "body_fits_byte_interval": true,
+                  "body_load_fraction": 0.3888888888888889,
+                  "byte_interrupts_per_second": 11111.111111111111,
+                  "byte_period_ns": 90000,
+                  "cycles_left_for_unpriced_work": 55,
+                  "cycles_per_nine_clocks": 90,
+                  "scl_hz": 100000
+                },
+                {
+                  "body_fits_byte_interval": false,
+                  "body_load_fraction": 1.5555555555555556,
+                  "byte_interrupts_per_second": 44444.444444444445,
+                  "byte_period_ns": 22500,
+                  "cycles_left_for_unpriced_work": null,
+                  "cycles_per_nine_clocks": 22,
+                  "scl_hz": 400000
+                }
+              ],
+              "scope": "Offered traffic examples. A target may have to ACK or fill its data register before the end of a byte. Interrupt entry, stretch tolerance and pad timings remain open."
+            },
             "class": "MCU",
             "gpio_banks": null,
             "input_only_gpio": null,
@@ -12589,6 +14023,38 @@
             "model": null,
             "modeled_gpio_port_pins": null,
             "part": "ATtiny402",
+            "peripheral_profile": {
+              "available_pa": [
+                1,
+                2,
+                3,
+                6,
+                7
+              ],
+              "backend": "avr_porta",
+              "clock_hz": 1000000,
+              "clock_setup": "16 MHz internal oscillator divided by 16; keep PA0/UPDI reserved",
+              "dma_channels": 0,
+              "edge_capture": {
+                "bits": 16,
+                "mode": "CAPTEI=1, input capture on event (CAPT); select active edge; read CCMP, clear CAPT before overwrite",
+                "period_timer": "TCA0",
+                "route": "EVSYS.ASYNCCH0=PORTA_PIN1, ASYNCUSER0=ASYNCCH0",
+                "source_pin": "PA1",
+                "timer": "TCB0"
+              },
+              "package": "SOIC8",
+              "period_counts_max": 65536,
+              "source": [
+                "https://ww1.microchip.com/downloads/en/DeviceDoc/ATtiny202-204-402-404-406-DataSheet-DS40002318A.pdf"
+              ],
+              "spi": 1,
+              "tca": 1,
+              "tcb": 1,
+              "tcb_bits": 16,
+              "twi": 1,
+              "usart": 1
+            },
             "silicon": {
               "architecture": "AVRxt",
               "cores": 1,
@@ -12596,7 +14062,20 @@
               "sram_bytes": 256
             },
             "source": "https://www.microchip.com/en-us/product/attiny402",
-            "target_bus": null
+            "target_bus": {
+              "address_bits": 7,
+              "data_pad_options": [
+                "PA3",
+                "PA6",
+                "PA7"
+              ],
+              "pin_route": "PA1 SDA (4), PA2 SCL (5)",
+              "protocol": "i2c_target",
+              "scl_pad": "PA2",
+              "sda_pad": "PA1",
+              "source": "https://ww1.microchip.com/downloads/en/DeviceDoc/ATtiny202-204-402-404-406-DataSheet-DS40002318A.pdf",
+              "unit": "TWI0"
+            }
           }
         ]
       },
@@ -12611,16 +14090,20 @@
               "clock_hz": 4000000,
               "scenarios": [
                 {
+                  "body_fits_byte_interval": true,
                   "body_load_fraction": 0.09722222222222222,
                   "byte_interrupts_per_second": 11111.111111111111,
                   "byte_period_ns": 90000,
+                  "cycles_left_for_unpriced_work": 325,
                   "cycles_per_nine_clocks": 360,
                   "scl_hz": 100000
                 },
                 {
+                  "body_fits_byte_interval": true,
                   "body_load_fraction": 0.3888888888888889,
                   "byte_interrupts_per_second": 44444.444444444445,
                   "byte_period_ns": 22500,
+                  "cycles_left_for_unpriced_work": 55,
                   "cycles_per_nine_clocks": 90,
                   "scl_hz": 400000
                 }
@@ -12671,6 +14154,31 @@
               1
             ],
             "part": "AVR32DA28",
+            "peripheral_profile": {
+              "ccl_luts": 4,
+              "dma_channels": 0,
+              "edge_capture": {
+                "bits": 16,
+                "mode": "CAPTEI=1, input capture on event (CAPT); select active edge; read CCMP, clear CAPT before overwrite",
+                "period_timer": "TCA0",
+                "route": "EVSYS.CHANNEL0=PORTA_PIN0, USERTCB0CAPT=CHANNEL0",
+                "source_pin": "PA0",
+                "timer": "TCB0"
+              },
+              "evsys_channels": 8,
+              "package": "SOIC28",
+              "source": [
+                "https://ww1.microchip.com/downloads/aemDocuments/documents/MCU08/ProductDocuments/DataSheets/AVR32DA28-32-48-Data-Sheet-DS40002228.pdf#page=3",
+                "https://onlinedocs.microchip.com/oxy/GUID-16F5E27A-59F0-45F6-A80B-11D134E7327C-en-US-16/GUID-A7F733C9-DB47-4648-90B3-75618ED282E0.html"
+              ],
+              "spi": 2,
+              "tca": 1,
+              "tcb": 3,
+              "tcb_bits": 16,
+              "tcd": 1,
+              "twi": 1,
+              "usart": 3
+            },
             "silicon": {
               "architecture": "AVRxt",
               "cores": 1,
@@ -12680,8 +14188,18 @@
             "source": "https://www.microchip.com/en-us/product/avr32da28",
             "target_bus": {
               "address_bits": 7,
+              "data_pad_options": [
+                "PA0",
+                "PA1",
+                "PA4",
+                "PA5",
+                "PA6",
+                "PA7"
+              ],
               "pin_route": "PA2 (SDA), PA3 (SCL)",
               "protocol": "i2c_target",
+              "scl_pad": "PA3",
+              "sda_pad": "PA2",
               "source": "https://www.microchip.com/en-us/product/AVR32DA28",
               "unit": "TWI0"
             }
@@ -12699,16 +14217,20 @@
               "clock_hz": 4000000,
               "scenarios": [
                 {
+                  "body_fits_byte_interval": true,
                   "body_load_fraction": 0.09722222222222222,
                   "byte_interrupts_per_second": 11111.111111111111,
                   "byte_period_ns": 90000,
+                  "cycles_left_for_unpriced_work": 325,
                   "cycles_per_nine_clocks": 360,
                   "scl_hz": 100000
                 },
                 {
+                  "body_fits_byte_interval": true,
                   "body_load_fraction": 0.3888888888888889,
                   "byte_interrupts_per_second": 44444.444444444445,
                   "byte_period_ns": 22500,
+                  "cycles_left_for_unpriced_work": 55,
                   "cycles_per_nine_clocks": 90,
                   "scl_hz": 400000
                 }
@@ -12759,6 +14281,31 @@
               1
             ],
             "part": "AVR32DA28",
+            "peripheral_profile": {
+              "ccl_luts": 4,
+              "dma_channels": 0,
+              "edge_capture": {
+                "bits": 16,
+                "mode": "CAPTEI=1, input capture on event (CAPT); select active edge; read CCMP, clear CAPT before overwrite",
+                "period_timer": "TCA0",
+                "route": "EVSYS.CHANNEL0=PORTA_PIN0, USERTCB0CAPT=CHANNEL0",
+                "source_pin": "PA0",
+                "timer": "TCB0"
+              },
+              "evsys_channels": 8,
+              "package": "SOIC28",
+              "source": [
+                "https://ww1.microchip.com/downloads/aemDocuments/documents/MCU08/ProductDocuments/DataSheets/AVR32DA28-32-48-Data-Sheet-DS40002228.pdf#page=3",
+                "https://onlinedocs.microchip.com/oxy/GUID-16F5E27A-59F0-45F6-A80B-11D134E7327C-en-US-16/GUID-A7F733C9-DB47-4648-90B3-75618ED282E0.html"
+              ],
+              "spi": 2,
+              "tca": 1,
+              "tcb": 3,
+              "tcb_bits": 16,
+              "tcd": 1,
+              "twi": 1,
+              "usart": 3
+            },
             "silicon": {
               "architecture": "AVRxt",
               "cores": 1,
@@ -12768,8 +14315,18 @@
             "source": "https://www.microchip.com/en-us/product/avr32da28",
             "target_bus": {
               "address_bits": 7,
+              "data_pad_options": [
+                "PA0",
+                "PA1",
+                "PA4",
+                "PA5",
+                "PA6",
+                "PA7"
+              ],
               "pin_route": "PA2 (SDA), PA3 (SCL)",
               "protocol": "i2c_target",
+              "scl_pad": "PA3",
+              "sda_pad": "PA2",
               "source": "https://www.microchip.com/en-us/product/AVR32DA28",
               "unit": "TWI0"
             }
@@ -12787,16 +14344,20 @@
               "clock_hz": 4000000,
               "scenarios": [
                 {
+                  "body_fits_byte_interval": true,
                   "body_load_fraction": 0.09722222222222222,
                   "byte_interrupts_per_second": 11111.111111111111,
                   "byte_period_ns": 90000,
+                  "cycles_left_for_unpriced_work": 325,
                   "cycles_per_nine_clocks": 360,
                   "scl_hz": 100000
                 },
                 {
+                  "body_fits_byte_interval": true,
                   "body_load_fraction": 0.3888888888888889,
                   "byte_interrupts_per_second": 44444.444444444445,
                   "byte_period_ns": 22500,
+                  "cycles_left_for_unpriced_work": 55,
                   "cycles_per_nine_clocks": 90,
                   "scl_hz": 400000
                 }
@@ -12847,6 +14408,31 @@
               1
             ],
             "part": "AVR32DA28",
+            "peripheral_profile": {
+              "ccl_luts": 4,
+              "dma_channels": 0,
+              "edge_capture": {
+                "bits": 16,
+                "mode": "CAPTEI=1, input capture on event (CAPT); select active edge; read CCMP, clear CAPT before overwrite",
+                "period_timer": "TCA0",
+                "route": "EVSYS.CHANNEL0=PORTA_PIN0, USERTCB0CAPT=CHANNEL0",
+                "source_pin": "PA0",
+                "timer": "TCB0"
+              },
+              "evsys_channels": 8,
+              "package": "SOIC28",
+              "source": [
+                "https://ww1.microchip.com/downloads/aemDocuments/documents/MCU08/ProductDocuments/DataSheets/AVR32DA28-32-48-Data-Sheet-DS40002228.pdf#page=3",
+                "https://onlinedocs.microchip.com/oxy/GUID-16F5E27A-59F0-45F6-A80B-11D134E7327C-en-US-16/GUID-A7F733C9-DB47-4648-90B3-75618ED282E0.html"
+              ],
+              "spi": 2,
+              "tca": 1,
+              "tcb": 3,
+              "tcb_bits": 16,
+              "tcd": 1,
+              "twi": 1,
+              "usart": 3
+            },
             "silicon": {
               "architecture": "AVRxt",
               "cores": 1,
@@ -12856,8 +14442,18 @@
             "source": "https://www.microchip.com/en-us/product/avr32da28",
             "target_bus": {
               "address_bits": 7,
+              "data_pad_options": [
+                "PA0",
+                "PA1",
+                "PA4",
+                "PA5",
+                "PA6",
+                "PA7"
+              ],
               "pin_route": "PA2 (SDA), PA3 (SCL)",
               "protocol": "i2c_target",
+              "scl_pad": "PA3",
+              "sda_pad": "PA2",
               "source": "https://www.microchip.com/en-us/product/AVR32DA28",
               "unit": "TWI0"
             }
@@ -12875,16 +14471,20 @@
               "clock_hz": 16000000,
               "scenarios": [
                 {
+                  "body_fits_byte_interval": true,
                   "body_load_fraction": 0.04861111111111111,
                   "byte_interrupts_per_second": 11111.111111111111,
                   "byte_period_ns": 90000,
+                  "cycles_left_for_unpriced_work": 1370,
                   "cycles_per_nine_clocks": 1440,
                   "scl_hz": 100000
                 },
                 {
+                  "body_fits_byte_interval": true,
                   "body_load_fraction": 0.19444444444444445,
                   "byte_interrupts_per_second": 44444.444444444445,
                   "byte_period_ns": 22500,
+                  "cycles_left_for_unpriced_work": 290,
                   "cycles_per_nine_clocks": 360,
                   "scl_hz": 400000
                 }
@@ -12936,6 +14536,46 @@
               14
             ],
             "part": "STM32G031K8",
+            "peripheral_profile": {
+              "counter_capture": {
+                "af": 2,
+                "bits": 32,
+                "capture_pin": "PA1",
+                "clear_pin": "PA2",
+                "count_pin": "PA0",
+                "publication_pins": [
+                  "PB0",
+                  "PB1",
+                  "PB2",
+                  "PB3",
+                  "PB4",
+                  "PB5",
+                  "PB6",
+                  "PB7"
+                ],
+                "timer": "TIM2"
+              },
+              "dma_channels": 5,
+              "dma_endpoint": "TIM2.CCR2",
+              "dma_request": "TIM2_CH2",
+              "edge_capture": {
+                "bits": 32,
+                "mode": "Free running input capture; select CC1P, read CCR1 and check CC1OF",
+                "period_timer": "TIM3",
+                "route": "AF2 TIM2_CH1; direct TI1, DIV1, CC1E=1",
+                "source_pin": "PA0",
+                "timer": "TIM2"
+              },
+              "package": "LQFP32",
+              "source": [
+                "https://www.st.com/resource/en/datasheet/stm32g031k8.pdf",
+                "https://www.st.com/resource/en/reference_manual/rm0444-stm32g0x1-advanced-armbased-32bit-mcus-stmicroelectronics.pdf"
+              ],
+              "timer_channels": {
+                "TIM2": 4,
+                "TIM3": 4
+              }
+            },
             "silicon": {
               "architecture": "Cortex-M0+",
               "cores": 1,
@@ -12945,8 +14585,20 @@
             "source": "https://www.st.com/en/microcontrollers-microprocessors/stm32g031k8.html",
             "target_bus": {
               "address_bits": 7,
+              "data_pad_options": [
+                "PA0",
+                "PA1",
+                "PA2",
+                "PA3",
+                "PA4",
+                "PA5",
+                "PA6",
+                "PA7"
+              ],
               "pin_route": "PB7 (SDA), PB6 (SCL)",
               "protocol": "i2c_target",
+              "scl_pad": "PB6",
+              "sda_pad": "PB7",
               "source": "https://www.st.com/resource/en/datasheet/stm32g031k8.pdf",
               "unit": "I2C1"
             }
@@ -12964,16 +14616,20 @@
               "clock_hz": 16000000,
               "scenarios": [
                 {
+                  "body_fits_byte_interval": true,
                   "body_load_fraction": 0.04861111111111111,
                   "byte_interrupts_per_second": 11111.111111111111,
                   "byte_period_ns": 90000,
+                  "cycles_left_for_unpriced_work": 1370,
                   "cycles_per_nine_clocks": 1440,
                   "scl_hz": 100000
                 },
                 {
+                  "body_fits_byte_interval": true,
                   "body_load_fraction": 0.19444444444444445,
                   "byte_interrupts_per_second": 44444.444444444445,
                   "byte_period_ns": 22500,
+                  "cycles_left_for_unpriced_work": 290,
                   "cycles_per_nine_clocks": 360,
                   "scl_hz": 400000
                 }
@@ -13025,6 +14681,46 @@
               14
             ],
             "part": "STM32G031K8",
+            "peripheral_profile": {
+              "counter_capture": {
+                "af": 2,
+                "bits": 32,
+                "capture_pin": "PA1",
+                "clear_pin": "PA2",
+                "count_pin": "PA0",
+                "publication_pins": [
+                  "PB0",
+                  "PB1",
+                  "PB2",
+                  "PB3",
+                  "PB4",
+                  "PB5",
+                  "PB6",
+                  "PB7"
+                ],
+                "timer": "TIM2"
+              },
+              "dma_channels": 5,
+              "dma_endpoint": "TIM2.CCR2",
+              "dma_request": "TIM2_CH2",
+              "edge_capture": {
+                "bits": 32,
+                "mode": "Free running input capture; select CC1P, read CCR1 and check CC1OF",
+                "period_timer": "TIM3",
+                "route": "AF2 TIM2_CH1; direct TI1, DIV1, CC1E=1",
+                "source_pin": "PA0",
+                "timer": "TIM2"
+              },
+              "package": "LQFP32",
+              "source": [
+                "https://www.st.com/resource/en/datasheet/stm32g031k8.pdf",
+                "https://www.st.com/resource/en/reference_manual/rm0444-stm32g0x1-advanced-armbased-32bit-mcus-stmicroelectronics.pdf"
+              ],
+              "timer_channels": {
+                "TIM2": 4,
+                "TIM3": 4
+              }
+            },
             "silicon": {
               "architecture": "Cortex-M0+",
               "cores": 1,
@@ -13034,8 +14730,20 @@
             "source": "https://www.st.com/en/microcontrollers-microprocessors/stm32g031k8.html",
             "target_bus": {
               "address_bits": 7,
+              "data_pad_options": [
+                "PA0",
+                "PA1",
+                "PA2",
+                "PA3",
+                "PA4",
+                "PA5",
+                "PA6",
+                "PA7"
+              ],
               "pin_route": "PB7 (SDA), PB6 (SCL)",
               "protocol": "i2c_target",
+              "scl_pad": "PB6",
+              "sda_pad": "PB7",
               "source": "https://www.st.com/resource/en/datasheet/stm32g031k8.pdf",
               "unit": "I2C1"
             }
@@ -13053,16 +14761,20 @@
               "clock_hz": 120000000,
               "scenarios": [
                 {
+                  "body_fits_byte_interval": true,
                   "body_load_fraction": 0.0038888888888888888,
                   "byte_interrupts_per_second": 11111.111111111111,
                   "byte_period_ns": 90000,
+                  "cycles_left_for_unpriced_work": 10758,
                   "cycles_per_nine_clocks": 10800,
                   "scl_hz": 100000
                 },
                 {
+                  "body_fits_byte_interval": true,
                   "body_load_fraction": 0.015555555555555555,
                   "byte_interrupts_per_second": 44444.444444444445,
                   "byte_period_ns": 22500,
+                  "cycles_left_for_unpriced_work": 2658,
                   "cycles_per_nine_clocks": 2700,
                   "scl_hz": 400000
                 }
@@ -13081,6 +14793,23 @@
             "model": "pio",
             "modeled_gpio_port_pins": null,
             "part": "RP2040",
+            "peripheral_profile": {
+              "dma_channels": 12,
+              "dma_endpoint": "PIO0.RXF0",
+              "dma_request": "DREQ_PIO0_RX0",
+              "dreq_number": 4,
+              "fifo_words_per_direction": 4,
+              "i2c_units": 2,
+              "package": "QFN56",
+              "pwm_slices": 8,
+              "routed_pwm_pairs": 8,
+              "source": [
+                "https://datasheets.raspberrypi.com/rp2040/rp2040-datasheet.pdf",
+                "https://www.raspberrypi.com/documentation/pico-sdk/hardware.html"
+              ],
+              "spi_units": 2,
+              "uart_units": 2
+            },
             "silicon": {
               "architecture": "Cortex-M0+",
               "cores": 2,
@@ -13090,8 +14819,40 @@
             "source": "https://datasheets.raspberrypi.com/rp2040/rp2040-datasheet.pdf",
             "target_bus": {
               "address_bits": 7,
+              "data_pad_options": [
+                "GP2",
+                "GP3",
+                "GP4",
+                "GP5",
+                "GP6",
+                "GP7",
+                "GP8",
+                "GP9",
+                "GP10",
+                "GP11",
+                "GP12",
+                "GP13",
+                "GP14",
+                "GP15",
+                "GP16",
+                "GP17",
+                "GP18",
+                "GP19",
+                "GP20",
+                "GP21",
+                "GP22",
+                "GP23",
+                "GP24",
+                "GP25",
+                "GP26",
+                "GP27",
+                "GP28",
+                "GP29"
+              ],
               "pin_route": "GP0 (SDA), GP1 (SCL)",
               "protocol": "i2c_target",
+              "scl_pad": "GP1",
+              "sda_pad": "GP0",
               "source": "https://datasheets.raspberrypi.com/rp2040/rp2040-datasheet.pdf",
               "unit": "I2C0"
             }
@@ -13109,16 +14870,20 @@
               "clock_hz": 120000000,
               "scenarios": [
                 {
+                  "body_fits_byte_interval": true,
                   "body_load_fraction": 0.005462962962962963,
                   "byte_interrupts_per_second": 11111.111111111111,
                   "byte_period_ns": 90000,
+                  "cycles_left_for_unpriced_work": 10741,
                   "cycles_per_nine_clocks": 10800,
                   "scl_hz": 100000
                 },
                 {
+                  "body_fits_byte_interval": true,
                   "body_load_fraction": 0.02185185185185185,
                   "byte_interrupts_per_second": 44444.444444444445,
                   "byte_period_ns": 22500,
+                  "cycles_left_for_unpriced_work": 2641,
                   "cycles_per_nine_clocks": 2700,
                   "scl_hz": 400000
                 }
@@ -13137,6 +14902,23 @@
             "model": "pio",
             "modeled_gpio_port_pins": null,
             "part": "RP2350A",
+            "peripheral_profile": {
+              "dma_channels": 16,
+              "dma_endpoint": "PIO0.RXF0",
+              "dma_request": "DREQ_PIO0_RX0",
+              "dreq_number": 4,
+              "fifo_words_per_direction": 4,
+              "i2c_units": 2,
+              "package": "QFN60",
+              "pwm_slices": 12,
+              "routed_pwm_pairs": 8,
+              "source": [
+                "https://datasheets.raspberrypi.com/rp2350/rp2350-datasheet.pdf",
+                "https://www.raspberrypi.com/documentation/pico-sdk/hardware.html"
+              ],
+              "spi_units": 2,
+              "uart_units": 2
+            },
             "silicon": {
               "architecture": "Cortex-M33 or Hazard3",
               "cores": 2,
@@ -13146,8 +14928,40 @@
             "source": "https://datasheets.raspberrypi.com/rp2350/rp2350-datasheet.pdf",
             "target_bus": {
               "address_bits": 7,
+              "data_pad_options": [
+                "GP2",
+                "GP3",
+                "GP4",
+                "GP5",
+                "GP6",
+                "GP7",
+                "GP8",
+                "GP9",
+                "GP10",
+                "GP11",
+                "GP12",
+                "GP13",
+                "GP14",
+                "GP15",
+                "GP16",
+                "GP17",
+                "GP18",
+                "GP19",
+                "GP20",
+                "GP21",
+                "GP22",
+                "GP23",
+                "GP24",
+                "GP25",
+                "GP26",
+                "GP27",
+                "GP28",
+                "GP29"
+              ],
               "pin_route": "GP0 (SDA), GP1 (SCL)",
               "protocol": "i2c_target",
+              "scl_pad": "GP1",
+              "sda_pad": "GP0",
               "source": "https://datasheets.raspberrypi.com/rp2350/rp2350-datasheet.pdf",
               "unit": "I2C0"
             }
@@ -13236,7 +15050,12 @@
             "conditional": true,
             "conditions": "Straight-line SRAM-slot schedule. Each shared net is computed once; the prior sample is published first. Includes one missed poll, flag acknowledge and loop return. Dedicated core, interrupts disabled, no competing masters, modeled single-access waits only. Instruction scheduling, flag loss, clock phase, initial reachability and pad delays require separate checks.",
             "configuration_index": 3,
+            "cpu_only_reference_cycles": 1028,
+            "cpu_role": "Compute all state transitions and publish the staged GPIO word",
+            "cpu_service_fraction_per_hz": 8.566666666666667e-6,
             "cycles": 1028,
+            "design_candidate": false,
+            "execution": "CPU_DATAPATH",
             "external_flash_execution": {
               "code_reservation_in_external_flash_bytes": 4112,
               "data_reservation_bytes": 240,
@@ -13251,6 +15070,8 @@
               "write": 2
             },
             "method": "CPU sampled transfer with PWM wrap polling",
+            "offload": null,
+            "partition_budget": null,
             "performance_basis": "SDK-free CPU operation estimate: scheduled work, GPIO and timer polling",
             "ram_reservation_bytes": 4352,
             "reason": "Assigned channels or scheduled update equations under the listed operating conditions",
@@ -13267,10 +15088,17 @@
             "conditional": false,
             "conditions": "CLKDIV=1 at 12 MHz; hold each synchronized level for at least 3 SM clocks (250 ns); reset at input Low. WAIT reads synchronized GPIO; exclude transitions in the synchronizer aperture. Check the independent BIO polling envelope.",
             "configuration_index": 2,
+            "cpu_only_reference_cycles": 1028,
+            "cpu_role": "See resource bindings and remaining functions",
+            "cpu_service_fraction_per_hz": null,
             "cycles": null,
+            "design_candidate": false,
+            "execution": "UNEVALUATED",
             "external_flash_execution": null,
             "memory_access_costs": null,
             "method": "Allocated peripheral channels",
+            "offload": null,
+            "partition_budget": null,
             "performance_basis": null,
             "ram_reservation_bytes": null,
             "reason": "Required behavior or a resource remains unassigned",
@@ -13284,6 +15112,66 @@
             "word_schedule_peak_temp_bytes": null,
             "worker_code_reservation_bytes": null,
             "workspace_bytes": null
+          },
+          {
+            "budget": {
+              "added_cycles": 29,
+              "clock_hz": 120000000,
+              "cpu_only_cycles": 1028,
+              "cpu_service_fraction_per_hz": 8.591666666666666e-6,
+              "memory_fits": true,
+              "modeled_cpu_ceiling_hz": 116391,
+              "ram_reservation_bytes": 4472,
+              "removed_cycles": 26,
+              "scope": "Same target, GPIO wiring and state kernel. Single outstanding DMA word, two completion polls, SRAM fetch. Additional waiting, bus arbitration and pad latency unmeasured. Busy polling may occupy the entire core.",
+              "service_cycles": 1031
+            },
+            "conditional": false,
+            "configured_cpu_clocks_per_sample": 120000,
+            "cpu_role": "Poll DMA completion, publish the previous staged word via SIO, evaluate the original state transfer on the mailbox value and rearm before the next acquisition.",
+            "design_candidate": true,
+            "execution": "PERIPHERAL_AND_CPU",
+            "guaranteed_sample_hz": null,
+            "hardware": "NOT_TESTED",
+            "method": "PIO snapshot with request-paced DMA",
+            "peripheral_rate_hz": 1000.0,
+            "reason": "PIO fixes the input aperture; the CPU must service each transfer before the next sample. FIFO stalls, DMA arbitration, reset priming and variable SIO publication latency require verification. Strict pad timing remains open.",
+            "resources": {
+              "autopush_bits": 32,
+              "block": 0,
+              "dma_channel": 0,
+              "dreq": "DREQ_PIO0_RX0",
+              "dreq_number": 4,
+              "from": "PIO0.RXF0",
+              "gpio_bio_to_gp": {
+                "1": 0,
+                "16": 3,
+                "17": 4,
+                "18": 5,
+                "19": 6,
+                "2": 1,
+                "23": 7,
+                "24": 8,
+                "26": 9,
+                "27": 10,
+                "3": 2
+              },
+              "gpio_function": "Input pads enabled, PIO observes synchronized pads. Fixed-direction outputs stay with SIO.",
+              "in_base": 0,
+              "input_synchronizers": "enabled",
+              "instruction_delay": 1,
+              "instruction_offset": 0,
+              "instruction_words": 1,
+              "interrupts": [],
+              "program": "wrap: IN PINS, 32 [delay]; wrap to first instruction",
+              "rx_fifo_capacity_words": 4,
+              "rx_words_per_sample": 1,
+              "sm": 0,
+              "sm_clock_divider": 60000,
+              "to": "aligned SRAM snapshot word",
+              "transfer": "32-bit, count=1, no address increment, no chaining. Arm before enabling SM; CPU acknowledges DMA and reloads count/trigger after consuming each word."
+            },
+            "setting_origin": "Bench setting of 1 ksample/s; source clock unknown"
           }
         ],
         "gpio_capacity": 30,
@@ -13295,6 +15183,23 @@
         ],
         "modeled_port_pins": null,
         "part": "RP2040",
+        "peripheral_specifications": {
+          "dma_channels": 12,
+          "dma_endpoint": "PIO0.RXF0",
+          "dma_request": "DREQ_PIO0_RX0",
+          "dreq_number": 4,
+          "fifo_words_per_direction": 4,
+          "i2c_units": 2,
+          "package": "QFN56",
+          "pwm_slices": 8,
+          "routed_pwm_pairs": 8,
+          "source": [
+            "https://datasheets.raspberrypi.com/rp2040/rp2040-datasheet.pdf",
+            "https://www.raspberrypi.com/documentation/pico-sdk/hardware.html"
+          ],
+          "spi_units": 2,
+          "uart_units": 2
+        },
         "preferred": 0,
         "qualification": "Physical service timing, reset-to-first-operation behavior and electrical performance require separate checks.",
         "ram_bytes": 270336,
@@ -13315,7 +15220,12 @@
             "conditional": true,
             "conditions": "Straight-line SRAM-slot schedule. Each shared net is computed once; the prior sample is published first. Includes one missed poll, flag acknowledge and loop return. Dedicated core, interrupts disabled, no competing masters, modeled single-access waits only. Instruction scheduling, flag loss, clock phase, initial reachability and pad delays require separate checks.",
             "configuration_index": 5,
+            "cpu_only_reference_cycles": 1476,
+            "cpu_role": "Compute all state transitions and publish the staged GPIO word",
+            "cpu_service_fraction_per_hz": 0.0000123,
             "cycles": 1476,
+            "design_candidate": false,
+            "execution": "CPU_DATAPATH",
             "external_flash_execution": {
               "code_reservation_in_external_flash_bytes": 5904,
               "data_reservation_bytes": 240,
@@ -13330,6 +15240,8 @@
               "write": 3
             },
             "method": "CPU sampled transfer with PWM wrap polling",
+            "offload": null,
+            "partition_budget": null,
             "performance_basis": "SDK-free CPU operation estimate: scheduled work, GPIO and timer polling",
             "ram_reservation_bytes": 6144,
             "reason": "Assigned channels or scheduled update equations under the listed operating conditions",
@@ -13346,10 +15258,17 @@
             "conditional": false,
             "conditions": "CLKDIV=1 at 12 MHz; hold each synchronized level for at least 3 SM clocks (250 ns); reset at input Low. WAIT reads synchronized GPIO; exclude transitions in the synchronizer aperture. Check the independent BIO polling envelope.",
             "configuration_index": 4,
+            "cpu_only_reference_cycles": 1476,
+            "cpu_role": "See resource bindings and remaining functions",
+            "cpu_service_fraction_per_hz": null,
             "cycles": null,
+            "design_candidate": false,
+            "execution": "UNEVALUATED",
             "external_flash_execution": null,
             "memory_access_costs": null,
             "method": "Allocated peripheral channels",
+            "offload": null,
+            "partition_budget": null,
             "performance_basis": null,
             "ram_reservation_bytes": null,
             "reason": "Required behavior or a resource remains unassigned",
@@ -13363,6 +15282,66 @@
             "word_schedule_peak_temp_bytes": null,
             "worker_code_reservation_bytes": null,
             "workspace_bytes": null
+          },
+          {
+            "budget": {
+              "added_cycles": 42,
+              "clock_hz": 120000000,
+              "cpu_only_cycles": 1476,
+              "cpu_service_fraction_per_hz": 0.000012341666666666667,
+              "memory_fits": true,
+              "modeled_cpu_ceiling_hz": 81026,
+              "ram_reservation_bytes": 6316,
+              "removed_cycles": 37,
+              "scope": "Same target, GPIO wiring and state kernel. Single outstanding DMA word, two completion polls, SRAM fetch. Additional waiting, bus arbitration and pad latency unmeasured. Busy polling may occupy the entire core.",
+              "service_cycles": 1481
+            },
+            "conditional": false,
+            "configured_cpu_clocks_per_sample": 120000,
+            "cpu_role": "Poll DMA completion, publish the previous staged word via SIO, evaluate the original state transfer on the mailbox value and rearm before the next acquisition.",
+            "design_candidate": true,
+            "execution": "PERIPHERAL_AND_CPU",
+            "guaranteed_sample_hz": null,
+            "hardware": "NOT_TESTED",
+            "method": "PIO snapshot with request-paced DMA",
+            "peripheral_rate_hz": 1000.0,
+            "reason": "PIO fixes the input aperture; the CPU must service each transfer before the next sample. FIFO stalls, DMA arbitration, reset priming and variable SIO publication latency require verification. Strict pad timing remains open.",
+            "resources": {
+              "autopush_bits": 32,
+              "block": 0,
+              "dma_channel": 0,
+              "dreq": "DREQ_PIO0_RX0",
+              "dreq_number": 4,
+              "from": "PIO0.RXF0",
+              "gpio_bio_to_gp": {
+                "1": 0,
+                "16": 3,
+                "17": 4,
+                "18": 5,
+                "19": 6,
+                "2": 1,
+                "23": 7,
+                "24": 8,
+                "26": 9,
+                "27": 10,
+                "3": 2
+              },
+              "gpio_function": "Input pads enabled, PIO observes synchronized pads. Fixed-direction outputs stay with SIO.",
+              "in_base": 0,
+              "input_synchronizers": "enabled",
+              "instruction_delay": 1,
+              "instruction_offset": 0,
+              "instruction_words": 1,
+              "interrupts": [],
+              "program": "wrap: IN PINS, 32 [delay]; wrap to first instruction",
+              "rx_fifo_capacity_words": 4,
+              "rx_words_per_sample": 1,
+              "sm": 0,
+              "sm_clock_divider": 60000,
+              "to": "aligned SRAM snapshot word",
+              "transfer": "32-bit, count=1, no address increment, no chaining. Arm before enabling SM; CPU acknowledges DMA and reloads count/trigger after consuming each word."
+            },
+            "setting_origin": "Bench setting of 1 ksample/s; source clock unknown"
           }
         ],
         "gpio_capacity": 30,
@@ -13374,6 +15353,23 @@
         ],
         "modeled_port_pins": null,
         "part": "RP2350A",
+        "peripheral_specifications": {
+          "dma_channels": 16,
+          "dma_endpoint": "PIO0.RXF0",
+          "dma_request": "DREQ_PIO0_RX0",
+          "dreq_number": 4,
+          "fifo_words_per_direction": 4,
+          "i2c_units": 2,
+          "package": "QFN60",
+          "pwm_slices": 12,
+          "routed_pwm_pairs": 8,
+          "source": [
+            "https://datasheets.raspberrypi.com/rp2350/rp2350-datasheet.pdf",
+            "https://www.raspberrypi.com/documentation/pico-sdk/hardware.html"
+          ],
+          "spi_units": 2,
+          "uart_units": 2
+        },
         "preferred": 0,
         "qualification": "Physical service timing, reset-to-first-operation behavior and electrical performance require separate checks.",
         "ram_bytes": 532480,
@@ -13394,10 +15390,17 @@
             "conditional": false,
             "conditions": "Align counter phase to the initialized sample boundary. Proposed clock and mux must be configured before enabling outputs. Pad timing and board clock tolerance require verification.",
             "configuration_index": 7,
+            "cpu_only_reference_cycles": null,
+            "cpu_role": "See resource bindings and remaining functions",
+            "cpu_service_fraction_per_hz": null,
             "cycles": null,
+            "design_candidate": false,
+            "execution": "UNEVALUATED",
             "external_flash_execution": null,
             "memory_access_costs": null,
             "method": "Allocated peripheral channels",
+            "offload": null,
+            "partition_budget": null,
             "performance_basis": null,
             "ram_reservation_bytes": null,
             "reason": "Required behavior or a resource remains unassigned",
@@ -13417,10 +15420,17 @@
             "conditional": false,
             "conditions": null,
             "configuration_index": 12,
+            "cpu_only_reference_cycles": null,
+            "cpu_role": "See resource bindings and remaining functions",
+            "cpu_service_fraction_per_hz": null,
             "cycles": null,
+            "design_candidate": false,
+            "execution": "UNEVALUATED",
             "external_flash_execution": null,
             "memory_access_costs": null,
             "method": "Functional cell pin mapping",
+            "offload": null,
+            "partition_budget": null,
             "performance_basis": null,
             "ram_reservation_bytes": null,
             "reason": "Required behavior or a resource remains unassigned",
@@ -13439,10 +15449,17 @@
             "conditional": false,
             "conditions": null,
             "configuration_index": 15,
+            "cpu_only_reference_cycles": null,
+            "cpu_role": "See resource bindings and remaining functions",
+            "cpu_service_fraction_per_hz": null,
             "cycles": null,
+            "design_candidate": false,
+            "execution": "UNEVALUATED",
             "external_flash_execution": null,
             "memory_access_costs": null,
             "method": "Timer-paced CPU on a single GPIO port",
+            "offload": null,
+            "partition_budget": null,
             "performance_basis": null,
             "ram_reservation_bytes": null,
             "reason": "Required behavior or a resource remains unassigned",
@@ -13459,6 +15476,7 @@
           {
             "conditional": false,
             "design_candidate": true,
+            "execution": "CPU_DATAPATH",
             "gpio_banks_used": [
               "PA",
               "PC"
@@ -13534,6 +15552,31 @@
           1
         ],
         "part": "AVR32DA28",
+        "peripheral_specifications": {
+          "ccl_luts": 4,
+          "dma_channels": 0,
+          "edge_capture": {
+            "bits": 16,
+            "mode": "CAPTEI=1, input capture on event (CAPT); select active edge; read CCMP, clear CAPT before overwrite",
+            "period_timer": "TCA0",
+            "route": "EVSYS.CHANNEL0=PORTA_PIN0, USERTCB0CAPT=CHANNEL0",
+            "source_pin": "PA0",
+            "timer": "TCB0"
+          },
+          "evsys_channels": 8,
+          "package": "SOIC28",
+          "source": [
+            "https://ww1.microchip.com/downloads/aemDocuments/documents/MCU08/ProductDocuments/DataSheets/AVR32DA28-32-48-Data-Sheet-DS40002228.pdf#page=3",
+            "https://onlinedocs.microchip.com/oxy/GUID-16F5E27A-59F0-45F6-A80B-11D134E7327C-en-US-16/GUID-A7F733C9-DB47-4648-90B3-75618ED282E0.html"
+          ],
+          "spi": 2,
+          "tca": 1,
+          "tcb": 3,
+          "tcb_bits": 16,
+          "tcd": 1,
+          "twi": 1,
+          "usart": 3
+        },
         "preferred": 3,
         "qualification": "Physical service timing, reset-to-first-operation behavior and electrical performance require separate checks.",
         "ram_bytes": 4096,
@@ -13554,10 +15597,17 @@
             "conditional": false,
             "conditions": "Align counter phase to the initialized sample boundary. Proposed clock and mux must be configured before enabling outputs. Pad timing and board clock tolerance require verification.",
             "configuration_index": 8,
+            "cpu_only_reference_cycles": null,
+            "cpu_role": "See resource bindings and remaining functions",
+            "cpu_service_fraction_per_hz": null,
             "cycles": null,
+            "design_candidate": false,
+            "execution": "UNEVALUATED",
             "external_flash_execution": null,
             "memory_access_costs": null,
             "method": "Allocated peripheral channels",
+            "offload": null,
+            "partition_budget": null,
             "performance_basis": null,
             "ram_reservation_bytes": null,
             "reason": "Required behavior or a resource remains unassigned",
@@ -13577,10 +15627,17 @@
             "conditional": false,
             "conditions": null,
             "configuration_index": 16,
+            "cpu_only_reference_cycles": null,
+            "cpu_role": "See resource bindings and remaining functions",
+            "cpu_service_fraction_per_hz": null,
             "cycles": null,
+            "design_candidate": false,
+            "execution": "UNEVALUATED",
             "external_flash_execution": null,
             "memory_access_costs": null,
             "method": "Timer-paced CPU on a single GPIO port",
+            "offload": null,
+            "partition_budget": null,
             "performance_basis": null,
             "ram_reservation_bytes": null,
             "reason": "Required behavior or a resource remains unassigned",
@@ -13597,6 +15654,7 @@
           {
             "conditional": false,
             "design_candidate": true,
+            "execution": "CPU_DATAPATH",
             "gpio_banks_used": [
               "PA"
             ],
@@ -13649,6 +15707,57 @@
             ],
             "reason": "Extend the existing pin mask to the listed pins on one GPIO bank. Validate the wider port access, worker size, service deadline and timer grid.",
             "sample_ceiling_hz": null
+          },
+          {
+            "conditional": false,
+            "cpu_role": "Implement priority reset, exclude stale DMA on restart, stage captured value, and publish on the next BIO-equivalent sample.",
+            "design_candidate": true,
+            "execution": "PERIPHERAL_AND_CPU",
+            "guaranteed_sample_hz": null,
+            "hardware": "NOT_TESTED",
+            "method": "Timer external count and independent capture to SRAM",
+            "reason": "Raw clock and capture edges must correspond to observed BIO samples. Hold count/capture inactive across reset service; establish count before capture on coincident requests. Validate atomic DMA handoff, overcapture, publication schedule and IRQ latency. Clock input limit and service ceiling are unqualified.",
+            "resources": {
+              "alternate_function": 2,
+              "buffer_bytes": 4,
+              "ccmr": "CH1 direct TI1, CH2 direct TI2, DIV1; enable both, select CC1P and CC2P for listed edges",
+              "ch1_count_edge": "falling",
+              "ch2_capture_edge": "rising",
+              "dma": "DMA1 channel 1, DMAMUX1 channel 0, CC2DE. 32-bit CCR2 to aligned SRAM word, count 1 circular; latest completed capture.",
+              "dreq": "TIM2_CH2",
+              "from": "TIM2.CCR2",
+              "gpio_publication": "software-masked write on one GPIO bank at the following sample",
+              "interrupts": [
+                "clear-input EXTI or sampled software reset service"
+              ],
+              "output_bit_to_count_bit": {
+                "16": 0,
+                "17": 1,
+                "18": 2,
+                "19": 3,
+                "23": 4,
+                "24": 5,
+                "26": 6,
+                "27": 7
+              },
+              "pads": {
+                "PA0": "GPIO1",
+                "PA1": "GPIO2",
+                "PA2": "GPIO3",
+                "PB0": "GPIO16",
+                "PB1": "GPIO17",
+                "PB2": "GPIO18",
+                "PB3": "GPIO19",
+                "PB4": "GPIO23",
+                "PB5": "GPIO24",
+                "PB6": "GPIO26",
+                "PB7": "GPIO27"
+              },
+              "shared_counter": "TI1FP1 external clock mode 1; PSC=0, ARR=255",
+              "timer": "TIM2",
+              "to": "SRAM captured count",
+              "width": 8
+            }
           }
         ],
         "gpio_capacity": 29,
@@ -13669,6 +15778,46 @@
           14
         ],
         "part": "STM32G031K8",
+        "peripheral_specifications": {
+          "counter_capture": {
+            "af": 2,
+            "bits": 32,
+            "capture_pin": "PA1",
+            "clear_pin": "PA2",
+            "count_pin": "PA0",
+            "publication_pins": [
+              "PB0",
+              "PB1",
+              "PB2",
+              "PB3",
+              "PB4",
+              "PB5",
+              "PB6",
+              "PB7"
+            ],
+            "timer": "TIM2"
+          },
+          "dma_channels": 5,
+          "dma_endpoint": "TIM2.CCR2",
+          "dma_request": "TIM2_CH2",
+          "edge_capture": {
+            "bits": 32,
+            "mode": "Free running input capture; select CC1P, read CCR1 and check CC1OF",
+            "period_timer": "TIM3",
+            "route": "AF2 TIM2_CH1; direct TI1, DIV1, CC1E=1",
+            "source_pin": "PA0",
+            "timer": "TIM2"
+          },
+          "package": "LQFP32",
+          "source": [
+            "https://www.st.com/resource/en/datasheet/stm32g031k8.pdf",
+            "https://www.st.com/resource/en/reference_manual/rm0444-stm32g0x1-advanced-armbased-32bit-mcus-stmicroelectronics.pdf"
+          ],
+          "timer_channels": {
+            "TIM2": 4,
+            "TIM3": 4
+          }
+        },
         "preferred": 2,
         "qualification": "Physical service timing, reset-to-first-operation behavior and electrical performance require separate checks.",
         "ram_bytes": 8192,
@@ -13689,10 +15838,17 @@
             "conditional": false,
             "conditions": "Align counter phase to the initialized sample boundary. Proposed clock and mux must be configured before enabling outputs. Pad timing and board clock tolerance require verification.",
             "configuration_index": 6,
+            "cpu_only_reference_cycles": null,
+            "cpu_role": "See resource bindings and remaining functions",
+            "cpu_service_fraction_per_hz": null,
             "cycles": null,
+            "design_candidate": false,
+            "execution": "UNEVALUATED",
             "external_flash_execution": null,
             "memory_access_costs": null,
             "method": "Allocated peripheral channels",
+            "offload": null,
+            "partition_budget": null,
             "performance_basis": null,
             "ram_reservation_bytes": null,
             "reason": "Required behavior or a resource remains unassigned",
@@ -13717,6 +15873,38 @@
         ],
         "modeled_port_pins": null,
         "part": "ATtiny402",
+        "peripheral_specifications": {
+          "available_pa": [
+            1,
+            2,
+            3,
+            6,
+            7
+          ],
+          "backend": "avr_porta",
+          "clock_hz": 1000000,
+          "clock_setup": "16 MHz internal oscillator divided by 16; keep PA0/UPDI reserved",
+          "dma_channels": 0,
+          "edge_capture": {
+            "bits": 16,
+            "mode": "CAPTEI=1, input capture on event (CAPT); select active edge; read CCMP, clear CAPT before overwrite",
+            "period_timer": "TCA0",
+            "route": "EVSYS.ASYNCCH0=PORTA_PIN1, ASYNCUSER0=ASYNCCH0",
+            "source_pin": "PA1",
+            "timer": "TCB0"
+          },
+          "package": "SOIC8",
+          "period_counts_max": 65536,
+          "source": [
+            "https://ww1.microchip.com/downloads/en/DeviceDoc/ATtiny202-204-402-404-406-DataSheet-DS40002318A.pdf"
+          ],
+          "spi": 1,
+          "tca": 1,
+          "tcb": 1,
+          "tcb_bits": 16,
+          "twi": 1,
+          "usart": 1
+        },
         "preferred": null,
         "qualification": "Physical service timing, reset-to-first-operation behavior and electrical performance require separate checks.",
         "ram_bytes": 256,
@@ -13780,6 +15968,8 @@
         {
           "d_expression_span_bits": 4,
           "initial": 2,
+          "initialized_bound": null,
+          "observable_variable_bits": 2,
           "retained_bits": 2,
           "role": "internal",
           "word": 6
@@ -13787,6 +15977,8 @@
         {
           "d_expression_span_bits": 8,
           "initial": 0,
+          "initialized_bound": null,
+          "observable_variable_bits": 8,
           "retained_bits": 8,
           "role": "internal",
           "word": 8
@@ -13794,6 +15986,8 @@
         {
           "d_expression_span_bits": 8,
           "initial": 0,
+          "initialized_bound": null,
+          "observable_variable_bits": 8,
           "retained_bits": 8,
           "role": "internal",
           "word": 9
@@ -13801,6 +15995,8 @@
         {
           "d_expression_span_bits": 28,
           "initial": 0,
+          "initialized_bound": null,
+          "observable_variable_bits": 8,
           "retained_bits": 8,
           "role": "pad_data",
           "word": 16
@@ -13808,6 +16004,8 @@
         {
           "d_expression_span_bits": 28,
           "initial": 227475456,
+          "initialized_bound": null,
+          "observable_variable_bits": 0,
           "retained_bits": 0,
           "role": "pad_enable",
           "word": 17

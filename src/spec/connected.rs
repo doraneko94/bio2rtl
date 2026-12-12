@@ -513,10 +513,47 @@ mod tests {
     use crate::word_updates::gpio::functions::inspect_or_words;
 
     #[test]
+    fn saturation_and_mailbox_variants_preserve_independent_registers() {
+        for (listing, expected) in [
+            (
+                include_str!("../../examples/performance/saturating_integrator_8bit/program.dis"),
+                "Clamp",
+            ),
+            (
+                include_str!(
+                    "../../examples/performance/saturating_integrator_8bit/alternative.dis"
+                ),
+                "Clamp",
+            ),
+            (
+                include_str!("../../examples/performance/serial_mailbox_8bit/program.dis"),
+                "Serial",
+            ),
+            (
+                include_str!("../../examples/performance/serial_mailbox_8bit/alternative.dis"),
+                "Serial",
+            ),
+        ] {
+            let dis = disassembly::parse(listing).unwrap();
+            let g = inspect_or_words(&dis, true, recognition::sampled, |reason, _, _| {
+                panic!("{reason}")
+            })
+            .unwrap();
+            let matched = &g.evidence["connected_word_transfer"][expected];
+            if expected == "Clamp" {
+                assert_eq!(matched["operand"].as_array().unwrap().len(), 8);
+            } else {
+                assert_eq!(matched["width"], 8);
+                assert_ne!(matched["store"], matched["shift"]);
+            }
+        }
+    }
+
+    #[test]
     fn serial_adder_requires_old_committed_word_and_held_carry() {
         let code = include_str!("../../examples/serial_pdm_8bit/program.dis");
         let dis = disassembly::parse(code).unwrap();
-        for mutation in 0..5 {
+        for mutation in 0..7 {
             let graph = inspect_or_words(
                 &dis,
                 true,
@@ -527,6 +564,18 @@ mod tests {
                         2 => s.next[8].swap(2, 3),
                         3 => s.data[16] = s.current[11][0], // stale output
                         4 => s.next[10][0] = s.input[1],    // break residue feedback
+                        5 => {
+                            for bit in &mut s.next[9] {
+                                *bit = s.bdd.and(s.input[11], *bit);
+                            }
+                        }
+                        6 => {
+                            // A coincident store and shift would capture the new bit.
+                            let prev = s.current[6][3];
+                            let not_prev = s.bdd.not(prev);
+                            let commit = s.bdd.and(not_prev, s.input[3]);
+                            s.next[9][0] = s.bdd.mux(commit, s.next[8][0], s.current[9][0]);
+                        }
                         _ => (),
                     }
                     recognition::sampled(s, cuts)

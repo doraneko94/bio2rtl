@@ -4,6 +4,7 @@ import json
 import os
 from pathlib import Path
 import subprocess
+from numbered import instances
 from reference import BUS, TOTAL, CASES, scatter
 
 HERE=Path(__file__).resolve().parent
@@ -21,17 +22,7 @@ def harness(name,cfg,mutation=None):
     if header: name=CASES[1]
     m=v['oe']
     stmts=['module fixture; reg [31:0] drive; wire [31:0] sensed;']
-    def wire(value):
-        if value.startswith('GPIO'):
-            pin=int(value[4:])
-            return ('sensed' if m>>pin&1 else 'drive')+f'[{pin}]'
-        return {'GND':"1'b0",'3V3':"1'b1",'NC':''}.get(value,value)
-    for index,p in enumerate(cfg['assignments']):
-        nets={int(k):n for k,n in p['pins'].items()}
-        if mutation and index==mutation[0]:
-            for k,n in mutation[1].items(): nets[k]=n
-        assert set(nets)==set(range(1,max(nets)+1))
-        stmts.append(f'{p["device"]} u{index}('+','.join(wire(nets[k]) for k in sorted(nets))+');')
+    stmts.append(instances(cfg,m,mutation))
     stmts+=['integer a,b,k,highs; reg [7:0] residue; reg [8:0] sum;','initial begin drive=0; #2; drive=4; #2; drive=0; #2;']
     previous=0
     for i,(word,expected) in enumerate(zip(v['input'],v['expected_data'])):
