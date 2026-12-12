@@ -1,0 +1,622 @@
+{
+  "baseline": "9e7236fe6b955acd6cbabac9383816afdfb5dc6e",
+  "fixture_freeze": "ab5f323",
+  "xous": "3fb952f0f81d83ed8dd44f57a6a68ec42f298578",
+  "bio-sim": "7e9c9615e1c900c7ddae1c4645a87078b217abc3",
+  "bio-loader": "a827a3c944c44c1b507e4eab55c76fc67871a8ca",
+  "PDK": "44dc1c55c6d68d167c505721643c7a3a7e49e9c2",
+  "demos": {
+    "counter_capture_8bit": {
+      "image_bytes": 160,
+      "linked_check": {
+        "bytes": 160,
+        "sha256": "5b3f1ea8e5a3a16dde24c469ff836a9ff39e68930cbd452670e7ad3cc6d66e4b",
+        "repaired": 0,
+        "linked_errors": []
+      },
+      "official_live_apb": {
+        "settled_observations": 574,
+        "FCLK_25MHz_divider": 1250
+      },
+      "packages": [
+        "SN74HC393N",
+        "SN74HC273N",
+        "SN74HC04N"
+      ],
+      "fpga": {
+        "contract": "sample-equivalent",
+        "clk_MHz": 25,
+        "sample_period_clocks": 1250,
+        "Fmax_MHz": 216.91973876953125,
+        "utilization": {
+          "TRELLIS_COMB": 61,
+          "TRELLIS_FF": 44,
+          "DP16KD": 0,
+          "MULT18X18D": 0
+        },
+        "packed_bitstream_sha256": "169a11f5cc36810b8c2105e58d167e12123de585e2a718a4c7581e1dabce8df9"
+      },
+      "timed_asic": {
+        "cells": 318,
+        "by_type": {
+          "AND2_X1": 30,
+          "DFFR": 84,
+          "INV_X1": 6,
+          "MUX2": 149,
+          "OR2": 21,
+          "XOR2": 28
+        },
+        "area_um2": 1309548.18,
+        "levels": {
+          "L1": "PASS",
+          "L2": "PASS",
+          "L3": "PASS",
+          "L4": "UNKNOWN"
+        },
+        "input_to_publication_aclk": 1252,
+        "mapped_structure_sha256": "aa40c12a959ad26f797c4a113040ddcd7436718f149a6299ee215bf1627ff247",
+        "startup": "PASS",
+        "xschem_gui_viewable": true,
+        "xschem_netlist": {
+          "cells": 318,
+          "checked_terminals": 1901,
+          "port_count": 23,
+          "hierarchy": [
+            "AND2_X1",
+            "DFFR",
+            "INV_X1",
+            "MUX2",
+            "OR2",
+            "XOR2"
+          ],
+          "status": "PASS"
+        }
+      },
+      "console": {
+        "clean_build": "PASS",
+        "command": "cargo xtask dabao dabao-console",
+        "target": "riscv32imac-unknown-xous-elf",
+        "UF2_bytes": 599552,
+        "UF2_sha256": "fffffc4522754de5a82970ff9d242ee8fed1ec8210ec210d04943e938f04f54a"
+      },
+      "physical_boards_ICs": "NOT_TESTED"
+    },
+    "serial_pdm_8bit": {
+      "image_bytes": 172,
+      "linked_check": {
+        "bytes": 172,
+        "sha256": "56527c0f02a3db7d88603be4516fe7af176fa8c98a7f16ccc51a07e567ea6010",
+        "repaired": 0,
+        "linked_errors": []
+      },
+      "official_live_apb": {
+        "settled_observations": 286,
+        "FCLK_25MHz_divider": 1250
+      },
+      "packages": [
+        "SN74HC595N",
+        "CD74HC283E",
+        "CD74HC283E",
+        "SN74HC273N",
+        "SN74HC175N"
+      ],
+      "fpga": {
+        "contract": "timing-equivalent",
+        "clk_MHz": 25,
+        "sample_period_clocks": 512,
+        "Fmax_MHz": 254.58248901367188,
+        "utilization": {
+          "TRELLIS_COMB": 56,
+          "TRELLIS_FF": 51,
+          "DP16KD": 0,
+          "MULT18X18D": 0
+        },
+        "packed_bitstream_sha256": "fb236ab4fb79706a569bc4dd886b19326e3720325ed7117310cc09e53898c6ad"
+      },
+      "timed_asic": {
+        "cells": 333,
+        "by_type": {
+          "AND2_X1": 43,
+          "DFFR": 82,
+          "INV_X1": 5,
+          "MUX2": 137,
+          "OR2": 31,
+          "XOR2": 35
+        },
+        "area_um2": 1318280.88,
+        "levels": {
+          "L1": "PASS",
+          "L2": "PASS",
+          "L3": "PASS",
+          "L4": "UNKNOWN"
+        },
+        "input_to_publication_aclk": 514,
+        "mapped_structure_sha256": "3150030f1152fb06cea57667dca07c9fca6275bc0abb80aac827eea1f2367c78",
+        "startup": "PASS",
+        "xschem_gui_viewable": true,
+        "xschem_netlist": {
+          "cells": 333,
+          "checked_terminals": 1961,
+          "port_count": 11,
+          "hierarchy": [
+            "AND2_X1",
+            "DFFR",
+            "INV_X1",
+            "MUX2",
+            "OR2",
+            "XOR2"
+          ],
+          "status": "PASS"
+        }
+      },
+      "console": {
+        "clean_build": "PASS",
+        "command": "cargo xtask dabao dabao-console",
+        "target": "riscv32imac-unknown-xous-elf",
+        "UF2_bytes": 706048,
+        "UF2_sha256": "96bed393d104f695e181261b7d342ea10dbd507cd1c2d82e41c9355e02ea2315"
+      },
+      "physical_boards_ICs": "NOT_TESTED"
+    }
+  },
+  "serial_pdm_sweep": {
+    "program": {
+      "before_connected_transfer": null,
+      "automatic_packages": 5,
+      "official_APB": {
+        "settings": 256,
+        "tick_bits": 65536,
+        "settled_DATA_OE_checks": 137984,
+        "clock_Hz": 4000000,
+        "divider": 200,
+        "per_input_hold_aclk": 800
+      },
+      "sample_RTL_and_DIPs": {
+        "bit_sequence_checks": 65536,
+        "detected_mutations": [
+          "missing latch",
+          "wrong bit order",
+          "broken carry",
+          "no feedback clock",
+          "unclocked output"
+        ]
+      },
+      "timed_core": {
+        "levels": {
+          "L1": "PASS",
+          "L2": "PASS",
+          "L3": "PASS",
+          "L4": "UNKNOWN"
+        },
+        "official_APB_witness": {
+          "official_samples": 286,
+          "pin_aclk": 147488,
+          "status": "PASS",
+          "hardware": "NOT_TESTED"
+        }
+      }
+    },
+    "alternative": {
+      "before_connected_transfer": null,
+      "automatic_packages": 5,
+      "official_APB": {
+        "settings": 256,
+        "tick_bits": 65536,
+        "settled_DATA_OE_checks": 137984,
+        "clock_Hz": 4000000,
+        "divider": 200,
+        "per_input_hold_aclk": 800
+      },
+      "sample_RTL_and_DIPs": {
+        "bit_sequence_checks": 65536,
+        "detected_mutations": [
+          "missing latch",
+          "wrong bit order",
+          "broken carry",
+          "no feedback clock",
+          "unclocked output"
+        ]
+      },
+      "timed_core": {
+        "levels": {
+          "L1": "PASS",
+          "L2": "PASS",
+          "L3": "PASS",
+          "L4": "UNKNOWN"
+        },
+        "official_APB_witness": {
+          "official_samples": 286,
+          "pin_aclk": 147488,
+          "status": "PASS",
+          "hardware": "NOT_TESTED"
+        }
+      }
+    }
+  },
+  "regression": {
+    "rust_all_targets_all_features": 165,
+    "frozen_score": {
+      "units": 29,
+      "direct": 29,
+      "width": 28,
+      "finite_probe": 29,
+      "assigned": 13
+    },
+    "fixed_report_count": 44,
+    "monolithic_results": {
+      "PASS": 37,
+      "NO_SAMPLED_MITER": 6,
+      "TIMEOUT": 1
+    },
+    "initialized_proofs_including_partition": 38,
+    "filter_partition_obligations": 51,
+    "MCU": {
+      "candidates": 40,
+      "multiple_resources": 36
+    },
+    "phase_sources": {
+      "autonomous": 9,
+      "common_clock": 9
+    },
+    "sample_deploy": [
+      "batch_meter PASS",
+      "contacts PASS",
+      "delimiter PASS",
+      "dose_remaining PASS",
+      "interval_alarm PASS",
+      "lane_interlock PASS",
+      "mixer PASS",
+      "position PASS",
+      "pulse_peak PASS",
+      "serializer PASS",
+      "watchdog PASS",
+      "window_trip PASS"
+    ],
+    "strict_and_standard_start": {
+      "pulse_peak": {
+        "levels": {
+          "L1": "PASS",
+          "L2": "PASS",
+          "L3": "PASS",
+          "L4": "UNKNOWN"
+        },
+        "finite": "PASS"
+      },
+      "contacts": {
+        "levels": {
+          "L1": "PASS",
+          "L2": "PASS",
+          "L3": "PASS",
+          "L4": "UNKNOWN"
+        },
+        "finite": "PASS"
+      },
+      "window_trip": {
+        "levels": {
+          "L1": "PASS",
+          "L2": "PASS",
+          "L3": "PASS",
+          "L4": "UNKNOWN"
+        },
+        "finite": "PASS"
+      },
+      "batch_meter": {
+        "levels": {
+          "L1": "PASS",
+          "L2": "PASS",
+          "L3": "PASS",
+          "L4": "UNKNOWN"
+        },
+        "finite": "PASS"
+      },
+      "delimiter": {
+        "levels": {
+          "L1": "PASS",
+          "L2": "PASS",
+          "L3": "PASS",
+          "L4": "UNKNOWN"
+        },
+        "finite": "PASS"
+      },
+      "dose_remaining": {
+        "levels": {
+          "L1": "PASS",
+          "L2": "PASS",
+          "L3": "PASS",
+          "L4": "UNKNOWN"
+        },
+        "finite": "PASS"
+      },
+      "lane_interlock": {
+        "levels": {
+          "L1": "PASS",
+          "L2": "PASS",
+          "L3": "PASS",
+          "L4": "UNKNOWN"
+        },
+        "finite": "PASS"
+      },
+      "serializer": {
+        "levels": {
+          "L1": "PASS",
+          "L2": "PASS",
+          "L3": "PASS",
+          "L4": "UNKNOWN"
+        },
+        "finite": "PASS"
+      },
+      "position": {
+        "levels": {
+          "L1": "PASS",
+          "L2": "PASS",
+          "L3": "PASS",
+          "L4": "UNKNOWN"
+        },
+        "finite": "PASS"
+      },
+      "watchdog": {
+        "levels": {
+          "L1": "PASS",
+          "L2": "PASS",
+          "L3": "PASS",
+          "L4": "UNKNOWN"
+        },
+        "finite": "PASS"
+      },
+      "interval_alarm": {
+        "levels": {
+          "L1": "PASS",
+          "L2": "PASS",
+          "L3": "PASS",
+          "L4": "UNKNOWN"
+        },
+        "finite": "PASS"
+      }
+    },
+    "shared_and_startup": {
+      "mixer": {
+        "L1": "PASS",
+        "L2": "PASS",
+        "L3": "PASS",
+        "L4": "UNKNOWN"
+      },
+      "filter": {
+        "L1": "PASS",
+        "L2": "PASS",
+        "L3": "PASS",
+        "L4": "UNKNOWN"
+      },
+      "scramble": {
+        "L1": "PASS",
+        "L2": "PASS",
+        "L3": "PASS",
+        "L4": "UNKNOWN"
+      },
+      "alternator": {
+        "L1": "PASS",
+        "L2": "PASS",
+        "L3": "PASS",
+        "L4": "UNKNOWN"
+      },
+      "channels": {
+        "L1": "PASS",
+        "L2": "PASS",
+        "L3": "PASS",
+        "L4": "UNKNOWN"
+      },
+      "dual_lane": {
+        "L1": "PASS",
+        "L2": "PASS",
+        "L3": "PASS",
+        "L4": "UNKNOWN"
+      },
+      "quota_gate": {
+        "L1": "PASS",
+        "L2": "PASS",
+        "L3": "PASS",
+        "L4": "UNKNOWN"
+      },
+      "turnaround": {
+        "L1": "PASS",
+        "L2": "PASS",
+        "L3": "PASS",
+        "L4": "UNKNOWN"
+      }
+    },
+    "multiple_GPIO": {
+      "two_epochs": {
+        "levels": {
+          "L1": "PASS",
+          "L2": "PASS",
+          "L3": "PASS",
+          "L4": "UNKNOWN"
+        },
+        "finite": "PASS"
+      },
+      "gated_pair": {
+        "levels": {
+          "L1": "PASS",
+          "L2": "PASS",
+          "L3": "PASS",
+          "L4": "UNKNOWN"
+        },
+        "finite": "PASS"
+      },
+      "readback": {
+        "levels": {
+          "L1": "PASS",
+          "L2": "PASS",
+          "L3": "PASS",
+          "L4": "UNKNOWN"
+        },
+        "finite": "PASS"
+      },
+      "paired_flags": {
+        "levels": {
+          "L1": "PASS",
+          "L2": "PASS",
+          "L3": "PASS",
+          "L4": "UNKNOWN"
+        },
+        "finite": "PASS"
+      },
+      "serial_parity": {
+        "levels": {
+          "L1": "PASS",
+          "L2": "PASS",
+          "L3": "PASS",
+          "L4": "UNKNOWN"
+        },
+        "finite": "PASS"
+      },
+      "open_reply": {
+        "levels": {
+          "L1": "PASS",
+          "L2": "PASS",
+          "L3": "PASS",
+          "L4": "UNKNOWN"
+        },
+        "finite": "PASS"
+      }
+    },
+    "multiple_GPIO_negatives": {
+      "merged_acquisitions": {
+        "bio": "two_epochs",
+        "sat_counterexample": true,
+        "first_pin_difference_aclk": 34735,
+        "generated": "00000000/00010000",
+        "official": "00010000/00010000"
+      },
+      "second_read_omitted": {
+        "bio": "two_epochs",
+        "sat_counterexample": true,
+        "first_pin_difference_aclk": 34735,
+        "generated": "00000000/00010000",
+        "official": "00010000/00010000"
+      },
+      "acquisitions_swapped": {
+        "bio": "two_epochs",
+        "sat_counterexample": true,
+        "first_pin_difference_aclk": 36783,
+        "generated": "00000000/00010000",
+        "official": "00010000/00010000"
+      },
+      "early_data_edge": {
+        "bio": "paired_flags",
+        "sat_counterexample": true,
+        "first_pin_difference_aclk": 35246,
+        "generated": "00010000/00010000",
+        "official": "00000000/00010000"
+      },
+      "early_oe_edge": {
+        "bio": "open_reply",
+        "sat_counterexample": true,
+        "first_pin_difference_aclk": 34734,
+        "generated": "00000000/00010000",
+        "official": "00000000/00000000"
+      },
+      "released_pad_drives_high": {
+        "bio": "open_reply",
+        "sat_counterexample": true,
+        "first_pin_difference_aclk": 33197,
+        "generated": "00010000/00010000",
+        "official": "00000000/00000000"
+      },
+      "update_while_waiting": {
+        "bio": "open_reply",
+        "sat_counterexample": true,
+        "first_pin_difference_aclk": 36271,
+        "generated": "00000000/00000000",
+        "official": "00000000/00010000"
+      },
+      "ignore_branch": {
+        "bio": "serial_parity",
+        "sat_counterexample": true,
+        "first_pin_difference_aclk": 37807,
+        "generated": "00010000/00010000",
+        "official": "00000000/00010000"
+      },
+      "miss_release": {
+        "bio": "paired_flags",
+        "sat_counterexample": true,
+        "first_pin_difference_aclk": 35247,
+        "generated": "00000000/00010000",
+        "official": "00010000/00010000"
+      },
+      "drive_during_initialization": {
+        "bio": "paired_flags",
+        "sat_counterexample": true,
+        "first_pin_difference_aclk": 33197,
+        "generated": "00000000/00010000",
+        "official": "00000000/00000000"
+      },
+      "stuck_epoch_selector": {
+        "bio": "two_epochs",
+        "official_instruction_counterexample": true
+      },
+      "lost_inter_epoch_value": {
+        "bio": "two_epochs",
+        "official_instruction_counterexample": true
+      },
+      "false_release_in_wait": {
+        "bio": "open_reply",
+        "official_instruction_counterexample": true
+      }
+    },
+    "earlier_performance_DIPs": {
+      "saturating_integrator_8bit": {
+        "alternative": 5,
+        "program": 5
+      },
+      "serial_mailbox_8bit": {
+        "alternative": 2,
+        "program": 2
+      },
+      "pulse_density_8bit": {
+        "alternative": 4,
+        "program": 4
+      }
+    },
+    "fixed_counter_DIP_and_board_comparison": 574,
+    "TR1um_cell_and_area_comparison": [
+      "clock_divider_by4 core: 12 cells (+0), 42862.22 um^2 (+0.00)",
+      "clock_divider_by4 with support: 16 cells (+0), 51526.06 um^2 (+0.00)",
+      "clock_divider_by4_75pct core: 11 cells (+0), 40351.96 um^2 (+0.00)",
+      "clock_divider_by4_75pct with support: 15 cells (+0), 49015.80 um^2 (+0.00)",
+      "i2c_gpio_2bit core: 122 cells (+0), 422625.12 um^2 (-0.00)",
+      "i2c_gpio_2bit with support: 135 cells (+0), 450094.00 um^2 (-0.00)",
+      "serial_pattern_1101 core: 29 cells (+0), 95521.34 um^2 (+0.00)",
+      "serial_pattern_1101 with support: 33 cells (+0), 104185.18 um^2 (+0.00)",
+      "set_after_3_rises core: 16 cells (+0), 51870.36 um^2 (+0.00)",
+      "set_after_3_rises with support: 20 cells (+0), 60534.20 um^2 (+0.00)"
+    ],
+    "ULX3S_baseline_bitstreams": {
+      "i2c/ulx3s-85/top.bit": "f940e3a1e1713ea06fe048c3e0cb7ec36d46620c3b1891ff7c85365e86698891",
+      "divider/ulx3s-85/top.bit": "c524a9ef555e70cb37d80c82000680ebd9602908258c2490dfec3738afb57f9b"
+    },
+    "wide_artifacts": [
+      "count32",
+      "count4x8",
+      "count64",
+      "crc32",
+      "shift32"
+    ],
+    "I2C_identical_scenarios": 40,
+    "I2C_results": "../performance/i2c/results.json",
+    "cycle_equivalence": {
+      "divider": [
+        "PASS 8983 35932 2441",
+        "DIRECT PASS 12 68256"
+      ],
+      "sync1": [
+        "PASS 8030 32120 2193",
+        "DIRECT PASS 12 65952"
+      ],
+      "sync2": [
+        "PASS 7021 28084 1853",
+        "DIRECT PASS 12 65952"
+      ]
+    },
+    "physical": "NOT_TESTED"
+  }
+}

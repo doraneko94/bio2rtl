@@ -4,7 +4,240 @@
 
 **Baochipで試作したBIOを、半導体の機能単位で再構成します。** bio2rtlはFPGAの論理素子やASICの標準セルを使います。bio2specは同じBIOの意味解析を使い、必要な機能回路、信号接続、専用ICとMCU内蔵回路への割り当てを示します。
 
-Dabaoホストの3本のGPIOで、同じBIOから得た8ビットカウンタと保存回路を比較できます。公式BIOシミュレータ、ULX3S用RTL、3 ICの端子モデルで574観測点が一致しました。[配線表・コンソール操作・ビットストリーム](examples/counter_capture_8bit/README.md)
+## 同じ機械語から試す2つの移植デモ
+
+以下のBashコマンドはbio2rtlのルートで実行します。各回に新しい出力先を使います。両デモとも編集可能なアセンブリから始めます。RV32I対応GNU binutils（`riscv64-linux-gnu-*`）、Python 3、Rust、Verilator、C++、Makeを用意します。FPGA・ASIC・証明にはSAT/ABC対応Yosys、nextpnr-ecp5、Project Trellis、openFPGALoader、Xschemを使用します。通常の`spec`は製品DBを内蔵しています。
+
+```bash
+cargo build --locked --release --bin bio2rtl --example prove-counter-projection \
+  --example check-retirement-control --example check-gpio-composition
+export BIO2RTL="$(realpath "${CARGO_TARGET_DIR:-target}/release/bio2rtl")"
+export BIO2RTL_PROOF_YOSYS="$(realpath "$(command -v yosys)")"
+git clone https://github.com/baochip/bio-sim.git build/practical-bio-sim
+export BIO_SIM="$PWD/build/practical-bio-sim"
+git -C "$BIO_SIM" checkout --detach 7e9c9615e1c900c7ddae1c4645a87078b217abc3
+make -C "$BIO_SIM" build
+pipx install git+https://github.com/baochip/bio-loader.git@a827a3c944c44c1b507e4eab55c76fc67871a8ca
+bio-loader --help
+```
+
+ASIC工程ではOpenSUSI-TR10付属のXschemとPDKを利用できます。通常のWSLではWSLgとXschemを準備し、下記のPDKを取得します。OpenSUSIでは`PDK_ROOT`を既存PDKへ向けます。 [Setup](docs/SETUP.md)
+
+```bash
+git clone https://github.com/OpenSUSI/TR-1um.git build/practical-pdk
+git -C build/practical-pdk checkout --detach 44dc1c55c6d68d167c505721643c7a3a7e49e9c2
+export PDK_ROOT="$PWD/build/practical-pdk"
+```
+
+USBシリアルを所有するOSでbio-loaderを実行します。Windowsではコンソール手順で列挙したCOMポートを選び、WSLで新しく作った機械語のWindowsパスは`wslpath -w`で確認できます。通常のローダーは空きBIOコア1個とFIFO0を確保し、起動時には保存済みBIOを復元します。デモを切り替える際は信号ジャンパを外して新しい機械語・パッドを先に設定し、電源を切って配線を切り替えます。機械語、コンソール、配線がそろってからホストGPIOを初期化してください。 [Xous BIO loader](https://github.com/doraneko94/xous-core/blob/3fb952f0f81d83ed8dd44f57a6a68ec42f298578/apps-dabao/dabao-console/src/cmds/bio.rs)
+
+### Demo 1: Counter with capture register
+
+#### Step 1. Write and simulate a BIO program
+
+COUNT立下りで加算し、CAPTURE立上りで保存します。RESETはHighで両状態をクリアします。同時のCOUNT・CAPTUREでは加算後の値を保存します。 [BIO](examples/counter_capture_8bit/program.S)
+
+```bash
+NAME=counter_capture_8bit
+D="examples/$NAME"
+OUT="$PWD/build/walkthrough-$NAME"
+mkdir -p "$OUT/assembly"
+cp "$D/program.S" "$OUT/assembly/source.S"
+${EDITOR:-vi} "$OUT/assembly/source.S"
+python3 examples/assemble_bio.py "$OUT/assembly/source.S" "$BIO_SIM" "$OUT/assembly" | tee "$OUT/linked-check.json"
+"$BIO2RTL" check "$OUT/assembly/program.dis" -c "$D/project.toml"
+python3 examples/simulate_demo.py "$OUT/assembly/program.bin" "$D/sequence.csv" "$BIO_SIM/build/bio_sim" "$OUT/apb"
+```
+
+GNU as/ldとbio-sim公式の回避・検査処理、objcopy/objdumpを使用します。`$OUT/assembly`にELF、機械語、逆アセンブルができます。公開ソースでは160バイト、リンク後エラッタ0件、整定後のDATA・OEが574点一致します。`$OUT/apb`にはAPB刺激と公式ログが残ります。
+
+#### Step 2. Run the program on Dabao
+
+PowerShellで下記のデモ専用手順に従い、元ファイルを退避して2ファイルを置換します。新しいXous作業コピーで`cargo xtask dabao dabao-console`を実行し、`target/riscv32imac-unknown-xous-elf/release/apps.uf2`をboot1の`BAOCHIP`へコピーして再起動します。以下の`PORT`はOSが列挙した実機ポート（Windows例 `COM7`）に合わせます。 [置換、書込み、復元コマンド](examples/counter_capture_8bit/dabao-console/README.md) · [ボード接続表](examples/counter_capture_8bit/README.md)
+
+```bash
+PORT=/dev/ttyACM0
+bio-loader --port "$PORT" --code "$OUT/assembly/program.bin" --quantum 20KHz \
+  --pads PB1,PB2,PB3,PC0,PC1,PC2,PC3,PC7,PC8,PC10,PC11 --console
+```
+
+```text
+test counter init
+test counter reset
+test counter count 6
+test counter capture
+test counter count 3
+test counter capture
+test counter reset
+test counter close
+```
+
+ジャンパはCOUNT 35→29、CAPTURE 2→31、RESET 27→32です。D0～D7の物理端子14、12、11、10、9、7、5、4から、それぞれ2.2 kΩと低電流LEDを経てGNDへつなぎます。LEDの期待値は順に`00、00、06、06、09、00`です。
+
+#### Step 3. Migrate to an FPGA
+
+ボードは従来のサンプル等価コアと25 MHz、1,250周期のラッパーを使用します。`$OUT/sample/core.sv`を確認します。
+
+```bash
+"$BIO2RTL" deploy "$OUT/assembly/program.dis" -c "$D/fpga/project.toml" -o "$OUT/sample"
+```
+
+```bash
+mkdir -p "$OUT/fpga"
+cp "$OUT/sample/core.sv" "$D/fpga/top.sv" "$D/fpga/pins.lpf" "$OUT/fpga/"
+(cd "$OUT/fpga" && yosys -p 'read_verilog -sv core.sv top.sv; synth_ecp5 -top top -json synth.json' >synthesis.log)
+(cd "$OUT/fpga" && nextpnr-ecp5 --85k --package CABGA381 --speed 6 --seed 1 --json synth.json \
+  --lpf pins.lpf --freq 25 --textcfg top.config --report route.json >route.log 2>&1)
+(cd "$OUT/fpga" && ecppack --compress top.config top.bit)
+openFPGALoader -b ulx3s -m "$OUT/fpga/top.bit"
+```
+
+Dabao 33番をJ1-4（GND）へ接続し、COUNT/CAPTURE/RESETを順にJ1-6/8/7へ分岐します。LED0～7に保存値が出ます。両基板を独立給電し、Step 2の操作を繰り返します。`route.json`に資源数と配置後Fmaxが出ます。
+
+#### Step 4. Migrate to dedicated commercial ICs
+
+```bash
+"$BIO2RTL" spec "$OUT/assembly/program.dis" -o "$OUT/spec"
+python3 examples/performance/wiring.py "$OUT/spec/report.json" "$OUT/wiring.md"
+python3 examples/performance/wiring.py "$OUT/spec/report.json" "$D/wiring.md" --check
+```
+
+`$OUT/spec/report.html`と`architecture.svg`で機能分解を確認します。配線照合の期待値は3パッケージです。DIPは3.3 Vで駆動し、各IC直近に100 nFを置きます。各ターゲットの出力と給電は分離し、GNDを共通化します。全ターゲットの給電後に入力を印加し、データ・桁上がりの整定後に観測します。 [全端子と購入型番](examples/counter_capture_8bit/wiring.md)
+
+#### Step 5. Generate a dedicated ASIC schematic
+
+FPGAラッパーとは別に時間等価版のASICを生成します。GPIO3の機能リセットと回路の起動リセットを区別します。スナップ周期は1,250です。
+
+```bash
+"$BIO2RTL" build "$OUT/assembly/program.dis" -c "$D/project.toml" --build-dir "$OUT/mapped"
+"$(dirname "$BIO2RTL")/examples/prove-counter-projection" "$BIO_SIM" "$OUT/projection" --yosys "$BIO2RTL_PROOF_YOSYS"
+bash tests/timing/prepare_snapped.sh "$OUT/assembly/program.dis" "$OUT/mapped" 1250 "$BIO_SIM" "$OUT/projection" "$BIO2RTL" "$OUT/evidence"
+"$BIO2RTL" deploy "$OUT/assembly/program.dis" -c "$D/project.toml" --timing-evidence "$OUT/evidence" \
+  --formal-yosys "$BIO2RTL_PROOF_YOSYS" -o "$OUT/timed"
+```
+
+```bash
+ls "$OUT/mapped/$NAME.structural.v" "$OUT/mapped/spice/${NAME}_core.spice"
+python3 -c 'import json,sys; r=json.load(open(sys.argv[1])); print(r["cells"], r["area_um2"], r["levels"])' "$OUT/timed/report.json"
+bash examples/prepare_demo_xschem.sh "$OUT/mapped/xschem"
+(cd "$OUT/mapped/xschem" && xschem -n -q -x -o "$PWD" --rcfile xschemrc.bio2rtl "${NAME}_core.sch")
+python3 tests/practical/xschem.py "$OUT/mapped/spice/${NAME}_core.spice" "$OUT/mapped/xschem/${NAME}_core.spice"
+(cd "$OUT/mapped/xschem" && xschem --rcfile xschemrc.bio2rtl "${NAME}_core.sch")
+```
+
+セルを選んで下位回路を開けます。独立照合が確認するセル端子は1,901本です。時間等価コアの面積には入力同期・分周・初回制御・公開バンクを含みます。フルチップのパッド・物理PORは集計外です。 [セル数と証明](examples/counter_capture_8bit/asic/time-proof.json) · [下位回路図とシンボル](docs/practical/cells/)
+
+### Demo 2: Serial-input pulse-density modulator
+
+#### Step 1. Write and simulate a BIO program
+
+8ビットをMSBから受信し、LATCHでLEVELを確定します。TICKごとに`誤差 + LEVEL`の下位8ビットと桁上がりを別々に保持します。Lowリセットは誤差と出力をクリアします。 [BIO](examples/serial_pdm_8bit/program.S)
+
+```bash
+NAME=serial_pdm_8bit
+D="examples/$NAME"
+OUT="$PWD/build/walkthrough-$NAME"
+mkdir -p "$OUT/assembly"
+cp "$D/program.S" "$OUT/assembly/source.S"
+${EDITOR:-vi} "$OUT/assembly/source.S"
+python3 examples/assemble_bio.py "$OUT/assembly/source.S" "$BIO_SIM" "$OUT/assembly" | tee "$OUT/linked-check.json"
+"$BIO2RTL" check "$OUT/assembly/program.dis" -c "$D/project.toml"
+python3 examples/simulate_demo.py "$OUT/assembly/program.bin" "$D/vectors.json" "$BIO_SIM/build/bio_sim" "$OUT/apb"
+```
+
+GNU as/ldとbio-sim公式の回避・検査処理、objcopy/objdumpを使用します。`$OUT/assembly`にELF、機械語、逆アセンブルができます。公開ソースでは172バイト、リンク後エラッタ0件、整定後のDATA・OEが286点一致します。`$OUT/apb`にはAPB刺激と公式ログが残ります。
+
+#### Step 2. Run the program on Dabao
+
+PowerShellで下記のデモ専用手順に従い、元ファイルを退避して2ファイルを置換します。新しいXous作業コピーで`cargo xtask dabao dabao-console`を実行し、`target/riscv32imac-unknown-xous-elf/release/apps.uf2`をboot1の`BAOCHIP`へコピーして再起動します。以下の`PORT`はOSが列挙した実機ポート（Windows例 `COM7`）に合わせます。 [置換、書込み、復元コマンド](examples/serial_pdm_8bit/dabao-console/README.md) · [ボード接続表](examples/serial_pdm_8bit/README.md)
+
+```bash
+PORT=/dev/ttyACM0
+bio-loader --port "$PORT" --code "$OUT/assembly/program.bin" --quantum 20KHz \
+  --pads PB1,PB2,PB3,PB11,PB12,PC0 --console
+```
+
+```text
+test serialpdm init
+test serialpdm level 0
+test serialpdm reset
+test serialpdm start
+test serialpdm level 64
+test serialpdm level 128
+test serialpdm level 192
+test serialpdm level 255
+test serialpdm level 0
+test serialpdm stop
+test serialpdm close
+```
+
+DabaoのジャンパはDATA 35→29、SHIFT_CLK 2→31、LATCH 34→32、RESET_n 5→27、TICK 4→26です。14番から2.2 kΩ、低電流LED、GNDの順につなぎます。受信・確定・リセット後にTICKを開始します。理論点灯率は順に0%、25%、50%、75%、99.61%、0%です。TICKは独立タスクで1 kHzを目標に動作し、実際の周期・明るさは実機で確認します。
+
+#### Step 3. Migrate to an FPGA
+
+25 MHz・Q=512の時間等価設定を使用します。マッピングでGPIO規則を生成し、公式CPU・周辺回路から証跡を生成します。合成前に`$OUT/timed/report.json`の証明水準を確認します。
+
+```bash
+"$BIO2RTL" build "$OUT/assembly/program.dis" -c "$D/project.toml" --build-dir "$OUT/mapped"
+"$(dirname "$BIO2RTL")/examples/prove-counter-projection" "$BIO_SIM" "$OUT/projection" --yosys "$BIO2RTL_PROOF_YOSYS"
+bash tests/timing/prepare_snapped.sh "$OUT/assembly/program.dis" "$OUT/mapped" 512 "$BIO_SIM" "$OUT/projection" "$BIO2RTL" "$OUT/evidence"
+"$BIO2RTL" deploy "$OUT/assembly/program.dis" -c "$D/project.toml" --timing-evidence "$OUT/evidence" \
+  --formal-yosys "$BIO2RTL_PROOF_YOSYS" -o "$OUT/timed"
+```
+
+```bash
+mkdir -p "$OUT/fpga"
+cp "$OUT/timed/core.sv" "$D/fpga/top.sv" "$D/fpga/pins.lpf" "$OUT/fpga/"
+(cd "$OUT/fpga" && yosys -p 'read_verilog -sv core.sv top.sv; synth_ecp5 -top top -json synth.json' >synthesis.log)
+(cd "$OUT/fpga" && nextpnr-ecp5 --85k --package CABGA381 --speed 6 --seed 1 --json synth.json \
+  --lpf pins.lpf --freq 25 --textcfg top.config --report route.json >route.log 2>&1)
+(cd "$OUT/fpga" && ecppack --compress top.config top.bit)
+openFPGALoader -b ulx3s -m "$OUT/fpga/top.bit"
+```
+
+Dabao 33番をJ1-4（GND）へ接続し、DATA/SHIFT/LATCH/RESET_n/TICKを順にJ1-6/8/7/10/9へ分岐します。LED0はHighで点灯します。両基板を独立給電し、Step 2の操作を繰り返します。`route.json`に資源数と配置後Fmaxが出ます。
+
+#### Step 4. Migrate to dedicated commercial ICs
+
+```bash
+"$BIO2RTL" spec "$OUT/assembly/program.dis" -o "$OUT/spec"
+python3 examples/performance/wiring.py "$OUT/spec/report.json" "$OUT/wiring.md"
+python3 examples/performance/wiring.py "$OUT/spec/report.json" "$D/wiring.md" --check
+```
+
+`$OUT/spec/report.html`と`architecture.svg`で機能分解を確認します。配線照合の期待値は5パッケージです。DIPは3.3 Vで駆動し、各IC直近に100 nFを置きます。各ターゲットの出力と給電は分離し、GNDを共通化します。全ターゲットの給電後に入力を印加し、データ・桁上がりの整定後に観測します。 [全端子と購入型番](examples/serial_pdm_8bit/wiring.md)
+
+#### Step 5. Generate a dedicated ASIC schematic
+
+Step 3で同じ逆アセンブルから時間等価版のASICを生成しました。以下で構造Verilog、SPICE、Xschem回路図を確認します。
+
+```bash
+ls "$OUT/mapped/$NAME.structural.v" "$OUT/mapped/spice/${NAME}_core.spice"
+python3 -c 'import json,sys; r=json.load(open(sys.argv[1])); print(r["cells"], r["area_um2"], r["levels"])' "$OUT/timed/report.json"
+bash examples/prepare_demo_xschem.sh "$OUT/mapped/xschem"
+(cd "$OUT/mapped/xschem" && xschem -n -q -x -o "$PWD" --rcfile xschemrc.bio2rtl "${NAME}_core.sch")
+python3 tests/practical/xschem.py "$OUT/mapped/spice/${NAME}_core.spice" "$OUT/mapped/xschem/${NAME}_core.spice"
+(cd "$OUT/mapped/xschem" && xschem --rcfile xschemrc.bio2rtl "${NAME}_core.sch")
+```
+
+セルを選んで下位回路を開けます。独立照合が確認するセル端子は1,961本です。時間等価コアの面積には入力同期・分周・初回制御・公開バンクを含みます。フルチップのパッド・物理PORは集計外です。 [セル数と証明](examples/serial_pdm_8bit/asic/time-proof.json) · [下位回路図とシンボル](docs/practical/cells/)
+
+### 公開した2つの機械語での比較結果
+
+| 項目 | Counter with capture | Serial-input PDM |
+|---|---|---|
+| BIO bytes / GPIO in→out | 160 / 3→8 | 172 / 5→1 |
+| 購入済みDIP | 3 · SN74HC393N, SN74HC273N, SN74HC04N | 5 · TC74HC595AP(F), 2× CD74HC283E, SN74HC273N, TC74HC175AP(F) |
+| ULX3S COMB / FF / BRAM / DSP | 61 / 44 / 0 / 0 | 56 / 51 / 0 / 0 |
+| 配置後Fmax / 動作クロック | 216.92 / 25 MHz | 254.58 / 25 MHz |
+| FPGAサンプル周期 | 50 µs | 20.48 µs |
+| TR-1um セル / 面積 | 318 / 1,309,548.18 µm² | 333 / 1,318,280.88 µm² |
+| Xschem | [318 cells](examples/counter_capture_8bit/asic/xschem/counter_capture_8bit_core.sch) | [333 cells](examples/serial_pdm_8bit/asic/xschem/serial_pdm_8bit_core.sch) |
+| 論理・タイミング | 574 観測点, L1–L3 PASS | 65,536 TICK, L1–L3 PASS |
+| Dabao / ULX3S / DIP | NOT_TESTED | NOT_TESTED |
+
+両ASICの時間証明は所定の入力同期、スナップ、周期、標準分周器再起動を前提とし、L4はUNKNOWNです。通常のローダーのライブ入力は公式APBモデルで別途比較しました。実機のジッタ、取りこぼし、ブレッドボードの絶対タイミングは未測定です。 [Verification](docs/practical/verification.json) · [Bench tests](docs/practical/README.md)
+
 
 3.3 Vの標準ロジックは74HCのDIPを優先します。同じ160バイトのBIOから選んだ3個のICの配線と、未知の12入力での選定・FPGA・ASICの試験結果を公開しています。[HC配線例](examples/counter_capture_8bit/README.md) · [独立総合試験](docs/acceptance-hc/README.md)
 
@@ -83,7 +316,7 @@ FPGA使用資源と標準セル面積は、掲載した実装での値です。�
 
 | 試す機能 | Windowsで使用する環境 |
 |---|---|
-| [**TR-1umでのASIC回路生成**](#demo-asic) | **必ずISHI会のOpenSUSI-TR10用WSLイメージを使用します。** 対応するPDK、Xschemのライブラリ、EDAツールが入っています。 |
+| [**TR-1umでのASIC回路生成**](#demo-asic) | ISHI会のOpenSUSI-TR10用WSLには対応PDK、Xschemライブラリ、EDAツールが入っています。通常のWSLでのPDK設定は上のStep 5を参照してください。 |
 | [**ULX3SでのFPGA実装**](#demo-fpga) | **一般的なUbuntu 24.04のWSL** にRust、Verilator、ECP5用ツールを入れれば実行できます。 |
 | [**チップの置換評価**](#demo-bio2spec) | **一般的なUbuntuのWSL** にGit、Cリンカー、Rustがあれば実行できます。FPGAボードや合成ツールが手元になくても、ここから始められます。 |
 
@@ -113,7 +346,7 @@ cargo build --release --locked --bin bio2rtl
 
 <a id="demo-asic"></a>
 
-## デモ1　TR-1umのASIC回路を生成する
+## 関連例1　TR-1umのASIC回路を生成する
 
 **ISHI会のWSLイメージ内**で、4分周器の命令表記と機械語が一致することを確認し、専用回路を生成します。
 
@@ -140,7 +373,7 @@ ls build/readme-asic/{clock_divider_by4.structural.v,spice/clock_divider_by4_cor
 
 <a id="demo-fpga"></a>
 
-## デモ2　ULX3S用のビットストリームを生成する
+## 関連例2　ULX3S用のビットストリームを生成する
 
 **一般的なUbuntu WSL** にFPGA用ツールを追加します。再現に使用したのはVerilator 5.020と下記バージョンのYoWASPです。Python仮想環境は外部FPGAツールを動かすためのものです。このデモではRustコンパイラ内の論理データを使用し、TR-1um PDKのインストールは不要です。[Verilatorの導入・バージョン指定](https://verilator.org/guide/latest/install.html)・[YoWASPのECP5用ツール](https://pypi.org/project/yowasp-nextpnr-ecp5/)
 
@@ -216,7 +449,7 @@ target/release/bio2rtl report-hardware build/readme-fpga/divider \
 
 <a id="demo-bio2spec"></a>
 
-## デモ3　bio2specで置換候補を調べる（開発中）
+## 関連例3　bio2specで置換候補を調べる（開発中）
 
 この開発ブランチでは、独立したカウンタ2個と周期出力1個を含む実行用BIOを使って試せます。プロジェクト設定も外部EDAツールも不要です。
 

@@ -4,7 +4,240 @@
 
 **Recover a hardware architecture from a Baochip BIO program.** bio2rtl reconstructs the program using FPGA logic or ASIC standard cells. bio2spec uses the same BIO semantics to identify functional circuits, their signals, and placements on commercial ICs or MCU peripherals.
 
-An eight-bit pulse counter publishes its value on a separate capture edge. The official BIO simulator, ULX3S RTL and three numbered-package models agree at 574 settled observations. [Dabao wiring, console commands, ULX3S bitstream and verification](examples/counter_capture_8bit/README.md)
+## Two hands-on ports from the same machine code
+
+Run shell commands from the bio2rtl repository root in Bash. Use a new output directory on each run. Both guides start with editable assembly. Build the CLI, the official APB simulator and the proof tools once. Install the RV32I-capable GNU binutils (`riscv64-linux-gnu-*`), Python 3, Rust, Verilator, C++, GNU Make, Yosys with SAT/ABC, nextpnr-ecp5, Project Trellis, openFPGALoader and Xschem for the stages you use. The standalone `spec` executable includes its parts catalog.
+
+```bash
+cargo build --locked --release --bin bio2rtl --example prove-counter-projection \
+  --example check-retirement-control --example check-gpio-composition
+export BIO2RTL="$(realpath "${CARGO_TARGET_DIR:-target}/release/bio2rtl")"
+export BIO2RTL_PROOF_YOSYS="$(realpath "$(command -v yosys)")"
+git clone https://github.com/baochip/bio-sim.git build/practical-bio-sim
+export BIO_SIM="$PWD/build/practical-bio-sim"
+git -C "$BIO_SIM" checkout --detach 7e9c9615e1c900c7ddae1c4645a87078b217abc3
+make -C "$BIO_SIM" build
+pipx install git+https://github.com/baochip/bio-loader.git@a827a3c944c44c1b507e4eab55c76fc67871a8ca
+bio-loader --help
+```
+
+For the ASIC stage, OpenSUSI-TR10 supplies Xschem and its PDK. In a general WSL installation with WSLg, install Xschem and obtain this revision. Set `PDK_ROOT` to your installed PDK when using OpenSUSI. [Setup](docs/SETUP.md)
+
+```bash
+git clone https://github.com/OpenSUSI/TR-1um.git build/practical-pdk
+git -C build/practical-pdk checkout --detach 44dc1c55c6d68d167c505721643c7a3a7e49e9c2
+export PDK_ROOT="$PWD/build/practical-pdk"
+```
+
+Use bio-loader on the OS that owns the USB serial device. On Windows, select the COM port shown by the console build guide and pass the newly assembled binary (WSL can print its Windows path with `wslpath -w`). Each demo uses one loader-owned BIO core and FIFO0. The loader restores its saved image on boot. Disconnect the signal jumpers while changing demos, upload the new image and pads first, then power down for rewiring. Start the host GPIO commands only with the matching image, firmware and wiring in place. [Xous BIO loader](https://github.com/doraneko94/xous-core/blob/3fb952f0f81d83ed8dd44f57a6a68ec42f298578/apps-dabao/dabao-console/src/cmds/bio.rs)
+
+### Demo 1: Counter with capture register
+
+#### Step 1. Write and simulate a BIO program
+
+COUNT increments on a falling edge, CAPTURE saves on a rising edge and high RESET clears both words. A coincident count and capture saves the incremented value. [BIO](examples/counter_capture_8bit/program.S)
+
+```bash
+NAME=counter_capture_8bit
+D="examples/$NAME"
+OUT="$PWD/build/walkthrough-$NAME"
+mkdir -p "$OUT/assembly"
+cp "$D/program.S" "$OUT/assembly/source.S"
+${EDITOR:-vi} "$OUT/assembly/source.S"
+python3 examples/assemble_bio.py "$OUT/assembly/source.S" "$BIO_SIM" "$OUT/assembly" | tee "$OUT/linked-check.json"
+"$BIO2RTL" check "$OUT/assembly/program.dis" -c "$D/project.toml"
+python3 examples/simulate_demo.py "$OUT/assembly/program.bin" "$D/sequence.csv" "$BIO_SIM/build/bio_sim" "$OUT/apb"
+```
+
+The assembler uses GNU as/ld, the official bio-sim errata repair/checker and GNU objcopy/objdump. Inspect `program.elf`, `program.bin` and `program.dis` under `$OUT/assembly`. With the published source expect 160 bytes, zero remaining errata and 574 matching settled DATA/OE observations. The APB input and simulator log are in `$OUT/apb`.
+
+#### Step 2. Run the program on Dabao
+
+In PowerShell, follow the backup and two-file replacement commands for this demo. In the new Xous working copy run `cargo xtask dabao dabao-console`. Copy `target/riscv32imac-unknown-xous-elf/release/apps.uf2` to the `BAOCHIP` boot1 drive and reboot. In Bash, set `PORT` to the enumerated USB serial device (Windows example `COM7`). [Files, copy commands and recovery](examples/counter_capture_8bit/dabao-console/README.md) · [Board connections](examples/counter_capture_8bit/README.md)
+
+```bash
+PORT=/dev/ttyACM0
+bio-loader --port "$PORT" --code "$OUT/assembly/program.bin" --quantum 20KHz \
+  --pads PB1,PB2,PB3,PC0,PC1,PC2,PC3,PC7,PC8,PC10,PC11 --console
+```
+
+```text
+test counter init
+test counter reset
+test counter count 6
+test counter capture
+test counter count 3
+test counter capture
+test counter reset
+test counter close
+```
+
+Jumpers are 35→29 COUNT, 2→31 CAPTURE and 27→32 RESET. Use separate 2.2 kΩ resistors and LEDs on D0…D7 (physical 14, 12, 11, 10, 9, 7, 5, 4) to ground. Read the six settled LED words in order: `00, 00, 06, 06, 09, 00`.
+
+#### Step 3. Migrate to an FPGA
+
+The sample-equivalent core uses the established 25 MHz board wrapper with a 1,250-cycle sample interval. Inspect `$OUT/sample/core.sv`.
+
+```bash
+"$BIO2RTL" deploy "$OUT/assembly/program.dis" -c "$D/fpga/project.toml" -o "$OUT/sample"
+```
+
+```bash
+mkdir -p "$OUT/fpga"
+cp "$OUT/sample/core.sv" "$D/fpga/top.sv" "$D/fpga/pins.lpf" "$OUT/fpga/"
+(cd "$OUT/fpga" && yosys -p 'read_verilog -sv core.sv top.sv; synth_ecp5 -top top -json synth.json' >synthesis.log)
+(cd "$OUT/fpga" && nextpnr-ecp5 --85k --package CABGA381 --speed 6 --seed 1 --json synth.json \
+  --lpf pins.lpf --freq 25 --textcfg top.config --report route.json >route.log 2>&1)
+(cd "$OUT/fpga" && ecppack --compress top.config top.bit)
+openFPGALoader -b ulx3s -m "$OUT/fpga/top.bit"
+```
+
+Connect Dabao 33 to J1-4 (ground) and split its signals to J1 pins 6/8/7 for COUNT/CAPTURE/RESET. LEDs 0–7 display the saved byte. Power the boards separately and repeat Step 2. Inspect utilization and routed Fmax in `route.json`.
+
+#### Step 4. Migrate to dedicated commercial ICs
+
+```bash
+"$BIO2RTL" spec "$OUT/assembly/program.dis" -o "$OUT/spec"
+python3 examples/performance/wiring.py "$OUT/spec/report.json" "$OUT/wiring.md"
+python3 examples/performance/wiring.py "$OUT/spec/report.json" "$D/wiring.md" --check
+```
+
+Open `$OUT/spec/report.html` and `architecture.svg`. The wiring check should match 3 packages. Wire the purchased DIP parts at 3.3 V with 100 nF per package. Use separate LED outputs, a shared ground and independently powered boards. Apply inputs only to powered devices; allow data and carry paths to settle before sampling. [All DIP pins and actual parts](examples/counter_capture_8bit/wiring.md)
+
+#### Step 5. Generate a dedicated ASIC schematic
+
+Generate the timed ASIC independently of the FPGA wrapper. The GPIO3 functional reset and the core startup reset have distinct roles. The configured snapped divider is 1,250.
+
+```bash
+"$BIO2RTL" build "$OUT/assembly/program.dis" -c "$D/project.toml" --build-dir "$OUT/mapped"
+"$(dirname "$BIO2RTL")/examples/prove-counter-projection" "$BIO_SIM" "$OUT/projection" --yosys "$BIO2RTL_PROOF_YOSYS"
+bash tests/timing/prepare_snapped.sh "$OUT/assembly/program.dis" "$OUT/mapped" 1250 "$BIO_SIM" "$OUT/projection" "$BIO2RTL" "$OUT/evidence"
+"$BIO2RTL" deploy "$OUT/assembly/program.dis" -c "$D/project.toml" --timing-evidence "$OUT/evidence" \
+  --formal-yosys "$BIO2RTL_PROOF_YOSYS" -o "$OUT/timed"
+```
+
+```bash
+ls "$OUT/mapped/$NAME.structural.v" "$OUT/mapped/spice/${NAME}_core.spice"
+python3 -c 'import json,sys; r=json.load(open(sys.argv[1])); print(r["cells"], r["area_um2"], r["levels"])' "$OUT/timed/report.json"
+bash examples/prepare_demo_xschem.sh "$OUT/mapped/xschem"
+(cd "$OUT/mapped/xschem" && xschem -n -q -x -o "$PWD" --rcfile xschemrc.bio2rtl "${NAME}_core.sch")
+python3 tests/practical/xschem.py "$OUT/mapped/spice/${NAME}_core.spice" "$OUT/mapped/xschem/${NAME}_core.spice"
+(cd "$OUT/mapped/xschem" && xschem --rcfile xschemrc.bio2rtl "${NAME}_core.sch")
+```
+
+Descend into a standard cell. The independent netlist comparison checks 1,901 terminals. The timed core includes input synchronizers, the divider, startup and registered pin publication. Full-chip pads and physical POR are outside these area totals. [Cell counts and proof](examples/counter_capture_8bit/asic/time-proof.json) · [Lower schematics and symbols](docs/practical/cells/)
+
+### Demo 2: Serial-input pulse-density modulator
+
+#### Step 1. Write and simulate a BIO program
+
+Shift eight bits MSB first. LATCH copies the received word into LEVEL. At each TICK the accumulator registers both the low eight bits and the carry of `residue + LEVEL`. Active-low reset clears the residue and output. [BIO](examples/serial_pdm_8bit/program.S)
+
+```bash
+NAME=serial_pdm_8bit
+D="examples/$NAME"
+OUT="$PWD/build/walkthrough-$NAME"
+mkdir -p "$OUT/assembly"
+cp "$D/program.S" "$OUT/assembly/source.S"
+${EDITOR:-vi} "$OUT/assembly/source.S"
+python3 examples/assemble_bio.py "$OUT/assembly/source.S" "$BIO_SIM" "$OUT/assembly" | tee "$OUT/linked-check.json"
+"$BIO2RTL" check "$OUT/assembly/program.dis" -c "$D/project.toml"
+python3 examples/simulate_demo.py "$OUT/assembly/program.bin" "$D/vectors.json" "$BIO_SIM/build/bio_sim" "$OUT/apb"
+```
+
+The assembler uses GNU as/ld, the official bio-sim errata repair/checker and GNU objcopy/objdump. Inspect `program.elf`, `program.bin` and `program.dis` under `$OUT/assembly`. With the published source expect 172 bytes, zero remaining errata and 286 matching settled DATA/OE observations. The APB input and simulator log are in `$OUT/apb`.
+
+#### Step 2. Run the program on Dabao
+
+In PowerShell, follow the backup and two-file replacement commands for this demo. In the new Xous working copy run `cargo xtask dabao dabao-console`. Copy `target/riscv32imac-unknown-xous-elf/release/apps.uf2` to the `BAOCHIP` boot1 drive and reboot. In Bash, set `PORT` to the enumerated USB serial device (Windows example `COM7`). [Files, copy commands and recovery](examples/serial_pdm_8bit/dabao-console/README.md) · [Board connections](examples/serial_pdm_8bit/README.md)
+
+```bash
+PORT=/dev/ttyACM0
+bio-loader --port "$PORT" --code "$OUT/assembly/program.bin" --quantum 20KHz \
+  --pads PB1,PB2,PB3,PB11,PB12,PC0 --console
+```
+
+```text
+test serialpdm init
+test serialpdm level 0
+test serialpdm reset
+test serialpdm start
+test serialpdm level 64
+test serialpdm level 128
+test serialpdm level 192
+test serialpdm level 255
+test serialpdm level 0
+test serialpdm stop
+test serialpdm close
+```
+
+Dabao jumpers (host → BIO) are 35→29 DATA, 2→31 SHIFT_CLK, 34→32 LATCH, 5→27 RESET_n, 4→26 TICK. Connect pad 14 through 2.2 kΩ and a low-current LED to ground. Start periodic TICK only after shifting, latching and resetting. Observe 0%, 25%, 50%, 75%, 99.61% and 0% nominal on-times. Each command is interactive. The independent TICK worker targets 1 kHz; scheduling jitter and LED brightness require a board measurement.
+
+#### Step 3. Migrate to an FPGA
+
+Use the strict 25 MHz, Q=512 project. Map once to make the GPIO rules, then generate the independent retirement/peripheral evidence. Inspect the proof levels in `$OUT/timed/report.json` before synthesis.
+
+```bash
+"$BIO2RTL" build "$OUT/assembly/program.dis" -c "$D/project.toml" --build-dir "$OUT/mapped"
+"$(dirname "$BIO2RTL")/examples/prove-counter-projection" "$BIO_SIM" "$OUT/projection" --yosys "$BIO2RTL_PROOF_YOSYS"
+bash tests/timing/prepare_snapped.sh "$OUT/assembly/program.dis" "$OUT/mapped" 512 "$BIO_SIM" "$OUT/projection" "$BIO2RTL" "$OUT/evidence"
+"$BIO2RTL" deploy "$OUT/assembly/program.dis" -c "$D/project.toml" --timing-evidence "$OUT/evidence" \
+  --formal-yosys "$BIO2RTL_PROOF_YOSYS" -o "$OUT/timed"
+```
+
+```bash
+mkdir -p "$OUT/fpga"
+cp "$OUT/timed/core.sv" "$D/fpga/top.sv" "$D/fpga/pins.lpf" "$OUT/fpga/"
+(cd "$OUT/fpga" && yosys -p 'read_verilog -sv core.sv top.sv; synth_ecp5 -top top -json synth.json' >synthesis.log)
+(cd "$OUT/fpga" && nextpnr-ecp5 --85k --package CABGA381 --speed 6 --seed 1 --json synth.json \
+  --lpf pins.lpf --freq 25 --textcfg top.config --report route.json >route.log 2>&1)
+(cd "$OUT/fpga" && ecppack --compress top.config top.bit)
+openFPGALoader -b ulx3s -m "$OUT/fpga/top.bit"
+```
+
+Connect Dabao 33 to J1-4 (ground) and split its signals to J1 pins 6/8/7/10/9 in DATA/SHIFT/LATCH/RESET_n/TICK order. LED0 is active high. Power the boards separately and repeat Step 2. Inspect utilization and routed Fmax in `route.json`.
+
+#### Step 4. Migrate to dedicated commercial ICs
+
+```bash
+"$BIO2RTL" spec "$OUT/assembly/program.dis" -o "$OUT/spec"
+python3 examples/performance/wiring.py "$OUT/spec/report.json" "$OUT/wiring.md"
+python3 examples/performance/wiring.py "$OUT/spec/report.json" "$D/wiring.md" --check
+```
+
+Open `$OUT/spec/report.html` and `architecture.svg`. The wiring check should match 5 packages. Wire the purchased DIP parts at 3.3 V with 100 nF per package. Use separate LED outputs, a shared ground and independently powered boards. Apply inputs only to powered devices; allow data and carry paths to settle before sampling. [All DIP pins and actual parts](examples/serial_pdm_8bit/wiring.md)
+
+#### Step 5. Generate a dedicated ASIC schematic
+
+Step 3 generated the strict mapped core from this listing. Inspect the structural Verilog, SPICE and Xschem outputs below.
+
+```bash
+ls "$OUT/mapped/$NAME.structural.v" "$OUT/mapped/spice/${NAME}_core.spice"
+python3 -c 'import json,sys; r=json.load(open(sys.argv[1])); print(r["cells"], r["area_um2"], r["levels"])' "$OUT/timed/report.json"
+bash examples/prepare_demo_xschem.sh "$OUT/mapped/xschem"
+(cd "$OUT/mapped/xschem" && xschem -n -q -x -o "$PWD" --rcfile xschemrc.bio2rtl "${NAME}_core.sch")
+python3 tests/practical/xschem.py "$OUT/mapped/spice/${NAME}_core.spice" "$OUT/mapped/xschem/${NAME}_core.spice"
+(cd "$OUT/mapped/xschem" && xschem --rcfile xschemrc.bio2rtl "${NAME}_core.sch")
+```
+
+Descend into a standard cell. The independent netlist comparison checks 1,961 terminals. The timed core includes input synchronizers, the divider, startup and registered pin publication. Full-chip pads and physical POR are outside these area totals. [Cell counts and proof](examples/serial_pdm_8bit/asic/time-proof.json) · [Lower schematics and symbols](docs/practical/cells/)
+
+### Results on the two published images
+
+| Item | Counter with capture | Serial-input PDM |
+|---|---|---|
+| BIO bytes / GPIO in→out | 160 / 3→8 | 172 / 5→1 |
+| Purchased packages | 3 · SN74HC393N, SN74HC273N, SN74HC04N | 5 · TC74HC595AP(F), 2× CD74HC283E, SN74HC273N, TC74HC175AP(F) |
+| ULX3S COMB / FF / BRAM / DSP | 61 / 44 / 0 / 0 | 56 / 51 / 0 / 0 |
+| Routed Fmax / operating clock | 216.92 / 25 MHz | 254.58 / 25 MHz |
+| FPGA sample interval | 50 µs | 20.48 µs |
+| TR-1um cells / area | 318 / 1,309,548.18 µm² | 333 / 1,318,280.88 µm² |
+| Xschem | [318 cells](examples/counter_capture_8bit/asic/xschem/counter_capture_8bit_core.sch) | [333 cells](examples/serial_pdm_8bit/asic/xschem/serial_pdm_8bit_core.sch) |
+| Logic and timing | 574 observations, L1–L3 PASS | 65,536 TICK, L1–L3 PASS |
+| Dabao / ULX3S / DIP | NOT_TESTED | NOT_TESTED |
+
+The two strict ASIC proofs assume the configured input synchronization, snap mode, period and standard divider restart. L4 remains UNKNOWN. The live-input loader was tested separately in the official APB simulator. Physical pulse capture, jitter and absolute breadboard timing require measurements. [Verification](docs/practical/verification.json) · [Bench tests](docs/practical/README.md)
+
 
 The 3.3 V logic catalog prefers 74HC DIP packages. The counter/capture example includes numbered wiring for its three ICs. The independent acceptance suite compares twelve new BIOs on the selector, ULX3S and TR-1um. [Counter wiring](examples/counter_capture_8bit/README.md) · [Acceptance results](docs/acceptance-hc/README.md)
 
@@ -83,7 +316,7 @@ The generated area and FPGA utilization describe these particular implementation
 
 | Demo | Environment on Windows |
 |---|---|
-| [**ASIC with TR-1um**](#demo-asic) | **Use the ISHI-kai OpenSUSI-TR10 WSL image.** It supplies the matching PDK, Xschem libraries and EDA tools. |
+| [**ASIC with TR-1um**](#demo-asic) | The ISHI-kai OpenSUSI-TR10 WSL image supplies the matching PDK, Xschem libraries and EDA tools. For regular WSL see the PDK setup above. |
 | [**FPGA on ULX3S**](#demo-fpga) | A **regular Ubuntu 24.04 WSL** installation with Rust, Verilator and the ECP5 tools is sufficient. |
 | [**Chip replacement assessment**](#demo-bio2spec) | A **regular Ubuntu WSL** installation with Git, a C linker and Rust is sufficient. You can start here without an FPGA board or FPGA tools. |
 
@@ -113,7 +346,7 @@ cargo build --release --locked --bin bio2rtl
 
 <a id="demo-asic"></a>
 
-## Demo 1 · Generate a TR-1um ASIC circuit
+## Additional example 1 · Generate a TR-1um ASIC circuit
 
 In the **ISHI-kai image**, check the divider listing against the decoded machine code and build the dedicated circuit.
 
@@ -140,7 +373,7 @@ The netlist and schematic are design outputs. ASIC fabrication and silicon measu
 
 <a id="demo-fpga"></a>
 
-## Demo 2 · Build the ULX3S bitstreams
+## Additional example 2 · Build the ULX3S bitstreams
 
 In **regular Ubuntu WSL**, install the FPGA tools. The reproduction run used Verilator 5.020 and the pinned YoWASP packages below. The Python environment runs these external tools. The Rust compiler uses its bundled logic data and needs no local TR-1um PDK for this demo. [Verilator installation and tagged builds](https://verilator.org/guide/latest/install.html) · [YoWASP ECP5 tools](https://pypi.org/project/yowasp-nextpnr-ecp5/)
 
@@ -216,7 +449,7 @@ target/release/bio2rtl report-hardware build/readme-fpga/divider \
 
 <a id="demo-bio2spec"></a>
 
-## Demo 3 · Screen replacement chips with bio2spec (experimental)
+## Additional example 3 · Screen replacement chips with bio2spec (experimental)
 
 The standalone demo starts with a linked BIO program containing one periodic output and two independent counters. No external EDA tools or project file are required. In this development checkout run
 

@@ -86,46 +86,30 @@ openFPGALoader -b ulx3s -m examples/counter_capture_8bit/fpga/top.bit
 
 [機能RTL](fpga/core.sv)はBIOの状態更新式から既存のRust生成器が出力したものです。[ボードラッパー](fpga/top.sv)は25 MHz入力、2段同期、1,250分周のサンプルイネーブル、起動時の初期化とLED端子を接続します。機能RTLは既存の公開段を持ち、前回サンプルの結果を次のイネーブルで端子に出します。ビットストリーム再生成時の合成ログ、配置配線ログ、詳細タイミングは出力先の `synthesis.log`、`route.log`、`route.json` に残ります。[公開した配置配線結果](fpga/route.json)
 
-## dabao-consoleの準備
+## dabao-consoleの準備と操作
 
-XousとDabaoを既にビルドできるWindows環境で、以下をbio2rtlのルートからPowerShellで実行します。元のXous作業コピーは既存の実験コマンドや未コミットのファイルを含むので、新規の作業ディレクトリにコピーしてから変更します。使用したXousの基点は `3fb952f0f81d83ed8dd44f57a6a68ec42f298578` です。標準の独立クローンにも同じインストーラを適用できます。[Xousのビルド・書き込み手順](https://github.com/doraneko94/xous-core/blob/3fb952f0f81d83ed8dd44f57a6a68ec42f298578/README-baochip.md)
+[独立した置換用ソースとビルド・書込み・復元手順](dabao-console/README.md)を使います。通常のbio-loaderがBIOコア、Quantum、BIO側の11パッドを設定します。コンソールは別の3パッドで信号を発生させます。[BIO作成からASICまでの5工程](../../README_ja.md#demo-1-counter-with-capture-register)
 
-```powershell
-$demo = (Resolve-Path examples/counter_capture_8bit).Path
-$src = Read-Host '既存のxous-coreチェックアウトの絶対パス'
-$dst = Join-Path $env:TEMP ("counter-xous-" + [guid]::NewGuid())
-robocopy $src $dst /E /XD target /NFL /NDL /NJH /NJS /NP
-if ($LASTEXITCODE -ge 8) { throw 'Xous copy failed' }
-python "$demo/console/install.py" $dst
-if ($LASTEXITCODE) { throw 'Counter install failed' }
-Set-Location $dst
-cargo xtask dabao dabao-console
-if ($LASTEXITCODE) { throw 'Xous build failed' }
-Get-Item target/riscv32imac-unknown-xous-elf/release/apps.uf2
+```bash
+bio-loader --port /dev/ttyACM0 --code build/walkthrough-counter_capture_8bit/assembly/program.bin --quantum 20KHz --pads PB1,PB2,PB3,PC0,PC1,PC2,PC3,PC7,PC8,PC10,PC11 --console
 ```
 
-[インストーラ](console/install.py)は `apps-dabao/dabao-console/src/cmds/test.rs` にサブコマンドを追加し、[信号発生・RAMロード処理](console/counter.rs)と `program.bin` を同じディレクトリに置きます。既存の別内容の同名ファイルがあれば停止します。`apps.uf2` はアプリ領域全体の更新です。他のDabaoアプリも使用している場合は、その全アプリを従来どおりxtaskのビルド対象に含め、復元用の元のアプリイメージを保管してください。
+```text
+test counter init
+test counter reset
+test counter count 6
+test counter capture
+test counter count 3
+test counter capture
+test counter reset
+test counter close
+```
 
-1. 既存のloader・kernelと同じリビジョン／設定のapps.uf2を用意します。環境が一致しない場合は元のボードの構成を確認するか、デモ専用ボードを使用します。
-2. USBに接続する間、DabaoのPROGを押し続けてboot1を起動し、`BAOCHIP` ボリュームを確認します。先ほどの `apps.uf2` をそのルートにコピーし、書き込み完了・安全な取り外しを待ってPROGを押します。
-3. 実行モードのシリアルポートを選び、例えばWindowsでは `bio-loader --port COM7 --console`、Linuxでは `bio-loader --port /dev/ttyACM0 --console` で接続します。番号は接続中のボードに合わせます。[bio-loader](https://github.com/baochip/bio-loader)
-4. `test counter init` でホスト出力だけを初期化します。BIOも比較するときは続けて `test counter load` を実行します。これは空きコア1個と指定の11パッドを確保し、そのコアのRAMへ160バイトをロードして起動します。以前の保存済みBIOと別の資源を使います。コンソールにはコアと設定結果が `actual Quantum Some(20000) Hz` の形式で表示されます。競合時は使用中の実験を確認し、空き資源を確保してください。
-5. 配線と電源を確認し `test counter demo` を実行します。各段階の表示は約1.2秒です。端末に出る数値は期待値です。実際のDATAは各ターゲットのLEDまたは高インピーダンス入力で確認します。
-
-| 操作 | 完了時のDATA（16進） |
-|---|---|
-| RESET | 00 |
-| COUNTを6回 | 00 |
-| CAPTURE | 06 |
-| COUNTを3回 | 06 |
-| CAPTURE | 09 |
-| RESET | 00 |
-
-個別操作は `test counter count 6`、`test counter capture`、`test counter reset` です。countは符号なし32ビット整数を受け付け、指定回数を出力した後にプロンプトへ戻ります。所要時間は1回あたり約20 ms以上です。周回はリセット後に255回数えて保存し、FFを確認し、もう1回数えて保存し00を確認します。保存を2回続けた場合の表示も一致することを確認します。FPGAや専門ICだけを試すときには `test counter init` と刺激コマンドを使えます。BIOのRAMロードは不要です。
+RESET以降の期待値は00、00、06、06、09、00です。コマンドの応答後に各ターゲットのLEDを別々に観測します。2.2 kΩでは3.3 V/2.2 kΩから1灯最大1.5 mA、8灯の合計上限は12 mAです。実際の電流はLEDの順方向電圧に依存します。I/Oの駆動設定とボード全体の同時出力許容電流は区別し、後者は未確認です。[Baochip電気仕様](https://github.com/baochip/baochip-1x/blob/main/docs/src/ch01-00-electrical-specifications.md) · [全端子照合済み配線表](wiring.md)
 
 ## 比較試験と適用範囲
 
-初期設定ではHigh・Lowを各10 ms以上保持します。BIOとFPGAの目標サンプリングは20 ksample/s（周期50 µs）で、1レベル当たり約200サンプルあります。Dabaoの実際のQuantumをloadの表示で確認してください。共通試験ではRESET解除の前後でCOUNT/CAPTUREを安定させ、異なる端子のイベントを10 ms以上離し、出力の整定後に観測します。
+初期設定ではHigh・Lowを各10 ms以上保持します。BIOとFPGAの目標サンプリングは20 ksample/s（周期50 µs）で、1レベル当たり約200サンプルあります。Dabaoの設定値はbio-loaderの応答で確認してください。共通試験ではRESET解除の前後でCOUNT/CAPTUREを安定させ、異なる端子のイベントを10 ms以上離し、出力の整定後に観測します。
 
 専門ICのCOUNTは非同期リップルカウンタを駆動します。COUNTからCAPTUREまでに下位桁と上位桁の伝搬、273のセットアップ、配線と負荷の余裕が必要です。このHC構成の3.3 Vでの最大動作周波数は未確定です。保持時間、クリアの解除条件、入力パルス幅も適用されます。非常に短いパルスはBIO/FPGAではサンプルされないことがあります。COUNTとCAPTUREを重ねると、BIOの「加算後を保存」と専門ICの動作は一致しない場合があります。RESETも専門ICでは非同期です。[U1のスイッチング特性](https://www.ti.com/lit/ds/symlink/sn74hc393.pdf) · [U2のタイミング要件](https://www.ti.com/lit/ds/symlink/sn74hc273.pdf)
 

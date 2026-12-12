@@ -1,0 +1,64 @@
+# 実機試験前の検証記録
+
+[英語の5工程](../../README.md#demo-1-counter-with-capture-register)・[日本語の5工程](../../README_ja.md#demo-1-counter-with-capture-register)は、それぞれのソースから作った機械語をDabao、FPGA、専門IC、ASICへ渡す手順です。[検証値・使用リビジョン・成果物ハッシュ](verification.json)
+
+## 修正と反例
+
+| 検査対象 | 基準での結果 | 修正後の検査 |
+|---|---|---|
+| 確定レジスタをオペランドとする加算 | 通常CLIは2つの機械語のどちらからも全体転送を復元できず、部分候補を返した | 受信と確定の旧状態、確定値と加算の接続、剰余、桁上がりの保持をBDDで照合。2/2で5 IC |
+| `selected_max` | 比較結果の反転を「0との等号」で表現したとき、左右ともゼロに確定する場合に有効な上界を取りこぼすことがあった | 等号の両側を調べ、ORの上界はどちらの選択枝も制約できる場合に採用。小幅の状態・入力を全列挙し、固定幅の桁あふれを含めて範囲に入ることを検査 |
+| 番号付き配線の公開 | 配線資料とJSONを継続的に照合する試験がなかった | 対象6表すべてで、全DIPの電源・信号・未使用端子が一致。電気的な誤配線4件、公開表の改変3件を検出 |
+| コア単体のXschem出力 | RCがコア単体の出力先になく、旧IP62のMOS・ラベル参照を解決できない条件があった | 同じRCを生成してPDKルートを正規化。WSLgで2図とも表示し、SPICE再出力のトップ端子順、全インスタンス、セル端子ごとのネット対応を検査 |
+| ボード回帰の表示検査 | 白黒レポートへ変更後も旧アイコンを探していた | 新しい判定語と、従来の数値・ハッシュを照合 |
+| 新規の公式シミュレータ観測器 | 長い試験では進捗とGPIOログを1ファイルに向けるとバッファの途中で混在した。Lowへの復帰を読み落とし、後続TICKを誤判定 | stdoutとstderrを分け、不完全な行をエラーにする。2つの機械語で全系列を再試験 |
+
+最初の選定結果と2つの機械語は選定器の改修前に固定しました。正規化した旧状態を入力とするシフト・確定・算術を合成入力から抽出します。有限試験の刺激列と独立参照は検証にだけ使用します。[基準時の出力](../../examples/serial_pdm_8bit/before.json) · [値域解析](../../src/word_updates/interval.rs) · [機能照合](../../src/spec/connected.rs) · [端子配置](../../src/spec/connected_ports.rs)
+
+## 照合した範囲
+
+| 対象 | カウンタ＋保持 | 直列入力PDM |
+|---|---|---|
+| 実行イメージ | 160 bytes | 本体・別実装とも172 bytes |
+| 実行可能な公式APBと独立参照 | ライブGPIOで574点 | ライブGPIOで両実装各286点。全系列試験は各256設定×256 TICK、初期化と各半周期を含む137,984観測 |
+| 専門IC | 3パッケージ、574点 | 5パッケージ、両実装65,536ビットと設定ごとのHigh数、設定変更・リセット・保持 |
+| FPGA | 従来のサンプル等価コアを再生成、bit一致 | 同じ機械語を時間等価でdeploy、25 MHzで配置配線・bit生成 |
+| 時間等価ASIC | Q=1,250、入力から公開まで1,252 ACLK | Q=512、入力から公開まで514 ACLK |
+| 公式CPU・周辺回路との証明 | L1～L3 PASS、L4 UNKNOWN | 両実装でL1～L3 PASS、L4 UNKNOWN。標準起動の公式端子を各147,488 ACLKで比較 |
+| 実機 | NOT_TESTED | NOT_TESTED |
+
+絶対タイミングの証明は同一基準クロック、同期付き入力、GPIOスナップ有効、指定のホスト設定・分周器再起動が前提です。通常のbio-loaderによるライブGPIOは別の有限試験で確認しました。DIPの物理動作ではクロック間の分離・入力の安定・整定が必要です。1サンプル中の同時イベントについては元のBIOと生成論理の順序を検査し、DIPの配線には非重複条件を付けています。
+
+FPGAの再現に使ったツールはYosys 0.71（b4c586fd3、YoWASP）、nextpnr-ecp5 0.11.1、Project Trellis ecppack 1.4-82-g3afe7b5です。ボード・制約・seedを固定し、2つのビットストリームをバイト比較しました。GNU binutils 2.38でアセンブルし、Xschem 3.4.8RCでネットリストを再出力しました。
+
+両コアのASICはパッド・物理PORを含まない構成です。同期、分周、初回スナップ、公開バンクの費用はセルのファンアウトを調べて、役割を共有するセルを一度だけ計上しました。Xschemの再出力SPICEには階層セルのトランジスタ接続も含まれます。配布ファイルではXschemが付けた絶対パスのコメントを相対化しました。[カウンタの内訳](../../examples/counter_capture_8bit/asic/area-breakdown.json) · [PDMの内訳](../../examples/serial_pdm_8bit/asic/area-breakdown.json) · [下位回路図・シンボル](cells/)
+
+## 検証を再実行する
+
+リポジトリのルートから、READMEのセットアップで構築した `BIO2RTL` と `BIO_SIM` を使用します。以下の端子比較にはIcarus Verilogを使用します。出力先は新規のディレクトリを指定してください。
+
+```bash
+cargo fmt --all -- --check
+cargo clippy --locked --all-features --all-targets -- -D warnings
+cargo test --locked --all-features --all-targets
+python3 tests/practical/validate_wiring.py
+mkdir -p build/bench-check
+rustc --edition 2021 --test tests/practical/stimulus.rs -o build/bench-check/host
+build/bench-check/host
+D=examples/serial_pdm_8bit
+for variant in program alternative; do
+  dest="build/bench-check/$variant"
+  python3 examples/assemble_bio.py "$D/$variant.S" "$BIO_SIM" "$dest/assembly"
+  "$BIO2RTL" spec "$dest/assembly/program.dis" --emit-models -o "$dest/spec"
+  python3 tests/practical/serial_pins.py "$dest/spec/report.json" "$dest/spec/sampled-circuits.sv" "$dest/dip"
+  python3 tests/practical/serial_apb.py "$dest/assembly/program.bin" "$BIO_SIM/build/bio_sim" "$dest/apb" --jobs 4
+done
+```
+
+公式APB全系列試験では1回8設定ずつ独立に起動し、4 MHz・Q=200、20 ksample/sを設定します。1入力レベルを800 ACLK保持します。設定変更時の連続性、RESETで確定済み設定が失われないこと、同時イベントで参照する旧値は別の固定286点、BDD照合、負例でも検査します。DIPではキャリー切断、595のビット交換、確定クロック誤配線、帰還クロック欠落、桁上がりの保持欠落を両実装で検出します。[本体の反例](../../examples/serial_pdm_8bit/program-pins.json) · [別実装の反例](../../examples/serial_pdm_8bit/alternative-pins.json)
+
+固定29機能と44入力の検査、標準起動11入力、共有演算器8入力、複数GPIOの6入力と13負例、既存2ビットストリーム、TR-1umの5回路10比較を再実行しました。I²Cは両開始位相を含む40条件を再実行し、既存の応答結果と一致しました。従来の組み合わせmixerのTIMEOUTや任意起動のL4は未対応です。[固定評価手順](../performance/README.md) · [複数GPIO試験](../io-timing/multiple-gpio/README.md) · [I²Cの速度別記録](../performance/i2c/results.json)
+
+## 実機で記録する項目
+
+両方のUF2は個別のクリーンクローンから作成しました。各デモを単独で導入できます。Dabao・ULX3S・ICの出力を独立に目視し、使用したBIO、UF2、bitstreamのハッシュを記録します。PDMではTICK動作中にLEVELを変更し、stop後の消灯状態は「最後のPDM出力を保持」という仕様と区別します。消灯を確定するにはLEVEL=0で更新するかRESETを印加します。オシロスコープがある場合は共通GNDを基準にTICKと各ターゲットのPDM_OUTを別チャネルで観測し、半周期・ジッタと応答を記録します。実測値を取得してから主力デモを選定します。
