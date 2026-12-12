@@ -33,7 +33,7 @@ pub(super) fn deploy(
         }
     }
     let decoded = crate::disassembly::parse(&fs::read_to_string(dis)?)?;
-    let (cuts, may_drive, always_drive) = functions::deployment_cuts(&decoded)?;
+    let (cuts, may_drive, always_drive) = functions::deployment_cuts(&decoded, false)?;
     let reads = cuts.sample_mask();
     let configured = cfg.io.iter().fold(0, |bits, p| bits | (1u32 << p.gpio));
     let missing = (reads | may_drive) & !configured;
@@ -57,7 +57,7 @@ pub(super) fn deploy(
         .collect();
     let mut timer = crate::word_updates::gpio::profile::Profile::start();
     let schedule = if cfg.timing.word_implementation == crate::timing::WordImplementation::Shared {
-        let (rtl, schedule) = cuts.scheduled_rtl(period, false)?;
+        let (rtl, schedule) = cuts.scheduled_rtl(period, false, false)?;
         fs::write(out.join("core.sv"), rtl)?;
         write_json(&out.join("schedule.json"), &schedule)?;
         Some(

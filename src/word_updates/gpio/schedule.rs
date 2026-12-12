@@ -157,6 +157,7 @@ impl Circuits {
         &self,
         period: u32,
         async_reset: bool,
+        released_pads: bool,
     ) -> Result<(String, Value), String> {
         let (graph, _, mut roots) = self.circuit_graph();
         let Binding {
@@ -214,7 +215,12 @@ impl Circuits {
             writeln!(v, "state{} <= 32'h{:08x};", s.word, s.initial).unwrap();
             for (reg, word) in [("pad_data", DATA), ("pad_oe", OE)] {
                 if s.word == word {
-                    writeln!(v, "{reg} <= 32'h{:08x};", s.initial).unwrap();
+                    writeln!(
+                        v,
+                        "{reg} <= 32'h{:08x};",
+                        if released_pads { 0 } else { s.initial }
+                    )
+                    .unwrap();
                 }
             }
         }

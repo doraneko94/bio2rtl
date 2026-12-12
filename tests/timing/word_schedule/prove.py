@@ -29,6 +29,10 @@ def check(yosys, reference, deployed, folder):
     eqs = {int(n): rhs for n,rhs in re.findall(r'wire \[31:0\] n(\d+) = ([^;]+);', golden)}
     seed = {int(k)//32:v for k,v in re.findall(r"state\[(\d+) \+: 32\] <= (32'h[0-9a-f]+);",golden)}
     root = {int(k)//32:int(v) for k,v in re.findall(r'assign next_state\[(\d+) \+: 32\] = n(\d+);',golden)}
+    full_seed = re.search(r"state <= 608'h([a-f0-9]{152});", golden)
+    if full_seed and not seed:
+        bits = int(full_seed[1], 16)
+        seed = {word: f"32'h{(bits >> (32 * word)) & 0xffffffff:08x}" for word in root}
     assert seed and set(root)==set(seed)
     leaves = {}
     for n,rhs in eqs.items():
@@ -56,6 +60,10 @@ def check(yosys, reference, deployed, folder):
             raise ValueError(f'n{n} overwritten in temporary {slot}')
         return f'tmp{slot}'
 
+    if {int(k):v for k,v in record['roots'].items()} != {k:alias.get(n,n) for k,n in root.items()}:
+        raise ValueError('schedule roots differ from emitted equations')
+    if {int(k):v for k,v in record['seeds'].items()} != {k:int(v[4:],16) for k,v in seed.items()}:
+        raise ValueError('schedule seeds differ from emitted reset')
     results = {}
     def solve(name, code, proof):
         source = folder/(name+'.sv')

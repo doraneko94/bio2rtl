@@ -214,13 +214,18 @@ fn function_transfer(
 /// selection report, without spending a BDD budget on product recognition.
 pub(crate) fn deployment_cuts(
     dis: &Disassembly,
+    full_live_words: bool,
 ) -> Result<(super::cuts::Circuits, u32, u32), String> {
     let t = function_transfer(dis, true)?;
     if !t.boot_wait_sites.is_empty() {
         return Err("UNSUPPORTED: initial implicit Quantum wait; sample entry is unproved".into());
     }
     Ok((
-        super::cuts::Circuits::extract(&t),
+        if full_live_words {
+            super::cuts::Circuits::timing_words(&t)
+        } else {
+            super::cuts::Circuits::extract(&t)
+        },
         t.bounds[OE].possible,
         t.bounds[OE].ones,
     ))

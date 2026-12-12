@@ -49,8 +49,11 @@ impl Circuits {
     }
 
     pub(crate) fn rtl(&self) -> String {
+        self.reference_rtl(false, false)
+    }
+    pub(super) fn reference_rtl(&self, async_reset: bool, released_pads: bool) -> String {
         let (graph, ids, roots) = self.circuit_graph();
-        self.emit_graph(graph, ids, roots, false)
+        self.emit_graph(graph, ids, roots, async_reset, released_pads)
     }
 
     /// Discard cut masks that cannot change their operand on any old word or
@@ -99,10 +102,17 @@ impl Circuits {
             .into_iter()
             .filter_map(|(c, n)| index.get(&ids[n]).map(|&v| (c, v)))
             .collect();
-        self.emit_graph(compact, cuts, roots, async_reset)
+        self.emit_graph(compact, cuts, roots, async_reset, false)
     }
 
-    fn emit_graph(&self, graph: Graph, ids: Nodes, roots: Nodes, async_reset: bool) -> String {
+    fn emit_graph(
+        &self,
+        graph: Graph,
+        ids: Nodes,
+        roots: Nodes,
+        async_reset: bool,
+        released_pads: bool,
+    ) -> String {
         let mut v = String::from(
             "module bio_cut_step(input [639:0] old_and_input, output [607:0] next_state);\n",
         );
@@ -154,7 +164,12 @@ impl Circuits {
                 .iter()
                 .find(|s| s.word == r)
                 .expect("sampled pad root");
-            writeln!(v, "    {name} <= 32'h{:08x};", s.initial).unwrap();
+            writeln!(
+                v,
+                "    {name} <= 32'h{:08x};",
+                if released_pads { 0 } else { s.initial }
+            )
+            .unwrap();
         }
         writeln!(v,"  end else if (sample_enable) begin\n    pad_data <= state[{} +: 32];\n    pad_oe <= state[{} +: 32];\n    state <= next_state;\n  end\nend\nendmodule",32*DATA,32*OE).unwrap();
         v

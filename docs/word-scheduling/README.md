@@ -4,7 +4,7 @@
 
 ## 使い方
 
-既存の `[clock].mode = "sample-equivalent"` のプロジェクトで、`[timing].word_implementation = "shared"` を指定する。既定の `"combinational"` は従来の回路を生成する。`"simplified"` は組み合わせのまま不要なマスクと到達しない演算を除く。小規模プログラムの設定変更は不要。時刻・サイクルの一致を指定したプロジェクトで別実装を要求すると診断を返す。[設定例](mixer/project.toml) · [既存のサンプル契約](../sample-deployment/README.md)
+既存の `[clock].mode = "sample-equivalent"` のプロジェクトで、`[timing].word_implementation = "shared"` を指定する。既定の `"combinational"` は従来の回路を生成する。`"simplified"` は組み合わせのまま不要なマスクと到達しない演算を除く。小規模プログラムの設定変更は不要。整数分周の同期入出力に対する時間等価・共有演算器の指定と検査は[時間等価deployの資料](../shared-timing/README.md)に示す。[設定例](mixer/project.toml) · [既存のサンプル契約](../sample-deployment/README.md)
 
 リポジトリ直下で実行する。RTL生成までに必要なのはRust版CLIとリポジトリのデータである。FPGAの実装にはYosys・nextpnr-ecp5・ecppack、TR-1umの変換と証明には対応するYosys/ABCを使用する。出力先には空のディレクトリを指定する。
 

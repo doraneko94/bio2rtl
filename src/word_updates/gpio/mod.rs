@@ -215,6 +215,7 @@ struct Segment {
     targets: BTreeSet<u64>,
     writes: Vec<(u64, usize, usize, usize)>,
     private_boot_stores: Vec<(u64, u32)>,
+    retirement_cuts: Vec<(u64, usize, usize)>,
 }
 fn write_word(g: &mut Graph, s: &mut State, rd: u32, v: usize) -> Result<bool> {
     let mask = s.words[MASK];
@@ -325,8 +326,26 @@ fn segment(p: &Program, start: u64) -> Result<Segment> {
     let mut exits = BTreeMap::<u64, State>::new();
     let mut writes = Vec::new();
     let mut private_boot_stores = Vec::new();
+    let mut retirement_cuts = Vec::new();
     for pc in p.sorted(start)? {
         let mut s = frames.remove(&pc).ok_or("missing incoming path")?;
+        // A reconverged live word is a possible cut for independently checking
+        // long sequences of guarded instructions. Never assume the match.
+        if p.code.len() >= 256
+            && frames.is_empty()
+            && exits.is_empty()
+            && let Some((r, id)) = s.words[1..16]
+                .iter()
+                .copied()
+                .enumerate()
+                .filter(|(_, id)| matches!(g.nodes[*id], Expr::Select(..)))
+                .max_by_key(|(_, id)| *id)
+            && retirement_cuts
+                .last()
+                .is_none_or(|&(_, _, prev)| id > prev + 6)
+        {
+            retirement_cuts.push((pc, r + 1, id));
+        }
         let b = &p.code[&pc];
         let action = if p.barriers.contains(&pc) {
             Action::Continue
@@ -411,6 +430,7 @@ fn segment(p: &Program, start: u64) -> Result<Segment> {
         targets,
         writes,
         private_boot_stores,
+        retirement_cuts,
     })
 }
 impl Segment {

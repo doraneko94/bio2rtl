@@ -370,10 +370,55 @@ pub(crate) fn compile(root: &Path, cfg: &Project) -> Result<()> {
     let variable_direction = input[OE].ones != output_mask;
     let width = u32::BITS - (period - 1).leading_zeros();
     let dir = root.join("build");
+    let wrap = if cold { "wrap" } else { "tick" };
+    let bank_decl = if cfg.timing.word_implementation.is_default() {
+        ",published"
+    } else {
+        ""
+    };
+    let mut prologue = format!(
+        "module sampled_loop(input reset,time_ref,input [31:0] gpio_sample,output [31:0] data,oe);\nreg [{}:0] phase; wire {wrap}=(phase=={}'d{});\nreg [31:0] sync1,sync2{bank_decl};\n",
+        width - 1,
+        width,
+        period - 1
+    );
+    if cold {
+        // The reset divider emits an empty early strobe. After one wrap its
+        // registered enable is sampled at index two (pio_divider.v).
+        prologue.push_str("reg elapsed; always @(posedge time_ref or posedge reset) begin if(reset) elapsed<=0; else if(wrap) elapsed<=1; end\nwire tick=elapsed && phase==2;\n");
+    }
+    let mut shared_proof = Value::Null;
     let v = if !cfg.timing.word_implementation.is_default() {
-        let (cuts, _, _) = super::functions::deployment_cuts(&dis)?;
+        let (cuts, _, _) =
+            super::functions::deployment_cuts(&dis, cfg.mode == Mode::TimingEquivalent)?;
         let core = if cfg.timing.word_implementation == crate::timing::WordImplementation::Shared {
-            let (core, schedule) = cuts.scheduled_rtl(period, true)?;
+            let (core, schedule) = cuts.scheduled_rtl(period, true, cold)?;
+            if cfg.mode == Mode::TimingEquivalent {
+                let golden = dir.join("sampled_reference.v");
+                fs::write(&golden, cuts.reference_rtl(true, cold))?;
+                // These are matching hints only. Each port equality is checked
+                // on the two independently emitted designs before composition.
+                let (_, normalized) = step.graph.normalized();
+                let (_, lowered, _) = cuts.circuit_graph();
+                let mut boundaries = Vec::new();
+                let mut last = (0, 0);
+                for (raw, id) in normalized.into_iter().enumerate() {
+                    if raw < last.0 + 12 {
+                        continue;
+                    }
+                    if let (Some(&physical), Some(net)) = (lowered.get(&id), cuts.nets.get(&id))
+                        && physical > last.1
+                        && net.variable_mask != 0
+                        && !net.inputs.is_empty()
+                    {
+                        boundaries.push((raw, physical, net.variable_mask));
+                        last = (raw, physical);
+                    }
+                }
+                shared_proof = json!({"clocks":schedule["operator_clocks"], "boundaries":boundaries, "retirement_cuts":step.retirement_cuts,
+                    "input_mask":cuts.sample_mask(),"reference_sha256":crate::file_hash::sha256(&golden)?,
+                    "word_bounds":input.iter().map(|b| [b.ones,b.possible]).collect::<Vec<_>>()});
+            }
             fs::write(
                 dir.join("schedule.json"),
                 serde_json::to_vec_pretty(&schedule)?,
@@ -383,24 +428,18 @@ pub(crate) fn compile(root: &Path, cfg: &Project) -> Result<()> {
             cuts.simplified_rtl(true)
         };
         let reads = cuts.sample_mask();
+        // A disabled GPIO can still have a visible DATA-bank value. The
+        // portable strict interface exports DATA and OE as independent buses.
+        let data_mask = if cfg.mode == Mode::TimingEquivalent {
+            u32::MAX
+        } else {
+            output_mask
+        };
         format!(
-            "module sampled_loop(input reset,time_ref,input [31:0] gpio_sample,output [31:0] data,oe);\nreg [{}:0] phase; wire tick=phase=={}; reg [31:0] sync1,sync2; wire [31:0] d,en;\nalways @(posedge time_ref or posedge reset) if(reset) begin phase<=0; sync1<=0; sync2<=0; end else begin phase<=tick ? 0 : phase+1'b1; sync1<=gpio_sample & 32'h{reads:08x}; sync2<=sync1; end\nbio_sampled core(time_ref,reset,tick,sync2,d,en); assign data=d & 32'h{output_mask:08x}; assign oe=reset ? 32'b0 : en; endmodule\n{core}",
-            width - 1,
-            period - 1
+            "{prologue}wire [31:0] d,en;\nalways @(posedge time_ref or posedge reset) if(reset) begin phase<=0; sync1<=0; sync2<=0; end else begin phase<={wrap} ? 0 : phase+1'b1; sync1<=gpio_sample & 32'h{reads:08x}; sync2<=sync1; end\nbio_sampled core(time_ref,reset,tick,sync2,d,en); assign data=d & 32'h{data_mask:08x}; assign oe=reset ? 32'b0 : en; endmodule\n{core}"
         )
     } else {
-        let wrap = if cold { "wrap" } else { "tick" };
-        let mut v = format!(
-            "module sampled_loop(input reset,time_ref,input [31:0] gpio_sample,output [31:0] data,oe);\nreg [{}:0] phase; wire {wrap}=(phase=={}'d{});\nreg [31:0] sync1,sync2,published;\n",
-            width - 1,
-            width,
-            period - 1
-        );
-        if cold {
-            // The reset divider emits an empty early strobe. After one wrap its
-            // registered enable is sampled at index two (pio_divider.v).
-            v.push_str("reg elapsed; always @(posedge time_ref or posedge reset) begin if(reset) elapsed<=0; else if(wrap) elapsed<=1; end\nwire tick=elapsed && phase==2;\n");
-        }
+        let mut v = prologue;
         for &i in &live {
             let name = port(i);
             let raw = format!("stored_{name}");
@@ -576,7 +615,7 @@ pub(crate) fn compile(root: &Path, cfg: &Project) -> Result<()> {
         &exe,
         "quantum_sampled",
     )?;
-    let rec = json!({"status":"PASS","mode":cfg.mode.name(),"firmware_sha256":crate::file_hash::sha256(&firmware)?,"primitive_sha256":crate::file_hash::sha256(&map.join("primitive.json"))?,"transfer_sha256":crate::file_hash::sha256(&transfers.join("transfers.v"))?,"scope":"All retained flip-flops and pad bits of the synthesized sampled model and mapped TR-1um circuit, reset base and arbitrary one-clock induction step. Independent official CPU timing remains open.","sampled_divider_restart":cold,"reset_interface":if cold {"Last active reset edge coincides with the official integer divider restart. Previously released/zero pads, sync enabled, core zero selected and zero staged pads at the empty early snap. First functional snap Q+3 rising edges later. Initial live words are the decoded boot projection. Host reachability is a separate obligation."} else {"Active-high external reset. On release divider phase, input synchronizers, pending output and live register values start at the specified initialized boundary."},"official_bio":"NOT_PROVED","wait_pc":wait,"sample_pc":read,"retired_per_period":step.end.longest,"period_clocks":period,"reference_clock_hz":cfg.timing.bio_clock_hz,"seed":seed,"live":live,"sampled_output_enable":if variable_direction {None} else {Some(seed[OE])},"may_drive_mask":output_mask,"initial_drive_mask":seed[OE],"stored_bits":q.len(),"total_cells":n,"by_type":counts,"area_um2":area,"known_bit_proof_seconds":invariant_time,"synthesis_seconds":synth,"map_seconds":mapped,"mapped_proof_seconds":proof,"physical_verilog_sha256":crate::file_hash::sha256(&path)?,"mapped_verilog_sha256":crate::file_hash::sha256(&map.join("mapped.v"))?});
+    let rec = json!({"source_sha256":crate::file_hash::sha256(&map.join("source.v"))?,"shared":shared_proof,"status":"PASS","mode":cfg.mode.name(),"firmware_sha256":crate::file_hash::sha256(&firmware)?,"primitive_sha256":crate::file_hash::sha256(&map.join("primitive.json"))?,"transfer_sha256":crate::file_hash::sha256(&transfers.join("transfers.v"))?,"scope":"All retained flip-flops and pad bits of the synthesized sampled model and mapped TR-1um circuit, reset base and arbitrary one-clock induction step. Independent official CPU timing remains open.","sampled_divider_restart":cold,"reset_interface":if cold {"Last active reset edge coincides with the official integer divider restart. Previously released/zero pads, sync enabled, core zero selected and zero staged pads at the empty early snap. First functional snap Q+3 rising edges later. Initial live words are the decoded boot projection. Host reachability is a separate obligation."} else {"Active-high external reset. On release divider phase, input synchronizers, pending output and live register values start at the specified initialized boundary."},"official_bio":"NOT_PROVED","wait_pc":wait,"sample_pc":read,"retired_per_period":step.end.longest,"period_clocks":period,"reference_clock_hz":cfg.timing.bio_clock_hz,"seed":seed,"live":live,"sampled_output_enable":if variable_direction {None} else {Some(seed[OE])},"may_drive_mask":output_mask,"initial_drive_mask":seed[OE],"stored_bits":q.len(),"total_cells":n,"by_type":counts,"area_um2":area,"known_bit_proof_seconds":invariant_time,"synthesis_seconds":synth,"map_seconds":mapped,"mapped_proof_seconds":proof,"physical_verilog_sha256":crate::file_hash::sha256(&path)?,"mapped_verilog_sha256":crate::file_hash::sha256(&map.join("mapped.v"))?});
     for name in ["sampled_proof.json", "SELECTED_PHYSICAL_MAP_PROOF.json"] {
         fs::write(dir.join(name), serde_json::to_vec_pretty(&rec)?)?;
     }

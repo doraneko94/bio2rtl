@@ -1,6 +1,6 @@
 //! A simultaneous sample transfer. Net IDs address shared expressions; a
 //! register input reads the old bank even when its D net was evaluated first.
-use super::{DATA, Expr, OE, SAMPLE, cone::Cone, sampled::SampledTransfer};
+use super::{DATA, Expr, OE, SAMPLE, WORDS, cone::Cone, sampled::SampledTransfer};
 use serde::Serialize;
 use std::collections::{BTreeMap, BTreeSet};
 use std::fmt::Write;
@@ -73,7 +73,25 @@ impl Circuits {
     }
 
     pub(super) fn extract(t: &SampledTransfer) -> Self {
-        let (cone, roots) = Cone::observable(t);
+        Self::with_roots(t, Cone::observable(t))
+    }
+
+    /// The official CPU timing relation observes every live register, including
+    /// bits that cannot influence the pins of the portable sample-only core.
+    pub(super) fn timing_words(t: &SampledTransfer) -> Self {
+        let roots = std::array::from_fn(|r| {
+            if t.live.contains(&r)
+                && (r == DATA || r == OE || t.bounds[r].ones != t.bounds[r].possible)
+            {
+                u32::MAX
+            } else {
+                0
+            }
+        });
+        Self::with_roots(t, (Cone::new(t), roots))
+    }
+
+    fn with_roots(t: &SampledTransfer, (cone, roots): (Cone, [u32; WORDS])) -> Self {
         let live: Vec<_> = t.live.iter().copied().filter(|&r| roots[r] != 0).collect();
         let zero = t
             .step

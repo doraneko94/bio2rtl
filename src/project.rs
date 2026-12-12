@@ -169,9 +169,14 @@ impl Project {
         supported_keys(clock, &["mode", "source"], "[clock]")?;
         let mode = crate::timing::Mode::parse(clock.get("mode").and_then(Value::as_str))?;
         let timing = crate::timing::Requirements::parse(cfg.get("timing"), &names)?;
-        if !timing.word_implementation.is_default() && mode != crate::timing::Mode::SampleEquivalent
+        let timed_shared = mode == crate::timing::Mode::TimingEquivalent
+            && timing.quantum_sampled
+            && timing.word_implementation == crate::timing::WordImplementation::Shared;
+        if !timing.word_implementation.is_default()
+            && mode != crate::timing::Mode::SampleEquivalent
+            && !timed_shared
         {
-            return Err("UNSUPPORTED: word_implementation requires sample-equivalent mode".into());
+            return Err("UNSUPPORTED: word implementation requires sample-equivalent mode or a timing-equivalent snapped shared datapath".into());
         }
         let source = clock
             .get("source")
