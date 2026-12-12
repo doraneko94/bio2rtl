@@ -16,7 +16,7 @@ D = {COUNTER:(15,1,10,9), BANK:(3,4,7,8,13,14,17,18)}
 POWER = {CMP:20, COUNTER:16, BANK:20, DECODER:16}
 
 
-def circuit(path, config):
+def circuit(path, config, edge_only=False):
     report = json.loads(path.read_bytes())
     tr = report['functions']['evidence']['word_transfer']
     req = config['counter_ports']
@@ -71,7 +71,11 @@ def circuit(path, config):
             return "1'b"+str(int(n=='3V3' or (n=='STROBE_n' and not active)))
         if n not in drivers:
             assert n.startswith('GPIO')
-            return ('raw' if sampled else 'post')+f'[{int(n[4:])}]'
+            bit=int(n[4:])
+            request=req['up_gpio'] if req['up_gpio'] is not None else req['down_gpio']
+            if edge_only and sampled and bit==request:
+                return f'(raw[{bit}] && !last[{bit}])'
+            return ('raw' if sampled else 'post')+f'[{bit}]'
         assert n not in trail
         j,pin=drivers[n]
         kind,p=parts[j]
@@ -137,11 +141,11 @@ def main():
     req=cfg['counter_ports']
     pin=req['up_gpio'] if req['up_gpio'] is not None else req['down_gpio']
     edits['asynchronous_request_during_strobe']=lambda d:next(r for r in d['assignments'] if r['device']==DECODER)['pins'].update({'2':f'GPIO{pin}'})
-    for name in ['original',*edits]:
+    for name in ['original','drop_held_level',*edits]:
         d=deepcopy(cfg)
         if name in edits: edits[name](d)
         v=a.out/(name+'.v')
-        try: v.write_text(circuit(a.report,d))
+        try: v.write_text(circuit(a.report,d,edge_only=name=='drop_held_level'))
         except (KeyError,ValueError,AssertionError):
             if name=='original': raise
             print(name,'invalid wiring rejected');continue

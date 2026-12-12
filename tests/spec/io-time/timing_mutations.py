@@ -19,6 +19,8 @@ def main():
         'publish':('if(tick) begin published<=','if(!tick) begin published<='),
         'oe':('assign oe=reset ?', 'assign oe=(reset || tick) ?'),
     }
+    if 'published_oe<=pad_oe' in rtl:
+        changes['next_direction_one_sample_early']=('published_oe<=pad_oe','published_oe<=sampled_next_pad_oe')
     if a.peak_order:
         # In this fixed negative fixture n10 is the old timer, n0 its cleared
         # value and n30 the branch that writes a new peak before clearing it.

@@ -8,15 +8,16 @@ int main(int argc, char **argv) try {
     const unsigned period=record.at("period_clocks"), hz=record.at("reference_clock_hz");
     const auto stimulus=vectors.at("input").get<std::vector<unsigned>>();
     const auto expected=vectors.at("data").get<std::vector<unsigned>>();
-    if (stimulus.empty() || stimulus.size()!=expected.size()) return 2;
+    const auto oe=record.at("initial_drive_mask").get<uint32_t>();
+    const auto enables=vectors.value("oe",std::vector<unsigned>(stimulus.size(),oe));
+    if (stimulus.empty() || stimulus.size()!=expected.size() || expected.size()!=enables.size()) return 2;
     unsigned count=unsigned(stimulus.size());
     auto pins=[&](unsigned half) {return stimulus.at(half/(2*period));};
     auto next=[&](unsigned n,unsigned sampled) {
         if ((sampled&255)!=stimulus.at(n))
             throw std::runtime_error("raw acquisition differs at sample "+std::to_string(n));
-        return expected.at(n)<<16;
+        return SampledPads{expected.at(n)<<16,enables.at(n)};
     };
-    auto oe=record.at("initial_drive_mask").get<uint32_t>();
     const unsigned warmup=argc==6 ? std::stoul(argv[5]) : 1024;
     trace_sampled(argv[1],argv[2],period,count,oe,pins,next,hz,record.at("seed").at(16).get<uint32_t>()&oe,0,warmup);
     std::ofstream out(argv[4]);

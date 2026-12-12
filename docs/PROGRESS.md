@@ -1942,3 +1942,19 @@ pre-shift capture in serial_panel. Swapping capture and shift, changing cascade
 wires, using an asynchronous request during a strobe, and changing the previous
 publication all failed independent checks. A 3.3 V board still needs timing
 qualification and a source of the specified nonoverlapping phases.
+
+The four new official APB runs agreed over 274,432 half clocks each. The
+acceptance suite also retains its failed 1,024-clock warmups. At 17,408 clocks,
+eight acceptance programs reached the specified boundary and three failed its
+live-state comparison. A Q=64 position deployment was rejected with a 90-clock
+deadline, and unrelated CPU evidence was rejected. All 154 Rust tests passed,
+all ten TR-1um cell/area comparisons matched, and both existing ULX3S bitstreams
+were reproduced. The fixed 29 scores, 38/44 initialized proofs and two conditional
+event proofs were retained. Reproduction, numbered-pin counterexamples and
+open timing/initialization issues are in the [timing report](io-timing/README.md).
+
+A supplementary direction test alternated drive and release on the official
+APB model for 1,048,576 half clocks. The strict induction caught OE published
+one sample early. An older sampled_bus fixture retained OE after assertion;
+its misleading source comment was corrected after reproducing the discrepancy
+at half-clock 194596 and replaying the actual sticky-enable behavior.

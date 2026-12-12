@@ -1,5 +1,6 @@
-# Read bits 0 and 1. Bit 0 chooses the direction of pad 18; bit 1
-# supplies push-pull data on pad 18. Pad 19 can only pull low.
+# Bit 0 sets OE18 and OE19. Once set these enables persist even when bit 0
+# falls: x25 clears (~mask | selected), then x24 sets selected again.
+# Bit 1 supplies DATA18; enabled pad 19 drives low.
 .section .text
 .globl _start
 _start:
