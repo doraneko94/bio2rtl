@@ -446,6 +446,9 @@ pub(super) fn sampled(
         super::functional::select_cover(&cuts, &mut groups, true);
         cuts.groups = groups;
     }
+    if let Some(datapath) = super::connected::recognize(&mut s, &cuts, &triggers) {
+        datapath.record(&mut graph, &mut covered);
+    }
     super::shift_ports::annotate(&mut s, &mut cuts, &triggers);
     super::counter_ports::annotate(&mut s, &mut cuts, &triggers);
     graph.circuits = Some(cuts);

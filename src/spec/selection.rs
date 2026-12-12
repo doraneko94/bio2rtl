@@ -403,6 +403,7 @@ pub(super) fn evaluate(r: &Value) -> Value {
             "auxiliary_logic_only":auxiliary,"method":configuration["implementation"],
             "outstanding":configuration["unassigned"],"scope":placement["scope"]});
         if configuration["phase_control"].is_object()
+            || configuration["transfer"].is_object()
             || configuration["counter_ports"].is_object()
             || configuration["shift_ports"].is_object()
             || configuration["counter_state_word"].is_number()

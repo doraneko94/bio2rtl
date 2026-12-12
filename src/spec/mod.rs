@@ -5,6 +5,8 @@ mod bands;
 mod bench;
 mod bus;
 mod capture;
+mod connected;
+mod connected_ports;
 mod counter_ports;
 mod cover;
 mod cpu;
@@ -62,6 +64,8 @@ type Result<T> = std::result::Result<T, Box<dyn std::error::Error>>;
 #[derive(Debug, Copy, Clone, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(rename_all = "snake_case")]
 enum Kind {
+    FeedbackAccumulator,
+    BufferedSerialTransfer,
     Periodic,
     Counter,
     Divider,

@@ -26,6 +26,32 @@ fn below(g: &Graph, ranges: &[Range], guard: usize, x: usize, depth: u8) -> Opti
         _ => None,
     }
 }
+/// Unsigned upper bound on the selected value when a MUX guard is true.
+fn selected_max(g: &Graph, values: &[Range], guard: usize, value: usize, depth: u8) -> Option<u32> {
+    match g.nodes[guard] {
+        Expr::Binary("ltu", x, limit) if x == value => values[limit].1.checked_sub(1),
+        Expr::Binary("eq", a, b) => {
+            let cmp = if values[a] == Range(0, 0) {
+                b
+            } else if values[b] == Range(0, 0) {
+                a
+            } else {
+                return None;
+            };
+            match g.nodes[cmp] {
+                Expr::Binary("ltu", limit, x) if x == value => Some(values[limit].1),
+                _ => None,
+            }
+        }
+        Expr::Binary("both" | "and", a, b) if depth > 0 => {
+            selected_max(g, values, a, value, depth - 1)
+                .into_iter()
+                .chain(selected_max(g, values, b, value, depth - 1))
+                .min()
+        }
+        _ => None,
+    }
+}
 // Intersect a (possibly wrapped) modular interval with the independent
 // known-bit enclosure before taking its unsigned hull. i64 fits both u32
 // operands and the two extreme sums or differences.
@@ -73,7 +99,16 @@ fn evaluate(g: &Graph, state: &[Bits]) -> (Vec<Range>, Vec<Bits>) {
             Expr::Select(c, t, f) => match values[c] {
                 Range(0, 0) => values[f],
                 Range(1.., _) => values[t],
-                _ => Range(values[t].0.min(values[f].0), values[t].1.max(values[f].1)),
+                _ => {
+                    let high = selected_max(g, &values, c, t, 8)
+                        .unwrap_or(u32::MAX)
+                        .min(values[t].1);
+                    if high < values[t].0 {
+                        values[f]
+                    } else {
+                        Range(values[t].0.min(values[f].0), high.max(values[f].1))
+                    }
+                }
             },
             Expr::Binary(op, l, r) => {
                 let (a, b) = (values[l], values[r]);
