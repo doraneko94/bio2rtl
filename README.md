@@ -12,6 +12,8 @@ For the initialized sample contract, `deploy` writes portable RTL and an FPGA pr
 
 Three programs now have small, wired 74HC implementations under explicit input conditions: a 12-bit up/down counter, a 16-bit enabled counter and a parallel-load serializer. [Package wiring, generated reports and independent pin checks](docs/control-mapping/README.md)
 
+For sampled counters, independent serial storage and history decisions, the selector can include the oscillator, reset supervisor and phase wiring within the nine-IC limit. The phase-source evaluation lists complete BOMs, numbered pins and the conditions for observing matching GPIO samples. [Autonomous circuits and evaluation](docs/phase-source/evaluation.md)
+
 The strict sampled-I/O deployment checks the acquisition edge, per-branch retirement deadline and registered DATA/OE publication against pinned BIO RTL. Commands, initialization limits and measured deadlines are in the [timing guide](docs/io-timing/README.md).
 
 ## Quick start for chip selection

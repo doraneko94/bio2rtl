@@ -2,6 +2,8 @@
 
 通常の `bio2rtl spec program.dis` で、機械語の状態更新とGPIO公開を照合する。配線が成立した場合、`semiconductor_selection.specialist_ics` に外部制御型、基準クロック1本の型、自立型が現れる。`configuration_index` から電源・未使用端子を含む全配線、受動部品、成立条件を取得できる。各回路で同じ入力サンプル列を比較する。BIOのQuantumとRCの自由発振を位相同期させる機能はない。
 
+13入力の部品表、番号付き配線、生成したHTML・SVGは[入力別評価](evaluation.md)で参照できる。公式BIO、論理モデル、起動・物理タイミングの検証範囲は[回帰記録](regression.json)にまとめた。
+
 ## 端子から見た一周
 
 下の Q は CD74HC4017E のデコード出力。基準クロックの立上りごとに一つ進み、Q9の次はQ0に戻る。出力を取り込むQ2と処理パルスの間には未使用スロットを置く。1スロットの実時間を T とすると入力受付周期は10Tになる。
@@ -31,6 +33,8 @@
 
 RCが出力から充放電され、漏れを含む最終電圧が両方のシュミットしきい値を越えることが必要。出力High時の充電時間は近似的に `RC ln((VOH−VT−)/(VOH−VT+))`、Low時の放電時間は `RC ln((VT+−VOL)/(VT−−VOL))`。監視期間中にコンデンサを上側しきい値より高く充電する。監視解除で最初にクロックが下がる。最初の放電・再上昇までにHC4017のMR回復条件を満たすこと。R・実効Cの公差、温度・直流バイアス、漏れ、出力抵抗、しきい値、負荷で周期が変わる。20 kΩ×100 nF＝2 msは時定数である。
 
+基板表のRC0603FR-0720KLは20 kΩ ±1%、885012206046は測定条件25 °Cで100 nF ±10%。この二つの初期公差だけを掛け合わせると時定数は1.782～2.222 ms、同じしきい値・出力振幅に固定した場合の周波数倍率は公称の0.900～1.122倍となる。実効容量の温度・バイアス依存、しきい値、遅延はこの範囲に含まない。これを周波数精度の保証値として用いることはできない。[Yageoの抵抗仕様](https://yageogroup.com/component-documentation/download/specsheet/RC0603FR-0720KL)・[Würthのコンデンサ仕様](https://www.we-online.com/components/products/datasheet/885012206046.pdf)
+
 1スロットから配線スキューと素子の最大遅延を差し引いた時間が実端子の最小パルス幅を上回る必要がある。カウンタ型はQ2→Q5の3Tを要求・非ゼロ判定・HC139の安定に、Q6→次Q2の6Tを桁上がり・比較・セットアップに使う。独立保存型では保存完了から次のシフト開始まで2T。連続一致判定では外部入力から比較器・NANDを経由する最悪遅延分だけ、Q2より前に入力を安定させる。共有クロックの最小CLK→Q遅延とスキューによるホールド、クリア／ロード解除、同期カウンタのENP・ENT帰還も個別に確認する。公差の最も速い側でこれらを満たす必要がある。
 
 通常運転のJohnson符号は周回を含め隣接状態間で1ビットだけ変化する。単一のデコード出力を使い、要求アドレスの切替中はHC139を無効にする。離散論理の無余分エッジ検査は通過。監視解除近傍、電源・配線ノイズ、端子でのダブルクロックや十分なパルス幅について実測値はない。3.3 Vで全経路を閉じる保証値が揃わず、最大周波数は **UNKNOWN**、基板は **NOT_TESTED**。[HC139](https://www.ti.com/lit/ds/symlink/sn74hc139.pdf)・[HC193](https://www.ti.com/lit/ds/symlink/sn74hc193.pdf)・[HC161](https://www.ti.com/lit/ds/symlink/sn74hc161.pdf)・[HC194](https://www.ti.com/lit/ds/symlink/cd74hc194.pdf)
@@ -55,4 +59,12 @@ for n in pulse_peak interval_alarm dose_remaining; do
   target/release/bio2rtl spec tests/spec/acceptance/listings/$n.dis --emit-models -o build/order/$n
 done
 python3 tests/spec/phase-source/order_witness.py build/order
+```
+
+実装前に固定した4入力を再ビルドして公式シミュレータと比較する場合は、公式bio-simのコミット `7e9c9615e1c900c7ddae1c4645a87078b217abc3`、GNU RISC-V binutils（riscv64-linux-gnu-）とリンク後検査器を使う。次の二つの変数に公式ソースのチェックアウト先とビルド済みシミュレータのパスを設定する。生成した4本の機械語・検査結果と168サンプルずつの期待値は[固定コーパス](../../tests/spec/phase-source)と比較できる。
+
+```sh
+python3 tests/spec/phase-source/freeze.py "$BIO_SIM_SOURCE" build/phase-frozen
+python3 tests/spec/phase-source/stock.py build/phase-frozen "$BIO_SIM_BINARY"
+git diff --exit-code -- tests/spec/phase-source/listings tests/spec/phase-source/manifest.json tests/spec/phase-source/vectors.json
 ```
