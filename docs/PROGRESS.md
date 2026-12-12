@@ -2032,3 +2032,5 @@ The final 44 offline reports offered an MCU for 40 inputs, including 36 with a r
 ### 性能デモの試験契約
 
 PDM、飽和積算、独立読出しメールボックスの外部仕様と生のGPIO刺激・期待値を固定した。実装と部品選定の入力は機械語とし、参照モデルは比較だけに使用する。
+
+The six performance listings passed official post-link errata checks. Before selection changes, none produced a complete package configuration. Both implementations of each arithmetic demo matched all 125 oracle samples and 65,056 individual official pin clocks. Both mailbox implementations matched 186 samples and 96,288 pin clocks. The formal deploy used standard snapped divider restart at 25 MHz and Q=512. Board measurements remain NOT_TESTED.

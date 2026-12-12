@@ -1,0 +1,21 @@
+schema="bio2rtl-project-v1.1"
+name="serial_mailbox_8bit"
+program="program.dis"
+io=[
+ {name="RX_DATA",gpio=1},
+ {name="RX_CLK",gpio=2},
+ {name="COMMIT",gpio=3},
+ {name="LOAD_TX_n",gpio=11},
+ {name="TX_CLK",gpio=12},
+ {name="TX_DATA",gpio=16}
+]
+[clock]
+mode="timing-equivalent"
+source="time_ref"
+[timing]
+quantum_sampled=true
+sampled_divider_restart=true
+bio_clock_hz=25000000
+quantum_divider_raw=33554432
+gpio_sync_bypass_mask=0
+tolerance_ps=0
