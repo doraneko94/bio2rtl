@@ -32,6 +32,21 @@ impl Sequence {
         }
     }
 
+    fn timing_windows(&self) -> Vec<Value> {
+        let mut windows = Vec::new();
+        let mut previous = ("SAMPLE rising", 2);
+        for &(slot, signal) in self.strobes {
+            windows.push(json!({"from":previous.0,"to":signal,"edge":"assert low",
+                "available_reference_periods":slot-previous.1,"check":"settling and setup including skew"}));
+            windows.push(json!({"from":signal,"to":signal,"edge":"assert low to release high",
+                "available_reference_periods":1,"check":"minimum pulse width after decoder/gate delay spread"}));
+            previous = (signal, slot + 1);
+        }
+        windows.push(json!({"from":previous.0,"edge":"release high to next acquisition","to":"SAMPLE rising",
+            "available_reference_periods":12-previous.1,"check":"counter ripple, comparison or register output to publication setup"}));
+        windows
+    }
+
     fn contract(&self) -> Value {
         json!({"sample_on_rise":2,"period_in_reference_cycles":10,"pulses":self.strobes.iter()
             .map(|(slot,net)|json!({"net":net,"assert_low_at":slot,"release_high_at":slot+1})).collect::<Vec<_>>(),
@@ -196,6 +211,8 @@ fn bind(
     }
     cfg["phase_control"] = json!({"class":class,"required":required,"schedule":seq.contract(),"data_binding":base[seq.binding],
         "initialization":"Power supervisor clears phase, publication and data registers. First acquisition at Q2.",
+        "settling_windows":seq.timing_windows(),
+        "hold_checks":"Check minimum source CLK-to-Q and minimum data-path delay against clock skew and receiving hold; dead slots do not correct a same-edge hold violation.",
         "reference_period_s":null,"maximum_frequency_hz":null,"physical_timing":"UNKNOWN","board":"NOT_TESTED"});
     cfg["required_external_clock_signals"] = json!(required);
     Some(cfg)

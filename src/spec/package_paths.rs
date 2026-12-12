@@ -407,6 +407,11 @@ impl Network {
     }
 }
 pub(super) fn analyze(c: &Value, parts: &[Value]) -> Result<Value> {
+    if let Some(windows) = c["phase_control"]["settling_windows"].as_array() {
+        return Ok(json!({"status":"UNKNOWN","settling_windows":windows,
+            "reason":"3.3 V board-level min/max delays, reset recovery, loading, clock skew and source period bounds are unqualified.",
+            "guaranteed_sample_rate_hz":null}));
+    }
     let mut network = Network::default();
     if let Some(wires) = c["external_wiring"].as_array() {
         let clk = c["external_sample_clock"]

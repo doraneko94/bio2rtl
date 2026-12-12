@@ -30,6 +30,20 @@ def mutations(path,cfg,solver,work):
     def omit(c):
         c['devices'].pop(DECADE)
         c['chip_count']-=1
+    def overlapping(c):
+        row=next(r['pins'] for r in c['assignments'] if r['device']==NAND)
+        row.update({'12':'phase_first','13':'phase_first'})
+    def second_pulse(c):
+        # Decode another valid count. The spare Schmitt gate inverts Q7; a
+        # fourth actual logic package combines both active-low windows.
+        dec=next(r['pins'] for r in c['assignments'] if r['device']==DECADE)
+        dec['6']='extra_slot'
+        gate=next(r['pins'] for r in c['assignments'] if r['device']==NAND)
+        gate.update({'8':'tick5_n','12':'extra_slot','13':'extra_slot','11':'tick7_n'})
+        wires={str(i):'GND' for i in range(1,15)}
+        wires.update({'14':'3V3','1':'tick5_n','2':'tick7_n','3':'STROBE_n','6':'NC','8':'NC','11':'NC'})
+        c['devices'][AND]=1;c['chip_count']+=1
+        c['assignments'].append(dict(unit=AND+'#1',device=AND,pins=wires))
     def feedback(c):
         next(v for v in c['external_components'] if 'ohms' in v)['from']='GND'
     changes={'stuck_phase_reset':pin(DECADE,15,'3V3'), 'omit_phase_ic_from_bom':omit,
@@ -37,7 +51,7 @@ def mutations(path,cfg,solver,work):
              'publish_one_slot_early':swap(DECADE,2,4),'broken_oscillator_feedback':feedback}
     binding=cfg['phase_control']['data_binding']['mode']
     if binding=='sampled_shift_and_store':
-        changes.update(overlapping_save_shift=pin(NAND,12,'phase_first'),
+        changes.update(overlapping_save_shift=overlapping,
                        swap_save_shift=swap(DECADE,10,6),
                        uninitialized_store=pin(AND,2,'3V3'))
     elif binding=='sampled_terminal':
@@ -47,6 +61,8 @@ def mutations(path,cfg,solver,work):
                        wrong_comparison=pin('CD74HC688E',2,'GND'))
     else:
         changes.update(missing_strobe=pin(NAND,9,'GND'), extra_count=pin('SN74HC193N',5,'PHASE_CLK'))
+    if binding=='sampled_requests' and cfg['chip_count']<9:
+        changes['second_physical_count_window']=second_pulse
     for key,change in changes.items():
         d=deepcopy(cfg);change(d)
         try:
@@ -56,7 +72,7 @@ def mutations(path,cfg,solver,work):
             if log.exists():
                 assert 'proof did fail' in log.read_text(),log
                 result[key]='SAT_COUNTEREXAMPLE'
-            else: result[key]='INVALID_NETLIST_OR_PHASE_TRACE'
+            else: result[key]='INVALID_NETLIST_OR_PHASE_TRACE' + (': '+str(error) if error.args else '')
             continue
         raise AssertionError(f'missed {key}')
     return result

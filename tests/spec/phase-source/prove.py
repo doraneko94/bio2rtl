@@ -72,7 +72,8 @@ def partition(cfg):
     local = cfgclass == 'autonomous'
     required = [] if local else ['REF_CLK']
     assert cfg['required_external_clock_signals'] == required
-    assert set(chips) == {POR,NAND,DECADE} | ({AND} if any(r['device']==serial.SHIFT for r in data) else set())
+    assert {POR,NAND,DECADE} <= set(chips) <= {POR,NAND,DECADE,AND}
+    if any(r['device']==serial.SHIFT for r in data): assert AND in chips
     sense = 'REF_CLK'
     if local:
         res, = [c for c in cfg['external_components'] if c.get('ohms')]
@@ -115,7 +116,7 @@ def partition(cfg):
                     p=r['pins']
                     if r['device'] == counters.BANK:
                         assert voltage(p['1'],slot,ready,level)==ready
-                        assert voltage(p['11'],slot,ready,level)==(slot==2)
+                        assert voltage(p['11'],slot,ready,level)==(slot==2), f'publication clock at slot {slot}'
                     elif r['device'] == counters.COUNTER:
                         assert voltage(p['14'],slot,ready,level)==(not ready)
                     elif r['device'] in (SYNC, SHIFT4):
@@ -134,7 +135,8 @@ def partition(cfg):
     boundary=(state,level,clk)
     for half_period in range(40):
         assert not voltage(phase[15],state,True,level)
-        assert [voltage(n,state,True,level) for n in names] == expected(state)
+        actual=[voltage(n,state,True,level) for n in names]
+        assert actual == expected(state), f'slot {state}: {names} actual {actual}, expected {expected(state)}'
         before = clk
         level = clk if local else not level
         clk = voltage(phase[14],state,True,level)
