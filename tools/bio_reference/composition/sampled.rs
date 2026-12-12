@@ -195,7 +195,7 @@ pub(super) fn finish(
         || sampled["mapped_verilog_sha256"] != mapped_hash
         || sampled["status"] != "PASS"
         || sampled["physical_verilog_sha256"] != sha256(&a.physical)?
-        || (sampled["epochs"].is_null() && !reads.contains(&pc))
+        || !budget.regions.contains_key(&pc)
         || edges.get(&wait) != Some(&BTreeSet::from([pc]))
         || !sites
             .get(&wait)
@@ -303,7 +303,7 @@ pub(super) fn finish(
         "external pin contract"
     });
     // A parked core can be part-way through the wait instruction. Keep
-    // retirement offsets relative to the first GPIO instruction cutpoint.
+    // retirement offsets relative to the first instruction cutpoint after the wait.
 
     let mut strobes = Vec::new();
     let mut operands = Vec::new();
@@ -331,8 +331,8 @@ pub(super) fn finish(
             }
         }
     }
-    result["operand_reads"] = json!({"origin":"First GPIO instruction cutpoint after release; ranges describe entry to an instruction when its branch is taken. Acquisition itself is at the common tick.","sites":operands});
-    result["register_write_strobes"] = json!({"origin":"Entry to the proved GPIO instruction cutpoint after release. Branch-specific exit delays, measured in advancing ACLK edges; extrema may overapproximate feasible data paths.","edges":strobes});
+    result["operand_reads"] = json!({"origin":"First instruction cutpoint after release; ranges describe entry to an instruction when its branch is taken. Acquisition itself is at the common tick.","sites":operands});
+    result["register_write_strobes"] = json!({"origin":"Entry to the first instruction cutpoint after release. Branch-specific exit delays, measured in advancing ACLK edges; extrema may overapproximate feasible data paths.","edges":strobes});
     fs::write(
         a.output.join("result.json"),
         serde_json::to_vec_pretty(&result)?,

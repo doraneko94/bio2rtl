@@ -1,4 +1,5 @@
 """Rebuild the four independent images and their expected post-transfer banks."""
+import argparse
 import hashlib
 import json
 from pathlib import Path
@@ -40,14 +41,15 @@ def reference(name, inputs):
     return banks
 
 
-def main(upstream, out):
+def main(upstream, out, supplemental):
     sw = upstream.resolve() / "sw"
     sys.path.insert(0, str(sw))
     from bio_errata_check import scan_linked_code
     patcher = module("patcher", sw / "clang2rustasm.py")
     inputs = [0, 3, 2, 1, 1, 0, 3, 3, 2, 0, 2, 3, 0, 1, 0, 2] * 2
     manifest = {}
-    for source in sorted(here.glob("*.S")):
+    sources = here / "feedback" if supplemental else here
+    for source in sorted(sources.glob("*.S")):
         folder = out / source.stem
         folder.mkdir(parents=True, exist_ok=True)
         image = assemble(folder, source.read_text())
@@ -58,10 +60,19 @@ def main(upstream, out):
         if remaining:
             raise ValueError(remaining)
         manifest[source.stem] = dict(bytes=len(image), sha256=hashlib.sha256(image).hexdigest(),
-                                     patched=len(issues), linked_findings=remaining,
-                                     banks=reference(source.stem, inputs))
-    (out / "vectors.json").write_text(json.dumps(dict(inputs=inputs, programs=manifest), indent=2) + "\n")
+                                     patched=len(issues), linked_findings=remaining)
+        if not supplemental:
+            manifest[source.stem]["banks"] = reference(source.stem, inputs)
+    if supplemental:
+        (out / "linked.json").write_text(json.dumps(manifest, indent=2) + "\n")
+    else:
+        (out / "vectors.json").write_text(json.dumps(dict(inputs=inputs, programs=manifest), indent=2) + "\n")
 
 
 if __name__ == "__main__":
-    main(Path(sys.argv[1]), Path(sys.argv[2]))
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("upstream", type=Path)
+    parser.add_argument("out", type=Path)
+    parser.add_argument("--supplemental", action="store_true")
+    args = parser.parse_args()
+    main(args.upstream, args.out, args.supplemental)

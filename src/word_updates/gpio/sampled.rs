@@ -178,7 +178,7 @@ pub(crate) fn io_sequence(dis: &crate::disassembly::Disassembly) -> Option<Value
         }
     }
     Some(
-        json!({"origin":"Each wait successor starts a new frozen GPIO snapshot. Follow successors for branch conditions and pad staging writes. Retired indices count instructions. Only the strict composition checker establishes ACLK bounds.",
+        json!({"origin":"With input and output snap enabled for this core, each wait successor starts a transfer on the new frozen input. Follow successors for branch conditions and pad staging writes. Retired indices count instructions. Only the strict composition checker establishes ACLK bounds.",
         "entry_pcs":p.reads,"quantum_wait_pcs":p.barriers,"pad_publication":"Both previous staging banks publish on the next output snap. The physical input includes externally resolved pad feedback. No progress assumption on a repeated epoch.",
         "initial_entries":starts,"read_pc":(starts.len()==1 && sites.contains(&first)).then_some(first),"operand_read_pcs":sites,"events":events}),
     )
@@ -279,7 +279,7 @@ pub(super) fn transfer_at_reads(
         return Err("UNSUPPORTED: independent retired reads require separate transfers".into());
     }
     super::epochs::boundaries(&mut p)?;
-    if !multi && !p.reads.is_subset(&read_pcs) {
+    if !single_tick && !p.reads.is_subset(&read_pcs) {
         return Err("UNSUPPORTED: expected a GPIO operand at the sampled entry".into());
     }
     let boot_order = p.sorted(0)?;

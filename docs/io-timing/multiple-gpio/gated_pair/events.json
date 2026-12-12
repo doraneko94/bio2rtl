@@ -1,0 +1,201 @@
+{
+  "entry_pcs": [
+    24
+  ],
+  "events": [
+    {
+      "destination_register": 7,
+      "entry_pc": 24,
+      "implicit_wait": false,
+      "instruction": "18:\t0013c393          \txori\tx7,x7,1",
+      "max_retired_index": 0,
+      "min_retired_index": 0,
+      "pad_bank_write": null,
+      "pc": 24,
+      "reads_snapped_input": false,
+      "successors": [
+        28
+      ],
+      "wait_write": false
+    },
+    {
+      "destination_register": null,
+      "entry_pc": 24,
+      "implicit_wait": false,
+      "instruction": "1c:\tfe038ce3          \tbeq\tx7,x0,14 <cycle>",
+      "max_retired_index": 1,
+      "min_retired_index": 1,
+      "pad_bank_write": null,
+      "pc": 28,
+      "reads_snapped_input": false,
+      "successors": [
+        20,
+        32
+      ],
+      "wait_write": false
+    },
+    {
+      "destination_register": 5,
+      "entry_pc": 24,
+      "implicit_wait": false,
+      "instruction": "20:\t000a8293          \taddi\tx5,x21,0",
+      "max_retired_index": 2,
+      "min_retired_index": 2,
+      "pad_bank_write": null,
+      "pc": 32,
+      "reads_snapped_input": true,
+      "successors": [
+        36
+      ],
+      "wait_write": false
+    },
+    {
+      "destination_register": 5,
+      "entry_pc": 24,
+      "implicit_wait": false,
+      "instruction": "24:\t0012f293          \tandi\tx5,x5,1",
+      "max_retired_index": 3,
+      "min_retired_index": 3,
+      "pad_bank_write": null,
+      "pc": 36,
+      "reads_snapped_input": false,
+      "successors": [
+        40
+      ],
+      "wait_write": false
+    },
+    {
+      "destination_register": 6,
+      "entry_pc": 24,
+      "implicit_wait": false,
+      "instruction": "28:\t000a8313          \taddi\tx6,x21,0",
+      "max_retired_index": 4,
+      "min_retired_index": 4,
+      "pad_bank_write": null,
+      "pc": 40,
+      "reads_snapped_input": true,
+      "successors": [
+        44
+      ],
+      "wait_write": false
+    },
+    {
+      "destination_register": 6,
+      "entry_pc": 24,
+      "implicit_wait": false,
+      "instruction": "2c:\t00135313          \tsrli\tx6,x6,0x1",
+      "max_retired_index": 5,
+      "min_retired_index": 5,
+      "pad_bank_write": null,
+      "pc": 44,
+      "reads_snapped_input": false,
+      "successors": [
+        48
+      ],
+      "wait_write": false
+    },
+    {
+      "destination_register": 5,
+      "entry_pc": 24,
+      "implicit_wait": false,
+      "instruction": "30:\t0062c2b3          \txor\tx5,x5,x6",
+      "max_retired_index": 6,
+      "min_retired_index": 6,
+      "pad_bank_write": null,
+      "pc": 48,
+      "reads_snapped_input": false,
+      "successors": [
+        52
+      ],
+      "wait_write": false
+    },
+    {
+      "destination_register": 5,
+      "entry_pc": 24,
+      "implicit_wait": false,
+      "instruction": "34:\t0012f293          \tandi\tx5,x5,1",
+      "max_retired_index": 7,
+      "min_retired_index": 7,
+      "pad_bank_write": null,
+      "pc": 52,
+      "reads_snapped_input": false,
+      "successors": [
+        56
+      ],
+      "wait_write": false
+    },
+    {
+      "destination_register": 5,
+      "entry_pc": 24,
+      "implicit_wait": false,
+      "instruction": "38:\t01029293          \tslli\tx5,x5,0x10",
+      "max_retired_index": 8,
+      "min_retired_index": 8,
+      "pad_bank_write": null,
+      "pc": 56,
+      "reads_snapped_input": false,
+      "successors": [
+        60
+      ],
+      "wait_write": false
+    },
+    {
+      "destination_register": 21,
+      "entry_pc": 24,
+      "implicit_wait": false,
+      "instruction": "3c:\t00028a93          \taddi\tx21,x5,0",
+      "max_retired_index": 9,
+      "min_retired_index": 9,
+      "pad_bank_write": "gpio_data_write",
+      "pc": 60,
+      "reads_snapped_input": false,
+      "successors": [
+        64
+      ],
+      "wait_write": false
+    },
+    {
+      "destination_register": null,
+      "entry_pc": 24,
+      "implicit_wait": false,
+      "instruction": "40:\tfc000ae3          \tbeq\tx0,x0,14 <cycle>",
+      "max_retired_index": 10,
+      "min_retired_index": 10,
+      "pad_bank_write": null,
+      "pc": 64,
+      "reads_snapped_input": false,
+      "successors": [
+        20
+      ],
+      "wait_write": false
+    },
+    {
+      "destination_register": 20,
+      "entry_pc": 24,
+      "implicit_wait": false,
+      "instruction": "14:\t00000a13          \taddi\tx20,x0,0",
+      "max_retired_index": 11,
+      "min_retired_index": 2,
+      "pad_bank_write": null,
+      "pc": 20,
+      "reads_snapped_input": false,
+      "successors": [
+        24
+      ],
+      "wait_write": true
+    }
+  ],
+  "initial_entries": [
+    24
+  ],
+  "operand_read_pcs": [
+    32,
+    40
+  ],
+  "origin": "With input and output snap enabled for this core, each wait successor starts a transfer on the new frozen input. Follow successors for branch conditions and pad staging writes. Retired indices count instructions. Only the strict composition checker establishes ACLK bounds.",
+  "pad_publication": "Both previous staging banks publish on the next output snap. The physical input includes externally resolved pad feedback. No progress assumption on a repeated epoch.",
+  "quantum_wait_pcs": [
+    20
+  ],
+  "read_pc": null
+}

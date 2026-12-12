@@ -36,7 +36,13 @@ FPGAの制約は25 MHz。Fmaxは配置配線ツールが見積もった内部ク
 
 追加の `readback` はプルアップ付きのGPIO16に対して、二つの読取りの間にOEを変更する。GPIO17には捕捉していたGPIO16のレベルを出力する。公式APBと生成回路の17,440 ACLKの有限比較、独立の命令モデルと端子のL1〜L3検査が通った。[公式端子とバンクの波形](readback/snapshots.csv) · [証明結果](readback/report.json)
 
+追加の `gated_pair` は解除直後に状態を反転し、1周期おきにGPIOを2回読み、間の周期には1回も読まない。退役照合器が機械語から求めた全読取りPCと各待機区間を検証するため、最初の命令がGPIO読取りであるという制約を外せた。32サンプルの端子比較とL1〜L3が通った。[状態更新と端子の証明](gated_pair/report.json)
+
 同じ `two_epochs` の初期化後の契約でも周期を変えて検査した。今回の退役時間の上界からはQ=40で十分で、Q=39は期限検査が拒否した。到達可能な全経路での最短周期は未確定。[設定別の結果](period-boundary.json)
+
+## ホストの設定順序
+
+`two_epochs`、`open_reply`、`gated_pair` で開始位相とホスト設定順序も変えた。開始前に19 ACLK待つ試験と、停止中に分周器を再起動し37 ACLK後にコアを起動する試験は3本とも有限比較を通過した。コアを先に起動してからスナップを設定すると、`two_epochs` と `gated_pair` の公式BIOはACLK 33124にGPIO16のOEを立てた。同時刻に生成回路の端子は解放されている。この起動順序は標準起動の時間契約の外にある。`open_reply` の同順序での一致は試験波形上の結果である。[最初の相違とAPBの時刻](host-order.json)
 
 ## 再現
 
@@ -55,7 +61,9 @@ for n in paired_flags serial_parity two_epochs open_reply; do
   bash tests/timing/startup/run.sh "$f" 512 "$D/$n" "$D/projection" "$D/observer/observe"
   bash tests/timing/multiple_gpio/board.sh "$f" "$D/$n" "$D/$n/board"
 done
-bash tests/timing/startup/run.sh tests/timing/multiple_gpio/feedback/readback.dis 512 "$D/readback" "$D/projection" "$D/observer/observe"
+for n in gated_pair readback; do
+  bash tests/timing/startup/run.sh "tests/timing/multiple_gpio/feedback/$n.dis" 512 "$D/$n" "$D/projection" "$D/observer/observe"
+done
 python3 tests/timing/multiple_gpio/mutations.py "$D" "$D/negatives" "$BIO2RTL_PROOF_YOSYS"
 ```
 
@@ -68,3 +76,9 @@ python3 tests/timing/multiple_gpio/mutations.py "$D" "$D/negatives" "$BIO2RTL_PR
 ```
 
 `core.sv` のトップは `sampled_loop`。外部端子は `time_ref`、`reset`、`gpio_sample[31:0]`、`data[31:0]`、`oe[31:0]`。ボードではOEに従い端子を駆動または解放し、解決されたレベルを入力へ戻す。[テスト入力・参照値](../../../tests/timing/multiple_gpio/) · [時間等価RTL](open_reply/core.sv) · [TR-1um回路](open_reply/structural.v)
+
+## 既存回路の回帰
+
+Rustは `cargo test --all-features --all-targets --locked` で160件、失敗0件。固定44入力の機能回路グラフと半導体選定結果を再生成して照合した。初期化後の全体証明は一括37件、フィルタの分割証明を合わせて38件。さらに分周器とI²Cのイベント転送2件を条件付きで確認した。12入力のサンプルdeployは12件通過し、既存の組み合わせ回路による厳密時間経路は11件通過した。mixerは同じ120秒の予算でコンパイル中に時間切れとなり、演算器共有を指定した別の時間契約では通過した。[入力別の結果・回路面積・ビットストリームハッシュ](regression.json)
+
+既存44入力の検証は `tests/spec/circuits/architectures.py` の `--prove-with`、続いて `tests/spec/circuits/partition.py` を使用する。TR-1umは `make release-regression` と `cargo run --example compare-mapped -- build/release_regression --executable-listings`、ULX3Sは `bash tools/reproduce_fpga.sh "$D/legacy-fpga"` と `python3 tests/deploy/verify_reproduction.py "$D/legacy-fpga"` を使用する。既存の起動、サイクル、演算器共有の入力と前提条件は各手順に記載した。[起動検証](../startup/README.md) · [演算器共有](../../shared-timing/README.md) · [専門ICの位相回路](../../phase-source/README.md)
