@@ -57,3 +57,7 @@ bio2rtl spec build/new-input/invert.dis -o build/new-input/report
 ```
 
 Generation requires Zig, Python and RISC-V objdump. Normal selection runs offline using the Rust executable. [Rewritten cohort and comparison](semiconductor-selection/repaired/README.md)
+
+## MCU resource and service comparison
+
+The product screen lists the acquired input, assigned peripheral instances, residual CPU work, and timing conditions. The workload model prices hardware-assisted word cuts, DMA mailbox service and target byte interrupts separately. [MCU peripheral routes, product sources and reproduction](mcu-resources/README.md)

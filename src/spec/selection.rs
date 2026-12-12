@@ -127,6 +127,13 @@ fn product(r: &Value, req: &Value, d: &Value) -> Value {
     let ram = d["silicon"]["sram_bytes"].as_u64();
     let pins = req["known_gpio_count"].as_u64();
     let mut attempts = Vec::new();
+    let mut partition_bindings = BTreeSet::new();
+    let reference = rows(&a["configurations"])
+        .find(|c| {
+            c["devices"].get(part).is_some()
+                && c["internal_cpu_model"]["estimated_period_cycles"].is_number()
+        })
+        .map(|c| &c["internal_cpu_model"]);
     for entry in rows(&r["placements"]["microcontrollers"]) {
         let i = entry["configuration"].as_u64().unwrap() as usize;
         let c = &a["configurations"][i];
@@ -174,8 +181,50 @@ fn product(r: &Value, req: &Value, d: &Value) -> Value {
             && (rate.is_some() && c["assessment"]["throughput_screen_eligible"] == true
                 || r["functions"]["model"] == "Recovered digital event relation"
                     && rows(&c["assignments"]).next().is_some());
-        attempts.push(json!({"configuration_index":i,"method":c["implementation"].as_str().unwrap_or("Allocated peripheral channels"),"conditional":acceptable,
-            "reason":reason.unwrap_or(if acceptable {"Assigned channels or scheduled update equations under the listed operating conditions"}else{"Service rate or sampling boundary is unresolved"}),
+        if c["partition_mode"].is_string()
+            && !partition_bindings.insert((c["devices"].to_string(), c["assignments"].to_string()))
+        {
+            continue;
+        }
+        let priced = &c["partition_estimate"];
+        let autonomous = c["cpu_interventions_after_start"] == 0
+            || rows(&c["assignments"]).next().is_some()
+                && rows(&c["assignments"]).all(|v| v["cpu_interventions_after_start"] == 0);
+        let execution = if !c["partition_mode"].is_null() {
+            "PERIPHERAL_AND_CPU"
+        } else if autonomous
+            && c["assessment"]["initialized_output_coverage"] == true
+            && c["assessment"]["resources_assigned"] == true
+        {
+            "PERIPHERAL_ONLY"
+        } else if model["estimated_period_cycles"].is_number() {
+            "CPU_DATAPATH"
+        } else {
+            "UNEVALUATED"
+        };
+        let method = c["implementation"]
+            .as_str()
+            .unwrap_or("Allocated peripheral channels");
+        let method = c["partition_mode"]
+            .as_str()
+            .map_or_else(|| method.to_string(), |mode| format!("{method} ({mode})"));
+        let source_period = &r["functions"]["evidence"]["sample_contract"]["sample_period_seconds"];
+        let deadline_ok = source_period.is_null()
+            || priced["clock_hz"]
+                .as_u64()
+                .and_then(|hz| super::pico_service::sample_counts(source_period, hz).ok())
+                .zip(priced["estimated_period_cycles"].as_u64())
+                .is_some_and(|((clocks, _), cost)| cost < clocks);
+        let partition_feasible = deadline_ok
+            && priced["worker_memory_fits"] == true
+            && c["assessment"]["resources_assigned"] == true
+            && c["assessment"]["initialized_output_coverage"] == true
+            && c["status"] != "NO MATCH";
+        attempts.push(json!({"configuration_index":i,"execution":execution,"partition_budget":priced,"cpu_only_reference_cycles":reference.map(|m| &m["estimated_period_cycles"]),
+            "cpu_role":match execution {"PERIPHERAL_ONLY"=>"Initialization only under the stated input contract","PERIPHERAL_AND_CPU"=>"Evaluate the residual state and GPIO publication; service each bound hardware call","CPU_DATAPATH"=>"Compute all state transitions and publish the staged GPIO word",_=>"See resource bindings and remaining functions"},
+            "offload":c["work"],"design_candidate":partition_feasible && exact_setting,
+            "cpu_service_fraction_per_hz":priced["estimated_period_cycles"].as_f64().zip(priced["clock_hz"].as_f64()).or_else(||model["estimated_period_cycles"].as_f64().zip(model["clock_hz"].as_f64())).and_then(|(c,h)|(h>0.0).then_some(c/h)),"method":method,"conditional":acceptable,
+            "reason":if partition_feasible && exact_setting {"The bound residual DAG fits the modeled memory and service budget. FIFO stalls, publication timing and startup remain open."}else{reason.unwrap_or(if acceptable {"Assigned channels or scheduled update equations under the listed operating conditions"}else{"Service rate or sampling boundary is unresolved"})},
             "sample_ceiling_hz":rate,"cycles":model["estimated_period_cycles"],"clock_hz":model["clock_hz"],"workspace_bytes":model["workspace_bytes"],
             "word_schedule_peak_temp_bytes":model["live_word_temporary_bytes"],"word_bank_bytes":model["native_word_bank_bytes"],
             "memory_access_costs":model["memory_access_costs"],"external_flash_execution":model["external_flash_execution"],
@@ -215,6 +264,7 @@ fn product(r: &Value, req: &Value, d: &Value) -> Value {
                 "reason":if multi {"Take one snapshot per input bank and publish one masked update per output bank. Validate inter-bank skew, RAM, service deadline and timer grid."}else{"Extend the existing pin mask to the listed pins on one GPIO bank. Validate the wider port access, worker size, service deadline and timer grid."},"sample_ceiling_hz":null}));
         }
     }
+    attempts.extend(rows(&a["mcu_peripheral_plans"][part]).cloned());
     let bus = &d["target_bus"];
     if let Some(features) = r["functions"]["features"].as_object()
         && features.len() == 1
@@ -226,9 +276,40 @@ fn product(r: &Value, req: &Value, d: &Value) -> Value {
             .is_some_and(|bits| bits == 7 && addr < 128)
         && f["evidence"]["register_probes"].is_array()
     {
-        attempts.push(json!({"method":"Hardware I2C target with CPU register service","conditional":false,"design_candidate":true,
-            "byte_service_estimate":d["byte_service"],"unit":bus["unit"],"route":bus["pin_route"],"properties":f["evidence"]["properties"],"source":bus["source"],
+        let mut assigned = BTreeMap::new();
+        for (signal, pad) in [("scl_gpio", "scl_pad"), ("sda_gpio", "sda_pad")] {
+            if let (Some(bit), Some(pin)) = (f["evidence"][signal].as_u64(), bus[pad].as_str()) {
+                assigned.insert(bit, pin);
+            }
+        }
+        let other: BTreeSet<_> = rows(&req["input_pins"])
+            .chain(rows(&req["output_pins"]))
+            .filter_map(Value::as_u64)
+            .filter(|bit| !assigned.contains_key(bit))
+            .collect();
+        let mut occupied = assigned.values().copied().collect::<BTreeSet<_>>();
+        let bus_pins_distinct = assigned.len() == 2 && occupied.len() == 2;
+        let pads = rows(&bus["data_pad_options"])
+            .filter_map(Value::as_str)
+            .filter(|pin| occupied.insert(pin));
+        assigned.extend(other.iter().copied().zip(pads));
+        let all_wired = bus_pins_distinct && other.iter().all(|p| assigned.contains_key(p));
+        attempts.push(json!({"pin_assignment":assigned,"routing_complete_for_observed_pads":all_wired,
+            "interrupts":["target address, RX/TX byte service, STOP, NACK and bus error"],"method":"Hardware I2C target with CPU register service","conditional":false,"design_candidate":true,
+            "execution":"PERIPHERAL_AND_CPU","cpu_role":"Service target byte and address interrupts, implement the register and GPIO response; check START/STOP and error flags.","byte_service_estimate":d["byte_service"],"unit":bus["unit"],"route":bus["pin_route"],"properties":f["evidence"]["properties"],"source":bus["source"],
             "reason":"Programmable 7-bit target address. The CPU must implement selector retention across repeated START, reset values, input reads, output data and direction. Verify ACK/NACK sequence, interrupt latency, clock stretching and pull-ups at the required bus rate."}));
+    }
+    for attempt in &mut attempts {
+        if attempt["execution"].is_null() {
+            attempt["execution"] = "CPU_DATAPATH".into();
+        }
+        if attempt["design_candidate"] == true
+            && (r["functions"]["evidence"]["sample_entry_reachability"]["status"] == "UNKNOWN"
+                || r["clock"]["equivalence"] == "cycle-equivalent"
+                || r["clock"]["equivalence"] == "timing-equivalent")
+        {
+            attempt["open_source_contract"] = json!({"startup":r["source_assessment"]["startup"],"strict_pin_timing":"UNVERIFIED","scope":"Resource design only. Reaching the first sample and the requested pin times require separate checks."});
+        }
     }
     let limits = &d["io_mv"];
     let voltage = r["io_supply_mv"].as_u64().unwrap_or(3300);
@@ -263,7 +344,7 @@ fn product(r: &Value, req: &Value, d: &Value) -> Value {
         "UNDETERMINED"
     };
     json!({"part":part,"specifications":d["silicon"],"gpio_capacity":d["max_gpio"],"gpio_capacity_source":d.get("max_gpio_source").filter(|v|!v.is_null()).unwrap_or(&d["source"]),"input_only_gpio":d["input_only_gpio"],"modeled_port_pins":d["modeled_gpio_port_pins"],
-        "io_mv":limits,"source":d["source"],"ram_bytes":ram,"status":status,"reason":fail,
+        "peripheral_specifications":d["peripheral_profile"],"io_mv":limits,"source":d["source"],"ram_bytes":ram,"status":status,"reason":fail,
         "preferred":if fail.is_none(){best.or(design)}else{None},"attempts":attempts,
         "qualification":"Physical service timing, reset-to-first-operation behavior and electrical performance require separate checks."})
 }

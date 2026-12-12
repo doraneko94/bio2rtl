@@ -2008,3 +2008,5 @@ Regression on the final implementation retained 155 Rust tests, the 29-unit scor
 ## MCU peripheral selection
 
 Four independent programs freeze edge and level counters, periodic output with timestamp capture, a serial mailbox and conditional arithmetic. GNU binutils linked each image, the official linked scanner accepted it and stock bio-sim at Q=512 matched all 160 input samples per image before allocator changes. The baseline is 7118d6d.
+
+The MCU screen now reuses the bound word roots to estimate residual CPU, FIFO and MMIO service. Fixed package routes cover timer capture with DMA, a PIO RX mailbox, and capture concurrent with static PWM. The I²C target comparison covers the routed ATtiny402 and screens the byte-handler body at each example bus rate. Resource and GPIO ownership, shared timer settings and deadline failures have targeted tests. All 158 Rust tests, format and Clippy checks passed. Implementation estimates require validation on hardware. See [MCU peripheral selection](mcu-resources/README.md).

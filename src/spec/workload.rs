@@ -2,7 +2,7 @@
 //! Units are target instructions, narrowed byte lanes on AVR and 32-bit words
 //! on Thumb. SRAM temporaries preserve sharing and simultaneous state updates.
 use super::*;
-use crate::word_updates::gpio::cuts::{Circuits, Net};
+use crate::word_updates::gpio::cuts::{Circuits, Net, Replacement};
 
 struct Machine {
     bits: usize,
@@ -18,7 +18,11 @@ struct Machine {
 impl Machine {
     fn for_device(d: &Value) -> Option<Self> {
         use cpu_paths::Cost;
-        let port = &d["sample_port"];
+        let port = if d["sample_port"].is_object() {
+            &d["sample_port"]
+        } else {
+            &d["peripheral_profile"]
+        };
         let (cost, hz, backend) =
             match (d["resource"]["cpu_core"].as_str(), port["backend"].as_str()) {
                 (Some("cortex-m0plus"), _) => {
@@ -28,7 +32,7 @@ impl Machine {
                     (Cost::M33, d["resource"]["pll_clock_hz"].as_u64()?, "rp_pwm")
                 }
                 (_, Some("stm32_tim3")) => (Cost::Stm32, port["clock_hz"].as_u64()?, "stm32_tim3"),
-                (_, Some("avr_tca")) => {
+                (_, Some("avr_tca" | "avr_porta")) => {
                     let cycles = super::port_service::avr_weight;
                     return Some(Self {
                         bits: 8,
@@ -108,12 +112,13 @@ impl Machine {
 /// In the word kernel, IDs are evaluated in dependency order. Results feeding
 /// a state write survive until the simultaneous commit. Source values live in
 /// the input snapshot, literal pool and old state bank accounted for separately.
-fn live_workspace(c: &Circuits) -> Option<usize> {
-    let ids = c.needed(&BTreeMap::new());
+fn live_workspace(c: &Circuits, cuts: &BTreeMap<usize, Replacement>) -> Option<usize> {
+    let ids = c.needed(cuts);
+    let inputs = |n: usize| cuts.get(&n).map_or(&c.nets[&n].inputs, |r| &r.sources);
     let temporary = |n: usize| !matches!(c.nets[&n].op, "previous" | "sample" | "literal");
     let mut uses = BTreeMap::<usize, usize>::new();
     for &id in &ids {
-        for &input in &c.nets[&id].inputs {
+        for &input in inputs(id) {
             if input >= id {
                 return None;
             }
@@ -129,7 +134,7 @@ fn live_workspace(c: &Circuits) -> Option<usize> {
             live += 1;
             peak = peak.max(live);
         }
-        for &input in &c.nets[&id].inputs {
+        for &input in inputs(id) {
             let count = uses.get_mut(&input)?;
             *count -= 1;
             if *count == 0 && temporary(input) {
@@ -149,23 +154,57 @@ pub(super) fn byte_service(d: &Value) -> Value {
     let body = m.memory(4, 3) + 8 * m.alu + 3 * m.branch;
     json!({"clock_hz":m.hz,"body_cycles":body,"assumptions":"One interrupt per address/data byte. Four status, byte or state loads; three stores; eight ALU operations; three branches. ISR entry, exit, START/STOP, arbitration and preemption are extra.",
           "scenarios":([100_000u64,400_000]).map(|hz|json!({"scl_hz":hz,"byte_period_ns":9_000_000_000u64/hz,
-             "cycles_per_nine_clocks":9*m.hz/hz,"body_load_fraction":body as f64*hz as f64/(9*m.hz) as f64,
+             "cycles_per_nine_clocks":9*m.hz/hz,"body_fits_byte_interval":(body as u64)*hz <= 9*m.hz,"cycles_left_for_unpriced_work":(9*m.hz/hz).checked_sub(body as u64),"body_load_fraction":body as f64*hz as f64/(9*m.hz) as f64,
              "byte_interrupts_per_second":hz as f64/9.0})),
           "scope":"Offered traffic examples. A target may have to ACK or fill its data register before the end of a byte. Interrupt entry, stretch tolerance and pad timings remain open."})
 }
 
 pub(super) fn estimate(g: &FunctionGraph, d: &Value, pins: &BTreeMap<usize, usize>) -> Value {
-    match scheduled(g, d, pins) {
+    match scheduled(g, d, pins, &BTreeMap::new(), &[]) {
         Ok(v) => v,
         Err(reason) => {
             json!({"evidence":"UNEVALUATED","reason":reason,"guaranteed_sample_hz":null})
         }
     }
 }
+/// Keep the same GPIO mapping, CPU lowering and previous-sample publication.
+pub(super) fn dma_sample_budget(d: &Value, base: &Value) -> Option<Value> {
+    let m = Machine::for_device(d)?;
+    let total = base["estimated_period_cycles"].as_u64()?;
+    let removed = base["cycles"]["timer_poll_clear_and_rearm"].as_u64()? + m.memory(1, 0) as u64;
+    // Two completion polls, a mailbox read, write-one acknowledge and retrigger
+    // a one-word transfer to the same aligned, non-incrementing SRAM address.
+    let added = (m.memory(3, 2) + 3 * m.branch + 3 * m.alu) as u64;
+    let cycles = total.checked_sub(removed)? + added;
+    let hz = m.hz;
+    let bytes = base["worker_ram_reservation_bytes"].as_u64()? + 4 + 4 * added;
+    Some(
+        json!({"cpu_only_cycles":total,"service_cycles":cycles,"clock_hz":hz,"removed_cycles":removed,"added_cycles":added,
+        "modeled_cpu_ceiling_hz":hz/cycles,"cpu_service_fraction_per_hz":cycles as f64/hz as f64,
+        "ram_reservation_bytes":bytes,"memory_fits":bytes < d["silicon"]["sram_bytes"].as_u64()?,
+        "scope":"Same target, GPIO wiring and state kernel. Single outstanding DMA word, two completion polls, SRAM fetch. Additional waiting, bus arbitration and pad latency unmeasured. Busy polling may occupy the entire core."}),
+    )
+}
+
+pub(super) fn partition(
+    g: &FunctionGraph,
+    d: &Value,
+    pins: &BTreeMap<usize, usize>,
+    cuts: &BTreeMap<usize, Replacement>,
+    calls: &[Value],
+) -> Option<Value> {
+    if cuts.is_empty() || cuts.len() != calls.len() {
+        return None;
+    }
+    scheduled(g, d, pins, cuts, calls).ok()
+}
+
 fn scheduled(
     g: &FunctionGraph,
     d: &Value,
     pins: &BTreeMap<usize, usize>,
+    cuts: &BTreeMap<usize, Replacement>,
+    calls: &[Value],
 ) -> std::result::Result<Value, &'static str> {
     let m = Machine::for_device(d).ok_or("Unknown execution or timer model")?;
     let k = g
@@ -180,7 +219,8 @@ fn scheduled(
     let (mut compute, mut memory) = (0, 0);
     let scratch;
     let lowering;
-    if let Some(nodes) = k.decisions {
+    let mut service = 0usize;
+    if let Some(nodes) = k.decisions.filter(|_| cuts.is_empty()) {
         // Evaluate each shared BDD decision once. Read condition and the chosen
         // child, spill its bit, then gather the next-state bits into the old bank.
         lowering = "shared Boolean decisions";
@@ -195,11 +235,32 @@ fn scheduled(
         scratch = nodes + k.packed_state_words * 8;
     } else {
         lowering = "shared word DAG";
-        let ids = circuits.needed(&BTreeMap::new());
+        let ids = circuits.needed(cuts);
         // Allocate four bytes per net. Read operands before overwriting the state bank.
         scratch = 4 * ids.len() + 4 * circuits.storage.len();
         for id in ids {
             let n = &circuits.nets[&id];
+            if let Some(cut) = cuts.get(&id) {
+                let call = calls
+                    .iter()
+                    .find(|c| c["root"].as_u64() == Some(id as u64))
+                    .ok_or("Unbound accelerator root")?;
+                // Read controls/operands from slots, pack a request, spill the returned word.
+                memory += m.memory(cut.sources.len(), 1);
+                service += (2 * cut.sources.len() + 3) * m.alu;
+                let payload = |key: &str| call[key].as_u64().unwrap_or(0) as usize;
+                let tx = payload("tx_words");
+                let rx = payload("rx_words");
+                service += m.memory(rx + payload("mmio_reads"), tx + payload("mmio_writes"));
+                // One ready check per FIFO access; charge all no-stall worker clocks
+                // serially at clk_sys (SM divider 1). Preemption/backpressure remain open.
+                service += (tx + rx) * (m.memory(1, 0) + m.branch);
+                service += call["pio_cycles_without_fifo_stalls"][1]
+                    .as_u64()
+                    .unwrap_or(0) as usize;
+                *operations.entry("accelerator_call").or_default() += 1;
+                continue;
+            }
             let shift = n
                 .inputs
                 .get(1)
@@ -255,7 +316,7 @@ fn scheduled(
         "stm32_tim3" => m.memory(1 + m.lanes(32), 2) + 5 * m.alu,      // IDR, BSRR, MODER
         _ => m.memory(2 + m.lanes(32), 1) + 3 * m.alu, // SIO IN, OUT latch, masked XOR
     };
-    let total = compute + memory + wiring + polling + gpio;
+    let total = compute + memory + wiring + polling + gpio + service;
     // Every modeled instruction takes at least one cycle and at most four
     // bytes. This is a conservative reservation for the worker, not a linked image.
     let worker_bytes = total * 4;
@@ -289,12 +350,12 @@ fn scheduled(
         "source":d["source"],"estimated_sample_ceiling_hz":hz / total as u64,
         "scope":"Alternate CPU and timer clock with the same service schedule and memory wait assumptions. Recompute the integer timer reload for each requested rate; pad timing remains open."}));
     Ok(
-        json!({"alternate_clock_scenario":alternate,"live_word_temporary_bytes":live_workspace(circuits),"native_word_bank_bytes":4*circuits.storage.len(),
+        json!({"alternate_clock_scenario":alternate,"live_word_temporary_bytes":live_workspace(circuits, cuts),"native_word_bank_bytes":4*circuits.storage.len(),
         "memory_access_costs":{"read":m.read,"write":m.write,"alu":m.alu,"branch":m.branch,"operand_state_temporary_cycles":memory},
         "external_flash_execution":(m.backend=="rp_pwm").then(||json!({"code_reservation_in_external_flash_bytes":worker_bytes,
             "data_reservation_bytes":scratch,"sample_ceiling_hz":null,"scope":"Alternative XIP fetch. Requires compatible boot storage; cache misses and contention have not been costed."})),
         "evidence":"OPERATION_ESTIMATE","instruction_fetch_scenario":fetch,"source":d["source"],"lowering":lowering,"operations":operations,"native_bits":m.bits,"workspace_bytes":scratch,"worker_code_reservation_bytes":worker_bytes,"worker_ram_reservation_bytes":ram_reservation,"worker_memory_fits":memory_fit,"memory_scope":"Excludes startup, stack and interrupts. RP executes the worker in SRAM and requires external boot storage.","clock_hz":m.hz,
-        "cycles":{"operators_and_masks":compute,"operand_state_and_temporary_access":memory,"pin_mapping":wiring,"gpio_and_publication":gpio,"timer_poll_clear_and_rearm":polling},
+        "cycles":{"operators_and_masks":compute,"operand_state_and_temporary_access":memory,"pin_mapping":wiring,"gpio_and_publication":gpio,"timer_poll_clear_and_rearm":polling,"accelerator_service":service},
         "estimated_period_cycles":total,"maximum_estimated_sampling_hz":memory_fit.then_some(m.hz/(total as u64)),"counts_range":[2,m.max_counts],"divider_range":[1,m.max_div],
         "conditions":"Straight-line SRAM-slot schedule. Each shared net is computed once; the prior sample is published first. Includes one missed poll, flag acknowledge and loop return. Dedicated core, interrupts disabled, no competing masters, modeled single-access waits only. Instruction scheduling, flag loss, clock phase, initial reachability and pad delays require separate checks.",
         "guaranteed_sample_hz":null,"measured_sample_hz":null}),

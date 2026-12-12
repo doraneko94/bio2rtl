@@ -604,6 +604,18 @@ pub(super) fn write(dir: &Path, mut r: Value, inline: Option<&Path>) -> Result<S
             .map(|m| format!("{} ({})", label(&m["part"]), label(&m["status"])))
             .collect::<Vec<_>>();
         lines.extend(mcus.chunks(2).map(|chunk| chunk.join(" · ")));
+        for m in rows(&screen["microcontrollers"]).filter(|m| m["status"] != "INSUFFICIENT") {
+            if let Some(route) = rows(&m["attempts"]).find(|a| {
+                a["execution"] == "PERIPHERAL_AND_CPU"
+                    && (a["conditional"] == true || a["design_candidate"] == true)
+            }) {
+                lines.push(format!(
+                    "{} · {} · conditional peripheral/CPU design",
+                    label(&m["part"]),
+                    label(&route["method"])
+                ));
+            }
+        }
         if r["functions"]["evidence"]["snapped_io_schedule"].is_object() {
             lines.push("Conditional snapped I/O: acquire at T - 2 ACLK; publish DATA and OE at the following snap.".into());
         }
@@ -854,6 +866,26 @@ pub(super) fn write(dir: &Path, mut r: Value, inline: Option<&Path>) -> Result<S
                     live,
                     reserved,
                     label(&a["worker_code_reservation_bytes"])
+                )?;
+            }
+            if a["execution"] == "PERIPHERAL_AND_CPU"
+                && (a["design_candidate"] == true || a["conditional"] == true)
+                && m["status"] != "INSUFFICIENT"
+            {
+                let cost = a["budget"]["service_cycles"]
+                    .as_u64()
+                    .or_else(|| a["partition_budget"]["estimated_period_cycles"].as_u64());
+                write!(
+                    html,
+                    "<details><summary>{} · {}</summary><p>{}. {}</p><p>{}</p><pre>{}</pre></details>",
+                    esc(&label(&m["part"])),
+                    esc(&label(&a["method"])),
+                    esc(&label(&a["cpu_role"])),
+                    esc(&label(&a["reason"])),
+                    cost.map_or("CPU service cost unmeasured".to_string(), |n| format!(
+                        "Estimated CPU service: {n} clocks per sample"
+                    )),
+                    data(a)
                 )?;
             }
             let byte = &a["byte_service_estimate"];

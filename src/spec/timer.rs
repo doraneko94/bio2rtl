@@ -5,7 +5,13 @@ pub(super) const MODEL_CLOCK_HZ: u64 = 1_000_000;
 pub(super) fn assign(g: &FunctionGraph, clock: &Value, d: &Value) -> Value {
     model(g, clock, d, &d["pwm_timer"], &BTreeSet::new())
 }
-fn model(g: &FunctionGraph, clock: &Value, d: &Value, t: &Value, skip: &BTreeSet<String>) -> Value {
+pub(super) fn model(
+    g: &FunctionGraph,
+    clock: &Value,
+    d: &Value,
+    t: &Value,
+    skip: &BTreeSet<String>,
+) -> Value {
     let pins = t["pins"].as_array().unwrap();
     let (b, q) = (
         clock["bio_clock_hz"].as_u64(),

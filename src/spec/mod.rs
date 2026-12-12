@@ -18,6 +18,7 @@ mod groups;
 mod hierarchical;
 mod host_clock;
 mod logic_sites;
+mod mcu_resources;
 mod multicore;
 mod package_paths;
 mod partition;

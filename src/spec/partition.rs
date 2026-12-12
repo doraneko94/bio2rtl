@@ -352,6 +352,15 @@ fn configuration(
             .filter(|id| !c.nets[id].inputs.is_empty() && !b.calls.contains_key(id))
             .collect::<Vec<_>>()
     );
+    let pins =
+        serde_json::from_value(setup["assignments"][0]["gpio_bio_to_package"].clone()).ok()?;
+    setup["partition_estimate"] = json!(super::workload::partition(
+        g,
+        d,
+        &pins,
+        &b.calls,
+        &b.hardware
+    ));
     setup["assignments"].as_array_mut()?.extend(b.hardware);
     setup["work"] = json!({"unpartitioned_word_operators":operations(&all),"residual_word_operators":residual,"peripheral_calls":b.calls.len(),"software_guard_and_packing_cost":"Additional, compiler dependent","logical_sample_coverage":"All retained pad data, direction and feedback"});
     Some((setup, kernel, b.preamble, b.init))

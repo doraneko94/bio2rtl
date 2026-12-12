@@ -49,9 +49,27 @@ fn standalone_spec_accepts_machine_only_and_never_invokes_a_tool_on_path() {
     assert!(
         String::from_utf8(target.stdout)
             .unwrap()
-            .contains("MCU products (conditional / design candidates): 0/4")
+            .contains("MCU products (conditional / design candidates): 0/5")
     );
     let i2c: Value = serde_json::from_slice(&fs::read(root.join("report.json")).unwrap()).unwrap();
+    let tiny = i2c["semiconductor_selection"]["microcontrollers"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .find(|m| m["part"] == "ATtiny402")
+        .unwrap();
+    let bus = tiny["attempts"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .find(|a| a["unit"] == "TWI0")
+        .unwrap();
+    assert_eq!(tiny["status"], "DESIGN_CANDIDATE");
+    assert_eq!(bus["routing_complete_for_observed_pads"], true);
+    assert_eq!(
+        bus["byte_service_estimate"]["scenarios"][1]["body_fits_byte_interval"],
+        false
+    );
     let pads = i2c["allocation"]["event_pad_interface"]["pads"]
         .as_array()
         .unwrap();

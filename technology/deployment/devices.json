@@ -9,6 +9,34 @@
   },
   {
     "part": "ATtiny402",
+    "target_bus": {"protocol": "i2c_target", "address_bits": 7, "unit": "TWI0", "sda_pad": "PA1", "scl_pad": "PA2",
+      "data_pad_options": ["PA3", "PA6", "PA7"],
+      "pin_route": "PA1 SDA (4), PA2 SCL (5)", "source": "https://ww1.microchip.com/downloads/en/DeviceDoc/ATtiny202-204-402-404-406-DataSheet-DS40002318A.pdf"},
+    "peripheral_profile": {
+      "edge_capture": {"timer": "TCB0", "source_pin": "PA1", "route": "EVSYS.ASYNCCH0=PORTA_PIN1, ASYNCUSER0=ASYNCCH0", "bits": 16, "period_timer": "TCA0", "mode": "CAPTEI=1, input capture on event (CAPT); select active edge; read CCMP, clear CAPT before overwrite"},
+      "package": "SOIC8",
+      "dma_channels": 0,
+      "tca": 1,
+      "tcb": 1,
+      "tcb_bits": 16,
+      "twi": 1,
+      "spi": 1,
+      "usart": 1,
+      "backend": "avr_porta",
+      "available_pa": [
+        1,
+        2,
+        3,
+        6,
+        7
+      ],
+      "clock_hz": 1000000,
+      "clock_setup": "16 MHz internal oscillator divided by 16; keep PA0/UPDI reserved",
+      "period_counts_max": 65536,
+      "source": [
+        "https://ww1.microchip.com/downloads/en/DeviceDoc/ATtiny202-204-402-404-406-DataSheet-DS40002318A.pdf"
+      ]
+    },
     "silicon": {"cores": 1, "architecture": "AVRxt", "sram_bytes": 256, "internal_flash_bytes": 4096},
     "class": "MCU",
     "max_gpio": 6,
@@ -36,7 +64,26 @@
   },
   {
     "part": "RP2040",
-    "target_bus": {"protocol": "i2c_target", "address_bits": 7, "unit": "I2C0", "pin_route": "GP0 (SDA), GP1 (SCL)", "source": "https://datasheets.raspberrypi.com/rp2040/rp2040-datasheet.pdf"},
+    "peripheral_profile": {
+      "package": "QFN56",
+      "dma_channels": 12,
+      "dma_request": "DREQ_PIO0_RX0",
+      "dma_endpoint": "PIO0.RXF0",
+      "dreq_number": 4,
+      "fifo_words_per_direction": 4,
+      "pwm_slices": 8,
+      "routed_pwm_pairs": 8,
+      "i2c_units": 2,
+      "spi_units": 2,
+      "uart_units": 2,
+      "source": [
+        "https://datasheets.raspberrypi.com/rp2040/rp2040-datasheet.pdf",
+        "https://www.raspberrypi.com/documentation/pico-sdk/hardware.html"
+      ]
+    },
+    "target_bus": {"protocol": "i2c_target", "address_bits": 7, "unit": "I2C0", "sda_pad": "GP0", "scl_pad": "GP1",
+      "data_pad_options": ["GP2", "GP3", "GP4", "GP5", "GP6", "GP7", "GP8", "GP9", "GP10", "GP11", "GP12", "GP13", "GP14", "GP15", "GP16", "GP17", "GP18", "GP19", "GP20", "GP21", "GP22", "GP23", "GP24", "GP25", "GP26", "GP27", "GP28", "GP29"],
+      "pin_route": "GP0 (SDA), GP1 (SCL)", "source": "https://datasheets.raspberrypi.com/rp2040/rp2040-datasheet.pdf"},
     "silicon": {"cores": 2, "architecture": "Cortex-M0+", "sram_bytes": 270336, "internal_flash_bytes": 0},
     "alternate_service_clock": {"hz": 60000000, "setting": "120 MHz PLL system clock divided by two; PWM from clk_sys"},
     "package_gpio_scope": "QFN-56 user IO bank starts at GP0. max_gpio excludes dedicated QSPI, crystal and supply pins. Alternate functions share pads.",
@@ -85,7 +132,26 @@
   },
   {
     "part": "RP2350A",
-    "target_bus": {"protocol": "i2c_target", "address_bits": 7, "unit": "I2C0", "pin_route": "GP0 (SDA), GP1 (SCL)", "source": "https://datasheets.raspberrypi.com/rp2350/rp2350-datasheet.pdf"},
+    "peripheral_profile": {
+      "package": "QFN60",
+      "dma_channels": 16,
+      "dma_request": "DREQ_PIO0_RX0",
+      "dma_endpoint": "PIO0.RXF0",
+      "dreq_number": 4,
+      "fifo_words_per_direction": 4,
+      "pwm_slices": 12,
+      "routed_pwm_pairs": 8,
+      "i2c_units": 2,
+      "spi_units": 2,
+      "uart_units": 2,
+      "source": [
+        "https://datasheets.raspberrypi.com/rp2350/rp2350-datasheet.pdf",
+        "https://www.raspberrypi.com/documentation/pico-sdk/hardware.html"
+      ]
+    },
+    "target_bus": {"protocol": "i2c_target", "address_bits": 7, "unit": "I2C0", "sda_pad": "GP0", "scl_pad": "GP1",
+      "data_pad_options": ["GP2", "GP3", "GP4", "GP5", "GP6", "GP7", "GP8", "GP9", "GP10", "GP11", "GP12", "GP13", "GP14", "GP15", "GP16", "GP17", "GP18", "GP19", "GP20", "GP21", "GP22", "GP23", "GP24", "GP25", "GP26", "GP27", "GP28", "GP29"],
+      "pin_route": "GP0 (SDA), GP1 (SCL)", "source": "https://datasheets.raspberrypi.com/rp2350/rp2350-datasheet.pdf"},
     "silicon": {"cores": 2, "architecture": "Cortex-M33 or Hazard3", "sram_bytes": 532480, "internal_flash_bytes": 0},
     "alternate_service_clock": {"hz": 60000000, "setting": "120 MHz PLL system clock divided by two; PWM from clk_sys"},
     "package_gpio_scope": "QFN-60 user IO bank starts at GP0. max_gpio excludes dedicated QSPI, crystal and supply pins. Alternate functions share pads.",
@@ -742,10 +808,30 @@
   },
   {
     "part": "AVR32DA28",
+    "peripheral_profile": {
+      "edge_capture": {"timer": "TCB0", "source_pin": "PA0", "route": "EVSYS.CHANNEL0=PORTA_PIN0, USERTCB0CAPT=CHANNEL0", "bits": 16, "period_timer": "TCA0", "mode": "CAPTEI=1, input capture on event (CAPT); select active edge; read CCMP, clear CAPT before overwrite"},
+      "package": "SOIC28",
+      "dma_channels": 0,
+      "tca": 1,
+      "tcb": 3,
+      "tcb_bits": 16,
+      "tcd": 1,
+      "evsys_channels": 8,
+      "ccl_luts": 4,
+      "twi": 1,
+      "spi": 2,
+      "usart": 3,
+      "source": [
+        "https://ww1.microchip.com/downloads/aemDocuments/documents/MCU08/ProductDocuments/DataSheets/AVR32DA28-32-48-Data-Sheet-DS40002228.pdf#page=3",
+        "https://onlinedocs.microchip.com/oxy/GUID-16F5E27A-59F0-45F6-A80B-11D134E7327C-en-US-16/GUID-A7F733C9-DB47-4648-90B3-75618ED282E0.html"
+      ]
+    },
     "max_gpio": 23,
     "max_gpio_source": "https://ww1.microchip.com/downloads/aemDocuments/documents/MCU08/ProductDocuments/DataSheets/AVR32DA28-32-48-Data-Sheet-DS40002228.pdf#page=3",
     "input_only_gpio": ["PF6/RESET"],
-    "target_bus": {"protocol": "i2c_target", "address_bits": 7, "unit": "TWI0", "pin_route": "PA2 (SDA), PA3 (SCL)", "source": "https://www.microchip.com/en-us/product/AVR32DA28"},
+    "target_bus": {"protocol": "i2c_target", "address_bits": 7, "unit": "TWI0", "sda_pad": "PA2", "scl_pad": "PA3",
+      "data_pad_options": ["PA0", "PA1", "PA4", "PA5", "PA6", "PA7"],
+      "pin_route": "PA2 (SDA), PA3 (SCL)", "source": "https://www.microchip.com/en-us/product/AVR32DA28"},
     "logic_sites": {
       "package":"SOIC28", "replicate_package":false,
       "sites":[{"name":"CCL LUT0","inputs":[22,23,24],"output":25},{"name":"CCL LUT1","inputs":[2,3,4],"output":5}],
@@ -826,9 +912,44 @@
   },
   {
     "part": "STM32G031K8",
+    "peripheral_profile": {
+      "edge_capture": {"timer": "TIM2", "source_pin": "PA0", "route": "AF2 TIM2_CH1; direct TI1, DIV1, CC1E=1", "bits": 32, "period_timer": "TIM3", "mode": "Free running input capture; select CC1P, read CCR1 and check CC1OF"},
+      "package": "LQFP32",
+      "dma_channels": 5,
+      "dma_request": "TIM2_CH2",
+      "dma_endpoint": "TIM2.CCR2",
+      "timer_channels": {
+        "TIM2": 4,
+        "TIM3": 4
+      },
+      "counter_capture": {
+        "timer": "TIM2",
+        "bits": 32,
+        "count_pin": "PA0",
+        "capture_pin": "PA1",
+        "af": 2,
+        "clear_pin": "PA2",
+        "publication_pins": [
+          "PB0",
+          "PB1",
+          "PB2",
+          "PB3",
+          "PB4",
+          "PB5",
+          "PB6",
+          "PB7"
+        ]
+      },
+      "source": [
+        "https://www.st.com/resource/en/datasheet/stm32g031k8.pdf",
+        "https://www.st.com/resource/en/reference_manual/rm0444-stm32g0x1-advanced-armbased-32bit-mcus-stmicroelectronics.pdf"
+      ]
+    },
     "max_gpio": 29,
     "max_gpio_source": "https://www.st.com/resource/en/datasheet/stm32g031k8.pdf#page=33",
-    "target_bus": {"protocol": "i2c_target", "address_bits": 7, "unit": "I2C1", "pin_route": "PB7 (SDA), PB6 (SCL)", "source": "https://www.st.com/resource/en/datasheet/stm32g031k8.pdf"},
+    "target_bus": {"protocol": "i2c_target", "address_bits": 7, "unit": "I2C1", "sda_pad": "PB7", "scl_pad": "PB6",
+      "data_pad_options": ["PA0", "PA1", "PA2", "PA3", "PA4", "PA5", "PA6", "PA7"],
+      "pin_route": "PB7 (SDA), PB6 (SCL)", "source": "https://www.st.com/resource/en/datasheet/stm32g031k8.pdf"},
     "silicon": {"cores": 1, "architecture": "Cortex-M0+", "sram_bytes": 8192, "internal_flash_bytes": 65536},
     "alternate_service_clock": {"hz": 8000000, "setting": "HSI16/2 system clock, AHB/APB DIV1, TIM3 PSC=0"},
     "source": "https://www.st.com/en/microcontrollers-microprocessors/stm32g031k8.html",
