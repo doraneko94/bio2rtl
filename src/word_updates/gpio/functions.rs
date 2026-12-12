@@ -170,7 +170,11 @@ fn binary_with_limit(
     Ok(value)
 }
 fn serialized(t: &sampled::SampledTransfer) -> serde_json::Value {
-    serde_json::json!({"implicit_quantum_wait_sites_before_first_sample":t.boot_wait_sites,"proved_width_reductions":t.reductions, "modular_state_relations":super::super::relations::differences(&t.step.graph,&t.step.end.words,&t.seed,&t.live),"nodes": t.step.graph.nodes, "next_word_indices":t.step.end.words,"initial":t.seed,"invariant":t.bounds,"inputs":"x0..x15, pad_data, pad_oe, gpio_mask, sampled_gpio"})
+    let mut record = serde_json::json!({"implicit_quantum_wait_sites_before_first_sample":t.boot_wait_sites,"proved_width_reductions":t.reductions, "modular_state_relations":super::super::relations::differences(&t.step.graph,&t.step.end.words,&t.seed,&t.live),"nodes": t.step.graph.nodes, "next_word_indices":t.step.end.words,"initial":t.seed,"invariant":t.bounds,"inputs":"x0..x15, pad_data, pad_oe, gpio_mask, sampled_gpio"});
+    if let Some(epochs) = &t.epochs {
+        record["snapshot_controller"] = epochs.record();
+    }
+    record
 }
 fn function_transfer(
     dis: &Disassembly,

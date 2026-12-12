@@ -5,6 +5,7 @@ mod circuit;
 mod cone;
 pub(crate) mod cuts;
 mod cuts_sv;
+mod epochs;
 pub(crate) mod profile;
 mod schedule;
 pub(crate) use cone::WordKernel;

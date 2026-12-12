@@ -19,6 +19,10 @@ int main(int argc,char **argv) try {
     const auto live=rec.at("live").get<std::vector<unsigned>>();
     const auto seed=rec.at("seed").get<std::vector<uint32_t>>();
     const unsigned wait=rec.at("wait_pc"), count=inputs.size();
+    const auto waits=rec.value("quantum_wait_pcs",std::vector<unsigned>{wait});
+    const json epochs=rec.value("epochs",json(nullptr));
+    const auto first_live=epochs.is_null() ? live :
+        epochs.at("live_by_entry").at(std::to_string(rec.at("sample_pc").get<unsigned>())).get<std::vector<unsigned>>();
     if (!count || q < 4 || q > 65535 || variant > 3) return 2;
     VerilatedContext ctx;
     Sim sim(&ctx,rec.at("reference_clock_hz").get<unsigned>() / 1e6);
@@ -56,9 +60,9 @@ int main(int argc,char **argv) try {
         core_reset=!BIO(__Vcellinp__mach__BRA__0__KET____DOT__core__resetn);
         tick=!sim.dut->fclk && (BIO(penable)&1);
         if (!tracing || !tick) return;
-        const bool parked=(BIO(quanta_halt)&1) && c->__PVT__reg_pc==wait;
+        const bool parked=(BIO(quanta_halt)&1) && std::find(waits.begin(),waits.end(),c->__PVT__reg_pc)!=waits.end();
         json words=json::array();
-        for (auto i:live) if(i>0 && i<16) words.push_back({i,c->__PVT__cpuregs__DOT__regs[15-i],seed.at(i)});
+        for (auto i:first_live) if(i>0 && i<16) words.push_back({i,c->__PVT__cpuregs__DOT__regs[15-i],seed.at(i)});
         ticks.push_back({{"aclk",rise+1},{"parked",parked},{"pc",c->__PVT__reg_pc},
             {"live_actual_seed",words},{"mask",c->__PVT__cpuregs__DOT__gpio_mask},
             {"sync1",BIO(gpio_in_sync0)},{"sync2",BIO(gpio_in_sync1)},

@@ -1,4 +1,4 @@
-//! Compile an acyclic, single-sample Quantum loop from its decoded transfers.
+//! Compile acyclic transfers between parked Quantum waits from the decoded image.
 //! Both input and output banks snap on the same integer-divider tick. Instruction
 //! completion before the following tick is a separate official CPU obligation.
 use super::{DATA, MASK, OE, Program, SAMPLE, Segment, WORDS, build, port, protocol, segment};
@@ -117,52 +117,70 @@ pub(super) struct SampledTransfer {
     pub(super) certified_nodes: Option<Vec<Bits>>,
     pub(super) reductions: Vec<Value>,
     pub(super) read: u64,
+    read_pcs: std::collections::BTreeSet<u64>,
+    waits: std::collections::BTreeSet<u64>,
+    pub(super) epochs: Option<super::epochs::Epochs>,
     pub(super) wait: u64,
 }
 
-/// Retired ordering of one sampled transaction, preserving branch successors.
+/// Retired ordering within each snapped region, preserving branch successors.
 pub(crate) fn io_sequence(dis: &crate::disassembly::Disassembly) -> Option<Value> {
     use crate::disassembly::machine::Operand;
-    let p = Program::sampled(dis).ok()?;
-    if p.reads.len() != 1 {
+    let mut p = Program::sampled(dis).ok()?;
+    let sites = p.reads.clone();
+    if p.barriers.is_empty() {
         return None;
     }
-    let read = *p.reads.first()?;
+    super::epochs::boundaries(&mut p).ok()?;
+    let mut starts = std::collections::BTreeSet::new();
+    for pc in p.sorted(0).ok()? {
+        starts.extend(
+            p.code[&pc]
+                .successors
+                .iter()
+                .filter(|to| p.reads.contains(to))
+                .copied(),
+        );
+    }
+    let first = *starts.first()?;
     let indices = dis
         .instructions
         .iter()
         .map(|i| (i.address, i))
         .collect::<std::collections::BTreeMap<_, _>>();
-    let mut ranges = std::collections::BTreeMap::from([(read, (0usize, 0usize))]);
     let mut events = Vec::new();
-    for pc in p.sorted(read).ok()? {
-        let op = &p.code[&pc];
-        let (lo, hi) = ranges[&pc];
-        for target in &op.successors {
-            if *target != read {
-                let span = ranges.entry(*target).or_insert((lo + 1, hi + 1));
-                span.0 = span.0.min(lo + 1);
-                span.1 = span.1.max(hi + 1);
+    for &read in &p.reads {
+        let mut ranges = std::collections::BTreeMap::from([(read, (0usize, 0usize))]);
+        for pc in p.sorted(read).ok()? {
+            let op = &p.code[&pc];
+            let (lo, hi) = ranges[&pc];
+            for target in &op.successors {
+                if !p.reads.contains(target) {
+                    let span = ranges.entry(*target).or_insert((lo + 1, hi + 1));
+                    span.0 = span.0.min(lo + 1);
+                    span.1 = span.1.max(hi + 1);
+                }
             }
-        }
-        let writes_rd = !matches!(
-            op.code.0,
-            "beq" | "bne" | "blt" | "bge" | "bltu" | "bgeu" | "sb" | "sh" | "sw"
-        );
-        let dest = match op.code.1.first() {
-            Some(Operand::Reg(r)) if writes_rd && *r != 0 => Some(*r),
-            _ => None,
-        };
-        events.push(
-            json!({"pc":pc,"instruction":indices[&pc].text,"min_retired_index":lo,
+            let writes_rd = !matches!(
+                op.code.0,
+                "beq" | "bne" | "blt" | "bge" | "bltu" | "bgeu" | "sb" | "sh" | "sw"
+            );
+            let dest = match op.code.1.first() {
+                Some(Operand::Reg(r)) if writes_rd && *r != 0 => Some(*r),
+                _ => None,
+            };
+            events.push(
+            json!({"entry_pc":read,"pc":pc,"instruction":indices[&pc].text,"min_retired_index":lo,
             "max_retired_index":hi,"successors":op.successors,"destination_register":dest,
-            "reads_snapped_input":pc==read,"pad_bank_write":crate::timing::pad_update(indices[&pc]),
+            "reads_snapped_input":sites.contains(&pc),"pad_bank_write":crate::timing::pad_update(indices[&pc]),
             "wait_write":p.barriers.contains(&pc),"implicit_wait":p.implicit_waits.contains(&pc)}),
         );
+        }
     }
     Some(
-        json!({"origin":"GPIO operand instruction, index zero. Follow successor PCs to preserve conditions and ordering. Distances count retired instructions; CPU clocks depend on retirement, stalls and the selected RAM.",
-        "read_pc":read,"events":events}),
+        json!({"origin":"Each wait successor starts a new frozen GPIO snapshot. Follow successors for branch conditions and pad staging writes. Retired indices count instructions. Only the strict composition checker establishes ACLK bounds.",
+        "entry_pcs":p.reads,"quantum_wait_pcs":p.barriers,"pad_publication":"Both previous staging banks publish on the next output snap. The physical input includes externally resolved pad feedback. No progress assumption on a repeated epoch.",
+        "initial_entries":starts,"read_pc":(starts.len()==1 && sites.contains(&first)).then_some(first),"operand_read_pcs":sites,"events":events}),
     )
 }
 
@@ -251,48 +269,70 @@ pub(super) fn transfer_at_reads(
     single_tick: bool,
 ) -> Result<SampledTransfer> {
     let mut timer = super::profile::Profile::start();
-    let p = Program::sampled(dis)?;
-    let (Some(&read), Some(wait)) = (p.reads.first(), p.barriers.first()) else {
+    let mut p = Program::sampled(dis)?;
+    if p.barriers.is_empty() || p.reads.is_empty() {
         return Err("UNSUPPORTED: expected a reachable Quantum wait and GPIO read".into());
-    };
-    if p.barriers.len() != 1 {
-        return Err("UNSUPPORTED: expected a single reachable Quantum wait".into());
     }
-    if read == 0
-        || p.reads.len() != 1
-        || p.code
-            .iter()
-            .any(|(pc, b)| pc != wait && b.successors.contains(&read))
-        || p.code[wait].successors != [read]
-        || !p.sorted(read)?.contains(wait)
-        || !p.sorted(0)?.contains(wait)
-    {
-        return Err(
-            "UNSUPPORTED: each path to the single sample must execute the same wait".into(),
-        );
+    let read_pcs = p.reads.clone();
+    let multi = p.barriers.len() > 1;
+    if !single_tick && (multi || read_pcs.len() != 1) {
+        return Err("UNSUPPORTED: independent retired reads require separate transfers".into());
     }
-    // This summary begins at the first GPIO sample. Waits in the boot
-    // prefix delay it. A second wait in the recurrence changes its period.
-    let recurrence = p.sorted(read)?;
-    if single_tick && let Some(pc) = recurrence.iter().find(|pc| p.implicit_waits.contains(pc)) {
-        return Err(
-            format!("UNSUPPORTED: implicit Quantum wait in sampled recurrence at {pc:#x}").into(),
-        );
+    super::epochs::boundaries(&mut p)?;
+    if !multi && !p.reads.is_subset(&read_pcs) {
+        return Err("UNSUPPORTED: expected a GPIO operand at the sampled entry".into());
     }
-    let boot_wait_sites = p
-        .sorted(0)?
-        .into_iter()
+    let boot_order = p.sorted(0)?;
+    if boot_order.iter().any(|pc| read_pcs.contains(pc)) {
+        return Err("UNSUPPORTED: GPIO acquisition before the first parked boundary".into());
+    }
+    let boot_wait_sites = boot_order
+        .iter()
         .filter(|pc| p.implicit_waits.contains(pc))
+        .copied()
         .collect();
+    let mut boot = segment(&p, 0)?;
+    let mut initial = boot.targets.iter().copied();
+    let read = initial.next().ok_or("missing first snapshot")?;
+    if initial.next().is_some() {
+        return Err("UNSUPPORTED: input-dependent initial snapshot selector".into());
+    }
+    let wait = *p
+        .barriers
+        .iter()
+        .find(|pc| p.code[pc].successors == [read])
+        .ok_or("missing initial wait")?;
+    if single_tick {
+        for &entry in &p.reads {
+            if let Some(pc) = p
+                .sorted(entry)?
+                .iter()
+                .find(|pc| p.implicit_waits.contains(pc))
+            {
+                return Err(format!(
+                    "UNSUPPORTED: implicit Quantum wait in sampled recurrence at {pc:#x}"
+                )
+                .into());
+            }
+        }
+    }
     timer.mark("retirement_cfg", p.code.len());
-    let boot = segment(&p, 0)?;
-    let step = segment(&p, read)?;
+    let (step, epochs) = if multi {
+        let (step, epochs) = super::epochs::controller(&p, &mut boot, read)?;
+        (step, Some(epochs))
+    } else {
+        (segment(&p, read)?, None)
+    };
     timer.mark(
         "boot_and_step_dags",
         boot.graph.nodes.len() + step.graph.nodes.len(),
     );
 
     let mut live = protocol::live_at_reads(&p)[&read].clone();
+    if let Some(controller) = &epochs {
+        live.extend(controller.live.values().flatten().copied());
+        live.insert(controller.phase);
+    }
     live.extend([DATA, OE, MASK]);
     let mut input = [ANY; 20];
     input[DATA] = Bits::exact(0);
@@ -334,7 +374,10 @@ pub(super) fn transfer_at_reads(
         certified_nodes: None,
         reductions: Vec::new(),
         read,
-        wait: *wait,
+        wait,
+        read_pcs,
+        epochs,
+        waits: p.barriers,
     })
 }
 
@@ -351,6 +394,9 @@ pub(crate) fn compile(root: &Path, cfg: &Project) -> Result<()> {
         bounds: input,
         read,
         wait,
+        read_pcs,
+        epochs,
+        waits,
         ..
     } = transfer(&dis)?;
     if !boot_wait_sites.is_empty() {
@@ -511,7 +557,7 @@ pub(crate) fn compile(root: &Path, cfg: &Project) -> Result<()> {
     fs::write(
         transfers.join("transfers.json"),
         serde_json::to_vec_pretty(
-            &json!({"program_sha256":crate::file_hash::sha256(&path)?,"read_pcs":[read],"quantum_waits":[wait],"initial_target":boot.targets}),
+            &json!({"program_sha256":crate::file_hash::sha256(&path)?,"read_pcs":read_pcs,"quantum_waits":waits,"initial_target":boot.targets}),
         )?,
     )?;
     let map = dir.join("sampled_logic/map");
@@ -620,7 +666,7 @@ pub(crate) fn compile(root: &Path, cfg: &Project) -> Result<()> {
         &exe,
         "quantum_sampled",
     )?;
-    let rec = json!({"source_sha256":crate::file_hash::sha256(&map.join("source.v"))?,"shared":shared_proof,"status":"PASS","mode":cfg.mode.name(),"firmware_sha256":crate::file_hash::sha256(&firmware)?,"primitive_sha256":crate::file_hash::sha256(&map.join("primitive.json"))?,"transfer_sha256":crate::file_hash::sha256(&transfers.join("transfers.v"))?,"scope":"All retained flip-flops and pad bits of the synthesized sampled model and mapped TR-1um circuit, reset base and arbitrary one-clock induction step. Independent official CPU timing remains open.","sampled_divider_restart":cold,"reset_interface":if cold {"Last active reset edge coincides with the official integer divider restart. Previously released/zero pads, sync enabled, core zero selected and zero staged pads at the empty early snap. First functional snap Q+3 rising edges later. Initial live words are the decoded boot projection. Host reachability is a separate obligation."} else {"Active-high external reset. On release divider phase, input synchronizers, pending output and live register values start at the specified initialized boundary."},"official_bio":"NOT_PROVED","wait_pc":wait,"sample_pc":read,"retired_per_period":step.end.longest,"period_clocks":period,"reference_clock_hz":cfg.timing.bio_clock_hz,"seed":seed,"live":live,"sampled_output_enable":if variable_direction {None} else {Some(seed[OE])},"may_drive_mask":output_mask,"initial_drive_mask":seed[OE],"stored_bits":q.len(),"total_cells":n,"by_type":counts,"area_um2":area,"known_bit_proof_seconds":invariant_time,"synthesis_seconds":synth,"map_seconds":mapped,"mapped_proof_seconds":proof,"physical_verilog_sha256":crate::file_hash::sha256(&path)?,"mapped_verilog_sha256":crate::file_hash::sha256(&map.join("mapped.v"))?});
+    let rec = json!({"source_sha256":crate::file_hash::sha256(&map.join("source.v"))?,"shared":shared_proof,"status":"PASS","mode":cfg.mode.name(),"firmware_sha256":crate::file_hash::sha256(&firmware)?,"primitive_sha256":crate::file_hash::sha256(&map.join("primitive.json"))?,"transfer_sha256":crate::file_hash::sha256(&transfers.join("transfers.v"))?,"scope":"All retained flip-flops and pad bits of the synthesized sampled model and mapped TR-1um circuit, reset base and arbitrary one-clock induction step. Independent official CPU timing remains open.","sampled_divider_restart":cold,"reset_interface":if cold {"Last active reset edge coincides with the official integer divider restart. Previously released/zero pads, sync enabled, core zero selected and zero staged pads at the empty early snap. First functional snap Q+3 rising edges later. Initial live words are the decoded boot projection. Host reachability is a separate obligation."} else {"Active-high external reset. On release divider phase, input synchronizers, pending output and live register values start at the specified initialized boundary."},"official_bio":"NOT_PROVED","wait_pc":wait,"quantum_wait_pcs":waits,"epochs":epochs.as_ref().map(|e|e.record()),"sample_pc":read,"retired_per_period":step.end.longest,"period_clocks":period,"reference_clock_hz":cfg.timing.bio_clock_hz,"seed":seed,"live":live,"sampled_output_enable":if variable_direction {None} else {Some(seed[OE])},"may_drive_mask":output_mask,"initial_drive_mask":seed[OE],"stored_bits":q.len(),"total_cells":n,"by_type":counts,"area_um2":area,"known_bit_proof_seconds":invariant_time,"synthesis_seconds":synth,"map_seconds":mapped,"mapped_proof_seconds":proof,"physical_verilog_sha256":crate::file_hash::sha256(&path)?,"mapped_verilog_sha256":crate::file_hash::sha256(&map.join("mapped.v"))?});
     for name in ["sampled_proof.json", "SELECTED_PHYSICAL_MAP_PROOF.json"] {
         fs::write(dir.join(name), serde_json::to_vec_pretty(&rec)?)?;
     }

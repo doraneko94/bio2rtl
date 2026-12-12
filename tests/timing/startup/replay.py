@@ -14,7 +14,7 @@ def check_trace(trace, rec, vec):
     ticks = [t for t in trace['ticks'] if t['aclk'] > r]
     early, first = ticks[:2]
     assert early['aclk'] == r+2 and early['stage'] == [0, 0] and not early['parked']
-    assert first['aclk'] == r+q+3 and first['parked']
+    assert first['aclk'] == r+q+3 and first['parked'] and first['pc'] == rec['wait_pc']
     assert first['stage'] == rec['seed'][16:18] and first['published'] == [0, 0]
     assert first['mask'] == rec['seed'][18]
     assert all(value == seed for _, value, seed in first['live_actual_seed'])
@@ -24,7 +24,8 @@ def check_trace(trace, rec, vec):
     for i, x in enumerate(vec['input']):
         t=ticks[i+1]
         assert t['aclk'] == r+(i+1)*q+3 and t['parked']
-        assert t['sync2'] & 255 == x
+        sense_mask = vec.get('sense_mask', 255)
+        assert t['sync2'] & sense_mask == vec.get('sense', vec['input'])[i] & sense_mask
         assert t['stage'] == [data, oe] and t['published'] == published
         published = [data, oe]
         data, oe = vec['data'][i]<<16, direction[i]

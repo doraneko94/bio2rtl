@@ -140,12 +140,19 @@ fn select(incoming: &[Incoming], f: impl Fn(&Incoming) -> &String) -> Result<Str
         format!("{} ? {} : {tail}", i.guard, f(i))
     }))
 }
+#[derive(Deserialize)]
+struct EpochRelation {
+    phase_word: u8,
+    live_by_entry: BTreeMap<u32, BTreeSet<u8>>,
+}
+
 fn segment(
     start: u32,
     cuts: &[(u32, usize, usize)],
     reads: &BTreeSet<u32>,
     edges: &Edges,
     sites: &BTreeMap<u32, Site>,
+    controller: Option<(&EpochRelation, u32)>,
 ) -> Result<String> {
     let mut topo = Vec::new();
     visit(
@@ -157,7 +164,7 @@ fn segment(
         &mut BTreeSet::new(),
     )?;
     let mut v = format!(
-        "module segment_{start}(input [575:0] initial_words,input [31:0] sampled,output ok);\n"
+        "module segment_{start}(input [575:0] initial_words,unrelated_words,input [31:0] sampled,output ok);\n"
     );
     let mut pending = cuts.iter().enumerate().peekable();
     let width = cuts.len() * 32;
@@ -325,14 +332,26 @@ fn segment(
         ]);
     }
     for i in 1..=18 {
+        let arg = match controller {
+            Some((relation, _)) if start != 0 && i == relation.phase_word => format!("32'd{start}"),
+            Some((relation, _))
+                if start != 0 && i < 16 && !relation.live_by_entry[&start].contains(&i) =>
+            {
+                slot("unrelated_words", i)
+            }
+            _ => slot("initial_words", i),
+        };
         pins.extend([
-            format!(".{}({})", port(i), slot("initial_words", i)),
+            format!(".{}({arg})", port(i)),
             format!(".next_{}({})", port(i), slot("observed", i)),
         ]);
     }
+    let module = controller
+        .filter(|_| start != 0)
+        .map_or(start, |(_, first)| first);
     writeln!(
         v,
-        "wire [575:0] observed; wire [31:0] changes,covered,next_pc; sample_{start:x} compiled({});",
+        "wire [575:0] observed; wire [31:0] changes,covered,next_pc; sample_{module:x} compiled({});",
         pins.join(",")
     )?;
     let guards = terminals
@@ -347,9 +366,27 @@ fn segment(
     )?;
     checks.push("(exits!=0 && (exits & (exits-1'b1))==0 && covered==32'd1)".into());
     for (to, i) in terminals {
+        if let Some((_, first)) = controller
+            && start == 0
+            && to != first
+        {
+            return Err("boot may enter a different epoch".into());
+        }
+        let state_match = if let Some((relation, _)) = controller {
+            let mut terms = vec![format!(
+                "{}==32'd{to}",
+                slot("observed", relation.phase_word)
+            )];
+            for r in relation.live_by_entry[&to].iter().copied().chain(16..=18) {
+                terms.push(format!("{}=={}", slot("observed", r), slot(&i.state, r)));
+            }
+            terms.join(" && ")
+        } else {
+            format!("observed=={}", i.state)
+        };
         checks.push(format!(
-            "(!{} || (next_pc==32'd{to} && observed=={} && changes=={}))",
-            i.guard, i.state, i.changes
+            "(!{} || (next_pc==32'd{to} && ({state_match}) && changes=={}))",
+            i.guard, i.changes
         ));
     }
     writeln!(v, "assign ok={}; endmodule", checks.join(" && "))?;
@@ -379,6 +416,20 @@ fn prove_segments(
     } else {
         Value::Null
     };
+    let controller: Option<EpochRelation> = serde_json::from_value(record["epochs"].clone())?;
+    let first = record["sample_pc"].as_u64().unwrap_or(0) as u32;
+    if let Some(rel) = &controller
+        && (!(1..=15).contains(&rel.phase_word)
+            || rel.live_by_entry.keys().copied().collect::<BTreeSet<_>>() != *reads
+            || !reads.contains(&first)
+            || rel
+                .live_by_entry
+                .values()
+                .flatten()
+                .any(|r| *r == rel.phase_word || !(1..=15).contains(r)))
+    {
+        return Err("invalid epoch state relation".into());
+    }
     let solver_z3 = word_boundary::solver(&a.yosys);
     for start in &stages {
         let mut cuts: Vec<(u32, usize, usize)> = Vec::new();
@@ -400,7 +451,14 @@ fn prove_segments(
             let modified = word_boundary::instrument(&verilog[begin..end], &nodes, false)?;
             verilog.replace_range(begin..end, &modified);
         }
-        verilog += &segment(*start, &cuts, reads, edges, sites)?;
+        verilog += &segment(
+            *start,
+            &cuts,
+            reads,
+            edges,
+            sites,
+            controller.as_ref().map(|rel| (rel, first)),
+        )?;
         let goal = if !cuts.is_empty() && solver_z3.is_some() {
             let name = format!("segment_{start}");
             word_queries.push(name.clone());
@@ -510,7 +568,14 @@ fn main() -> Result<()> {
     let gpio_rules = transfer_dir.join("gpio_write_rules.v");
     if summary.get("quantum_waits").is_some() {
         let budget = sampled::budget(&a, &proof, &rules.sites, &edges)?;
-        prove_segments(&a, verilog, &reads, &edges, &rules.sites)?;
+        // One arbitrary synchronized word per epoch. The segment still executes
+        // every operand instruction, including reads on conditional paths.
+        let waits: BTreeSet<u32> = serde_json::from_value(summary["quantum_waits"].clone())?;
+        let entries = budget.entries();
+        if waits != budget.waits() || !reads.iter().all(|pc| budget.contains_read(*pc)) {
+            return Err("GPIO operand outside the proved frozen interval".into());
+        }
+        prove_segments(&a, verilog, &entries, &edges, &rules.sites)?;
         return sampled::finish(
             &a,
             &proof,

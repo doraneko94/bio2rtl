@@ -1,13 +1,26 @@
-//! Compose a single sampled data region and a single real x20 write with the
+//! Compose the regions between explicit x20 wait instructions with the
 //! official clock-divider and clock-gate model. Time is measured in ACLK edges.
 use super::*;
 
 pub(super) struct Budget {
-    order: Vec<u32>,
+    regions: BTreeMap<u32, Vec<u32>>,
+    barriers: BTreeSet<u32>,
     elapsed: u64,
     deadline: u64,
     wait_write: u64,
     report: Value,
+}
+
+impl Budget {
+    pub(super) fn entries(&self) -> BTreeSet<u32> {
+        self.regions.keys().copied().collect()
+    }
+    pub(super) fn waits(&self) -> BTreeSet<u32> {
+        self.barriers.clone()
+    }
+    pub(super) fn contains_read(&self, pc: u32) -> bool {
+        self.regions.values().any(|order| order.contains(&pc))
+    }
 }
 
 pub(super) fn budget(
@@ -20,68 +33,92 @@ pub(super) fn budget(
     let period = sampled["period_clocks"].as_u64().ok_or("missing period")?;
     let wait = u32::try_from(sampled["wait_pc"].as_u64().ok_or("missing barrier")?)?;
     let pc = u32::try_from(sampled["sample_pc"].as_u64().ok_or("missing sample")?)?;
-    // All paths from the sample must return to the barrier. Keep the timing of
-    // each branch coupled to its own successor when computing the upper bound.
-    if edges
+    let barriers: BTreeSet<u32> = sites
         .iter()
-        .any(|(from, targets)| *from != wait && targets.contains(&pc))
+        .filter(|(addr, site)| {
+            edges.contains_key(addr)
+                && site.rd == 20
+                && bio2rtl::disassembly::is_quantum_write(site.word, 4)
+        })
+        .map(|(&addr, _)| addr)
+        .collect();
+    if !barriers.contains(&wait)
+        || edges[&wait] != BTreeSet::from([pc])
+        || (barriers.len() > 1) == sampled["epochs"].is_null()
     {
-        return Err("possible sample without a Quantum barrier".into());
+        return Err("inconsistent controller and official barriers".into());
     }
-    let mut order = Vec::new();
-    visit(
-        pc,
-        &BTreeSet::from([wait]),
-        edges,
-        &mut order,
-        &mut BTreeSet::new(),
-        &mut BTreeSet::new(),
-    )?;
-    let mut remaining = BTreeMap::from([(wait, 0u64)]);
-    let mut earliest = remaining.clone();
+    let mut regions = BTreeMap::new();
     let mut branches = Vec::new();
-    // Finish at the wait. Count its full instruction at the start, a
-    // conservative bound on the first edge released from the parked state.
-    for &at in order.iter().chain(std::iter::once(&wait)) {
-        let site = sites.get(&at).ok_or("missing sampled instruction")?;
-        let exits = proof.edges.get(&at).ok_or("missing sampled exits")?;
-        let mut longest = None;
-        let mut shortest = u64::MAX;
-        for e in exits {
-            if e.clocks == 0
-                || e.write_clocks.len() != usize::from(site.rd != 0)
-                || e.write_clocks.iter().any(|t| *t >= e.clocks)
-                || (site.rd == 20 && at != wait)
-            {
-                return Err("ambiguous wait or retirement strobe".into());
-            }
-            let clocks = remaining
-                .get(&e.to)
-                .ok_or("path misses the next wait")?
-                .checked_add(e.clocks as u64)
-                .ok_or("timing overflow")?;
-            let short = earliest[&e.to]
-                .checked_add(e.clocks as u64)
-                .ok_or("timing overflow")?;
-            shortest = shortest.min(short);
-            if exits.len() > 1 {
-                branches.push(json!({"pc":at,"successor":e.to,"advancing_edges":e.clocks,
-                    "minimum_edges_from_branch_to_wait":short,"maximum_edges_from_branch_to_wait":clocks}));
-            }
-            longest = Some(longest.unwrap_or(0).max(clocks));
+    let mut latest_wait_write = 0;
+    let mut elapsed = 0;
+    let mut min_elapsed = u64::MAX;
+    for &opening in &barriers {
+        let successors = &edges[&opening];
+        let entry = *successors.first().ok_or("wait has no successor")?;
+        if successors.len() != 1
+            || entry == 0
+            || regions.contains_key(&entry)
+            || edges
+                .iter()
+                .any(|(from, targets)| *from != opening && targets.contains(&entry))
+        {
+            return Err("ambiguous release or entry without a Quantum barrier".into());
         }
-        remaining.insert(at, longest.ok_or("missing exit")?);
-        earliest.insert(at, shortest);
+        let mut order = Vec::new();
+        visit(
+            entry,
+            &barriers,
+            edges,
+            &mut order,
+            &mut BTreeSet::new(),
+            &mut BTreeSet::new(),
+        )?;
+        let mut remaining: BTreeMap<_, _> = barriers.iter().map(|&pc| (pc, 0u64)).collect();
+        let mut earliest = remaining.clone();
+        for &at in order.iter().chain(std::iter::once(&opening)) {
+            let site = &sites[&at];
+            let exits = &proof.edges[&at];
+            let mut upper = None;
+            let mut lower = u64::MAX;
+            for e in exits {
+                if e.clocks == 0
+                    || e.write_clocks.len() != usize::from(site.rd != 0)
+                    || e.write_clocks.iter().any(|t| *t >= e.clocks)
+                    || (site.rd == 20 && at != opening)
+                {
+                    return Err("ambiguous wait or retirement strobe".into());
+                }
+                let cost = e.clocks as u64;
+                let longest = remaining[&e.to]
+                    .checked_add(cost)
+                    .ok_or("timing overflow")?;
+                let shortest = earliest[&e.to].checked_add(cost).ok_or("timing overflow")?;
+                lower = lower.min(shortest);
+                upper = Some(upper.unwrap_or(0).max(longest));
+                if at == opening {
+                    latest_wait_write = latest_wait_write.max(e.write_clocks[0] as u64);
+                }
+                if exits.len() > 1 {
+                    branches.push(json!({"entry_pc":entry,"pc":at,"successor":e.to,"advancing_edges":cost,
+                        "minimum_edges_from_branch_to_wait":shortest,"maximum_edges_from_branch_to_wait":longest}));
+                }
+            }
+            remaining.insert(at, upper.ok_or("missing exit")?);
+            earliest.insert(at, lower);
+        }
+        elapsed = elapsed.max(remaining[&opening]);
+        min_elapsed = min_elapsed.min(earliest[&opening]);
+        regions.insert(entry, order);
     }
-    let elapsed = remaining[&wait];
     let wait_write = proof.edges[&wait]
         .iter()
-        .map(|e| e.write_clocks[0])
+        .map(|e| e.write_clocks[0] as u64)
         .max()
-        .ok_or("no wait write")? as u64;
-    // The official gate uses the previous tick. Leave an entire edge for
-    // publication and the gate's transparent-low enable before the next tick.
-    let deadline = 1 + elapsed + wait_write;
+        .ok_or("missing boot wait")?;
+    // Take the worst returning path and terminal strobe over all epochs. The
+    // first advancing edge follows the divider tick; reserve the publication edge.
+    let deadline = 1 + elapsed + latest_wait_write;
 
     let hardware_spacing = sampled["shared"]["clocks"]
         .as_u64()
@@ -90,7 +127,7 @@ pub(super) fn budget(
     let minimum = hardware_spacing.max(deadline + 1);
     let report = json!({"period":period,"program_sha256":sha256(&a.firmware)?,
         "cpu_proof_sha256":sha256(&a.cpu.join("result.json"))?,
-        "cpu_back_at_wait_by":deadline,"branch_suffixes":branches,"advancing_loop_edges_range":[earliest[&wait],elapsed],"safe_cpu_period":deadline+1,"hardware_minimum_spacing":hardware_spacing,
+        "cpu_back_at_wait_by":deadline,"branch_suffixes":branches,"advancing_loop_edges_range":[min_elapsed,elapsed],"safe_cpu_period":deadline+1,"hardware_minimum_spacing":hardware_spacing,
         "sufficient_steady_period":minimum,"deadline_met":period>=minimum,
         "scope":"Bound from registered-bus successor clocks. Boot entry, snapped pins and mapped logic are separate obligations."});
     fs::write(
@@ -101,7 +138,8 @@ pub(super) fn budget(
         return Err(format!("UNSUPPORTED: CPU returns by edge {deadline}; hardware spacing {hardware_spacing}; need Q >= {minimum} under the proved bounds, configured {period}").into());
     }
     Ok(Budget {
-        order,
+        regions,
+        barriers,
         elapsed,
         deadline,
         wait_write,
@@ -157,7 +195,7 @@ pub(super) fn finish(
         || sampled["mapped_verilog_sha256"] != mapped_hash
         || sampled["status"] != "PASS"
         || sampled["physical_verilog_sha256"] != sha256(&a.physical)?
-        || reads != &BTreeSet::from([pc])
+        || (sampled["epochs"].is_null() && !reads.contains(&pc))
         || edges.get(&wait) != Some(&BTreeSet::from([pc]))
         || !sites
             .get(&wait)
@@ -166,13 +204,20 @@ pub(super) fn finish(
         return Err("incompatible sampled CPU, physical pin or clock proof".into());
     }
     let Budget {
-        order,
+        regions,
+        barriers,
         elapsed,
         deadline,
         wait_write,
         report: budget,
     } = budget;
-    let mut result = json!({"status":"PASS","levels":{"L1":"PASS","L2":"PASS","L3":"PASS","L4":"UNKNOWN"},"mode":"timing-equivalent","period":period,"loop_pc_count":order.len()+1,"advancing_loop_clocks_upper_bound":elapsed,"back_at_wait_by_aclk_after_tick":deadline,"initial_relation":{"phase":"Immediately before a common Quantum capture, the active core is parked on the sole x20 strobe in its proved cutpoint path, its mask/GPR and staged/published pad words agree with the dedicated circuit, and its two synchronized samples agree. The byte-enable registered instruction RAM contains the verified image. Other cores quiet, core enabled, bank selected, reset and test overrides inactive, inversions off, input/output snap both select this core. Reachability from a particular boot needs separate evidence.","live":sampled["live"],"boot_values":sampled["seed"]},"induction":"The snapped input remains fixed through the only subsequent operand read. The releasing CPU edge occurs one ACLK after the tick. The closed instruction path executes exactly once, establishes its next image-derived words and pad bank and reaches the next x20 before the following tick. Parked RAM is closed under either dead-response parity, with no register or pad side effects. The next capture publishes the previous bank. Holding clock and configuration active repeats the relation for arbitrary input and any number of periods.","cpu_proof_sha256":sha256(&a.cpu.join("result.json"))?,"pin_proof_sha256":sha256(&pin_path)?,"physical_sha256":sha256(&a.physical)?,"program_sha256":sha256(&a.firmware)?,"load":load["layout"],"cells":sampled["total_cells"],"area_um2":sampled["area_um2"],"physical_timing":"NOT_TESTED"});
+    let mut result = json!({"status":"PASS","levels":{"L1":"PASS","L2":"PASS","L3":"PASS","L4":"UNKNOWN"},"mode":"timing-equivalent","period":period,"loop_pc_count":regions.values().flatten().collect::<BTreeSet<_>>().len()+barriers.len(),"advancing_loop_clocks_upper_bound":elapsed,"back_at_wait_by_aclk_after_tick":deadline,"initial_relation":{"phase":"Immediately before a common Quantum capture, the active core is parked on the x20 strobe identified by the active epoch in its proved cutpoint path, its mask/GPR and staged/published pad words agree with the dedicated circuit, and its two synchronized samples agree. The byte-enable registered instruction RAM contains the verified image. Other cores quiet, core enabled, bank selected, reset and test overrides inactive, inversions off, input/output snap both select this core. Reachability from a particular boot needs separate evidence.","live":sampled["live"],"boot_values":sampled["seed"]},"induction":"The snapped input remains fixed through every subsequent operand read on the selected path. The releasing CPU edge occurs one ACLK after the tick. The closed instruction path executes exactly once, establishes its next image-derived words and pad bank and reaches the next x20 before the following tick. Parked RAM is closed under either dead-response parity, with no register or pad side effects. The next capture publishes the previous bank. Holding clock and configuration active repeats the relation for arbitrary input and any number of periods.","cpu_proof_sha256":sha256(&a.cpu.join("result.json"))?,"pin_proof_sha256":sha256(&pin_path)?,"physical_sha256":sha256(&a.physical)?,"program_sha256":sha256(&a.firmware)?,"load":load["layout"],"cells":sampled["total_cells"],"area_um2":sampled["area_um2"],"physical_timing":"NOT_TESTED"});
+    if !sampled["epochs"].is_null() {
+        result["epochs"] = sampled["epochs"].clone();
+        result["initial_relation"]["state_projection"] = json!(
+            "At a parked wait, the selector encodes its successor PC. Only the GPRs live at that entry and the three pad/mask banks are related. Other official GPRs and unused physical lanes are independent."
+        );
+    }
     result["deadline"] = budget;
     if !sampled["shared"].is_null() {
         result["shared_binding"] = pins["binding"].clone();
@@ -237,8 +282,17 @@ pub(super) fn finish(
             "latest_pc_zero_entry_after_divider_restart":latest_entry,
             "reset_live_projection":{"live_slots":sampled["live"],"constant_after_prefix":sampled["seed"],"staged_data_oe":[sampled["seed"][16],sampled["seed"][17]],"published_before_first_functional_snap":[0,0],"other_gprs":"unconstrained at prefix entry","first_input":"arbitrary second synchronizer stage at the functional snap"},
             "early_empty_snap_after_restart":2,"first_processing_snap_after_restart":period+3,
-            "entry_contract":"R is the last effective divider reset edge. Stable integer divisor and snapped core-zero I/O. Published DATA and OE initially zero. Both staging banks must still be zero at R+2. At PC zero the pad staging and mask must have reset values; live GPRs are derived from the decoded boot transfer with arbitrary incoming register values. The loaded core runs from the proved PC-zero cutpoint without intervening stalls until the sole explicit wait, before R+Q+3. No other core or host pad writer. Two synchronized samples at the first functional snap come from the same pins.",
+            "entry_contract":"R is the last effective divider reset edge. Stable integer divisor and snapped core-zero I/O. Published DATA and OE initially zero. Both staging banks must still be zero at R+2. At PC zero the pad staging and mask must have reset values; live GPRs are derived from the decoded boot transfer with arbitrary incoming register values. The loaded core runs from the proved PC-zero cutpoint without intervening stalls until the first explicit wait, before R+Q+3. No other core or host pad writer. Two synchronized samples at the first functional snap come from the same pins.",
             "conditional_prefix":"PASS","arbitrary_host_boot":"NOT_PROVED","L4":"UNKNOWN"});
+    }
+    if !sampled["epochs"].is_null() && sampled["sampled_divider_restart"] == true {
+        let projection = &mut result["startup"]["reset_live_projection"];
+        projection["official_gprs_at_first_wait"] =
+            sampled["epochs"]["live_by_entry"][pc.to_string()].clone();
+        projection["selector"] = json!({"generated_word":sampled["epochs"]["phase_word"],"initial_entry_pc":pc,"source":"parked control location"});
+        projection["live_slots_scope"] = json!(
+            "Implementation slots and seeds; the selector and initially dead lanes are internal to the generated circuit."
+        );
     }
     result["io_schedule"] =
         bio2rtl::timing::io_schedule(Some(period), sampled["reference_clock_hz"].as_u64());
@@ -250,23 +304,34 @@ pub(super) fn finish(
     });
     // A parked core can be part-way through the wait instruction. Keep
     // retirement offsets relative to the first GPIO instruction cutpoint.
-    let mut arrivals = BTreeMap::from([(pc, (0usize, 0usize))]);
+
     let mut strobes = Vec::new();
-    for at in order.iter().rev() {
-        let (first, last) = arrivals[at];
-        for e in &proof.edges[at] {
-            let next = (first + e.clocks, last + e.clocks);
-            let span = arrivals.entry(e.to).or_insert(next);
-            span.0 = span.0.min(next.0);
-            span.1 = span.1.max(next.1);
-            for offset in &e.write_clocks {
-                strobes.push(
-                    json!({"pc":at,"successor_pc":e.to,"destination_register":sites[at].rd,
+    let mut operands = Vec::new();
+    for (entry, order) in regions {
+        let mut arrivals = BTreeMap::from([(entry, (0usize, 0usize))]);
+        for at in order.iter().rev() {
+            let (first, last) = arrivals[at];
+            if reads.contains(at) {
+                operands.push(
+                    json!({"entry_pc":entry,"pc":at,"min_entry_aclk":first,"max_entry_aclk":last,
+                "value":"synchronized GPIO frozen at the opening tick", "successors":edges[at]}),
+                );
+            }
+            for e in &proof.edges[at] {
+                let next = (first + e.clocks, last + e.clocks);
+                let span = arrivals.entry(e.to).or_insert(next);
+                span.0 = span.0.min(next.0);
+                span.1 = span.1.max(next.1);
+                for offset in &e.write_clocks {
+                    strobes.push(
+                    json!({"entry_pc":entry,"pc":at,"successor_pc":e.to,"destination_register":sites[at].rd,
                     "min_aclk":first + offset,"max_aclk":last + offset}),
                 );
+                }
             }
         }
     }
+    result["operand_reads"] = json!({"origin":"First GPIO instruction cutpoint after release; ranges describe entry to an instruction when its branch is taken. Acquisition itself is at the common tick.","sites":operands});
     result["register_write_strobes"] = json!({"origin":"Entry to the proved GPIO instruction cutpoint after release. Branch-specific exit delays, measured in advancing ACLK edges; extrema may overapproximate feasible data paths.","edges":strobes});
     fs::write(
         a.output.join("result.json"),

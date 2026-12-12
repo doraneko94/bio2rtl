@@ -14,10 +14,16 @@ a = p.parse_args()
 src = a.listing.resolve()
 suite = src.parent.parent
 startup = here.parents[1] / 'timing/startup'
-if suite not in (here, here.parent / 'acceptance', startup):
+multiple = startup.parent / 'multiple_gpio'
+if suite not in (here, here.parent / 'acceptance', startup, multiple):
     p.error('expected a frozen timing, acceptance or startup listing')
 name = src.stem
-if suite == startup:
+if suite == multiple:
+    frozen = json.loads((suite / "vectors.json").read_text())
+    banks = frozen["programs"][name]["banks"]
+    vectors = dict(input=frozen["inputs"], data=[d for d, _ in banks], oe=[e << 16 for _, e in banks])
+    width = 1
+elif suite == startup:
     vectors = json.loads(src.with_suffix('.json').read_text())
     width = 2 if name == 'turn_port' else 4
 else:
