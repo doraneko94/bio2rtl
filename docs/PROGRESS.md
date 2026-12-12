@@ -1958,3 +1958,9 @@ APB model for 1,048,576 half clocks. The strict induction caught OE published
 one sample early. An older sampled_bus fixture retained OE after assertion;
 its misleading source comment was corrected after reproducing the discrepancy
 at half-clock 194596 and replaying the actual sticky-enable behavior.
+
+## 2026-12-12 — snapped-loop reset and first publication
+
+The optional strict timing setting `sampled_divider_restart=true` starts the dedicated circuit with released pads, an empty published bank and program-derived staged state. Core-zero divider restart defines the time origin. The original initialized timing interface and sample-equivalent deployment remain available. The startup checker connects the existing registered-RAM CPU reset cone, decoded boot transfer, constant live-word proof and per-instruction clock bounds to the periodic pin induction. It distinguishes the empty startup capture from the first functional capture.
+
+Three new transactions, their independent expected values and their upstream-checked machine listings were committed before the change (d6093cb). The official APB run checks the prefix from hardware reset and the generated RTL is replayed on the external pin trace. The six historical Q=256 images retain their failures; separate re-encodings pass the original C pin comparison. The general power-on/host-to-entry proof and target hardware observations remain open. See [startup qualification](io-timing/startup/README.md) for the clock origin, conditions, counterexamples and reproduction commands.

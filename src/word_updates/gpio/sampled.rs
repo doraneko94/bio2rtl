@@ -347,15 +347,25 @@ pub(crate) fn compile(root: &Path, cfg: &Project) -> Result<()> {
             "UNSUPPORTED: the sample period cannot accommodate the retired instructions".into(),
         );
     }
+    let cold = cfg.timing.sampled_divider_restart;
+    if cold && (cfg.mode != Mode::TimingEquivalent || period < 4) {
+        return Err("UNSUPPORTED: divider-restart prefix requires strict timing and Q >= 4".into());
+    }
     let output_mask = input[OE].possible;
     let variable_direction = input[OE].ones != output_mask;
     let width = u32::BITS - (period - 1).leading_zeros();
+    let wrap = if cold { "wrap" } else { "tick" };
     let mut v = format!(
-        "module sampled_loop(input reset,time_ref,input [31:0] gpio_sample,output [31:0] data,oe);\nreg [{}:0] phase; wire tick=(phase=={}'d{});\nreg [31:0] sync1,sync2,published;\n",
+        "module sampled_loop(input reset,time_ref,input [31:0] gpio_sample,output [31:0] data,oe);\nreg [{}:0] phase; wire {wrap}=(phase=={}'d{});\nreg [31:0] sync1,sync2,published;\n",
         width - 1,
         width,
         period - 1
     );
+    if cold {
+        // The reset divider emits an empty early strobe. After one wrap its
+        // registered enable is sampled at index two (pio_divider.v).
+        v.push_str("reg elapsed; always @(posedge time_ref or posedge reset) begin if(reset) elapsed<=0; else if(wrap) elapsed<=1; end\nwire tick=elapsed && phase==2;\n");
+    }
     for &i in &live {
         let name = port(i);
         let raw = format!("stored_{name}");
@@ -374,11 +384,11 @@ pub(crate) fn compile(root: &Path, cfg: &Project) -> Result<()> {
             "32'b0".into()
         }
     }));
-    let direction = if variable_direction {
+    let direction = if variable_direction || cold {
         writeln!(
             v,
             "reg [31:0] published_oe; always @(posedge time_ref or posedge reset) begin if(reset) published_oe<=32'h{:08x}; else if(tick) published_oe<=pad_oe; end",
-            seed[OE]
+            if cold { 0 } else { seed[OE] }
         )?;
         "published_oe".to_owned()
     } else {
@@ -387,14 +397,14 @@ pub(crate) fn compile(root: &Path, cfg: &Project) -> Result<()> {
     writeln!(
         v,
         "assign data=published & 32'h{output_mask:08x}; assign oe=reset ? 32'b0 : {direction};\nalways @(posedge time_ref or posedge reset) begin if(reset) begin phase<=0; sync1<=0; sync2<=0; published<=32'h{:08x};",
-        seed[DATA] & output_mask
+        if cold { 0 } else { seed[DATA] & output_mask }
     )?;
     for &i in &live {
         writeln!(v, "stored_{}<=32'h{:08x};", port(i), seed[i])?;
     }
     writeln!(
         v,
-        "end else begin phase<=tick ? 0 : phase+1'b1; sync1<=gpio_sample; sync2<=sync1; if(tick) begin published<=pad_data & 32'h{:08x};",
+        "end else begin phase<={wrap} ? 0 : phase+1'b1; sync1<=gpio_sample; sync2<=sync1; if(tick) begin published<=pad_data & 32'h{:08x};",
         output_mask
     )?;
     for &i in &live {
@@ -530,7 +540,7 @@ pub(crate) fn compile(root: &Path, cfg: &Project) -> Result<()> {
         &exe,
         "quantum_sampled",
     )?;
-    let rec = json!({"status":"PASS","mode":cfg.mode.name(),"firmware_sha256":crate::file_hash::sha256(&firmware)?,"primitive_sha256":crate::file_hash::sha256(&map.join("primitive.json"))?,"transfer_sha256":crate::file_hash::sha256(&transfers.join("transfers.v"))?,"scope":"All retained flip-flops and pad bits of the synthesized sampled model and mapped TR-1um circuit, reset base and arbitrary one-clock induction step. Independent official CPU timing remains open.","reset_interface":"Active-high external reset. On release divider phase, input synchronizers, pending output and live register values start at the specified initialized boundary.","official_bio":"NOT_PROVED","wait_pc":wait,"sample_pc":read,"retired_per_period":step.end.longest,"period_clocks":period,"reference_clock_hz":cfg.timing.bio_clock_hz,"seed":seed,"live":live,"sampled_output_enable":if variable_direction {None} else {Some(seed[OE])},"may_drive_mask":output_mask,"initial_drive_mask":seed[OE],"stored_bits":q.len(),"total_cells":n,"by_type":counts,"area_um2":area,"known_bit_proof_seconds":invariant_time,"synthesis_seconds":synth,"map_seconds":mapped,"mapped_proof_seconds":proof,"physical_verilog_sha256":crate::file_hash::sha256(&path)?,"mapped_verilog_sha256":crate::file_hash::sha256(&map.join("mapped.v"))?});
+    let rec = json!({"status":"PASS","mode":cfg.mode.name(),"firmware_sha256":crate::file_hash::sha256(&firmware)?,"primitive_sha256":crate::file_hash::sha256(&map.join("primitive.json"))?,"transfer_sha256":crate::file_hash::sha256(&transfers.join("transfers.v"))?,"scope":"All retained flip-flops and pad bits of the synthesized sampled model and mapped TR-1um circuit, reset base and arbitrary one-clock induction step. Independent official CPU timing remains open.","sampled_divider_restart":cold,"reset_interface":if cold {"Last active reset edge coincides with the official integer divider restart. Previously released/zero pads, sync enabled, core zero selected and zero staged pads at the empty early snap. First functional snap Q+3 rising edges later. Initial live words are the decoded boot projection. Host reachability is a separate obligation."} else {"Active-high external reset. On release divider phase, input synchronizers, pending output and live register values start at the specified initialized boundary."},"official_bio":"NOT_PROVED","wait_pc":wait,"sample_pc":read,"retired_per_period":step.end.longest,"period_clocks":period,"reference_clock_hz":cfg.timing.bio_clock_hz,"seed":seed,"live":live,"sampled_output_enable":if variable_direction {None} else {Some(seed[OE])},"may_drive_mask":output_mask,"initial_drive_mask":seed[OE],"stored_bits":q.len(),"total_cells":n,"by_type":counts,"area_um2":area,"known_bit_proof_seconds":invariant_time,"synthesis_seconds":synth,"map_seconds":mapped,"mapped_proof_seconds":proof,"physical_verilog_sha256":crate::file_hash::sha256(&path)?,"mapped_verilog_sha256":crate::file_hash::sha256(&map.join("mapped.v"))?});
     for name in ["sampled_proof.json", "SELECTED_PHYSICAL_MAP_PROOF.json"] {
         fs::write(dir.join(name), serde_json::to_vec_pretty(&rec)?)?;
     }

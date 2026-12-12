@@ -16,7 +16,8 @@ pub(super) fn prove(a: &Args, sampled: &Value, pc: u32, period: u64) -> Result<P
     let mask = sampled["may_drive_mask"]
         .as_u64()
         .ok_or("missing output mask")?;
-    let variable = sampled["sampled_output_enable"].is_null();
+    let cold = sampled["sampled_divider_restart"] == true;
+    let variable = cold || sampled["sampled_output_enable"].is_null();
     let mut exposed = vec!["phase".to_string(), "sync1".into(), "sync2".into()];
     let mut target = vec![
         ".reset(reset)".into(),
@@ -40,6 +41,25 @@ pub(super) fn prove(a: &Args, sampled: &Value, pc: u32, period: u64) -> Result<P
 wire [$clog2({period})-1:0] phase; reg [$clog2({period})-1:0] slot;
 wire [31:0] sync1,sync2,data,oe; reg [31:0] first,second,published,direction;"
     )?;
+    let publish_at = if cold {
+        // Compare the implementation with a three-clock priming interval
+        // followed by independent ordinary Q-cycle periods.
+        v.push_str("wire elapsed; reg [1:0] priming; reg [15:0] since_prime;\n");
+        v.push_str("always @(posedge clk or posedge reset) begin if(reset) begin priming<=0; since_prime<=0; end else if(priming!=3) priming<=priming+1'b1; else if(since_prime==");
+        writeln!(
+            v,
+            "{}) since_prime<=0; else since_prime<=since_prime+1'b1; end",
+            period - 1
+        )?;
+        exposed.push("elapsed".into());
+        target.push(".elapsed(elapsed)".into());
+        tests.push(format!("since_prime<{period}"));
+        tests.push(format!("priming<3 ? (since_prime==0 && slot==priming && !elapsed) : (slot==(since_prime+3)%{period} && (slot>=3 || elapsed))"));
+        // After wrapping, the very first visit to phase 2 must also publish.
+        format!("priming==3 && since_prime=={}", period - 1)
+    } else {
+        format!("slot=={}", period - 1)
+    };
     for i in 1..=18 {
         let name = port(i);
         if live.contains(&i) {
@@ -69,8 +89,8 @@ always @(posedge clk or posedge reset) begin
  if (reset) begin slot<=0; first<=0; second<=0; published<=32'h{:08x}; direction<=32'h{:08x};",
         target.join(","),
         reference.join(","),
-        u64::from(seeds[16]) & mask,
-        seeds[17]
+        if cold { 0 } else { u64::from(seeds[16]) & mask },
+        if cold { 0 } else { seeds[17] }
     )?;
     for &i in &live {
         writeln!(v, "r_{}<=32'd{};", port(i), seeds[usize::from(i)])?;
@@ -78,7 +98,7 @@ always @(posedge clk or posedge reset) begin
     writeln!(
         v,
         "end else begin first<=raw; second<=first;
- if(slot=={}) begin slot<=0; published<=r_pad_data & 32'h{mask:08x}; direction<=r_pad_oe;",
+ slot<=slot=={} ? 0 : slot+1'b1; if({publish_at}) begin published<=r_pad_data & 32'h{mask:08x}; direction<=r_pad_oe;",
         period - 1
     )?;
     for &i in &live {
@@ -86,7 +106,7 @@ always @(posedge clk or posedge reset) begin
     }
     writeln!(
         v,
-        "end else slot<=slot+1'b1; end end\nassign ok=({}); endmodule",
+        "end end end\nassign ok=({}); endmodule",
         tests.join(") && (")
     )?;
     fs::write(a.output.join("pin_reference.v"), v)?;

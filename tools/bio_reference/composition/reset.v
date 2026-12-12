@@ -11,6 +11,9 @@ module reset_entry(input clk, rst, input [31:0] a,b,padding,dma_data,events,
     wire [3:0] wstrb;
     wire [`ENTRY_WIDTH-1:0] observed;
     control dut(.clk(clk),.rst(rst),.take(branch),.predicate(branch),
+        `ifdef SAMPLED
+        .parked_dead(dead),
+`endif
         .memory_hold(halt),.halt(halt),.a(a),.b(b),.padding(padding),
         .dma_data(dma_data),.events(events),.dma_grant(dma_grant),.wen(wen),
         .wa(wa),.wd(wd),.pc(pc),.boundary(boundary),.resource_quiet(quiet),

@@ -104,6 +104,57 @@ pub(super) fn finish(
         return Err(format!("next wait only guaranteed by edge {deadline} of {period}").into());
     }
     let mut result = json!({"status":"PASS","levels":{"L1":"PASS","L2":"PASS","L3":"PASS","L4":"UNKNOWN"},"mode":"timing-equivalent","period":period,"loop_pc_count":order.len()+1,"advancing_loop_clocks_upper_bound":elapsed,"back_at_wait_by_aclk_after_tick":deadline,"initial_relation":{"phase":"Immediately before a common Quantum capture, the active core is parked on the sole x20 strobe in its proved cutpoint path, its mask/GPR and staged/published pad words agree with the dedicated circuit, and its two synchronized samples agree. The byte-enable registered instruction RAM contains the verified image. Other cores quiet, core enabled, bank selected, reset and test overrides inactive, inversions off, input/output snap both select this core. Reachability from a particular boot needs separate evidence.","live":sampled["live"],"boot_values":sampled["seed"]},"induction":"The snapped input remains fixed through the only subsequent operand read. The releasing CPU edge occurs one ACLK after the tick. The closed instruction path executes exactly once, establishes its next image-derived words and pad bank and reaches the next x20 before the following tick. Parked RAM is closed under either dead-response parity, with no register or pad side effects. The next capture publishes the previous bank. Holding clock and configuration active repeats the relation for arbitrary input and any number of periods.","cpu_proof_sha256":sha256(&a.cpu.join("result.json"))?,"pin_proof_sha256":sha256(&pin_path)?,"physical_sha256":sha256(&a.physical)?,"program_sha256":sha256(&a.firmware)?,"load":load["layout"],"cells":sampled["total_cells"],"area_um2":sampled["area_um2"],"physical_timing":"NOT_TESTED"});
+    if sampled["sampled_divider_restart"] == true {
+        if cone["restart_pulse_sequence"] != "PASS" {
+            return Err(
+                "divider-restart deployment needs the peripheral reset-prefix proof".into(),
+            );
+        }
+        let solver = if a.yosys.components().count() > 1 {
+            a.yosys.canonicalize()?
+        } else {
+            a.yosys.clone()
+        };
+        let reset = reset::prove(&a.cpu, &a.output, &solver, proof)?;
+        let mut prefix = Vec::new();
+        if wait != 0 {
+            visit(
+                0,
+                &BTreeSet::from([wait]),
+                edges,
+                &mut prefix,
+                &mut BTreeSet::new(),
+                &mut BTreeSet::new(),
+            )?;
+        }
+        let mut clocks = BTreeMap::from([(wait, wait_write)]);
+        for at in prefix {
+            let worst = proof.edges[&at]
+                .iter()
+                .map(|edge| {
+                    clocks
+                        .get(&edge.to)
+                        .ok_or("boot path misses first wait")?
+                        .checked_add(edge.clocks as u64)
+                        .ok_or("boot deadline overflow")
+                })
+                .collect::<std::result::Result<Vec<_>, _>>()?
+                .into_iter()
+                .max()
+                .ok_or("empty boot path")?;
+            clocks.insert(at, worst);
+        }
+        let latest_entry = (period + 2)
+            .checked_sub(clocks[&0])
+            .ok_or("boot prefix cannot be guaranteed to park before the first functional snap")?;
+        result["startup"] = json!({
+            "reset_to_pc_zero":reset,"pc_zero_to_first_park_advancing_clocks_upper_bound":clocks[&0],
+            "latest_pc_zero_entry_after_divider_restart":latest_entry,
+            "reset_live_projection":{"live_slots":sampled["live"],"constant_after_prefix":sampled["seed"],"staged_data_oe":[sampled["seed"][16],sampled["seed"][17]],"published_before_first_functional_snap":[0,0],"other_gprs":"unconstrained at prefix entry","first_input":"arbitrary second synchronizer stage at the functional snap"},
+            "early_empty_snap_after_restart":2,"first_processing_snap_after_restart":period+3,
+            "entry_contract":"R is the last effective divider reset edge. Stable integer divisor and snapped core-zero I/O. Published DATA and OE initially zero. Both staging banks must still be zero at R+2. At PC zero the pad staging and mask must have reset values; live GPRs are derived from the decoded boot transfer with arbitrary incoming register values. The loaded core runs from the proved PC-zero cutpoint without intervening stalls until the sole explicit wait, before R+Q+3. No other core or host pad writer. Two synchronized samples at the first functional snap come from the same pins.",
+            "conditional_prefix":"PASS","arbitrary_host_boot":"NOT_PROVED","L4":"UNKNOWN"});
+    }
     result["io_schedule"] =
         bio2rtl::timing::io_schedule(Some(period), sampled["reference_clock_hz"].as_u64());
     result["portable_rtl_sha256"] = json!(sha256(&map.join("source.v"))?);

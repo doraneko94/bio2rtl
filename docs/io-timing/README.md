@@ -103,3 +103,5 @@ SAMPLEで前周期の結果を出力用レジスタへ移す。HC193ではSTROBE
 端子チェックでは同時増減、桁上がり・借り、ロード優先、事前状態の保存、固定OEを調べる。実配線にはレジスタのCLK→Q、デコーダ遅延、計数器のカスケード、パルス幅とロード・クリア解除、次段のセットアップ・ホールドが加わる。例えばTIのHC139のG→Yは4.5 V・50 pFで最大44 ns、HC595のSRCLK/RCLKの最小High/Lowは4.5 Vで20 ns。これらの表に3.3 V直接指定の値がないため、ここでの3.3 V基板の最大周波数はUNKNOWN、実機はNOT_TESTEDとした。[HC193](https://www.ti.com/lit/ds/symlink/sn74hc193.pdf)・[HC139](https://www.ti.com/lit/ds/symlink/sn74hc139.pdf)・[HC595](https://www.ti.com/lit/ds/symlink/sn74hc595.pdf)・[HC273](https://www.ti.com/lit/ds/symlink/sn74hc273.pdf)・[HC688](https://www.ti.com/lit/ds/symlink/cd74hc688.pdf)
 
 回帰、端子配線の負例、実機の状態は[検証記録](verification.json)に、未解決の配置と起動の再現手順は[技術課題](../research-questions/io-timing/README.md)にまとめた。
+
+起動時の公開バンクと初回スナップを検証する場合は、整数分周器の再始動に専用回路のリセットを合わせる方法を使用できる。公式APB手順、初期化前の端子、到達の前提、異なるホスト順序での反例と実行手順を別に記録した。[起動時の時間契約](startup/README.md)

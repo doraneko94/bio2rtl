@@ -120,6 +120,11 @@ pub struct CycleGpio {
 }
 
 pub(crate) fn profile(cfg: &crate::project::Project) -> Result<(), String> {
+    if cfg.timing.sampled_divider_restart
+        && !(cfg.mode == Mode::TimingEquivalent && cfg.timing.quantum_sampled)
+    {
+        return Err("sampled_divider_restart requires a timing-equivalent snapped loop".into());
+    }
     if cfg.mode == Mode::SampleEquivalent && !cfg.timing.quantum_sampled {
         return Err("sample-equivalent projects require [timing].quantum_sampled = true".into());
     }
@@ -143,6 +148,9 @@ pub struct Requirements {
     /// Sample and publish the GPIO vector on core-zero Quantum boundaries.
     #[serde(default, skip_serializing_if = "std::ops::Not::not")]
     pub quantum_sampled: bool,
+    /// Align reset with core zero's divider restart and release the pads until the first prepared snap.
+    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+    pub sampled_divider_restart: bool,
     /// Four-phase GPIO protocol: rising request on clock.source, named active-high acknowledgement.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub acknowledge: Option<String>,
