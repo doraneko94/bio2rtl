@@ -31,6 +31,8 @@ export PDK_ROOT="$PWD/build/practical-pdk"
 
 USBシリアルを所有するOSでbio-loaderを実行します。Windowsではコンソール手順で列挙したCOMポートを選び、WSLで新しく作った機械語のWindowsパスは`wslpath -w`で確認できます。通常のローダーは空きBIOコア1個とFIFO0を確保し、起動時には保存済みBIOを復元します。デモを切り替える際は信号ジャンパを外して新しい機械語・パッドを先に設定し、電源を切って配線を切り替えます。機械語、コンソール、配線がそろってからホストGPIOを初期化してください。 [Xous BIO loader](https://github.com/doraneko94/xous-core/blob/3fb952f0f81d83ed8dd44f57a6a68ec42f298578/apps-dabao/dabao-console/src/cmds/bio.rs)
 
+両デモともDabaoのBIO Quantumは50 kHz（周期20 µs）です。カウンタの各入力レベルは10 ms以上（500周期）、PDMのTICK半周期は公称500 µs（25周期）です。FPGAの入力取得周期はそれぞれ50 µs、20.48 µsで、専門ICは端子のエッジに応答します。3方式の比較対象は、同じ入力イベントを離して与えた後の整定出力です。[ローダーとシミュレータの検証](docs/practical/README.md#bio-loader-50-khz)
+
 ### Demo 1: Counter with capture register
 
 #### Step 1. Write and simulate a BIO program
@@ -46,7 +48,7 @@ cp "$D/program.S" "$OUT/assembly/source.S"
 ${EDITOR:-vi} "$OUT/assembly/source.S"
 python3 examples/assemble_bio.py "$OUT/assembly/source.S" "$BIO_SIM" "$OUT/assembly" | tee "$OUT/linked-check.json"
 "$BIO2RTL" check "$OUT/assembly/program.dis" -c "$D/project.toml"
-python3 examples/simulate_demo.py "$OUT/assembly/program.bin" "$D/sequence.csv" "$BIO_SIM/build/bio_sim" "$OUT/apb"
+python3 examples/simulate_demo.py "$OUT/assembly/program.bin" "$D/sequence.csv" "$BIO_SIM/build/bio_sim" "$OUT/apb" --divider 500 --quantum-hz 50000
 ```
 
 GNU as/ldとbio-sim公式の回避・検査処理、objcopy/objdumpを使用します。`$OUT/assembly`にELF、機械語、逆アセンブルができます。公開ソースでは160バイト、リンク後エラッタ0件、整定後のDATA・OEが574点一致します。`$OUT/apb`にはAPB刺激と公式ログが残ります。
@@ -57,7 +59,7 @@ PowerShellで下記のデモ専用手順に従い、元ファイルを退避し�
 
 ```bash
 PORT=/dev/ttyACM0
-bio-loader --port "$PORT" --code "$OUT/assembly/program.bin" --quantum 20KHz \
+bio-loader --port "$PORT" --code "$OUT/assembly/program.bin" --quantum 50KHz \
   --pads PB1,PB2,PB3,PC0,PC1,PC2,PC3,PC7,PC8,PC10,PC11 --console
 ```
 
@@ -142,7 +144,7 @@ cp "$D/program.S" "$OUT/assembly/source.S"
 ${EDITOR:-vi} "$OUT/assembly/source.S"
 python3 examples/assemble_bio.py "$OUT/assembly/source.S" "$BIO_SIM" "$OUT/assembly" | tee "$OUT/linked-check.json"
 "$BIO2RTL" check "$OUT/assembly/program.dis" -c "$D/project.toml"
-python3 examples/simulate_demo.py "$OUT/assembly/program.bin" "$D/vectors.json" "$BIO_SIM/build/bio_sim" "$OUT/apb"
+python3 examples/simulate_demo.py "$OUT/assembly/program.bin" "$D/vectors.json" "$BIO_SIM/build/bio_sim" "$OUT/apb" --divider 500 --quantum-hz 50000
 ```
 
 GNU as/ldとbio-sim公式の回避・検査処理、objcopy/objdumpを使用します。`$OUT/assembly`にELF、機械語、逆アセンブルができます。公開ソースでは172バイト、リンク後エラッタ0件、整定後のDATA・OEが286点一致します。`$OUT/apb`にはAPB刺激と公式ログが残ります。
@@ -153,7 +155,7 @@ PowerShellで下記のデモ専用手順に従い、元ファイルを退避し�
 
 ```bash
 PORT=/dev/ttyACM0
-bio-loader --port "$PORT" --code "$OUT/assembly/program.bin" --quantum 20KHz \
+bio-loader --port "$PORT" --code "$OUT/assembly/program.bin" --quantum 50KHz \
   --pads PB1,PB2,PB3,PB11,PB12,PC0 --console
 ```
 

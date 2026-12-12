@@ -17,6 +17,12 @@
 
 PC11にはSDCLKとQSPIの経路があります。確認したピン表・Xous HALにはこの配線に使えるPWM出力、またはサブミリ秒周期でGPIOを駆動できるコールバックの裏付けがありません。ホスト5パッドを一括予約する独立ワーカースレッドでTICKを生成します。PC13のUSB制御は使いません。SD・QSPIや他のプログラムが使用中なら予約エラーを確認してください。[Xous置換ファイル、ビルド・復元](dabao-console/README.md)
 
+リポジトリのルートからBIOを読み込み、開いたコンソールでホストGPIOを操作します。
+
+```bash
+bio-loader --port /dev/ttyACM0 --code build/walkthrough-serial_pdm_8bit/assembly/program.bin --quantum 50KHz --pads PB1,PB2,PB3,PB11,PB12,PC0 --console
+```
+
 ```text
 test serialpdm init
 test serialpdm level 0
@@ -31,7 +37,7 @@ test serialpdm stop
 test serialpdm close
 ```
 
-電源安定後、RESET_nをLowに保持して8ビットをMSBからSHIFTし、LATCH、リセット解除の順に実行してからTICKを開始します。HC595の確定段の電源投入値は未定です。設定変更・リセット時の要求はTICKがLowに戻ったところで処理し、動作中であれば次の周期から再開します。1 kHzを目標に半周期500 µsの待ちを校正します。スケジューリングやIOXアクセスが待ち時間を延ばすため、実際の周波数は要測定です。20 ksample/sのBIOではHigh・Low両方をサンプルするため、各レベルを少なくとも1サンプル周期より長く安定させます。セットアップ・ホールド、クロック許容差を含む余裕が必要です。TICKの途中で受信することはできますが、DIPの保証範囲はLATCHとTICKの分離、およびTICK前の加算結果の整定を含みます。
+電源安定後、RESET_nをLowに保持して8ビットをMSBからSHIFTし、LATCH、リセット解除の順に実行してからTICKを開始します。HC595の確定段の電源投入値は未定です。設定変更・リセット時の要求はTICKがLowに戻ったところで処理し、動作中であれば次の周期から再開します。1 kHzを目標に半周期500 µsの待ちを校正します。スケジューリングやIOXアクセスが待ち時間を延ばすため、実際の周波数は要測定です。DabaoのBIOは50 kHz（周期20 µs）で入力を取得し、TICKのHigh・Low各500 µsはそれぞれ25周期に相当します。セットアップ・ホールド、クロック許容差を含む余裕が必要です。TICKの途中で受信することはできますが、DIPの保証範囲はLATCHとTICKの分離、およびTICK前の加算結果の整定を含みます。
 
 LEVELが0、64、128、192、255のとき、256 TICK中のHigh数はそれぞれ0、64、128、192、255です。実時間の平均点灯率は周期が均一な場合に0、25、50、75、99.61%になります。LEVEL=1、TICK=1 kHzでは1パルスの間隔は256 msです。知覚される明るさと周期のジッタは実機で確認してください。
 

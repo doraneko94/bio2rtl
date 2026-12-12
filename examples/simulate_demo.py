@@ -21,9 +21,14 @@ def main():
     p=argparse.ArgumentParser(description=__doc__)
     for a in ('image','vectors','simulator','out'): p.add_argument(a,type=Path)
     p.add_argument('--divider',type=int,default=1250)
-    a=p.parse_args(); a.out.mkdir(parents=True,exist_ok=True)
+    p.add_argument('--quantum-hz', type=int, default=20_000)
+    p.add_argument('--hold-quanta', type=int, default=4, help='Quantum periods per stimulus level')
+    a=p.parse_args()
+    if min(a.divider, a.quantum_hz, a.hold_quanta) < 1:
+        p.error('divider, quantum frequency and hold duration must be positive')
+    a.out.mkdir(parents=True,exist_ok=True)
     inputs,expected,oe=fixture(a.vectors)
-    q=a.divider; dwell=start=4*q
+    q=a.divider; start=4*q; dwell=a.hold_quanta*q
     edges=[]; previous=0
     for i,word in enumerate(inputs):
         for pin in range(32):
@@ -36,7 +41,7 @@ def main():
               dict(cmd='inject',events=edges),dict(cmd='start',cores=[0]),
               dict(cmd='run',cycles=start+dwell*(len(inputs)+1))]
     config=a.out/'simulation.json'
-    config.write_text(json.dumps(dict(fclk_mhz=q*.02,commands=commands),indent=2))
+    config.write_text(json.dumps(dict(fclk_mhz=q*a.quantum_hz/1_000_000,commands=commands),indent=2))
     log=a.out/'official.log'
     with log.open('w') as f, (a.out/'simulator.stderr').open('w') as diagnostics:
         subprocess.run([a.simulator.resolve(),config.resolve()],cwd=a.out,stdout=f,stderr=diagnostics,check=True,timeout=600)
@@ -56,6 +61,6 @@ def main():
         while obs and int(obs[0])<start+(i+1)*dwell:
             pins[obs[1]]=int(obs[2],16);obs=next(observations,None)
         if (pins['gpio_out'] & oe,pins['gpio_dir'])!=(v,oe):raise ValueError((i,pins,v,oe))
-    print(f'{len(expected)} settled DATA/OE observations matched, Q={q}, 20 kHz target')
+    print(f'{len(expected)} settled DATA/OE observations matched, Q={q}, {a.quantum_hz / 1000:g} kHz target')
 if __name__=='__main__':
     main()

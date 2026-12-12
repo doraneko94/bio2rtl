@@ -91,7 +91,7 @@ openFPGALoader -b ulx3s -m examples/counter_capture_8bit/fpga/top.bit
 [独立した置換用ソースとビルド・書込み・復元手順](dabao-console/README.md)を使います。通常のbio-loaderがBIOコア、Quantum、BIO側の11パッドを設定します。コンソールは別の3パッドで信号を発生させます。[BIO作成からASICまでの5工程](../../README_ja.md#demo-1-counter-with-capture-register)
 
 ```bash
-bio-loader --port /dev/ttyACM0 --code build/walkthrough-counter_capture_8bit/assembly/program.bin --quantum 20KHz --pads PB1,PB2,PB3,PC0,PC1,PC2,PC3,PC7,PC8,PC10,PC11 --console
+bio-loader --port /dev/ttyACM0 --code build/walkthrough-counter_capture_8bit/assembly/program.bin --quantum 50KHz --pads PB1,PB2,PB3,PC0,PC1,PC2,PC3,PC7,PC8,PC10,PC11 --console
 ```
 
 ```text
@@ -109,7 +109,7 @@ RESET以降の期待値は00、00、06、06、09、00です。コマンドの応
 
 ## 比較試験と適用範囲
 
-初期設定ではHigh・Lowを各10 ms以上保持します。BIOとFPGAの目標サンプリングは20 ksample/s（周期50 µs）で、1レベル当たり約200サンプルあります。Dabaoの設定値はbio-loaderの応答で確認してください。共通試験ではRESET解除の前後でCOUNT/CAPTUREを安定させ、異なる端子のイベントを10 ms以上離し、出力の整定後に観測します。
+初期設定ではHigh・Lowを各10 ms以上保持します。DabaoのBIOは50 kHz（周期20 µs）、FPGAは20 kHz（周期50 µs）で入力を取得するため、10 msはそれぞれ500周期、200周期に相当します。Dabaoの設定値はbio-loaderの応答で確認してください。共通試験ではRESET解除の前後でCOUNT/CAPTUREを安定させ、異なる端子のイベントを10 ms以上離し、出力の整定後に観測します。
 
 専門ICのCOUNTは非同期リップルカウンタを駆動します。COUNTからCAPTUREまでに下位桁と上位桁の伝搬、273のセットアップ、配線と負荷の余裕が必要です。このHC構成の3.3 Vでの最大動作周波数は未確定です。保持時間、クリアの解除条件、入力パルス幅も適用されます。非常に短いパルスはBIO/FPGAではサンプルされないことがあります。COUNTとCAPTUREを重ねると、BIOの「加算後を保存」と専門ICの動作は一致しない場合があります。RESETも専門ICでは非同期です。[U1のスイッチング特性](https://www.ti.com/lit/ds/symlink/sn74hc393.pdf) · [U2のタイミング要件](https://www.ti.com/lit/ds/symlink/sn74hc273.pdf)
 

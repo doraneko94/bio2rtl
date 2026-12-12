@@ -59,6 +59,31 @@ done
 
 固定29機能と44入力の検査、標準起動11入力、共有演算器8入力、複数GPIOの6入力と13負例、既存2ビットストリーム、TR-1umの5回路10比較を再実行しました。I²Cは両開始位相を含む40条件を再実行し、既存の応答結果と一致しました。従来の組み合わせmixerのTIMEOUTや任意起動のL4は未対応です。[固定評価手順](../performance/README.md) · [複数GPIO試験](../io-timing/multiple-gpio/README.md) · [I²Cの速度別記録](../performance/i2c/results.json)
 
+## bio-loader 50 kHz
+
+実機手順で使用する公式bio-loader 0.1.0（`a827a3c9`）の指定範囲は25,000～700,000,000 Hzです。両デモの機械語とパッド指定でCLIを実行し、20 kHzでの終了コード2と、50 kHzでの `bio clk 50000` の送信を確認しました。50 kHzでは疑似端末でパッド設定、両機械語の転送内容、対話モードへの移行まで検査しました。Dabaoでの実測はNOT_TESTEDです。[公式CLIの検査](https://github.com/baochip/bio-loader/blob/a827a3c944c44c1b507e4eab55c76fc67871a8ca/bio-loader/bio_loader.py#L617-L626)
+
+公式bio-sim（`7e9c9615`）のAPBモデルでライブGPIOを使用します。下記はリポジトリのルートで実行します。`BIO_SIM`はルートREADMEでビルドした公式シミュレータのディレクトリです。カウンタのCSVから最後のCAPTUREとRESETの間にある追加のCOUNTだけを除くと、コンソールの操作列をそのまま再生できます。
+
+```bash
+OUT=build/loader-50k
+mkdir -p "$OUT"
+sed -n '1,25p;28,29p' examples/counter_capture_8bit/sequence.csv > "$OUT/led.csv"
+python3 examples/simulate_demo.py examples/counter_capture_8bit/program.bin "$OUT/led.csv" "$BIO_SIM/build/bio_sim" "$OUT/led" --divider 500 --quantum-hz 50000 --hold-quanta 500
+python3 examples/simulate_demo.py examples/serial_pdm_8bit/program.bin examples/serial_pdm_8bit/vectors.json "$BIO_SIM/build/bio_sim" "$OUT/tick" --divider 500 --quantum-hz 50000 --hold-quanta 25
+python3 tests/practical/serial_apb.py examples/serial_pdm_8bit/program.bin "$BIO_SIM/build/bio_sim" "$OUT/full" --loader-timing --jobs 4
+```
+
+| 試験 | 基準クロック・分周と公称入力間隔 | 確認する出力 |
+|---|---|---|
+| カウンタのLED操作列 | 25 MHz / 500、各入力レベル10 ms | 26点のDATA・OEが一致。RESET、6回計数、保存、3回計数、保存、RESETで `00 → 00 → 06 → 06 → 09 → 00` |
+| PDMの設定切替・RESET | 25 MHz / 500、各入力レベル500 µs | 286点のDATA・OEが一致。直列受信中の旧設定の保持、LATCHでの切替、RESET後の設定保持を含む |
+| PDMの全設定 | 10 MHz / 200、TICKのHigh・Low各500 µs | 0～255の各設定で256 TICK、計65,536ビットの出力系列が独立参照と一致。High回数も256設定すべてで設定値に一致 |
+
+どちらの分周でもQuantum周期は20 µsです。TICKの公称1 kHzは刺激列のクロック数から算出しました。公式シミュレータは2,000サイクルごとにトラップをAPBで読み出すため、ログの経過時間には追加のクロックが含まれます。LEVEL=128で毎TICK反転するPDM出力は255回変化し、連続する254区間の平均は1.016 msでした。[公式APBシミュレータの実行ループ](https://github.com/baochip/bio-sim/blob/7e9c9615e1c900c7ddae1c4645a87078b217abc3/sim/sim_main.cpp#L340-L358)
+
+既存のスナップ有効時の両証跡ではQuantum解除から次の待機まで最大116 ACLKです。上表はライブGPIOで実際に機械語を実行した有限試験です。FPGA・ASICの時間証明は各プロジェクトのクロック、分周、スナップ設定に適用されます。専門ICとの比較では入力イベントを離して整定後の出力を観測します。[カウンタの時間証跡](../../examples/counter_capture_8bit/asic/time-proof.json) · [PDMの時間証跡](../../examples/serial_pdm_8bit/asic/time-proof.json)
+
 ## 実機で記録する項目
 
 両方のUF2は個別のクリーンクローンから作成しました。各デモを単独で導入できます。Dabao・ULX3S・ICの出力を独立に目視し、使用したBIO、UF2、bitstreamのハッシュを記録します。PDMではTICK動作中にLEVELを変更し、stop後の消灯状態は「最後のPDM出力を保持」という仕様と区別します。消灯を確定するにはLEVEL=0で更新するかRESETを印加します。オシロスコープがある場合は共通GNDを基準にTICKと各ターゲットのPDM_OUTを別チャネルで観測し、半周期・ジッタと応答を記録します。実測値を取得してから主力デモを選定します。

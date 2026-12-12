@@ -31,6 +31,8 @@ export PDK_ROOT="$PWD/build/practical-pdk"
 
 Use bio-loader on the OS that owns the USB serial device. On Windows, select the COM port shown by the console build guide and pass the newly assembled binary (WSL can print its Windows path with `wslpath -w`). Each demo uses one loader-owned BIO core and FIFO0. The loader restores its saved image on boot. Disconnect the signal jumpers while changing demos, upload the new image and pads first, then power down for rewiring. Start the host GPIO commands only with the matching image, firmware and wiring in place. [Xous BIO loader](https://github.com/doraneko94/xous-core/blob/3fb952f0f81d83ed8dd44f57a6a68ec42f298578/apps-dabao/dabao-console/src/cmds/bio.rs)
 
+Both demos request a 50 kHz BIO Quantum (20 µs). The counter holds each input level for at least 10 ms (500 periods). The PDM TICK nominally holds each level for 500 µs (25 periods). Compare settled outputs after the same separated input events on all three targets. The FPGA sample intervals are 50 µs and 20.48 µs respectively, and the discrete ICs respond to pin edges. [Loader and simulator checks](docs/practical/README.md#bio-loader-50-khz)
+
 ### Demo 1: Counter with capture register
 
 #### Step 1. Write and simulate a BIO program
@@ -46,7 +48,7 @@ cp "$D/program.S" "$OUT/assembly/source.S"
 ${EDITOR:-vi} "$OUT/assembly/source.S"
 python3 examples/assemble_bio.py "$OUT/assembly/source.S" "$BIO_SIM" "$OUT/assembly" | tee "$OUT/linked-check.json"
 "$BIO2RTL" check "$OUT/assembly/program.dis" -c "$D/project.toml"
-python3 examples/simulate_demo.py "$OUT/assembly/program.bin" "$D/sequence.csv" "$BIO_SIM/build/bio_sim" "$OUT/apb"
+python3 examples/simulate_demo.py "$OUT/assembly/program.bin" "$D/sequence.csv" "$BIO_SIM/build/bio_sim" "$OUT/apb" --divider 500 --quantum-hz 50000
 ```
 
 The assembler uses GNU as/ld, the official bio-sim errata repair/checker and GNU objcopy/objdump. Inspect `program.elf`, `program.bin` and `program.dis` under `$OUT/assembly`. With the published source expect 160 bytes, zero remaining errata and 574 matching settled DATA/OE observations. The APB input and simulator log are in `$OUT/apb`.
@@ -57,7 +59,7 @@ In PowerShell, follow the backup and two-file replacement commands for this demo
 
 ```bash
 PORT=/dev/ttyACM0
-bio-loader --port "$PORT" --code "$OUT/assembly/program.bin" --quantum 20KHz \
+bio-loader --port "$PORT" --code "$OUT/assembly/program.bin" --quantum 50KHz \
   --pads PB1,PB2,PB3,PC0,PC1,PC2,PC3,PC7,PC8,PC10,PC11 --console
 ```
 
@@ -142,7 +144,7 @@ cp "$D/program.S" "$OUT/assembly/source.S"
 ${EDITOR:-vi} "$OUT/assembly/source.S"
 python3 examples/assemble_bio.py "$OUT/assembly/source.S" "$BIO_SIM" "$OUT/assembly" | tee "$OUT/linked-check.json"
 "$BIO2RTL" check "$OUT/assembly/program.dis" -c "$D/project.toml"
-python3 examples/simulate_demo.py "$OUT/assembly/program.bin" "$D/vectors.json" "$BIO_SIM/build/bio_sim" "$OUT/apb"
+python3 examples/simulate_demo.py "$OUT/assembly/program.bin" "$D/vectors.json" "$BIO_SIM/build/bio_sim" "$OUT/apb" --divider 500 --quantum-hz 50000
 ```
 
 The assembler uses GNU as/ld, the official bio-sim errata repair/checker and GNU objcopy/objdump. Inspect `program.elf`, `program.bin` and `program.dis` under `$OUT/assembly`. With the published source expect 172 bytes, zero remaining errata and 286 matching settled DATA/OE observations. The APB input and simulator log are in `$OUT/apb`.
@@ -153,7 +155,7 @@ In PowerShell, follow the backup and two-file replacement commands for this demo
 
 ```bash
 PORT=/dev/ttyACM0
-bio-loader --port "$PORT" --code "$OUT/assembly/program.bin" --quantum 20KHz \
+bio-loader --port "$PORT" --code "$OUT/assembly/program.bin" --quantum 50KHz \
   --pads PB1,PB2,PB3,PB11,PB12,PC0 --console
 ```
 
