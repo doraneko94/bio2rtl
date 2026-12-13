@@ -16,10 +16,9 @@ impl<'a> ShellCmdApi<'a> for Test {
         use core::fmt::Write;
         let mut ret = String::new();
 
-        #[allow(unused_variables)]
         let helpstring = "test [proc] [freemem] [interrupts] [panic] [env]";
 
-        let mut tokens = args.split(' ');
+        let mut tokens = args.split_whitespace();
 
         if let Some(sub_cmd) = tokens.next() {
             match sub_cmd {
@@ -121,11 +120,11 @@ impl<'a> ShellCmdApi<'a> for Test {
                     log::info!("{:?}", std::env::vars());
                 }
                 _ => {
-                    write!(ret, "{}", helpstring).unwrap();
+                    write!(ret, "{}\n{}", helpstring, serialpdm::USAGE).unwrap();
                 }
             }
         } else {
-            write!(ret, "{}", helpstring).unwrap();
+            write!(ret, "{}\n{}", helpstring, serialpdm::USAGE).unwrap();
         }
         Ok(Some(ret))
     }

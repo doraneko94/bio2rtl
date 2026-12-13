@@ -23,8 +23,12 @@ fn pulse(io: &IoxHal, pin: (IoxPort, u8), active: bool) {
     drive(io, pin, !active);
 }
 
+pub(super) const USAGE: &str = "test counter init | count <N> | capture | reset | close";
+
 pub(super) fn run(args: &[&str]) -> String {
-    let usage = "test counter init | count <N> | capture | reset | close";
+    if args.is_empty() {
+        return USAGE.into();
+    }
     if args == ["close"] {
         return close().map(|()| "Released".into()).unwrap_or_else(|e| e);
     }
@@ -72,11 +76,11 @@ pub(super) fn run(args: &[&str]) -> String {
                     pulse(&io, COUNT, false);
                 }
             }
-            _ => return usage.into(),
+            _ => return USAGE.into(),
         },
         ["capture"] => pulse(&io, CAPTURE, true),
         ["reset"] => pulse(&io, RESET, true),
-        _ => return usage.into(),
+        _ => return USAGE.into(),
     }
     "Counter signal sequence complete".into()
 }

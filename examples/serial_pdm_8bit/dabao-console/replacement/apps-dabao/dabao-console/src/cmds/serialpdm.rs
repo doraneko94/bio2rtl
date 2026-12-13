@@ -182,6 +182,8 @@ pub(super) fn close() -> Result<(), String> {
     shutdown(&mut HOST.lock().unwrap())
 }
 
+pub(super) const USAGE: &str = "test serialpdm init | level <0..255> | reset | start | stop | close";
+
 pub(super) fn run(args: &[&str]) -> String {
     let mut slot = HOST.lock().unwrap();
     if args == ["close"] {
@@ -233,7 +235,7 @@ pub(super) fn run(args: &[&str]) -> String {
         ["reset"] => Command::Reset,
         ["start"] => Command::Start,
         ["stop"] => Command::Stop,
-        _ => return "test serialpdm init | level N | reset | start | stop | close".into(),
+        _ => return USAGE.into(),
     };
     let Some(worker) = slot.as_ref().and_then(|h| h.worker.as_ref()) else {
         return "Run test serialpdm init first (retry close if release failed)".into();
