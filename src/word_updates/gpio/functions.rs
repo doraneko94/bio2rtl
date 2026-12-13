@@ -195,6 +195,22 @@ fn function_transfer(
         *data = ids[*data];
         *oe = ids[*oe];
     }
+    for (count, history, max) in crate::word_updates::population::bounds(
+        &t.step.graph,
+        &t.step.end.words,
+        &t.seed,
+        &t.live,
+        &t.bounds,
+    ) {
+        let mask = u32::MAX >> max.leading_zeros();
+        let before = t.bounds[count].possible;
+        if before & !mask != 0 {
+            t.bounds[count].possible &= mask;
+            t.reductions.push(serde_json::json!({"word":count,"history_word":history,"before_possible":before,
+                "possible":t.bounds[count].possible,"maximum":max,"initial":t.seed[count],
+                "proof":"Seed population equality and modular count delta equal to the incoming bit less the discarded bit on every paired original MUX arm"}));
+        }
+    }
     let (bounds, nodes) = crate::word_updates::interval::refine(
         &t.step.graph,
         &t.step.end.words,

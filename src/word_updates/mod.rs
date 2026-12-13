@@ -6,6 +6,7 @@ pub(crate) mod gpio;
 mod interval;
 mod invariant;
 mod mapping;
+mod population;
 mod registered;
 mod relations;
 use crate::disassembly::{

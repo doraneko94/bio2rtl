@@ -26,36 +26,130 @@ fn below(g: &Graph, ranges: &[Range], guard: usize, x: usize, depth: u8) -> Opti
         _ => None,
     }
 }
-/// Unsigned upper bound on the selected value when a MUX guard is true.
-fn selected_max(g: &Graph, values: &[Range], guard: usize, value: usize, depth: u8) -> Option<u32> {
-    match g.nodes[guard] {
-        Expr::Binary("ltu", x, limit) if x == value => values[limit].1.checked_sub(1),
-        Expr::Binary("eq", a, b) => {
-            [(a, b), (b, a)]
-                .into_iter()
-                .find_map(|(zero, cmp)| match g.nodes[cmp] {
-                    Expr::Binary("ltu", limit, x) if x == value && values[zero] == Range(0, 0) => {
-                        Some(values[limit].1)
-                    }
-                    _ => None,
-                })
+impl Range {
+    fn intersect(self, other: Range) -> Option<Range> {
+        let r = Range(self.0.max(other.0), self.1.min(other.1));
+        (r.0 <= r.1).then_some(r)
+    }
+}
+fn hull(a: Option<Range>, b: Option<Range>) -> Option<Range> {
+    match (a, b) {
+        (Some(a), Some(b)) => Some(Range(a.0.min(b.0), a.1.max(b.1))),
+        (a, b) => a.or(b),
+    }
+}
+
+// Project a comparison onto one operand. Splitting signed words at the sign
+// boundary keeps a negative lower endpoint from becoming an unsigned bound.
+fn compare_range(op: &str, x: Range, y: Range, left: bool, truth: bool) -> Option<Range> {
+    if matches!(op, "eq" | "ne") {
+        if truth == (op == "eq") {
+            return x.intersect(y);
         }
-        Expr::Binary("both" | "and", a, b) if depth > 0 => {
-            selected_max(g, values, a, value, depth - 1)
-                .into_iter()
-                .chain(selected_max(g, values, b, value, depth - 1))
-                .min()
+        if y.0 != y.1 {
+            return Some(x);
         }
-        Expr::Binary("either" | "or", a, b) if depth > 0 => Some(
-            selected_max(g, values, a, value, depth - 1)?.max(selected_max(
-                g,
-                values,
-                b,
-                value,
-                depth - 1,
-            )?),
-        ),
-        _ => None,
+        return match (x.0 == y.0, x.1 == y.0) {
+            (true, true) => None,
+            (true, false) => Some(Range(x.0 + 1, x.1)),
+            (false, true) => Some(Range(x.0, x.1 - 1)),
+            _ => Some(x),
+        };
+    }
+    let (sign, parts) = if op == "lts" {
+        (
+            1u32 << 31,
+            &[Range(0, 0x7fff_ffff), Range(0x8000_0000, u32::MAX)][..],
+        )
+    } else {
+        (0, &[TOP][..])
+    };
+    let mut result = None;
+    for a in parts.iter().filter_map(|&p| x.intersect(p)) {
+        for b in parts.iter().filter_map(|&p| y.intersect(p)) {
+            let b = Range(b.0 ^ sign, b.1 ^ sign);
+            let candidate = match (left, truth) {
+                (true, true) => b.1.checked_sub(1).map(|v| Range(0, v)),
+                (false, true) => b.0.checked_add(1).map(|v| Range(v, u32::MAX)),
+                (true, false) => Some(Range(b.0, u32::MAX)),
+                (false, false) => Some(Range(0, b.1)),
+            };
+            let clipped = candidate.and_then(|r| Range(a.0 ^ sign, a.1 ^ sign).intersect(r));
+            result = hull(result, clipped.map(|r| Range(r.0 ^ sign, r.1 ^ sign)));
+        }
+    }
+    result
+}
+
+fn constrained(
+    g: &Graph,
+    v: &[Range],
+    c: usize,
+    truth: bool,
+    x: usize,
+    depth: u8,
+) -> Option<Range> {
+    let base = v[x];
+    if depth == 0 {
+        return Some(base);
+    }
+    if c == x {
+        return if truth {
+            base.intersect(Range(1, u32::MAX))
+        } else {
+            base.intersect(Range(0, 0))
+        };
+    }
+    if (v[c].1 == 0 && truth) || (v[c].0 > 0 && !truth) {
+        return None;
+    }
+    let Expr::Binary(op, a, b) = g.nodes[c] else {
+        return Some(base);
+    };
+    if matches!(op, "eq" | "ne") {
+        for (zero, other) in [(a, b), (b, a)] {
+            if v[zero] == Range(0, 0) {
+                return constrained(g, v, other, truth == (op == "ne"), x, depth - 1);
+            }
+        }
+    }
+    if matches!(op, "eq" | "ne" | "ltu" | "lts") && (a == x || b == x) {
+        return compare_range(op, base, v[if a == x { b } else { a }], a == x, truth);
+    }
+    let logical = matches!(op, "both" | "either")
+        || (matches!(op, "and" | "or") && v[a].1 <= 1 && v[b].1 <= 1);
+    if logical {
+        let l = constrained(g, v, a, truth, x, depth - 1);
+        let r = constrained(g, v, b, truth, x, depth - 1);
+        return if truth == matches!(op, "both" | "and") {
+            l?.intersect(r?)
+        } else {
+            hull(l, r)
+        };
+    }
+    Some(base)
+}
+
+fn selected(g: &Graph, v: &[Range], c: usize, truth: bool, x: usize) -> Option<Range> {
+    let direct = constrained(g, v, c, truth, x, 8)?;
+    match g.nodes[x] {
+        Expr::Binary(op @ ("add" | "sub"), a, b) => {
+            let l = constrained(g, v, c, truth, a, 8)?;
+            let r = constrained(g, v, c, truth, b, 8)?;
+            let (lo, hi) = if op == "add" {
+                (
+                    i64::from(l.0) + i64::from(r.0),
+                    i64::from(l.1) + i64::from(r.1),
+                )
+            } else {
+                (
+                    i64::from(l.0) - i64::from(r.1),
+                    i64::from(l.1) - i64::from(r.0),
+                )
+            };
+            direct.intersect(modular(lo, hi, direct))
+        }
+        _ => Some(direct),
     }
 }
 // Intersect a (possibly wrapped) modular interval with the independent
@@ -105,16 +199,11 @@ fn evaluate(g: &Graph, state: &[Bits]) -> (Vec<Range>, Vec<Bits>) {
             Expr::Select(c, t, f) => match values[c] {
                 Range(0, 0) => values[f],
                 Range(1.., _) => values[t],
-                _ => {
-                    let high = selected_max(g, &values, c, t, 8)
-                        .unwrap_or(u32::MAX)
-                        .min(values[t].1);
-                    if high < values[t].0 {
-                        values[f]
-                    } else {
-                        Range(values[t].0.min(values[f].0), high.max(values[f].1))
-                    }
-                }
+                _ => hull(
+                    selected(g, &values, c, true, t),
+                    selected(g, &values, c, false, f),
+                )
+                .unwrap_or(bit_range),
             },
             Expr::Binary(op, l, r) => {
                 let (a, b) = (values[l], values[r]);
@@ -225,15 +314,22 @@ mod tests {
             let (ranges, _) = evaluate(&g, &[ANY]);
             for (guard, expected) in [
                 (lt, limit.checked_sub(1)),
-                (gt, None),
                 (le, Some(limit)),
-                (ge, None),
                 (and, Some(limit)),
-                (bounded_or, limit.checked_sub(1).map(|_| limit)),
-                (unbounded_or, None),
-                (signed, None),
+                (bounded_or, Some(limit)),
             ] {
-                assert_eq!(selected_max(&g, &ranges, guard, x, 8), expected);
+                assert_eq!(
+                    constrained(&g, &ranges, guard, true, x, 8).map(|r| r.1),
+                    expected
+                );
+            }
+            for guard in [lt, gt, le, ge, and, bounded_or, unbounded_or, signed] {
+                for a in [0, 1, 254, 255, 256, 0x7fff_ffff, 0x8000_0000, u32::MAX] {
+                    let concrete = invariant::evaluate(&g, &[Bits::exact(a)]);
+                    let truth = concrete[guard].ones != 0;
+                    let r = constrained(&g, &ranges, guard, truth, x, 8).unwrap();
+                    assert!(r.0 <= a && a <= r.1);
+                }
             }
         }
     }
