@@ -22,11 +22,11 @@ FAULTS = {
     'active_high_bus': ('open_drain_handshake','mv x21,x12','ori x12,x12,16\n    mv x21,x12'),
 }
 
-def check(label,mutation,cli,sim,out):
+def check(label,mutation,cli,sim,out,model=oracle,sources=HERE/"sources"):
     name,old,new = mutation
     work=out/label
     work.mkdir(parents=True)
-    source=(HERE/'sources'/f'{name}.S').read_text()
+    source=(sources/f'{name}.S').read_text()
     assert source.count(old)==1
     source=source.replace(old,new)
     if label=='old_crc_capture':
@@ -39,7 +39,7 @@ def check(label,mutation,cli,sim,out):
     rec=run(work,'extract',[cli,'spec',work/'machine/program.dis','--emit-models','-o',work/'model'],90)
     if rec['status']!='PASS':
         return rec
-    rows=list(oracle.evaluate(name,oracle.samples(name)))
+    rows=list(model.evaluate(name,model.samples(name)))
     result=sampled(work,work/'model/sampled-circuits.sv',rows)
     match=re.search(r'row\s+(\d+) data ([a-f\d]+) oe ([a-f\d]+) expected ([a-f\d]+)',(work/'rtl-compare.log').read_text())
     if result['status']=='FAIL' and match:

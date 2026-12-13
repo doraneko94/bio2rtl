@@ -32,11 +32,23 @@ def summarize(report):
 
 def validate(report):
     selection = report['semiconductor_selection']
+    req = selection['requirements']
+    modes = {p['bit']: p for p in (req.get('directional_pads') or [])}
+    if modes:
+        assert set(modes) == set(req['input_pins']) | set(req['output_pins'])
+        assert len(modes) == req['known_gpio_count'], 'shared input/output pad counted twice'
     for product in selection['microcontrollers']:
         profile = product.get('peripheral_specifications') or {}
         if product['status'] == 'INSUFFICIENT':
             assert product['preferred'] is None
         for route in product['attempts']:
+            if modes and route.get('direction_register'):
+                pins = route['pin_assignment']
+                assert {p['bio'] for p in pins} == set(modes)
+                assert len({p['pad'] for p in pins}) == len(pins) == len(modes)
+                for p in pins:
+                    assert p['mode'] == modes[p['bio']]['mode']
+                    assert p['read'] == modes[p['bio']]['sample_physical_pad']
             cfg = route.get('resources', {})
             budget = route.get('budget') or {}
             if cfg.get('dreq') == 'DREQ_PIO0_RX0':

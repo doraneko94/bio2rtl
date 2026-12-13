@@ -17,13 +17,18 @@ def run(yosys, reference, deployed, out):
                       if len(set(ops[i:i+k]))>1 and ops[i:i+k]*3==ops[i:i+3*k])
     advance="end else if (active) phase<=phase+1'b1;"
 
+    # Select an actual immediate consumed by the generated round operator.
+    immediate = re.search(r": (xor_in[01] = 32'h([0-9a-f]{8});)", source)
+    if not immediate:
+        raise ValueError("no scheduled XOR round constant")
+    changed = immediate[1].replace(immediate[2], f"{int(immediate[2],16)^1:08x}")
     changes={
         'skip_round':(advance,f"end else if (active) phase<=phase=={start} ? phase+{period+1} : phase+1'b1;"),
         'repeat_round':(advance,f"end else if (active) phase<=phase=={start+period} ? {start+1} : phase+1'b1;"),
         'shift_signedness':('shr_in0 >> shr_in1[4:0]','$signed(shr_in0) >>> shr_in1[4:0]'),
         'missing_final_stage':(f'active && phase=={count}',f'active && phase=={count-1}'),
         'extra_stage':(f'active && phase=={count}',f'active && phase=={count+1}'),
-        'round_constant':(' = 32\'h00000047;', ' = 32\'h00000046;'),
+        'round_constant':(immediate[1], changed),
         'overwrite_temporary':('tmp0 <= write0','tmp0 <= ~write0'),
         'read_live_pins':(' = snapshot;', ' = sampled_gpio;'),
         'arithmetic_width':('add_in0 + add_in1','(add_in0 + add_in1) & 16\'hffff'),

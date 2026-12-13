@@ -4,7 +4,6 @@ from pathlib import Path
 import random
 import model
 from model import digest
-from freeze import freeze
 PINS={"reload_timer_4bit_alt":(6,16,5),"rolling_population_6":(3,16,3),
       "serial_compare_reverse":(13,16,1),"dual_open_drain_exchange_alt":(7,16,2)}
 def samples(name,seed=20261213):
@@ -57,6 +56,7 @@ def evaluate(name,inputs):
 
 if __name__=='__main__':
     import sys
+    from freeze import freeze
     p=argparse.ArgumentParser(description=__doc__)
     p.add_argument('sim',type=Path);p.add_argument('out',type=Path)
     a=p.parse_args()

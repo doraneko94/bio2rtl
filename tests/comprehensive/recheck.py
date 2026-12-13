@@ -13,12 +13,12 @@ from xml.etree import ElementTree
 def digest(path):
     return hashlib.sha256(path.read_bytes()).hexdigest()
 
-def recheck(name,a):
-    model=oracle if name in oracle.PINS else holdout
-    source=a.work/('final' if model is oracle else 'holdout')/name
+def recheck(name,a,model=None,source=None,listings=HERE/'listings',template=None):
+    model=model or (oracle if name in oracle.PINS else holdout)
+    source=source or a.work/('final' if model is oracle else 'holdout')/name
     dest=a.out/name
     dest.mkdir(parents=True)
-    listing=HERE/'listings'/f'{name}.dis'
+    listing=listings/f'{name}.dis'
     cfg=source/'sample.toml'
     stages={}
     def launch(label,cmd,limit=120,cwd=dest):
@@ -39,7 +39,7 @@ def recheck(name,a):
         core=dest/'standalone/core.sv'
         if 'insufficient header' in str(stages['board_deploy']):
             board=dest/'led-board/ulx3s-85'
-            stages['mapped_fpga']=wide_board(core.parent,a.work/'final/signed_hysteresis/portable/ulx3s-85',report,board)
+            stages['mapped_fpga']=wide_board(core.parent,template or a.work/'final/signed_hysteresis/portable/ulx3s-85',report,board)
     else:
         core=dest/'portable/core.sv'
         launch('mapped_fpga',['bash','build.sh'],180,board)

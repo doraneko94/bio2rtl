@@ -5,6 +5,16 @@ from zipfile import ZipFile, ZipInfo, ZIP_DEFLATED
 from collect import read, sha, write
 
 
+def archive(path, entries):
+    with ZipFile(path,'w') as z:
+        for label,source_file in sorted(entries.items()):
+            entry=ZipInfo(label)
+            entry.compress_type=ZIP_DEFLATED
+            z.writestr(entry,source_file.read_bytes())
+    with ZipFile(path) as z:
+        assert z.testzip() is None
+
+
 def publish(work, dest):
     dest.mkdir(parents=True, exist_ok=True)
     index = {}
@@ -48,13 +58,7 @@ def publish(work, dest):
             entries['asic/xschem/'+symbol.name]=symbol
         assert streams
         path = dest/(name+'.zip')
-        with ZipFile(path,'w') as z:
-            for label,source_file in sorted(entries.items()):
-                entry=ZipInfo(label)
-                entry.compress_type=ZIP_DEFLATED
-                z.writestr(entry,source_file.read_bytes())
-        with ZipFile(path) as z:
-            assert z.testzip() is None
+        archive(path, entries)
         index[name]=dict(bytes=path.stat().st_size,sha256=sha(path),bitstreams=streams,
                          asic_implementation='shared' if mapping.parent==shared else 'combinational')
     write(dest/'index.json',index)
