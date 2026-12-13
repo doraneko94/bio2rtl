@@ -75,10 +75,12 @@ Each demo includes the same BIO program in two formats. **You can try either opt
 |---|---|---|
 | Environment | WSL Bash (standard Ubuntu is sufficient) | Windows PowerShell → Dabao console |
 | Goal | Find ICs or microcontrollers that could implement the same function. | Run the original BIO program and check its outputs. |
-| Input | `program.dis` (disassembly) | `program.bin` (executable machine code) |
+| Input | `counter.dis` or `serial_pdm.dis` (disassembly) | `program.bin` (executable machine code) |
 | Steps | Build bio2rtl and run `bio2rtl spec` to generate a report. | Build and flash the demo console, upload the BIO program with `bio-loader`, then power down before wiring. |
 | What you can skip | Board setup and wiring | The bio2rtl build, part analysis and FPGA logic generation |
 | Counter example | Look up the three suggested ICs and their connections in the report. | Count three more pulses after capturing six. Check that the LEDs stay at six until the next `capture` shows nine. |
+
+Each named listing is byte-identical to the `program.dis` in its own demo directory. Reassembly produces `program.dis` and `program.bin`; the [rebuild steps](#rebuild) use those files.
 
 <a id="reports"></a>
 
@@ -112,7 +114,7 @@ BIO2RTL="${CARGO_TARGET_DIR:-target}/release/bio2rtl"
 
 ### Generate FPGA logic from the same input (optional)
 
-**WSL Bash (same session).** Use `$BIO2RTL` and the counter disassembly to generate register-transfer level (RTL) code. It describes what the circuit stores and when it updates its outputs. Choose a new or empty output directory.
+**WSL Bash (same session).** Use `$BIO2RTL` with `counter.dis` or `serial_pdm.dis` to generate register-transfer level (RTL) code. It describes what the circuit stores and when it updates its outputs. Choose a new or empty output directory.
 
 ```bash
 "$BIO2RTL" deploy examples/counter_capture_8bit/counter.dis
@@ -373,6 +375,7 @@ For the counter, set the following variables.
 
 ```bash
 NAME=counter_capture_8bit
+LISTING=counter.dis
 VECTORS=sequence.csv
 Q=1250
 ```
@@ -381,6 +384,7 @@ For PDM, use these settings instead.
 
 ```bash
 NAME=serial_pdm_8bit
+LISTING=serial_pdm.dis
 VECTORS=vectors.json
 Q=512
 ```
@@ -395,7 +399,7 @@ mkdir -p build
 OUT="$(mktemp -d "$PWD/build/$NAME.XXXXXX")"
 echo "$OUT"
 INPUT="$D"
-"$BIO2RTL" check "$INPUT/program.dis" -c "$D/project.toml"
+"$BIO2RTL" check "$INPUT/$LISTING" -c "$D/project.toml"
 python3 examples/simulate_demo.py "$INPUT/program.bin" "$D/$VECTORS" \
   "$BIO_SIM/build/bio_sim" "$OUT/apb" --divider 500 --quantum-hz 50000
 ```
@@ -406,6 +410,7 @@ Look for `574 settled DATA/OE observations matched` for the counter or `286 sett
 
 ```bash
 INPUT="$OUT/assembly"
+LISTING=program.dis
 python3 examples/assemble_bio.py "$D/program.S" "$BIO_SIM" "$INPUT"
 cmp "$D/program.bin" "$INPUT/program.bin"
 ```
@@ -422,7 +427,7 @@ For an unchanged program, `linked_errors` should be empty and `cmp` should exit 
 **WSL Bash (ISHI-kai recommended).** Keep the variables from stage 1. The wiring check should print `3 packages matched` or `5 packages matched`.
 
 ```bash
-"$BIO2RTL" spec "$INPUT/program.dis" -o "$OUT/spec"
+"$BIO2RTL" spec "$INPUT/$LISTING" -o "$OUT/spec"
 python3 examples/performance/wiring.py "$OUT/spec/report.json" "$D/wiring.md" --check
 ```
 
@@ -432,11 +437,11 @@ Use [Yosys with SAT and ABC, Verilator, Make and a C++ compiler](docs/SETUP_en.m
 cargo build --locked --release --bin bio2rtl --example prove-counter-projection \
   --example check-retirement-control --example check-gpio-composition
 export BIO2RTL_PROOF_YOSYS="$(realpath "$(command -v yosys)")"
-"$BIO2RTL" build "$INPUT/program.dis" -c "$D/project.toml" --build-dir "$OUT/mapped"
+"$BIO2RTL" build "$INPUT/$LISTING" -c "$D/project.toml" --build-dir "$OUT/mapped"
 "$(dirname "$BIO2RTL")/examples/prove-counter-projection" "$BIO_SIM" "$OUT/projection" --yosys "$BIO2RTL_PROOF_YOSYS"
-bash tests/timing/prepare_snapped.sh "$INPUT/program.dis" "$OUT/mapped" "$Q" \
+bash tests/timing/prepare_snapped.sh "$INPUT/$LISTING" "$OUT/mapped" "$Q" \
   "$BIO_SIM" "$OUT/projection" "$BIO2RTL" "$OUT/evidence"
-"$BIO2RTL" deploy "$INPUT/program.dis" -c "$D/project.toml" \
+"$BIO2RTL" deploy "$INPUT/$LISTING" -c "$D/project.toml" \
   --timing-evidence "$OUT/evidence" --formal-yosys "$BIO2RTL_PROOF_YOSYS" -o "$OUT/timed"
 ```
 
@@ -450,7 +455,7 @@ Inspect `$OUT/timed/core.sv` and the `levels` field in `$OUT/timed/report.json`.
 **WSL Bash (same session as stage 2).** Continue from stage 2 with [nextpnr-ecp5 and Project Trellis ecppack](docs/SETUP_en.md#tools). The counter board wrapper handles input synchronization and clock division. **For the counter only**, generate the matching core.
 
 ```bash
-"$BIO2RTL" deploy "$INPUT/program.dis" -o "$OUT/sample"
+"$BIO2RTL" deploy "$INPUT/$LISTING" -o "$OUT/sample"
 CORE="$OUT/sample/core.sv"
 ```
 
@@ -498,10 +503,11 @@ export PDK_ROOT="$PWD/build/practical-pdk"
 **Continue in WSL Bash.** Compare the SPICE netlist exported by Xschem with the one produced by bio2rtl, then open the schematic.
 
 ```bash
+CORE_NAME="${LISTING%.dis}_core"
 bash examples/prepare_demo_xschem.sh "$OUT/mapped/xschem"
-(cd "$OUT/mapped/xschem" && xschem -n -q -x -o "$PWD" --rcfile xschemrc.bio2rtl "program_core.sch")
-python3 tests/practical/xschem.py "$OUT/mapped/spice/program_core.spice" "$OUT/mapped/xschem/program_core.spice"
-(cd "$OUT/mapped/xschem" && xschem --rcfile xschemrc.bio2rtl "program_core.sch")
+(cd "$OUT/mapped/xschem" && xschem -n -q -x -o "$PWD" --rcfile xschemrc.bio2rtl "$CORE_NAME.sch")
+python3 tests/practical/xschem.py "$OUT/mapped/spice/$CORE_NAME.spice" "$OUT/mapped/xschem/$CORE_NAME.spice"
+(cd "$OUT/mapped/xschem" && xschem --rcfile xschemrc.bio2rtl "$CORE_NAME.sch")
 ```
 
 Expect `status` to be `PASS` and `checked_terminals` to be 1,901 for the counter or 1,961 for PDM. This check covers cell pins and their connections.

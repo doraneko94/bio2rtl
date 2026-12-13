@@ -75,10 +75,12 @@ cd bio2rtl
 |---|---|---|
 | 実行環境 | WSLのBash（通常のUbuntuで可） | WindowsのPowerShell → Dabaoのコンソール |
 | 目的 | 同じ機能を実現する市販ICやマイコンの候補を探す | 元のBIOプログラムを動かして出力を確認する |
-| 使うファイル | `program.dis`（逆アセンブル結果） | `program.bin`（実行用の機械語） |
+| 使うファイル | `counter.dis` または `serial_pdm.dis`（逆アセンブル結果） | `program.bin`（実行用の機械語） |
 | 手順 | PCでbio2rtlをビルドし、`bio2rtl spec` でレポートを作る | デモ用コンソールをビルドしてDabaoに書き込む。`bio-loader` でBIOプログラムを転送し、電源を切って配線する |
 | 省略できる作業 | 基板の用意と配線 | bio2rtlのビルドと解析、FPGA用の回路生成 |
 | デモ1の例 | レポートで、カウンタと表示の保持に使うIC 3個の型番と接続を調べる | LEDに6を表示してからさらに3回数え、次の `capture` で初めて表示が9に変わるかを確かめる |
+
+名前付きの各ファイルは、同じデモディレクトリにある従来の `program.dis` とバイト単位で同一です。[再アセンブルの手順](#rebuild)では、新たに生成した `program.dis` と `program.bin` を使います。
 
 <a id="reports"></a>
 
@@ -112,7 +114,7 @@ BIO2RTL="${CARGO_TARGET_DIR:-target}/release/bio2rtl"
 
 ### 同じ入力からFPGA用の回路を作る（任意）
 
-**WSLのBash（前の手順と同じ端末）**　`$BIO2RTL` を使ってカウンタの `program.dis` からFPGA用のRTLを生成します。RTLは、入力に応じて回路がいつ、どの値を記憶し、出力するかを記述したものです。新規または空の出力先を指定します。
+**WSLのBash（前の手順と同じ端末）**　`$BIO2RTL` を使って`counter.dis` または `serial_pdm.dis` からFPGA用のRTLを生成します。RTLは、入力に応じて回路がいつ、どの値を記憶し、出力するかを記述したものです。新規または空の出力先を指定します。
 
 ```bash
 "$BIO2RTL" deploy examples/counter_capture_8bit/counter.dis
@@ -373,6 +375,7 @@ make -C build/practical-bio-sim build
 
 ```bash
 NAME=counter_capture_8bit
+LISTING=counter.dis
 VECTORS=sequence.csv
 Q=1250
 ```
@@ -381,6 +384,7 @@ PDMを試す場合は、以下の3行を使います。
 
 ```bash
 NAME=serial_pdm_8bit
+LISTING=serial_pdm.dis
 VECTORS=vectors.json
 Q=512
 ```
@@ -395,7 +399,7 @@ mkdir -p build
 OUT="$(mktemp -d "$PWD/build/$NAME.XXXXXX")"
 echo "$OUT"
 INPUT="$D"
-"$BIO2RTL" check "$INPUT/program.dis" -c "$D/project.toml"
+"$BIO2RTL" check "$INPUT/$LISTING" -c "$D/project.toml"
 python3 examples/simulate_demo.py "$INPUT/program.bin" "$D/$VECTORS" \
   "$BIO_SIM/build/bio_sim" "$OUT/apb" --divider 500 --quantum-hz 50000
 ```
@@ -406,6 +410,7 @@ python3 examples/simulate_demo.py "$INPUT/program.bin" "$D/$VECTORS" \
 
 ```bash
 INPUT="$OUT/assembly"
+LISTING=program.dis
 python3 examples/assemble_bio.py "$D/program.S" "$BIO_SIM" "$INPUT"
 cmp "$D/program.bin" "$INPUT/program.bin"
 ```
@@ -422,7 +427,7 @@ cmp "$D/program.bin" "$INPUT/program.bin"
 **WSLのBash（ISHI会の環境を推奨）**　手順1の変数を使います。配線表の照合では `3 packages matched` または `5 packages matched` を確認します。
 
 ```bash
-"$BIO2RTL" spec "$INPUT/program.dis" -o "$OUT/spec"
+"$BIO2RTL" spec "$INPUT/$LISTING" -o "$OUT/spec"
 python3 examples/performance/wiring.py "$OUT/spec/report.json" "$D/wiring.md" --check
 ```
 
@@ -432,11 +437,11 @@ python3 examples/performance/wiring.py "$OUT/spec/report.json" "$D/wiring.md" --
 cargo build --locked --release --bin bio2rtl --example prove-counter-projection \
   --example check-retirement-control --example check-gpio-composition
 export BIO2RTL_PROOF_YOSYS="$(realpath "$(command -v yosys)")"
-"$BIO2RTL" build "$INPUT/program.dis" -c "$D/project.toml" --build-dir "$OUT/mapped"
+"$BIO2RTL" build "$INPUT/$LISTING" -c "$D/project.toml" --build-dir "$OUT/mapped"
 "$(dirname "$BIO2RTL")/examples/prove-counter-projection" "$BIO_SIM" "$OUT/projection" --yosys "$BIO2RTL_PROOF_YOSYS"
-bash tests/timing/prepare_snapped.sh "$INPUT/program.dis" "$OUT/mapped" "$Q" \
+bash tests/timing/prepare_snapped.sh "$INPUT/$LISTING" "$OUT/mapped" "$Q" \
   "$BIO_SIM" "$OUT/projection" "$BIO2RTL" "$OUT/evidence"
-"$BIO2RTL" deploy "$INPUT/program.dis" -c "$D/project.toml" \
+"$BIO2RTL" deploy "$INPUT/$LISTING" -c "$D/project.toml" \
   --timing-evidence "$OUT/evidence" --formal-yosys "$BIO2RTL_PROOF_YOSYS" -o "$OUT/timed"
 ```
 
@@ -450,7 +455,7 @@ bash tests/timing/prepare_snapped.sh "$INPUT/program.dis" "$OUT/mapped" "$Q" \
 **手順2と同じWSLのBash**　手順2に加え、[nextpnr-ecp5とProject Trellisのecppack](docs/SETUP.md#tools)を使います。カウンタのボード用回路は入力の同期と分周を担当します。**カウンタの場合だけ**次の2行を実行し、この回路に接続するコアを作ります。
 
 ```bash
-"$BIO2RTL" deploy "$INPUT/program.dis" -o "$OUT/sample"
+"$BIO2RTL" deploy "$INPUT/$LISTING" -o "$OUT/sample"
 CORE="$OUT/sample/core.sv"
 ```
 
@@ -498,10 +503,11 @@ export PDK_ROOT="$PWD/build/practical-pdk"
 **WSLのBashで続行**　Xschemが回路図から書き出すSPICEと、bio2rtlが生成したSPICEを比較し、回路図を開きます。
 
 ```bash
+CORE_NAME="${LISTING%.dis}_core"
 bash examples/prepare_demo_xschem.sh "$OUT/mapped/xschem"
-(cd "$OUT/mapped/xschem" && xschem -n -q -x -o "$PWD" --rcfile xschemrc.bio2rtl "program_core.sch")
-python3 tests/practical/xschem.py "$OUT/mapped/spice/program_core.spice" "$OUT/mapped/xschem/program_core.spice"
-(cd "$OUT/mapped/xschem" && xschem --rcfile xschemrc.bio2rtl "program_core.sch")
+(cd "$OUT/mapped/xschem" && xschem -n -q -x -o "$PWD" --rcfile xschemrc.bio2rtl "$CORE_NAME.sch")
+python3 tests/practical/xschem.py "$OUT/mapped/spice/$CORE_NAME.spice" "$OUT/mapped/xschem/$CORE_NAME.spice"
+(cd "$OUT/mapped/xschem" && xschem --rcfile xschemrc.bio2rtl "$CORE_NAME.sch")
 ```
 
 `status` が `PASS` で、`checked_terminals` はカウンタが1,901、PDMが1,961です。これはセルの端子と配線の照合結果です。

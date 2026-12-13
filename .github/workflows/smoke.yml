@@ -50,7 +50,9 @@ jobs:
       - name: Install the native compiler and verify it outside the source checkout
         run: |
           mkdir -p "$RUNNER_TEMP/bio2rtl-src" "$RUNNER_TEMP/standalone"
-          git archive HEAD Cargo.toml Cargo.lock build.rs src tools technology examples README.md docs/baseline/bio-event-dwell.json docs/baseline/bio2spec-startup-observations.json | tar -x -C "$RUNNER_TEMP/bio2rtl-src"
+          git archive HEAD Cargo.toml Cargo.lock build.rs src tools technology examples README.md \
+            docs/baseline/bio-event-dwell.json docs/baseline/bio2spec-startup-observations.json \
+            docs/baseline/selection-targets.json | tar -x -C "$RUNNER_TEMP/bio2rtl-src"
           cargo install --locked --path "$RUNNER_TEMP/bio2rtl-src" --bin bio2rtl --root "$RUNNER_TEMP/bio2rtl-install" --target-dir "$PWD/target"
           mv "$RUNNER_TEMP/bio2rtl-src" "$RUNNER_TEMP/build-source-saved"
           cd "$RUNNER_TEMP/standalone"
@@ -58,7 +60,11 @@ jobs:
           PATH=/nonexistent "$RUNNER_TEMP/bio2rtl-install/bin/bio2rtl" deploy "$GITHUB_WORKSPACE/examples/clock_divider_by4/clock_divider_by4.dis" -o fpga --board arty-a7-100 --board ulx3s-85
           test -s fpga/core.sv && test -s fpga/report.html
           PATH=/nonexistent "$RUNNER_TEMP/bio2rtl-install/bin/bio2rtl" spec "$GITHUB_WORKSPACE/tests/spec/parallel.dis"
-          test -s build/spec/report.json && test -s build/spec/report.html
+          test -s build/parallel/spec/report.json
+          test -s build/parallel/spec/report.html
+          test -s build/parallel/spec/architecture.svg
+      - name: Exercise listing-only projects with the installed CLI
+        run: python tests/practical/project_cli.py "$RUNNER_TEMP/bio2rtl-install/bin/bio2rtl"
       - name: Check portable RTL, independent event contracts and rejected inputs
         run: |
           sudo apt-get update && sudo apt-get install -y yosys
@@ -124,6 +130,17 @@ jobs:
           python -m pip install ziglang==0.16.0
           "$BIO2RTL_RUST_FRONTEND" run-bio-sim-example build/official-bio-sim --all
           cargo run --locked --example compare-lowering -- target/release/examples/historical-text-regression tests/fixtures/python-listings/*/*.dis build/official-bio-sim/sw/*/*.dis
-          for dis in examples/*/*.dis; do stem=$(basename "$dis" .dis); cmp "$dis" "build/official-bio-sim/sw/$stem/$stem.dis"; done
+          for src in examples/*/bio_sim/main.c; do
+            for dis in "${src%/bio_sim/main.c}"/*.dis; do
+              stem=$(basename "$dis" .dis)
+              cmp "$dis" "build/official-bio-sim/sw/$stem/$stem.dis"
+            done
+          done
+          for src in examples/*/*.S; do
+            out="$RUNNER_TEMP/reassembly/${src%.S}"
+            python examples/assemble_bio.py "$src" build/official-bio-sim "$out"
+            cmp "${src%.S}.dis" "$out/program.dis"
+            cmp "${src%.S}.bin" "$out/program.bin"
+          done
           "$BIO2RTL_RUST_FRONTEND" check-example-signals --build-root build/bio_sim_demo
           cargo run --locked --example compare-clock-bank-covers -- docs/baseline/python-c-i2c-contracts.tar.xz build/bio_sim_demo/i2c_gpio_2bit/semantic_neutral_contracts
