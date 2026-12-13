@@ -1,5 +1,6 @@
 //! Recognize connected word transfers at the initialized sample boundary. Pin
 //! binding consumes only complete, bitwise-checked externally observable cones.
+mod terminals;
 use super::{recognition::Trigger, *};
 use crate::word_updates::gpio::{cuts::Circuits, functions::Sample};
 use serde::{Deserialize, Serialize};
@@ -37,6 +38,21 @@ impl Operand {
 
 #[derive(Serialize, Deserialize)]
 pub(super) enum Transfer {
+    Compare {
+        left: Operand,
+        right: Operand,
+        clk: usize,
+        reset: usize,
+        active_high: bool,
+        outputs: Vec<(String, usize)>,
+    },
+    Reload {
+        preset: Vec<usize>,
+        clk: usize,
+        reset: usize,
+        active_high: bool,
+        outputs: Vec<usize>,
+    },
     Carry {
         operand: Operand,
         tick: usize,
@@ -313,7 +329,10 @@ pub(super) fn recognize(s: &mut Sample, c: &Circuits, t: &[Trigger<'_>]) -> Opti
     if !(0..32).all(|i| s.oe[i] == ((s.initial_oe >> i) & 1) as usize) {
         return None;
     }
-    arithmetic(s, c, t).or_else(|| serial(s, t))
+    arithmetic(s, c, t)
+        .or_else(|| serial(s, t))
+        .or_else(|| terminals::reload(s, c, t))
+        .or_else(|| terminals::compare(s, c, t))
 }
 
 impl Transfer {
@@ -343,6 +362,75 @@ impl Transfer {
                 .join(", ")
         };
         match self {
+            Self::Compare {
+                left,
+                right,
+                clk,
+                outputs,
+                ..
+            } => {
+                for (label, op) in [("A", left), ("B", right)] {
+                    match op {
+                        Operand::Stored(src) => {
+                            node(
+                                "Receive",
+                                "serial shift",
+                                src.width,
+                                format!("GPIO{} rising", src.shift),
+                            );
+                            node(
+                                label,
+                                "retained threshold",
+                                src.width,
+                                format!("GPIO{} rising", src.store),
+                            );
+                            connect("Receive", "Q", label, "D", src.width, "old_state");
+                        }
+                        Operand::Parallel(pins) => {
+                            node(label, "sampled inputs", pins.len(), gpio(pins))
+                        }
+                    }
+                    connect(label, "Q", "Compare", label, op.len(), "data");
+                }
+                node(
+                    "Compare",
+                    "unsigned magnitude comparison",
+                    left.len(),
+                    String::new(),
+                );
+                node(
+                    "Hold",
+                    "held flags",
+                    outputs.len(),
+                    format!("GPIO{clk} rising"),
+                );
+                for (kind, pad) in outputs {
+                    connect("Compare", kind, "Hold", &format!("GPIO{pad}"), 1, "data");
+                }
+            }
+            Self::Reload {
+                preset,
+                clk,
+                outputs,
+                ..
+            } => {
+                node("Preset", "parallel input", preset.len(), gpio(preset));
+                node(
+                    "Count",
+                    "synchronous load counter",
+                    preset.len(),
+                    format!("GPIO{clk} rising"),
+                );
+                node(
+                    "Terminal",
+                    "all bits set",
+                    1,
+                    gpio(&outputs[preset.len()..]),
+                );
+                connect("Preset", "Q", "Count", "D", preset.len(), "data");
+                connect("Count", "Q", "Terminal", "count", preset.len(), "old_state");
+                connect("Terminal", "full", "Count", "load", 1, "control");
+            }
             Self::Carry {
                 operand,
                 tick,
@@ -445,6 +533,33 @@ impl Transfer {
     }
     pub(super) fn record(&self, graph: &mut FunctionGraph, covered: &mut BTreeSet<u8>) {
         let (kind, width, clk, pins, stages) = match self {
+            Self::Compare {
+                left, clk, outputs, ..
+            } => (
+                Kind::ConfiguredCompare,
+                left.len(),
+                *clk,
+                outputs.iter().map(|p| p.1).collect(),
+                vec![
+                    "Unsigned comparison of both old operands",
+                    "Clock the comparison flags into independent storage",
+                ],
+            ),
+            Self::Reload {
+                preset,
+                clk,
+                outputs,
+                ..
+            } => (
+                Kind::Counter,
+                preset.len(),
+                *clk,
+                outputs.clone(),
+                vec![
+                    "Synchronous preset on terminal count",
+                    "Increment or hold and publish count and terminal",
+                ],
+            ),
             Self::Carry {
                 operand,
                 tick,

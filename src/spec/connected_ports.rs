@@ -1,4 +1,5 @@
 //! Numbered package pins for connected, BDD-certified transfer functions.
+mod terminals;
 use super::connected::{Operand, Transfer};
 use super::discrete_capture::{lanes, pins, place, settled};
 use super::*;
@@ -59,6 +60,17 @@ pub(super) fn configuration(
     };
     let mut design = allocation::Design::default();
     let (method, conditions) = match &transfer {
+        Transfer::Reload { .. } | Transfer::Compare { .. } => {
+            terminals::bind(&transfer, &mut design, parts)?;
+            (
+                if matches!(transfer, Transfer::Reload { .. }) {
+                    "Synchronous preset from terminal count"
+                } else {
+                    "Registered magnitude comparison"
+                },
+                "Assert reset across a BIO sample before use; release away from the active clock. Train serial inputs with a full shifted and latched word before measuring. Separate external edges across BIO samples. Observe after counter ripple carry, load feedback, cascaded comparison, and publication settle. Respect setup, hold and reset recovery. Maximum board frequency at 3.3 V is unknown.",
+            )
+        }
         Transfer::Serial {
             width,
             serial,
