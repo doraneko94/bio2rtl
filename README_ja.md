@@ -1,6 +1,6 @@
-# bio2rtl
+# bio2rtl — Baochip Hackathon 2026
 
-[English](README.md) · [環境の選び方](#environment) · [PCで部品の候補を調べる](#demo-bio2spec) · [Dabaoで動作を確かめる](#dabao) · [FPGA・市販ICで比較する](#demo-fpga) · [回路を再生成する](#rebuild)
+[English](README.md) · [提出版を取得](#get-files) · [環境の選び方](#environment) · [PCで部品の候補を調べる](#demo-bio2spec) · [Dabaoで動作を確かめる](#dabao) · [FPGA・市販ICで比較する](#demo-fpga) · [回路を再生成する](#rebuild)
 
 **bio2rtlは、BaochipのBIOプログラムからFPGAやASIC向けの専用回路を生成します。** 付属のbio2specを使うと、同じ機能を市販ICやマイコンで実現する場合に必要な部品、端子、処理速度も調べられます。
 
@@ -13,6 +13,10 @@ BaochipのBIOは、メインCPUから独立してピンの読み書きや演算�
 | 専用ICにするとどの程度の規模になるか | `bio2rtl build` | TR-1umの標準セル318個を使うコアの回路図と接続情報 |
 
 BIOで動作を決めておけば、候補のマイコンごとにプログラムを書き直す前に、必要な端子数や処理速度を比較できます。
+
+![カウンタの解析結果。GPIO1の立ち下がりで数え、GPIO2の立ち上がりでその値を保持し、8本の端子に出力する](examples/counter_capture_8bit/report/architecture.svg)
+
+**図の読み方**　F1はパルスを数え、F2は表示用の値を保持します。GPIO1にパルスが入っても、GPIO2が立ち上がるまで表示は変わりません。GPIO3をHighにすると両方が0に戻ります。
 
 ## 2つのデモ
 
@@ -41,14 +45,18 @@ Windows PCで試す場合は、次の3つから目的に合う環境を選びま
 
 ## ファイルを取得する
 
-**実機用はWindowsのPowerShell、解析・回路生成用はWSLのBash** で、次の2行を実行します。両方を使う場合は、Windowsの作業フォルダとWSLのホーム（`cd ~`）に1つずつ取得すると、ビルド環境を分けられます。既に取得済みなら、`git branch --show-current` でブランチ名を確認してください。
+提出用ブランチは `submission/hackathon-2026` です。**レポートを読むだけなら**、[提出版のZIP](https://github.com/doraneko94/bio2rtl/archive/refs/heads/submission/hackathon-2026.zip)を展開し、[同梱レポートの開き方](#reports)に進みます。
+
+**実機を試す場合はWindowsのPowerShell、解析や回路生成を行う場合はWSLのBash** で、次の2行を実行します。両方を使う場合は、Windowsの作業フォルダとWSLのホーム（`cd ~`）にそれぞれ取得します。
 
 ```sh
-git clone --single-branch --branch feat/bio2spec-resource-allocation https://github.com/doraneko94/bio2rtl.git
+git clone --single-branch --branch submission/hackathon-2026 https://github.com/doraneko94/bio2rtl.git
 cd bio2rtl
 ```
 
-以降のコマンドは、指定された環境の `bio2rtl` フォルダ直下で実行します。LinuxのPCでは、WSLの手順をLinuxのBashで実行できます。
+以降のコマンドは、各環境のリポジトリ直下で実行します。LinuxのPCでは、WSLの手順をそのままBashで実行できます。
+
+すでに取得済みなら、`git branch --show-current` でブランチ名を確認します。提出用ブランチを更新するには、作業中の変更を保存してから `git pull --ff-only` を実行します。WindowsとWSLの両方を使う場合は、両方で `git rev-parse --short HEAD` の結果が一致することを確認してください。
 
 ## デモの試し方を選ぶ
 
@@ -63,7 +71,13 @@ cd bio2rtl
 | 省略できる作業 | 基板の用意と配線 | bio2rtlのビルドと解析、FPGA用の回路生成 |
 | デモ1の例 | レポートで、カウンタと表示の保持に使うIC 3個の型番と接続を調べる | LEDに6を表示してからさらに3回数え、次の `capture` で初めて表示が9に変わるかを確かめる |
 
-**レポートを読むだけなら**、ビルドも実機も不要です。取得したフォルダ内で、[カウンタ](examples/counter_capture_8bit/report/report.html) または [PDM](examples/serial_pdm_8bit/report/report.html) の `report.html` をブラウザで開きます。GitHub上ではHTMLのソースが表示されます。
+<a id="reports"></a>
+
+### 同梱レポートを開く
+
+展開したフォルダの `examples` から、カウンタなら `counter_capture_8bit`、PDMなら `serial_pdm_8bit` を選び、`report/report.html` をブラウザで開きます。図やJSONも参照できるように、同じフォルダのファイルはまとめて置いてください。GitHub上ではHTMLのソースが表示されます。
+
+ブラウザでの表示例は、[PDMの機能と入出力](docs/report-design/corrections/after/pdm-1366-functions.webp)、[MCUの比較](docs/report-design/corrections/after/pdm-1280-mcu.webp)、[カウンタのGPIO割り当て](docs/report-design/corrections/after/counter-1366-pins.webp)で確認できます。
 
 <a id="demo-bio2spec"></a>
 
@@ -80,9 +94,12 @@ BIO2RTL="${CARGO_TARGET_DIR:-target}/release/bio2rtl"
 
 **Windowsのブラウザ**　WSLのBashで `(cd build && explorer.exe .)` を実行し、エクスプローラーで `counter` と `pdm` の各フォルダにある `report.html` を開きます。`architecture.svg` は機能ブロック図、`report.json` は他のツールで使える解析結果です。
 
-1. **Functional architecture** で、カウンタの出力が保持レジスタに入る経路、またはPDMで加算結果が次の加算に戻る経路を追います。
+### レポートで確認すること
+
+1. **Functional architecture** でF1などの機能番号を選び、表と図を照らし合わせます。カウンタではF1からF2へ値を渡す経路、PDMでは加算結果が次の加算に戻る経路を追います。
 2. **Discrete IC solutions** の先頭にある全体構成を確認します。カウンタは3個、PDMは5個です。**Physical wiring diagram** を開くと端子番号を確認できます。部分構成は別の一覧にあります。
-3. **Microcontroller solutions** に必要なサンプリング速度を入力し、型番ごとの実装とタイマの成立条件を確認します。**Verification and limitations** に実機採用前の未検証項目がまとまっています。
+3. **Microcontroller solutions** の **Required sampling rate** は、両デモとも初期状態では空欄です。例としてPDMで `50` を入力し、単位に `kHz` を選ぶと、処理速度の推定上限を満たす候補はRP2040とRP2350Aです。型番を開き、**GPIO assignment** で入出力の割り当てを確認します。PicoのGP番号とICの物理端子番号は別の列です。
+4. **Verification and limitations → Unresolved behavior** で、解析できなかった処理を確認します。未解析項目がなくても、実機での動作や電気的な条件は個別に検証する必要があります。
 
 ### 同じ入力からFPGA用の回路を作る（任意）
 
@@ -488,15 +505,20 @@ python3 tests/practical/xschem.py "$OUT/mapped/spice/${NAME}_core.spice" "$OUT/m
 |---|---:|---:|
 | 機械語 / 入力数 → 出力数 | 160バイト / 3 → 8 | 172バイト / 5 → 1 |
 | 公式シミュレータでのDATA・OE照合 | 574点 | 286点 |
-| ULX3Sの入力サンプル間隔 | 50 µs | 20.48 µs |
+| Dabaoで指定する入力の読み取り周期（50 kHz） | 20 µs | 20 µs |
+| ULX3Sの入力サンプル間隔（25 MHzの分周数） | 50 µs（1,250） | 20.48 µs（512） |
 | ULX3Sの組み合わせ論理 / フリップフロップ | 61 / 44 | 56 / 51 |
 | TR-1umコアのセル数 / セル面積の合計 | 318 / 1,309,548.18 µm² | 333 / 1,318,280.88 µm² |
 | 時間条件を指定した回路の証明 | [L1～L3 PASS、L4 UNKNOWN](examples/counter_capture_8bit/asic/time-proof.json) | [L1～L3 PASS、L4 UNKNOWN](examples/serial_pdm_8bit/asic/time-proof.json) |
 | Dabao・ULX3S・市販ICの実機試験 | NOT_TESTED | NOT_TESTED |
 
-L1は機械語からの回路生成、L2は内部状態の更新、L3は初期化後の外部動作を対象とします。証明の前提は25 MHz、指定の分周数、入力同期、Quantum境界での入出力の確定、規定の起動手順です。電源投入からロードを含む全体の一致（L4）は未証明です。セル面積には入出力パッドや電源投入時のリセット回路を含みません。
+ULX3Sのカウンタはボード側の回路で入力を同期・分周し、PDMは生成したコア内で同期・分周します。表の証明は両デモの時間条件を指定した回路が対象です。Dabaoの50 kHz設定での動作は、[公式シミュレータで別に照合](docs/practical/preflight.md)しています。
 
-通常のDabao用ローダーと同じくGPIOを直接読む条件は、別途シミュレータで確認しました。PDMは全256設定で各256回、合計65,536回の出力も照合済みです。短いパルスの取りこぼし、実機の遅延、ジッタは実測が必要です。[試験条件](docs/practical/README.md) · [使用した版とハッシュ](docs/practical/verification.json) · [31本のBIOプログラムの検証結果](docs/qualification/README.md)
+L1は機械語からの回路生成、L2は内部状態の更新、L3は初期化後の外部動作を対象とします。証明の前提は25 MHz、表の分周数、入力同期、Quantum境界での入出力の確定、規定の起動手順です。電源投入からロードを含む全体の一致（L4）は未証明です。セル面積には入出力パッドや電源投入時のリセット回路を含みません。
+
+PDMは全256設定で各256回、合計65,536回の出力も照合済みです。短いパルスの取りこぼし、実機の遅延、ジッタは実測が必要です。
+
+[デモ用UF2の照合値と転送前の試験](docs/practical/preflight.md) · [レポートと回路生成の検証記録](docs/report-design/corrections/README.md) · [31本のBIOプログラムの検証結果](docs/qualification/README.md)
 
 ## 自分のBIOプログラムを使う
 
@@ -504,4 +526,4 @@ L1は機械語からの回路生成、L2は内部状態の更新、L3は初期�
 
 自作のBIOプログラムを逆アセンブルし、機械語と命令が並ぶ `.dis` ファイルを `spec` に渡します。回路を生成する場合は [プロジェクト設定](docs/TOML.md) でGPIO、クロック、比較する動作の範囲を指定します。未解析の処理はレポートの **Verification and limitations → Unresolved behavior** で確認できます。
 
-[コマンド一覧](docs/CLI.md) · [部品選定の仕組み](docs/BIO2SPEC_ALLOCATION.md) · [マイコンへの割り当て例](docs/BIO2SPEC_PRODUCTION.md) · [時間条件の検証](docs/io-timing/README.md) · [4分周器とI²Cの実機手順（旧版）](https://github.com/doraneko94/bio2rtl/blob/1af191ceb1ba5b86c3c860f7343980f22ae583bc/README_ja.md#demo-fpga) · [Apache-2.0](LICENSE)
+[コマンド一覧](docs/CLI.md) · [部品選定の仕組み](docs/BIO2SPEC_ALLOCATION.md) · [マイコンへの割り当て例](docs/BIO2SPEC_PRODUCTION.md) · [時間条件の検証](docs/io-timing/README.md) · [旧提出版の4分周器とI²Cの手順](https://github.com/doraneko94/bio2rtl/blob/66b0773ad3ef8dcc3a874a64419a3c85931bdb34/README_ja.md#demo-fpga) · [Apache-2.0](LICENSE)

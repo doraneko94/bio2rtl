@@ -2,7 +2,9 @@
 
 **デモを実行する方へ**　[日本語README](../../README_ja.md#environment) · [English README](../../README.md#environment) · [WindowsとWSLの環境構築](../SETUP.md)
 
-このページでは開発時の試験条件と再現方法を説明します。[検証値・使用リビジョン・成果物ハッシュ](verification.json)
+提出版のデモ用コンソールをビルドしたら、[カウンタ](../../examples/counter_capture_8bit/dabao-console/apps.uf2.sha256)または[PDM](../../examples/serial_pdm_8bit/dabao-console/apps.uf2.sha256)の `apps.uf2.sha256` を参照します。[再ビルド時の記録](preflight.md)には、コンソールと試験列の修正内容もあります。転送には[READMEで指定したbio-loader](../../README_ja.md#bio-loader)を使用します。
+
+以下は開発時の試験記録です。[当時の版とハッシュ](verification.json)には、コンソール修正前のUF2と旧版のbio-loaderが含まれます。
 
 ## 修正と反例
 

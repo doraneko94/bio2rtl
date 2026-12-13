@@ -6,12 +6,14 @@
 
 | Goal | Environment | Start here |
 |---|---|---|
-| Read the included HTML reports | Windows browser | [Get the files](../README.md#get-files) |
+| Read the included HTML reports | Windows browser only | [Download the submission ZIP](../README.md#get-files) → [Open the reports](../README.md#reports) |
 | Run the counter or PDM on Dabao | Windows PowerShell | [Windows setup](#windows) |
 | Load the included `top.bit` onto ULX3S | Windows PowerShell | [openFPGALoader](#programmer) |
 | Compare parts with `spec`, validate settings with `check` or generate RTL with `deploy` | Standard Ubuntu on WSL | [Install Ubuntu](#ubuntu) → [Set up Rust](#rust) |
 | Generate a circuit with `bio2rtl build` and open the `.sch` in Xschem | ISHI-kai OpenSUSI-TR10 on WSL recommended | [Import the image](#ishi) → [Set up Rust](#rust) → [Check the PDK](#pdk) |
 | Reproduce simulation or FPGA synthesis | Add tools to your chosen WSL distribution | [Tools by stage](#tools) |
+
+These instructions use `submission/hackathon-2026`. If you work in both Windows and WSL, [check out the same revision in both environments](../README.md#get-files).
 
 `cargo build` compiles **the bio2rtl tool** from Rust. `bio2rtl build` generates **a dedicated circuit** from a BIO program. Circuit generation alone works without an external process design kit (PDK). We recommend the ISHI-kai image so Xschem can use the TR-1um cells and check the generated schematic in the same environment.
 
@@ -21,7 +23,7 @@
 
 Use **Windows PowerShell**. Install the Windows versions of Rust and Python even if you already use them in WSL.
 
-1. Install [Git for Windows](https://git-scm.com/downloads/win). If you only want to read reports, go to [Get the files](../README.md#get-files) now.
+1. Install [Git for Windows](https://git-scm.com/downloads/win).
 2. Install stable [Rust](https://rustup.rs/) for Windows, including the Visual Studio C++ build tools if prompted. Rust and Cargo build `apps.uf2` for the main CPU on Dabao.
 3. Install [Python](https://www.python.org/downloads/windows/) and [pipx](https://pipx.pypa.io/stable/how-to/install-pipx.html). The patched bio-loader [passed packaging tests](https://github.com/doraneko94/bio-loader/actions/runs/49062455829) with Python 3.11 and 3.13. If you need pipx, run the commands below. If your Python command is `python`, substitute it for `py` on both lines.
 

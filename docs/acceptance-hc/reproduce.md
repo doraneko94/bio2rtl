@@ -2,14 +2,15 @@
 
 ## 通常利用
 
-Git、安定版RustとシステムのCリンカーを用意する。初回のCargo依存取得には接続または事前取得済みのキャッシュが必要となる。実行ファイルには製品データベースが組み込まれる。
+**WSLのBash（通常のUbuntuで可）**　[Git、安定版Rust、Cリンカを準備](../SETUP.md#rust)します。初回はCargoが依存パッケージを取得します。部品データベースは実行ファイルに含まれます。すでに提出版を取得済みの場合は、リポジトリ直下で `cargo build` の行から実行してください。
 
 ```sh
-git clone --single-branch --branch feat/bio2spec-resource-allocation https://github.com/doraneko94/bio2rtl
+git clone --single-branch --branch submission/hackathon-2026 https://github.com/doraneko94/bio2rtl.git
 cd bio2rtl
-cargo build --release --locked
-target/release/bio2rtl spec examples/counter_capture_8bit/program.dis -o build/capture
-target/release/bio2rtl spec tests/spec/acceptance/listings/contacts.dis -o build/contacts
+cargo build --release --locked --bin bio2rtl
+BIO2RTL="${CARGO_TARGET_DIR:-target}/release/bio2rtl"
+"$BIO2RTL" spec examples/counter_capture_8bit/program.dis -o build/capture
+"$BIO2RTL" spec tests/spec/acceptance/listings/contacts.dis -o build/contacts
 ```
 
 各ディレクトリの `report.html` をブラウザで開く。`report.json` と `architecture.svg` も同じ実行で得られる。クリーン再生ではCargoキャッシュだけを引き継いで `cargo build --release --locked --offline` を実行し、通常CLIに `env -i PATH=/nonexistent HOME=/tmp LANG=C` を付けた。

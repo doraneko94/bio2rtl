@@ -1,6 +1,8 @@
 # Verification status
 
-This document records the v1.2.1 release regression for the files included in this repository.
+For **Baochip Hackathon 2026**, see the [counter and serial PDM results](../README.md#results), [report and RTL checks](report-design/corrections/README.md) and [Dabao preflight tests](practical/preflight.md). The board tests for these two demos remain `NOT_TESTED`.
+
+The regression tables below refer to the v1.2.1 release and its original examples.
 
 ## Executable inputs
 

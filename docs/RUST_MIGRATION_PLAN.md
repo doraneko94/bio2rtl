@@ -461,9 +461,13 @@ CIでは、Rustのビルド、テスト、フォーマット、静的解析、�
 
 ## 18. Baochip Hackathon 2026
 
+**2026年12月13日更新**　現在の提出先は `submission/hackathon-2026`。デモはカウンタと直列入力型PDMの2本で、部品選定には独立した `bio2rtl spec` を使う。[実行手順](../README_ja.md)と[検証状況](PROGRESS.md)を参照。以下の4分周器とI²Cの計画、合格条件、実機記録は12月8日時点の構成に関するもの。
+
+### 当初の実証計画（2026年12月8日）
+
 12月12日を改修目標、15日を提出日とする。基準は `feat/rust-port` の `b3a8bd0`。分岐先は `feat/hackathon-2026`。従来のTR-1um経路を維持し、実行可能な機械語、意味解析、技術非依存の更新式を共有する。提出版では4分周器とI²C GPIO ExpanderをULX3S 85Kへ実装する。入力仕様、根拠付きの実装資源、未確認条件と選定結果をJSONとHTMLで公開可能にする。実機の書込みは揮発領域を優先し、実測を独立して記録する。提出後の再開対象はC別実装22条件に共通のスタック書込み、共通L4、複数コア等の汎用化（第15～17節）。
 
-提出の実機対象はULX3S 85K。v3.0.8とv3.1.8は対象信号のネットを照合し、[実機検査](../README_ja.md#demo-fpga)で現物の版を記録する。提出用の判定表、再現手順、DabaoとBaoProbeを使用する検査は [README](../README_ja.md)、実行記録は [PROGRESS.md](PROGRESS.md) に保存する。
+提出の実機対象はULX3S 85K。v3.0.8とv3.1.8は対象信号のネットを照合し、[実機検査](https://github.com/doraneko94/bio2rtl/blob/66b0773ad3ef8dcc3a874a64419a3c85931bdb34/README_ja.md#demo-fpga)で現物の版を記録する。提出用の判定表、再現手順、DabaoとBaoProbeを使用する検査は [旧提出版のREADME](https://github.com/doraneko94/bio2rtl/blob/66b0773ad3ef8dcc3a874a64419a3c85931bdb34/README_ja.md)、実行記録は [PROGRESS.md](PROGRESS.md) に保存する。
 
 ## 提出候補の固定（2026-12-08）
 
@@ -475,7 +479,7 @@ CIでは、Rustのビルド、テスト、フォーマット、静的解析、�
 2. 両デモでULX3S 85Kの合成・配置配線・ビットストリーム生成に成功し、分周器のDabaoによる実機機能確認を記録する。I²C実機はNOT_TESTEDとして提出できる。
 3. 基準との回路・ビット列の一致、既存回帰、公開JSONとHTMLの整合を確認し、復元可能なコミットとソースアーカイブのSHA-256を保存する。
 
-L4のUNKNOWN、過去のFAILと未対応命令は従来の証明範囲に従う。提出準備は[最終結果と引継ぎ](../README_ja.md)から開始する。
+L4のUNKNOWN、過去のFAILと未対応命令は従来の証明範囲に従う。提出準備は[当時の提出手順](https://github.com/doraneko94/bio2rtl/blob/66b0773ad3ef8dcc3a874a64419a3c85931bdb34/README_ja.md)から開始する。
 
 提出実証はBIOからFPGA・TR-1umへの回路生成とする。bio2specの専用IC照合は開発中とし、機械語からの観測、製品側の数値制約、対象部品での機能・時間検証を区別する。
 

@@ -1,18 +1,19 @@
 # BIO function extraction and component allocation
 
-Run in the resource-allocation checkout from the repository root.
+Run these commands from the root of [the submission branch](../README.md#get-files) in WSL Bash or Linux. For the counter and serial PDM, start with the [two demo reports](../README.md#reports). The commands below use a multi-function program and an I²C target.
 
 ```sh
 cargo build --release --locked --bin bio2rtl
-target/release/bio2rtl spec tests/spec/parallel.dis -o build/spec-demo
-target/release/bio2rtl spec examples/i2c_gpio_2bit/i2c-gpio-hw.dis -o build/spec-bus
+BIO2RTL="${CARGO_TARGET_DIR:-target}/release/bio2rtl"
+"$BIO2RTL" spec tests/spec/parallel.dis -o build/spec-demo
+"$BIO2RTL" spec examples/i2c_gpio_2bit/i2c-gpio-hw.dis -o build/spec-bus
 ```
 
 The input is a listing with executable machine bytes. The parser checks the assembly against the bytes. The filename, user-defined symbol names and comments carry no functional classification. The optional adjacent project can supply a host clock when its declared program matches. With a bare listing the clock and actual input frequency are unknown. The command needs no HDL, PDK, board, external solver, purpose file or network connection. The older `deploy` command keeps its product qualification and EDA workflows.
 
 ## Reading a proposal
 
-Open `report.html`. The functional architecture shows circuit instances and their directed signal connections. Expand the requirements and mapping sections for unit assignments, pin mapping, operating point and unresolved conditions. `report.json` contains the same analysis, machine-image and catalog digests, source expression graph and individual conditions. Use a fresh output directory to archive a run.
+Open `report.html` locally. Select an ID under **Functional architecture** to locate a function. **Discrete IC solutions** separates complete candidates from partial implementations. **Microcontroller solutions** shows the rate check and GPIO assignments for each implementation. **Verification and limitations → Unresolved behavior** lists gaps in the model. Keep `architecture.svg` and `report.json` next to the HTML. The JSON records the machine-image and catalog digests, source expression graph and individual conditions. Use a fresh output directory to archive a run.
 
 | Report field | Meaning |
 |---|---|

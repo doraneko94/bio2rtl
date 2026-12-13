@@ -1,6 +1,16 @@
 # Project TOML — Generic Ver.1
 
-A minimal full-chip project:
+For the [two hackathon demos](../README.md#demo-bio2spec), `bio2rtl spec` only needs the executable listing. For `check`, `build` and `deploy`, use `-c` to select the intended project explicitly. Automatic lookup uses `bio2rtl.toml`.
+
+| Design | Configuration | Clock and input sampling |
+|---|---|---|
+| Counter, ULX3S core | [fpga/project.toml](../examples/counter_capture_8bit/fpga/project.toml) | `sample-equivalent`. The wrapper supplies the samples. |
+| Counter, timed implementation | [project.toml](../examples/counter_capture_8bit/project.toml) | `timing-equivalent`, 25 MHz divided by 1,250 (50 µs) |
+| Serial PDM, timed implementation and ULX3S core | [project.toml](../examples/serial_pdm_8bit/project.toml) | `timing-equivalent`, 25 MHz divided by 512 (20.48 µs) |
+
+The timed deployments require [independent evidence for the selected project](../README.md#rebuild). The separate 50 kHz Dabao test uses live GPIO reads.
+
+## Minimal full-chip project
 
 ```toml
 schema = "bio2rtl-project-v1.1"
@@ -43,7 +53,7 @@ technology = "TR-1um"
 - `[[io]].name`: user-visible external pin name
 - `[[io]].gpio`: Baochip BIO GPIO number
 - `[[io]].support`: optional physical support constraint: `auto`, `direct`, `sda_io`, `gpio_io`, or `gpio_o`; omitted means `auto`
-- `[clock].mode` accepts `io_edges` or `event-equivalent` for event-driven designs and `timing-equivalent` for fixed-Quantum PWM and sampled GPIO filters. The `cycle-equivalent` GPIO profile requires an external reference clock and a declared boot sequence.
+- `[clock].mode` accepts `io_edges` or `event-equivalent` for event-driven designs, `sample-equivalent` for a sequence of input samples and `timing-equivalent` for supported clocked designs, including the two demos. The `cycle-equivalent` GPIO profile requires an external reference clock and a declared boot sequence.
 - `[clock].source` names a declared GPIO for event-driven designs or a separate external clock input for PWM or clocked GPIO.
 - `[physical_support].technology`: currently only `TR-1um`
 

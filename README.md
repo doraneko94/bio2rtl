@@ -1,6 +1,6 @@
-# bio2rtl
+# bio2rtl — Baochip Hackathon 2026
 
-[日本語](README_ja.md) · [Choose your environment](#environment) · [Compare parts on a PC](#demo-bio2spec) · [Test the program on Dabao](#dabao) · [Compare hardware](#demo-fpga) · [Rebuild from source](#rebuild)
+[日本語](README_ja.md) · [Get the submission](#get-files) · [Choose your environment](#environment) · [Compare parts on a PC](#demo-bio2spec) · [Test the program on Dabao](#dabao) · [Compare hardware](#demo-fpga) · [Rebuild from source](#rebuild)
 
 **Prototype an I/O function on Baochip, then use the same program to choose how to build it into a product.** bio2rtl generates dedicated logic and identifies off-the-shelf parts that could implement the function.
 
@@ -13,6 +13,10 @@ BIO is Baochip’s programmable I/O engine. It samples pins, processes data and 
 | How large would a custom chip be? | `bio2rtl build` | A schematic and netlists for a core using 318 TR-1um standard cells |
 
 **bio2spec is part of bio2rtl.** You can compare parts before porting the software to another MCU or installing FPGA tools.
+
+![The counter increments on GPIO1 falling edges. A GPIO2 rising edge copies the count to the eight output pins.](examples/counter_capture_8bit/report/architecture.svg)
+
+**Reading the diagram**  F1 counts pulses. F2 holds the value shown on the LEDs. The display stays unchanged until GPIO2 rises, even if more pulses arrive on GPIO1. A high level on GPIO3 clears both registers.
 
 ## Two demos
 
@@ -41,14 +45,18 @@ On a Windows PC, start with the task you want to finish. The [setup guide](docs/
 
 ## Get the files
 
-Run these commands in **Windows PowerShell for board work** or **WSL Bash for analysis and circuit generation**. If you plan to use both, keep one checkout in a Windows working folder and another under your WSL home directory (`cd ~`). If you already have a checkout, check the branch with `git branch --show-current`.
+The submission branch is `submission/hackathon-2026`. **To read the reports without installing tools**, extract the [submission ZIP](https://github.com/doraneko94/bio2rtl/archive/refs/heads/submission/hackathon-2026.zip) and [open the included reports](#reports).
+
+For board work, run the following commands in **Windows PowerShell**. For analysis and circuit generation, use **WSL Bash**. If you plan to do both, keep one checkout in a Windows working folder and another under your WSL home directory (`cd ~`).
 
 ```sh
-git clone --single-branch --branch feat/bio2spec-resource-allocation https://github.com/doraneko94/bio2rtl.git
+git clone --single-branch --branch submission/hackathon-2026 https://github.com/doraneko94/bio2rtl.git
 cd bio2rtl
 ```
 
-Run subsequent commands from the `bio2rtl` directory in the indicated environment. On a native Linux PC, use Bash for the WSL steps.
+Run subsequent commands from the repository root in the indicated environment. On native Linux, use Bash for the WSL steps.
+
+For an existing checkout, run `git branch --show-current` to confirm the branch. To update a checkout of the submission branch, save your local work and run `git pull --ff-only`. If you use both Windows and WSL, verify that `git rev-parse --short HEAD` prints the same revision in both copies.
 
 ## Choose how to try the demos
 
@@ -63,7 +71,13 @@ Each demo includes the same BIO program in two formats. **You can try either opt
 | What you can skip | Board setup and wiring | The bio2rtl build, part analysis and FPGA logic generation |
 | Counter example | Look up the three suggested ICs and their connections in the report. | Count three more pulses after capturing six. Check that the LEDs stay at six until the next `capture` shows nine. |
 
-**To read a report without building anything or connecting a board**, open the local copy of `report.html` for the [counter](examples/counter_capture_8bit/report/report.html) or [PDM](examples/serial_pdm_8bit/report/report.html) in your browser. GitHub displays the HTML source.
+<a id="reports"></a>
+
+### Open the included reports
+
+In your local `examples` folder, choose `counter_capture_8bit` or `serial_pdm_8bit`. Open `report/report.html` in a browser. Keep the SVG and JSON files alongside the HTML so the links work. GitHub displays the HTML source.
+
+Preview the [PDM functions and pins](docs/report-design/corrections/after/pdm-1366-functions.webp), [MCU comparison](docs/report-design/corrections/after/pdm-1280-mcu.webp) or [counter GPIO assignments](docs/report-design/corrections/after/counter-1366-pins.webp) directly on GitHub.
 
 <a id="demo-bio2spec"></a>
 
@@ -80,9 +94,12 @@ BIO2RTL="${CARGO_TARGET_DIR:-target}/release/bio2rtl"
 
 **Windows browser.** Run `(cd build && explorer.exe .)` in WSL Bash. In File Explorer, open `report.html` in each of the `counter` and `pdm` folders. Each folder also contains the block diagram (`architecture.svg`) and machine-readable results (`report.json`).
 
-1. In **Functional architecture**, trace the counter output to its capture register or follow the feedback path from the PDM adder back to its input.
+### Read the report
+
+1. In **Functional architecture**, select a function ID such as F1 to locate it in the diagram and table. Trace the count from F1 to F2 or follow the feedback path from the PDM adder to its input.
 2. Open **Discrete IC solutions** and inspect the first whole-circuit candidate. The counter uses three packages and the PDM uses five. Expand **Physical wiring diagram** for the numbered terminals. Partial implementations have their own list.
-3. In **Microcontroller solutions**, enter a required sampling rate and inspect each device’s implementation and timer conditions. **Verification and limitations** lists the checks still needed before board use.
+3. In **Microcontroller solutions**, **Required sampling rate** starts blank for both demos. For the PDM example, enter `50` and select `kHz`. The RP2040 and RP2350A meet this rate in the throughput model. Expand a device and check **GPIO assignment**. The Pico GP number and physical package pin appear in separate columns.
+4. Under **Verification and limitations → Unresolved behavior**, check which operations the analysis could not account for. Even when the list is empty, board timing and electrical limits still require testing.
 
 ### Generate FPGA logic from the same input (optional)
 
@@ -488,15 +505,20 @@ Expect `status` to be `PASS` and `checked_terminals` to be 1,901 for the counter
 |---|---:|---:|
 | Machine code / inputs → outputs | 160 bytes / 3 → 8 | 172 bytes / 5 → 1 |
 | Official simulator DATA/OE observations | 574 | 286 |
-| ULX3S sampling interval | 50 µs | 20.48 µs |
+| Dabao input sampling interval requested at 50 kHz | 20 µs | 20 µs |
+| ULX3S sampling interval (divider at 25 MHz) | 50 µs (1,250) | 20.48 µs (512) |
 | ULX3S combinational elements / flip-flops | 61 / 44 | 56 / 51 |
 | TR-1um core cells / sum of cell areas | 318 / 1,309,548.18 µm² | 333 / 1,318,280.88 µm² |
 | Proofs for the timed circuits | [L1–L3 PASS, L4 UNKNOWN](examples/counter_capture_8bit/asic/time-proof.json) | [L1–L3 PASS, L4 UNKNOWN](examples/serial_pdm_8bit/asic/time-proof.json) |
 | Dabao, ULX3S and discrete IC bench tests | NOT_TESTED | NOT_TESTED |
 
-L1 covers mapping machine code to a circuit, L2 covers internal state updates and L3 covers external behavior after initialization. The proofs assume a 25 MHz clock, the specified divider, synchronized inputs, GPIO sampling and publication at Quantum boundaries, and the specified restart sequence. Equivalence from power-on through program loading (L4) remains open. Cell area excludes I/O pads and physical power-on reset circuitry.
+On ULX3S, the counter board wrapper synchronizes inputs and divides the clock. The PDM core handles both tasks internally. The proofs in the table apply to the timing-equivalent designs. [Separate simulations](docs/practical/preflight.md) cover live GPIO reads at the 50 kHz setting used for Dabao.
 
-Separate simulations exercised live GPIO reads as used by the Dabao loader. The PDM test also compared 256 ticks at each of 256 settings, or 65,536 output bits. Short-pulse capture, physical delays and jitter require bench measurements. [Test conditions](docs/practical/README.md) · [Revisions and hashes](docs/practical/verification.json) · [Results for 31 BIO images](docs/qualification/README.md)
+L1 covers mapping machine code to a circuit, L2 covers internal state updates and L3 covers external behavior after initialization. The proofs assume a 25 MHz clock, the dividers shown above, synchronized inputs, GPIO sampling and publication at Quantum boundaries, and the specified restart sequence. Equivalence from power-on through program loading (L4) remains open. Cell area excludes I/O pads and physical power-on reset circuitry.
+
+The PDM test also compared 256 ticks at each of 256 settings, or 65,536 output bits. Short-pulse capture, physical delays and jitter require bench measurements.
+
+[Demo UF2 hashes and preflight tests](docs/practical/preflight.md) · [Report checks and RTL reproduction](docs/report-design/corrections/README.md) · [Results for 31 BIO images](docs/qualification/README.md)
 
 ## Use your own BIO program
 
@@ -504,4 +526,4 @@ Separate simulations exercised live GPIO reads as used by the Dabao loader. The 
 
 Give `spec` a `.dis` file containing the machine code for your linked program. For circuit generation, specify the pins, clock and required behavior in the [project configuration](docs/TOML.md). Open **Verification and limitations → Unresolved behavior** in the report for gaps in the analysis.
 
-[CLI reference](docs/CLI.md) · [Part selection](docs/BIO2SPEC_ALLOCATION.md) · [MCU examples](docs/BIO2SPEC_PRODUCTION.md) · [Timing checks](docs/io-timing/README.md) · [Archived divider and I²C bench guide](https://github.com/doraneko94/bio2rtl/blob/1af191ceb1ba5b86c3c860f7343980f22ae583bc/README.md#demo-fpga) · [Apache-2.0](LICENSE)
+[CLI reference](docs/CLI.md) · [Part selection](docs/BIO2SPEC_ALLOCATION.md) · [MCU examples](docs/BIO2SPEC_PRODUCTION.md) · [Timing checks](docs/io-timing/README.md) · [Previous submission’s divider and I²C bench guide](https://github.com/doraneko94/bio2rtl/blob/66b0773ad3ef8dcc3a874a64419a3c85931bdb34/README.md#demo-fpga) · [Apache-2.0](LICENSE)

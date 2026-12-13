@@ -1,26 +1,38 @@
 # bio2rtl repository file guide
 
-This guide describes the compiler entry points, examples, technology files and verification tools.
+[日本語](FILE_GUIDE_ja.md) · [Submission guide](README.md) · [Windows and WSL](docs/SETUP_en.md) · [CLI](docs/CLI.md)
 
-For normal use, start with `README.md`, `docs/SETUP.md`, `docs/TOML.md`, `examples/`, `tools/setup_bio2rtl_env.sh`, and `tools/run_bio_sim_example.py`.
+## Baochip Hackathon 2026
 
-The Rust compiler is under `src/`. The `bio2rtl/` package provides compatibility with existing Python callers.
+Start with [the counter](examples/counter_capture_8bit/) or [serial PDM](examples/serial_pdm_8bit/). The paths in this table are relative to either example directory.
+
+| Task | Files |
+|---|---|
+| Inspect the code and the exact BIO image | `program.S`, `program.dis`, `program.bin` |
+| Compare discrete IC and MCU options | `report/report.html`, `report/architecture.svg`, `report/report.json`, `wiring.md` |
+| Run the demo console on Dabao | `dabao-console/README.md`, `dabao-console/apps.uf2.sha256` |
+| Inspect the ULX3S design | `fpga/core.sv`, `fpga/top.sv`, `fpga/pins.lpf`, `fpga/top.bit` |
+| Inspect the TR-1um circuit and timing proof | `asic/xschem/`, `asic/time-proof.json` |
+
+Use the [project configuration guide](docs/TOML.md) to select the matching TOML file. [Report tests](docs/report-design/corrections/README.md) and [preflight checks](docs/practical/preflight.md) document separate stages.
+
+The Rust CLI uses [src/spec](src/spec/) for component selection and [src/deploy](src/deploy/) for RTL deployment. The tables below also list legacy Python files for older projects. The two demos use the Rust CLI.
 
 ## GitHub / CI
 | File | Role |
 |---|---|
-| `.github/workflows/smoke.yml` | Repository/build file: smoke.yml. |
+| `.github/workflows/smoke.yml` | Builds and checks the Rust CLI, compatibility launcher and example circuits. |
 
 ## Repository root / production entry points
 | File | Role |
 |---|---|
 | `.gitignore` | Repository/build file: .gitignore. |
 | `CHANGELOG.md` | Repository/build file: CHANGELOG.md. |
-| `FILE_GUIDE.md` | English guide to every file in this repository. |
-| `FILE_GUIDE_ja.md` | Japanese guide to every file in this repository. |
+| `FILE_GUIDE.md` | English guide to the demos and repository layout. |
+| `FILE_GUIDE_ja.md` | Japanese guide to the demos and repository layout. |
 | `LICENSE` | Repository/build file: LICENSE. |
 | `Makefile` | Repository/build file: Makefile. |
-| `README.md` | Default English README: setup, TOML, build flow, support circuits, scope and positioning. |
+| `README.md` | English instructions for the counter and serial PDM demos. |
 | `README_ja.md` | Japanese README. |
 | `RELEASE_NOTES.md` | Repository/build file: RELEASE_NOTES.md. |
 | `generate_architecture_certificates.py` | Repository/build file: generate_architecture_certificates.py. |
@@ -42,7 +54,7 @@ The Rust compiler is under `src/`. The `bio2rtl/` package provides compatibility
 | `bio2rtl/__main__.py` | Root compiler module for   main  . See the Japanese guide for the detailed role. |
 | `bio2rtl/boolean_contract.py` | Root compiler module for boolean contract. See the Japanese guide for the detailed role. |
 | `bio2rtl/boolean_mapper.py` | Root compiler module for boolean mapper. See the Japanese guide for the detailed role. |
-| `bio2rtl/cli.py` | Public `bio2rtl init/check/build/benchmark` CLI and isolated-workspace orchestration. |
+| `bio2rtl/cli.py` | Python compatibility entry point for older workflows. |
 | `bio2rtl/generic_fullchip_export.py` | Binds POR and electrical I/O support recipes and emits the full-chip hierarchy; fallback core views reference the real `TR-1um_5_stdcell` library. |
 | `bio2rtl/global_semantic_mapper.py` | Root compiler module for global semantic mapper. See the Japanese guide for the detailed role. |
 | `bio2rtl/semantic_liveness.py` | Computes the live combinational dependency cone and prunes physically unobservable semantic roles before mapping. |
@@ -80,7 +92,7 @@ The Rust compiler is under `src/`. The `bio2rtl/` package provides compatibility
 |---|---|
 | `docs/CLI.md` | Documentation: CLI. |
 | `docs/I2C_ELECTRICAL_TEST.md` | Documentation: I2C ELECTRICAL TEST. |
-| `docs/SETUP.md` | Documentation: SETUP. |
+| `docs/SETUP_en.md` · `docs/SETUP.md` | Windows and WSL setup in English and Japanese. |
 | `docs/TOML.md` | Documentation: TOML. |
 | `docs/VERIFICATION.md` | Documentation: VERIFICATION. |
 | `docs/XSCHEM_OUTPUTS.md` | Documentation: XSCHEM OUTPUTS. |

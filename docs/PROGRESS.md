@@ -1,6 +1,17 @@
-# Rust 移行の進捗
+# bio2rtl 開発記録
 
-2026-12-08の提出版は `feat/hackathon-2026`。[提出準備の引継ぎ](../README_ja.md)を参照。以下は `feat/rust-port` からの開発履歴。Rust移植の判定基準は、同じ入力で生成した最終出力と回路規模を固定したPython版（`dfd4404`）と比較すること。公式BIOとの比較は[独立した基準記録](baseline/bio-pin-counterexamples.json)に保存している。
+## 2026-12-13　Baochip Hackathon 2026 提出版の統合
+
+提出ブランチは `submission/hackathon-2026`。[旧提出版](https://github.com/doraneko94/bio2rtl/tree/66b0773ad3ef8dcc3a874a64419a3c85931bdb34) と [開発版](https://github.com/doraneko94/bio2rtl/tree/5948593a6fbadf9879696f988a9894ba8e1c9824) の履歴を統合した。コンパイラ、デモ、生成物、試験は開発版 `5948593` を使用する。[日本語の実行手順](../README_ja.md) · [English guide](../README.md)
+
+- デモは8ビットカウンタと保持レジスタ、直列入力型8ビットPDMの2本。同じ機械語を使って `spec` の候補、ULX3S用RTL、TR-1um回路を比較できる。
+- 統合時は文書と参照先を照合した。[開発版の検証記録](report-design/corrections/results.json)にRust 174件、TR-1um 5回路・10比較、公開50件のレポート検査を保存している。今回の文書更新ではビルドと試験を再実行していない。
+- 時間等価の証明は25 MHzでカウンタが1,250分周、PDMが512分周。両方ともL1～L3はPASS、L4はUNKNOWN。[50 kHzでのDabao用シミュレーション](practical/preflight.md)とは条件が異なる。
+- 次に、使用したUF2とBIO機械語、配線、観測した出力をデモごとに記録する。両デモのDabao・ULX3S・市販ICでの実機判定はNOT_TESTED。以前の4分周器の実機結果はその回路のみに適用する。
+
+## 過去の開発記録
+
+以下は `feat/rust-port` からの開発履歴。Rust移植の判定基準は、同じ入力で生成した最終出力と回路規模を固定したPython版（`dfd4404`）と比較すること。公式BIOとの比較は[独立した基準記録](baseline/bio-pin-counterexamples.json)に保存している。
 
 **2026年12月2日、第1段階の全面Rust化を完了した。** 同梱の5例と、同じ5例のCソースから生成した入力の全10件で、固定Python版との回帰比較に合格した。[最終検証と再現手順](#作業再開の入口)
 

@@ -11,9 +11,22 @@ Run the CLI examples in **Bash in WSL** or on native Linux. [Install the CLI](SE
 | Synthesize or route an FPGA design | [WSL with the FPGA tools](SETUP_en.md#tools) |
 | Program a board or start a serial session | [Windows PowerShell](SETUP_en.md#windows) with `bio-loader` for Dabao or `openFPGALoader` for ULX3S |
 
-## FPGA and bio2spec output
+## Choose the output for the hackathon demos
 
-Use `bio2rtl deploy INPUT.dis -o NEW_DIRECTORY` to generate portable SystemVerilog, the TR-1um implementation and the bio2spec report. Use `--board ulx3s-85 --run-tools` to build an ECP5 bitstream. The experimental chip screen extracts edge sequences or observes I²C address responses in the machine-derived event model. Uncharacterized behavior and unverified MCU ports remain undecided. Supply optional external limits (bus rate, latency, voltage, pin count or pad constraints) with `--requirements FILE.json` and a device catalog with `--device-db FILE.json`. Each entry in `report.json` under `candidates[].comparisons` gives the criterion, demand or measured usage, device value, units, rule, result and sources. [Worked chip comparisons](../README.md#demo-bio2spec) · [ULX3S build and wiring](../README.md#demo-fpga)
+Run the following commands in WSL Bash from the [submission checkout](../README.md#get-files). These examples assume an [installed CLI](SETUP_en.md#install-cli). To use a local build, follow the [two-demo guide](../README.md#demo-bio2spec).
+
+| Goal | Command or procedure | What to inspect |
+|---|---|---|
+| Compare ICs and MCUs | `bio2rtl spec examples/counter_capture_8bit/program.dis -o build/counter` | Open `build/counter/report.html`. The same directory contains `architecture.svg` and `report.json`. |
+| Generate the counter core for ULX3S | `bio2rtl deploy examples/counter_capture_8bit/program.dis -c examples/counter_capture_8bit/fpga/project.toml -o build/counter-rtl` | `build/counter-rtl/core.sv` consumes input samples. The board wrapper synchronizes inputs and supplies the sample enable. |
+| Generate a TR-1um design or prove timing | [Rebuild steps 1 and 2](../README.md#rebuild) | `bio2rtl build` produces the mapped design. The timed `deploy` step uses `--timing-evidence` and `--formal-yosys`. |
+| Build the ULX3S bitstream | [Rebuild step 3](../README.md#rebuild) | Use the sample core for the counter and the timed core for serial PDM. |
+
+Choose a new or empty deployment directory. Both demos use a **timing-equivalent** `project.toml` at the top of the example directory. Only the counter has a separate `fpga/project.toml` for sample equivalence. For PDM, follow the timed procedure before synthesizing the board design.
+
+### Event-driven projects
+
+For supported event-driven designs, `bio2rtl deploy INPUT.dis -c PROJECT.toml -o NEW_DIRECTORY` also runs the TR-1um flow and produces a device comparison. Use `--board ulx3s-85 --run-tools` with a supported board configuration. This workflow checks edge sequences or I²C address responses. Supply external requirements with `--requirements FILE.json` and an optional device catalog with `--device-db FILE.json`. Each `candidates[].comparisons` entry in its `report.json` records the demand, device capability, units, rule, result and sources. The [standalone component report](#standalone-component-allocation) has its own schema and needs only a listing.
 
 ## TR-1um environment
 
@@ -82,6 +95,6 @@ Ver.1 currently provides the directed benchmark fixture for the bundled `i2c_gpi
 
 ## Standalone component allocation
 
-**WSL Bash (standard Ubuntu is sufficient).** Run `bio2rtl spec program.dis -o build/spec` in the resource-allocation development checkout. The executable listing is the only required input. Open `build/spec/report.html` in your Windows browser or read the equivalent JSON. [Implementation and validation](BIO2SPEC_ALLOCATION.md)
+**WSL Bash (standard Ubuntu is sufficient).** Run `bio2rtl spec program.dis -o build/spec` from the directory containing the executable listing. Open `build/spec/report.html` in your Windows browser or read `build/spec/report.json`. [How to read the demo reports](../README.md#reports) · [Implementation and validation](BIO2SPEC_ALLOCATION.md)
 
 The standard selection command runs offline even when SDK environment variables are set. Cross-compilation is opt-in: use `--cpu-paths` for object instruction paths, `--pico-service` for a linked Pico/Pico 2 service, or `--port-packs DIR` for the supported STM32/AVR service. These developer checks share the same BIO semantics, model templates, allocator and pricing as the standard command. Use `--bench-result FILE` to import an identified finite measurement. [Selection examples and reproduction](chip-selection/README.md)

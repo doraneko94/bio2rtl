@@ -6,12 +6,14 @@
 
 | 目的 | 用意する環境 | 最初に読む手順 |
 |---|---|---|
-| 同梱のHTMLレポートを読む | Windowsのブラウザ | [ファイルの取得](../README_ja.md#get-files) |
+| 同梱のHTMLレポートを読む | Windowsのブラウザ。GitやWSLの導入は不要 | [提出版のZIPを取得](../README_ja.md#get-files) → [レポートを開く](../README_ja.md#reports) |
 | DabaoでカウンタやPDMを動かす | WindowsのPowerShell | [Windowsの準備](#windows) |
 | 同梱の `top.bit` をULX3Sに書き込む | WindowsのPowerShell | [openFPGALoader](#programmer) |
 | `spec` で部品を選ぶ、`check` で設定を調べる、`deploy` でRTLを生成する | 通常のUbuntu WSLで十分 | [Ubuntuの準備](#ubuntu) → [Rustの準備](#rust) |
 | `bio2rtl build` で専用回路を生成し、`.sch` をXschemで開く | ISHI会のOpenSUSI-TR10用WSLを推奨 | [ISHI会のイメージを登録](#ishi) → [Rustの準備](#rust) → [PDKの確認](#pdk) |
 | シミュレーションやFPGA合成を再現する | 選んだWSLに必要なツールを追加 | [工程別の追加ツール](#tools) |
+
+以下の手順は提出用ブランチ `submission/hackathon-2026` を対象とします。WindowsとWSLでそれぞれ作業する場合は、[同じ版を両方に取得](../README_ja.md#get-files)してください。
 
 `cargo build` はRustで書かれた**ツール本体**を作ります。`bio2rtl build` はBIOプログラムから**専用回路**を作ります。後者も回路の生成だけなら外部PDKは不要です。ISHI会の環境を推奨する理由は、生成した回路図を同じ環境で開き、TR-1umのセルを参照して配線を確認できるためです。
 
@@ -21,7 +23,7 @@
 
 **WindowsのPowerShell** で作業します。WSLにインストールしたRustやPythonとは別に、Windows側のツールを使います。
 
-1. [Git for Windows](https://git-scm.com/downloads/win) を用意します。レポートの閲覧だけなら、ここから[ファイルの取得](../README_ja.md#get-files)へ進めます。
+1. [Git for Windows](https://git-scm.com/downloads/win) をインストールします。
 2. [Rust](https://rustup.rs/) のWindows用インストーラーで安定版を導入します。案内が出たらVisual StudioのC++ビルドツールも入れます。RustとCargoはDabaoのメインCPUで動く `apps.uf2` を作るために使います。
 3. [Python](https://www.python.org/downloads/windows/) と [pipx](https://pipx.pypa.io/stable/how-to/install-pipx.html) を用意します。修正版のbio-loaderはPython 3.11と3.13で[インストール試験](https://github.com/doraneko94/bio-loader/actions/runs/49062455829)に合格しています。pipxが未導入なら次を実行します。`py` が使えず `python` が使える環境では、両行の `py` を `python` に置き換えます。
 

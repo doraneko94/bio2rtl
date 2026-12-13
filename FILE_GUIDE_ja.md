@@ -1,35 +1,38 @@
 # bio2rtl ファイルガイド
 
-コンパイラの入口、サンプル、セル情報、検証ツールの配置を説明します。
+[English](FILE_GUIDE.md) · [提出版のデモ](README_ja.md) · [WindowsとWSLの準備](docs/SETUP.md) · [CLIの使い方](docs/CLI.md)
 
-## まず何を見ればよいか
+## Baochip Hackathon 2026 の提出ファイル
 
-通常の利用者が最初に見る必要があるのは、基本的に次だけです。
+[カウンタ](examples/counter_capture_8bit/)と[直列入力型PDM](examples/serial_pdm_8bit/)のどちらも、各フォルダを起点に次のファイルを参照できます。
 
-- `README_ja.md` — 導入と通常の使い方
-- `docs/SETUP.md` — 環境構築
-- `docs/TOML.md` — `bio2rtl.toml`の設定
-- `examples/` — 実際に動く5例
-- `tools/setup_bio2rtl_env.sh` — 標準環境の準備
-- `tools/run_bio_sim_example.py` — C sourceから回路までのdemo
+| 目的 | ファイル |
+|---|---|
+| BIOの処理と機械語を確認する | `program.S`（ソース）、`program.dis`（解析用）、`program.bin`（実行用） |
+| 市販ICとマイコンの候補を調べる | `report/report.html`、`report/architecture.svg`、`report/report.json`、`wiring.md` |
+| Dabaoのデモ用コンソールを準備する | `dabao-console/README.md`、`dabao-console/apps.uf2.sha256` |
+| ULX3S用の回路と配線を確認する | `fpga/core.sv`、`fpga/top.sv`、`fpga/pins.lpf`、`fpga/top.bit` |
+| TR-1umの回路図と時間等価の証明を確認する | `asic/xschem/`、`asic/time-proof.json` |
 
-Rustコンパイラは `src/` にあります。`bio2rtl/` は、既存のPythonプログラムから呼び出すための互換パッケージです。
+回路の生成には[目的に合ったTOMLファイル](docs/TOML.md)を指定します。[レポートとRTLの検証](docs/report-design/corrections/README.md)と[Dabaoの実機試験前の確認](docs/practical/preflight.md)は別々に記録しています。
+
+両デモではRust版のCLIを使います。部品選定は [src/spec](src/spec/)、RTL生成は [src/deploy](src/deploy/) に実装されています。下の一覧には、以前のプロジェクト用のPythonファイルも含みます。
 
 ## GitHub / CI
 | File | Role |
 |---|---|
-| `.github/workflows/smoke.yml` | GitHub Actionsの自動テスト。3つのPython版でCLI/configを確認し、Python 3.10では小型例をfull buildまで実行する。 |
+| `.github/workflows/smoke.yml` | Rust版CLI、互換用のランチャー、サンプル回路を検査するGitHub Actionsの設定。 |
 
 ## Repository root / production entry points
 | File | Role |
 |---|---|
 | `.gitignore` | Gitへ入れないbuild生成物、仮想環境、cacheなどを指定する。 |
 | `CHANGELOG.md` | 各バージョンで何が変わったかを時系列で記録する。 |
-| `FILE_GUIDE.md` | このリポジトリの全ファイルを英語で説明するガイド。 |
-| `FILE_GUIDE_ja.md` | このリポジトリの全ファイルを日本語で説明するガイド。 |
+| `FILE_GUIDE.md` | デモとリポジトリの構成を説明する英語版ガイド。 |
+| `FILE_GUIDE_ja.md` | デモとリポジトリの構成を説明する日本語版ガイド。 |
 | `LICENSE` | bio2rtl本体のApache License 2.0本文。 |
 | `Makefile` | 主要exampleのcheck/build/benchmarkを短いmakeコマンドで呼ぶためのショートカット。 |
-| `README.md` | GitHubで最初に表示する英語README。導入、設定、build、support回路、位置づけを説明する。 |
+| `README.md` | カウンタと直列入力型PDMのデモを説明する英語版README。 |
 | `README_ja.md` | READMEの日本語版。 |
 | `RELEASE_NOTES.md` | v1.2.1公開版の要点と既知の範囲をまとめる。 |
 | `generate_architecture_certificates.py` | semantic artifactsからgeneric optimization/certificate passを実行し、architecture recovery用の証明データをまとめる。 |
@@ -51,7 +54,7 @@ Rustコンパイラは `src/` にあります。`bio2rtl/` は、既存のPython
 | `bio2rtl/__main__.py` | `python -m bio2rtl`をCLIへ接続するentry point。 |
 | `bio2rtl/boolean_contract.py` | Boolean論理の入出力contractを表現・検証する共通処理。 |
 | `bio2rtl/boolean_mapper.py` | Boolean DAGをTR-1umの論理cellへmappingするgeneric fallback mapper。 |
-| `bio2rtl/cli.py` | ユーザー向け`bio2rtl init/check/build/benchmark` CLI本体。workspace作成、compiler実行、成果物コピーも担当する。 |
+| `bio2rtl/cli.py` | 旧版を利用するプロジェクト向けのPython互換CLI。 |
 | `bio2rtl/generic_fullchip_export.py` | 推定したI/O種別に応じてPOR/open-drain/GPIO supportをcoreへ接続しfull-chip schematicを生成する。fallback coreも実PDKの`TR-1um_5_stdcell`を参照する。 |
 | `bio2rtl/global_semantic_mapper.py` | 複数semantic componentをまとめて論理回路へmappingし、共有可能な論理を扱う。 |
 | `bio2rtl/semantic_liveness.py` | 外部出力・保持状態・primitive/latchから逆向きに依存関係を追い、物理的に不要なcombinational roleを除去する。 |
@@ -89,7 +92,7 @@ Rustコンパイラは `src/` にあります。`bio2rtl/` は、既存のPython
 |---|---|
 | `docs/CLI.md` | CLIコマンドとoptionの詳細。 |
 | `docs/I2C_ELECTRICAL_TEST.md` | 生成したI²C full-chipを電気的に確認するtestbench/波形条件の説明。 |
-| `docs/SETUP.md` | 標準WSL環境と依存toolのセットアップ手順。 |
+| `docs/SETUP.md` · `docs/SETUP_en.md` | WindowsとWSLの準備手順（日本語・英語）。 |
 | `docs/TOML.md` | `bio2rtl.toml`の項目、記法、設定例。 |
 | `docs/VERIFICATION.md` | bio2rtlがどこで何を検証し、PASSが何を意味するかの説明。 |
 | `docs/XSCHEM_OUTPUTS.md` | 生成されるcore/full-chip Xschemファイルの役割と使い分け。 |

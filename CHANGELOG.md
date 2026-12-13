@@ -2,9 +2,13 @@
 
 ## Unreleased
 
-- Generate portable SystemVerilog and ULX3S bitstreams from BIO machine code.
-- Experimental bio2spec screens parts from executable behavior (edge sequences and I²C address probes). Only external limits can be supplied in product requirements. MCU feasibility requires target-specific implementation evidence.
-- Reproduce the ASIC, FPGA and chip-selection examples in the [README](README.md) or [日本語版](README_ja.md).
+### Baochip Hackathon 2026 · [English](README.md) / [日本語](README_ja.md)
+
+- Follow the same two BIO programs from the Dabao console to component selection, ULX3S RTL and TR-1um schematics. The counter captures an 8-bit count. The serial-input PDM controls LED brightness.
+- Run `bio2rtl spec` directly on a disassembly to generate an offline HTML report, SVG diagram and JSON. Compare conditional IC assemblies and MCU assignments, including pin maps, sample-rate estimates and unresolved behavior.
+- Reproduce the [RTL and report checks](docs/report-design/corrections/README.md). The timed designs passed L1–L3 under their documented conditions. L4 remains unknown and physical tests for these two demos are pending.
+- Keep the [previous submission’s divider and I²C instructions](https://github.com/doraneko94/bio2rtl/blob/66b0773ad3ef8dcc3a874a64419a3c85931bdb34/README.md#demo-fpga) available for the earlier hardware setup.
+- See the [Windows and WSL setup guide](docs/SETUP_en.md) for the Rust toolchain and optional EDA tools.
 
 ## 1.2.1
 

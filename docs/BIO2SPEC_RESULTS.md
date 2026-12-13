@@ -1,6 +1,8 @@
 # Function recognition and replacement proposals
 
-These results use the standalone Rust `spec` command on executable BIO listings. Catalogued capacity, allocated resources and product qualification are separate results. The archived numerical outcomes below refer to the resource-allocation branch. The instructions for regenerating the English HTML, JSON, PIO assembly and proof logs are in the [allocation guide](BIO2SPEC_ALLOCATION.md).
+For the submission demos, see the [counter and serial PDM reports](../README.md#reports) and the [current verification record](report-design/corrections/README.md). The datasets below document earlier development runs. Their counts refer to the inputs and catalog used for each run.
+
+These results use the standalone Rust `spec` command on executable BIO listings. Catalogued capacity, allocated resources and product qualification are separate results. The instructions for regenerating the English HTML, JSON, PIO assembly and proof logs are in the [allocation guide](BIO2SPEC_ALLOCATION.md).
 
 ## Generality evaluation from da7f54d
 
