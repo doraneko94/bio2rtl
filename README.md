@@ -1,6 +1,6 @@
 # bio2rtl
 
-[日本語](README_ja.md) · [Compare parts](#demo-bio2spec) · [Run on Dabao](#dabao) · [Compare hardware](#demo-fpga) · [Rebuild from source](#rebuild)
+[日本語](README_ja.md) · [Compare parts on a PC](#demo-bio2spec) · [Test the program on Dabao](#dabao) · [Compare hardware](#demo-fpga) · [Rebuild from source](#rebuild)
 
 **Prototype an I/O function on Baochip, then use the same program to choose how to build it into a product.** bio2rtl generates dedicated logic and identifies off-the-shelf parts that could implement the function.
 
@@ -27,22 +27,32 @@ Start with the counter for a visual check of each step. One Dabao board generate
 
 ## Get the files
 
-Use PowerShell on Windows or Bash on Linux or WSL. Run subsequent commands from the repository root in the indicated shell. In an existing checkout, check the branch with `git branch --show-current`.
+Use Bash on Linux or WSL for the analysis, or Windows PowerShell for the Dabao test. Run the following commands in the environment you plan to use. If you already have a checkout, run `git branch --show-current` in its root and check that the branch matches the one below.
 
 ```sh
 git clone --single-branch --branch feat/bio2spec-resource-allocation https://github.com/doraneko94/bio2rtl.git
 cd bio2rtl
 ```
 
-- **Inspect the results** by opening the [counter](examples/counter_capture_8bit/report/report.html) or [PDM](examples/serial_pdm_8bit/report/report.html) `report.html` in a local browser. GitHub displays the HTML source.
-- **Generate the reports** by following the next section.
-- **Go straight to the bench** with the included `program.bin` files. [Prepare Dabao](#dabao) without building bio2rtl.
+## Choose how to try the demos
+
+Each demo includes the same BIO program in two formats. **You can try either option on its own or do both in any order.**
+
+| Comparison | [Compare parts on a PC](#demo-bio2spec) | [Test the program on Dabao](#dabao) |
+|---|---|---|
+| Goal | Find ICs or microcontrollers that could implement the same function. | Run the original BIO program and check its outputs. |
+| Input | `program.dis` (disassembly) | `program.bin` (executable machine code) |
+| Steps | Build bio2rtl and run `bio2rtl spec` to generate a report. | Build and flash the demo console, upload the BIO program with `bio-loader`, then power down before wiring. |
+| What you can skip | Board setup and wiring | The bio2rtl build, part analysis and FPGA logic generation |
+| Counter example | Look up the three suggested ICs and their connections in the report. | Count three more pulses after capturing six. Check that the LEDs stay at six until the next `capture` shows nine. |
+
+**To read a report without building anything or connecting a board**, open the local copy of `report.html` for the [counter](examples/counter_capture_8bit/report/report.html) or [PDM](examples/serial_pdm_8bit/report/report.html) in your browser. GitHub displays the HTML source.
 
 <a id="demo-bio2spec"></a>
 
 ## Compare parts on a PC
 
-Use Linux or Ubuntu under WSL with [stable Rust and Cargo](https://rustup.rs/) and a host linker (Ubuntu’s `build-essential`). The executable includes the parts catalog and runs offline after the first build.
+Run the commands below from the repository root to analyze both included programs. Use Linux or Ubuntu under WSL with [stable Rust and Cargo](https://rustup.rs/) and a host linker (Ubuntu’s `build-essential`). The executable includes the parts catalog and runs offline after the first build.
 
 ```bash
 cargo build --release --locked --bin bio2rtl
@@ -57,7 +67,7 @@ Open `build/counter/report.html` and `build/pdm/report.html`. In WSL, use `explo
 2. In **Specialist IC candidates**, find `CONDITIONAL_WHOLE` in the **Coverage** column. That row covers the whole function under the stated conditions. Expect **3** packages for the counter and **5** for PDM. Rows marked `PARTIAL` implement only part of the function.
 3. Open **Discrete IC mapping** for pin assignments and **MCU specification comparison** for alternative microcontrollers. Check **Timing and verification** for assumptions and outstanding tests. The counter report lists the RP2040 as a conditional candidate. The PDM report does the same for the AVR32DA28.
 
-### Generate FPGA logic from the same input
+### Generate FPGA logic from the same input (optional)
 
 Use the counter disassembly to generate register-transfer level (RTL) code. It describes what the circuit stores and when it updates its outputs. In the same Bash session, choose a new or empty output directory.
 
@@ -70,7 +80,9 @@ Compare `build/counter-rtl/core.sv` with the [included RTL](examples/counter_cap
 
 <a id="dabao"></a>
 
-## Prepare Dabao
+## Test the program on Dabao
+
+Use the included `program.bin` for your demo. You can skip the part analysis and FPGA logic generation. Run the following commands from the bio2rtl repository root in Windows PowerShell.
 
 You need a Dabao, a USB data cable, jumper wires and low-current LEDs with one 2.2 kΩ resistor each. Demo 1 uses three jumpers and eight LEDs. Demo 2 uses five jumpers and one LED. A high-impedance probe can replace the LEDs.
 
@@ -283,7 +295,7 @@ The included files are sufficient for the bench tests. To change the BIO or rege
 <details>
 <summary>1. Choose a demo and check the included binary in the official simulator</summary>
 
-Start with the Rust build from [Compare parts](#demo-bio2spec). Add Python 3.10 or newer, Verilator, a C++ compiler and GNU Make. Fetch and build [bio-sim](https://github.com/baochip/bio-sim) once.
+Start with the Rust build from [Compare parts on a PC](#demo-bio2spec). Add Python 3.10 or newer, Verilator, a C++ compiler and GNU Make. Fetch and build [bio-sim](https://github.com/baochip/bio-sim) once.
 
 ```bash
 git clone https://github.com/baochip/bio-sim.git build/practical-bio-sim

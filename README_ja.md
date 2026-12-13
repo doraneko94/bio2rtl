@@ -1,6 +1,6 @@
 # bio2rtl
 
-[English](README.md) · [部品を選ぶ](#demo-bio2spec) · [Dabaoで試す](#dabao) · [FPGA・市販ICで比較する](#demo-fpga) · [回路を再生成する](#rebuild)
+[English](README.md) · [PCで部品の候補を調べる](#demo-bio2spec) · [Dabaoで動作を確かめる](#dabao) · [FPGA・市販ICで比較する](#demo-fpga) · [回路を再生成する](#rebuild)
 
 **bio2rtlは、BaochipのBIOプログラムからFPGAやASIC向けの専用回路を生成します。** 付属のbio2specを使うと、同じ機能を市販ICやマイコンで実現する場合に必要な部品、端子、処理速度も調べられます。
 
@@ -27,22 +27,32 @@ BIOで動作を決めておけば、候補のマイコンごとにプログラ�
 
 ## ファイルを取得する
 
-WindowsではPowerShell、Linux・WSLではBashで実行します。以降のコマンドは、それぞれの環境で取得したリポジトリの直下から実行します。作業コピーが既にある場合は `git branch --show-current` でブランチ名を確認してください。
+PCでの解析にはLinuxまたはWSLのBashを、Dabaoでの動作確認にはWindowsのPowerShellを使います。以下のコマンドでリポジトリを取得します。すでに取得済みの場合は、リポジトリの直下で `git branch --show-current` を実行し、下記のブランチ名と一致することを確認します。
 
 ```sh
 git clone --single-branch --branch feat/bio2spec-resource-allocation https://github.com/doraneko94/bio2rtl.git
 cd bio2rtl
 ```
 
-- **結果だけ見る**　取得したフォルダで [カウンタ](examples/counter_capture_8bit/report/report.html) または [PDM](examples/serial_pdm_8bit/report/report.html) の `report.html` をブラウザで開きます。GitHubではHTMLのソースが表示されます。
-- **自分で解析する**　次の手順で同じレポートを作ります。
-- **すぐに実機で試す**　同梱の `program.bin` を使って [Dabaoの準備](#dabao) に進みます。bio2rtlのビルドは不要です。
+## デモの試し方を選ぶ
+
+どちらのデモにも、同じBIOプログラムの解析用ファイルと実行用ファイルが入っています。**PCでの解析とDabaoでの動作確認は、それぞれ単独で試せます。** 両方試す場合も順序は自由です。
+
+| 比較項目 | [PCで部品の候補を調べる](#demo-bio2spec) | [Dabaoで動作を確かめる](#dabao) |
+|---|---|---|
+| 目的 | 同じ機能を実現する市販ICやマイコンの候補を探す | 元のBIOプログラムを動かして出力を確認する |
+| 使うファイル | `program.dis`（逆アセンブル結果） | `program.bin`（実行用の機械語） |
+| 手順 | PCでbio2rtlをビルドし、`bio2rtl spec` でレポートを作る | デモ用コンソールをビルドしてDabaoに書き込む。`bio-loader` でBIOプログラムを転送し、電源を切って配線する |
+| 省略できる作業 | 基板の用意と配線 | bio2rtlのビルドと解析、FPGA用の回路生成 |
+| デモ1の例 | レポートで、カウンタと表示の保持に使うIC 3個の型番と接続を調べる | LEDに6を表示してからさらに3回数え、次の `capture` で初めて表示が9に変わるかを確かめる |
+
+**レポートを読むだけなら**、ビルドも実機も不要です。取得したフォルダ内で、[カウンタ](examples/counter_capture_8bit/report/report.html) または [PDM](examples/serial_pdm_8bit/report/report.html) の `report.html` をブラウザで開きます。GitHub上ではHTMLのソースが表示されます。
 
 <a id="demo-bio2spec"></a>
 
-## PCだけで部品を選ぶ
+## PCで部品の候補を調べる
 
-LinuxまたはWSL上のUbuntuで、[安定版RustとCargo](https://rustup.rs/) とCリンカ（Ubuntuの `build-essential`）を用意します。初回のビルド後は部品データベースを内蔵した実行ファイルだけで解析できます。
+リポジトリの直下で、同梱のカウンタとPDMを順に解析します。LinuxまたはWSL上のUbuntuで、[安定版RustとCargo](https://rustup.rs/) とCリンカ（Ubuntuの `build-essential`）を用意します。初回のビルド後は部品データベースを内蔵した実行ファイルだけで解析できます。
 
 ```bash
 cargo build --release --locked --bin bio2rtl
@@ -57,7 +67,7 @@ BIO2RTL="${CARGO_TARGET_DIR:-target}/release/bio2rtl"
 2. **Specialist IC candidates** の **Coverage** が `CONDITIONAL_WHOLE` の行を探します。指定の条件で機能全体を実現する案です。**Packages** はカウンタで **3**、PDMで **5** です。`PARTIAL` の行は機能の一部だけを受け持ちます。
 3. **Discrete IC mapping** で各ICの端子を、**MCU specification comparison** でマイコンの候補を確認します。**Timing and verification** では、処理速度の見積もりに使った条件と未検証の項目を確認してください。例えばカウンタのRP2040、PDMのAVR32DA28は、どちらも条件付きの候補です。
 
-### 同じ入力からFPGA用の回路を作る
+### 同じ入力からFPGA用の回路を作る（任意）
 
 カウンタの解析に使った `program.dis` から、FPGA用のRTLを生成します。RTLは、入力に応じて回路がいつ、どの値を記憶し、出力するかを記述したものです。同じBashの端末で、新規または空の出力先を指定します。
 
@@ -70,7 +80,9 @@ BIO2RTL="${CARGO_TARGET_DIR:-target}/release/bio2rtl"
 
 <a id="dabao"></a>
 
-## Dabaoの準備
+## Dabaoで動作を確かめる
+
+同梱の `program.bin` を使うので、PCでの解析やFPGA用の回路生成は不要です。ここからはWindowsのPowerShellで、bio2rtlのリポジトリ直下から作業します。
 
 Dabao、データ通信対応のUSBケーブル、ジャンパ線、低電流LEDとLEDごとの2.2 kΩ抵抗を用意します。デモ1にはジャンパ3本とLED 8個、デモ2にはジャンパ5本とLED 1個を使います。LEDの代わりに高インピーダンスの測定器でも確認できます。
 
@@ -283,7 +295,7 @@ BIOとFPGAは一定間隔で入力を読み、市販ICは端子の変化に直�
 <details>
 <summary>1．デモを選び、同梱の機械語を公式シミュレータで確認する</summary>
 
-[PCだけで部品を選ぶ](#demo-bio2spec)の手順でbio2rtlをビルドし、Python 3.10以上、Verilator、C++コンパイラ、GNU Makeを用意します。初回だけ [bio-sim](https://github.com/baochip/bio-sim) を取得してビルドします。
+[PCで部品の候補を調べる](#demo-bio2spec)の手順でbio2rtlをビルドし、Python 3.10以上、Verilator、C++コンパイラ、GNU Makeを用意します。初回だけ [bio-sim](https://github.com/baochip/bio-sim) を取得してビルドします。
 
 ```bash
 git clone https://github.com/baochip/bio-sim.git build/practical-bio-sim

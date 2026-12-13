@@ -2120,3 +2120,7 @@ PDMの期待値だけを1個削った一時コピーで、公式APBが285件一�
 ### 2026-12-13　Dabaoデモ用のbio-loader
 
 日英のREADMEで、両デモのインストール先を [doraneko94/bio-loader の修正版](https://github.com/doraneko94/bio-loader/tree/d8ab3c70cd82f07390c69fab6192cf5c5fc69a35) に固定した。新規導入とpipxでの更新の両方で、同じコミットを指定している。[パッケージ試験](https://github.com/doraneko94/bio-loader/actions/runs/49062455829)はWindows・UbuntuとPython 3.11・3.13の4通りで合格した。両デモのDabao実機判定は引き続きNOT_TESTED。次に実機でBIOの転送とコンソールの応答表示を確認する。
+
+### 2026-12-13　PCでの部品選定とDabaoでの動作確認
+
+日英のREADMEに、レポートの閲覧、PCでの解析、Dabaoでの実行に必要なファイルと手順を記載した。各デモの `program.dis` に含まれる命令のバイト列は同梱の `program.bin` と一致した（カウンタ160バイト、PDM 172バイト）。実機判定は引き続きNOT_TESTED。
