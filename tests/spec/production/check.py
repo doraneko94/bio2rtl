@@ -163,7 +163,7 @@ if len(sys.argv) == 4:
         assert r["instrumented_bench"]["guaranteed_hz"] is None
         assert "Instrumented bench test" in (work/"analysis/report.html").read_text()
         sample.write_text(sample.read_text().replace("1150", "1151"))
-        rejected = subprocess.run(cmd, capture_output=True, text=True)
+        rejected = subprocess.run([*cmd[:-1], work/"changed-analysis"], capture_output=True, text=True)
         assert rejected.returncode and "does not match" in rejected.stderr
         results["synthetic_import_control"] = "Bound capture accepted; changed capture rejected"
 if (out/"firmware/linked.json").exists():

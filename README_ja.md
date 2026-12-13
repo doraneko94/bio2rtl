@@ -4,6 +4,15 @@
 
 **bio2rtlは、BaochipのBIOプログラムからFPGAやASIC向けの専用回路を生成します。** 付属のbio2specを使うと、同じ機能を市販ICやマイコンで実現する場合に必要な部品、端子、処理速度も調べられます。
 
+WSLで[CLIをインストール](docs/SETUP.md#install-cli)し、機械語を含む `counter.dis` のあるディレクトリで実行します。
+
+```bash
+bio2rtl spec counter.dis
+bio2rtl deploy counter.dis
+```
+
+部品選定結果は `build/counter/spec/report.html`、汎用RTLは `build/counter/deploy/core.sv` に生成されます。対応するQuantumループでは外部の `sample_enable` が取得時刻を決めます。時間等価性を要求する場合は[クロックと分周数](docs/TOML.md)を明示し、独立した証跡を渡します。
+
 BaochipのBIOは、メインCPUから独立してピンの読み書きや演算を行うプログラマブルな入出力回路です。例えば「パルスを数え続け、指示が来た時点の値だけを表示する」という処理をBIOで試作したとします。試作後は、同じ機械語を含む逆アセンブル結果（`.dis`）から、次の選択肢を比較できます。
 
 | 検討したいこと | 使うコマンド | カウンタの例で得られるもの |
@@ -88,11 +97,11 @@ cd bio2rtl
 ```bash
 cargo build --release --locked --bin bio2rtl
 BIO2RTL="${CARGO_TARGET_DIR:-target}/release/bio2rtl"
-"$BIO2RTL" spec examples/counter_capture_8bit/program.dis -o build/counter
-"$BIO2RTL" spec examples/serial_pdm_8bit/program.dis -o build/pdm
+"$BIO2RTL" spec examples/counter_capture_8bit/counter.dis
+"$BIO2RTL" spec examples/serial_pdm_8bit/serial_pdm.dis
 ```
 
-**Windowsのブラウザ**　WSLのBashで `(cd build && explorer.exe .)` を実行し、エクスプローラーで `counter` と `pdm` の各フォルダにある `report.html` を開きます。`architecture.svg` は機能ブロック図、`report.json` は他のツールで使える解析結果です。
+**Windowsのブラウザ**　WSLのBashで `(cd build && explorer.exe .)` を実行し、エクスプローラーで `counter/spec` と `serial_pdm/spec` の各フォルダにある `report.html` を開きます。`architecture.svg` は機能ブロック図、`report.json` は他のツールで使える解析結果です。
 
 ### レポートで確認すること
 
@@ -106,11 +115,13 @@ BIO2RTL="${CARGO_TARGET_DIR:-target}/release/bio2rtl"
 **WSLのBash（前の手順と同じ端末）**　`$BIO2RTL` を使ってカウンタの `program.dis` からFPGA用のRTLを生成します。RTLは、入力に応じて回路がいつ、どの値を記憶し、出力するかを記述したものです。新規または空の出力先を指定します。
 
 ```bash
-"$BIO2RTL" deploy examples/counter_capture_8bit/program.dis \
-  -c examples/counter_capture_8bit/fpga/project.toml -o build/counter-rtl
+"$BIO2RTL" deploy examples/counter_capture_8bit/counter.dis
+"$BIO2RTL" deploy examples/serial_pdm_8bit/serial_pdm.dis
 ```
 
-`build/counter-rtl/core.sv` にカウンタと保持レジスタの回路が生成されます。ULX3Sでは [ボード側の回路](examples/counter_capture_8bit/fpga/top.sv) が入力の同期とクロックの分周を担い、[ピン制約](examples/counter_capture_8bit/fpga/pins.lpf) が信号と物理端子を対応付けます。[同梱のRTL](examples/counter_capture_8bit/fpga/core.sv) と比較できます。
+`build/counter/deploy/core.sv` にカウンタと保持レジスタの回路が生成されます。ULX3Sでは [ボード側の回路](examples/counter_capture_8bit/fpga/top.sv) が入力の同期とクロックの分周を担い、[ピン制約](examples/counter_capture_8bit/fpga/pins.lpf) が信号と物理端子を対応付けます。[同梱のRTL](examples/counter_capture_8bit/fpga/core.sv) と比較できます。
+
+直列PDMのコマンドは外部の有効信号で進むサンプル等価コアを生成します。ULX3S用のPDMラッパーには[時間検証の手順](#rebuild)で生成した時間等価コアを使います。
 
 <a id="dabao"></a>
 
@@ -415,7 +426,7 @@ cmp "$D/program.bin" "$INPUT/program.bin"
 python3 examples/performance/wiring.py "$OUT/spec/report.json" "$D/wiring.md" --check
 ```
 
-[SATとABCを使えるYosys](docs/SETUP.md#tools)を用意します。`bio2rtl build` はTR-1umの回路を生成します。次の検証ツールが公式BIOの動作と照合するためのデータを作り、`deploy` がそのデータを使って入力を読む時刻と出力を更新する時刻を検査します。
+[SATとABCを使えるYosys、Verilator、Make、C++コンパイラ](docs/SETUP.md#tools)を用意します。`bio2rtl build` はTR-1umの回路を生成します。次の検証ツールが公式BIOの動作と照合するためのデータを作り、`deploy` がそのデータを使って入力を読む時刻と出力を更新する時刻を検査します。
 
 ```bash
 cargo build --locked --release --bin bio2rtl --example prove-counter-projection \
@@ -439,7 +450,7 @@ bash tests/timing/prepare_snapped.sh "$INPUT/program.dis" "$OUT/mapped" "$Q" \
 **手順2と同じWSLのBash**　手順2に加え、[nextpnr-ecp5とProject Trellisのecppack](docs/SETUP.md#tools)を使います。カウンタのボード用回路は入力の同期と分周を担当します。**カウンタの場合だけ**次の2行を実行し、この回路に接続するコアを作ります。
 
 ```bash
-"$BIO2RTL" deploy "$INPUT/program.dis" -c "$D/fpga/project.toml" -o "$OUT/sample"
+"$BIO2RTL" deploy "$INPUT/program.dis" -o "$OUT/sample"
 CORE="$OUT/sample/core.sv"
 ```
 
@@ -488,9 +499,9 @@ export PDK_ROOT="$PWD/build/practical-pdk"
 
 ```bash
 bash examples/prepare_demo_xschem.sh "$OUT/mapped/xschem"
-(cd "$OUT/mapped/xschem" && xschem -n -q -x -o "$PWD" --rcfile xschemrc.bio2rtl "${NAME}_core.sch")
-python3 tests/practical/xschem.py "$OUT/mapped/spice/${NAME}_core.spice" "$OUT/mapped/xschem/${NAME}_core.spice"
-(cd "$OUT/mapped/xschem" && xschem --rcfile xschemrc.bio2rtl "${NAME}_core.sch")
+(cd "$OUT/mapped/xschem" && xschem -n -q -x -o "$PWD" --rcfile xschemrc.bio2rtl "program_core.sch")
+python3 tests/practical/xschem.py "$OUT/mapped/spice/program_core.spice" "$OUT/mapped/xschem/program_core.spice"
+(cd "$OUT/mapped/xschem" && xschem --rcfile xschemrc.bio2rtl "program_core.sch")
 ```
 
 `status` が `PASS` で、`checked_terminals` はカウンタが1,901、PDMが1,961です。これはセルの端子と配線の照合結果です。

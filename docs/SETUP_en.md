@@ -136,12 +136,14 @@ Run these commands from the bio2rtl repository root in **WSL Bash**. The README 
 cargo install --locked --path . --bin bio2rtl
 export PATH="${CARGO_HOME:-$HOME/.cargo}/bin:$PATH"
 bio2rtl --version
-bio2rtl check examples/counter_capture_8bit/program.dis -c examples/counter_capture_8bit/project.toml
+bio2rtl check examples/counter_capture_8bit/counter.dis -c examples/counter_capture_8bit/project.toml
 ```
 
-The last command should print `CONFIG PASS` and `project: counter_capture_8bit`. This checks that the installed CLI can read the bundled counter project.
+The last command should print `CONFIG PASS` and `project: counter`. This checks that the installed CLI can read the bundled counter project.
 
 You can now use the [CLI commands](CLI.md) from your own project. Supply a disassembly containing machine code as `program.dis`. See [project configuration](TOML.md) for the settings used by `check` and `build`.
+
+For a listing-only project, run `bio2rtl spec counter.dis` and `bio2rtl deploy counter.dis`. The results are under `build/counter/{spec,deploy}/`.
 
 <a id="tools"></a>
 
@@ -196,9 +198,9 @@ In **Bash in the ISHI-kai distribution**, [install the CLI](#install-cli) and ch
 D=examples/counter_capture_8bit
 mkdir -p build
 OUT="$(mktemp -d "$PWD/build/counter-view.XXXXXX")"
-bio2rtl build "$D/program.dis" -c "$D/project.toml" --build-dir "$OUT/mapped"
+bio2rtl build "$D/counter.dis" -c "$D/project.toml" --build-dir "$OUT/mapped"
 bash examples/prepare_demo_xschem.sh "$OUT/mapped/xschem"
-(cd "$OUT/mapped/xschem" && xschem --rcfile xschemrc.bio2rtl counter_capture_8bit_core.sch)
+(cd "$OUT/mapped/xschem" && xschem --rcfile xschemrc.bio2rtl counter_core.sch)
 ```
 
 Xschem should display the counter schematic. If symbols are missing, check the PDK paths and the output of the setup script in the same Bash session. To verify the connections as well, follow [stages 1, 2 and 4 in the README](../README.md#rebuild).

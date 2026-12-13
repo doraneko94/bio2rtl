@@ -17,12 +17,12 @@ Run the following commands in WSL Bash from the [submission checkout](../README.
 
 | Goal | Command or procedure | What to inspect |
 |---|---|---|
-| Compare ICs and MCUs | `bio2rtl spec examples/counter_capture_8bit/program.dis -o build/counter` | Open `build/counter/report.html`. The same directory contains `architecture.svg` and `report.json`. |
-| Generate the counter core for ULX3S | `bio2rtl deploy examples/counter_capture_8bit/program.dis -c examples/counter_capture_8bit/fpga/project.toml -o build/counter-rtl` | `build/counter-rtl/core.sv` consumes input samples. The board wrapper synchronizes inputs and supplies the sample enable. |
+| Compare ICs and MCUs | `bio2rtl spec examples/counter_capture_8bit/counter.dis` | Open `build/counter/spec/report.html`. The same directory contains `architecture.svg` and `report.json`. |
+| Generate the counter core for ULX3S | `bio2rtl deploy examples/counter_capture_8bit/counter.dis` | `build/counter/deploy/core.sv` consumes input samples. The board wrapper synchronizes inputs and supplies the sample enable. |
 | Generate a TR-1um design or prove timing | [Rebuild steps 1 and 2](../README.md#rebuild) | `bio2rtl build` produces the mapped design. The timed `deploy` step uses `--timing-evidence` and `--formal-yosys`. |
 | Build the ULX3S bitstream | [Rebuild step 3](../README.md#rebuild) | Use the sample core for the counter and the timed core for serial PDM. |
 
-Choose a new or empty deployment directory. Both demos use a **timing-equivalent** `project.toml` at the top of the example directory. Only the counter has a separate `fpga/project.toml` for sample equivalence. For PDM, follow the timed procedure before synthesizing the board design.
+Choose a new or empty deployment directory. Both demos use a **timing-equivalent** `project.toml` at the top of the example directory. Pass `-c project.toml` to select that contract. Without an explicit project, both commands discover `bio2rtl.toml` beside the listing, then in the working directory. With neither file, supported Quantum transfers use an externally enabled sample core. Outputs default to `build/<listing-stem>/spec` and `build/<listing-stem>/deploy`. Use `-o NEW_DIRECTORY` to keep another run. For PDM, follow the timed procedure before synthesizing the board design.
 
 ### Event-driven projects
 
@@ -95,6 +95,6 @@ Ver.1 currently provides the directed benchmark fixture for the bundled `i2c_gpi
 
 ## Standalone component allocation
 
-**WSL Bash (standard Ubuntu is sufficient).** Run `bio2rtl spec program.dis -o build/spec` from the directory containing the executable listing. Open `build/spec/report.html` in your Windows browser or read `build/spec/report.json`. [How to read the demo reports](../README.md#reports) · [Implementation and validation](BIO2SPEC_ALLOCATION.md)
+**WSL Bash (standard Ubuntu is sufficient).** Run `bio2rtl spec counter.dis` from the directory containing the linked listing. Open `build/counter/spec/report.html` in your Windows browser or read `build/counter/spec/report.json`. [How to read the demo reports](../README.md#reports) · [Implementation and validation](BIO2SPEC_ALLOCATION.md)
 
 The standard selection command runs offline even when SDK environment variables are set. Cross-compilation is opt-in: use `--cpu-paths` for object instruction paths, `--pico-service` for a linked Pico/Pico 2 service, or `--port-packs DIR` for the supported STM32/AVR service. These developer checks share the same BIO semantics, model templates, allocator and pricing as the standard command. Use `--bench-result FILE` to import an identified finite measurement. [Selection examples and reproduction](chip-selection/README.md)

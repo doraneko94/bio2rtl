@@ -1,5 +1,7 @@
 # counter_capture_8bit — 同じBIOをDabao、ULX3S、3個のICで動かす
 
+このディレクトリで `bio2rtl spec counter.dis` と `bio2rtl deploy counter.dis` を実行すると、`build/counter/spec/report.html` と `build/counter/deploy/core.sv` が生成されます。`program.dis` と機械語は同一です。時間等価の検証には `-c project.toml` と独立した証跡を指定します（25 MHz、分周数 1250）。ULX3Sでは外部からサンプルを供給するコアを使います。
+
 [実行環境の選び方](../../README_ja.md#environment) · [Windowsで実機を試す](../../README_ja.md#dabao) · [WSLで回路を再生成する](../../README_ja.md#rebuild)
 
 COUNTを6回動かしてもLEDは消えたままです。CAPTUREを1回入れるとD1・D2が点灯します。さらに3回数えても表示は変わらず、次のCAPTUREでD0・D3に切り替わります。Dabaoホストの3出力が全ターゲットの共通の刺激源です。

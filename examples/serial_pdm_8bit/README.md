@@ -1,5 +1,7 @@
 # 直列入力型8ビットPDM
 
+このディレクトリで `bio2rtl spec serial_pdm.dis` と `bio2rtl deploy serial_pdm.dis` を実行すると、`build/serial_pdm/spec/report.html` と `build/serial_pdm/deploy/core.sv` が生成されます。`program.dis` と機械語は同一です。時間等価の検証には `-c project.toml` と独立した証跡を指定します（25 MHz、分周数 512）。ULX3Sでは時間等価版のコアを使います。
+
 [実行環境の選び方](../../README_ja.md#environment) · [Windowsで実機を試す](../../README_ja.md#dabao) · [WSLで回路を再生成する](../../README_ja.md#rebuild)
 
 受信中に設定値を変えず、LATCH後も累積誤差を引き継ぎます。各TICK立上りで、旧誤差と確定済みLEVELの和から下位8ビットを帰還し、桁上がりをPDM_OUTに保持します。RESET_nがLowの間は誤差と出力をクリアします。BIOで同じサンプルに複数の立上りがある場合、TICKは旧LEVEL、LATCHは旧受信値、SHIFTは現在のDATAを使用します。DIP間で比較する際は各エッジを離します。[BIO](program.S) · [別実装](alternative.S) · [独立参照と刺激](reference.py) · [工程別の実行コマンド](../../README_ja.md#demo-2-serial-input-pulse-density-modulator)

@@ -1,6 +1,6 @@
 # Functional architecture and semiconductor mapping
 
-Run `bio2rtl spec program.dis`. Open `build/spec/report.html` or read `report.json` and `architecture.svg`. The executable uses its embedded device catalog. The optional `-o DIR` selects another output directory.
+Run `bio2rtl spec program.dis`. Open `build/program/spec/report.html` or read `report.json` and `architecture.svg`. The executable uses its embedded device catalog. The optional `-o DIR` selects another output directory.
 
 ## Reading connections
 

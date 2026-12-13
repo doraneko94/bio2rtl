@@ -136,12 +136,14 @@ Windowsの `C:\Python\bio2rtl` はWSLから `/mnt/c/Python/bio2rtl` として参
 cargo install --locked --path . --bin bio2rtl
 export PATH="${CARGO_HOME:-$HOME/.cargo}/bin:$PATH"
 bio2rtl --version
-bio2rtl check examples/counter_capture_8bit/program.dis -c examples/counter_capture_8bit/project.toml
+bio2rtl check examples/counter_capture_8bit/counter.dis -c examples/counter_capture_8bit/project.toml
 ```
 
-最後の行で `CONFIG PASS` と `project: counter_capture_8bit` が表示されれば、インストールしたCLIで同梱のカウンタの設定を読み取れています。
+最後の行で `CONFIG PASS` と `project: counter` が表示されれば、インストールしたCLIで同梱のカウンタの設定を読み取れています。
 
 以降は作業先で [CLIのコマンド](CLI.md) を使えます。`program.dis` は機械語を含む逆アセンブル結果です。`check` や `build` に渡す設定は[プロジェクト設定](TOML.md)を参照してください。
+
+機械語だけで始める場合は `bio2rtl spec counter.dis` と `bio2rtl deploy counter.dis` を実行します。結果は `build/counter/{spec,deploy}/` に保存されます。
 
 <a id="tools"></a>
 
@@ -196,9 +198,9 @@ PDKが見つからない場合は[手順4](../README_ja.md#demo-asic)で指定�
 D=examples/counter_capture_8bit
 mkdir -p build
 OUT="$(mktemp -d "$PWD/build/counter-view.XXXXXX")"
-bio2rtl build "$D/program.dis" -c "$D/project.toml" --build-dir "$OUT/mapped"
+bio2rtl build "$D/counter.dis" -c "$D/project.toml" --build-dir "$OUT/mapped"
 bash examples/prepare_demo_xschem.sh "$OUT/mapped/xschem"
-(cd "$OUT/mapped/xschem" && xschem --rcfile xschemrc.bio2rtl counter_capture_8bit_core.sch)
+(cd "$OUT/mapped/xschem" && xschem --rcfile xschemrc.bio2rtl counter_core.sch)
 ```
 
 Xschemでカウンタの回路図が開きます。セルの記号が表示されない場合は、同じBashでPDKの場所と準備スクリプトの出力を確認してください。配線も照合する場合は[READMEの再現手順](../README_ja.md#rebuild)の1、2、4を実行します。

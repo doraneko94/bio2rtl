@@ -4,6 +4,15 @@
 
 **Prototype an I/O function on Baochip, then use the same program to choose how to build it into a product.** bio2rtl generates dedicated logic and identifies off-the-shelf parts that could implement the function.
 
+With the [CLI installed](docs/SETUP_en.md#install-cli), run these commands in the directory containing your linked `counter.dis`.
+
+```bash
+bio2rtl spec counter.dis
+bio2rtl deploy counter.dis
+```
+
+Open `build/counter/spec/report.html` for part selection and `build/counter/deploy/core.sv` for the portable RTL. For supported Quantum loops, the caller supplies `sample_enable`. To prove input and publication timing, specify the [clock and divider](docs/TOML.md) and supply independent timing evidence.
+
 BIO is Baochip’s programmable I/O engine. It samples pins, processes data and drives outputs independently of the main CPU. Suppose your BIO program counts pulses but only updates a display when it receives a capture signal. The disassembly of the executable, including the machine code (`.dis`), gives you a starting point for three design decisions.
 
 | Question | Command | Result for the counter |
@@ -88,11 +97,11 @@ Preview the [PDM functions and pins](docs/report-design/corrections/after/pdm-13
 ```bash
 cargo build --release --locked --bin bio2rtl
 BIO2RTL="${CARGO_TARGET_DIR:-target}/release/bio2rtl"
-"$BIO2RTL" spec examples/counter_capture_8bit/program.dis -o build/counter
-"$BIO2RTL" spec examples/serial_pdm_8bit/program.dis -o build/pdm
+"$BIO2RTL" spec examples/counter_capture_8bit/counter.dis
+"$BIO2RTL" spec examples/serial_pdm_8bit/serial_pdm.dis
 ```
 
-**Windows browser.** Run `(cd build && explorer.exe .)` in WSL Bash. In File Explorer, open `report.html` in each of the `counter` and `pdm` folders. Each folder also contains the block diagram (`architecture.svg`) and machine-readable results (`report.json`).
+**Windows browser.** Run `(cd build && explorer.exe .)` in WSL Bash. In File Explorer, open `report.html` in each of the `counter/spec` and `serial_pdm/spec` folders. Each folder also contains the block diagram (`architecture.svg`) and machine-readable results (`report.json`).
 
 ### Read the report
 
@@ -106,11 +115,13 @@ BIO2RTL="${CARGO_TARGET_DIR:-target}/release/bio2rtl"
 **WSL Bash (same session).** Use `$BIO2RTL` and the counter disassembly to generate register-transfer level (RTL) code. It describes what the circuit stores and when it updates its outputs. Choose a new or empty output directory.
 
 ```bash
-"$BIO2RTL" deploy examples/counter_capture_8bit/program.dis \
-  -c examples/counter_capture_8bit/fpga/project.toml -o build/counter-rtl
+"$BIO2RTL" deploy examples/counter_capture_8bit/counter.dis
+"$BIO2RTL" deploy examples/serial_pdm_8bit/serial_pdm.dis
 ```
 
-Compare `build/counter-rtl/core.sv` with the [included RTL](examples/counter_capture_8bit/fpga/core.sv). On ULX3S, the [board wrapper](examples/counter_capture_8bit/fpga/top.sv) synchronizes the inputs and divides the clock. The [pin constraints](examples/counter_capture_8bit/fpga/pins.lpf) map the signals to physical pins.
+Compare `build/counter/deploy/core.sv` with the [included RTL](examples/counter_capture_8bit/fpga/core.sv). On ULX3S, the [board wrapper](examples/counter_capture_8bit/fpga/top.sv) synchronizes the inputs and divides the clock. The [pin constraints](examples/counter_capture_8bit/fpga/pins.lpf) map the signals to physical pins.
+
+The serial PDM command produces a sample-equivalent core for external strobes. Its ULX3S wrapper uses the timing-equivalent core from [the timing proof](#rebuild).
 
 <a id="dabao"></a>
 
@@ -415,7 +426,7 @@ For an unchanged program, `linked_errors` should be empty and `cmp` should exit 
 python3 examples/performance/wiring.py "$OUT/spec/report.json" "$D/wiring.md" --check
 ```
 
-Use [Yosys with SAT and ABC](docs/SETUP_en.md#tools). The `bio2rtl build` command maps the design to TR-1um. The proof tools prepare evidence from the official BIO implementation. The `deploy` command uses this evidence to check when the circuit samples inputs and publishes outputs.
+Use [Yosys with SAT and ABC, Verilator, Make and a C++ compiler](docs/SETUP_en.md#tools). The `bio2rtl build` command maps the design to TR-1um. The proof tools prepare evidence from the official BIO implementation. The `deploy` command uses this evidence to check when the circuit samples inputs and publishes outputs.
 
 ```bash
 cargo build --locked --release --bin bio2rtl --example prove-counter-projection \
@@ -439,7 +450,7 @@ Inspect `$OUT/timed/core.sv` and the `levels` field in `$OUT/timed/report.json`.
 **WSL Bash (same session as stage 2).** Continue from stage 2 with [nextpnr-ecp5 and Project Trellis ecppack](docs/SETUP_en.md#tools). The counter board wrapper handles input synchronization and clock division. **For the counter only**, generate the matching core.
 
 ```bash
-"$BIO2RTL" deploy "$INPUT/program.dis" -c "$D/fpga/project.toml" -o "$OUT/sample"
+"$BIO2RTL" deploy "$INPUT/program.dis" -o "$OUT/sample"
 CORE="$OUT/sample/core.sv"
 ```
 
@@ -488,9 +499,9 @@ export PDK_ROOT="$PWD/build/practical-pdk"
 
 ```bash
 bash examples/prepare_demo_xschem.sh "$OUT/mapped/xschem"
-(cd "$OUT/mapped/xschem" && xschem -n -q -x -o "$PWD" --rcfile xschemrc.bio2rtl "${NAME}_core.sch")
-python3 tests/practical/xschem.py "$OUT/mapped/spice/${NAME}_core.spice" "$OUT/mapped/xschem/${NAME}_core.spice"
-(cd "$OUT/mapped/xschem" && xschem --rcfile xschemrc.bio2rtl "${NAME}_core.sch")
+(cd "$OUT/mapped/xschem" && xschem -n -q -x -o "$PWD" --rcfile xschemrc.bio2rtl "program_core.sch")
+python3 tests/practical/xschem.py "$OUT/mapped/spice/program_core.spice" "$OUT/mapped/xschem/program_core.spice"
+(cd "$OUT/mapped/xschem" && xschem --rcfile xschemrc.bio2rtl "program_core.sch")
 ```
 
 Expect `status` to be `PASS` and `checked_terminals` to be 1,901 for the counter or 1,961 for PDM. This check covers cell pins and their connections.

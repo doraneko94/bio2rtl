@@ -1,6 +1,6 @@
 # Selecting a semiconductor from a BIO image
 
-Run `bio2rtl spec program.dis` and open `build/spec/report.html`. The JSON field `semiconductor_selection` contains the same requirements, small-IC candidates, MCU specifications, implementation evidence and open conditions. The SVG shows the BIO functions and their connections. The regular CLI uses the embedded catalog and runs offline.
+Run `bio2rtl spec program.dis` and open `build/program/spec/report.html`. The JSON field `semiconductor_selection` contains the same requirements, small-IC candidates, MCU specifications, implementation evidence and open conditions. The SVG shows the BIO functions and their connections. The regular CLI uses the embedded catalog and runs offline.
 
 | BIO | Extracted requirement | Practical candidate and limits |
 |---|---|---|

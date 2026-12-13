@@ -1,6 +1,6 @@
 # Selecting a CPU without a cross-compiler
 
-Run `bio2rtl spec program.dis` and open `build/spec/report.html`. The circuit diagram, pin mapping, operating-frequency choices and implementation assignments use the same graph as the JSON report. For a known source period, the selector checks whether the target timer can represent that rational period. For an unknown clock, each frequency band is a throughput screen subject to the published divider and count limits.
+Run `bio2rtl spec program.dis` and open `build/program/spec/report.html`. The circuit diagram, pin mapping, operating-frequency choices and implementation assignments use the same graph as the JSON report. For a known source period, the selector checks whether the target timer can represent that rational period. For an unknown clock, each frequency band is a throughput screen subject to the published divider and count limits.
 
 ## What the CPU estimate measures
 

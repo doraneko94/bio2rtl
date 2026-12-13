@@ -1,14 +1,31 @@
-# Project TOML — Generic Ver.1
+# Project settings
 
-For the [two hackathon demos](../README.md#demo-bio2spec), `bio2rtl spec` only needs the executable listing. For `check`, `build` and `deploy`, use `-c` to select the intended project explicitly. Automatic lookup uses `bio2rtl.toml`.
+Start with `bio2rtl spec counter.dis` or `bio2rtl deploy counter.dis`. In a listing-only directory, deploy emits the supported Quantum transfer with ports `clk`, `restart`, `sample_enable`, `sampled_gpio`, `pad_data` and `pad_oe`. The caller supplies synchronized samples. Inspection of the decoded word transfer recovers the read mask, GPIO drive masks, edge and state updates, initialization at the sample boundary and Quantum loop. The spec report exposes the recognized functions, detailed conditions and residual behavior.
 
-| Design | Configuration | Clock and input sampling |
+## Quantum-sampled projects
+
+```toml
+mode = "timing-equivalent"
+clock_hz = 25000000
+divider = 1250
+```
+
+| Field | Effect and reason to supply it | When omitted |
 |---|---|---|
-| Counter, ULX3S core | [fpga/project.toml](../examples/counter_capture_8bit/fpga/project.toml) | `sample-equivalent`. The wrapper supplies the samples. |
-| Counter, timed implementation | [project.toml](../examples/counter_capture_8bit/project.toml) | `timing-equivalent`, 25 MHz divided by 1,250 (50 µs) |
-| Serial PDM, timed implementation and ULX3S core | [project.toml](../examples/serial_pdm_8bit/project.toml) | `timing-equivalent`, 25 MHz divided by 512 (20.48 µs) |
+| `mode` | Choose the required equivalence. Timed RTL samples and publishes on the proved clock schedule. A listing does not encode the user's guarantee. | `sample-equivalent` for a supported snapped loop |
+| `clock_hz` | Actual positive BIO reference frequency in Hz. The host and board determine it. Required for clocked mapping, board and timing checks. | Unknown. The externally enabled core has no fixed frequency. |
+| `divider` | Integer reference clocks per Quantum, 2–65535. The host programs this register. Internally encoded as `divider << 16`. The startup and CPU deadline proofs can require a longer period. | Unknown. The portable combinational transfer advances on the external enable. |
+| `word_implementation` | `shared` schedules transfer operations across clocks and requires a checked strobe interval. `simplified` selects the reduced combinational graph. Resource binding is a target implementation choice. | `combinational` |
+| `name` | Optional project identifier for output paths and mapped modules. Machine instructions do not name the design. | Sanitized input filename stem, independent of its directory |
+| `[pins]` | Optional names for recovered GPIOs, for example `GPIO1 = "COUNT"`. These labels appear in reports and mapped interfaces. Instructions contain pin numbers. | Each used pin is named `GPIO<n>`. Other pins may keep their defaults. |
 
-The timed deployments require [independent evidence for the selected project](../README.md#rebuild). The separate 50 kHz Dabao test uses live GPIO reads.
+The compact timed profile assumes core-zero input and output snap, divider restart aligned with reset, two input synchronizer stages (bypass mask zero), a common `time_ref` and zero allowed timing error. The host must establish those conditions. The deployed report records settings and their sources. Electrical conditions, power-on behavior and board pin connections require separate evidence. The [counter](../examples/counter_capture_8bit/project.toml) uses 1,250 edges at 25 MHz (50 µs), the [serial PDM](../examples/serial_pdm_8bit/project.toml) uses 512 (20.48 µs). Both require the [independent timing proof](../README.md#rebuild). Their 50 kHz Dabao loader setting describes a separate trial.
+
+Use `-c FILE` to select a project. Otherwise, discovery checks for `bio2rtl.toml` beside the listing and then in the working directory. For `spec`, a discovered detailed project naming a different listing supplies no host clock. An explicit mismatched project produces an error. A file containing only names and pin aliases labels the analysis without specifying a clock contract. The demo's `project.toml` is opt-in. Both examples retain `program.dis` for earlier replay commands. Each quick-start listing is byte-identical to its own demo's `program.dis`.
+
+## Detailed configuration
+
+Existing schema v1.1 projects retain their explicit contract. Use this form for an external event clock, named physical support cells, or specialized timing requirements. See the [CLI reference](CLI.md).
 
 ## Minimal full-chip project
 
