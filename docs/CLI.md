@@ -13,14 +13,14 @@ Run the CLI examples in **Bash in WSL** or on native Linux. [Install the CLI](SE
 
 ## Choose the output for the hackathon demos
 
-Run the following commands in WSL Bash from the [submission checkout](../README.md#get-files). These examples assume an [installed CLI](SETUP_en.md#install-cli). To use a local build, follow the [two-demo guide](../README.md#demo-bio2spec).
+Run the following commands in WSL Bash from the [submission checkout](../README.md#get-files). These examples assume an [installed CLI](SETUP_en.md#install-cli). To use a local build, follow the [two-demo guide](REBUILD.md#build-cli).
 
 | Goal | Command or procedure | What to inspect |
 |---|---|---|
 | Compare ICs and MCUs | `bio2rtl spec examples/counter_capture_8bit/counter.dis` | Open `build/counter/spec/report.html`. The same directory contains `architecture.svg` and `report.json`. |
 | Generate the counter core for ULX3S | `bio2rtl deploy examples/counter_capture_8bit/counter.dis` | `build/counter/deploy/core.sv` consumes input samples. The board wrapper synchronizes inputs and supplies the sample enable. |
-| Generate a TR-1um design or prove timing | [Rebuild steps 1 and 2](../README.md#rebuild) | `bio2rtl build` produces the mapped design. The timed `deploy` step uses `--timing-evidence` and `--formal-yosys`. |
-| Build the ULX3S bitstream | [Rebuild step 3](../README.md#rebuild) | Use the sample core for the counter and the timed core for serial PDM. |
+| Generate a TR-1um design or prove timing | [Rebuild steps 1 and 2](REBUILD.md#rebuild) | `bio2rtl build` produces the mapped design. The timed `deploy` step uses `--timing-evidence` and `--formal-yosys`. |
+| Build the ULX3S bitstream | [Rebuild step 3](REBUILD.md#bitstream) | Use the sample core for the counter and the timed core for serial PDM. |
 
 Choose a new or empty deployment directory. Both demos use a **timing-equivalent** `project.toml` at the top of the example directory. Pass `-c project.toml` to select that contract. Without an explicit project, both commands discover `bio2rtl.toml` beside the listing, then in the working directory. With neither file, supported Quantum transfers use an externally enabled sample core. Outputs default to `build/<listing-stem>/spec` and `build/<listing-stem>/deploy`. Use `-o NEW_DIRECTORY` to keep another run. For PDM, follow the timed procedure before synthesizing the board design.
 

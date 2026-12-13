@@ -2,16 +2,18 @@
 
 [Back to the README](../README.md#environment) · [日本語](SETUP.md)
 
-**Windows alone is enough to run either demo on Dabao.** For design work, choose one WSL distribution based on the last step you plan to perform. The ISHI-kai image can also handle the Ubuntu steps.
+**Run the Dabao, FPGA and discrete IC comparisons in Windows.** Switch to WSL to view the schematics in Xschem.
 
 | Goal | Environment | Start here |
 |---|---|---|
-| Read the included HTML reports | Windows browser only | [Download the submission ZIP](../README.md#get-files) → [Open the reports](../README.md#reports) |
 | Run the counter or PDM on Dabao | Windows PowerShell | [Windows setup](#windows) |
 | Load the included `top.bit` onto ULX3S | Windows PowerShell | [openFPGALoader](#programmer) |
+| Wire and compare the discrete ICs | Windows browser and PowerShell | [Parts and wiring](../README.md#demo-ic) |
+| Open the bundled schematic | ISHI-kai WSL and Xschem | [Import WSL](#ishi) → [Check the PDK](#pdk) → [Open the schematic](../README.md#demo-asic) |
 | Compare parts with `spec`, validate settings with `check` or generate RTL with `deploy` | Standard Ubuntu on WSL | [Install Ubuntu](#ubuntu) → [Set up Rust](#rust) |
 | Generate a circuit with `bio2rtl build` and open the `.sch` in Xschem | ISHI-kai OpenSUSI-TR10 on WSL recommended | [Import the image](#ishi) → [Set up Rust](#rust) → [Check the PDK](#pdk) |
 | Reproduce simulation or FPGA synthesis | Add tools to your chosen WSL distribution | [Tools by stage](#tools) |
+| Read the included HTML reports | Windows browser only | [Download the submission ZIP](../README.md#get-files) → [Open the reports](../README.md#reports) |
 
 These instructions use `submission/hackathon-2026`. If you work in both Windows and WSL, [check out the same revision in both environments](../README.md#get-files).
 
@@ -95,6 +97,8 @@ wsl -d ISHI-TR10 -u ishi-kai
 
 On subsequent launches, run only the last line. Use the username listed on the download page. Xschem requires [Linux GUI support in WSL 2](https://learn.microsoft.com/en-us/windows/wsl/tutorials/gui-apps) to display its window.
 
+To open a bundled schematic, [check the PDK](#pdk). To regenerate a circuit, continue with Rust setup.
+
 <a id="rust"></a>
 
 ## Set up Rust in your chosen distribution
@@ -122,7 +126,7 @@ cargo --version
 cc --version
 ```
 
-[Clone the repository under your Linux home directory](../README.md#get-files). Run subsequent commands from the repository root. For ordinary `spec` reports and RTL generation, continue to the [README build commands](../README.md#demo-bio2spec). You can skip Python, an external PDK and FPGA synthesis tools for these steps.
+[Clone the repository under your Linux home directory](../README.md#get-files). Run subsequent commands from the repository root. For ordinary `spec` reports and RTL generation, continue to the [build instructions](REBUILD.md#build-cli). You can skip Python, an external PDK and FPGA synthesis tools for these steps.
 
 A Windows checkout at `C:\Python\bio2rtl` is visible in WSL as `/mnt/c/Python/bio2rtl`. We recommend a checkout in the Linux home directory for the symbolic links used by the schematic tools. If you have two checkouts, run `git rev-parse --short HEAD` in each to check that they use the same revision.
 
@@ -149,7 +153,7 @@ For a listing-only project, run `bio2rtl spec counter.dis` and `bio2rtl deploy c
 
 ## Add tools for the stages you want to reproduce
 
-Use **WSL Bash**. The [reproduction steps](../README.md#rebuild) share files and shell variables. If you plan to run stage 2 or later, we recommend starting in the ISHI-kai distribution so you can stay in one shell.
+Use **WSL Bash**. The [reproduction steps](REBUILD.md#rebuild) share files and shell variables. If you plan to run stage 2 or later, we recommend starting in the ISHI-kai distribution so you can stay in one shell.
 
 | Stage | Additional tools | Check |
 |---|---|---|
@@ -173,7 +177,7 @@ The Linux build of [OSS CAD Suite](https://github.com/YosysHQ/oss-cad-suite-buil
 
 ### Locate the TR-1um cells for Xschem
 
-**We recommend Bash in the ISHI-kai distribution.** Run `command -v xschem` in the same environment as `bio2rtl build`. The PDK supplies the schematics and symbols for the cells.
+In **Bash in ISHI-kai WSL**, run `command -v xschem` from the repository root. Once it prints the executable path, locate the PDK that supplies the standard-cell schematics and symbols.
 
 ```bash
 echo "$PDK_ROOT"
@@ -188,7 +192,15 @@ export PDK="TR-1um"
 ls "$PDK_ROOT/$PDK/libs.tech/xschem"
 ```
 
-If the PDK is missing, [stage 4](../README.md#demo-asic) includes a command to fetch the pinned revision. Keep the schematic directory in WSL. Open the generated `.sch` with `xschemrc.bio2rtl`.
+**Only if the PDK is missing**, run the following from the repository root. If you already fetched this revision under `build/practical-pdk`, run just the final `export` line.
+
+```bash
+git clone https://github.com/OpenSUSI/TR-1um.git build/practical-pdk
+git -C build/practical-pdk checkout --detach 44dc1c55c6d68d167c505721643c7a3a7e49e9c2
+export PDK_ROOT="$PWD/build/practical-pdk"
+```
+
+You can now [open the bundled schematic](../README.md#demo-asic). If cells are missing, check the PDK paths and messages from `prepare_demo_xschem.sh`.
 
 ### Generate and open the counter schematic
 
@@ -203,7 +215,7 @@ bash examples/prepare_demo_xschem.sh "$OUT/mapped/xschem"
 (cd "$OUT/mapped/xschem" && xschem --rcfile xschemrc.bio2rtl counter_core.sch)
 ```
 
-Xschem should display the counter schematic. If symbols are missing, check the PDK paths and the output of the setup script in the same Bash session. To verify the connections as well, follow [stages 1, 2 and 4 in the README](../README.md#rebuild).
+Xschem opens `counter_core.sch`. The bundled sheet is called `counter_capture_8bit_core.sch` because the original input name differed. To compare connections, follow stages 1, 2 and 4 of the [rebuild guide](REBUILD.md#rebuild).
 
 <a id="c-tools"></a>
 

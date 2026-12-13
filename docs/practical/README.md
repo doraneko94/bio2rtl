@@ -39,7 +39,7 @@ FPGAの再現に使ったツールはYosys 0.71（b4c586fd3、YoWASP）、nextpn
 
 ## 検証を再実行する
 
-**WSLのBash（通常のUbuntuで可）**　[READMEの再現手順1](../../README_ja.md#rebuild)で `BIO2RTL` と `BIO_SIM` を設定し、同じ端末でリポジトリ直下から実行します。[再アセンブルとシミュレーションに使うツール](../SETUP.md#tools)に加え、端子比較用のIcarus Verilog（Ubuntuでは `sudo apt install -y iverilog`）を用意します。出力先は新規のディレクトリを指定してください。
+**WSLのBash（通常のUbuntuで可）**　[再生成ガイドの手順1](../REBUILD_ja.md#sim)で `BIO2RTL` と `BIO_SIM` を設定し、同じ端末でリポジトリ直下から実行します。[再アセンブルとシミュレーションに使うツール](../SETUP.md#tools)に加え、端子比較用のIcarus Verilog（Ubuntuでは `sudo apt install -y iverilog`）を用意します。出力先は新規のディレクトリを指定してください。
 
 ```bash
 cargo fmt --all -- --check

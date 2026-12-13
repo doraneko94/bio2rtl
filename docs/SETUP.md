@@ -2,16 +2,18 @@
 
 [READMEに戻る](../README_ja.md#environment) · [English](SETUP_en.md)
 
-**同梱のデモをDabaoで動かすだけなら、Windowsだけで準備できます。** WSLで設計も行う場合は、最終的に何を作るかで使う環境を選びます。UbuntuとISHI会の両方をインストールする必要はありません。
+**Dabao、FPGA、市販の専用ICの比較はWindowsで進めます。** Xschemで図面を開く段階でWSLを使います。
 
 | 目的 | 用意する環境 | 最初に読む手順 |
 |---|---|---|
-| 同梱のHTMLレポートを読む | Windowsのブラウザ。GitやWSLの導入は不要 | [提出版のZIPを取得](../README_ja.md#get-files) → [レポートを開く](../README_ja.md#reports) |
 | DabaoでカウンタやPDMを動かす | WindowsのPowerShell | [Windowsの準備](#windows) |
 | 同梱の `top.bit` をULX3Sに書き込む | WindowsのPowerShell | [openFPGALoader](#programmer) |
+| 専用ICを配線して比較する | WindowsのブラウザとPowerShell | [部品と配線表](../README_ja.md#demo-ic) |
+| 同梱の回路図を開く | ISHI会のWSLとXschem | [WSLの登録](#ishi) → [PDKの確認](#pdk) → [回路図を開く](../README_ja.md#demo-asic) |
 | `spec` で部品を選ぶ、`check` で設定を調べる、`deploy` でRTLを生成する | 通常のUbuntu WSLで十分 | [Ubuntuの準備](#ubuntu) → [Rustの準備](#rust) |
 | `bio2rtl build` で専用回路を生成し、`.sch` をXschemで開く | ISHI会のOpenSUSI-TR10用WSLを推奨 | [ISHI会のイメージを登録](#ishi) → [Rustの準備](#rust) → [PDKの確認](#pdk) |
 | シミュレーションやFPGA合成を再現する | 選んだWSLに必要なツールを追加 | [工程別の追加ツール](#tools) |
+| 同梱のHTMLレポートを読む | Windowsのブラウザ。GitやWSLの導入は不要 | [提出版のZIPを取得](../README_ja.md#get-files) → [レポートを開く](../README_ja.md#reports) |
 
 以下の手順は提出用ブランチ `submission/hackathon-2026` を対象とします。WindowsとWSLでそれぞれ作業する場合は、[同じ版を両方に取得](../README_ja.md#get-files)してください。
 
@@ -95,6 +97,8 @@ wsl -d ISHI-TR10 -u ishi-kai
 
 次回からは最後の1行だけで起動します。ユーザー名は配布ページの記載に合わせてください。Xschemのウィンドウ表示には[WSL 2のGUIアプリ対応環境](https://learn.microsoft.com/ja-jp/windows/wsl/tutorials/gui-apps)が必要です。
 
+同梱の回路図を開く場合は、[PDKの確認](#pdk)に進みます。回路を作り直すときは続けてRustを準備します。
+
 <a id="rust"></a>
 
 ## 選んだWSLでRustを準備する
@@ -122,7 +126,7 @@ cargo --version
 cc --version
 ```
 
-[WSLのホームディレクトリにリポジトリを取得](../README_ja.md#get-files)し、以降はその直下から実行します。通常の `spec` とRTL生成だけなら、[READMEのビルド手順](../README_ja.md#demo-bio2spec)へ進みます。Python、外部PDK、FPGA合成ツールはこの段階では不要です。
+[WSLのホームディレクトリにリポジトリを取得](../README_ja.md#get-files)し、以降はその直下から実行します。通常の `spec` とRTL生成だけなら、[再生成ガイドのビルド手順](REBUILD_ja.md#build-cli)へ進みます。Python、外部PDK、FPGA合成ツールはこの段階では不要です。
 
 Windowsの `C:\Python\bio2rtl` はWSLから `/mnt/c/Python/bio2rtl` として参照できます。回路図の生成ではLinuxのシンボリックリンクを使うため、作業にはWSLのホームに取得したコピーを推奨します。WindowsとWSLの両方に取得した場合は、それぞれで `git rev-parse --short HEAD` を実行すると、同じ版か確認できます。
 
@@ -149,7 +153,7 @@ bio2rtl check examples/counter_capture_8bit/counter.dis -c examples/counter_capt
 
 ## 再生成する工程だけに必要なツールを追加する
 
-**WSLのBash** で準備します。[ソースからの再現手順](../README_ja.md#rebuild)は前の段階で作ったファイルとシェル変数を使います。手順2以降まで進むなら、最初からISHI会のWSLで作業すると途中で環境を移す必要がありません。
+**WSLのBash** で準備します。[ソースからの再現手順](REBUILD_ja.md#rebuild)は前の段階で作ったファイルとシェル変数を使います。手順2以降まで進むなら、最初からISHI会のWSLで作業すると途中で環境を移す必要がありません。
 
 | 工程 | 追加するもの | 確認方法 |
 |---|---|---|
@@ -173,7 +177,7 @@ sudo apt install -y python3 verilator zlib1g-dev
 
 ### XschemからTR-1umのセルを参照する
 
-**ISHI会のWSLのBashを推奨します。** `bio2rtl build` と同じ環境で `command -v xschem` を実行し、実行ファイルの場所を確認します。PDKはセルの回路図やシンボルを含む設計用のファイル一式です。
+**ISHI会のWSLのBash** で、リポジトリ直下から `command -v xschem` を実行します。実行ファイルの場所が表示されたら、標準セルの回路図や記号を収めたPDKの場所を確認します。
 
 ```bash
 echo "$PDK_ROOT"
@@ -188,7 +192,15 @@ export PDK="TR-1um"
 ls "$PDK_ROOT/$PDK/libs.tech/xschem"
 ```
 
-PDKが見つからない場合は[手順4](../README_ja.md#demo-asic)で指定した版を取得できます。生成された `.sch` は `xschemrc.bio2rtl` と一緒に使います。回路図とその関連ファイルはWSL側に置いてください。
+**PDKがない場合だけ**、リポジトリ直下から次を実行します。すでに `build/practical-pdk` に取得してある場合は最後の `export` だけを実行します。
+
+```bash
+git clone https://github.com/OpenSUSI/TR-1um.git build/practical-pdk
+git -C build/practical-pdk checkout --detach 44dc1c55c6d68d167c505721643c7a3a7e49e9c2
+export PDK_ROOT="$PWD/build/practical-pdk"
+```
+
+[同梱の回路図を開く](../README_ja.md#demo-asic)場合、ここまでで準備は完了です。セルが表示されなければ、PDKのパスと `prepare_demo_xschem.sh` の出力を確認してください。
 
 ### カウンタの回路図を生成して開く
 
@@ -203,7 +215,7 @@ bash examples/prepare_demo_xschem.sh "$OUT/mapped/xschem"
 (cd "$OUT/mapped/xschem" && xschem --rcfile xschemrc.bio2rtl counter_core.sch)
 ```
 
-Xschemでカウンタの回路図が開きます。セルの記号が表示されない場合は、同じBashでPDKの場所と準備スクリプトの出力を確認してください。配線も照合する場合は[READMEの再現手順](../README_ja.md#rebuild)の1、2、4を実行します。
+Xschemに `counter_core.sch` が表示されます。同梱の `counter_capture_8bit_core.sch` とは入力ファイルの名前が異なるため、出力名も変わります。配線の照合には[再生成ガイド](REBUILD_ja.md#rebuild)の手順1、2、4を使います。
 
 <a id="c-tools"></a>
 

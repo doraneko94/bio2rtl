@@ -35,7 +35,7 @@ export BIO2RTL="$(realpath target/release/bio2rtl)"
 python3 tests/practical/project_cli.py "$BIO2RTL"
 ```
 
-For the following tests, install the [developer tools](../SETUP_en.md#tools) and set `BIO_SIM` to the pinned [official simulator checkout](../../README.md#rebuild). The proof commands require native Yosys/ABC, Verilator, Make and a C++ compiler. Each command below reads the Bash blocks from the generated HTML, runs them in new output directories, and checks the resulting mapped area, RTL digest and proof levels against the published demo evidence.
+For the following tests, install the [developer tools](../SETUP_en.md#tools) and set `BIO_SIM` to the pinned [official simulator checkout](../REBUILD.md#sim). The proof commands require native Yosys/ABC, Verilator, Make and a C++ compiler. Each command below reads the Bash blocks from the generated HTML, runs them in new output directories, and checks the resulting mapped area, RTL digest and proof levels against the published demo evidence.
 
 ```bash
 mkdir -p build

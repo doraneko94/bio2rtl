@@ -18,7 +18,7 @@
 
 異常入力は公開データの一時コピーから作った。5件すべてで起動を監視し、修正後のエラーにファイル名と両方の件数が含まれること、成功表示がないことを確認した。末尾反転時の実測DATA/OEは `0x00000000/0x00010000`、期待は `0x00010000/0x00010000`。短い正常な2件の列も受理された。
 
-**WSLのBash** で[READMEの再現手順1](../../README_ja.md#rebuild)に従って公式bio-sim（`7e9c9615e1c900c7ddae1c4645a87078b217abc3`）をビルドし、`BIO_SIM` を設定する。同じ端末でbio2rtlのリポジトリ直下から実行する。
+**WSLのBash** で[再生成ガイドの手順1](../REBUILD_ja.md#sim)に従って公式bio-sim（`7e9c9615e1c900c7ddae1c4645a87078b217abc3`）をビルドし、`BIO_SIM` を設定する。同じ端末でbio2rtlのリポジトリ直下から実行する。
 
 ```sh
 python3 -m unittest discover -s tests/practical -p test_simulate_demo.py
