@@ -21,7 +21,13 @@ impl Cases {
         assert_eq!(cases.reference, "dfd4404c62a69fbb31668eb59855832d518548c9");
         Ok(cases)
     }
-    pub fn replay(&self, binary: &Path, dis: &Path, digest: &str) -> Result<()> {
+    pub fn replay(
+        &self,
+        binary: &Path,
+        dis: &Path,
+        digest: &str,
+        shifts: &ShiftFixture,
+    ) -> Result<()> {
         let Some(modes) = self.programs.get(digest) else {
             return Ok(());
         };
@@ -72,12 +78,12 @@ impl Cases {
                 return Err(format!("{} {mode}: unexpected output file set", dis.display()).into());
             }
             for (file, expected) in files {
-                let got = if file == "stdout" {
-                    hash(&r.stdout)
+                let bytes = if file == "stdout" {
+                    r.stdout.as_slice()
                 } else {
-                    hash(&fs::read(dir.join(file))?)
+                    &fs::read(dir.join(file))?
                 };
-                if &got != expected {
+                if !shifts.matches(bytes, expected) {
                     return Err(format!(
                         "{} {mode}: {file} differs from the Python reference",
                         dis.display()

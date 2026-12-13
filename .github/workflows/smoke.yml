@@ -74,8 +74,8 @@ jobs:
       - name: Verify the installed Rust CLI on full-chip and core-only builds
         timeout-minutes: 15
         run: BIO2RTL_RUST_FRONTEND="$RUNNER_TEMP/bio2rtl-install/bin/bio2rtl" make release-regression
-      - name: Fetch the fixed Python compiler and the archived frontend differential checker
-        run: git fetch --no-tags --depth=1 origin dfd4404c62a69fbb31668eb59855832d518548c9 53185d1ad946fff159cd335170c736bd0bf81087
+      - name: Fetch the fixed Python compiler
+        run: git fetch --no-tags --depth=1 origin dfd4404c62a69fbb31668eb59855832d518548c9
       - name: Rebuild the archived mnemonic-only optimizer fixtures
         run: bash tools/check_historical_listings.sh
       - name: Compare executable listing hashes and both TR-1um sizes

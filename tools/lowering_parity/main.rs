@@ -1,11 +1,12 @@
 //! Replay complete frontend outputs previously compared to the independent Python model.
 #[path = "../git_reference.rs"]
 mod git_reference;
+mod rv32_shift;
 mod semantic;
 use clap::Parser;
+use rv32_shift::{ShiftFixture, hash};
 use serde::Deserialize;
 use serde_json::Value;
-use sha2::{Digest, Sha256};
 use std::{
     collections::BTreeMap as Map,
     fs,
@@ -28,6 +29,7 @@ struct Args {
 #[derive(Deserialize)]
 struct Fixtures {
     oracle_commit: String,
+    oracle_archive_sha256: String,
     requests: Map<String, Value>,
     programs: Map<String, Program>,
 }
@@ -45,15 +47,12 @@ struct Check {
     result_sha256: Option<String>,
     stderr: Option<String>,
 }
-fn hash(bytes: &[u8]) -> String {
-    format!("{:x}", Sha256::digest(bytes))
-}
-
 fn replay(
     binary: &Path,
     dis: &Path,
     program: &Program,
     requests: &Map<String, Value>,
+    shifts: &ShiftFixture,
 ) -> Result<()> {
     let mut recovered = Value::Null;
     for check in &program.checks {
@@ -97,8 +96,9 @@ fn replay(
         }
         if let Some(expected) = &check.result_sha256 {
             let value: Value = serde_json::from_slice(&output.stdout)?;
-            let got = hash(&serde_json::to_vec(&value)?);
-            if &got != expected {
+            let bytes = serde_json::to_vec(&value)?;
+            if !shifts.matches(&bytes, expected) {
+                let got = hash(&bytes);
                 return Err(format!("{} {} differs from the Python-checked result for {} (expected {expected}, got {got})",dis.display(),check.command,program.filename).into());
             }
             if check.command == "recover-state" {
@@ -129,20 +129,44 @@ fn compare_live(
     binary: &Path,
     dis: &Path,
     oracle: &Path,
-    commit: &str,
+    fixtures: &Fixtures,
 ) -> Result<()> {
     let script = oracle.join("tools/test_rust_lowering.py");
     if !script.exists() {
-        git_reference::extract_from(
-            oracle,
-            commit,
-            &["tools/test_rust_lowering.py", "semantic_frontend/bio2rtl"],
-        )?;
+        if std::env::var_os("BIO2RTL_PYTHON_REFERENCE").is_some() {
+            git_reference::extract_from(
+                oracle,
+                &fixtures.oracle_commit,
+                &["tools/test_rust_lowering.py", "semantic_frontend/bio2rtl"],
+            )?;
+        } else {
+            let archive = Path::new(env!("CARGO_MANIFEST_DIR"))
+                .join("docs/baseline/python-lowering-53185d1.tar.xz");
+            if hash(&fs::read(&archive)?) != fixtures.oracle_archive_sha256 {
+                return Err("archived Python lowering checker digest mismatch".into());
+            }
+            fs::create_dir_all(oracle)?;
+            if !Command::new("tar")
+                .arg("-xf")
+                .arg(&archive)
+                .arg("-C")
+                .arg(oracle)
+                .status()?
+                .success()
+            {
+                return Err("could not extract archived Python lowering checker".into());
+            }
+        }
     }
-    let result = Command::new(python).current_dir(oracle).env_remove("BIO2RTL_RUST_FRONTEND")
-        .env("PYTHONHASHSEED","0").arg("-c")
-        .arg("import runpy,sys; from pathlib import Path; runpy.run_path(sys.argv[1])['compare'](Path(sys.argv[2]),Path(sys.argv[3]))")
-        .arg(script).arg(binary).arg(dis).output()?;
+    let result = Command::new(python)
+        .current_dir(oracle)
+        .env_remove("BIO2RTL_RUST_FRONTEND")
+        .env("PYTHONHASHSEED", "0")
+        .arg(Path::new(env!("CARGO_MANIFEST_DIR")).join("tools/lowering_parity/live.py"))
+        .arg(script)
+        .arg(binary)
+        .arg(dis)
+        .output()?;
     if !result.status.success() {
         return Err(format!(
             "Python comparison failed for {}: {}",
@@ -165,6 +189,7 @@ fn main() -> Result<()> {
     let oracle = scratch.0.join("oracle");
     let fixtures: Fixtures = serde_json::from_str(include_str!("cases.json"))?;
     let semantic = semantic::Cases::load()?;
+    let shifts = ShiftFixture::load()?;
     let examples = Path::new(env!("CARGO_MANIFEST_DIR")).join("examples");
     let mut cases = Vec::new();
     for entry in fs::read_dir(examples)? {
@@ -186,13 +211,13 @@ fn main() -> Result<()> {
     for dis in cases {
         let dis = dis.canonicalize()?;
         let key = hash(&fs::read(&dis)?);
-        semantic.replay(&binary, &dis, &key)?;
+        semantic.replay(&binary, &dis, &key, &shifts)?;
         let program = fixtures.programs.get(&key);
         if let Some(p) = program {
-            replay(&binary, &dis, p, &fixtures.requests)?;
+            replay(&binary, &dis, p, &fixtures.requests, &shifts)?;
         }
         if program.is_none() || args.live_reference {
-            compare_live(&python, &binary, &dis, &oracle, &fixtures.oracle_commit)?;
+            compare_live(&python, &binary, &dis, &oracle, &fixtures)?;
         }
         println!("{} PASS", dis.display());
     }

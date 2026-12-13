@@ -7,6 +7,8 @@
 - チェックアウト外で生成した `build/parallel/spec/` のHTML・JSON・SVGを検査し、インストール版で両デモの[CLI回帰](../tests/practical/project_cli.py)を実行する。
 - 通常のデモは名前付きの逆アセンブルを使用する。再アセンブル時は `program.dis` に切り替え、Xschemの回路名もその入力に合わせる。両言語のBash手順は同一。
 - 公式ツールで配布デモのアセンブリ3本を再リンクし、機械語と逆アセンブルの一致を確認した。CIではC製5回路の再生成比較も継続する。実機判定はNOT_TESTED。
+- [修正後のCI](https://github.com/doraneko94/bio2rtl/actions/runs/49098271877/job/151030227063)ではインストール試験とCLI回帰が合格し、GitHubに残っていない過去の参照コミットの取得で停止した。ローカルの `53185d1ad946fff159cd335170c736bd0bf81087` から `git archive` で `tools/test_rust_lowering.py` と `semantic_frontend/bio2rtl` を保存した。[固定参照](baseline/python-lowering-53185d1.tar.xz)の展開内容は元のGitアーカイブとバイト一致し、比較器が使用前にSHA-256を検査する。過去の命令表にないXORを使用するデモでは拒否位置・終了コード・空の標準出力を6工程で照合し、現行CLIでの変換成功を別に検査する。
+- 固定Python版からI²Cの中間SVを再生成し、可変右シフトの量に `& 31` を加えた位置だけが現行出力と異なることを確認した。6種類のSVとSVを含むJSONを[両版のハッシュ](../tools/lowering_parity/rv32-shift.json)で照合する。Xschem起動設定は[PDK探索パスの差分全体](baseline/xschemrc-pdk-paths.diff)を固定した。名前付きリストから回路図を再出力したところ、カウンタ1,901端子・直列PDM 1,961端子が構造SPICEと一致した。
 
 ## 2026-12-13　逆アセンブルだけを使用するCLI
 

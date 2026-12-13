@@ -1,5 +1,7 @@
 //! Compare verified builds with the fixed same-input, same-technology Python measurements.
 mod model_helper_parity;
+#[path = "lowering_parity/rv32_shift.rs"]
+mod rv32_shift;
 mod storage_pass_parity;
 mod structural_mutations;
 use clap::Parser;
@@ -260,7 +262,7 @@ fn compare_component_contracts(reference: &Path, build: &Path) -> Result<usize> 
     Ok(expected.len())
 }
 
-fn compare_stages(reference: &Path, build: &Path) -> Result<usize> {
+fn compare_stages(reference: &Path, build: &Path) -> Result<(usize, usize)> {
     let manifest = "semantic_frontend_work/manifest.json";
     let expected: StageManifest = load(&reference.join(manifest))?;
     let actual: StageManifest = load(&build.join(manifest))?;
@@ -268,6 +270,8 @@ fn compare_stages(reference: &Path, build: &Path) -> Result<usize> {
         return Err(format!("different stage count in {}", build.display()).into());
     }
     let mut count = 0;
+    let mut rv32_changes = 0;
+    let shifts = rv32_shift::ShiftFixture::load()?;
     for (before, after) in expected.stages.iter().zip(actual.stages.iter()) {
         if before.seq != after.seq
             || before.stage != after.stage
@@ -283,11 +287,26 @@ fn compare_stages(reference: &Path, build: &Path) -> Result<usize> {
         let expected_dir = before.directory(reference)?;
         let actual_dir = after.directory(build)?;
         for file in before.outputs.keys() {
-            compare_file(&expected_dir.join(file), &actual_dir.join(file))?;
+            let from = expected_dir.join(file);
+            let to = actual_dir.join(file);
+            if to.extension().is_some_and(|ext| ext == "sv") {
+                let old = fs::read(&from)?;
+                let new = fs::read(&to)?;
+                if !shifts.matches(&new, &rv32_shift::hash(&old)) {
+                    return Err(format!(
+                        "unexpected intermediate RTL difference: {}",
+                        to.display()
+                    )
+                    .into());
+                }
+                rv32_changes += usize::from(old != new);
+            } else {
+                compare_file(&from, &to)?;
+            }
             count += 1;
         }
     }
-    Ok(count)
+    Ok((count, rv32_changes))
 }
 
 fn compare_outputs(
@@ -309,13 +328,24 @@ fn compare_outputs(
     for path in &expected {
         if path == Path::new("spice/prepare_local_models.py") {
             model_helper_parity::compare(reference, build, name, binary)?;
+        } else if path == Path::new("xschem/xschemrc.bio2rtl") {
+            let diff = Command::new("diff")
+                .args(["-u", "--label", "Python", "--label", "Rust"])
+                .arg(reference.join(path))
+                .arg(build.join(path))
+                .output()?;
+            if diff.status.code() != Some(1)
+                || diff.stdout != include_bytes!("../docs/baseline/xschemrc-pdk-paths.diff")
+            {
+                return Err(format!("{name}: unexpected change to Xschem PDK search paths").into());
+            }
         } else {
             compare_file(&reference.join(path), &build.join(path))?;
         }
     }
     println!(
-        "{name}: {} exported files byte-identical to Python; model helper output matches in four PDK environments",
-        expected.len() - 1
+        "{name}: {} exported files byte-identical to Python; verified Xschem startup delta and model helper output in four PDK environments",
+        expected.len() - 2
     );
     Ok(())
 }
@@ -680,8 +710,11 @@ fn main() -> Result<()> {
         if let Some(reference) = &output_reference {
             let expected = reference.root().join(&name);
             if stages {
-                let count = compare_stages(&expected, &path)?;
-                println!("{name}: {count} intermediate files byte-identical to Python");
+                let (count, changes) = compare_stages(&expected, &path)?;
+                println!(
+                    "{name}: {} intermediate files byte-identical to Python, {changes} with verified RV32 shift masks",
+                    count - changes
+                );
                 let (predicates, checks) = compare_predicates(&expected, &path)?;
                 compare_roles(&expected, &path)?;
                 let contracts = compare_component_contracts(&expected, &path)?;
