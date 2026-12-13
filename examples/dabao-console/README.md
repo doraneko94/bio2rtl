@@ -33,6 +33,8 @@ After `Released` or `Host pads released`, disconnect USB and remove all jumpers 
 | No COM port / ポートがない | Eject `BAOCHIP` and press PROG. Close other terminals. | `BAOCHIP` を安全に取り外し、PROGを押します。他のシリアル端末は閉じます。 |
 | `Load the … BIO` | Upload the matching program with the listed pins and clock. | デモの転送コマンドで機械語、端子、周波数をまとめて設定します。 |
 | `close first` / `Host pad release failed` | Reopen the console if necessary and retry `close` for the active demo. | 必要ならコンソールに再接続し、使用中のデモの `close` を再実行します。 |
+| `ERR run test … close before changing the BIO` | Open the console, run the indicated `close` command, then retry the upload. | コンソールで指定された `close` を実行してから再転送します。 |
+| `ERR cannot claim/release/map/unmap BIO pin…` | The core is stopped. Resolve the pin error, then enter `bio reload` to retry the saved configuration. Outstanding reservations are retained for cleanup. | コアは停止しています。原因を解消し、コンソールで `bio reload` を再実行します。残っている予約の解放から再開します。 |
 | No response / 応答がない | Reset before repeating the test to avoid counting twice. | 二重計数を避けるため、リセットしてから試験をやり直します。 |
 | `Host pads unavailable` | Check for other users of the pins. | SDやQSPIなどが同じ端子を使用していないか確認します。 |
 
@@ -42,9 +44,9 @@ To restore the original setup, remove the wiring with power off, [flash your sav
 
 ## Build verification
 
-These figures and [hashes](SHA256SUMS) describe the Windows build at Xous `3fb952f`. Builds from the official default branch may differ.
+These figures and [hashes](SHA256SUMS) describe the clean Windows build with pin recovery at Xous `3fb952f`. Builds from the official default branch may differ.
 
-以下の数値とハッシュはXous `3fb952f` でのビルド記録です。公式の最新版からビルドした場合は値が変わることがあります。
+以下の数値とハッシュはXous `3fb952f` に端子再設定の修正を適用したクリーンビルドの記録です。公式の最新版からビルドした場合は値が変わることがあります。
 
 | Image | File bytes | Blocks | Programmed bytes |
 |---|---:|---:|---:|

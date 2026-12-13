@@ -56,7 +56,7 @@ pub struct BioLoader {
     /// BIO clock config
     target_freq: u32,
 
-    /// Pins used by this BIO
+    /// Dynamic pins currently owned, including reservations retained for cleanup.
     pin_spec: Vec<u8>,
 
     /// Actual code
@@ -149,9 +149,59 @@ impl BioLoader {
         loader
     }
 
-    pub fn reload(&mut self) -> Result<(), String> {
+    fn pin_mask(&self) -> u32 {
+        self.pin_spec.iter().fold(0, |mask, &pin| mask | (1u32 << pin))
+    }
+
+    fn release_pins(&mut self) -> Result<(), String> {
+        if self.pin_spec.is_empty() {
+            return Ok(());
+        }
+        // In this HAL, ClearOnly disconnects the zero bits of the IO mux mask.
+        // Keep every grant until the old route is disconnected.
+        let config = IoConfig {
+            mode: IoConfigMode::ClearOnly, mapped: !self.pin_mask(), ..Default::default()
+        };
+        self.bio_ss.setup_io_config(config)
+            .map_err(|e| format!("cannot unmap BIO pins {:?}: {:?}", self.pin_spec, e))?;
+        let claimer = Self::resource_spec().claimer;
+        while let Some(&pin) = self.pin_spec.last() {
+            self.bio_ss.release_dynamic_pin(pin, &claimer)
+                .map_err(|e| format!("cannot release BIO pin {}: {:?}", pin, e))?;
+            self.pin_spec.pop();
+        }
+        Ok(())
+    }
+
+    fn apply_pins(&mut self, pins: &[u8]) -> Result<u32, String> {
+        let claimer = Self::resource_spec().claimer;
+        for &pin in pins {
+            self.bio_ss.claim_dynamic_pin(pin, &claimer)
+                .map_err(|e| format!("cannot claim BIO pin {}: {:?}", pin, e))?;
+            self.pin_spec.push(pin);
+        }
+        let mask = self.pin_mask();
+        if mask != 0 {
+            let config = IoConfig { mode: IoConfigMode::SetOnly, mapped: mask, ..Default::default() };
+            self.bio_ss.setup_io_config(config)
+                .map_err(|e| format!("cannot map BIO pins {:?}: {:?}", self.pin_spec, e))?;
+        }
+        Ok(mask)
+    }
+
+    fn stop_and_release(&mut self) -> Result<(), String> {
         self.loaded_demo = None;
-        let mut routing_ok = true;
+        self.bio_ss.set_core_run_state(&self.resource_grant, false);
+        if self.core_init {
+            let core = self.resource_grant.cores[0];
+            self.bio_ss.de_init_core(core).map_err(|e| format!("cannot deinitialize {:?}: {:?}", core, e))?;
+            self.core_init = false;
+        }
+        self.release_pins()
+    }
+
+    pub fn reload(&mut self) -> Result<(), String> {
+        self.stop_and_release()?;
         let config = {
             let mut clk_buf = [0u8; 4];
             let clk_slice = self
@@ -173,18 +223,6 @@ impl BioLoader {
                 CoreConfig { clock_mode: bao1x_api::bio::ClockMode::TargetFreqInt(350_000_000) }
             }
         };
-        // release any claimed pins
-        let mut io_config = IoConfig::default();
-        for pin in &self.pin_spec {
-            routing_ok &= self.bio_ss.release_dynamic_pin(*pin, &BioLoader::resource_spec().claimer).is_ok();
-            io_config.mapped |= 1 << (*pin as u32);
-        }
-        if io_config.mapped != 0 {
-            io_config.mode = IoConfigMode::ClearOnly;
-            io_config.mapped = !io_config.mapped;
-            routing_ok &= self.bio_ss.setup_io_config(io_config).is_ok();
-        }
-        // now init a new set of pins
         let mut pin_spec = self
             .store
             .read_app_key(APP_BIO_PINS_INDEX)
@@ -206,10 +244,6 @@ impl BioLoader {
 
         if code_found && code_buf.iter().any(|&b| b != 0) {
             log::info!("code: {:x?}", &code_buf[..16]);
-            if self.core_init {
-                self.bio_ss.de_init_core(self.resource_grant.cores[0]).ok();
-                self.core_init = false;
-            }
             let actual_freq = self
                 .bio_ss
                 .init_core(self.resource_grant.cores[0], (&code_buf, None), config)
@@ -225,35 +259,18 @@ impl BioLoader {
 
         check_pins(&mut pin_spec);
         log::info!("Finalized pin spec {:?}", pin_spec);
-        let mut io_config = IoConfig::default();
-        for pin in &pin_spec {
-            log::info!("Claiming pin {}", *pin);
-            // claim pin resource - this only claims the resource, it does not configure it
-            self.bio_ss
-                .claim_dynamic_pin(*pin, &BioLoader::resource_spec().claimer)
-                .map_err(|_| "can't claim pin".to_string())?;
-            // now configure the claimed resource
-            io_config.mapped |= 1 << (*pin as u32);
-        }
-        let applied_pads = io_config.mapped;
-        if io_config.mapped != 0 {
-            io_config.mode = IoConfigMode::SetOnly;
-            log::info!("Map pin mask {:x}", io_config.mapped);
-            routing_ok &= self.bio_ss.setup_io_config(io_config).is_ok();
-        }
-        self.pin_spec = pin_spec;
-
-        if code_found {
-            log::info!("Set core to run {:?}", self.resource_grant);
+        let applied_pads = match self.apply_pins(&pin_spec) {
+            Ok(mask) => mask,
+            Err(error) => return Err(match self.release_pins() {
+                Ok(()) => error,
+                Err(cleanup) => format!("{}; cleanup failed: {}", error, cleanup),
+            }),
+        };
+        if self.core_init {
             self.bio_ss.set_core_run_state(&self.resource_grant, true);
-            if routing_ok && self.core_init {
-                self.loaded_demo = super::test::Demo::from_load(
-                    crc32fast::hash(&code_buf), applied_pads, self.target_freq,
-                );
-            }
-        } else {
-            log::info!("Set core to halt {:?}", self.resource_grant);
-            self.bio_ss.set_core_run_state(&self.resource_grant, false);
+            self.loaded_demo = super::test::Demo::from_load(
+                crc32fast::hash(&code_buf), applied_pads, self.target_freq,
+            );
         }
         Ok(())
     }
@@ -309,21 +326,13 @@ impl Resources for BioLoader {
 
 impl Drop for BioLoader {
     fn drop(&mut self) {
-        for &core in self.resource_grant.cores.iter() {
-            self.bio_ss.de_init_core(core).unwrap();
+        if let Err(error) = self.stop_and_release() {
+            log::error!("BIO loader cleanup failed: {}", error);
+            return;
         }
-        self.core_init = false;
-        let mut io_config = IoConfig::default();
-        for pin in &self.pin_spec {
-            self.bio_ss.release_dynamic_pin(*pin, &BioLoader::resource_spec().claimer).ok();
-            io_config.mapped |= 1 << (*pin as u32);
+        if let Err(error) = self.bio_ss.release_resources(self.resource_grant.grant_id) {
+            log::error!("Cannot release BIO loader grant: {:?}", error);
         }
-        if io_config.mapped != 0 {
-            io_config.mode = IoConfigMode::ClearOnly;
-            io_config.mapped = !io_config.mapped;
-            self.bio_ss.setup_io_config(io_config).unwrap();
-        }
-        self.bio_ss.release_resources(self.resource_grant.grant_id).unwrap();
     }
 }
 
@@ -357,32 +366,17 @@ impl<'a> ShellCmdApi<'a> for BioLoader {
             return Ok(Some(message));
         }
         if args == "clear" {
-            self.loaded_demo = None;
             env.echo.store(true, std::sync::atomic::Ordering::SeqCst);
+            if let Err(error) = self.stop_and_release() {
+                return Ok(Some(format!("ERR {}", error)));
+            }
             self.clear();
-            self.store.write_app_key(APP_BIO_PINS_INDEX, &[0u8; 32]).ok();
-            self.store.write_app_key(APP_BIO_CLK_INDEX, &[0u8; 32]).ok();
-            // instead of writing all 0's to the code space
-            self.store.write_app_key(APP_BIO_CODE_VALID, &[0u8; 32]).ok();
-
-            for &core in self.resource_grant.cores.iter() {
-                self.bio_ss.de_init_core(core).unwrap();
+            // Invalidate the saved image first so boot cannot use a half-cleared configuration.
+            for key in [APP_BIO_CODE_VALID, APP_BIO_PINS_INDEX, APP_BIO_CLK_INDEX] {
+                if let Err(error) = self.store.write_app_key(key, &[0u8; 32]) {
+                    return Ok(Some(format!("ERR cannot clear BIO key {}: {:?}", key, error)));
+                }
             }
-            self.core_init = false;
-            let mut io_config = IoConfig::default();
-            for pin in &self.pin_spec {
-                self.bio_ss.release_dynamic_pin(*pin, &BioLoader::resource_spec().claimer).ok();
-                io_config.mapped |= 1 << (*pin as u32);
-            }
-            if io_config.mapped != 0 {
-                io_config.mode = IoConfigMode::ClearOnly;
-                io_config.mapped = !io_config.mapped;
-                self.bio_ss.setup_io_config(io_config).unwrap();
-            }
-            self.pin_spec = vec![];
-            // don't release this - we still "own" it just in case we get new code uploaded
-            // self.bio_ss.release_resources(self.resource_grant.grant_id).unwrap();
-
             write!(ret, "CLEAR").unwrap();
             return Ok(Some(ret));
         }
@@ -435,7 +429,7 @@ impl<'a> ShellCmdApi<'a> for BioLoader {
                     return Ok(Some(ret));
                 }
                 Err(e) => {
-                    write!(ret, "ERR {:?}", e).unwrap();
+                    write!(ret, "ERR {}", e).unwrap();
                     return Ok(Some(ret));
                 }
             }

@@ -67,10 +67,10 @@ cargo xtask dabao dabao-console
 
 ### Load the BIO program
 
-Open PowerShell in **`bio2rtl`** for the remaining Windows commands. Install the [patched bio-loader](https://github.com/doraneko94/bio-loader/tree/d8ab3c70cd82f07390c69fab6192cf5c5fc69a35) once. To update an older pipx installation, add `--force` after `install`.
+Open PowerShell in **`bio2rtl`** for the remaining Windows commands. Install the [patched bio-loader](https://github.com/doraneko94/bio-loader/tree/3fe951763bb44ff22a38cf3ea63be534cf56e218) once. If an upload is refused, the loader prints the device’s reason and exits. To update an older pipx installation, add `--force` after `install`.
 
 ```powershell
-pipx install "git+https://github.com/doraneko94/bio-loader.git@d8ab3c70cd82f07390c69fab6192cf5c5fc69a35"
+pipx install "git+https://github.com/doraneko94/bio-loader.git@3fe951763bb44ff22a38cf3ea63be534cf56e218"
 ```
 
 <a id="bio-upload"></a>

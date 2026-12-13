@@ -67,10 +67,10 @@ cargo xtask dabao dabao-console
 
 ### BIOプログラムを転送する
 
-以降のPowerShellコマンドは `bio2rtl` フォルダで実行します。初回は[修正版のbio-loader](https://github.com/doraneko94/bio-loader/tree/d8ab3c70cd82f07390c69fab6192cf5c5fc69a35)をインストールします。pipxで旧版を導入済みなら `install` の後に `--force` を付けます。
+以降のPowerShellコマンドは `bio2rtl` フォルダで実行します。初回は[修正版のbio-loader](https://github.com/doraneko94/bio-loader/tree/3fe951763bb44ff22a38cf3ea63be534cf56e218)をインストールします。機器が転送を拒否すると、理由の全文を表示して終了します。pipxで旧版を導入済みなら `install` の後に `--force` を付けます。
 
 ```powershell
-pipx install "git+https://github.com/doraneko94/bio-loader.git@d8ab3c70cd82f07390c69fab6192cf5c5fc69a35"
+pipx install "git+https://github.com/doraneko94/bio-loader.git@3fe951763bb44ff22a38cf3ea63be534cf56e218"
 ```
 
 <a id="bio-upload"></a>
