@@ -6,28 +6,39 @@ def validate(mapped, routed, library):
     spice=mapped.read_text().splitlines()
     schematic=routed.read_text().splitlines()
     assert not any('IS MISSING' in line.upper() for line in schematic), 'unresolved symbol'
-    def cells(lines):
-        result = {}
-        for line in lines:
-            fields = line.split()
-            if not fields or not fields[0].lower().startswith('xgpio_cell_'):
-                continue
-            name = fields[0].lower()
-            assert name not in result, f'duplicate instance {name}'
-            result[name] = fields[-1], fields[1:-1]
-        return result
-    def aliases(lines):
-        ties = {}
-        for line in lines:
-            fields = line.split()
-            if fields and fields[0].lower().startswith('vportalias'):
-                name, a, b, volts = fields
-                assert float(volts) == 0 and name.lower() not in ties, line
-                ties[name.lower()] = sorted((a, b))
-        return ties
+    def top_body(lines, start, end):
+        headers=[i for i,line in enumerate(lines) if line.lower().startswith(start+' ')]
+        assert headers, 'missing core header'
+        body=[]
+        for line in lines[headers[0]+1:]:
+            if line.lower().split()[:1]==[end]:
+                return body
+            fields=line.split()
+            if fields and fields[0][0] not in ('*','+'):
+                body.append(fields)
+        raise AssertionError('unterminated core')
 
-    assert aliases(spice) == aliases(schematic), 'missing or incorrect external port tie'
-    source,target=cells(spice),cells(schematic)
+    def elements(body):
+        cells,ties={},{}
+        names=set()
+        for fields in body:
+            name=fields[0].lower()
+            assert name not in names, f'duplicate element {name}'
+            names.add(name)
+            if name.startswith('x'):
+                assert fields[-1] in library, f'unknown cell {fields[-1]}'
+                cells[name]=fields[-1],fields[1:-1]
+            elif name.startswith('vportalias'):
+                _,a,b,value=fields
+                assert float(value)==0 and a!=b, fields
+                ties[name]=sorted((a,b))
+            else:
+                raise AssertionError(f'unexpected core element {name}')
+        return cells,ties
+
+    source,expected_ties=elements(top_body(spice,'.subckt','.ends'))
+    target,routed_ties=elements(top_body(schematic,'**.subckt','**.ends'))
+    assert expected_ties==routed_ties, 'missing or incorrect external port tie'
     assert source and source.keys()==target.keys(), 'missing or extra cell'
     subckts={a[1]:[p.upper() for p in a[2:]] for line in schematic if (a:=line.split()) and a[0].lower()=='.subckt'}
     # All top ports and supplies have fixed identities. Internal Xschem net names are arbitrary.

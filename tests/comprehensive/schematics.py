@@ -22,7 +22,10 @@ def verify(mapped, dest, frontend):
         result[label]=run(cwd,label,cmd,90)
         if result[label]['status']!='PASS':return result
     core=next(xs.glob('*_core.sch')).stem
-    result['emit']=run(xs,'spice',['xschem','-n','-q','-x','-o',dest,'--rcfile','xschemrc.bio2rtl',core+'.sch'],90)
+    view=xs/'labelled'/(core+'.sch')
+    sheet=view if view.is_file() else xs/(core+'.sch')
+    result['sheet']=str(sheet.relative_to(xs))
+    result['emit']=run(xs,'spice',['xschem','-n','-q','-x','-o',dest,'--rcfile','xschemrc.bio2rtl',sheet],90)
     routed=dest/(core+'.spice')
     if result['emit']['status']=='PASS' and routed.is_file():
         result['compare']=run(dest,'compare',[sys.executable,ROOT/'tests/practical/xschem.py',mapped/'spice'/(core+'.spice'),routed],90)

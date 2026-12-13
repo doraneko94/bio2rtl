@@ -6,11 +6,11 @@ from pathlib import Path
 import sys
 from assess import HERE, ROOT, oracle, run
 
-def measure(name,cli,work,dest):
+def measure(name,cli,work,dest,model=oracle,listings=HERE/'listings',group="final"):
     dest.mkdir(parents=True)
-    listing=HERE/'listings'/f'{name}.dis'
+    listing=listings/f'{name}.dis'
     cfg=dest/'project.toml'
-    cfg.write_text((work/'final'/name/'sample.toml').read_text()+'word_implementation="shared"\n')
+    cfg.write_text((work/group/name/'sample.toml').read_text()+'word_implementation="shared"\n')
     result={}
     def stage(label,cmd,budget,cwd=dest):
         result[label]=run(cwd,label,cmd,budget)
@@ -24,7 +24,7 @@ def measure(name,cli,work,dest):
     if stage('compile',['verilator','--cc','--exe','--build','-j','2','-Wno-fatal','--top-module','bio_sampled','--Mdir','obj',core,HERE/'sample_driver.cpp'],120):
         samples=dest/'samples.txt'
         with samples.open('w') as f:
-            f.writelines(f'{x:x} {d:x} {e:x}\n' for x,d,e in oracle.evaluate(name,oracle.samples(name,20261214)))
+            f.writelines(f'{x:x} {d:x} {e:x}\n' for x,d,e in model.evaluate(name,model.samples(name,20261214)))
         stage('finite',[dest/'obj/Vbio_sampled',samples,str(plan['minimum_strobe_spacing'])],90)
     board=deploy/'ulx3s-85'
     stage('fpga',['bash','build.sh'],180,board)
@@ -32,7 +32,7 @@ def measure(name,cli,work,dest):
         stats=json.loads((board/'route.json').read_bytes())
         result['fmax_mhz']=stats['fmax']
         result['resources']={k:v['used'] for k,v in stats['utilization'].items()}
-    stage('partition',[sys.executable,ROOT/'tests/timing/word_schedule/prove.py',os.environ['BIO2RTL_PROOF_YOSYS'],work/'final'/name/'portable/core.sv',deploy,dest/'partition'],180)
+    stage('partition',[sys.executable,ROOT/'tests/timing/word_schedule/prove.py',os.environ['BIO2RTL_PROOF_YOSYS'],work/group/name/'portable/core.sv',deploy,dest/'partition'],180)
     mapped=dest/'asic'
     if stage('asic',[cli,'build',listing,'-c',cfg,'--build-dir',mapped],180):
         r=json.loads((mapped/'sampled_proof.json').read_bytes())

@@ -11,11 +11,11 @@ def build(portable, template, report, dest):
     # Same 3.1.8 sites as src/deploy/board.rs and tests/spec/acceptance/targets.py.
     header='B11 C11 A10 A9 B10 B9 C10 A7 A8 C8 B8 C6 C7 A6 B6 A4 A5 A2 B1 C4 B4 H18 H17 F17 G18 C18 D17'.split()
     leds='B2 C2 C1 D2 D1 E2 E1 H3'.split()
-    assert not set(inputs)&set(outputs) and len(inputs)<=len(header) and len(outputs)<=len(leds)
+    assert not set(inputs)&set(outputs) and len(inputs)<=len(header) and len(outputs)<=len(leds)+len(header)-len(inputs)
     dest.mkdir(parents=True)
     shutil.copy2(portable/'core.sv',dest.parent/'core.sv')
     shutil.copy2(template/'build.sh',dest)
-    pins={'clk':'G2','reset':'A11',**{f'pin{n}':p for n,p in zip(inputs,header)},**{f'pin{n}':p for n,p in zip(outputs,leds)}}
+    pins={'clk':'G2','reset':'A11',**{f'pin{n}':p for n,p in zip(inputs,header)},**{f'pin{n}':p for n,p in zip(outputs,leds+header[len(inputs):])}}
     (dest/'pins.lpf').write_text(''.join(f'LOCATE COMP "{key}" SITE "{site}";\nIOBUF PORT "{key}" IO_TYPE=LVCMOS33;\n' for key,site in pins.items())+'FREQUENCY PORT "clk" 25 MHz;\n')
     ports=['input wire reset','input wire clk',*[f'input wire pin{i}' for i in inputs],*[f'output wire pin{i}' for i in outputs]]
     # Reuse the generated synchronization/reset/phase logic; both projects use

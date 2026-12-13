@@ -51,15 +51,38 @@ def official(folder, image, rows, period, simulator, phase):
     # Separate monitor stdout and progress stderr; concurrent buffered writes corrupt records.
     res=run(folder,'official',['sh','-c','exec "$1" "$2" 2>apb.stderr','apb',simulator,path],600)
     if res['status']!='PASS': return res
-    return grade_publication((folder/'official.log').read_text(), rows, period, phase, res)
+    return grade_publication((folder/'official.log').read_text(), rows, period, phase, res, image)
 
 
-def grade_publication(log, rows, period, phase, res):
+def grade_publication(log, rows, period, phase, res, image=None):
+    """Finite settled-pad check at predetermined deadlines. No publication strobe is observed."""
     cycles=(len(rows)+2)*period
     pins={'gpio_out':0,'gpio_dir':0}
-    if f'({cycles} cycles)' not in log or '[selftest]' not in log or '-> PASS' not in log:
-        return dict(res,status='ERROR',reason='incomplete simulator run')
-    changes=iter(re.findall(r'\[mon\] cyc=(\d+) \(\d+ ps\)\s+(gpio_out|gpio_dir): 0x\w+ -> 0x(\w+)',log))
+    lines=log.splitlines()
+    if not (0<phase<period and re.search(rf'^\[done\] sim_time = \d+ ps  \({cycles} cycles\)$', log, re.M)
+            and re.search(r'^\[selftest\].* -> PASS$',log,re.M)
+            and f'[run] up to {cycles} cycles' in lines
+            and all(f'[mon] watching {p}' in lines for p in pins)
+            and re.search(rf'^\[clock\] core 0 <= fixed div_int={period} div_frac=0 ', log, re.M)):
+        return dict(res,status='ERROR',reason='missing or inconsistent monitor, period or run completion')
+    if image and f'[load] {image} -> core 0 ({image.stat().st_size//4} words)' not in lines:
+        return dict(res,status='ERROR',reason='load record does not match the supplied image')
+    pattern=re.compile(r'\[mon\] cyc=(\d+) \(\d+ ps\)\s+(gpio_out|gpio_dir): 0x([0-9a-fA-F]{8}) -> 0x([0-9a-fA-F]{8})')
+    transitions=[]
+    previous=pins.copy()
+    last=-1
+    for line in lines:
+        if not line.startswith('[mon]') or line in ('[mon] watching gpio_dir','[mon] watching gpio_out'):
+            continue
+        m=pattern.fullmatch(line)
+        if not m: return dict(res,status='ERROR',reason='malformed monitor row')
+        t,key,old,new=m.groups()
+        if not last<=int(t)<cycles or int(old,16)!=previous[key]:
+            return dict(res,status='ERROR',reason='discontinuous monitor history')
+        last=int(t)
+        previous[key]=int(new,16)
+        transitions.append((last,key,new))
+    changes=iter(transitions)
     edge=next(changes,None)
     for i,(_,d,oe) in enumerate(rows):
         # The supplied word is read after release (i+1). Its publication can
@@ -69,7 +92,7 @@ def grade_publication(log, rows, period, phase, res):
             edge=next(changes,None)
         if pins['gpio_out']&oe != d or pins['gpio_dir']!=oe:
             return dict(res,status='FAIL',sample=i,expected=[d,oe],actual=pins.copy())
-    return dict(res,samples=len(rows),period=period,phase=phase)
+    return dict(res,samples=len(rows),period=period,phase=phase,scope='settled DATA/OE before each next release; write strobes and intermediate timing unobserved')
 
 def sampled(folder, rtl, rows, name='rtl'):
     path=folder/(name+'-tb.sv')

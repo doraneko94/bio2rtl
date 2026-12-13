@@ -328,6 +328,7 @@ fn segment(p: &Program, start: u64) -> Result<Segment> {
     let mut writes = Vec::new();
     let mut private_boot_stores = Vec::new();
     let mut retirement_cuts = Vec::new();
+    let mut arithmetic_cuts = Vec::new();
     for pc in p.sorted(start)? {
         let mut s = frames.remove(&pc).ok_or("missing incoming path")?;
         // A reconverged live word is a possible cut for independently checking
@@ -346,6 +347,26 @@ fn segment(p: &Program, start: u64) -> Result<Segment> {
                 .is_none_or(|&(_, _, prev)| id > prev + 6)
         {
             retirement_cuts.push((pc, r + 1, id));
+        }
+        // A value at a visited retirement PC is only a correspondence proposal.
+        // The composition checker compares the two uncut values for arbitrary
+        // preceding cuts, including paths where this instruction is bypassed.
+        if p.code.len() >= 64
+            && let Some((r, &node)) = s.words[1..16]
+                .iter()
+                .enumerate()
+                .filter(|(_, n)| {
+                    matches!(
+                        g.nodes[**n],
+                        Expr::Binary("add" | "sub" | "xor" | "shl" | "sar" | "shr", _, _)
+                    )
+                })
+                .max_by_key(|(_, n)| **n)
+            && arithmetic_cuts
+                .last()
+                .is_none_or(|&(_, _, prev)| node > prev + 10)
+        {
+            arithmetic_cuts.push((pc, r + 1, node));
         }
         let b = &p.code[&pc];
         let action = if p.barriers.contains(&pc) {
@@ -431,7 +452,11 @@ fn segment(p: &Program, start: u64) -> Result<Segment> {
         targets,
         writes,
         private_boot_stores,
-        retirement_cuts,
+        retirement_cuts: if retirement_cuts.len() < 4 && arithmetic_cuts.len() >= 4 {
+            arithmetic_cuts
+        } else {
+            retirement_cuts
+        },
     })
 }
 impl Segment {

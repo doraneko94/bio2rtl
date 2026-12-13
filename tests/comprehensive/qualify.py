@@ -7,11 +7,11 @@ from pathlib import Path
 import sys
 from assess import HERE, ROOT, run
 
-def qualify(source,args):
+def qualify(source,args,listings=HERE/'listings',shared=False):
     name=source.name
     dest=args.out/name
     dest.mkdir(parents=True)
-    listing=HERE/'listings'/f'{name}.dis'
+    listing=listings/f'{name}.dis'
     cfg=(source/'timing.toml').read_text()+'sampled_divider_restart=true\n'
     result={}
     def attempt(label,cmd,cwd=dest,limit=180):
@@ -24,10 +24,12 @@ def qualify(source,args):
     if (source/'asic/sampled_proof.json').exists():
         xs=(source/'asic/xschem').resolve()
         if attempt('symbols',['bash',ROOT/'examples/prepare_demo_xschem.sh',xs]):
-            if attempt('netlist',['xschem','-n','-q','-x','-o',dest,'--rcfile','xschemrc.bio2rtl',name+'_core.sch'],xs):
+            sheet=xs/'labelled'/(name+'_core.sch')
+            if not sheet.is_file(): sheet=xs/(name+'_core.sch')
+            if attempt('netlist',['xschem','-n','-q','-x','-o',dest,'--rcfile','xschemrc.bio2rtl',sheet],xs):
                 attempt('connectivity',[sys.executable,ROOT/'tests/practical/xschem.py',source/'asic/spice'/f'{name}_core.spice',dest/f'{name}_core.spice'])
     typed=[('timing',cfg)]
-    if 'nonlinear' in name:
+    if shared or 'nonlinear' in name:
         typed.append(('shared',cfg+'word_implementation="shared"\n'))
     for kind,toml in typed:
         project=dest/(kind+'.toml')
