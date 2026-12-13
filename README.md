@@ -38,39 +38,16 @@ For an existing checkout, check that `git branch --show-current` prints `submiss
 
 A single Dabao generates the test signals and runs the BIO program. Its main CPU and BIO run separate programs, so you load them in two stages.
 
-1. **Set up the main CPU to drive the signals.** Add `test counter` or `test serialpdm` to the Xous console. Build Xous and copy three UF2 files to the `BAOCHIP` USB drive.
+1. **Set up the main CPU to drive the signals.** Add both `test counter` and `test serialpdm` to the Xous console. Build Xous and copy three UF2 files to the `BAOCHIP` USB drive.
 2. **Load BIO to read the signals and drive the LEDs.** Boot Dabao normally and send the demo’s `program.bin` over USB serial using `bio-loader` on Windows.
 
 **Leave the board unwired until both stages are complete.** Power down and disconnect jumpers, LEDs and external circuits. Do this when switching demos too. Dabao pin 27 drives RESET for the counter and receives RESET_n for PDM.
 
 <a id="xous-console"></a>
 
-### 1.1 Add the demo command to the dabao-console `test` menu
+### 1.1 Install both demo commands in the Xous console
 
-The [original test.rs](https://github.com/doraneko94/xous-core/blob/3fb952f0f81d83ed8dd44f57a6a68ec42f298578/apps-dabao/dabao-console/src/cmds/test.rs) in `xous-core` has no command for either demo. Replace it with the version for your demo and add the Rust file that drives the GPIO pins. Both go in `xous-core/apps-dabao/dabao-console/src/cmds/`.
-
-| Demo | Replace | Add | New console command |
-|---|---|---|---|
-| Counter | [test.rs](examples/counter_capture_8bit/dabao-console/replacement/apps-dabao/dabao-console/src/cmds/test.rs) | [counter.rs](examples/counter_capture_8bit/dabao-console/replacement/apps-dabao/dabao-console/src/cmds/counter.rs) | `test counter` |
-| PDM | [test.rs](examples/serial_pdm_8bit/dabao-console/replacement/apps-dabao/dabao-console/src/cmds/test.rs) | [serialpdm.rs](examples/serial_pdm_8bit/dabao-console/replacement/apps-dabao/dabao-console/src/cmds/serialpdm.rs) | `test serialpdm` |
-
-Start **Windows PowerShell** at the root of `bio2rtl`. The current submission builds one demo per console. Run only the block for your chosen demo. Keep this PowerShell session open for the remaining steps.
-
-**Counter**
-
-```powershell
-$Demo = 'counter_capture_8bit'
-$Module = 'counter.rs'
-```
-
-**PDM**
-
-```powershell
-$Demo = 'serial_pdm_8bit'
-$Module = 'serialpdm.rs'
-```
-
-**Both demos use the commands below.** Clone a separate copy of `xous-core` into the Windows temporary directory and copy in the two files from the table. This leaves any existing Xous checkout untouched.
+Start **Windows PowerShell** at the bio2rtl root. The [common console sources](examples/dabao-console/README.md) register both commands in the same `test` menu. `cmds.rs` keeps the host pin grant between commands, and `cmds/bio.rs` identifies the loaded BIO. The two stimulus drivers share the dispatcher.
 
 ```powershell
 $Work = Join-Path $env:TEMP ("xous-" + [guid]::NewGuid())
@@ -79,14 +56,16 @@ if ($LASTEXITCODE) { throw "Xous clone failed" }
 git -C $Work checkout --detach 3fb952f0f81d83ed8dd44f57a6a68ec42f298578
 if ($LASTEXITCODE) { throw "Xous checkout failed" }
 
-$Rel = 'apps-dabao/dabao-console/src/cmds'
-$Src = "examples/$Demo/dabao-console/replacement/$Rel"
-$Dst = Join-Path $Work $Rel
-Copy-Item -LiteralPath "$Src/test.rs", "$Src/$Module" -Destination $Dst -ErrorAction Stop
+$Rel = 'apps-dabao/dabao-console/src'
+$Src = "examples/dabao-console/replacement/$Rel"
+$Files = 'cmds.rs','cmds/bio.rs','cmds/test.rs','cmds/counter.rs','cmds/serialpdm.rs'
+foreach ($File in $Files) {
+    Copy-Item -LiteralPath "$Src/$File" -Destination "$Work/$Rel/$File" -ErrorAction Stop
+}
 git -C $Work status --short -- $Rel
 ```
 
-Check that Git marks `test.rs` with `M` and the selected `counter.rs` or `serialpdm.rs` with `??`.
+Git should show three modified files and two new drivers, `cmds/counter.rs` and `cmds/serialpdm.rs`. Keep this PowerShell session open.
 
 <a id="xous-build"></a>
 
@@ -118,6 +97,8 @@ explorer.exe $Release
 | `loader.uf2` | Xous loader region | Starts the Xous kernel |
 | `xous.uf2` | Kernel region | Runs the Xous kernel and core services including USB |
 | `apps.uf2` | Application region | Runs the `dabao-console` modified in step 1.1 |
+
+[Build hashes and measured app capacity](examples/dabao-console/README.md#build-verification)
 
 [Each UF2 encodes its destination address](https://github.com/doraneko94/xous-core/blob/3fb952f0f81d83ed8dd44f57a6a68ec42f298578/tools/src/sign_image.rs#L554-L569). The Xous loader in `loader.uf2` is separate from `boot1`, which handles USB programming. This procedure leaves `boot1` in place.
 
@@ -170,7 +151,7 @@ $Port = 'COM7'
 bio-loader --port $Port --console
 ```
 
-At `Console ready`, enter `test` at the **Dabao console** prompt. Look for `test counter` or `test serialpdm`, according to the demo you built. If the command is missing, check the files selected in [step 1.1](#xous-console) and the `apps.uf2` you flashed. **Press Ctrl+C at the prompt to return to PowerShell** before continuing.
+At `Console ready`, enter `test` at the **Dabao console** prompt. Check that the help lists both `test counter` and `test serialpdm`. If the command is missing, check the files selected in [step 1.1](#xous-console) and the `apps.uf2` you flashed. **Press Ctrl+C at the prompt to return to PowerShell** before continuing.
 
 <a id="bio-upload"></a>
 
@@ -179,6 +160,8 @@ At `Console ready`, enter `test` at the **Dabao console** prompt. Look for `test
 The `program.bin` supplied by `bio2rtl` contains **BIO machine code**. Keep it off the `BAOCHIP` drive. From PowerShell, use `bio-loader` to send it over the COM port. The [BIO loader on Dabao](https://github.com/doraneko94/xous-core/blob/3fb952f0f81d83ed8dd44f57a6a68ec42f298578/apps-dabao/dabao-console/src/cmds/bio.rs#L150-L248) loads the code into BIO instruction memory and starts the core. It reloads the saved program, pins and frequency on the next boot.
 
 **Upload with the signal wires disconnected, power down to wire the board, then reconnect USB to run the test.** The 50 kHz setting requests a 20 µs BIO sampling interval. PDM uses a separate target frequency for TICK.
+
+The selected `init` checks the loaded image CRC-32, mapped BIO pads and requested Quantum before reserving host GPIO. While a demo owns the pins, the other demo and BIO reconfiguration are blocked.
 
 The tables use **[physical pin numbers on Dabao](https://baochip.github.io/dabao/pinout/)**. View the front of the board with USB at the top. For each low-current LED, connect the output through a 2.2 kΩ resistor to the anode and connect the cathode to GND (pin 33). The aggregate current limit across pins is unverified. Use high-impedance probes to reduce the load.
 
@@ -307,12 +290,13 @@ After `Host pads released`, press Ctrl+C at the prompt.
 | Symptom | Action |
 |---|---|
 | No COM port | The `BAOCHIP` drive indicates programming mode. Reboot into run mode, check the port again and close competing terminals. |
-| The console only prints usage | Enter `test` and look for `counter` or `serialpdm`. If the wrong demo appears, [switch the console and BIO program](#dabao). Otherwise check the subcommand and its arguments. |
+| Help lists only one demo | Install the common console from step 1.1. |
+| `Load the … BIO` or `close first` | Release the active demo. Upload the selected program with its listed pad mask and 50 kHz Quantum before running `init`. |
 | No response after a command | The command may have taken effect. Repeating `count` could add extra pulses. Check the signals, reset and repeat from a known state. |
 | `Host pads unavailable` | Check for SD, QSPI, I²C or other users of the same pins. Resolve the conflict before continuing. |
 | `Host pad release failed` | Retry the same demo’s `close` command until release succeeds, then exit the terminal. |
 
-**Switching demos.** Finish with `close` and confirm that the host pins were released. Press Ctrl+C, power down and remove the wiring. The current demos have separate console builds. Choose the other demo in [step 1.1](#xous-console), update Xous and upload its BIO program.
+**Switching demos.** For PDM, stop TICK first. Close the active demo and wait for pin release. Press Ctrl+C, power down and disconnect all signal wiring. Go directly to [BIO upload](#bio-upload) for the other program. Both demos use the installed Xous firmware.
 
 **Restoring the previous setup.** Power down, disconnect the test wiring and follow [step 1.3](#xous-flash) with your saved set of UF2 files. Reload the previous BIO program using its original transfer method, pins and frequency.
 

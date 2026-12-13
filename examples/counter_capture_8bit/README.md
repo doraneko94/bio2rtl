@@ -1,6 +1,6 @@
 # 8ビットカウンタと表示の保持
 
-[Dabaoの準備](../../README_ja.md#dabao) · [カウンタの操作](../../README_ja.md#demo-1-counter-with-capture-register) · [FPGA](../../README_ja.md#demo-fpga) · [専用IC](../../README_ja.md#demo-ic) · [TR-1um](../../README_ja.md#demo-asic) · [再生成](../../docs/REBUILD_ja.md#files)
+[共通コンソール](../dabao-console/README.md) · [Dabaoの準備](../../README_ja.md#dabao) · [カウンタの操作](../../README_ja.md#demo-1-counter-with-capture-register) · [FPGA](../../README_ja.md#demo-fpga) · [専用IC](../../README_ja.md#demo-ic) · [TR-1um](../../README_ja.md#demo-asic) · [再生成](../../docs/REBUILD_ja.md#files)
 
 Dabaoのホストが出すCOUNT、CAPTURE、RESETの3信号を、BIO、ULX3S、市販の専用ICに入力します。各出力で表示の変化を比較します。
 

@@ -28,7 +28,7 @@ D=examples/serial_pdm_8bit
 python3 examples/simulate_demo.py "$D/program.bin" "$D/vectors.json" "$BIO_SIM/build/bio_sim" build/preflight/pdm --divider 500 --quantum-hz 50000
 ```
 
-## 配布用dabao-console
+## 統合前の配布用dabao-console
 
 修正前の両版は `test` と `test unknown` で従来コマンドの一覧だけを返し、初期化前の `test counter` はinitを求めた。修正後は両版でトップのヘルプに当該デモの構文が載り、デモ名だけでも同じ構文を表示する。
 
@@ -47,9 +47,9 @@ rustc --edition=2021 --test tests/practical/console_dispatch.rs -o build/preflig
 build/preflight/console-test
 ```
 
-### クリーンビルドしたUF2
+### 統合前にクリーンビルドしたUF2
 
-デモ用UF2の作成・書き込みは**WindowsのPowerShell**で行う。[カウンタ用](../../examples/counter_capture_8bit/dabao-console/README.md) · [PDM用](../../examples/serial_pdm_8bit/dabao-console/README.md)
+以下はデモ別配布時の記録です。現在の[統合版のビルド・試験手順](../../examples/dabao-console/README.md)は両デモ共通です。
 
 Xous `3fb952f0f81d83ed8dd44f57a6a68ec42f298578` の独立した2コピーへ、それぞれの `replacement/` だけを導入し、`cargo xtask dabao dabao-console` でビルドした。配布ソースとのバイト一致、UF2の全ブロック番号・サイズ・マジック、ペイロード内の各デモ固有のヘルプを確認した。
 
@@ -58,7 +58,7 @@ Xous `3fb952f0f81d83ed8dd44f57a6a68ec42f298578` の独立した2コピーへ、�
 | counter_capture_8bit | 599,552 | `adcfb92c1b5d1758b8d251a772082db5e7d6d8a38de2991268a6017eff35e749` |
 | serial_pdm_8bit | 706,048 | `73496a237c2b26f29c852accaf5a42442108f0a76d01c3140f81b0aa63e50954` |
 
-各デモの `dabao-console/apps.uf2.sha256` に今回の値を保存した。Dabaoへの書込みと実機でのヘルプ表示は **NOT_TESTED**。
+上表のハッシュは統合前に取得した値です。当時のDabaoへの書込みと実機でのヘルプ表示は **NOT_TESTED**。
 
 ## 外部bio-loaderの対話受信
 

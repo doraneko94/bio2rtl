@@ -43,7 +43,7 @@ cargo --version
 pipx --version
 ```
 
-[提出版を取得](../README_ja.md#get-files)し、[Dabaoの手順1.1](../README_ja.md#xous-console)で `xous-core` の専用コピー（`$Work`）を作ります。手順1.2でXous用ツールチェーンの導入を求められたら、画面の案内に従います。手動で導入するときは、`$Work` の直下で [`cargo xtask install-toolkit`](https://github.com/doraneko94/xous-core/blob/3fb952f0f81d83ed8dd44f57a6a68ec42f298578/xtask/src/main.rs#L242-L250) を実行し、`bio2rtl` に戻って手順1.2を実行します。
+[提出版を取得](../README_ja.md#get-files)し、[Dabaoの手順1.1](../README_ja.md#xous-console)で `xous-core` の両デモ共通の作業コピー（`$Work`）を作ります。手順1.2でXous用ツールチェーンの導入を求められたら、画面の案内に従います。手動で導入するときは、`$Work` の直下で [`cargo xtask install-toolkit`](https://github.com/doraneko94/xous-core/blob/3fb952f0f81d83ed8dd44f57a6a68ec42f298578/xtask/src/main.rs#L242-L250) を実行し、`bio2rtl` に戻って手順1.2を実行します。
 
 - **Xousの書き込み**　[手順1.3](../README_ja.md#xous-flash)の注意事項を読み、初回は同じビルドの `loader.uf2`、`xous.uf2`、`apps.uf2` をDabaoの `BAOCHIP` ドライブにコピーします。
 - **BIOの転送**　通常起動したDabaoを[USBシリアルで確認](../README_ja.md#bio-loader)し、[手順1.5](../README_ja.md#bio-upload)で `program.bin` を送ります。`Console ready` の後はDabaoに `test` コマンドを入力します。プロンプトでCtrl+Cを押すとPowerShellに戻ります。

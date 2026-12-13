@@ -38,39 +38,16 @@ cd bio2rtl
 
 Dabao 1枚で試験信号を出し、BIOの応答を観測します。メインCPUとBIOで別々のプログラムが動くため、書き込みを2回に分けます。
 
-1. **メインCPUで試験信号を出す。** Xousのコンソールに `test counter` または `test serialpdm` を追加し、ビルドしたUF2ファイル3点をUSBドライブ `BAOCHIP` にコピーします。
+1. **メインCPUで試験信号を出す。** Xousのコンソールに `test counter` と `test serialpdm` の両方を追加し、ビルドしたUF2ファイル3点をUSBドライブ `BAOCHIP` にコピーします。
 2. **BIOで信号を読み、LEDを制御する。** Dabaoを通常起動し、Windowsから `bio-loader` でデモの `program.bin` をUSBシリアル経由で送ります。
 
 **配線は両方の書き込みが終わってから行います。** 電源を切り、ジャンパ線、LED、外部回路を外しておきます。デモを切り替えるときも同様です。Dabaoの27番ピンはカウンタではRESET出力、PDMではRESET_n入力です。
 
 <a id="xous-console"></a>
 
-### 1.1 dabao-consoleの `test` にデモ用コマンドを追加する
+### 1.1 Xousのコンソールに両方のデモコマンドを組み込む
 
-Xousのソース一式（`xous-core`）にある [標準のtest.rs](https://github.com/doraneko94/xous-core/blob/3fb952f0f81d83ed8dd44f57a6a68ec42f298578/apps-dabao/dabao-console/src/cmds/test.rs) には、今回のデモ用コマンドがありません。そこで、選んだデモの `test.rs` に置き換え、GPIOを操作するRustファイルを1つ追加します。コピー先は `xous-core/apps-dabao/dabao-console/src/cmds/` です。
-
-| デモ | 置き換えるファイル | 追加するファイル | Dabaoで使えるようになるコマンド |
-|---|---|---|---|
-| カウンタ | [test.rs](examples/counter_capture_8bit/dabao-console/replacement/apps-dabao/dabao-console/src/cmds/test.rs) | [counter.rs](examples/counter_capture_8bit/dabao-console/replacement/apps-dabao/dabao-console/src/cmds/counter.rs) | `test counter` |
-| PDM | [test.rs](examples/serial_pdm_8bit/dabao-console/replacement/apps-dabao/dabao-console/src/cmds/test.rs) | [serialpdm.rs](examples/serial_pdm_8bit/dabao-console/replacement/apps-dabao/dabao-console/src/cmds/serialpdm.rs) | `test serialpdm` |
-
-**WindowsのPowerShell** で `bio2rtl` の直下から始めます。現在の提出版では1つのコンソールに1種類のデモを組み込みます。次の2つのうち、選んだデモのブロックだけを実行します。以降も同じPowerShellを使います。
-
-**カウンタ**
-
-```powershell
-$Demo = 'counter_capture_8bit'
-$Module = 'counter.rs'
-```
-
-**PDM**
-
-```powershell
-$Demo = 'serial_pdm_8bit'
-$Module = 'serialpdm.rs'
-```
-
-**ここからは共通です。** 次のコマンドで、Windowsの一時フォルダにデモ専用の `xous-core` を取得し、上表の2ファイルをコピーします。既存の開発環境のソースは変更しません。
+**WindowsのPowerShell** でbio2rtlのルートから実行します。[共通コンソール](examples/dabao-console/README.md)は `test` に両デモを登録します。`cmds.rs` はコマンド間でホスト端子の予約を保持し、`cmds/bio.rs` はロード済みのBIOを識別します。
 
 ```powershell
 $Work = Join-Path $env:TEMP ("xous-" + [guid]::NewGuid())
@@ -79,14 +56,16 @@ if ($LASTEXITCODE) { throw "Xous clone failed" }
 git -C $Work checkout --detach 3fb952f0f81d83ed8dd44f57a6a68ec42f298578
 if ($LASTEXITCODE) { throw "Xous checkout failed" }
 
-$Rel = 'apps-dabao/dabao-console/src/cmds'
-$Src = "examples/$Demo/dabao-console/replacement/$Rel"
-$Dst = Join-Path $Work $Rel
-Copy-Item -LiteralPath "$Src/test.rs", "$Src/$Module" -Destination $Dst -ErrorAction Stop
+$Rel = 'apps-dabao/dabao-console/src'
+$Src = "examples/dabao-console/replacement/$Rel"
+$Files = 'cmds.rs','cmds/bio.rs','cmds/test.rs','cmds/counter.rs','cmds/serialpdm.rs'
+foreach ($File in $Files) {
+    Copy-Item -LiteralPath "$Src/$File" -Destination "$Work/$Rel/$File" -ErrorAction Stop
+}
 git -C $Work status --short -- $Rel
 ```
 
-`test.rs` に `M`、`counter.rs` または `serialpdm.rs` に `??` が付いていれば、置き換えと追加ができています。
+変更3ファイルと新規の `cmds/counter.rs`、`cmds/serialpdm.rs` を確認します。続きも同じPowerShellで実行します。
 
 <a id="xous-build"></a>
 
@@ -118,6 +97,8 @@ explorer.exe $Release
 | `loader.uf2` | RRAMのXousローダー領域 | Xousカーネルを起動する |
 | `xous.uf2` | RRAMのカーネル領域 | XousカーネルとUSBなどの基本サービスを動かす |
 | `apps.uf2` | RRAMのアプリ領域 | 手順1.1で変更した `dabao-console` を動かす |
+
+[3点のハッシュとアプリ領域の使用量](examples/dabao-console/README.md#build-verification)
 
 RRAMは電源を切っても内容を保持するメモリです。[書き込み先は各UF2に記録されています](https://github.com/doraneko94/xous-core/blob/3fb952f0f81d83ed8dd44f57a6a68ec42f298578/tools/src/sign_image.rs#L554-L569)。`loader.uf2` はXous用で、USBから書き込みを受け付ける `boot1` は更新しません。
 
@@ -170,7 +151,7 @@ $Port = 'COM7'
 bio-loader --port $Port --console
 ```
 
-`Console ready` が出たら、**Dabaoのコンソール** で `test` と入力します。ヘルプにカウンタなら `test counter`、PDMなら `test serialpdm` が表示されることを確認します。違う場合は[手順1.1](#xous-console)で選んだファイルと、書き込んだ `apps.uf2` を確認します。確認後、プロンプトで **Ctrl+C** を押し、PowerShellに戻ります。
+`Console ready` が出たら、**Dabaoのコンソール** で `test` と入力します。ヘルプに `test counter` と `test serialpdm` の両方が表示されることを確認します。違う場合は[手順1.1](#xous-console)で選んだファイルと、書き込んだ `apps.uf2` を確認します。確認後、プロンプトで **Ctrl+C** を押し、PowerShellに戻ります。
 
 <a id="bio-upload"></a>
 
@@ -179,6 +160,8 @@ bio-loader --port $Port --console
 ここで使う `program.bin` は `bio2rtl` に同梱した **BIO用の機械語**です。`BAOCHIP` ドライブにはコピーしません。PowerShellから `bio-loader` を使ってCOMポートに送り、Dabaoの [BIOローダー](https://github.com/doraneko94/xous-core/blob/3fb952f0f81d83ed8dd44f57a6a68ec42f298578/apps-dabao/dabao-console/src/cmds/bio.rs#L150-L248) が機械語をBIOの命令メモリに読み込んで実行します。再起動すると、保存済みの機械語と端子・周波数の設定が再び読み込まれます。
 
 **信号線を外したまま転送 → 電源を切って配線 → 再接続して操作**の順に進めます。50 kHzはBIOの入力読み取り周期を20 µsにする指定です。PDMで使うTICKの目標周波数は別に設定されています。
+
+各デモの `init` は、ロード済みイメージのCRC-32、割当済みBIO端子、要求Quantum周波数を照合してからホストGPIOを予約します。端子を所有している間は、他方の初期化とBIOの再設定を拒否します。
 
 以下の表では **[Dabaoの物理ピン番号](https://baochip.github.io/dabao/pinout/)** を使います。USBコネクタを上にして基板の表を見ます。低電流LEDのアノードを2.2 kΩの抵抗を介して出力ピンに、カソードをGND（33番）につなぎます。抵抗はLEDごとに1本使います。複数端子の合計許容電流は未確認です。負荷を抑える場合は入力インピーダンスの高い測定器を使ってください。
 
@@ -307,12 +290,13 @@ test serialpdm close
 | 症状 | 確認すること |
 |---|---|
 | COMポートが見つからない | `BAOCHIP` が表示されている間は書き込みモードです。通常起動後にポートを調べ直し、他の端末を閉じます。 |
-| `test` の使い方だけが返る | `test` と入力して、`counter` と `serialpdm` のどちらが表示されるか確認します。デモが違う場合は[切り替え手順](#dabao)に戻ります。合っている場合はサブコマンドと引数を確認します。 |
+| ヘルプに片方しか出ない | 手順1.1の共通コンソールを導入します。 |
+| `Load the … BIO` または `close first` | 使用中のデモの端子を解放し、次のBIOを指定の端子と50 kHzでロードしてから `init` します。 |
 | 操作後に応答が見えない | 操作済みの可能性があります。`count` を繰り返すと重複して数えるため、信号を確認してからリセットし、既知の状態から再試験します。 |
 | `Host pads unavailable` | SD、QSPI、I²Cなどと共有する端子があります。ほかの利用者を確認し、競合が解消するまで試験を中断します。 |
 | `Host pad release failed` | 同じデモの `close` を再実行します。解放に成功してから端末を終了します。 |
 
-**デモを切り替える場合**　現在のデモを `close` で終了し、端子が解放されたことを確認します。Ctrl+CでPowerShellに戻り、電源を切って配線を外します。現在はデモごとにコンソールが異なるため、[手順1.1](#xous-console)で別のデモを選び、Xousの更新とBIOの転送を行います。
+**デモを切り替える場合**　PDM動作中はTICKを停止し、使用中のデモの `close` で解放成功を確認します。Ctrl+CでPowerShellに戻り、電源を切って配線を外します。共通のXousをそのまま使い、[手順1.5](#bio-upload)で次のBIOを転送します。
 
 **元の構成を復元する場合**　電源を切って試験配線を外し、[手順1.3](#xous-flash)と同じ方法で保存しておいた元のUF2一式を書き戻します。元のBIOは、以前使用した転送方法で元の端子と周波数を指定して読み込みます。
 

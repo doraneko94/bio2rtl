@@ -2,7 +2,7 @@
 
 **デモを実行する方へ**　[日本語README](../../README_ja.md#environment) · [English README](../../README.md#environment) · [WindowsとWSLの環境構築](../SETUP.md)
 
-[Xousのビルドと初回書き込み](../../README_ja.md#xous-build)では、同じビルドの `loader.uf2`、`xous.uf2`、`apps.uf2` を使います。[カウンタ](../../examples/counter_capture_8bit/dabao-console/apps.uf2.sha256)と[PDM](../../examples/serial_pdm_8bit/dabao-console/apps.uf2.sha256)の照合値は、[再ビルド時](preflight.md)の `apps.uf2` のみを対象とします。通常起動後に[修正版bio-loader](../../README_ja.md#bio-loader)を使い、USBシリアルでBIOに `program.bin` を転送します。
+[Xousのビルドと初回書き込み](../../README_ja.md#xous-build)では、同じビルドの `loader.uf2`、`xous.uf2`、`apps.uf2` を使います。[共通コンソールと容量確認](../../examples/dabao-console/README.md) · [3点のSHA-256](../../examples/dabao-console/SHA256SUMS) · [統合前のハッシュ](preflight.md)。通常起動後に[修正版bio-loader](../../README_ja.md#bio-loader)でBIOを転送します。
 
 以下は開発時の試験記録です。[当時の版とハッシュ](verification.json)には、コンソール修正前のUF2と旧版のbio-loaderが含まれます。
 
@@ -92,4 +92,4 @@ python3 tests/practical/serial_apb.py examples/serial_pdm_8bit/program.bin "$BIO
 
 ## 実機で記録する項目
 
-両方のUF2は個別のクリーンクローンから作成しました。各デモを単独で導入できます。Dabao・ULX3S・ICの出力を独立に目視し、使用したBIO、UF2、bitstreamのハッシュを記録します。PDMではTICK動作中にLEVELを変更し、stop後の消灯状態は「最後のPDM出力を保持」という仕様と区別します。消灯を確定するにはLEVEL=0で更新するかRESETを印加します。オシロスコープがある場合は共通GNDを基準にTICKと各ターゲットのPDM_OUTを別チャネルで観測し、半周期・ジッタと応答を記録します。実測値を取得してから主力デモを選定します。
+提出版の共通コンソールで両デモを試験します。Dabao・ULX3S・ICの出力を独立に目視し、使用したBIO、UF2、bitstreamのハッシュを記録します。PDMではTICK動作中にLEVELを変更し、stop後の消灯状態は「最後のPDM出力を保持」という仕様と区別します。消灯を確定するにはLEVEL=0で更新するかRESETを印加します。オシロスコープがある場合は共通GNDを基準にTICKと各ターゲットのPDM_OUTを別チャネルで観測し、半周期・ジッタと応答を記録します。実測値を取得してから主力デモを選定します。

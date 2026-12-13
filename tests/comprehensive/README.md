@@ -86,4 +86,4 @@ cargo test --locked --all-features --all-targets
 make release-regression
 ```
 
-Both firmware rebuilds use the replacement sources and pinned Xous build commands in the [counter guide](../../examples/counter_capture_8bit/dabao-console/README.md) and the [PDM guide](../../examples/serial_pdm_8bit/dabao-console/README.md). Historical and final measurements, the 25 MHz board archives, and known counterexamples are in the [qualification report](../../docs/comprehensive/README.md).
+For current firmware, build both demos in the [common console](../../examples/dabao-console/README.md). The [qualification report](../../docs/comprehensive/README.md) preserves the separate builds from the original campaign, the 25 MHz board archives and known counterexamples.

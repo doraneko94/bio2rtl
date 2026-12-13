@@ -43,7 +43,7 @@ cargo --version
 pipx --version
 ```
 
-[Get the submission](../README.md#get-files) and follow [Dabao step 1.1](../README.md#xous-console) to create a dedicated `xous-core` checkout (`$Work`). If prompted in step 1.2, follow the toolchain installation prompts. For a manual installation, run [`cargo xtask install-toolkit`](https://github.com/doraneko94/xous-core/blob/3fb952f0f81d83ed8dd44f57a6a68ec42f298578/xtask/src/main.rs#L242-L250) from `$Work`, return to `bio2rtl` and run step 1.2.
+[Get the submission](../README.md#get-files) and follow [Dabao step 1.1](../README.md#xous-console) to create a single `xous-core` checkout for both demos (`$Work`). If prompted in step 1.2, follow the toolchain installation prompts. For a manual installation, run [`cargo xtask install-toolkit`](https://github.com/doraneko94/xous-core/blob/3fb952f0f81d83ed8dd44f57a6a68ec42f298578/xtask/src/main.rs#L242-L250) from `$Work`, return to `bio2rtl` and run step 1.2.
 
 - **Flash Xous.** Read the warning in [step 1.3](../README.md#xous-flash). For the first installation, copy `loader.uf2`, `xous.uf2` and `apps.uf2` from a single build to Dabao’s `BAOCHIP` drive.
 - **Load BIO.** Boot Dabao normally, [check its serial console](../README.md#bio-loader) and [send `program.bin`](../README.md#bio-upload). Enter `test` commands at the Dabao prompt after `Console ready`. Press Ctrl+C at the prompt to return to PowerShell.

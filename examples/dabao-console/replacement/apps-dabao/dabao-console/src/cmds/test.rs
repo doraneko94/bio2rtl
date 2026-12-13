@@ -1,8 +1,91 @@
+#[path = "counter.rs"]
+mod counter;
 #[path = "serialpdm.rs"]
 mod serialpdm;
 use String;
 
 use crate::{CommonEnv, ShellCmdApi};
+
+#[derive(Clone, Copy, PartialEq, Eq)]
+pub(super) enum Demo {
+    Counter,
+    SerialPdm,
+}
+
+impl Demo {
+    // crc32fast over the complete zero-padded 0xf00-byte bio-loader image.
+    // Identifies the shipped demos for accidental image/pad mix-ups.
+    pub(super) fn from_load(crc: u32, pads: u32, quantum_hz: u32) -> Option<Self> {
+        match (crc, pads, quantum_hz) {
+            (0xb357_93c8, 0x0d8f_000e, 50_000) => Some(Self::Counter),
+            (0x6ba8_00b6, 0x0001_180e, 50_000) => Some(Self::SerialPdm),
+            _ => None,
+        }
+    }
+    fn name(self) -> &'static str {
+        match self {
+            Self::Counter => "counter",
+            Self::SerialPdm => "serialpdm",
+        }
+    }
+}
+
+// The upstream dispatcher creates a fresh Test for each command. CommonEnv
+// keeps this session alive across commands and releases it on shell shutdown.
+#[derive(Default)]
+pub(super) struct Stimulus {
+    pub(super) loaded: Option<Demo>,
+    counter: Option<counter::Host>,
+    pdm: Option<serialpdm::Host>,
+}
+
+impl Stimulus {
+    pub(super) fn owner(&self) -> Option<Demo> {
+        if self.counter.is_some() {
+            Some(Demo::Counter)
+        } else if self.pdm.is_some() {
+            Some(Demo::SerialPdm)
+        } else {
+            None
+        }
+    }
+
+    pub(super) fn loader_conflict(&self, args: &str) -> Option<String> {
+        // bio ready and the echo commands are handled before this check.
+        if args.starts_with("rx") || args.starts_with("tx") {
+            return None;
+        }
+        self.owner()
+            .map(|d| format!("ERR run test {} close before changing the BIO", d.name()))
+    }
+
+    fn run(&mut self, demo: Demo, args: &[&str]) -> String {
+        if let Some(other) = self.owner().filter(|d| *d != demo && !args.is_empty()) {
+            return format!("Run test {} close first", other.name());
+        }
+        if args == ["init"] && self.loaded != Some(demo) {
+            return format!(
+                "Load the {} BIO with its documented pads and 50 kHz Quantum first",
+                demo.name()
+            );
+        }
+        match demo {
+            Demo::Counter => counter::run(&mut self.counter, args),
+            Demo::SerialPdm => serialpdm::run(&mut self.pdm, args),
+        }
+    }
+}
+
+impl Drop for Stimulus {
+    fn drop(&mut self) {
+        if let Err(e) = counter::close(&mut self.counter) {
+            log::warn!("{}", e);
+        }
+        if let Err(e) = serialpdm::close(&mut self.pdm) {
+            log::warn!("{}", e);
+        }
+    }
+}
 
 #[derive(Debug)]
 pub struct Test {}
@@ -22,7 +105,14 @@ impl<'a> ShellCmdApi<'a> for Test {
 
         if let Some(sub_cmd) = tokens.next() {
             match sub_cmd {
-                "serialpdm" => return Ok(Some(serialpdm::run(&tokens.collect::<Vec<_>>()))),
+                "counter" | "serialpdm" => {
+                    let demo = if sub_cmd == "counter" {
+                        Demo::Counter
+                    } else {
+                        Demo::SerialPdm
+                    };
+                    return Ok(Some(_env.stimulus.run(demo, &tokens.collect::<Vec<_>>())));
+                }
                 "timer" => {
                     let start = _env.ticktimer.elapsed_ms();
                     log::info!("Timer test - runs forever");
@@ -47,8 +137,16 @@ impl<'a> ShellCmdApi<'a> for Test {
                     // can break, but also this routine is not meant for public
                     // consumption and coding it here avoids breaking dependencies to the Xous API crate.
                     let page_buf = xous::PageBuf::new();
-                    xous::rsyscall(xous::SysCall::PlatformSpecific(2, page_buf.as_ptr(), 0, 0, 0, 0, 0))
-                        .unwrap();
+                    xous::rsyscall(xous::SysCall::PlatformSpecific(
+                        2,
+                        page_buf.as_ptr(),
+                        0,
+                        0,
+                        0,
+                        0,
+                        0,
+                    ))
+                    .unwrap();
 
                     log::info!("Process listing:");
                     for line in page_buf.as_str().lines() {
@@ -60,8 +158,16 @@ impl<'a> ShellCmdApi<'a> for Test {
                     // can break, but also this routine is not meant for public
                     // consumption and coding it here avoids breaking dependencies to the Xous API crate.
                     let page_buf = xous::PageBuf::new();
-                    xous::rsyscall(xous::SysCall::PlatformSpecific(1, page_buf.as_ptr(), 0, 0, 0, 0, 0))
-                        .unwrap();
+                    xous::rsyscall(xous::SysCall::PlatformSpecific(
+                        1,
+                        page_buf.as_ptr(),
+                        0,
+                        0,
+                        0,
+                        0,
+                        0,
+                    ))
+                    .unwrap();
 
                     log::info!("RAM usage:");
                     for line in page_buf.as_str().lines() {
@@ -73,8 +179,16 @@ impl<'a> ShellCmdApi<'a> for Test {
                     // can break, but also this routine is not meant for public
                     // consumption and coding it here avoids breaking dependencies to the Xous API crate.
                     let page_buf = xous::PageBuf::new();
-                    xous::rsyscall(xous::SysCall::PlatformSpecific(3, page_buf.as_ptr(), 0, 0, 0, 0, 0))
-                        .unwrap();
+                    xous::rsyscall(xous::SysCall::PlatformSpecific(
+                        3,
+                        page_buf.as_ptr(),
+                        0,
+                        0,
+                        0,
+                        0,
+                        0,
+                    ))
+                    .unwrap();
 
                     log::info!("Interrupt handlers:");
                     for line in page_buf.as_str().lines() {
@@ -112,7 +226,11 @@ impl<'a> ShellCmdApi<'a> for Test {
                             bao1x_hal::udma::AdcSource::Ext(bao1x_hal::udma::AdcExtChannel::Adc0),
                             Some(8),
                         );
-                        log::info!("raw: {} volts: {:.3}V", raw, bao1x_hal::udma::Adc::raw_to_voltage(raw));
+                        log::info!(
+                            "raw: {} volts: {:.3}V",
+                            raw,
+                            bao1x_hal::udma::Adc::raw_to_voltage(raw)
+                        );
                         std::thread::sleep(std::time::Duration::from_millis(500));
                     }
                 }
@@ -120,18 +238,12 @@ impl<'a> ShellCmdApi<'a> for Test {
                     log::info!("{:?}", std::env::vars());
                 }
                 _ => {
-                    write!(ret, "{}\n{}", helpstring, serialpdm::USAGE).unwrap();
+                    write!(ret, "{}\n{}\n{}", helpstring, counter::USAGE, serialpdm::USAGE).unwrap();
                 }
             }
         } else {
-            write!(ret, "{}\n{}", helpstring, serialpdm::USAGE).unwrap();
+            write!(ret, "{}\n{}\n{}", helpstring, counter::USAGE, serialpdm::USAGE).unwrap();
         }
         Ok(Some(ret))
-    }
-}
-
-impl Drop for Test {
-    fn drop(&mut self) {
-        if let Err(e) = serialpdm::close() { log::warn!("{}", e); }
     }
 }

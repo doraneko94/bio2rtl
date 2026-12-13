@@ -2,7 +2,7 @@
 use bao1x_api::bio_resources::{BioResources, ResourceGrant, ResourceSpec};
 use bao1x_api::{IoSetup, IoxDir, IoxFunction, IoxHal, IoxPort, IoxValue};
 use bao1x_hal::bio::Bio;
-use std::sync::{mpsc, Mutex};
+use std::sync::mpsc;
 use std::time::{Duration, Instant};
 
 type Pin = (IoxPort, u8);
@@ -25,11 +25,10 @@ struct Worker {
     tx: mpsc::Sender<Request>,
     thread: std::thread::JoinHandle<()>,
 }
-struct Host {
+pub(super) struct Host {
     grant: ResourceGrant,
     worker: Option<Worker>,
 }
-static HOST: Mutex<Option<Host>> = Mutex::new(None);
 
 fn drive(io: &IoxHal, (port, pin): Pin, high: bool) {
     io.set_gpio_pin_value(port, pin, if high { IoxValue::High } else { IoxValue::Low });
@@ -144,7 +143,7 @@ fn worker(rx: mpsc::Receiver<Request>, ready: mpsc::Sender<()>) {
     }
 }
 
-fn shutdown(slot: &mut Option<Host>) -> Result<(), String> {
+pub(super) fn close(slot: &mut Option<Host>) -> Result<(), String> {
     let Some(host) = slot.as_mut() else {
         return Ok(());
     };
@@ -178,26 +177,17 @@ fn shutdown(slot: &mut Option<Host>) -> Result<(), String> {
     }
 }
 
-pub(super) fn close() -> Result<(), String> {
-    shutdown(&mut HOST.lock().unwrap())
-}
-
 pub(super) const USAGE: &str = "test serialpdm init | level <0..255> | reset | start | stop | close";
 
-pub(super) fn run(args: &[&str]) -> String {
-    let mut slot = HOST.lock().unwrap();
+pub(super) fn run(slot: &mut Option<Host>, args: &[&str]) -> String {
     if args == ["close"] {
-        return shutdown(&mut slot)
+        return close(slot)
             .map(|()| "Host pads released".into())
             .unwrap_or_else(|e| e);
     }
     if args == ["init"] {
         if let Some(host) = slot.as_ref() {
-            return if host
-                .worker
-                .as_ref()
-                .is_some_and(|w| !w.thread.is_finished())
-            {
+            return if host.worker.as_ref().is_some_and(|w| !w.thread.is_finished()) {
                 "Host pads already initialized".into()
             } else {
                 "Retry test serialpdm close first".into()
@@ -209,10 +199,7 @@ pub(super) fn run(args: &[&str]) -> String {
             Ok(g) => g,
             Err(e) => return format!("Host pads unavailable: {:?}", e),
         };
-        let host = slot.insert(Host {
-            grant,
-            worker: None,
-        });
+        let host = slot.insert(Host { grant, worker: None });
         let (tx, rx) = mpsc::channel();
         let (ready, reply) = mpsc::channel();
         let error = match std::thread::Builder::new().spawn(move || worker(rx, ready)) {
@@ -225,7 +212,7 @@ pub(super) fn run(args: &[&str]) -> String {
             }
             Err(_) => "Worker unavailable",
         };
-        return shutdown(&mut slot).err().unwrap_or_else(|| error.into());
+        return close(slot).err().unwrap_or_else(|| error.into());
     }
     let cmd = match args {
         ["level", n] => match n.parse::<u8>() {
@@ -246,7 +233,7 @@ pub(super) fn run(args: &[&str]) -> String {
             return msg;
         }
     }
-    shutdown(&mut slot)
+    close(slot)
         .err()
         .unwrap_or_else(|| "Stimulus worker stopped".into())
 }
