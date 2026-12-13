@@ -1,6 +1,6 @@
 # bio2rtl
 
-[English](README.md) · [PCで部品の候補を調べる](#demo-bio2spec) · [Dabaoで動作を確かめる](#dabao) · [FPGA・市販ICで比較する](#demo-fpga) · [回路を再生成する](#rebuild)
+[English](README.md) · [環境の選び方](#environment) · [PCで部品の候補を調べる](#demo-bio2spec) · [Dabaoで動作を確かめる](#dabao) · [FPGA・市販ICで比較する](#demo-fpga) · [回路を再生成する](#rebuild)
 
 **bio2rtlは、BaochipのBIOプログラムからFPGAやASIC向けの専用回路を生成します。** 付属のbio2specを使うと、同じ機能を市販ICやマイコンで実現する場合に必要な部品、端子、処理速度も調べられます。
 
@@ -25,14 +25,30 @@ BIOで動作を決めておけば、候補のマイコンごとにプログラ�
 
 > **検証状況**　両デモともシミュレーションと回路生成まで確認済みです。Dabao、ULX3S、市販ICでの動作は未確認です。以下の表示と波形は実機試験の期待値です。[検証条件と結果](#results)
 
+<a id="environment"></a>
+
+## どの環境で作業するか
+
+Windows PCで試す場合は、次の3つから目的に合う環境を選びます。[環境構築ガイド](docs/SETUP.md)には、インストール方法と動作確認のコマンドがあります。
+
+- **Windowsだけで試せること**　同梱のレポートはブラウザで読めます。[Dabaoのデモ](#dabao)では、[PowerShellで準備](docs/SETUP.md#windows)し、デモ用アプリのビルド、書き込み、BIOの転送を行います。同梱の `top.bit` を使った[ULX3Sとの比較](#demo-fpga)にもWSLは不要です。
+- **通常のUbuntu WSLでできること**　[UbuntuとRustを準備](docs/SETUP.md#ubuntu)すれば、Bashで `bio2rtl spec` による部品選定、`check` による設定の確認、`deploy` によるRTL生成ができます。シミュレーションやFPGA合成も[必要なツール](docs/SETUP.md#tools)を追加すれば行えます。
+- **`bio2rtl build` を使うなら、ISHI会のWSLを推奨**　[OpenSUSI-TR10用のイメージ](docs/SETUP.md#ishi)を使うと、生成した専用回路の回路図（`.sch`）を同じ環境のXschemで開けます。部品選定やRTL生成もここで行えるため、別途Ubuntuを用意する必要はありません。[カウンタの回路図を生成して開く](docs/SETUP.md#pdk)
+
+**`cargo build` はbio2rtl本体を作るコマンドです。** `bio2rtl build` はBIOプログラムから専用回路を作るコマンドです。前者のためだけにISHI会のWSLを導入する必要はありません。
+
+<a id="get-files"></a>
+
 ## ファイルを取得する
 
-PCでの解析にはLinuxまたはWSLのBashを、Dabaoでの動作確認にはWindowsのPowerShellを使います。以下のコマンドでリポジトリを取得します。すでに取得済みの場合は、リポジトリの直下で `git branch --show-current` を実行し、下記のブランチ名と一致することを確認します。
+**実機用はWindowsのPowerShell、解析・回路生成用はWSLのBash** で、次の2行を実行します。両方を使う場合は、Windowsの作業フォルダとWSLのホーム（`cd ~`）に1つずつ取得すると、ビルド環境を分けられます。既に取得済みなら、`git branch --show-current` でブランチ名を確認してください。
 
 ```sh
 git clone --single-branch --branch feat/bio2spec-resource-allocation https://github.com/doraneko94/bio2rtl.git
 cd bio2rtl
 ```
+
+以降のコマンドは、指定された環境の `bio2rtl` フォルダ直下で実行します。LinuxのPCでは、WSLの手順をLinuxのBashで実行できます。
 
 ## デモの試し方を選ぶ
 
@@ -40,6 +56,7 @@ cd bio2rtl
 
 | 比較項目 | [PCで部品の候補を調べる](#demo-bio2spec) | [Dabaoで動作を確かめる](#dabao) |
 |---|---|---|
+| 実行環境 | WSLのBash（通常のUbuntuで可） | WindowsのPowerShell → Dabaoのコンソール |
 | 目的 | 同じ機能を実現する市販ICやマイコンの候補を探す | 元のBIOプログラムを動かして出力を確認する |
 | 使うファイル | `program.dis`（逆アセンブル結果） | `program.bin`（実行用の機械語） |
 | 手順 | PCでbio2rtlをビルドし、`bio2rtl spec` でレポートを作る | デモ用コンソールをビルドしてDabaoに書き込む。`bio-loader` でBIOプログラムを転送し、電源を切って配線する |
@@ -52,7 +69,7 @@ cd bio2rtl
 
 ## PCで部品の候補を調べる
 
-リポジトリの直下で、同梱のカウンタとPDMを順に解析します。LinuxまたはWSL上のUbuntuで、[安定版RustとCargo](https://rustup.rs/) とCリンカ（Ubuntuの `build-essential`）を用意します。初回のビルド後は部品データベースを内蔵した実行ファイルだけで解析できます。
+**WSLのBash（通常のUbuntuで可）**　[安定版Rust、Cargo、Cリンカ](docs/SETUP.md#rust)を準備します。最初の2行でツールをビルドし、実行ファイルの場所を変数に設定します。続く2行でカウンタとPDMを解析します。部品データベースは実行ファイルに含まれるため、ビルド後の解析はオフラインで行えます。
 
 ```bash
 cargo build --release --locked --bin bio2rtl
@@ -61,7 +78,7 @@ BIO2RTL="${CARGO_TARGET_DIR:-target}/release/bio2rtl"
 "$BIO2RTL" spec examples/serial_pdm_8bit/program.dis -o build/pdm
 ```
 
-`build/counter/report.html` と `build/pdm/report.html` を開きます。WSLでは `explorer.exe build` で出力先を表示できます。各フォルダの `architecture.svg` は機能ブロック図、`report.json` は解析結果を他のツールから読むためのファイルです。
+**Windowsのブラウザ**　WSLのBashで `(cd build && explorer.exe .)` を実行し、エクスプローラーで `counter` と `pdm` の各フォルダにある `report.html` を開きます。`architecture.svg` は機能ブロック図、`report.json` は他のツールで使える解析結果です。
 
 1. **Functional architecture** で、カウンタの出力が保持レジスタに入る経路、またはPDMで加算結果が次の加算に戻る経路を追います。
 2. **Specialist IC candidates** の **Coverage** が `CONDITIONAL_WHOLE` の行を探します。指定の条件で機能全体を実現する案です。**Packages** はカウンタで **3**、PDMで **5** です。`PARTIAL` の行は機能の一部だけを受け持ちます。
@@ -69,7 +86,7 @@ BIO2RTL="${CARGO_TARGET_DIR:-target}/release/bio2rtl"
 
 ### 同じ入力からFPGA用の回路を作る（任意）
 
-カウンタの解析に使った `program.dis` から、FPGA用のRTLを生成します。RTLは、入力に応じて回路がいつ、どの値を記憶し、出力するかを記述したものです。同じBashの端末で、新規または空の出力先を指定します。
+**WSLのBash（前の手順と同じ端末）**　`$BIO2RTL` を使ってカウンタの `program.dis` からFPGA用のRTLを生成します。RTLは、入力に応じて回路がいつ、どの値を記憶し、出力するかを記述したものです。新規または空の出力先を指定します。
 
 ```bash
 "$BIO2RTL" deploy examples/counter_capture_8bit/program.dis \
@@ -82,7 +99,7 @@ BIO2RTL="${CARGO_TARGET_DIR:-target}/release/bio2rtl"
 
 ## Dabaoで動作を確かめる
 
-同梱の `program.bin` を使うので、PCでの解析やFPGA用の回路生成は不要です。ここからはWindowsのPowerShellで、bio2rtlのリポジトリ直下から作業します。
+**WindowsのPowerShell**　[Windows側のツールを準備](docs/SETUP.md#windows)して、Windows側のリポジトリを開きます。両デモとも同梱の `program.bin` を使うので、WSLもbio2rtlのビルドも不要です。
 
 Dabao、データ通信対応のUSBケーブル、ジャンパ線、低電流LEDとLEDごとの2.2 kΩ抵抗を用意します。デモ1にはジャンパ3本とLED 8個、デモ2にはジャンパ5本とLED 1個を使います。LEDの代わりに高インピーダンスの測定器でも確認できます。
 
@@ -93,17 +110,19 @@ Dabao、データ通信対応のUSBケーブル、ジャンパ線、低電流LED
 
 **デモを切り替えるときは、電源を切って信号線をすべて外してから、両方のファイルを切り替えてください。** 例として27番ピンはデモ1では出力、デモ2では入力です。起動時には[ローダー](https://github.com/doraneko94/xous-core/blob/3fb952f0f81d83ed8dd44f57a6a68ec42f298578/apps-dabao/dabao-console/src/cmds/bio.rs)が保存済みのBIOを復元します。
 
-### 1．デモ用のコンソールを入れる
+### 1．Windowsでデモ用コンソールをビルドして書き込む
 
 1. 元のアプリを復元するためのUF2をPCに保存し、loaderとkernelの版、元のBIOバイナリ、ピン割り当て、Quantum周波数を控えます。手順中のソースのバックアップとは別に用意してください。
-2. Windowsで [Xousのビルド環境](https://github.com/doraneko94/xous-core/blob/3fb952f0f81d83ed8dd44f57a6a68ec42f298578/README-baochip.md) を準備します。**[デモ1の手順](examples/counter_capture_8bit/dabao-console/README.md) または [デモ2の手順](examples/serial_pdm_8bit/dabao-console/README.md)** の「Windowsでビルドする」をPowerShellで実行します。デモごとに異なる2ファイルをXousの作業コピーに入れ、`cargo xtask dabao dabao-console` で `apps.uf2` を作ります。
+2. [Xousの説明](https://github.com/doraneko94/xous-core/blob/3fb952f0f81d83ed8dd44f57a6a68ec42f298578/README-baochip.md) で、現在のloaderとkernelが今回のアプリに対応していることを確認します。**[デモ1の手順](examples/counter_capture_8bit/dabao-console/README.md) または [デモ2の手順](examples/serial_pdm_8bit/dabao-console/README.md)** の「Windowsでビルドする」をPowerShellで実行します。デモごとに異なる2ファイルをXousの作業コピーに入れ、`cargo xtask dabao dabao-console` で `apps.uf2` を作ります。
 3. 同じ手順の「書き込み、操作、復元」の1～2を実行します。PROGを押しながらUSB接続し、`BAOCHIP` にUF2をコピーします。転送後に安全に取り外し、PROGで再起動します。通常起動でUSBシリアルが現れたら、このページに戻ります。
 
-### 2．BIOプログラムを転送する
+<a id="bio-loader"></a>
+
+### 2．Windowsでbio-loaderを準備してCOMポートを調べる
 
 どちらのデモでも、[bio-loaderの修正版](https://github.com/doraneko94/bio-loader/tree/d8ab3c70cd82f07390c69fab6192cf5c5fc69a35)をPCにインストールします。pipxでのインストール後に起動できない不具合と、Dabaoから複数行の応答が一度に届くと一部が表示されない不具合を修正した版です。
 
-DabaoのCOMポートを認識しているWindows環境で、Git、Python 3.9以上、pipxを用意します。PowerShellで**次のどちらか一方**を実行してください。
+DabaoのCOMポートを認識しているWindowsで、[Git、Python、pipx](docs/SETUP.md#windows)を用意します。PowerShellで**次のどちらか一方**を実行してください。
 
 **新規インストール**
 
@@ -121,7 +140,7 @@ bio-loader --help
 
 `bio-loader --help` で使い方が表示され、オプションに `--port` と `--console` があれば、起動確認は完了です。
 
-他のシリアル端末を閉じます。接続前後の一覧を比べ、`COM7` をDabaoのポートに置き換えてください。
+**WindowsのPowerShell**　他のシリアル端末を閉じます。接続前後の一覧を比べ、`COM7` をDabaoのポートに置き換えてください。
 
 ```powershell
 [IO.Ports.SerialPort]::GetPortNames()
@@ -140,7 +159,7 @@ $Port = 'COM7'
 
 [プログラム](examples/counter_capture_8bit/program.S)はCOUNTの立ち下がりで1を加え、CAPTUREの立ち上がりでその時点の値を保存します。LEDが示すのは保存した値です。RESETがHighになると計数値と保存値の両方が0になります。
 
-**転送（PowerShell）**　[準備手順](#dabao)に沿ってカウンタ用のコンソールを書き込んでから実行します。
+**転送（WindowsのPowerShell）**　[準備手順](#dabao)に沿ってカウンタ用のコンソールを書き込んでから実行します。
 
 ```powershell
 bio-loader --port $Port --code examples/counter_capture_8bit/program.bin --quantum 50KHz --pads 'PB1,PB2,PB3,PC0,PC1,PC2,PC3,PC7,PC8,PC10,PC11'
@@ -158,7 +177,13 @@ bio-loader --port $Port --code examples/counter_capture_8bit/program.bin --quant
 |---|---:|---:|---:|---:|---:|---:|---:|---:|
 | 出力ピン | 4 | 5 | 7 | 9 | 10 | 11 | 12 | 14 |
 
-**操作**　USBをつなぎ直し、ポート番号が変わった場合は `$Port` を更新します。PowerShellで `bio-loader --port $Port --console` を実行します。`Console ready` が出たら、次のコマンドを**1行ずつコンソールに**入力します。
+**WindowsのPowerShell**　USBをつなぎ直し、ポート番号が変わった場合は `$Port` を更新します。
+
+```powershell
+bio-loader --port $Port --console
+```
+
+**Dabaoのコンソール**　`Console ready` が表示されたら、同じ画面で下表の `test` コマンドを1行ずつ入力します。
 
 | コマンド | 内部の計数値 | LED表示（16進数） | 点灯するLED |
 |---|---:|---|---|
@@ -181,7 +206,7 @@ bio-loader --port $Port --code examples/counter_capture_8bit/program.bin --quant
 
 [プログラム](examples/serial_pdm_8bit/program.S)は8ビットの設定値を上位ビットから順に受け取り、LATCHの立ち上がりで確定します。TICKが立ち上がるたびに、前回の計算で残った下位8ビットに設定値を加えます。和が256以上なら出力をHighにし、下位8ビットを次回に引き継ぎます。
 
-**転送（PowerShell）**　[準備手順](#dabao)に沿ってシリアルPDM用のコンソールを書き込んでから実行します。デモ1のジャンパとLEDはすべて外してください。
+**転送（WindowsのPowerShell）**　[準備手順](#dabao)に沿ってシリアルPDM用のコンソールを書き込んでから実行します。デモ1のジャンパとLEDはすべて外してください。
 
 ```powershell
 bio-loader --port $Port --code examples/serial_pdm_8bit/program.bin --quantum 50KHz --pads 'PB1,PB2,PB3,PB11,PB12,PC0'
@@ -197,7 +222,13 @@ bio-loader --port $Port --code examples/serial_pdm_8bit/program.bin --quantum 50
 | 5 (PC10) | RESET_n（Lowでリセット） | 27 (PB11) |
 | 4 (PC11) | TICK | 26 (PB12) |
 
-**操作**　USBをつなぎ直し、必要なら `$Port` を更新します。PowerShellで `bio-loader --port $Port --console` を実行します。`Console ready` が出たら次の4行を順に入力します。設定値の転送とリセットの両方を済ませるまで `start` は受け付けられません。
+**WindowsのPowerShell**　USBをつなぎ直し、必要なら `$Port` を更新します。
+
+```powershell
+bio-loader --port $Port --console
+```
+
+**Dabaoのコンソール**　`Console ready` が表示されたら、同じ画面で次の4行を順に入力します。設定値の転送とリセットの両方を済ませるまで `start` は受け付けられません。
 
 ```text
 test serialpdm init
@@ -218,7 +249,7 @@ test serialpdm start
 
 **測定の要点**　4番のTICKと14番のPDM_OUTを同時に観測します。設定変更後、TICKが再開してから連続する256回の立ち上がりについて、出力が落ち着いた時点のHighを数えます。`128` ならHighとLowが交互に現れます。1 kHzは目標値です。設定値の転送中はTICKが一時停止し、OSの処理でも間隔が変わります。
 
-**終了**　設定値を0にして少なくとも1回TICKが入ってから、以下を実行します。`stop` は直前の出力を保持します。点灯したままなら `close` の前に `test serialpdm reset` で消灯できます。リセット後も設定値は残ります。
+**Dabaoのコンソールで終了する**　設定値を0にして少なくとも1回TICKが入ってから、以下を実行します。`stop` は直前の出力を保持します。点灯したままなら `close` の前に `test serialpdm reset` で消灯できます。リセット後も設定値は残ります。
 
 ```text
 test serialpdm stop
@@ -246,7 +277,7 @@ test serialpdm close
 
 ## FPGAや市販ICと比較する
 
-Dabaoで確認した操作を繰り返し、同じ入力に対する各回路の出力を比べます。追加する回路は1種類ずつでも構いません。
+**WindowsとDabao**　同梱のFPGA用ファイルや市販ICの配線表を使う場合は、WSLでの再生成は不要です。Dabaoのコンソールで同じ操作を繰り返し、各回路の出力を比べます。比較する回路は1種類ずつ追加できます。
 
 電源を切って配線します。Dabaoのホスト出力をBIOと追加回路の入力に分岐し、GNDを共通にします。基板は個別に給電し、電源端子同士や出力同士は接続しません。未給電の回路に信号を入れないでください。
 
@@ -259,23 +290,25 @@ Dabaoで確認した操作を繰り返し、同じ入力に対する各回路の
 | カウンタ | COUNT 35 → J1-6、CAPTURE 2 → J1-8、RESET 27 → J1-7 | LED0～7がD0～7に対応 |
 | PDM | DATA 35 → J1-6、SHIFT_CLK 2 → J1-8、LATCH 34 → J1-7、RESET_n 5 → J1-10、TICK 4 → J1-9 | LED0がPDM_OUT |
 
-信号ジャンパを開放してFTDI側のUSBを接続します。[openFPGALoader](https://trabucayre.github.io/openFPGALoader/guide/install.html) で `openFPGALoader -b ulx3s --detect` を実行し、対象を確認します。USBにアクセスできる環境から、選んだデモのコマンドだけを実行します。
+**WindowsのPowerShell**　[Windows版openFPGALoader](docs/SETUP.md#programmer)を用意します。信号ジャンパを外したままFTDI側のUSBを接続し、`openFPGALoader -b ulx3s --detect` で対象を確認します。Windows側のリポジトリ直下で、選んだデモのコマンドだけを実行します。
 
 カウンタ用の書き込みコマンドです。
 
-```sh
+```powershell
 openFPGALoader -b ulx3s -m examples/counter_capture_8bit/fpga/top.bit
 ```
 
 PDMを試す場合はこちらを使います。
 
-```sh
+```powershell
 openFPGALoader -b ulx3s -m examples/serial_pdm_8bit/fpga/top.bit
 ```
 
-`-m` は揮発性のSRAMに書き込みます。電源を切ると再書き込みが必要です。両基板に給電し、ホストが信号を出す前に用意したジャンパを閉じます。Dabaoのコンソールを開き、選んだデモの `init` からやり直し、オンボードLEDをDabao側の表示と比べます。
+`-m` は揮発性のSRAMに書き込みます。電源を切ると再書き込みが必要です。両基板に給電し、ホストが信号を出す前に用意したジャンパを閉じます。WindowsのPowerShellで `bio-loader --port $Port --console` を実行し、選んだデモの `init` からやり直し、オンボードLEDをDabao側の表示と比べます。
 
 ### 市販IC
+
+市販ICへの書き込みは不要です。電源を切った状態で配線し、給電後に**Dabaoのコンソール**で各デモの操作を繰り返します。
 
 | デモ | 配線表で使用する部品 | 信号の条件 |
 |---|---|---|
@@ -290,12 +323,17 @@ BIOとFPGAは一定間隔で入力を読み、市販ICは端子の変化に直�
 
 ## ソースから再現する
 
-同梱ファイルを使う場合はここまでで実機試験ができます。プログラムや回路の変更を試す場合は、以下を上から順に必要な段階まで実行します。LinuxまたはWSLの同じBashを使い、エラーが出たらその段階で止めます。
+同梱ファイルで実機を試す場合は、この節を省略できます。ソースから作り直す場合は、[工程別の追加ツール](docs/SETUP.md#tools)を準備し、WSLのリポジトリ直下で作業します。
+
+- **手順1だけ**なら、通常のUbuntu WSLでシミュレーションや再アセンブルができます。
+- **手順2以降**は `bio2rtl build` を使うため、手順1からISHI会のWSLを推奨します。手順2の後は、FPGAなら手順3、Xschemなら手順4に進みます。回路図を開くだけなら手順3は不要です。
+
+各手順で `$OUT` などの変数を引き継ぎます。**同じWSLのBashを開いたまま**進め、エラーが出たらその段階で止めます。
 
 <details>
-<summary>1．デモを選び、同梱の機械語を公式シミュレータで確認する</summary>
+<summary>1．WSLで同梱の機械語を公式シミュレータにかける</summary>
 
-[PCで部品の候補を調べる](#demo-bio2spec)の手順でbio2rtlをビルドし、Python 3.10以上、Verilator、C++コンパイラ、GNU Makeを用意します。初回だけ [bio-sim](https://github.com/baochip/bio-sim) を取得してビルドします。
+**WSLのBash**　[部品選定の手順](#demo-bio2spec)の冒頭2行を実行し、[シミュレーション用のツール](docs/SETUP.md#tools)を用意します。初回だけ [bio-sim](https://github.com/baochip/bio-sim) を取得してビルドします。
 
 ```bash
 git clone https://github.com/baochip/bio-sim.git build/practical-bio-sim
@@ -336,7 +374,7 @@ python3 examples/simulate_demo.py "$INPUT/program.bin" "$D/$VECTORS" \
 
 `settled DATA/OE observations matched` の直前の件数を確認します。カウンタは574件、PDMは286件です。出力値（DATA）と出力の有効・無効（OE）を照合しています。ログは `$OUT/apb/official.log` にあります。
 
-**アセンブリから作り直す場合**は、RV32I対応のGNU binutils（Ubuntuの `binutils-riscv64-linux-gnu`）を追加し、次を実行します。
+**WSLでアセンブリから作り直す場合**は、RV32I対応のGNU binutils（Ubuntuの `binutils-riscv64-linux-gnu`）を追加し、次を実行します。
 
 ```bash
 INPUT="$OUT/assembly"
@@ -346,19 +384,21 @@ cmp "$D/program.bin" "$INPUT/program.bin"
 
 未変更のデモなら `linked_errors` は空で、`cmp` は何も表示せず終了します。上の `check` と `simulate_demo.py` を再実行すると、新しい `program.dis` と `program.bin` を使えます。プログラムを変更した場合は、期待値と端子割り当ても再確認します。
 
+**再生成した機械語をDabaoで試す場合**　`cmp` で同梱版との一致を確認してから、WSLのBashで `(cd "$INPUT" && explorer.exe .)` を実行します。`program.bin` をWindows側のリポジトリ直下に `demo-program.bin` としてコピーします。**WindowsのPowerShell** で[デモ1](#demo-1-counter-with-capture-register)または[デモ2](#demo-2-serial-input-pulse-density-modulator)の転送コマンドの `--code` の引数だけを `.\demo-program.bin` に差し替えます。
+
 </details>
 
 <details>
-<summary>2．IC配線を照合し、TR-1umの回路と時間条件を検証したRTLを生成する</summary>
+<summary>2．WSLでIC配線を照合し、TR-1umの回路と時間条件を検証したRTLを生成する</summary>
 
-手順1の変数を使います。配線表の照合では `3 packages matched` または `5 packages matched` を確認します。
+**WSLのBash（ISHI会の環境を推奨）**　手順1の変数を使います。配線表の照合では `3 packages matched` または `5 packages matched` を確認します。
 
 ```bash
 "$BIO2RTL" spec "$INPUT/program.dis" -o "$OUT/spec"
 python3 examples/performance/wiring.py "$OUT/spec/report.json" "$D/wiring.md" --check
 ```
 
-SATとABCを使えるYosysを用意します。`build` はTR-1umの回路を生成します。次の検証ツールが公式BIOの動作と照合するためのデータを作り、`deploy` がそのデータを使って入力を読む時刻と出力を更新する時刻を検査します。
+[SATとABCを使えるYosys](docs/SETUP.md#tools)を用意します。`bio2rtl build` はTR-1umの回路を生成します。次の検証ツールが公式BIOの動作と照合するためのデータを作り、`deploy` がそのデータを使って入力を読む時刻と出力を更新する時刻を検査します。
 
 ```bash
 cargo build --locked --release --bin bio2rtl --example prove-counter-projection \
@@ -377,9 +417,9 @@ bash tests/timing/prepare_snapped.sh "$INPUT/program.dis" "$OUT/mapped" "$Q" \
 </details>
 
 <details>
-<summary>3．ULX3S用のビットストリームを作る</summary>
+<summary>3．WSLでULX3S用のビットストリームを作る</summary>
 
-手順2に加え、nextpnr-ecp5とProject Trellisのecppackを使います。カウンタのボード用回路は入力の同期と分周を担当します。**カウンタの場合だけ**次の2行を実行し、この回路に接続するコアを作ります。
+**手順2と同じWSLのBash**　手順2に加え、[nextpnr-ecp5とProject Trellisのecppack](docs/SETUP.md#tools)を使います。カウンタのボード用回路は入力の同期と分周を担当します。**カウンタの場合だけ**次の2行を実行し、この回路に接続するコアを作ります。
 
 ```bash
 "$BIO2RTL" deploy "$INPUT/program.dis" -c "$D/fpga/project.toml" -o "$OUT/sample"
@@ -404,16 +444,22 @@ cp "$CORE" "$D/fpga/top.sv" "$D/fpga/pins.lpf" "$OUT/fpga/"
 sha256sum "$OUT/fpga/top.bit" "$D/fpga/top.bit"
 ```
 
-`route.json` に使用資源と配置配線後の推定最高周波数が記録されます。生成した回路を試すときは、[書き込み手順](#demo-fpga)のファイルを `$OUT/fpga/top.bit` に替えます。使用したツールの版とハッシュを記録してください。
+`route.json` に使用資源と配置配線後の推定最高周波数が記録されます。使用したツールの版とハッシュを記録してください。
+
+**生成したファイルを実機で試す場合**　WSLのBashで `(cd "$OUT/fpga" && explorer.exe .)` を実行します。開いたフォルダの `top.bit` をWindows側のリポジトリ直下に `demo-top.bit` という名前でコピーします。[ULX3Sの接続と検出](#demo-fpga)を済ませ、**WindowsのPowerShell** で同梱版の書き込みコマンドの代わりに次を実行します。
+
+```powershell
+openFPGALoader -b ulx3s -m .\demo-top.bit
+```
 
 </details>
 
 <a id="demo-asic"></a>
 
 <details>
-<summary>4．TR-1umの回路図をXschemで開き、配線を照合する</summary>
+<summary>4．ISHI会のWSLでTR-1umの回路図をXschemで開き、配線を照合する</summary>
 
-手順2まで実行し、[XschemとTR-1umのPDK](docs/SETUP.md) を用意します。既存のPDKを使う場合は `PDK_ROOT` にその場所を指定します。新たに取得する場合は次を実行します。
+**手順2と同じWSLのBash**　[XschemとTR-1umのPDK](docs/SETUP.md#pdk)を確認します。既存のPDKが使える場合は次の取得コマンドを省略します。PDKを新たに取得する場合は、以下を実行します。
 
 ```bash
 git clone https://github.com/OpenSUSI/TR-1um.git build/practical-pdk
@@ -421,7 +467,7 @@ git -C build/practical-pdk checkout --detach 44dc1c55c6d68d167c505721643c7a3a7e4
 export PDK_ROOT="$PWD/build/practical-pdk"
 ```
 
-Xschemが回路図から書き出すSPICEと、bio2rtlが生成したSPICEを比較し、回路図を開きます。
+**WSLのBashで続行**　Xschemが回路図から書き出すSPICEと、bio2rtlが生成したSPICEを比較し、回路図を開きます。
 
 ```bash
 bash examples/prepare_demo_xschem.sh "$OUT/mapped/xschem"
@@ -453,6 +499,8 @@ L1は機械語からの回路生成、L2は内部状態の更新、L3は初期�
 通常のDabao用ローダーと同じくGPIOを直接読む条件は、別途シミュレータで確認しました。PDMは全256設定で各256回、合計65,536回の出力も照合済みです。短いパルスの取りこぼし、実機の遅延、ジッタは実測が必要です。[試験条件](docs/practical/README.md) · [使用した版とハッシュ](docs/practical/verification.json) · [31本のBIOプログラムの検証結果](docs/qualification/README.md)
 
 ## 自分のBIOプログラムを使う
+
+**WSLのBash**　[CLIをインストール](docs/SETUP.md#install-cli)しておくと、自分の作業フォルダから `bio2rtl` を呼び出せます。`spec`、`check`、通常の `deploy` はUbuntu WSLで実行できます。`bio2rtl build` を使う場合は、[ISHI会のWSL](docs/SETUP.md#ishi)を推奨します。
 
 自作のBIOプログラムを逆アセンブルし、機械語と命令が並ぶ `.dis` ファイルを `spec` に渡します。回路を生成する場合は [プロジェクト設定](docs/TOML.md) でGPIO、クロック、比較する動作の範囲を指定します。未解析の処理はレポートの **Unresolved behavior** で確認できます。
 

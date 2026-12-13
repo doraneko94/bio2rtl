@@ -1,5 +1,7 @@
 # 直列入力型8ビットPDM
 
+[実行環境の選び方](../../README_ja.md#environment) · [Windowsで実機を試す](../../README_ja.md#dabao) · [WSLで回路を再生成する](../../README_ja.md#rebuild)
+
 受信中に設定値を変えず、LATCH後も累積誤差を引き継ぎます。各TICK立上りで、旧誤差と確定済みLEVELの和から下位8ビットを帰還し、桁上がりをPDM_OUTに保持します。RESET_nがLowの間は誤差と出力をクリアします。BIOで同じサンプルに複数の立上りがある場合、TICKは旧LEVEL、LATCHは旧受信値、SHIFTは現在のDATAを使用します。DIP間で比較する際は各エッジを離します。[BIO](program.S) · [別実装](alternative.S) · [独立参照と刺激](reference.py) · [工程別の実行コマンド](../../README_ja.md#demo-2-serial-input-pulse-density-modulator)
 
 ## 入力の接続と初期化
@@ -17,11 +19,9 @@
 
 PC11にはSDCLKとQSPIの経路があります。確認したピン表・Xous HALにはこの配線に使えるPWM出力、またはサブミリ秒周期でGPIOを駆動できるコールバックの裏付けがありません。ホスト5パッドを一括予約する独立ワーカースレッドでTICKを生成します。PC13のUSB制御は使いません。SD・QSPIや他のプログラムが使用中なら予約エラーを確認してください。[Xous置換ファイル、ビルド・復元](dabao-console/README.md)
 
-リポジトリのルートからBIOを読み込み、開いたコンソールでホストGPIOを操作します。
+**WindowsのPowerShell**　[Windows側の準備](../../docs/SETUP.md#windows)を済ませ、[PDM用のコンソール](dabao-console/README.md)をビルドしてDabaoに書き込みます。[bio-loaderを導入してCOMポートを確認](../../README_ja.md#bio-loader)し、[PDMの転送・配線・接続手順](../../README_ja.md#demo-2-serial-input-pulse-density-modulator)に従います。同梱の `program.bin` を使う場合はWSLでの再生成は不要です。
 
-```bash
-bio-loader --port /dev/ttyACM0 --code build/walkthrough-serial_pdm_8bit/assembly/program.bin --quantum 50KHz --pads PB1,PB2,PB3,PB11,PB12,PC0 --console
-```
+**Dabaoのコンソール**　`Console ready` が表示されたら、以下を1行ずつ入力します。
 
 ```text
 test serialpdm init

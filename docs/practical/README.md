@@ -1,6 +1,8 @@
 # 実機試験前の検証記録
 
-[英語の5工程](../../README.md#demo-1-counter-with-capture-register)・[日本語の5工程](../../README_ja.md#demo-1-counter-with-capture-register)は、それぞれのソースから作った機械語をDabao、FPGA、専門IC、ASICへ渡す手順です。[検証値・使用リビジョン・成果物ハッシュ](verification.json)
+**デモを実行する方へ**　[日本語README](../../README_ja.md#environment) · [English README](../../README.md#environment) · [WindowsとWSLの環境構築](../SETUP.md)
+
+このページでは開発時の試験条件と再現方法を説明します。[検証値・使用リビジョン・成果物ハッシュ](verification.json)
 
 ## 修正と反例
 
@@ -35,7 +37,7 @@ FPGAの再現に使ったツールはYosys 0.71（b4c586fd3、YoWASP）、nextpn
 
 ## 検証を再実行する
 
-リポジトリのルートから、READMEのセットアップで構築した `BIO2RTL` と `BIO_SIM` を使用します。以下の端子比較にはIcarus Verilogを使用します。出力先は新規のディレクトリを指定してください。
+**WSLのBash（通常のUbuntuで可）**　[READMEの再現手順1](../../README_ja.md#rebuild)で `BIO2RTL` と `BIO_SIM` を設定し、同じ端末でリポジトリ直下から実行します。[再アセンブルとシミュレーションに使うツール](../SETUP.md#tools)に加え、端子比較用のIcarus Verilog（Ubuntuでは `sudo apt install -y iverilog`）を用意します。出力先は新規のディレクトリを指定してください。
 
 ```bash
 cargo fmt --all -- --check
@@ -61,9 +63,11 @@ done
 
 ## bio-loader 50 kHz
 
-実機手順で使用する公式bio-loader 0.1.0（`a827a3c9`）の指定範囲は25,000～700,000,000 Hzです。両デモの機械語とパッド指定でCLIを実行し、20 kHzでの終了コード2と、50 kHzでの `bio clk 50000` の送信を確認しました。50 kHzでは疑似端末でパッド設定、両機械語の転送内容、対話モードへの移行まで検査しました。Dabaoでの実測はNOT_TESTEDです。[公式CLIの検査](https://github.com/baochip/bio-loader/blob/a827a3c944c44c1b507e4eab55c76fc67871a8ca/bio-loader/bio_loader.py#L617-L626)
+**実機ではWindowsのPowerShellで[修正版bio-loader](../../README_ja.md#bio-loader)を使います。** 以下は周波数指定の検証記録です。旧版には[対話時に応答の一部が表示されない問題](preflight.md)があります。
 
-公式bio-sim（`7e9c9615`）のAPBモデルでライブGPIOを使用します。下記はリポジトリのルートで実行します。`BIO_SIM`はルートREADMEでビルドした公式シミュレータのディレクトリです。カウンタのCSVから最後のCAPTUREとRESETの間にある追加のCOUNTだけを除くと、コンソールの操作列をそのまま再生できます。
+この試験に使用した公式bio-loader 0.1.0（`a827a3c9`）の指定範囲は25,000～700,000,000 Hzです。両デモの機械語とパッド指定でCLIを実行し、20 kHzでの終了コード2と、50 kHzでの `bio clk 50000` の送信を確認しました。50 kHzでは疑似端末でパッド設定、両機械語の転送内容、対話モードへの移行まで検査しました。Dabaoでの実測はNOT_TESTEDです。[公式CLIの検査](https://github.com/baochip/bio-loader/blob/a827a3c944c44c1b507e4eab55c76fc67871a8ca/bio-loader/bio_loader.py#L617-L626)
+
+**WSLのBash（通常のUbuntuで可）**　公式bio-sim（`7e9c9615`）のAPBモデルでライブGPIOを使用します。下記はリポジトリのルートで実行します。`BIO_SIM`はルートREADMEでビルドした公式シミュレータのディレクトリです。カウンタのCSVから最後のCAPTUREとRESETの間にある追加のCOUNTだけを除くと、コンソールの操作列をそのまま再生できます。
 
 ```bash
 OUT=build/loader-50k

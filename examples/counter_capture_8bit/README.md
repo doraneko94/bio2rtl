@@ -1,5 +1,7 @@
 # counter_capture_8bit — 同じBIOをDabao、ULX3S、3個のICで動かす
 
+[実行環境の選び方](../../README_ja.md#environment) · [Windowsで実機を試す](../../README_ja.md#dabao) · [WSLで回路を再生成する](../../README_ja.md#rebuild)
+
 COUNTを6回動かしてもLEDは消えたままです。CAPTUREを1回入れるとD1・D2が点灯します。さらに3回数えても表示は変わらず、次のCAPTUREでD0・D3に切り替わります。Dabaoホストの3出力が全ターゲットの共通の刺激源です。
 
 [機能回路図](report/architecture.svg) · [選定レポート HTML](report/report.html) · [JSON・番号付き配線](report/report.json) · [ULX3S 85K用ビットストリーム](fpga/top.bit) · [試験結果](verification.json)
@@ -8,19 +10,20 @@ COUNTを6回動かしてもLEDは消えたままです。CAPTUREを1回入れる
 
 [プログラム](program.S)はQuantum待機の後に3入力を一度に読みます。RESETがHighのサンプルでは計数値と保存値をともに0にし、COUNTとCAPTUREの履歴をその時の入力レベルに更新します。RESETがLowなら、COUNTの立下りで8ビット加算し、CAPTUREの立上りで計数値を保存します。両方が同じサンプルに入った場合は加算後の値を保存します。出力は保存値の8ビットです。初期履歴はCOUNT=1、CAPTURE=0、初期計数値・保存値は0です。ハードウェアの電源投入後には必ずRESETを1回入れてください。
 
-リポジトリ直下で以下を実行します。通常の選定とRTL生成には同じ[160バイトの機械語](program.bin)の[逆アセンブル](program.dis)を使います。
+**WSLのBash（通常のUbuntuで可）**　[RustとCargo](../../docs/SETUP.md#rust)を用意し、WSLのリポジトリ直下で実行します。通常の選定とRTL生成には同じ[160バイトの機械語](program.bin)の[逆アセンブル結果](program.dis)を使います。部品選定だけなら `spec` の行までで終了です。最後の1行は[FPGA合成ツール](../../docs/SETUP.md#tools)を使ってビットストリームを作ります。
 
-```sh
+```bash
 cargo build --release --locked --bin bio2rtl
-export BIO2RTL="$PWD/target/release/bio2rtl"
+export BIO2RTL="${CARGO_TARGET_DIR:-target}/release/bio2rtl"
+export BIO2RTL="$(realpath "$BIO2RTL")"
 D=examples/counter_capture_8bit
 "$BIO2RTL" spec "$D/program.dis" -o build/counter-demo/report
 "$D/fpga/build.sh" build/counter-demo/ulx3s
 ```
 
-1行目のビルド後、通常の選定はオフラインで実行できます。FPGAの再ビルドにはYosys、nextpnr-ecp5、Project TrellisのecppackをPATHに置きます。公式のエラッタ検査を含め、機械語から作り直す場合は次を実行します。Python、RV32I対応GNU binutils、公式bio-simを使用します。検査結果は[errata.json](errata.json)にあります。
+**同じWSLのBashで、機械語も作り直す場合だけ**　[PythonとRV32I対応GNU binutils](../../docs/SETUP.md#tools)、公式bio-simを使います。次の処理ではデモの `program.dis`、`program.bin` と [errata.json](errata.json) が更新されます。元のファイルを残す場合は、[別の出力先を使う手順](../../README_ja.md#rebuild)に従ってください。
 
-```sh
+```bash
 git clone https://github.com/baochip/bio-sim.git build/bio-sim
 git -C build/bio-sim checkout --detach 7e9c9615e1c900c7ddae1c4645a87078b217abc3
 export BIO_SIM="$PWD/build/bio-sim"
@@ -77,9 +80,9 @@ DabaoをUSBコネクタが上の表側から見て、公式ピンアウトの物
 
 対象はULX3S v3.0.8/v3.1.8のECP5-85K、CABGA381です。J1の1番は角パッドです。J1-4をDabao 33番と共通GNDにします。3入力は上表のJ1へ接続します。RESETは独立した外部入力です。D0～D7はオンボードLEDで、FPGA端子は順にB2、C2、C1、D2、D1、E2、E1、H3です。[ピン制約](fpga/pins.lpf)
 
-FTDI側USBに接続して、揮発性のSRAMに書き込みます。
+**WindowsのPowerShell**　[openFPGALoader](../../docs/SETUP.md#programmer)を用意し、Windowsのリポジトリ直下から同梱のビットストリームを揮発性のSRAMに書き込みます。信号ジャンパを外し、FTDI側USBに接続してください。
 
-```sh
+```powershell
 openFPGALoader -b ulx3s --detect
 openFPGALoader -b ulx3s -m examples/counter_capture_8bit/fpga/top.bit
 ```
@@ -88,11 +91,9 @@ openFPGALoader -b ulx3s -m examples/counter_capture_8bit/fpga/top.bit
 
 ## dabao-consoleの準備と操作
 
-[独立した置換用ソースとビルド・書込み・復元手順](dabao-console/README.md)を使います。通常のbio-loaderがBIOコア、Quantum、BIO側の11パッドを設定します。コンソールは別の3パッドで信号を発生させます。[BIO作成からASICまでの5工程](../../README_ja.md#demo-1-counter-with-capture-register)
+**WindowsのPowerShell**　[Windows側の準備](../../docs/SETUP.md#windows)を済ませ、[カウンタ用のコンソール](dabao-console/README.md)をビルドしてDabaoに書き込みます。[bio-loaderを導入してCOMポートを確認](../../README_ja.md#bio-loader)し、[カウンタの転送・配線・接続手順](../../README_ja.md#demo-1-counter-with-capture-register)に従います。同梱の `program.bin` を使う場合はWSLでの再生成は不要です。
 
-```bash
-bio-loader --port /dev/ttyACM0 --code build/walkthrough-counter_capture_8bit/assembly/program.bin --quantum 50KHz --pads PB1,PB2,PB3,PC0,PC1,PC2,PC3,PC7,PC8,PC10,PC11 --console
-```
+**Dabaoのコンソール**　`Console ready` が表示されたら、以下を1行ずつ入力します。
 
 ```text
 test counter init
@@ -115,7 +116,9 @@ RESET以降の期待値は00、00、06、06、09、00です。コマンドの応
 
 [共通試験列](sequence.csv)の行はCOUNT、CAPTURE、RESETと期待DATA（10進）です。全574行を未変更の公式APB BIOシミュレータ、生成RTLと実際のボードラッパー、選定JSONの番号付き端子を結線した[独立ICモデル](ic_models.sv)で再生しました。D0～D7がそれぞれ単独で点灯する8値を含みます。公式APBでは5.12 MHz/Q=256と350 MHz/Q=17500の両方で同じ全行を照合しました。高速化したデジタル試験では1行を200 µs保持します。専用ICモデルは理想論理です。FPGAの配置配線タイミング、機能のサンプル単位のSAT証明、3方式の有限入力列での一致、実機測定は個別の結果です。負例としてU2のD0とD1（3番と4番）を入れ替えると、最初のCAPTUREで期待06に対しIC側だけ05となり、試験が失敗しました。今回のDabao、ULX3S、専門IC実機はすべて **NOT_TESTED** です。
 
-```sh
+**WSLのBash**　「BIOの仕様と生成」で設定した `$D`、`$BIO2RTL` と `$BIO_SIM` を使います。ビットストリーム生成とbio-simの取得を済ませ、同じ端末で実行します。
+
+```bash
 # 上記のビルドに加え、Verilator・Icarus Verilog・Yosysを用意する
 make -C "$BIO_SIM" build
 python3 "$D/check.py" build/counter-demo/ulx3s "$BIO_SIM/build/bio_sim"

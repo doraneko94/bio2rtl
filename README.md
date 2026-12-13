@@ -1,6 +1,6 @@
 # bio2rtl
 
-[日本語](README_ja.md) · [Compare parts on a PC](#demo-bio2spec) · [Test the program on Dabao](#dabao) · [Compare hardware](#demo-fpga) · [Rebuild from source](#rebuild)
+[日本語](README_ja.md) · [Choose your environment](#environment) · [Compare parts on a PC](#demo-bio2spec) · [Test the program on Dabao](#dabao) · [Compare hardware](#demo-fpga) · [Rebuild from source](#rebuild)
 
 **Prototype an I/O function on Baochip, then use the same program to choose how to build it into a product.** bio2rtl generates dedicated logic and identifies off-the-shelf parts that could implement the function.
 
@@ -25,14 +25,30 @@ Start with the counter for a visual check of each step. One Dabao board generate
 
 > **Hardware status**  Both demos have simulation results and generated circuits. Tests on Dabao, ULX3S and discrete ICs are pending. The LED states and waveforms below are expected results. [Verification scope](#results)
 
+<a id="environment"></a>
+
+## Choose your environment
+
+On a Windows PC, start with the task you want to finish. The [setup guide](docs/SETUP_en.md) includes installation steps and checks for each environment.
+
+- **Windows alone** is enough to read the included reports in a browser and [test either demo on Dabao](#dabao). Use [Windows PowerShell](docs/SETUP_en.md#windows) to build and flash the console and upload the BIO program. You can also [compare against ULX3S](#demo-fpga) using the included `top.bit`.
+- **Standard Ubuntu on WSL** is sufficient to compare parts with `bio2rtl spec`, check settings with `check` and generate RTL with `deploy`. [Set up Ubuntu and Rust](docs/SETUP_en.md#ubuntu) and use Bash. Add [simulation and synthesis tools](docs/SETUP_en.md#tools) as needed.
+- **For `bio2rtl build`, we recommend ISHI-kai’s WSL image.** The [OpenSUSI-TR10 image](docs/SETUP_en.md#ishi) lets you open the resulting schematic (`.sch`) in Xschem in the same environment. It also supports the Ubuntu steps above, so you only need one WSL distribution. [Generate and open the counter schematic](docs/SETUP_en.md#pdk).
+
+**`cargo build` compiles the bio2rtl tool.** `bio2rtl build` generates a dedicated circuit from a BIO program. You can compile the tool on standard Ubuntu.
+
+<a id="get-files"></a>
+
 ## Get the files
 
-Use Bash on Linux or WSL for the analysis, or Windows PowerShell for the Dabao test. Run the following commands in the environment you plan to use. If you already have a checkout, run `git branch --show-current` in its root and check that the branch matches the one below.
+Run these commands in **Windows PowerShell for board work** or **WSL Bash for analysis and circuit generation**. If you plan to use both, keep one checkout in a Windows working folder and another under your WSL home directory (`cd ~`). If you already have a checkout, check the branch with `git branch --show-current`.
 
 ```sh
 git clone --single-branch --branch feat/bio2spec-resource-allocation https://github.com/doraneko94/bio2rtl.git
 cd bio2rtl
 ```
+
+Run subsequent commands from the `bio2rtl` directory in the indicated environment. On a native Linux PC, use Bash for the WSL steps.
 
 ## Choose how to try the demos
 
@@ -40,6 +56,7 @@ Each demo includes the same BIO program in two formats. **You can try either opt
 
 | Comparison | [Compare parts on a PC](#demo-bio2spec) | [Test the program on Dabao](#dabao) |
 |---|---|---|
+| Environment | WSL Bash (standard Ubuntu is sufficient) | Windows PowerShell → Dabao console |
 | Goal | Find ICs or microcontrollers that could implement the same function. | Run the original BIO program and check its outputs. |
 | Input | `program.dis` (disassembly) | `program.bin` (executable machine code) |
 | Steps | Build bio2rtl and run `bio2rtl spec` to generate a report. | Build and flash the demo console, upload the BIO program with `bio-loader`, then power down before wiring. |
@@ -52,7 +69,7 @@ Each demo includes the same BIO program in two formats. **You can try either opt
 
 ## Compare parts on a PC
 
-Run the commands below from the repository root to analyze both included programs. Use Linux or Ubuntu under WSL with [stable Rust and Cargo](https://rustup.rs/) and a host linker (Ubuntu’s `build-essential`). The executable includes the parts catalog and runs offline after the first build.
+**WSL Bash (standard Ubuntu is sufficient).** [Set up stable Rust, Cargo and a C linker](docs/SETUP_en.md#rust). The first two lines build the tool and set the path to its executable. The next two analyze the counter and PDM. The executable includes the parts catalog and runs offline after the first build.
 
 ```bash
 cargo build --release --locked --bin bio2rtl
@@ -61,7 +78,7 @@ BIO2RTL="${CARGO_TARGET_DIR:-target}/release/bio2rtl"
 "$BIO2RTL" spec examples/serial_pdm_8bit/program.dis -o build/pdm
 ```
 
-Open `build/counter/report.html` and `build/pdm/report.html`. In WSL, use `explorer.exe build` to find them. Each directory also contains the block diagram (`architecture.svg`) and the machine-readable results (`report.json`).
+**Windows browser.** Run `(cd build && explorer.exe .)` in WSL Bash. In File Explorer, open `report.html` in each of the `counter` and `pdm` folders. Each folder also contains the block diagram (`architecture.svg`) and machine-readable results (`report.json`).
 
 1. In **Functional architecture**, trace the counter output to its capture register or follow the feedback path from the PDM adder back to its input.
 2. In **Specialist IC candidates**, find `CONDITIONAL_WHOLE` in the **Coverage** column. That row covers the whole function under the stated conditions. Expect **3** packages for the counter and **5** for PDM. Rows marked `PARTIAL` implement only part of the function.
@@ -69,7 +86,7 @@ Open `build/counter/report.html` and `build/pdm/report.html`. In WSL, use `explo
 
 ### Generate FPGA logic from the same input (optional)
 
-Use the counter disassembly to generate register-transfer level (RTL) code. It describes what the circuit stores and when it updates its outputs. In the same Bash session, choose a new or empty output directory.
+**WSL Bash (same session).** Use `$BIO2RTL` and the counter disassembly to generate register-transfer level (RTL) code. It describes what the circuit stores and when it updates its outputs. Choose a new or empty output directory.
 
 ```bash
 "$BIO2RTL" deploy examples/counter_capture_8bit/program.dis \
@@ -82,7 +99,7 @@ Compare `build/counter-rtl/core.sv` with the [included RTL](examples/counter_cap
 
 ## Test the program on Dabao
 
-Use the included `program.bin` for your demo. You can skip the part analysis and FPGA logic generation. Run the following commands from the bio2rtl repository root in Windows PowerShell.
+**Windows PowerShell.** [Set up the Windows tools](docs/SETUP_en.md#windows) and open the repository root on Windows. Both demos use the included `program.bin`. You can skip WSL and the bio2rtl build.
 
 You need a Dabao, a USB data cable, jumper wires and low-current LEDs with one 2.2 kΩ resistor each. Demo 1 uses three jumpers and eight LEDs. Demo 2 uses five jumpers and one LED. A high-impedance probe can replace the LEDs.
 
@@ -93,17 +110,19 @@ You need a Dabao, a USB data cable, jumper wires and low-current LEDs with one 2
 
 **When changing demos, power down and disconnect all signal wiring before replacing both files.** For example, pin 27 changes from an output in demo 1 to an input in demo 2. The [loader](https://github.com/doraneko94/xous-core/blob/3fb952f0f81d83ed8dd44f57a6a68ec42f298578/apps-dabao/dabao-console/src/cmds/bio.rs) restores its saved BIO image on boot.
 
-### 1. Install the console for your demo
+### 1. Build and flash the demo console on Windows
 
 1. Save a copy of the original app UF2 for recovery. Record the loader and kernel versions, the original BIO binary, pad list and Quantum frequency. The source backup in the build instructions only covers the console source files.
-2. Prepare the [Xous build tools](https://github.com/doraneko94/xous-core/blob/3fb952f0f81d83ed8dd44f57a6a68ec42f298578/README-baochip.md) on Windows. Run the **first PowerShell block** in the [counter guide](examples/counter_capture_8bit/dabao-console/README.md) or the [PDM guide](examples/serial_pdm_8bit/dabao-console/README.md). It checks out Xous in a fresh directory, copies the two files for that demo and builds `apps.uf2` with `cargo xtask dabao dabao-console`.
+2. Check the [Xous instructions](https://github.com/doraneko94/xous-core/blob/3fb952f0f81d83ed8dd44f57a6a68ec42f298578/README-baochip.md) to confirm that the installed loader and kernel are compatible. Run the **first PowerShell block** in the [counter guide](examples/counter_capture_8bit/dabao-console/README.md) or the [PDM guide](examples/serial_pdm_8bit/dabao-console/README.md). It checks out Xous in a fresh directory, copies the two files for that demo and builds `apps.uf2` with `cargo xtask dabao dabao-console`.
 3. Hold PROG while connecting USB. When the `BAOCHIP` drive appears, run the **second PowerShell block** of that guide in the same session to copy the UF2. Wait for the transfer, safely eject the drive and reboot with PROG. Continue here once USB serial appears.
 
-### 2. Load the BIO program
+<a id="bio-loader"></a>
+
+### 2. Set up bio-loader and find the COM port on Windows
 
 For both demos, install [this patched version of bio-loader](https://github.com/doraneko94/bio-loader/tree/d8ab3c70cd82f07390c69fab6192cf5c5fc69a35). It fixes a startup error after pipx installation and keeps the console from dropping replies when multiple lines arrive in a single read.
 
-Use Windows PowerShell on the PC where Dabao appears as a COM port. You need Git, Python 3.9 or later, and pipx. **Run only one of the following blocks.**
+Use [Git, Python and pipx](docs/SETUP_en.md#windows) on the Windows PC where Dabao appears as a COM port. In PowerShell, **run only one of the following blocks.**
 
 **First installation**
 
@@ -121,7 +140,7 @@ bio-loader --help
 
 Check that `bio-loader --help` lists both `--port` and `--console` before continuing.
 
-Close any other serial terminal. Compare the list with and without the board connected. Replace `COM7` with the actual port.
+**Windows PowerShell.** Close any other serial terminal. Compare the list with and without the board connected. Replace `COM7` with the actual port.
 
 ```powershell
 [IO.Ports.SerialPort]::GetPortNames()
@@ -140,7 +159,7 @@ Continue with the upload and wiring instructions for [demo 1](#demo-1-counter-wi
 
 The [BIO program](examples/counter_capture_8bit/program.S) increments on each falling edge of COUNT and saves the current byte on a rising edge of CAPTURE. The LEDs display the saved byte. A high RESET clears both the count and the saved value.
 
-**Upload in PowerShell** after installing the [counter console](#dabao).
+**Upload in Windows PowerShell** after installing the [counter console](#dabao).
 
 ```powershell
 bio-loader --port $Port --code examples/counter_capture_8bit/program.bin --quantum 50KHz --pads 'PB1,PB2,PB3,PC0,PC1,PC2,PC3,PC7,PC8,PC10,PC11'
@@ -158,7 +177,13 @@ bio-loader --port $Port --code examples/counter_capture_8bit/program.bin --quant
 |---|---:|---:|---:|---:|---:|---:|---:|---:|
 | Output pin | 4 | 5 | 7 | 9 | 10 | 11 | 12 | 14 |
 
-**Run the test.** Reconnect USB and update `$Port` if it changed. Run `bio-loader --port $Port --console` in PowerShell. After `Console ready`, enter these commands **one at a time in the console**.
+**Windows PowerShell.** Reconnect USB and update `$Port` if it changed.
+
+```powershell
+bio-loader --port $Port --console
+```
+
+**Dabao console.** After `Console ready` appears, enter the `test` commands below one at a time in the same window.
 
 | Command | Internal count | Display (hex) | LEDs on |
 |---|---:|---|---|
@@ -181,7 +206,7 @@ bio-loader --port $Port --code examples/counter_capture_8bit/program.bin --quant
 
 The [BIO program](examples/serial_pdm_8bit/program.S) shifts in a byte most significant bit first. A rising LATCH edge commits the new level. Each rising TICK adds that level to the previous eight-bit remainder. A sum of 256 or more sets the output high. The low eight bits become the next remainder.
 
-**Upload in PowerShell** after installing the [PDM console](#dabao). Remove all jumpers and LEDs from demo 1 first.
+**Upload in Windows PowerShell** after installing the [PDM console](#dabao). Remove all jumpers and LEDs from demo 1 first.
 
 ```powershell
 bio-loader --port $Port --code examples/serial_pdm_8bit/program.bin --quantum 50KHz --pads 'PB1,PB2,PB3,PB11,PB12,PC0'
@@ -197,7 +222,13 @@ bio-loader --port $Port --code examples/serial_pdm_8bit/program.bin --quantum 50
 | 5 (PC10) | RESET_n (active low) | 27 (PB11) |
 | 4 (PC11) | TICK | 26 (PB12) |
 
-**Run the test.** Reconnect USB and update `$Port` if needed. Run `bio-loader --port $Port --console` in PowerShell. After `Console ready`, enter these four lines in order. The console requires both a level and a reset before it accepts `start`.
+**Windows PowerShell.** Reconnect USB and update `$Port` if it changed.
+
+```powershell
+bio-loader --port $Port --console
+```
+
+**Dabao console.** After `Console ready` appears, enter these four commands in order in the same window. The console requires both a level and a reset before it accepts `start`.
 
 ```text
 test serialpdm init
@@ -218,7 +249,7 @@ After `TICK enabled (1 kHz target)`, enter one command at a time. Leave a few se
 
 **Measure the density.** Probe TICK on pin 4 and PDM_OUT on pin 14 together. Once TICK resumes after a level change, sample the settled output after each of 256 consecutive rising edges. At `128` the output alternates high and low. The host targets 1 kHz, pauses TICK while shifting a new level and can stretch a period when the OS schedules other work.
 
-**Shut down.** After setting level 0, wait for at least one tick before stopping. `stop` holds the last output. If the LED remains on, use `test serialpdm reset` before `close`. Reset clears the remainder and output while retaining the level.
+**Stop the test in the Dabao console.** After setting level 0, wait for at least one tick before stopping. `stop` holds the last output. If the LED remains on, use `test serialpdm reset` before `close`. Reset clears the remainder and output while retaining the level.
 
 ```text
 test serialpdm stop
@@ -246,7 +277,7 @@ For recovery, power down and disconnect the test wiring. Use the [counter](examp
 
 ## Compare an FPGA or discrete ICs with Dabao
 
-Repeat the same console sequence and compare the outputs for the same input events. You can add either target independently.
+**Windows and Dabao.** Use the included FPGA image or IC wiring tables to skip the WSL build. Repeat the same commands in the Dabao console and compare the outputs. You can add either target independently.
 
 Prepare the wiring with power off. Branch each host output to the matching BIO and external inputs. Share ground, power boards separately, keep supply rails separate and give each output its own indicator. Drive signals only into powered devices.
 
@@ -259,23 +290,25 @@ Use an ECP5-85K board, revision v3.0.8 or v3.1.8. The square pad marks J1 pin 1.
 | Counter | COUNT 35 → J1-6, CAPTURE 2 → J1-8, RESET 27 → J1-7 | LEDs 0–7 correspond to D0–D7 |
 | PDM | DATA 35 → J1-6, SHIFT_CLK 2 → J1-8, LATCH 34 → J1-7, RESET_n 5 → J1-10, TICK 4 → J1-9 | LED0 shows PDM_OUT |
 
-Leave the signal jumpers open and connect the FTDI USB port. Run `openFPGALoader -b ulx3s --detect` with [openFPGALoader](https://trabucayre.github.io/openFPGALoader/guide/install.html) on the OS with USB access. Confirm the target and load only the image for your demo.
+**Windows PowerShell.** [Set up openFPGALoader for Windows](docs/SETUP_en.md#programmer). Leave the signal jumpers open and connect the FTDI USB port. Run `openFPGALoader -b ulx3s --detect` to confirm the target. From your Windows checkout, run only the command for your demo.
 
 For the counter, run the following command.
 
-```sh
+```powershell
 openFPGALoader -b ulx3s -m examples/counter_capture_8bit/fpga/top.bit
 ```
 
 For PDM, use the following command instead.
 
-```sh
+```powershell
 openFPGALoader -b ulx3s -m examples/serial_pdm_8bit/fpga/top.bit
 ```
 
-`-m` writes volatile SRAM. Reload after each power cycle. With both boards powered and the host stimulus still disabled, close the prepared jumpers. Reopen the Dabao console and repeat the sequence from `init` and compare the onboard LEDs with the Dabao outputs.
+`-m` writes volatile SRAM. Reload after each power cycle. With both boards powered and the host stimulus still disabled, close the prepared jumpers. Run `bio-loader --port $Port --console` in Windows PowerShell. Repeat the sequence from `init` in the Dabao console and compare the onboard LEDs with the Dabao outputs.
 
 ### Discrete ICs
+
+The ICs need no programming. Wire them with the power off. After powering up, repeat the demo commands in the **Dabao console**.
 
 | Demo | Parts used in the wiring table | Timing condition |
 |---|---|---|
@@ -290,12 +323,17 @@ BIO and the FPGA sample periodically. The discrete circuits react directly to pi
 
 ## Rebuild from source
 
-The included files are sufficient for the bench tests. To change the BIO or regenerate the hardware, follow the stages below as far as needed. Keep the same Linux or WSL Bash session and stop at the first error.
+Skip this section when testing the included files on hardware. For a rebuild, [add tools for the stages you need](docs/SETUP_en.md#tools) and start at the repository root in WSL.
+
+- **Stage 1 alone** works on standard Ubuntu WSL for simulation and reassembly.
+- **Stage 2 uses `bio2rtl build`.** If you plan to reach that stage, we recommend using the ISHI-kai distribution from stage 1. After stage 2, go to stage 3 for the FPGA or straight to stage 4 for Xschem.
+
+**Keep the same WSL Bash session open** so variables such as `$OUT` carry over between stages. Stop at the first error.
 
 <details>
-<summary>1. Choose a demo and check the included binary in the official simulator</summary>
+<summary>1. Check the included binary in the official simulator on WSL</summary>
 
-Start with the Rust build from [Compare parts on a PC](#demo-bio2spec). Add Python 3.10 or newer, Verilator, a C++ compiler and GNU Make. Fetch and build [bio-sim](https://github.com/baochip/bio-sim) once.
+**WSL Bash.** Run the first two lines of [Compare parts on a PC](#demo-bio2spec) and [prepare the simulation tools](docs/SETUP_en.md#tools). Fetch and build [bio-sim](https://github.com/baochip/bio-sim) once.
 
 ```bash
 git clone https://github.com/baochip/bio-sim.git build/practical-bio-sim
@@ -336,7 +374,7 @@ python3 examples/simulate_demo.py "$INPUT/program.bin" "$D/$VECTORS" \
 
 Look for `574 settled DATA/OE observations matched` for the counter or `286 settled DATA/OE observations matched` for PDM. These checks compare both output levels (DATA) and output enables (OE). See `$OUT/apb/official.log`.
 
-**To reassemble the program**, add GNU binutils with RV32I support (Ubuntu package `binutils-riscv64-linux-gnu`) and run the following commands.
+**To reassemble the program in WSL**, add GNU binutils with RV32I support (Ubuntu package `binutils-riscv64-linux-gnu`) and run the following commands.
 
 ```bash
 INPUT="$OUT/assembly"
@@ -346,19 +384,21 @@ cmp "$D/program.bin" "$INPUT/program.bin"
 
 For an unchanged program, `linked_errors` should be empty and `cmp` should exit silently. Repeat the `check` and `simulate_demo.py` commands above to use the new `program.dis` and `program.bin`. If you change the program, review the expected outputs and pin assignments.
 
+**To test the reassembled program on Dabao**, first confirm that `cmp` found no differences. In WSL Bash, run `(cd "$INPUT" && explorer.exe .)`. Copy `program.bin` to the Windows repository root as `demo-program.bin`. In **Windows PowerShell**, change only the argument to `--code` to `.\demo-program.bin` in the upload command for [demo 1](#demo-1-counter-with-capture-register) or [demo 2](#demo-2-serial-input-pulse-density-modulator).
+
 </details>
 
 <details>
-<summary>2. Check the IC wiring and generate a TR-1um circuit and timing-checked RTL</summary>
+<summary>2. Check the IC wiring and generate a TR-1um circuit and timing-checked RTL on WSL</summary>
 
-Keep the variables from stage 1. The wiring check should print `3 packages matched` or `5 packages matched`.
+**WSL Bash (ISHI-kai recommended).** Keep the variables from stage 1. The wiring check should print `3 packages matched` or `5 packages matched`.
 
 ```bash
 "$BIO2RTL" spec "$INPUT/program.dis" -o "$OUT/spec"
 python3 examples/performance/wiring.py "$OUT/spec/report.json" "$D/wiring.md" --check
 ```
 
-Use Yosys with SAT and ABC. The `build` command maps the design to TR-1um. The proof tools prepare evidence from the official BIO implementation. The `deploy` command uses this evidence to check when the circuit samples inputs and publishes outputs.
+Use [Yosys with SAT and ABC](docs/SETUP_en.md#tools). The `bio2rtl build` command maps the design to TR-1um. The proof tools prepare evidence from the official BIO implementation. The `deploy` command uses this evidence to check when the circuit samples inputs and publishes outputs.
 
 ```bash
 cargo build --locked --release --bin bio2rtl --example prove-counter-projection \
@@ -377,9 +417,9 @@ Inspect `$OUT/timed/core.sv` and the `levels` field in `$OUT/timed/report.json`.
 </details>
 
 <details>
-<summary>3. Build a ULX3S bitstream</summary>
+<summary>3. Build a ULX3S bitstream on WSL</summary>
 
-Continue from stage 2 with nextpnr-ecp5 and Project Trellis ecppack. The counter board wrapper handles input synchronization and clock division. **For the counter only**, generate the matching core.
+**WSL Bash (same session as stage 2).** Continue from stage 2 with [nextpnr-ecp5 and Project Trellis ecppack](docs/SETUP_en.md#tools). The counter board wrapper handles input synchronization and clock division. **For the counter only**, generate the matching core.
 
 ```bash
 "$BIO2RTL" deploy "$INPUT/program.dis" -c "$D/fpga/project.toml" -o "$OUT/sample"
@@ -404,16 +444,22 @@ cp "$CORE" "$D/fpga/top.sv" "$D/fpga/pins.lpf" "$OUT/fpga/"
 sha256sum "$OUT/fpga/top.bit" "$D/fpga/top.bit"
 ```
 
-Read resource use and the post-route clock estimate in `route.json`. To test the new build, substitute `$OUT/fpga/top.bit` in the [programming instructions](#demo-fpga). Record the tool versions and hashes.
+Read resource use and the post-route clock estimate in `route.json`. Record the tool versions and hashes.
+
+**To test the new bitstream**, run `(cd "$OUT/fpga" && explorer.exe .)` in WSL Bash. Copy `top.bit` from that folder to your Windows repository root as `demo-top.bit`. After [connecting and detecting ULX3S](#demo-fpga), run this command in **Windows PowerShell** in place of the command for the included image.
+
+```powershell
+openFPGALoader -b ulx3s -m .\demo-top.bit
+```
 
 </details>
 
 <a id="demo-asic"></a>
 
 <details>
-<summary>4. Open the TR-1um schematic in Xschem and check its connections</summary>
+<summary>4. Open the TR-1um schematic in Xschem on ISHI-kai WSL and check its connections</summary>
 
-Complete stage 2 and prepare [Xschem and the TR-1um PDK](docs/SETUP.md). Point `PDK_ROOT` at your installation or fetch the recorded revision below.
+**WSL Bash (same session as stage 2).** [Check Xschem and the TR-1um PDK](docs/SETUP_en.md#pdk). Skip the following download if you already have a working PDK. Otherwise fetch the pinned revision.
 
 ```bash
 git clone https://github.com/OpenSUSI/TR-1um.git build/practical-pdk
@@ -421,7 +467,7 @@ git -C build/practical-pdk checkout --detach 44dc1c55c6d68d167c505721643c7a3a7e4
 export PDK_ROOT="$PWD/build/practical-pdk"
 ```
 
-Compare the SPICE netlist exported by Xschem with the one produced by bio2rtl, then open the schematic.
+**Continue in WSL Bash.** Compare the SPICE netlist exported by Xschem with the one produced by bio2rtl, then open the schematic.
 
 ```bash
 bash examples/prepare_demo_xschem.sh "$OUT/mapped/xschem"
@@ -453,6 +499,8 @@ L1 covers mapping machine code to a circuit, L2 covers internal state updates an
 Separate simulations exercised live GPIO reads as used by the Dabao loader. The PDM test also compared 256 ticks at each of 256 settings, or 65,536 output bits. Short-pulse capture, physical delays and jitter require bench measurements. [Test conditions](docs/practical/README.md) · [Revisions and hashes](docs/practical/verification.json) · [Results for 31 BIO images](docs/qualification/README.md)
 
 ## Use your own BIO program
+
+**WSL Bash.** [Install the CLI](docs/SETUP_en.md#install-cli) to run `bio2rtl` from your own project directory. Standard Ubuntu on WSL is sufficient for `spec`, `check` and ordinary `deploy` runs. We recommend [ISHI-kai’s WSL image](docs/SETUP_en.md#ishi) for `bio2rtl build`.
 
 Give `spec` a `.dis` file containing the machine code for your linked program. For circuit generation, specify the pins, clock and required behavior in the [project configuration](docs/TOML.md). Check **Unresolved behavior** in the report for gaps in the analysis.
 
