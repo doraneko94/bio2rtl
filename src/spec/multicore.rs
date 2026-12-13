@@ -39,7 +39,7 @@ pub(super) fn read_commands(source: &str) -> Result<Value> {
     Ok(serde_json::from_slice(&bytes)?)
 }
 
-pub(super) fn analyze(args: Args) -> Result<String> {
+pub(super) fn analyze(args: Args, out: &Path) -> Result<String> {
     if args.bench_result.is_some() {
         return Err("Attach a bench record to its single-core machine listing".into());
     }
@@ -138,16 +138,19 @@ pub(super) fn analyze(args: Args) -> Result<String> {
         if encoded.bytes != bytes {
             return Err(format!("core {core}: listing does not match loaded bytes").into());
         }
-        let folder = args.out.join(format!("core-{core}"));
-        let (_, sub) = super::analyze(Args {
+        let folder = out.join(format!("core-{core}"));
+        let single = Args {
             emit_models: args.emit_models,
             cpu_paths: args.cpu_paths,
             pico_service: args.pico_service,
             port_packs: args.port_packs.clone(),
             bench_result: None,
             dis: listing,
-            out: folder.clone(),
-        })?;
+            out: None,
+            config: None,
+        };
+        let cfg = super::associated(&single)?;
+        let (_, sub) = super::analyze(single, &folder, cfg)?;
         let report: Value = serde_json::from_slice(&fs::read(folder.join("report.json"))?)?;
         let label = |id: &str| {
             if sub.features.contains_key(id) || id == "Quantum" {
@@ -253,7 +256,7 @@ pub(super) fn analyze(args: Args) -> Result<String> {
         json!({"configurations":[],"best_observed":[],"direct_comparisons":[],"search_nodes":0,
             "truncated":false,"scope":"Shared output needs an arbitration model before joint wiring can be proposed."})
     } else {
-        allocation::search(&graph, &Value::Null, model_dir.unwrap_or(&args.out))?
+        allocation::search(&graph, &Value::Null, model_dir.unwrap_or(out))?
     };
     for cfg in allocation["configurations"].as_array_mut().unwrap() {
         if matches!(
@@ -267,12 +270,12 @@ pub(super) fn analyze(args: Args) -> Result<String> {
         parts::shortlist(allocation["configurations"].as_array().unwrap()).into();
     let report = json!({"schema":"bio2spec-multicore-v2","host_sha256":format!("{:x}",Sha256::digest(source.as_bytes())),
         "io_supply_mv":3300,"functions":graph,"allocation":allocation,"physical_test":"NOT_TESTED","product_qualification":"NOT_TESTED"});
-    let summary = report::write(&args.out, &args.dis, report, model_dir)?;
+    let summary = report::write(out, &args.dis, report, None, model_dir)?;
     Ok(format!(
         "{} loaded cores, {} function blocks. {summary} {}\n",
         cores.len(),
         graph.features.len(),
-        args.out.join("report.html").display()
+        out.join("report.html").display()
     ))
 }
 

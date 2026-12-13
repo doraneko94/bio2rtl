@@ -18,12 +18,21 @@ use std::{
 };
 
 pub(crate) fn profile(cfg: &Project) -> std::result::Result<(), String> {
+    portable_profile(cfg)?;
+    if cfg.timing.bio_clock_hz.is_none() || cfg.timing.quantum_divider_raw.is_none() {
+        return Err("clocked mapping, board wrappers and shared scheduling need a reference clock and Quantum period. Use -c project.toml with the actual values, for example:\nclock_hz = 25000000\ndivider = 1250".into());
+    }
+    Ok(())
+}
+
+pub(crate) fn portable_profile(cfg: &Project) -> std::result::Result<(), String> {
     let s = &cfg.timing;
     if !matches!(cfg.mode, Mode::TimingEquivalent | Mode::SampleEquivalent)
         || cfg.physical_support
-        || s.bio_clock_hz.is_none()
+        || !s.quantum_sampled
+        || (s.sampled_divider_restart && cfg.mode != Mode::TimingEquivalent)
         || s.quantum_divider_raw
-            .is_none_or(|q| q & 0xffff != 0 || q >> 16 < 2)
+            .is_some_and(|q| q & 0xffff != 0 || q >> 16 < 2)
         || s.gpio_sync_bypass_mask != Some(0)
         || s.tolerance_ps != Some(0)
         || s.acknowledge.is_some()

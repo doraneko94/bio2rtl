@@ -42,11 +42,8 @@ def main():
     cmd = Commands()
     cmd.feed((tmp_report / "report.html").read_text())
     sample = args.demo == "counter_capture_8bit"
-    assert list(cmd.blocks) == (["setup","sample","mapped","timed"] if sample else ["setup","mapped","timed"])
-    if sample:
-        assert "$D/fpga/project.toml" in cmd.blocks["sample"]
-    else:
-        assert "fpga/project.toml" not in str(cmd.blocks)
+    assert list(cmd.blocks) == ["setup", "sample", "mapped", "timed"]
+    assert " -c " not in cmd.blocks["sample"]
     shell = "\n".join(cmd.blocks.values())
     shell += '\nprintf "%s\\n" "$OUT" > "$RUN_PATH"\n'
     run_path = (args.output / args.demo / "output-path").resolve()
@@ -62,9 +59,15 @@ def main():
     if not sample:
         assert rtl.read_bytes() == (demo / "fpga/core.sv").read_bytes()
     recorded = json.loads((demo / "asic/time-proof.json").read_bytes())
-    for key in ["levels", "cells", "area_um2", "program_sha256"]:
+    for key in ["levels", "cells", "area_um2", "program_sha256", "portable_rtl_sha256"]:
         assert timed[key] == recorded[key], key
     assert timed["levels"] == {"L1":"PASS", "L2":"PASS", "L3":"PASS", "L4":"UNKNOWN"}
+    cfg = timed["settings"]
+    assert cfg["clock_hz"] == {"source": "user", "value": 25_000_000}
+    assert cfg["divider"]["value"] == (1250 if sample else 512)
+    for key, value in [("quantum_sampled", True), ("sampled_divider_restart", True),
+                       ("gpio_sync_bypass_mask", 0), ("tolerance_ps", 0)]:
+        assert cfg[key] == {"source": "default", "value": value}
     print(json.dumps(timed["levels"],indent=2))
 
 

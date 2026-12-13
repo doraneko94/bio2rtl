@@ -1,5 +1,13 @@
 # bio2rtl 開発記録
 
+## 2026-12-13　逆アセンブルだけを使用するCLI
+
+`spec` と `deploy` は入力名から出力先を決め、既存の成果物との衝突時に停止する。サンプル境界を抽出できる機械語では、既存のワード更新式・初期値・GPIOマスクから外部イネーブル型のRTLを生成する。基準周波数と分周数は未指定にできる。時間検証、ボード分周器、共有演算器に必要な条件は各経路で検査する。
+
+- 新規ディレクトリで両デモの4コマンド、改名、ピン別名、旧形式TOML、入力エラー、既存出力の保護、双方向GPIOのDATA/OEを確認した。カウンタの設定なしRTLは公開済みのULX3S用コアと一致した。[CLI回帰試験](../tests/practical/project_cli.py)
+- 固定44件の選定JSON・SVGは改修前のCLIとバイト一致。Rust全ターゲット174件とClippyが合格し、TR-1umの5回路・10比較はセル数・面積とも基準内。公式APBの50 kHz試験はカウンタ574点、直列PDM286点が一致した。
+- 両デモの時間契約は25 MHz、分周数1,250と512。READMEの実機試験は利用者が別途実施する。
+
 ## 2026-12-13　Baochip Hackathon 2026 提出版の統合
 
 提出ブランチは `submission/hackathon-2026`。[旧提出版](https://github.com/doraneko94/bio2rtl/tree/66b0773ad3ef8dcc3a874a64419a3c85931bdb34) と [開発版](https://github.com/doraneko94/bio2rtl/tree/5948593a6fbadf9879696f988a9894ba8e1c9824) の履歴を統合した。コンパイラ、デモ、生成物、試験は開発版 `5948593` を使用する。[日本語の実行手順](../README_ja.md) · [English guide](../README.md)

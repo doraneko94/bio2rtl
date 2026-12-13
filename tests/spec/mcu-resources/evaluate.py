@@ -88,10 +88,10 @@ def main():
             folder = (args.work/side/name).resolve()
             folder.mkdir(parents=True,exist_ok=True)
             opts = ['--emit-models'] if name in WIDTH and side=='after' else []
-            subprocess.run(['/usr/bin/time','-f','%e %M','-o',folder/'time',cli.resolve(),'spec',path,'-o',folder,*opts],check=True,stdout=subprocess.DEVNULL)
+            subprocess.run(['/usr/bin/time','-f','%e %M','-o',folder.with_suffix('.time'),cli.resolve(),'spec',path,'-o',folder,*opts],check=True,stdout=subprocess.DEVNULL)
             r = json.loads((folder/'report.json').read_bytes())
             row[side] = summarize(r)
-            elapsed,rss=(folder/'time').read_text().split()
+            elapsed,rss=folder.with_suffix('.time').read_text().split()
             row[side+'_profile']=dict(seconds=float(elapsed),peak_kib=int(rss))
             if side=='before':
                 row['machine_sha256']=r['machine_sha256']

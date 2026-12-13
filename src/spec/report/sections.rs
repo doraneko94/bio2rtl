@@ -245,6 +245,13 @@ pub(super) fn resources(h: &mut String, r: &Value) -> Result<()> {
             }
         }
         let id = format!("GPIO{pin}");
+        if let Some(alias) = rows(&r["settings"]["pins"])
+            .find(|p| p["gpio"] == *pin)
+            .and_then(|p| p["name"]["value"].as_str())
+            .filter(|s| *s != id)
+        {
+            roles.push(alias.to_owned());
+        }
         for e in
             rows(&r["functions"]["connections"]).filter(|e| e["from"] == id && e["role"] != "input")
         {

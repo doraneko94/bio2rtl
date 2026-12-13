@@ -48,14 +48,15 @@ fn write_json(p: &Path, v: &Value) -> Result<()> {
 )]
 struct Args {
     dis: PathBuf,
+    /// Project TOML. Otherwise discover bio2rtl.toml or emit an externally enabled sample core.
     #[arg(short, long)]
     config: Option<PathBuf>,
     /// Verify listing bytes against this independent BIO executable.
     #[arg(long)]
     firmware: Option<PathBuf>,
-    /// New or empty destination.
+    /// New or empty destination (default: build/<project>/deploy).
     #[arg(short, long)]
-    out: PathBuf,
+    out: Option<PathBuf>,
     #[arg(long, value_enum)]
     board: Vec<board::Board>,
     /// Run installed synthesis, place-and-route and bitstream tools.
@@ -94,11 +95,28 @@ pub(crate) fn run(args: &[OsString]) -> std::result::Result<String, String> {
 fn deploy(a: Args) -> Result<String> {
     let dis = crate::project::disassembly(&a.dis)?;
     let config = crate::project::config_for(&dis, a.config.as_deref())?;
-    let cfg = crate::project::validate_pair(&dis, &config)?;
+    let configured = a.config.is_some() || config.try_exists()?;
+    let raw = if configured {
+        crate::project::read_table(&config)?
+    } else {
+        toml::Table::new()
+    };
+    let mut inferred = None;
+    let (cfg, _) = crate::project::resolve(&dis, &raw, || {
+        let facts = crate::word_updates::gpio::functions::listing_cuts(&dis)
+            .map_err(|e| format!("UNSUPPORTED: cannot derive a sampled GPIO core: {e}. For a supported event circuit, declare the externally wired clock and pins with -c. Example for a clock on GPIO0 and an output on GPIO1 (replace with the actual connections):\nschema = \"bio2rtl-project-v1.1\"\nname = \"event_core\"\nio = [{{name=\"CK\",gpio=0}}, {{name=\"OUT\",gpio=1}}]\n[clock]\nmode = \"io_edges\"\nsource = \"CK\""))?;
+        let mask = facts.0.sample_mask() | facts.1;
+        inferred = Some(facts);
+        Ok(mask)
+    })?;
+    let provenance = crate::project::setting_sources(&cfg, &raw);
     let sample_mode = cfg.mode == crate::timing::Mode::SampleEquivalent;
     let timed = a.timing_evidence.is_some();
     if timed && cfg.mode != crate::timing::Mode::TimingEquivalent {
         return Err("--timing-evidence requires timing-equivalent mode".into());
+    }
+    if cfg.mode == crate::timing::Mode::TimingEquivalent && !timed {
+        return Err("UNSUPPORTED: timing-equivalent deploy requires independent --timing-evidence DIR (CPU retirement and snapped peripherals); see tests/timing/prepare_snapped.sh and the report proof recipe".into());
     }
     if !sample_mode && !timed {
         cfg.mode.require_event_backend()?;
@@ -117,16 +135,21 @@ fn deploy(a: Args) -> Result<String> {
     if a.max_pins.is_some_and(|max| max < required_pins) {
         return Err("required external pins exceed the specified connector capacity".into());
     }
-    if a.out.exists() && fs::read_dir(&a.out)?.next().is_some() {
-        return Err("deployment destination must be new or empty".into());
-    }
-    fs::create_dir_all(&a.out)?;
-    let out = a.out.canonicalize()?;
+    let out = a
+        .out
+        .clone()
+        .unwrap_or_else(|| crate::project::default_output(&cfg.name, "deploy"));
+    let _lock = crate::project::reserve_output(&out)?;
+    let out = out.canonicalize()?;
     if let Some(evidence) = &a.timing_evidence {
-        return timed::deploy(&a, &cfg, &dis, &config, evidence, &out);
+        return timed::deploy(&a, &cfg, &dis, &config, evidence, &out, &provenance);
     }
     if sample_mode {
-        return sampled::deploy(&a, &cfg, &dis, &out, &image);
+        let facts = match inferred {
+            Some(cuts) => cuts,
+            None => crate::word_updates::gpio::functions::listing_cuts(&dis)?,
+        };
+        return sampled::deploy(&a, &cfg, &out, &image, facts, &provenance);
     }
     let build = out.join("tr1um");
     crate::build_cli::build(crate::build_cli::parse(&[

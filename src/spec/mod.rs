@@ -288,8 +288,12 @@ struct Args {
     #[arg(long)]
     bench_result: Option<PathBuf>,
     dis: PathBuf,
-    #[arg(short = 'o', long, default_value = "build/spec")]
-    out: PathBuf,
+    /// Optional project settings. By default, look for bio2rtl.toml.
+    #[arg(short, long)]
+    config: Option<PathBuf>,
+    /// New or empty destination (default: build/<project>/spec).
+    #[arg(short, long)]
+    out: Option<PathBuf>,
 }
 impl Args {
     fn model_scratch(&self) -> Result<Option<crate::build_cli::TempDir>> {
@@ -301,27 +305,93 @@ impl Args {
     }
 }
 pub(crate) fn run(args: &[OsString]) -> std::result::Result<String, String> {
-    let a = Args::parse_from(args);
-    if matches!(
+    run_report(Args::parse_from(args)).map_err(|e| e.to_string())
+}
+
+fn run_report(a: Args) -> Result<String> {
+    let multi = matches!(
         a.dis.extension().and_then(|v| v.to_str()),
         Some("json" | "jsonc")
-    ) {
-        return multicore::analyze(a).map_err(|e| e.to_string());
+    );
+    if multi && a.config.is_some() {
+        return Err(
+            "a multicore command stream supplies its own host settings; -c requires a single .dis"
+                .into(),
+        );
     }
-    analyze(a)
-        .map(|(message, _)| message)
-        .map_err(|e| e.to_string())
+    let cfg = if multi { None } else { associated(&a)? };
+    let name = cfg
+        .as_ref()
+        .map(|cfg| cfg.project_name(&a.dis))
+        .transpose()?
+        .unwrap_or_else(|| crate::project::listing_name(&a.dis));
+    let out = a
+        .out
+        .clone()
+        .unwrap_or_else(|| crate::project::default_output(&name, "spec"));
+    let _lock = crate::project::reserve_output(&out)?;
+    if multi {
+        return multicore::analyze(a, &out);
+    }
+    analyze(a, &out, cfg).map(|(message, _)| message)
 }
-fn analyze(a: Args) -> Result<(String, FunctionGraph)> {
+
+enum ReportProject {
+    Labels(crate::project::Labels),
+    Contract(Box<crate::project::Project>, toml::Table),
+}
+
+impl ReportProject {
+    fn project_name(&self, listing: &Path) -> std::result::Result<String, String> {
+        match self {
+            Self::Labels(labels) => labels.project_name(listing),
+            Self::Contract(project, _) => Ok(project.name.clone()),
+        }
+    }
+}
+
+type Associated = Option<ReportProject>;
+
+fn associated(a: &Args) -> Result<Associated> {
+    let path = crate::project::config_for(&a.dis, a.config.as_deref())?;
+    if a.config.is_none() && !path.try_exists()? {
+        return Ok(None);
+    }
+    let raw = crate::project::read_table(&path)?;
+    if raw.keys().all(|k| matches!(k.as_str(), "name" | "pins")) {
+        return Ok(Some(ReportProject::Labels(
+            toml::Value::Table(raw).try_into()?,
+        )));
+    }
+    // A detailed automatic config can belong to a different listing in the same directory.
+    if let Some(program) = raw.get("program").and_then(toml::Value::as_str)
+        && path.with_file_name(program).canonicalize().ok() != Some(a.dis.canonicalize()?)
+    {
+        if a.config.is_some() {
+            return Err(format!(
+                "{}: program={program:?} does not identify {}",
+                path.display(),
+                a.dis.display()
+            )
+            .into());
+        }
+        return Ok(None);
+    }
+    let (project, _) = crate::project::resolve(&a.dis, &raw, || {
+        let (cuts, drive, _) = crate::word_updates::gpio::functions::listing_cuts(&a.dis)?;
+        Ok(cuts.sample_mask() | drive)
+    })?;
+    Ok(Some(ReportProject::Contract(Box::new(project), raw)))
+}
+
+fn analyze(a: Args, out: &Path, cfg: Associated) -> Result<(String, FunctionGraph)> {
     let mut timer = crate::word_updates::gpio::profile::Profile::start();
     let path = fs::canonicalize(&a.dis)?;
     let dis = disassembly::parse(&fs::read_to_string(&path)?)?;
     timer.mark("decode", dis.instructions.len());
-    fs::create_dir_all(&a.out)?;
+    fs::create_dir_all(out)?;
     let scratch = a.model_scratch()?;
-    let models = scratch
-        .as_ref()
-        .map_or(a.out.as_path(), |d| d.path.as_path());
+    let models = scratch.as_ref().map_or(out, |d| d.path.as_path());
     let timing = crate::timing::analyze_path(&path)?;
     let quantum = dis.instructions.iter().any(|i| {
         u32::from_str_radix(&i.raw_bytes, 16)
@@ -381,18 +451,7 @@ fn analyze(a: Args) -> Result<(String, FunctionGraph)> {
     }
     let image = disassembly::firmware_image(dis)?;
     let mut clock = Value::Null;
-    if let Some(cfg) = path
-        .parent()
-        .map(|d| d.join("bio2rtl.toml"))
-        .filter(|p| p.is_file())
-        && let Ok(p) = crate::project::validate_pair(&path, &cfg)
-        && p.program.as_ref().is_some_and(|name| {
-            cfg.parent()
-                .and_then(|dir| dir.join(name).canonicalize().ok())
-                .as_ref()
-                == Some(&path)
-        })
-    {
+    if let Some(ReportProject::Contract(p, _)) = &cfg {
         clock = json!({"source":"associated bio2rtl project","equivalence":p.mode,"quantum_sampled":p.timing.quantum_sampled,"bio_clock_hz":p.timing.bio_clock_hz,"quantum_divider_raw":p.timing.quantum_divider_raw,"gpio_sync_bypass_mask":p.timing.gpio_sync_bypass_mask,"tolerance_ps":p.timing.tolerance_ps,"output_max_delay_ps":p.timing.output_max_delay_ps,"input_windows":p.timing.inputs});
         if p.mode == crate::timing::Mode::CycleEquivalent {
             graph.residual.push("Cycle-by-cycle compatibility is requested; component models cover initialized functional observations only".into());
@@ -576,14 +635,23 @@ fn analyze(a: Args) -> Result<(String, FunctionGraph)> {
         &graph.evidence["sample_contract"],
         startup.is_some() && quantum_relation != Some("DIFFERENT_QUANTUM"),
     );
-    let report = json!({"schema":"bio2spec-allocation-v2","bio_image_bytes":image.bytes.len(),"sampled_gpio":graph.kernel.as_ref().map(|k|json!({"inputs":k.inputs,"outputs":k.outputs})),"machine_sha256":machine,"instrumented_bench":bench,
+    let mut report = json!({"schema":"bio2spec-allocation-v2","bio_image_bytes":image.bytes.len(),"sampled_gpio":graph.kernel.as_ref().map(|k|json!({"inputs":k.inputs,"outputs":k.outputs})),"machine_sha256":machine,"instrumented_bench":bench,
         "historical_source_startup":startup,"source_assessment":source_assessment,
         "io_supply_mv":3300,"clock":clock,"functions":graph,"allocation":solutions,"instruction_timing":timing,
         "product_qualification":"NOT_TESTED","physical_test":"NOT_TESTED"});
+    if let Some(ReportProject::Contract(p, raw)) = &cfg
+        && (a.config.is_some() || crate::project::compact(raw))
+    {
+        report["settings"] = crate::project::setting_sources(p, raw);
+    }
     let summary = report::write(
-        &a.out,
+        out,
         &a.dis,
         report,
+        match &cfg {
+            Some(ReportProject::Labels(labels)) => Some(labels),
+            _ => None,
+        },
         scratch.as_ref().map(|d| d.path.as_path()),
     )?;
     Ok((
@@ -591,7 +659,7 @@ fn analyze(a: Args) -> Result<(String, FunctionGraph)> {
             "{} high-level functions, {} unresolved items. {summary} {}\n",
             graph.features.len(),
             graph.residual.len(),
-            a.out.join("report.html").display()
+            out.join("report.html").display()
         ),
         graph,
     ))

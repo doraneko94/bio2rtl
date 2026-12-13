@@ -63,7 +63,10 @@ def main():
             continue
         out=page.parent
         if out.parts[0]=='examples':
-            render(cli,out.parent/'program.dis',out)
+            with TemporaryDirectory() as tmp:
+                render(cli, out.parent/'program.dis', tmp)
+                for f in ("architecture.svg", "report.html", "report.json"):
+                    copyfile(Path(tmp)/f, out/f)
         else:
             listing=sorted(out.glob('*.dis'))
             name=str(out.name+'/'+listing[0].name) if listing else out.name+' (archived image)'
@@ -95,9 +98,9 @@ def main():
     copyfile(args.fixed/'filter/architecture.svg',root/'architecture.svg')
     from publish import write_filter_excerpt
     write_filter_excerpt((args.fixed/'filter/report.html').read_text(),root)
-    work=args.fixed.parent/'open_reply'
-    render(cli,'tests/timing/multiple_gpio/listings/open_reply.dis',work)
-    copyfile(work/'architecture.svg','docs/io-timing/multiple-gpio/open_reply/architecture.svg')
+    with TemporaryDirectory() as tmp:
+        render(cli,'tests/timing/multiple_gpio/listings/open_reply.dis',tmp)
+        copyfile(Path(tmp)/'architecture.svg','docs/io-timing/multiple-gpio/open_reply/architecture.svg')
 
     if args.inventory:
         args.inventory.write_text(json.dumps(inventory, indent=2, sort_keys=True) + "\n")

@@ -570,7 +570,11 @@ fn render(dir: &Path, name: &str, r: &Value, input: Option<&Path>) -> Result<()>
     solutions::mcus(&mut h, r)?;
     h.push_str("</section>");
     section(&mut h, 5);
-    implementation::guide(&mut h, input)?;
+    implementation::guide(
+        &mut h,
+        input,
+        r["source_assessment"]["sampled_semantics_available"] == true,
+    )?;
     if !sel["fpga_asic"]["recorded_result"].is_null() {
         write!(
             h,
@@ -782,6 +786,7 @@ pub(super) fn write(
     dir: &Path,
     input: &Path,
     mut r: Value,
+    labels: Option<&crate::project::Labels>,
     inline: Option<&Path>,
 ) -> Result<String> {
     r["architecture"] = architecture::extract(&r["functions"]);
@@ -793,6 +798,19 @@ pub(super) fn write(
     }
     r["placements"] = architecture::placements(&r["allocation"]);
     r["semiconductor_selection"] = super::selection::evaluate(&r);
+    if let Some(labels) = labels {
+        let requirements = &r["semiconductor_selection"]["requirements"];
+        let mask = rows(&requirements["input_pins"])
+            .chain(rows(&requirements["output_pins"]))
+            .filter_map(Value::as_u64)
+            .fold(0u32, |mask, pin| mask | (1 << pin));
+        let pins = labels.io(mask)?.into_iter().map(|(gpio, name)| {
+            let user = labels.pins.contains_key(&format!("GPIO{gpio}"));
+            json!({"gpio":gpio,"gpio_source":"machine","name":{"value":name,"source":if user {"user"} else {"default"}}})
+        }).collect::<Vec<_>>();
+        r["settings"] = json!({"project_name":{"value":labels.project_name(input)?,
+            "source":if labels.name.is_some() {"user"} else {"default"}}, "pins":pins});
+    }
     let configs = &r["allocation"]["configurations"];
     let mut programs = BTreeMap::<String, String>::new();
     for cfg in rows(configs) {

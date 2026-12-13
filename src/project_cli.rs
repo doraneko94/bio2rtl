@@ -69,30 +69,6 @@ fn io_pair(s: &str) -> Result<(String, u8), String> {
     Ok((name.into(), gpio as u8))
 }
 
-fn project_name(stem: &str) -> String {
-    let mut s = String::new();
-    let mut separator = false;
-    for c in stem.chars() {
-        if c.is_ascii_alphanumeric() || c == '_' {
-            if separator {
-                s.push('_');
-                separator = false;
-            }
-            s.push(c);
-        } else {
-            separator = true;
-        }
-    }
-    let s = s.trim_matches('_');
-    if s.is_empty() {
-        "bio2rtl_project".into()
-    } else if s.starts_with(|c: char| c.is_ascii_digit()) {
-        format!("p_{s}")
-    } else {
-        s.into()
-    }
-}
-
 fn quoted(s: &str) -> String {
     let json = serde_json::to_string(s).expect("string serialization is infallible");
     ascii_json(&json)
@@ -167,10 +143,9 @@ fn init(args: Init) -> Result<String, String> {
             args.clock
         ));
     }
-    let name = args
-        .name
-        .filter(|n| !n.is_empty())
-        .unwrap_or_else(|| project_name(&dis.file_stem().unwrap_or_default().to_string_lossy()));
+    let name = args.name.filter(|n| !n.is_empty()).unwrap_or_else(|| {
+        project::project_name(&dis.file_stem().unwrap_or_default().to_string_lossy())
+    });
     let config = match &args.config {
         Some(p) => project::absolute(p)?,
         None => dis.with_file_name("bio2rtl.toml"),

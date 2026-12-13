@@ -17,7 +17,7 @@ use std::time::Instant;
     name = "bio2rtl",
     version,
     about = "Compile BIO disassembly to TR-1um RTL and Xschem circuits.",
-    after_help = "First project setup: bio2rtl init PROGRAM.dis --io SCL=16 --io SDA=17 --clock SCL\nCheck configuration: bio2rtl check PROGRAM.dis\nPrepare a host load image: bio2rtl prepare-imem PROGRAM.dis --firmware PROGRAM.bin --core 0 --out imem.bin\nGenerate benchmark:  bio2rtl benchmark PROGRAM.dis\nExport portable RTL and FPGA project: bio2rtl deploy PROGRAM.dis -o OUTPUT --board ulx3s-85"
+    after_help = "Analyze a linked listing: bio2rtl spec PROGRAM.dis\nGenerate a portable sampled core: bio2rtl deploy PROGRAM.dis\nConfigure an external event clock: bio2rtl init PROGRAM.dis --io SCL=16 --io SDA=17 --clock SCL\nCheck configuration: bio2rtl check PROGRAM.dis\nPrepare a host load image: bio2rtl prepare-imem PROGRAM.dis --firmware PROGRAM.bin --core 0 --out imem.bin\nGenerate benchmark:  bio2rtl benchmark PROGRAM.dis\nExport portable RTL and FPGA project: bio2rtl deploy PROGRAM.dis -o OUTPUT --board ulx3s-85"
 )]
 pub struct Build {
     /// Input BIO disassembly
@@ -463,8 +463,12 @@ fn result_summary(build: &Path, out: &Path, cfg: &Project) -> String {
 pub fn build(args: Build) -> Result<String> {
     let dis = project::disassembly(&args.dis)?;
     let config = project::config_for(&dis, args.config.as_deref())?;
-    let cfg = project::validate_pair(&dis, &config)?;
+    let (cfg, expanded) = project::resolve_file(&dis, &config)?;
     crate::timing::profile(&cfg)?;
+    let expanded = expanded
+        .map(|t| toml::to_string(&t))
+        .transpose()
+        .map_err(|e| e.to_string())?;
     let build = project::absolute(&args.build_dir)?;
     let out = match &args.output_dir {
         Some(p) => project::absolute(p)?,
@@ -541,9 +545,12 @@ pub fn build(args: Build) -> Result<String> {
                 .zip(crate::file_hash::sha256(source).ok())
                 .is_some_and(|(a, b)| a == b)
         };
-        if !same(&old.join("bio2rtl.toml"), &config)
-            || !same(&old.join(dis.file_name().unwrap()), &dis)
-        {
+        let previous = old.join("bio2rtl.toml");
+        let same_config = match &expanded {
+            Some(text) => fs::read(previous).ok().as_deref() == Some(text.as_bytes()),
+            None => same(&previous, &config),
+        };
+        if !same_config || !same(&old.join(dis.file_name().unwrap()), &dis) {
             fs::remove_dir_all(work.join("build")).map_err(|e| error(&work, e))?;
         }
     }
@@ -558,7 +565,11 @@ pub fn build(args: Build) -> Result<String> {
     let input = work.join("input");
     fs::create_dir_all(&input).map_err(|e| error(&input, e))?;
     fs::copy(&dis, input.join(dis.file_name().unwrap())).map_err(|e| error(&dis, e))?;
-    fs::copy(&config, input.join("bio2rtl.toml")).map_err(|e| error(&config, e))?;
+    if let Some(text) = expanded {
+        fs::write(input.join("bio2rtl.toml"), text).map_err(|e| error(&config, e))?;
+    } else {
+        fs::copy(&config, input.join("bio2rtl.toml")).map_err(|e| error(&config, e))?;
+    }
     let generated = work.join("build");
     fs::create_dir_all(&generated).map_err(|e| error(&generated, e))?;
     if let Some(temp) = &mut temp {

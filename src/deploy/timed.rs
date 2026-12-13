@@ -9,6 +9,7 @@ pub(super) fn deploy(
     config: &Path,
     evidence: &Path,
     out: &Path,
+    provenance: &Value,
 ) -> Result<String> {
     if !cfg.timing.quantum_sampled
         || !a.board.is_empty()
@@ -77,6 +78,8 @@ pub(super) fn deploy(
     fs::copy(firmware, out.join("program.bin"))?;
     report["portable_rtl"] = json!({"path":"core.sv","top":"sampled_loop","clock":"time_ref"});
     report["config_sha256"] = json!(crate::file_hash::sha256(config)?);
+    report["settings"] = provenance.clone();
+    report["hardware"] = json!("NOT_TESTED");
     write_json(&out.join("report.json"), &report)?;
     Ok(format!("{}\n", out.join("report.json").display()))
 }

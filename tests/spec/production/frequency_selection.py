@@ -72,10 +72,12 @@ with tempfile.TemporaryDirectory() as td:
     for k in ("PICO_SDK_PATH", "BIO2RTL_PORT_PACKS"):
         env.pop(k, None)
     for dis in [p for cohort in [args.held_out, *args.cohort] for p in sorted(cohort.glob("*/program.dis"))]:
-        listing = directory / "input.dis"
+        work = directory / dis.parent.parent.name / dis.parent.name
+        work.mkdir(parents=True)
+        listing = work / "input.dis"
         listing.write_bytes(dis.read_bytes())
-        subprocess.run([args.cli.resolve(),"spec",listing],cwd=directory,env=env,check=True,stdout=subprocess.DEVNULL)
-        report = json.loads((directory/"build/spec/report.json").read_bytes())
+        subprocess.run([args.cli.resolve(),"spec",listing],cwd=work,env=env,check=True,stdout=subprocess.DEVNULL)
+        report = json.loads((work/"build/input/spec/report.json").read_bytes())
         alloc = report["allocation"]
         assert not alloc.get("linked_services")
         assert all(c.get("linked_port") is None for c in alloc["configurations"])

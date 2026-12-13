@@ -52,14 +52,15 @@ def main():
     results={}
     for case in json.loads((args.fixed/'summary.json').read_bytes()):
         with tempfile.TemporaryDirectory(dir=args.out.parent) as td:
-            for binary,dest in ((args.baseline,Path(td)),(args.cli,args.fixed/case)):
+            old, new = Path(td)/"before", Path(td)/"after"
+            for binary,dest in ((args.baseline,old),(args.cli,new)):
                 subprocess.run([binary.resolve(),'spec',listings[case].resolve(),'-o',dest],env={'PATH':'','LANG':'C','HOME':td},
                                stdout=subprocess.DEVNULL,check=True)
-            before=json.loads((Path(td)/'report.json').read_bytes())
-            after=check(args.fixed/case)
+            before=json.loads((old/'report.json').read_bytes())
+            after=check(new)
             if args.identical:
                 for artifact in ("report.json", "architecture.svg"):
-                    assert (Path(td)/artifact).read_bytes() == (args.fixed/case/artifact).read_bytes(), (case,artifact)
+                    assert (old/artifact).read_bytes() == (new/artifact).read_bytes(), (case,artifact)
             check_result(before,after)
             products=after['semiconductor_selection']['microcontrollers']
             results[case]=dict(features=len(after['functions']['features']),

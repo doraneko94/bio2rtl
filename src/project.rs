@@ -7,6 +7,9 @@ use std::path::{Path, PathBuf};
 use std::sync::LazyLock;
 use toml::{Table, Value};
 
+mod sampled;
+pub(crate) use sampled::Labels;
+
 pub const SCHEMA: &str = "bio2rtl-project-v1.1";
 pub const CLOCK_MODE: &str = "io_edges";
 pub const TECHNOLOGY: &str = "TR-1um";
@@ -212,6 +215,143 @@ impl Project {
     }
 }
 
+pub(crate) fn project_name(stem: &str) -> String {
+    let mut s = String::new();
+    let mut separator = false;
+    for c in stem.chars() {
+        if c.is_ascii_alphanumeric() || c == '_' {
+            if separator {
+                s.push('_');
+                separator = false;
+            }
+            s.push(c);
+        } else {
+            separator = true;
+        }
+    }
+    let s = s.trim_matches('_');
+    if s.is_empty() {
+        "bio2rtl_project".into()
+    } else if s.starts_with(|c: char| c.is_ascii_digit()) {
+        format!("p_{s}")
+    } else {
+        s.into()
+    }
+}
+
+pub(crate) fn listing_name(dis: &Path) -> String {
+    project_name(&dis.file_stem().unwrap_or_default().to_string_lossy())
+}
+
+pub(crate) fn default_output(name: &str, command: &str) -> PathBuf {
+    let component = if valid_pin(name) {
+        name.to_owned()
+    } else {
+        project_name(name)
+    };
+    Path::new("build").join(component).join(command)
+}
+
+pub(crate) fn reserve_output(path: &Path) -> Result<Vec<fs::File>, String> {
+    let path = absolute(path)?;
+    let locks = crate::build_cli::locks(&[&path])?;
+    if path.exists()
+        && (!path.is_dir()
+            || fs::read_dir(&path)
+                .map_err(|e| e.to_string())?
+                .next()
+                .is_some())
+    {
+        return Err(format!(
+            "output destination {} must be new or empty; choose another directory with -o or move the previous results",
+            path.display()
+        ));
+    }
+    fs::create_dir_all(&path).map_err(|e| format!("{}: {e}", path.display()))?;
+    Ok(locks)
+}
+
+pub(crate) fn read_table(path: &Path) -> Result<Table, String> {
+    let input =
+        fs::read_to_string(path).map_err(|e| format!("project config {}: {e}", path.display()))?;
+    toml::from_str(&input).map_err(|e| format!("{}: {e}", path.display()))
+}
+
+pub(crate) fn compact(raw: &Table) -> bool {
+    ![
+        "schema",
+        "clock",
+        "io",
+        "timing",
+        "physical_support",
+        "program",
+    ]
+    .iter()
+    .any(|k| raw.contains_key(*k))
+}
+
+pub(crate) fn resolve(
+    dis: &Path,
+    raw: &Table,
+    infer_mask: impl FnOnce() -> Result<u32, String>,
+) -> Result<(Project, Option<Table>), String> {
+    let expanded = compact(raw)
+        .then(|| sampled::expand(raw, dis, infer_mask))
+        .transpose()?;
+    let cfg = Project::parse(expanded.as_ref().unwrap_or(raw))?;
+    if let Some(program) = &cfg.program
+        && Path::new(program).file_name() != dis.file_name()
+    {
+        return Err(format!(
+            "config program={program:?} does not match input {:?}; pass the matching .dis or update the config",
+            dis.file_name().unwrap_or_default()
+        ));
+    }
+    Ok((cfg, expanded))
+}
+
+pub(crate) fn setting_sources(cfg: &Project, raw: &Table) -> serde_json::Value {
+    use serde_json::json;
+    let short = compact(raw);
+    let setting = |value: serde_json::Value, user: bool| {
+        json!({
+            "source": if value.is_null() {"unknown"} else if user {"user"} else {"default"}, "value": value
+        })
+    };
+    let t = &cfg.timing;
+    let field = |key: &str| raw.get("timing").is_some_and(|v| v.get(key).is_some());
+    let pins = cfg.io.iter().map(|p| {
+        let key = format!("GPIO{}",p.gpio);
+        json!({"gpio":p.gpio,"gpio_source":if short {"machine"} else {"user"},
+               "name":setting(json!(p.name),!short || raw.get("pins").is_some_and(|v| v.get(&key).is_some()))})
+    }).collect::<Vec<_>>();
+    json!({
+        "project_name":setting(json!(cfg.name),raw.contains_key("name")),
+        "mode":setting(json!(cfg.mode.name()),!short || raw.contains_key("mode")),
+        "clock_hz":setting(json!(t.bio_clock_hz),true),
+        "divider":setting(json!(t.quantum_divider_raw.filter(|q| q & 65535 == 0).map(|q|q>>16)),true),
+        "quantum_divider_raw":setting(json!(t.quantum_divider_raw),true),
+        "quantum_sampled":setting(json!(t.quantum_sampled),field("quantum_sampled")),
+        "sampled_divider_restart":setting(json!(t.sampled_divider_restart),field("sampled_divider_restart")),
+        "gpio_sync_bypass_mask":setting(json!(t.gpio_sync_bypass_mask),field("gpio_sync_bypass_mask")),
+        "tolerance_ps":setting(json!(t.tolerance_ps),field("tolerance_ps")),
+        "reference_clock_name":setting(json!(cfg.clock_source),!short),
+        "physical_clock_connection":setting(serde_json::Value::Null,false),
+        "electrical_conditions":setting(serde_json::Value::Null,false),
+        "power_on_conditions":setting(serde_json::Value::Null,false),
+        "pins":pins
+    })
+}
+
+pub(crate) fn resolve_file(dis: &Path, path: &Path) -> Result<(Project, Option<Table>), String> {
+    let raw = read_table(path)?;
+    resolve(dis, &raw, || {
+        let (cuts, drive, _) = crate::word_updates::gpio::functions::listing_cuts(dis)?;
+        Ok(cuts.sample_mask() | drive)
+    })
+    .map_err(|e| format!("{}: {e}", path.display()))
+}
+
 pub fn load(path: &Path) -> Result<(Table, Project), String> {
     if !path.is_file() {
         return Err(format!("project config not found: {}", path.display()));
@@ -248,7 +388,11 @@ pub fn absolute(path: &Path) -> Result<PathBuf, String> {
 }
 
 pub fn disassembly(path: &Path) -> Result<PathBuf, String> {
-    let p = absolute(path)?;
+    let parent = path
+        .parent()
+        .filter(|p| !p.as_os_str().is_empty())
+        .unwrap_or(Path::new("."));
+    let p = absolute(parent)?.join(path.file_name().ok_or("input .dis filename required")?);
     if !p.is_file() {
         return Err(format!("input .dis not found: {}", p.display()));
     }
@@ -266,24 +410,17 @@ pub fn config_for(dis: &Path, explicit: Option<&Path>) -> Result<PathBuf, String
         return absolute(p);
     }
     let beside = dis.with_file_name("bio2rtl.toml");
-    absolute(if beside.is_file() {
-        &beside
-    } else {
-        Path::new("bio2rtl.toml")
-    })
+    absolute(
+        if beside.try_exists().map_err(|e| e.to_string())? || beside.is_symlink() {
+            &beside
+        } else {
+            Path::new("bio2rtl.toml")
+        },
+    )
 }
 
 pub fn validate_pair(dis: &Path, path: &Path) -> Result<Project, String> {
-    let (_, cfg) = load(path)?;
-    if let Some(program) = &cfg.program
-        && Path::new(program).file_name() != dis.file_name()
-    {
-        return Err(format!(
-            "config program={program:?} does not match input {:?}; update bio2rtl.toml or pass the matching .dis file",
-            dis.file_name().unwrap_or_default()
-        ));
-    }
-    Ok(cfg)
+    resolve_file(dis, path).map(|(cfg, _)| cfg)
 }
 
 fn workspace_override(root: &Path, key: &str) -> Result<Option<PathBuf>, String> {

@@ -230,6 +230,14 @@ fn function_transfer(
     t.certified_nodes = Some(nodes);
     Ok(t)
 }
+pub(crate) type DeploymentCuts = (super::cuts::Circuits, u32, u32);
+
+pub(crate) fn listing_cuts(path: &std::path::Path) -> Result<DeploymentCuts, String> {
+    let source = std::fs::read_to_string(path).map_err(|e| e.to_string())?;
+    let dis = crate::disassembly::parse(&source)?;
+    deployment_cuts(&dis, false)
+}
+
 /// Portable deployment uses the same normalized, observable transfer as the
 /// selection report, without spending a BDD budget on product recognition.
 pub(crate) fn deployment_cuts(
