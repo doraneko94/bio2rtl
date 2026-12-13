@@ -40,11 +40,11 @@ def qualify(source,args):
             evidence=dest/(kind+'-evidence')
             if attempt(kind+'_evidence',['bash',ROOT/'tests/timing/prepare_snapped.sh',listing,mapped,str(period),args.sim,args.projection,args.cli,evidence],limit=240):
                 out=dest/(kind+'-deploy')
-                if attempt(kind+'_deploy',[args.cli,'deploy',listing,'-c',project,'--timing-evidence',evidence,'--formal-yosys',os.environ['BIO2RTL_PROOF_YOSYS'],'-o',out,'--board','ulx3s-85'],limit=180):
+                if attempt(kind+'_deploy',[args.cli,'deploy',listing,'-c',project,'--timing-evidence',evidence,'--formal-yosys',os.environ['BIO2RTL_PROOF_YOSYS'],'-o',out],limit=180):
                     report=json.loads((out/'report.json').read_bytes())
-                    result[kind+'_contract']={k:report.get(k) for k in ('levels','startup','back_at_wait_by_aclk_after_tick','period_clocks','mode')}
-                    if kind=='shared':
-                        attempt('shared_fpga',['bash','build.sh'],out/'ulx3s-85')
+                    result[kind+'_contract']={k:report.get(k) for k in ('levels','startup','back_at_wait_by_aclk_after_tick','period','mode')}
+                    if kind=='shared' and (source/'portable/ulx3s-85').is_dir():
+                        attempt('shared_fpga',[sys.executable,ROOT/'tests/timing/shared_time/board.py',out/'core.sv',source/'portable/ulx3s-85',dest/'shared-board'],limit=350)
     (dest/'proofs.json').write_text(json.dumps(result,indent=2)+'\n')
     print(name, {k:v['status'] for k,v in result.items() if 'status' in v},flush=True)
 

@@ -50,4 +50,6 @@ if (Test-Path "$Backup/serialpdm.rs") { Copy-Item "$Backup/serialpdm.rs" "$Dst/s
 git -C $Work status --short
 ```
 
+`test serialpdm close` で解放エラーが出た場合は、同じコマンドを再実行してください。成功するまでホスト端子の予約番号を保持します。 `test serialpdm stop` はTICKをLowで止め、最後のPDM出力を保持します。点灯中に確実に消灯するには `test serialpdm reset` を実行するか、LEVELを0にして1回以上TICKを入力してください。
+
 UF2生成を確認しました。実機への書込み、USB応答、電気的動作は **NOT_TESTED** です。

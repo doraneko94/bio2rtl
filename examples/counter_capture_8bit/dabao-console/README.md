@@ -50,4 +50,6 @@ if (Test-Path "$Backup/counter.rs") { Copy-Item "$Backup/counter.rs" "$Dst/count
 git -C $Work status --short
 ```
 
+`test counter close` で解放エラーが出た場合は、同じコマンドを再実行してください。成功するまでホスト端子の予約番号を保持します。
+
 UF2生成を確認しました。実機への書込み、USB応答、電気的動作は **NOT_TESTED** です。

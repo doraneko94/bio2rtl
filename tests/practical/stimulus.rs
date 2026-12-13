@@ -174,7 +174,7 @@ fn interactive_level_and_reset_leave_clock_quiet_then_resume() {
         );
         std::thread::sleep(Duration::from_millis(4));
         assert_eq!(LOG.lock().unwrap().len(), log.len());
-        fixture::close();
+        fixture::close().unwrap();
         assert!(!OWN.load(Ordering::SeqCst));
     }
 }

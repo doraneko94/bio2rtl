@@ -6,7 +6,6 @@ import json
 import os
 from pathlib import Path
 import re
-import struct
 import sys
 from concurrent.futures import ThreadPoolExecutor
 from xml.etree import ElementTree
@@ -52,8 +51,12 @@ def official(folder, image, rows, period, simulator, phase):
     # Separate monitor stdout and progress stderr; concurrent buffered writes corrupt records.
     res=run(folder,'official',['sh','-c','exec "$1" "$2" 2>apb.stderr','apb',simulator,path],600)
     if res['status']!='PASS': return res
+    return grade_publication((folder/'official.log').read_text(), rows, period, phase, res)
+
+
+def grade_publication(log, rows, period, phase, res):
+    cycles=(len(rows)+2)*period
     pins={'gpio_out':0,'gpio_dir':0}
-    log=(folder/'official.log').read_text()
     if f'({cycles} cycles)' not in log or '[selftest]' not in log or '-> PASS' not in log:
         return dict(res,status='ERROR',reason='incomplete simulator run')
     changes=iter(re.findall(r'\[mon\] cyc=(\d+) \(\d+ ps\)\s+(gpio_out|gpio_dir): 0x\w+ -> 0x(\w+)',log))
