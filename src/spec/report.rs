@@ -1,4 +1,8 @@
+mod layout;
+mod sections;
+mod solutions;
 use super::*;
+use sections::{function_name, source_rate};
 use std::fmt::Write as _;
 
 fn esc(s: &str) -> String {
@@ -13,7 +17,7 @@ fn data(s: &Value) -> String {
 }
 fn label(v: &Value) -> String {
     match v {
-        Value::Null => "unknown".into(),
+        Value::Null => "Unknown".into(),
         Value::String(s) => s.clone(),
         _ => v.to_string(),
     }
@@ -110,17 +114,6 @@ fn short(s: &str, max: usize) -> String {
 }
 // Each row is a port neighborhood. Net labels refer to the same node at every
 // occurrence, including feedback and fan-out; no graph inference in the renderer.
-fn dimensions(image: &str) -> Option<(usize, usize)> {
-    let v = image.split_once("viewBox=")?.1;
-    let end = v.chars().next()?;
-    let values = v[1..]
-        .split(end)
-        .next()?
-        .split_whitespace()
-        .collect::<Vec<_>>();
-    Some((values.get(2)?.parse().ok()?, values.get(3)?.parse().ok()?))
-}
-
 fn diagram(view: &Value, ids: &[&str], ports: &Ports, title: &str) -> String {
     let mut svg = String::new();
     let mut y = 52usize;
@@ -177,166 +170,70 @@ fn diagram(view: &Value, ids: &[&str], ports: &Ports, title: &str) -> String {
         y += h + 14;
     }
     format!(
-        "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 1060 {y}\" width=\"1060\" height=\"{y}\" role=\"img\" font-family=\"system-ui,sans-serif\" fill=\"#222\"><title>{}</title><rect width=\"100%\" height=\"100%\" fill=\"white\"/><text x=\"12\" y=\"23\" font-size=\"17\" font-weight=\"bold\">{}</text><text x=\"12\" y=\"42\" font-size=\"12\">Source port</text><text x=\"370\" y=\"42\" font-size=\"12\">Circuit instance</text><text x=\"760\" y=\"42\" font-size=\"12\">Destination port</text>{svg}</svg>",
+        "<svg class=\"port-sheet\" xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 1060 {y}\" width=\"1060\" height=\"{y}\" role=\"img\" font-family=\"system-ui,sans-serif\" fill=\"#222\"><title>{}</title><rect width=\"100%\" height=\"100%\" fill=\"white\"/><text x=\"12\" y=\"23\" font-size=\"17\" font-weight=\"bold\">{}</text><text x=\"12\" y=\"42\" font-size=\"12\">Source port</text><text x=\"370\" y=\"42\" font-size=\"12\">Circuit instance</text><text x=\"760\" y=\"42\" font-size=\"12\">Destination port</text>{svg}</svg>",
         esc(title),
         esc(title)
     )
 }
-// Place external pins and circuit instances once. Feedback uses a separate
-// return track. For large graphs the port-neighborhood view remains readable.
-fn connected_diagram(view: &Value) -> Option<String> {
-    let nodes = view["nodes"].as_object()?;
-    if nodes.is_empty() || nodes.len() > 26 {
-        return None;
-    }
-    let edges: Vec<_> = rows(&view["connections"]).collect();
-    let mut column = BTreeMap::new();
-    let mut pending: BTreeSet<_> = nodes.keys().map(String::as_str).collect();
-    let mut level = 0usize;
-    while !pending.is_empty() {
-        let mut ready: Vec<_> = pending
-            .iter()
-            .copied()
-            .filter(|id| {
-                !edges.iter().any(|e| {
-                    e["to"] == *id
-                        && e["from"] != *id
-                        && pending.contains(e["from"].as_str().unwrap())
-                })
-            })
-            .collect();
-        if ready.is_empty() {
-            ready.push(*pending.first()?);
-        }
-        for id in ready {
-            pending.remove(id);
-            column.insert(id, level);
-        }
-        level += 1;
-    }
-    let mut positions = BTreeMap::new();
-    let mut row = vec![0usize; level];
-    let mut base = 70;
-    for (id, col) in &column {
-        let y = 55 + 145 * row[*col];
-        positions.insert(*id, (35 + 300 * col, y));
-        row[*col] += 1;
-        base = base.max(y + 126);
-    }
-    let (width, height) = (300 * level + 70, base + 25 + edges.len() * 7);
-    let mut svg = format!(
-        "<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 {width} {height}' width='{width}' height='{height}' role='img' font-family='system-ui,sans-serif'><title>Functional circuit and directed signal nets</title><defs><marker id='wire-arrow' viewBox='0 0 8 8' refX='7' refY='4' markerWidth='6' markerHeight='6' orient='auto'><path d='M0 0L8 4L0 8' fill='#222'/></marker></defs><rect width='100%' height='100%' fill='white'/><text x='24' y='24' font-size='14'>Solid: data and outputs · Dashed: events and guards · Dotted: initialization</text>"
-    );
-    // A word sum and its carry are different ports even when both leave the same symbol.
-    let mut ports = BTreeMap::<&str, BTreeMap<&str, usize>>::new();
-    for edge in &edges {
-        *ports
-            .entry(edge["from"].as_str()?)
-            .or_default()
-            .entry(edge["output"].as_str().unwrap_or("Q"))
-            .or_default() += 1;
-    }
-    let mut sinks = BTreeMap::<&str, usize>::new();
-    for (i, e) in edges.iter().enumerate() {
-        let (src, dst) = (e["from"].as_str()?, e["to"].as_str()?);
-        let (x, y) = positions[src];
-        let (end, ey) = positions[dst];
-        let count = edges.iter().filter(|e| e["to"] == dst).count();
-        let slot = sinks.entry(dst).or_default();
-        let outputs = &ports[src];
-        let port = e["output"].as_str().unwrap_or("Q");
-        let output_slot = outputs.keys().position(|&v| v == port)?;
-        let (x, y, ey) = (
-            x + 198,
-            y + 10 + 68 * (output_slot + 1) / (outputs.len() + 1),
-            ey + 10 + 68 * (*slot + 1) / (count + 1),
-        );
-        if outputs[port] > 1 {
-            write!(svg, "<circle cx='{}' cy='{y}' r='2' fill='#222'/>", x + 4).ok()?;
-        }
-        *slot += 1;
-        let d = if x < end && end - x <= 300 {
-            format!(
-                "M{x} {y}H{}V{ey}H{end}",
-                x + 15 + (i * 7 % 65).min((end - x) / 2)
-            )
-        } else {
-            let track = base + 7 * i;
-            format!("M{x} {y}h14V{track}H{}V{ey}H{end}", end - 14)
-        };
-        let (color, dash) = match e["role"].as_str()? {
-            "data" | "output" | "old_state" | "prior_publication" | "gpio_input" => {
-                ("#222", "none")
+/// Pin-numbered package drawings. Identical net labels connect across packages.
+/// Use terminal lists as supplied, including connectors with nonnumeric identifiers.
+fn package_diagram(nets: &serde_json::Map<String, Value>, assignments: &Value) -> String {
+    let mut packages = BTreeMap::<&str, Vec<(&str, &str)>>::new();
+    for (signal, pins) in nets {
+        for pin in rows(pins).filter_map(Value::as_str) {
+            if let Some((chip, number)) = pin.rsplit_once('.') {
+                packages.entry(chip).or_default().push((number, signal));
             }
-            "initialization" | "sync_clear" => ("#222", "2 2"),
-            _ => ("#222", "5 3"),
-        };
-        write!(svg,"<path class='signal' data-source='{}' data-target='{}' d='{d}' fill='none' stroke='{color}' stroke-dasharray='{dash}' marker-end='url(#wire-arrow)'><title>{}</title></path>", esc(src),esc(dst),wire_title(e)).ok()?;
+        }
     }
-    for (id, (x, y)) in positions {
-        let n = &nodes[id];
-        let kind = label(&n["kind"]).replace('_', " ");
-        let details = format!("{}b · {}", label(&n["width"]), params(n));
-        write!(svg,"<g data-node='{}'><title>{} · {}</title><rect x='{x}' y='{y}' width='198' height='88' rx='1' fill='white' stroke='#555'/><text x='{}' y='{}' font-size='13'>{}</text><text x='{}' y='{}' font-weight='bold' font-size='15'>{}</text><text x='{}' y='{}' font-size='11'>{}</text></g>",esc(id),esc(&kind),esc(&details),x+9,y+19,esc(id),x+9,y+43,short(&kind,24),x+9,y+67,short(&details,31)).ok()?;
+    // NC terminals are deliberately absent from shared nets. Draw each separately.
+    for chip in rows(assignments) {
+        if let Some(unit) = chip["unit"].as_str()
+            && let Some(pins) = packages.get_mut(unit)
+        {
+            for (number, signal) in objects(&chip["pins"]) {
+                if signal == "NC" && !pins.iter().any(|(pin, _)| *pin == number) {
+                    pins.push((number, "NC"));
+                }
+            }
+        }
     }
-    svg.push_str("</svg>");
-    Some(svg)
-}
-
-fn package_diagram<'a>(nets: impl IntoIterator<Item = (&'a String, &'a Value)>) -> String {
     let mut body = String::new();
-    let mut y = 28;
-    for (net, pins) in nets {
-        let names = rows(pins).map(label).collect::<Vec<_>>();
-        if names.is_empty() {
-            continue;
+    let count = packages.len();
+    let cols = count.clamp(1, 3);
+    let max_rows = packages
+        .values()
+        .map(|pins| pins.len().div_ceil(2))
+        .max()
+        .unwrap_or(1);
+    let label_chars = nets.keys().map(|n| n.chars().count()).max().unwrap_or(5);
+    let pitch = 2 * (label_chars.max(8) * 8 + 76);
+    let height = max_rows * 20 + 74;
+    for (index, (part, mut pins)) in packages.into_iter().enumerate() {
+        pins.sort_by_key(|(pin, _)| (pin.parse::<usize>().unwrap_or(usize::MAX), *pin));
+        let x = index % cols * pitch + pitch / 2;
+        let y = index / cols * height + 28;
+        let half = pins.len().div_ceil(2);
+        write!(body,"<g><title>{}</title><text x='{x}' y='{y}' text-anchor='middle' font-weight='bold'>{}</text><rect x='{}' y='{}' width='74' height='{}' fill='#f1f6f6' stroke='#526a74'/>",esc(part),esc(part),x-37,y+8,half*20+8).unwrap();
+        for (i, (pin, signal)) in pins.iter().enumerate() {
+            let left = i < half;
+            let row = if left { i } else { pins.len() - 1 - i };
+            let yy = y + 25 + 20 * row;
+            let (edge, tip, textx, numberx, anchor) = if left {
+                (x - 37, x - 53, x - 57, x - 23, "end")
+            } else {
+                (x + 37, x + 53, x + 57, x + 23, "start")
+            };
+            write!(body,"<path d='M{edge} {}H{tip}' stroke='#506774'/><text x='{numberx}' y='{yy}' text-anchor='middle'>{}</text><text x='{textx}' y='{yy}' text-anchor='{anchor}'>{}</text>",yy-4,esc(pin),esc(signal)).unwrap();
         }
-        let last = y + 18 * (names.len() - 1);
-        let _ = write!(
-            body,
-            "<text x='6' y='{y}'>{}</text><path d='M315 {}H375V{}' fill='none' stroke='#222'/>",
-            esc(net),
-            y - 4,
-            last - 4
-        );
-        for pin in names {
-            let _ = write!(
-                body,
-                "<path d='M375 {}h30' stroke='#222'/><text x='412' y='{y}'>{}</text>",
-                y - 4,
-                esc(&pin)
-            );
-            y += 18;
-        }
-        y += 8;
+        body.push_str("</g>");
     }
+    let (w, h) = (cols * pitch, count.div_ceil(cols).max(1) * height);
     format!(
-        "<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 775 {y}' width='775' height='{y}' font-size='12' font-family='monospace' role='img'><title>Package wiring by shared signal</title>{body}</svg>"
+        "<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 {w} {h}' width='{w}' height='{h}' font-size='12' font-family='monospace' role='img'><title>Numbered package terminals and shared nets</title><rect width='100%' height='100%' fill='white'/>{body}</svg>"
     )
 }
 
-fn focus(view: &Value) -> Vec<&str> {
-    view["nodes"]
-        .as_object()
-        .into_iter()
-        .flatten()
-        .filter(|(_, n)| {
-            !matches!(
-                n["kind"].as_str(),
-                Some(
-                    "GPIO"
-                        | "event source"
-                        | "update event"
-                        | "initialized boundary"
-                        | "sampled GPIO"
-                        | "pad_data"
-                        | "pad_enable"
-                )
-            )
-        })
-        .map(|(id, _)| id.as_str())
-        .collect()
-}
 fn requirements(h: &mut String, view: &Value, title: &str) -> Result<()> {
     let Some(nodes) = view["nodes"].as_object() else {
         return Ok(());
@@ -427,7 +324,7 @@ fn event_diagram(net: &Value, pads: &Value) -> Option<String> {
             "G_DATA" => " → pad data",
             _ => "",
         };
-        write!(svg,"<g><title>{} enables [{}], data words [{}]; default holds Q</title><path d='M187 {y}h85 M470 {y}h108' fill='none' stroke='#222'/><text x='12' y='{y}'>g: {}</text><text x='314' y='{y}'>d: {}</text><text x='600' y='{y}'>{} [{}] · {kind}{publication}</text></g>",esc(id), all_en,all_d,if en.is_empty(){"hold"}else{&en},d,esc(id),state["width"]).ok()?;
+        write!(svg,"<g><title>{} enables [{}], data words [{}]; default holds Q</title><path d='M187 {y}h85 M470 {y}h108' fill='none' stroke='#222'/><text x='12' y='{y}'>g: {}</text><text x='314' y='{y}'>d: {}</text><text x='600' y='{y}'>{} [{}] · {kind}{publication}</text></g>",esc(id),esc(&all_en),esc(&all_d),esc(if en.is_empty(){"hold"}else{&en}),esc(&d),esc(id),esc(&label(&state["width"]))).ok()?;
     }
     let mut y = 96 + 38 * registers.len();
     write!(
@@ -445,13 +342,13 @@ fn event_diagram(net: &Value, pads: &Value) -> Option<String> {
             "<text x='12' y='{y}'>{} = ({} = {}) and (GPIO{} = {}){}</text>",
             esc(id),
             esc(&label(&det["history"])),
-            det["before"],
-            det["input_bit"],
-            det["after"],
+            esc(&label(&det["before"])),
+            esc(&label(&det["input_bit"])),
+            esc(&label(&det["after"])),
             if qualifiers.is_empty() {
                 String::new()
             } else {
-                format!(" and {}", qualifiers.join(" and "))
+                format!(" and {}", esc(&qualifiers.join(" and ")))
             }
         )
         .ok()?;
@@ -466,8 +363,8 @@ fn event_diagram(net: &Value, pads: &Value) -> Option<String> {
         write!(
             svg,
             "<text x='12' y='{y}'>G_DIR.Q[{}], G_DATA.Q[{}] → {} → {} · {}</text>",
-            pad["bit"],
-            pad["bit"],
+            esc(&label(&pad["bit"])),
+            esc(&label(&pad["bit"])),
             chips.join(" → "),
             esc(&label(&pad["sense"])),
             esc(&label(&pad["driver"]))
@@ -478,7 +375,400 @@ fn event_diagram(net: &Value, pads: &Value) -> Option<String> {
     Some(svg)
 }
 
-pub(super) fn write(dir: &Path, mut r: Value, inline: Option<&Path>) -> Result<String> {
+fn objects(v: &Value) -> impl Iterator<Item = (&String, &Value)> {
+    v.as_object().into_iter().flatten()
+}
+fn list(v: &Value) -> Vec<String> {
+    match v {
+        Value::Null => vec![],
+        Value::Array(a) => a.iter().map(display).collect(),
+        _ => vec![display(v)],
+    }
+}
+fn display(v: &Value) -> String {
+    match v {
+        Value::Object(o) => o
+            .iter()
+            .filter(|(_, v)| !v.is_null())
+            .map(|(k, v)| format!("{}: {}", k.replace('_', " "), display(v)))
+            .collect::<Vec<_>>()
+            .join(" · "),
+        Value::Array(a) => a.iter().map(display).collect::<Vec<_>>().join(", "),
+        _ => label(v),
+    }
+}
+fn unit(v: &Value, u: &str) -> String {
+    if v.is_null() {
+        return "Unknown".into();
+    }
+    let n = if let Some(i) = v.as_u64() {
+        let s = i.to_string();
+        s.chars()
+            .enumerate()
+            .map(|(k, c)| {
+                if k > 0 && (s.len() - k).is_multiple_of(3) {
+                    format!(",{c}")
+                } else {
+                    c.to_string()
+                }
+            })
+            .collect()
+    } else {
+        label(v)
+    };
+    format!("{n} {u}")
+}
+fn bits(v: &Value) -> String {
+    unit(v, if v == 1 { "bit" } else { "bits" })
+}
+fn count(v: &Value) -> String {
+    v.as_array()
+        .map_or("Unknown".into(), |a| a.len().to_string())
+}
+fn table(h: &mut String, titles: &[&str]) {
+    h.push_str("<div class='scroll'><table><thead><tr>");
+    for title in titles {
+        write!(h, "<th scope='col'>{}</th>", esc(title)).unwrap();
+    }
+    h.push_str("</tr></thead><tbody>");
+}
+fn end_table(h: &mut String) {
+    h.push_str("</tbody></table></div>");
+}
+fn cells(h: &mut String, values: &[String]) {
+    for v in values {
+        write!(
+            h,
+            "<td>{}</td>",
+            if v.is_empty() { "—".into() } else { esc(v) }
+        )
+        .unwrap();
+    }
+}
+fn row(h: &mut String, values: &[String]) {
+    h.push_str("<tr>");
+    cells(h, values);
+    h.push_str("</tr>");
+}
+const STATUS: &[(&str, &str)] = &[
+    (
+        "FULL_FUNCTION_MATCH",
+        "One device matches the modeled function; check the stated conditions.",
+    ),
+    (
+        "ASSISTED_MATCH",
+        "The modeled function uses supporting components.",
+    ),
+    (
+        "CONDITIONAL_WHOLE",
+        "All modeled outputs and resources are covered under the stated conditions.",
+    ),
+    (
+        "PARTIAL_IMPLEMENTATION",
+        "Additional functions or connections remain to be implemented.",
+    ),
+    ("PARTIAL", "Only part of the behavior is covered."),
+    (
+        "INCOMPATIBLE",
+        "A required behavior conflicts with the product model.",
+    ),
+    (
+        "CONDITIONAL",
+        "The implementation fits under the listed resource and timing assumptions.",
+    ),
+    (
+        "DESIGN_CANDIDATE",
+        "A proposed implementation still has unresolved requirements.",
+    ),
+    ("INSUFFICIENT", "A modeled device limit is exceeded."),
+    (
+        "UNDETERMINED",
+        "The available model cannot decide suitability.",
+    ),
+    (
+        "PASS",
+        "The specified check succeeded within its stated scope.",
+    ),
+    ("FAIL", "A check found a discrepancy."),
+    ("UNKNOWN", "Evidence is insufficient for a decision."),
+    ("UNVERIFIED", "This property has no completed verification."),
+    (
+        "NOT_TESTED",
+        "No physical test was performed for this report.",
+    ),
+];
+fn badge(v: &Value) -> String {
+    let s = label(v);
+    let d = STATUS.iter().find(|(k, _)| *k == s).map_or("", |(_, d)| *d);
+    format!("<span class='status' title='{}'>{}</span>", esc(d), esc(&s))
+}
+const SECTIONS: [(&str, &str); 8] = [
+    ("summary", "Summary"),
+    ("architecture", "Functional architecture"),
+    ("resources", "Resource requirements"),
+    ("discrete", "Discrete IC solutions"),
+    ("mcu", "Microcontroller solutions"),
+    ("implementation", "FPGA / ASIC implementation"),
+    ("verification", "Verification and limitations"),
+    ("details", "Detailed analysis"),
+];
+fn section(h: &mut String, i: usize) {
+    let (id, title) = SECTIONS[i];
+    write!(h, "<section id='{id}'><h2>{title}</h2>").unwrap();
+}
+fn source_name(input: &Path) -> String {
+    let file = input.file_name().unwrap_or_default().to_string_lossy();
+    input.parent().and_then(Path::file_name).map_or_else(
+        || file.to_string(),
+        |dir| format!("{}/{file}", dir.to_string_lossy()),
+    )
+}
+
+fn render(dir: &Path, name: &str, r: &Value) -> Result<()> {
+    let arch = &r["architecture"];
+    let f = &r["functions"];
+    let sel = &r["semiconductor_selection"];
+    let default = &arch[arch["default_view"].as_str().unwrap_or("overview")];
+    let stages = &f["evidence"]["connected_stages"];
+    let v = if stages["nodes"].is_object() {
+        stages
+    } else {
+        default
+    };
+    let drawing = layout::draw(v, &f["features"], std::ptr::eq(v, stages)).unwrap_or_else(|| {
+        let ids = objects(&v["nodes"])
+            .map(|(id, _)| id.as_str())
+            .collect::<Vec<_>>();
+        diagram(v, &ids, &Ports::new(v), "Signal ports by instance")
+    });
+    let mut h = format!(
+        "<!doctype html><html lang='en'><head><meta charset='utf-8'><meta name='viewport' content='width=device-width,initial-scale=1'><title>{} · bio2spec</title><style>{}</style></head><body><aside><div class='brand'>bio<span>2</span>spec</div><nav aria-label='Report contents'>",
+        esc(name),
+        include_str!("report/page.css")
+    );
+    for (id, title) in SECTIONS {
+        write!(h, "<a href='#{id}'>{title}</a>")?;
+    }
+    h.push_str("</nav></aside><main>");
+    sections::summary(&mut h, r, name)?;
+    section(&mut h, 1);
+    write!(
+        h,
+        "<div class='figure'><div class='tools'><b>Functional block diagram</b><button id='smaller' aria-label='Zoom out'>−</button><button id='larger' aria-label='Zoom in'>+</button><button id='fit'>Fit</button><a href='architecture.svg'>Open SVG</a><a href='architecture.svg' download>Save</a></div><div class='viewport'>{drawing}</div><div class='legend'><i></i>Data <i class='dash'></i>Control / event <i class='dot'></i>Reset &nbsp; · &nbsp; Dots indicate connected branches</div></div>"
+    )?;
+    sections::functions(&mut h, r)?;
+    h.push_str("</section>");
+    section(&mut h, 2);
+    sections::resources(&mut h, r)?;
+    h.push_str("</section>");
+    section(&mut h, 3);
+    solutions::discrete(&mut h, r)?;
+    h.push_str("</section>");
+    section(&mut h, 4);
+    solutions::mcus(&mut h, r)?;
+    h.push_str("</section>");
+    section(&mut h, 5);
+    h.push_str("<p>Run from the project directory with the disassembly and a matching project configuration. Timing-equivalent deployments also require timing evidence.</p><pre>bio2rtl deploy program.dis -c project.toml -o build/deployment\nbio2rtl build program.dis -c project.toml --build-dir build/mapped</pre><p>Inspect the generated RTL before FPGA synthesis, place-and-route and bitstream generation. The ASIC build maps the design to TR-1um cells. This analysis does not execute these stages or test a board. See <code>docs/CLI.md</code> and <code>docs/SETUP_en.md</code> in the distribution.</p>");
+    if !sel["fpga_asic"]["recorded_result"].is_null() {
+        write!(
+            h,
+            "<details><summary>Previously recorded implementation evidence</summary><p>{}</p></details>",
+            esc(&display(&sel["fpga_asic"]["recorded_result"]))
+        )?;
+    }
+    h.push_str("</section>");
+    section(&mut h, 6);
+    table(&mut h, &["Property", "Evidence and scope"]);
+    let source = &r["source_assessment"];
+    for (k, v) in [
+        (
+            "Recognized functions",
+            format!(
+                "{} feature(s) in the {} model.",
+                objects(&f["features"]).count(),
+                label(&f["model"])
+            ),
+        ),
+        (
+            "Output coverage",
+            match source["all_outputs_recognized"].as_bool() {
+                Some(true) => "All modeled outputs recognized",
+                Some(false) => "Incomplete",
+                None => "Unknown",
+            }
+            .into(),
+        ),
+        (
+            "Resource assignment",
+            "See each whole or partial configuration and its remaining work.".into(),
+        ),
+        (
+            "Initialized behavior",
+            display(&f["evidence"]["official_rtl_equivalence"]),
+        ),
+        ("Power-up and startup", label(&source["startup"])),
+        (
+            "Required sampling rate",
+            source_rate(&sel["requirements"])
+                .map_or("Unknown".into(), |v| format!("{v} samples/s")),
+        ),
+        ("Physical pin timing", label(&source["strict_pin_timing"])),
+        (
+            "Electrical conditions",
+            format!(
+                "Target supply: {}. Check package timing, drive and load for the assembled circuit.",
+                unit(&r["io_supply_mv"], "mV")
+            ),
+        ),
+        ("Hardware validation", label(&r["physical_test"])),
+    ] {
+        row(&mut h, &[k.into(), v]);
+    }
+    end_table(&mut h);
+    for issue in list(&f["residual"]) {
+        write!(h, "<p>{}</p>", esc(&issue))?;
+    }
+    h.push_str("<details><summary>Assessment codes and definitions</summary>");
+    table(&mut h, &["Code", "Meaning"]);
+    for (k, v) in STATUS {
+        row(&mut h, &[k.to_string(), v.to_string()]);
+    }
+    end_table(&mut h);
+    h.push_str("</details></section>");
+    section(&mut h, 7);
+    h.push_str("<p><a href='report.json'>Open machine-readable report</a> · Complete equations, register transfers, device checks and analysis metadata.</p>");
+    for (id, _) in objects(&f["evidence"]["cores"]) {
+        if id.parse::<u32>().is_ok() {
+            write!(
+                h,
+                "<p><a href='core-{id}/report.html'>Core {id} report</a></p>"
+            )?;
+        }
+    }
+    write!(
+        h,
+        "<details><summary>Machine identity and verification evidence</summary><p>SHA-256 <code>{}</code></p>",
+        esc(&label(&r["machine_sha256"]))
+    )?;
+    for (k, v) in [
+        (
+            "Mapping equivalence scope",
+            &r["allocation"]["discrete_equivalence"],
+        ),
+        ("Startup", &r["historical_source_startup"]),
+        ("Instrumented bench test", &r["instrumented_bench"]),
+        (
+            "Conditional snapped GPIO timing",
+            &f["evidence"]["snapped_io_schedule"],
+        ),
+        ("Retirement and publication", &f["evidence"]["io_sequence"]),
+        ("Machine boundary", &arch["machine_boundary"]),
+    ] {
+        if !v.is_null()
+            && (k != "Mapping equivalence scope"
+                || objects(&f["features"])
+                    .filter(|(_, f)| f["kind"] == "counter")
+                    .count()
+                    > 1)
+        {
+            write!(h, "<h4>{k}</h4><pre>{}</pre>", data(v))?;
+        }
+    }
+    h.push_str("</details>");
+    if let Some(diag) = event_diagram(&arch["fsmd"], &r["allocation"]["event_pad_interface"]) {
+        write!(
+            h,
+            "<details><summary>Qualified-event controller and datapath</summary>{diag}</details>"
+        )?;
+    }
+    let net = &arch["functional_netlist"];
+    if net["nodes"].is_object() {
+        let ports = Ports::new(net);
+        h.push_str("<details><summary>Detailed logical circuit · direct cell ports</summary>");
+        let ids = objects(&net["nodes"])
+            .map(|(k, _)| k.as_str())
+            .collect::<Vec<_>>();
+        for chunk in ids.chunks(12) {
+            write!(
+                h,
+                "<details><summary>{} … {}</summary>{}</details>",
+                esc(chunk[0]),
+                esc(chunk[chunk.len() - 1]),
+                diagram(net, chunk, &ports, "Direct functional cell ports")
+            )?;
+        }
+        h.push_str("</details>");
+    }
+    for (key, title) in [
+        ("overview", "Recognized functions and external signals"),
+        ("functional_blocks", "State and control dependencies"),
+        ("logic", "Word equations and source ports"),
+        ("block_groups", "Subcircuit inventory"),
+    ] {
+        requirements(&mut h, &arch[key], title)?;
+    }
+    // Partial peripheral allocations can also carry a numbered terminal map.
+    let shown: BTreeSet<_> = rows(&sel["specialist_ics"])
+        .filter_map(|c| c["configuration_index"].as_u64())
+        .collect();
+    for (i, c) in rows(&r["allocation"]["configurations"]).enumerate() {
+        if !shown.contains(&(i as u64))
+            && let Some(nets) = c["package_nets"].as_object().filter(|n| !n.is_empty())
+        {
+            write!(
+                h,
+                "<details data-configuration='{i}'><summary>{} · terminal assignment</summary>{}</details>",
+                esc(&parts(c)),
+                package_diagram(nets, &c["assignments"])
+            )?;
+        }
+    }
+    for (name, code) in objects(&r["implementation_models"]["files"]) {
+        write!(
+            h,
+            "<details id='model-{}'><summary>{}</summary><pre>{}</pre></details>",
+            esc(name),
+            esc(name),
+            esc(&label(code))
+        )?;
+    }
+    if r["implementation_models"]["output"] == "sidecars" {
+        let files = rows(&r["allocation"]["configurations"])
+            .flat_map(|c| rows(&c["assignments"]))
+            .filter_map(|a| a["program"].as_str())
+            .map(super::pico::filename)
+            .collect::<BTreeSet<_>>();
+        for file in files {
+            if dir.join(&file).is_file() {
+                write!(h, "<p><a href='{}'>{}</a></p>", esc(&file), esc(&file))?;
+            }
+        }
+    }
+    write!(
+        h,
+        "</section></main><script>{}</script></body></html>",
+        include_str!("report/page.js")
+    )?;
+    fs::write(dir.join("architecture.svg"), drawing)?;
+    fs::write(dir.join("report.html"), h)?;
+    Ok(())
+}
+
+// Publication helper for an archived analysis. Never re-run selection on snapshots.
+pub(crate) fn redraw(path: &Path, name: &str) -> Result<()> {
+    let r: Value = serde_json::from_slice(&fs::read(path)?)?;
+    if r["schema"] != "bio2spec-allocation-v2" || !r["architecture"].is_object() {
+        return Err("Expected an analyzed bio2spec report".into());
+    }
+    render(path.parent().unwrap_or(Path::new(".")), name, &r)
+}
+
+pub(super) fn write(
+    dir: &Path,
+    input: &Path,
+    mut r: Value,
+    inline: Option<&Path>,
+) -> Result<String> {
     r["architecture"] = architecture::extract(&r["functions"]);
     if let Some(controller) = r["allocation"]
         .as_object_mut()
@@ -488,631 +778,7 @@ pub(super) fn write(dir: &Path, mut r: Value, inline: Option<&Path>) -> Result<S
     }
     r["placements"] = architecture::placements(&r["allocation"]);
     r["semiconductor_selection"] = super::selection::evaluate(&r);
-    let a = &r["architecture"];
-    let over = &a["overview"];
-    let block = &a["functional_blocks"];
-    let view = &a[a["default_view"].as_str().unwrap()];
-    let ids = focus(view);
-    let ports = Ports::new(view);
-    let mut html = format!(
-        "<!doctype html><html lang=en><meta charset=utf-8><meta name=viewport content='width=device-width,initial-scale=1'><title>BIO functional architecture</title><style>{}</style><main><h1>BIO functional architecture</h1><p>{} bytes · Machine SHA-256 <code>{}</code></p>",
-        include_str!("../deploy/report.css"),
-        r["bio_image_bytes"],
-        esc(&label(&r["machine_sha256"]))
-    );
-    for (id, f) in r["functions"]["features"].as_object().into_iter().flatten() {
-        write!(
-            html,
-            "<p><b>{}</b> · {} · {} bits</p>",
-            esc(id),
-            esc(&label(&f["kind"]).replace('_', " ")),
-            esc(&label(&f["width"]))
-        )?;
-        if let Some(stages) = f["evidence"]["stages"].as_array() {
-            write!(html, "<ol>")?;
-            for stage in stages {
-                write!(html, "<li>{}</li>", esc(&label(stage)))?;
-            }
-            html.push_str("</ol>");
-        }
-    }
-    html.push_str("<h2>Functional architecture</h2>");
-    let connected = connected_diagram(&r["functions"]["evidence"]["connected_stages"])
-        .or_else(|| connected_diagram(view));
-    let show_whole = connected.is_some() || ids.len() <= 16;
-    let drawing =
-        connected.unwrap_or_else(|| diagram(view, &ids, &ports, "Functional signal connections"));
-    if let Some(rel) = r["functions"]["evidence"].get("event_relation") {
-        write!(
-            html,
-            "<details><summary>Qualified-event transitions</summary><p>{} event classes, {} state words, {} guarded writes. Unwritten words hold their previous value. The JSON report includes each guard and update expression.</p><pre>{}</pre></details>",
-            rows(&rel["classes"]).count(),
-            rows(&rel["state"]).count(),
-            rows(&rel["updates"]).count(),
-            data(&rel["detectors"])
-        )?;
-    }
-    if let Some(reason) = a["fsmd"]["reason"].as_str() {
-        write!(
-            html,
-            "<p>Controller reconstruction is unsupported. {}</p>",
-            esc(reason)
-        )?;
-    }
-    let mut drawing = drawing;
-    if let Some(svg) = event_diagram(&a["fsmd"], &r["allocation"]["event_pad_interface"]) {
-        html.push_str("<p>Guard IDs address the shared decision graph. Data IDs address word operations on old state. Simultaneous transfers commit together.</p><details><summary>Controller equations, data ports and pad drivers</summary><pre>");
-        html.push_str(&data(&a["fsmd"]));
-        html.push_str(&data(&r["allocation"]["event_pad_interface"]));
-        html.push_str("</pre></details>");
-        // Stack the two independently scalable views in the standalone SVG.
-        if let (Some((w, h)), Some((sw, sh))) = (dimensions(&drawing), dimensions(&svg)) {
-            let stacked = svg.replacen("<svg ", &format!("<svg y='{h}' "), 1);
-            drawing = format!(
-                "<svg xmlns='http://www.w3.org/2000/svg' width='{width}' height='{height}' viewBox='0 0 {width} {height}'><title>Functional circuit and qualified-event transfers</title>{drawing}{stacked}</svg>",
-                width = w.max(sw),
-                height = h + sh
-            );
-        }
-    }
-    let functional_drawing = drawing.clone();
-    let screen = &r["semiconductor_selection"];
-    if let Some((width, height)) = dimensions(&drawing) {
-        let mut lines = vec![format!(
-            "{} known GPIOs · {} internal variable bits · startup {}",
-            screen["requirements"]["known_gpio_count"],
-            label(&screen["requirements"]["internal_state_bits"]),
-            label(&screen["startup"])
-        )];
-        for design in
-            rows(&screen["specialist_ics"]).filter(|d| d["coverage"] == "CONDITIONAL_WHOLE")
-        {
-            let Some(devices) = design["devices"].as_object() else {
-                continue;
-            };
-            let bom = devices
-                .iter()
-                .map(|(part, count)| format!("{part} × {count}"))
-                .collect::<Vec<_>>()
-                .join(" + ");
-            lines.push(format!("{bom} · conditional whole assembly"));
-            if let Some(class) = design["phase_control"]["class"].as_str() {
-                lines.push(format!(
-                    "Phase source: {class} · {}",
-                    label(&design["method"])
-                ));
-            }
-            for condition in rows(&design["operating_conditions"]).filter_map(Value::as_str) {
-                let mut line = String::new();
-                for word in condition.split_whitespace() {
-                    if line.len() + word.len() > 94 {
-                        lines.push(std::mem::take(&mut line));
-                    }
-                    if !line.is_empty() {
-                        line.push(' ');
-                    }
-                    line.push_str(word);
-                }
-                lines.push(line);
-            }
-            let Some(index) = design["configuration_index"].as_u64() else {
-                continue;
-            };
-            for component in rows(&r["allocation"]["configurations"][index as usize]["assignments"])
-            {
-                let Some(wires) = component["pins"].as_object() else {
-                    continue;
-                };
-                let unit = label(&component["unit"]);
-                let mut pins: Vec<_> = wires
-                    .iter()
-                    .filter_map(|(pin, net)| Some((pin.parse::<u32>().ok()?, net.as_str()?)))
-                    .collect();
-                pins.sort_unstable_by_key(|&(pin, _)| pin);
-                for group in pins.chunks(6) {
-                    let nets = group
-                        .iter()
-                        .map(|(pin, net)| format!("{pin}={net}"))
-                        .collect::<Vec<_>>()
-                        .join("  ");
-                    lines.push(format!("{unit}   {nets}"));
-                }
-            }
-        }
-        for p in rows(&screen["functional_substitutions"]) {
-            let name = p["devices"]
-                .as_array()
-                .map(|parts| parts.iter().map(label).collect::<Vec<_>>().join(" + "))
-                .unwrap_or_else(|| label(&p["part"]));
-            lines.push(format!(
-                "{name} · {} package(s) · {}",
-                p["packages"],
-                label(&p["classification"])
-            ));
-        }
-        for check in rows(&screen["direct_product_checks"]) {
-            let differences = rows(&check["compared"])
-                .filter(|p| p["equal"] == false)
-                .filter_map(|p| p["parameter"].as_str())
-                .collect::<Vec<_>>();
-            if !differences.is_empty() {
-                lines.push(format!(
-                    "{} · differing properties: {}",
-                    label(&check["part"]),
-                    differences.join(", ")
-                ));
-            }
-        }
-        let mcus = rows(&screen["microcontrollers"])
-            .filter(|m| m["status"] == "CONDITIONAL" || m["status"] == "DESIGN_CANDIDATE")
-            .map(|m| format!("{} ({})", label(&m["part"]), label(&m["status"])))
-            .collect::<Vec<_>>();
-        lines.extend(mcus.chunks(2).map(|chunk| chunk.join(" · ")));
-        for m in rows(&screen["microcontrollers"]).filter(|m| m["status"] != "INSUFFICIENT") {
-            if let Some(route) = rows(&m["attempts"]).find(|a| {
-                a["execution"] == "PERIPHERAL_AND_CPU"
-                    && (a["conditional"] == true || a["design_candidate"] == true)
-            }) {
-                lines.push(format!(
-                    "{} · {} · conditional peripheral/CPU design",
-                    label(&m["part"]),
-                    label(&route["method"])
-                ));
-            }
-        }
-        if r["functions"]["evidence"]["snapped_io_schedule"].is_object() {
-            lines.push("Conditional snapped I/O: acquire at T - 2 ACLK; publish DATA and OE at the following snap.".into());
-        }
-        lines.push(
-            "See report.html for host changes, reset, throughput and electrical conditions.".into(),
-        );
-        let footer = lines
-            .iter()
-            .enumerate()
-            .map(|(i, line)| {
-                format!(
-                    "<text x='12' y='{}' font-family='sans-serif' font-size='13'>{}</text>",
-                    height + 24 + i * 21,
-                    esc(line)
-                )
-            })
-            .collect::<String>();
-        drawing = format!(
-            "<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 {} {}'><title>Functional architecture and semiconductor candidates</title>{drawing}{footer}</svg>",
-            width.max(850),
-            height + lines.len() * 21 + 18
-        );
-    }
-    fs::write(dir.join("architecture.svg"), &drawing)?;
-    write!(
-        html,
-        "<p>{} · <a href='architecture.svg'>Standalone SVG</a>. Repeated IDs identify shared circuits. Dashed lines carry control, events or initialization. The update clock belongs to the indicated domain.</p>",
-        esc(&label(&a["semantic_model"]))
-    )?;
-    if show_whole {
-        write!(
-            html,
-            "<div class='functional-figure'>{functional_drawing}</div>"
-        )?;
-    } else {
-        for chunk in ids.chunks(12) {
-            write!(
-                html,
-                "<details><summary>{} … {}</summary>{}</details>",
-                esc(chunk[0]),
-                esc(chunk[chunk.len() - 1]),
-                diagram(view, chunk, &ports, "Function group")
-            )?;
-        }
-    }
-    let mut detail = String::new();
-    if let Some(net) = a.get("functional_netlist").filter(|v| v.is_object()) {
-        detail.push_str("<details><summary>Executable functional circuit · direct port connections</summary><p>The overview can omit intermediate operators. This circuit connects library equations and residual operators to the simultaneous register bank and GPIO publication ports.</p>");
-        let ports = Ports::new(net);
-        let ids = net["nodes"]
-            .as_object()
-            .unwrap()
-            .keys()
-            .map(String::as_str)
-            .collect::<Vec<_>>();
-        if let Some(svg) = connected_diagram(net) {
-            detail.push_str(&svg)
-        } else {
-            for chunk in ids.chunks(12) {
-                detail.push_str(&diagram(net, chunk, &ports, "Direct functional cell ports"));
-            }
-        }
-        detail.push_str("</details>");
-    }
-    for (id, expansion) in a["event_expansions"].as_object().into_iter().flatten() {
-        if let Some(svg) = connected_diagram(expansion) {
-            write!(
-                detail,
-                "<details><summary>Expand {} · event recurrence</summary>{svg}</details>",
-                esc(id)
-            )?;
-        }
-    }
-    if !block.is_null() && !std::ptr::eq(view, block) {
-        let bp = Ports::new(block);
-        for chunk in focus(block).chunks(12) {
-            write!(
-                detail,
-                "<details><summary>Expand state and control · {} … {}</summary>{}</details>",
-                esc(chunk[0]),
-                esc(chunk[chunk.len() - 1]),
-                diagram(block, chunk, &bp, "State and control dependencies")
-            )?;
-        }
-    }
-    write!(
-        detail,
-        "<h2>Functional requirements</h2><p>Each ID identifies one instance in its view. Counts at different levels overlap. Circuit timebase and publication order:</p><pre>{}</pre>",
-        data(&a["sample_contract"])
-    )?;
-    let reductions = &r["functions"]["evidence"]["word_transfer"]["proved_width_reductions"];
-    if reductions.as_array().is_some_and(|a| !a.is_empty()) {
-        detail.push_str("<h3>Inductive storage bounds</h3><table><tr><th>State word</th><th>Original possible bits</th><th>Certified range</th><th>Storage width</th></tr>");
-        for row in rows(reductions) {
-            let width = |v: &Value| 64 - v.as_u64().unwrap_or(0).leading_zeros();
-            write!(
-                detail,
-                "<tr><td>x{}</td><td>{}</td><td>{}–{}</td><td>{} bits</td></tr>",
-                row["word"],
-                width(&row["before_possible"]),
-                row["minimum"],
-                row["maximum"],
-                width(&row["possible"])
-            )?;
-        }
-        detail.push_str("</table>");
-    }
-    if a["machine_boundary"]["retirement_events"].is_object() {
-        write!(
-            detail,
-            "<details><summary>Instruction retirement and pad publication</summary><pre>{}</pre></details>",
-            data(&a["machine_boundary"]["retirement_events"])
-        )?;
-    }
-    requirements(&mut detail, &a["block_groups"], "Grouped block inventory")?;
-    requirements(
-        &mut detail,
-        over,
-        "Recognized functions and external signals",
-    )?;
-    requirements(&mut detail, block, "Functional blocks")?;
-    detail.push_str("<details><summary>Detailed word operations and state feedback</summary>");
-    requirements(
-        &mut detail,
-        &a["logic"],
-        "Logic, operands and state feedback",
-    )?;
-    detail.push_str("</details>");
-    write!(
-        detail,
-        "<details><summary>Subgraph membership and alternatives</summary><pre>{}\n{}</pre></details>",
-        data(&a["groups"]),
-        data(&a["feature_state_members"])
-    )?;
-    let selection = &r["semiconductor_selection"];
-    let req = &selection["requirements"];
-    write!(
-        html,
-        "<h2>Resource requirements</h2><p>{} known GPIOs · {} internal state bits · {} bytes of BIO machine code.</p><details><summary>State storage, processing width, port direction and operations</summary><pre>{}</pre></details>",
-        req["known_gpio_count"],
-        label(&req["internal_state_bits"]),
-        req["bio_image_bytes"],
-        data(req)
-    )?;
-    if let Some(sequence) = r["functions"]["evidence"]
-        .get("io_sequence")
-        .filter(|s| s.is_object())
-    {
-        write!(
-            html,
-            "<details><summary>Retired input, state and pad-bank updates</summary><pre>{}</pre></details>",
-            data(sequence)
-        )?;
-    }
-    let wait = &r["functions"]["evidence"]["wait_paths"];
-    if wait["liveness"] == "UNKNOWN" {
-        let pcs = [
-            "implicit_sites_before_first_read",
-            "implicit_sites_on_recurrence",
-        ]
-        .into_iter()
-        .flat_map(|key| rows(&wait[key]))
-        .filter_map(|v| v["pc"].as_u64())
-        .map(|pc| format!("0x{pc:x}"))
-        .collect::<BTreeSet<_>>();
-        if !pcs.is_empty() {
-            write!(
-                html,
-                "<p>Implicit Quantum operand at PC {}. Progress to the next GPIO read is unresolved. The partial circuit describes a retired read when reached.</p>",
-                pcs.into_iter().collect::<Vec<_>>().join(", ")
-            )?;
-        }
-    }
-    html.push_str("<h2>Specialist IC candidates</h2><table><tr><th>Parts</th><th>Packages</th><th>Coverage</th><th>Implementation</th></tr>");
-    for item in rows(&selection["specialist_ics"]) {
-        write!(
-            html,
-            "<tr><td>{}</td><td>{}</td><td>{}</td><td>{}</td></tr>",
-            esc(&parts(item)),
-            item["packages"],
-            esc(&format!(
-                "{} · {}",
-                label(&item["classification"]),
-                label(&item["coverage"])
-            )),
-            esc(&label(&item["method"]))
-        )?;
-    }
-    html.push_str("</table>");
-    for item in rows(&selection["specialist_ics"]).filter(|i| i["operating_conditions"].is_array())
-    {
-        write!(
-            html,
-            "<details><summary>{} · operating conditions</summary><ul>",
-            esc(&parts(item))
-        )?;
-        for condition in rows(&item["operating_conditions"]).filter_map(Value::as_str) {
-            write!(html, "<li>{}</li>", esc(condition))?;
-        }
-        html.push_str("</ul>");
-        if item["phase_control"].is_object() {
-            write!(html, "<pre>{}</pre>", data(&item["phase_control"]))?;
-            let config = &r["allocation"]["configurations"]
-                [item["configuration_index"].as_u64().unwrap() as usize];
-            write!(html, "<pre>{}</pre>", data(&config["external_components"]))?;
-        }
-        html.push_str("</details>");
-    }
-    for item in rows(&selection["functional_substitutions"]) {
-        write!(
-            html,
-            "<details><summary>{} · {} · {} package(s)</summary><pre>{}</pre></details>",
-            esc(&label(&item["part"])),
-            esc(&label(&item["classification"])),
-            item["packages"],
-            data(item)
-        )?;
-    }
-    for item in rows(&selection["direct_product_checks"]) {
-        write!(
-            html,
-            "<details><summary>{} · {}</summary><pre>{}</pre></details>",
-            esc(&label(&item["part"])),
-            esc(&label(&item["status"])),
-            data(&item["compared"])
-        )?;
-    }
-    html.push_str("<h2>MCU specification comparison</h2><table><tr><th>Product</th><th>Architecture / SRAM / internal flash (bytes)</th><th>Assessment</th><th>CPU and peripherals</th><th>Estimated sample ceiling</th></tr>");
-    for m in rows(&selection["microcontrollers"]) {
-        let spec = &m["specifications"];
-        let preferred = m["preferred"].as_u64().map(|i| &m["attempts"][i as usize]);
-        write!(
-            html,
-            "<tr><td>{}</td><td>{} / {} / {}</td><td>{}</td><td>{}<br>{}<details><summary>Resource and timing checks</summary><pre>{}</pre></details></td><td>{}</td></tr>",
-            esc(&label(&m["part"])),
-            esc(&label(&spec["architecture"])),
-            spec["sram_bytes"],
-            spec["internal_flash_bytes"],
-            esc(&label(&m["status"])),
-            esc(preferred.map_or_else(
-                || m["reason"]
-                    .as_str()
-                    .unwrap_or("See outstanding requirements"),
-                |v| v["method"].as_str().unwrap_or("")
-            )),
-            esc(preferred.and_then(|v| v["cpu_role"].as_str()).unwrap_or("")),
-            data(m),
-            preferred
-                .and_then(|p| p["sample_ceiling_hz"].as_u64())
-                .map_or_else(|| "Unknown".into(), |v| format!("{v} Hz"))
-        )?;
-    }
-    html.push_str("</table>");
-    for m in rows(&selection["microcontrollers"]) {
-        for a in rows(&m["attempts"]) {
-            if let (Some(live), Some(reserved)) = (
-                a["word_schedule_peak_temp_bytes"].as_u64(),
-                a["ram_reservation_bytes"].as_u64(),
-            ) {
-                write!(
-                    html,
-                    "<p><strong>{}</strong> · {} bytes of simultaneously live word temporaries. The evaluated worker reserves {} bytes of RAM and budgets {} bytes for instructions. Stack and interrupt storage remain open.</p>",
-                    esc(&label(&m["part"])),
-                    live,
-                    reserved,
-                    label(&a["worker_code_reservation_bytes"])
-                )?;
-            }
-            if a["execution"] == "PERIPHERAL_AND_CPU"
-                && (a["design_candidate"] == true || a["conditional"] == true)
-                && m["status"] != "INSUFFICIENT"
-            {
-                let cost = a["budget"]["service_cycles"]
-                    .as_u64()
-                    .or_else(|| a["partition_budget"]["estimated_period_cycles"].as_u64());
-                write!(
-                    html,
-                    "<details><summary>{} · {}</summary><p>{}. {}</p><p>{}</p><pre>{}</pre></details>",
-                    esc(&label(&m["part"])),
-                    esc(&label(&a["method"])),
-                    esc(&label(&a["cpu_role"])),
-                    esc(&label(&a["reason"])),
-                    cost.map_or("CPU service cost unmeasured".to_string(), |n| format!(
-                        "Estimated CPU service: {n} clocks per sample"
-                    )),
-                    data(a)
-                )?;
-            }
-            let byte = &a["byte_service_estimate"];
-            if let Some(cycles) = byte["body_cycles"].as_u64() {
-                write!(
-                    html,
-                    "<p><strong>{}</strong> · I²C byte service estimate, {} body cycles at {} Hz. {}</p>",
-                    esc(&label(&m["part"])),
-                    cycles,
-                    label(&byte["clock_hz"]),
-                    esc(&label(&byte["scope"]))
-                )?;
-            }
-        }
-    }
-    write!(
-        html,
-        "<h2>FPGA and ASIC implementation</h2><pre>{}</pre>",
-        data(&selection["fpga_asic"])
-    )?;
     let configs = &r["allocation"]["configurations"];
-    for (key, title) in [
-        ("discrete", "Discrete IC mapping"),
-        ("microcontrollers", "Compatible microcontrollers"),
-    ] {
-        write!(
-            html,
-            "<h2>{title}</h2><p>{}</p>",
-            esc(&label(&r["placements"]["order"]))
-        )?;
-        let solutions = rows(&r["placements"][key]).collect::<Vec<_>>();
-        if solutions.is_empty() {
-            html.push_str("<p>No modeled placement. See the required circuits and unresolved behavior above.</p>");
-        }
-        let mut drawn = BTreeSet::new();
-        for entry in solutions {
-            let c = &configs[entry["configuration"].as_u64().unwrap() as usize];
-            let name = parts(c);
-            let method = c["implementation"]
-                .as_str()
-                .unwrap_or("Functional channels");
-            write!(
-                html,
-                "<details><summary>{} · {} · {}</summary><pre>{}</pre>",
-                esc(&name),
-                esc(method),
-                esc(&label(&entry["scope"])),
-                data(&c["assignments"])
-            )?;
-            if let Some(ports) = c.get("event_predicate_ports") {
-                write!(
-                    html,
-                    "<details><summary>Old state inputs and event guard outputs</summary><pre>{}</pre></details>",
-                    data(ports)
-                )?;
-            }
-            if key == "microcontrollers" {
-                write!(
-                    html,
-                    "<details><summary>Installed MCU resources</summary><pre>{}</pre></details>",
-                    data(&entry["silicon"])
-                )?;
-            }
-            if let Some(nets) = c["package_nets"].as_object().filter(|x| !x.is_empty()) {
-                if drawn.insert(method) {
-                    if nets.len() <= 160 {
-                        write!(
-                            html,
-                            "<details><summary>Physical wiring diagram</summary>{}</details>",
-                            package_diagram(nets)
-                        )?;
-                    } else {
-                        for chunk in nets.iter().collect::<Vec<_>>().chunks(64) {
-                            write!(
-                                html,
-                                "<details><summary>Package signals {} … {}</summary>{}</details>",
-                                esc(chunk[0].0),
-                                esc(chunk.last().unwrap().0),
-                                package_diagram(chunk.iter().copied())
-                            )?;
-                        }
-                    }
-                }
-                html.push_str("<details><summary>Package connections · shared net and physical terminals</summary><table><tr><th>Signal</th><th>Connected pins</th></tr>");
-                for (net, pins) in nets {
-                    write!(
-                        html,
-                        "<tr><td>{}</td><td>{}</td></tr>",
-                        esc(net),
-                        esc(&rows(pins).map(label).collect::<Vec<_>>().join(" ─ "))
-                    )?;
-                }
-                html.push_str("</table></details>");
-            }
-            write!(
-                html,
-                "<details><summary>Resources, timing, external parts and uncovered requirements</summary><pre>{}</pre></details></details>",
-                data(c)
-            )?;
-        }
-    }
-    html.push_str("<h3>Operating frequency bands</h3><p>Eligible placements must also satisfy the discrete timer setting, phase and pin conditions.</p>");
-    let selection = &r["allocation"]["frequency_selection"];
-    let choices = &r["allocation"]["prototype_choices"];
-    for b in rows(&selection["bands"]) {
-        let targets = rows(&b["objectives"]["eligible"])
-            .filter_map(Value::as_u64)
-            .map(|i| parts(&choices[i as usize]))
-            .collect::<BTreeSet<_>>();
-        writeln!(
-            html,
-            "<p>{}–{} samples/s · {}</p>",
-            b["sample_hz_min"],
-            b["sample_hz_max"]
-                .as_u64()
-                .map_or("∞".into(), |v| v.to_string()),
-            if targets.is_empty() {
-                "No modeled operating point".into()
-            } else {
-                esc(&targets.into_iter().collect::<Vec<_>>().join(" / "))
-            }
-        )?;
-    }
-    write!(
-        html,
-        "<details><summary>Exact settings and model conditions</summary><pre>{}</pre></details><h2>Timing and verification</h2>",
-        data(selection)
-    )?;
-    for (k, v) in [
-        (
-            "Conditional snapped GPIO timing",
-            &r["functions"]["evidence"]["snapped_io_schedule"],
-        ),
-        ("Machine observation boundary", &a["machine_boundary"]),
-        (
-            "Mapping equivalence scope",
-            &r["allocation"]["discrete_equivalence"],
-        ),
-        ("Source and startup", &r["source_assessment"]),
-        (
-            "Recorded startup discrepancy",
-            &r["historical_source_startup"],
-        ),
-        ("Unresolved behavior", &r["functions"]["residual"]),
-        (
-            "Direct part comparisons",
-            &r["allocation"]["direct_comparisons"],
-        ),
-        ("Instrumented observations", &r["instrumented_bench"]),
-        ("Physical test", &r["physical_test"]),
-    ] {
-        if !v.is_null() {
-            write!(html, "<h3>{k}</h3><pre>{}</pre>", data(v))?;
-        }
-    }
-    for (id, _) in r["functions"]["evidence"]["cores"]
-        .as_object()
-        .into_iter()
-        .flatten()
-    {
-        write!(
-            html,
-            "<p><a href='core-{}/report.html'>Core {}</a></p>",
-            esc(id),
-            esc(id)
-        )?;
-    }
     let mut programs = BTreeMap::<String, String>::new();
     for cfg in rows(configs) {
         for a in rows(&cfg["assignments"]) {
@@ -1149,29 +815,15 @@ pub(super) fn write(dir: &Path, mut r: Value, inline: Option<&Path>) -> Result<S
                 }
             }
         }
-        for (name, code) in &programs {
-            write!(
-                html,
-                "<details id='model-{}'><summary>{}</summary><pre>{}</pre></details>",
-                esc(name),
-                esc(name),
-                esc(code)
-            )?;
-        }
         r["implementation_models"] = json!({"output":"embedded","files":programs});
     } else {
         for (name, code) in programs {
             fs::write(dir.join(&name), code)?;
-            write!(html, "<p><a href='{name}'>{name}</a></p>")?;
         }
         r["implementation_models"] = json!({"output":"sidecars"});
     }
-    let serialized = serde_json::to_string_pretty(&r)?;
-    html.push_str("<h2>Detailed functional analysis</h2>");
-    html.push_str(&detail);
-    html.push_str("</main></html>");
-    fs::write(dir.join("report.json"), serialized)?;
-    fs::write(dir.join("report.html"), html)?;
+    fs::write(dir.join("report.json"), serde_json::to_string_pretty(&r)?)?;
+    render(dir, &source_name(input), &r)?;
     let selection = &r["semiconductor_selection"];
     let ic = &selection["specialist_ics"];
     let mcus = &selection["microcontrollers"];
@@ -1194,4 +846,42 @@ pub(super) fn write(dir: &Path, mut r: Value, inline: Option<&Path>) -> Result<S
         "Function-level IC matches and alternatives: {substitutions}. Small IC options (conditional whole / partial): {whole}/{}. MCU products (conditional / design candidates): {conditional}/{designs}.",
         rows(ic).count() - whole
     ))
+}
+
+#[cfg(test)]
+mod presentation_tests {
+    use super::*;
+
+    #[test]
+    fn partial_packages_do_not_supply_a_whole_circuit_minimum() {
+        let r = json!({"semiconductor_selection":{"specialist_ics":[
+            {"packages":1,"coverage":"PARTIAL"},{"packages":5,"coverage":"CONDITIONAL_WHOLE"}
+        ]}});
+        let mut output = String::new();
+        sections::summary(&mut output, &r, "A&B <demo>").unwrap();
+        assert!(output.contains("5 · conditional"));
+        assert!(output.contains("A&amp;B &lt;demo&gt;"));
+        let mut partial = r;
+        partial["semiconductor_selection"]["specialist_ics"]
+            .as_array_mut()
+            .unwrap()
+            .pop();
+        output.clear();
+        sections::summary(&mut output, &partial, "input.dis").unwrap();
+        assert!(output.contains("No whole solution"));
+    }
+
+    #[test]
+    fn diagram_quotes_signal_names_and_keeps_open_terminals_separate() {
+        let nets = json!({"A&B":["U<1>.1","U<1>.4"]});
+        let diagram = package_diagram(
+            nets.as_object().unwrap(),
+            &json!([
+                {"unit":"U<1>","pins":{"1":"A&B","2":"NC","3":"NC","4":"A&B"}}
+            ]),
+        );
+        assert_eq!(diagram.matches(">NC</text>").count(), 2);
+        assert_eq!(diagram.matches(">A&amp;B</text>").count(), 2);
+        assert!(diagram.contains("U&lt;1&gt;"));
+    }
 }

@@ -34,6 +34,7 @@ mod procurement;
 mod recognition;
 mod registers;
 mod report;
+pub(crate) use report::redraw;
 mod sample_bank;
 mod sample_port;
 mod search;
@@ -579,7 +580,12 @@ fn analyze(a: Args) -> Result<(String, FunctionGraph)> {
         "historical_source_startup":startup,"source_assessment":source_assessment,
         "io_supply_mv":3300,"clock":clock,"functions":graph,"allocation":solutions,"instruction_timing":timing,
         "product_qualification":"NOT_TESTED","physical_test":"NOT_TESTED"});
-    let summary = report::write(&a.out, report, scratch.as_ref().map(|d| d.path.as_path()))?;
+    let summary = report::write(
+        &a.out,
+        &a.dis,
+        report,
+        scratch.as_ref().map(|d| d.path.as_path()),
+    )?;
     Ok((
         format!(
             "{} high-level functions, {} unresolved items. {summary} {}\n",

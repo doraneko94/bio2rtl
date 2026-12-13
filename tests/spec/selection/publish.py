@@ -38,12 +38,17 @@ def publish_products(run, docs):
     report = json.loads((run / "filter/report.json").read_bytes())
     (dest / "selection.json").write_text(json.dumps(report["semiconductor_selection"], indent=2) + "\n")
     page = (run / "filter/report.html").read_text()
-    start = page.index("<h2>Resource requirements</h2>")
-    end = page.index("<h2>Discrete IC mapping</h2>", start)
-    prefix = page[:page.index("<main>")]
-    (dest / "selection.html").write_text(prefix + '<main><h1>Nonlinear filter</h1>'
-        '<figure><img width="100%" src="architecture.svg" alt="Recovered functional circuit"></figure>'
-        + page[start:end] + '<p><a href="selection.json">Selection JSON</a> · <a href="program.dis">Input BIO</a></p></main>')
+    write_filter_excerpt(page, dest)
+
+
+def write_filter_excerpt(page, dest):
+    # Keep the selection excerpt offline and route the detailed analysis link
+    # to the complete archived report already published for this image.
+    start=page.index("<section id='details'>")
+    tail=page.index("</section></main><script>",start)
+    html=page[:start]+"<section id='details'><h2>Detailed analysis</h2><p><a href='../../performance/reports/filter/report.html'>Full report and equations</a> · <a href='selection.json'>Selection JSON</a></p>"+page[tail:]
+    (dest/"selection.html").write_text(html)
+
 
 
 if __name__ == "__main__":

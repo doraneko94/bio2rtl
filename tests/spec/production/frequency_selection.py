@@ -18,8 +18,8 @@ for name in ("pwm", "meter", "parallel", "hold6", "serial", "vote", "hold", "pul
     folder = args.reports / name
     report = json.loads((folder / "report.json").read_bytes())
     html = (folder / "report.html").read_text()
-    headings = ["Functional architecture", "Functional requirements", "Discrete IC mapping",
-                "Compatible microcontrollers", "Timing and verification"]
+    headings = ["Functional architecture", "Resource requirements", "Discrete IC solutions",
+                "Microcontroller solutions", "FPGA / ASIC implementation", "Verification and limitations", "Detailed analysis"]
     positions = [html.index(f"<h2>{h}</h2>") for h in headings]
     assert positions == sorted(positions)
     alloc = report["allocation"]

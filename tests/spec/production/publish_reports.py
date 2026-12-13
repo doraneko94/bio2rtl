@@ -15,7 +15,7 @@ class ModelLinks(HTMLParser):
         href = dict(attrs).get("href", "")
         if tag == "a" and href and not href.startswith(("https://", "http://", "#")):
             path = Path(href)
-            if path.suffix not in (".pio", ".sv", ".c", ".svg") or path.is_absolute() or ".." in path.parts:
+            if (path.suffix not in (".pio", ".sv", ".c", ".svg") and href != "report.json") or path.is_absolute() or ".." in path.parts:
                 raise ValueError(f"Unexpected report attachment {href}")
             self.files.add(path)
 

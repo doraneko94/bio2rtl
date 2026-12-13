@@ -69,11 +69,15 @@ def check(folder):
     nodes = {e.attrib["data-node"] for e in ET.fromstring(svg).iter() if "data-node" in e.attrib}
     assert nodes <= parser.nodes
     if "default_view" in arch:
-        view=arch[arch["default_view"]]
-        expected={f"{e['from']}.{e['output']} → {e['to']}.{e['input']} · {e['width']} bits · {e['role']}"
-                  for e in view["connections"] if e["from"] in nodes or e["to"] in nodes}
-        actual={el.find("{*}title").text for el in ET.fromstring(svg).iter() if el.attrib.get("class")=="signal"}
-        assert actual==expected, (expected-actual,actual-expected)
+        view = (data["functions"].get("evidence") or {}).get("connected_stages") or arch[arch["default_view"]]
+        assert svg.strip() in page, "Embedded schematic differs from standalone artifact"
+        signals = [el for el in ET.fromstring(svg).iter() if el.attrib.get("class") == "signal"]
+        actual = set()
+        for el in signals:
+            actual.update(d.text for d in el.findall("{*}desc") or [el.find("{*}title")])
+        expected = {f"{e['from']}.{e['output']} → {e['to']}.{e['input']} · {e['width']} bits · {e['role']}"
+                    for e in view["connections"]}
+        assert actual == expected, (expected - actual, actual - expected)
     alloc = data["allocation"]
     if "placements" in data:
         indices = [i["configuration"] for key in ("discrete", "microcontrollers") for i in data["placements"][key]]

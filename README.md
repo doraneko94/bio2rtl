@@ -81,8 +81,8 @@ BIO2RTL="${CARGO_TARGET_DIR:-target}/release/bio2rtl"
 **Windows browser.** Run `(cd build && explorer.exe .)` in WSL Bash. In File Explorer, open `report.html` in each of the `counter` and `pdm` folders. Each folder also contains the block diagram (`architecture.svg`) and machine-readable results (`report.json`).
 
 1. In **Functional architecture**, trace the counter output to its capture register or follow the feedback path from the PDM adder back to its input.
-2. In **Specialist IC candidates**, find `CONDITIONAL_WHOLE` in the **Coverage** column. That row covers the whole function under the stated conditions. Expect **3** packages for the counter and **5** for PDM. Rows marked `PARTIAL` implement only part of the function.
-3. Open **Discrete IC mapping** for pin assignments and **MCU specification comparison** for alternative microcontrollers. Check **Timing and verification** for assumptions and outstanding tests. The counter report lists the RP2040 as a conditional candidate. The PDM report does the same for the AVR32DA28.
+2. Open **Discrete IC solutions** and inspect the first whole-circuit candidate. The counter uses three packages and the PDM uses five. Expand **Physical wiring diagram** for the numbered terminals. Partial implementations have their own list.
+3. In **Microcontroller solutions**, enter a required sampling rate and inspect each device’s implementation and timer conditions. **Verification and limitations** lists the checks still needed before board use.
 
 ### Generate FPGA logic from the same input (optional)
 

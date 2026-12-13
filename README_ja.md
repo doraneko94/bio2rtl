@@ -81,8 +81,8 @@ BIO2RTL="${CARGO_TARGET_DIR:-target}/release/bio2rtl"
 **Windowsのブラウザ**　WSLのBashで `(cd build && explorer.exe .)` を実行し、エクスプローラーで `counter` と `pdm` の各フォルダにある `report.html` を開きます。`architecture.svg` は機能ブロック図、`report.json` は他のツールで使える解析結果です。
 
 1. **Functional architecture** で、カウンタの出力が保持レジスタに入る経路、またはPDMで加算結果が次の加算に戻る経路を追います。
-2. **Specialist IC candidates** の **Coverage** が `CONDITIONAL_WHOLE` の行を探します。指定の条件で機能全体を実現する案です。**Packages** はカウンタで **3**、PDMで **5** です。`PARTIAL` の行は機能の一部だけを受け持ちます。
-3. **Discrete IC mapping** で各ICの端子を、**MCU specification comparison** でマイコンの候補を確認します。**Timing and verification** では、処理速度の見積もりに使った条件と未検証の項目を確認してください。例えばカウンタのRP2040、PDMのAVR32DA28は、どちらも条件付きの候補です。
+2. **Discrete IC solutions** の先頭にある全体構成を確認します。カウンタは3個、PDMは5個です。**Physical wiring diagram** を開くと端子番号を確認できます。部分構成は別の一覧にあります。
+3. **Microcontroller solutions** に必要なサンプリング速度を入力し、型番ごとの実装とタイマの成立条件を確認します。**Verification and limitations** に実機採用前の未検証項目がまとまっています。
 
 ### 同じ入力からFPGA用の回路を作る（任意）
 

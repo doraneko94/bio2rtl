@@ -100,7 +100,9 @@ fn features(g: &Value) -> View {
             .as_u64()
             .map_or(String::new(), |k| format!("[{k}]"));
         let label = e["event"].as_str().unwrap_or(role);
-        let width = if role.starts_with("capture ") {
+        let width = if let Some(bits) = e["width"].as_u64() {
+            bits
+        } else if role.starts_with("capture ") {
             v.nodes[a].width.unwrap_or(1)
         } else {
             1

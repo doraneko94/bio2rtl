@@ -2128,3 +2128,7 @@ PDMの期待値だけを1個削った一時コピーで、公式APBが285件一�
 ### 2026-12-13　デモとCLIの実行環境
 
 日英のREADMEと[環境構築ガイド](SETUP.md)に、WindowsのPowerShell、WSLのBash、Dabaoコンソールの使い分けを記載した。部品選定とRTL生成には通常のUbuntu WSL、`bio2rtl build` とXschemによる回路図の確認にはISHI会のOpenSUSI-TR10用WSLを推奨する。両デモのコンソール手順から同梱のUF2ハッシュを参照するようにした。日英のコマンド例と文書内のリンクを照合した。環境構築とプログラムの実行は行っていない。両デモの実機判定はNOT_TESTED。次にDabaoで転送とコンソール応答、出力を確認する。
+
+### Offline semiconductor selection report
+
+The Rust report now joins the recognized functions, logical buses, complete and partial discrete assemblies, numbered terminals and product-specific MCU estimates in one navigable document. The same functional SVG is embedded and exported. Archived evidence can be rendered again without replacing the archived JSON. Fixed-44 comparison checks the entire JSON against a baseline executable, allowing only source-supplied bus width, supported operating conditions and the counter permutation note to differ. The fixed function score remains 29/29. The five TR-1um examples retain all ten core/support cell counts and areas. See [report design validation](report-design/README.md) for the browser evidence, part-selection and proof scope.

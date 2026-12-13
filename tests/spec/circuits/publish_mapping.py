@@ -12,8 +12,8 @@ def read(path):
 
 
 def diagrams(page):
-    detail=page.split("<summary>Executable functional circuit · direct port connections</summary>",1)[1].split("</details>",1)[0]
-    parts=re.findall(r"(<svg\b.*?</svg>)",detail,re.DOTALL)
+    parts = [svg for svg in re.findall(r"(<svg\b.*?</svg>)", page, re.DOTALL)
+             if "<title>Direct functional cell ports</title>" in svg]
     assert parts
     if len(parts)==1:
         return parts[0]
@@ -38,9 +38,23 @@ def export_case(run, key, out):
     copyfile(source,out/"program.dis")
     page=(out/"report.html").read_text()
     (out/"functional.svg").write_text(diagrams(page))
-    for heading,svg in re.findall(r"<details><summary>([^<]*Functional cell pin mapping[^<]*)</summary>.*?<summary>Physical wiring diagram</summary>(<svg.*?</svg>)",page,re.DOTALL):
-        part=heading.split(" × ")[0]
+    for part, svg in package_drawings(page, read(out/"report.json")).items():
         (out/(part+".svg")).write_text(svg)
+
+
+def package_drawings(page, report):
+    drawings = {}
+    blocks = re.split(r"<details[^>]* data-configuration='(\d+)'[^>]*>",page)
+    for index, detail in zip(blocks[1::2], blocks[2::2]):
+        config=report["allocation"]["configurations"][int(index)]
+        if config.get("implementation") != "Functional cell pin mapping" or len(config["devices"])!=1:
+            continue
+        for svg in re.findall(r"(<svg\b.*?</svg>)",detail,re.DOTALL):
+            if "<title>Numbered package terminals and shared nets</title>" in svg:
+                drawings[next(iter(config["devices"]))]=svg
+                break
+    return drawings
+
 
 
 def main():

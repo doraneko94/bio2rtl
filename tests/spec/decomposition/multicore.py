@@ -68,7 +68,7 @@ def main():
         return result[name]
     for count in [2,4]:
         r=host(f'independent-{count}',[f'i{i}' for i in range(count)])
-        assert r['blocks']==['logic_gate']*count and {'SN74LVC1G04':count} in r['partial_boms'],r
+        assert r['blocks']==['logic_gate']*count and {'SN74HC04N':count} in r['partial_boms'],r
     shared=host('shared-input',['i0','i4'],[{'cmd':'poke','name':'sfr_qdiv0','value':'0x10000'}])
     assert sum(e['from']=='GPIO0' for e in shared['connections'])==2
     conflict=host('shared-output',['i1','i4'])
@@ -82,7 +82,7 @@ def main():
     assert {e['to'] for e in common['connections'] if e['role']=='mask write'}=={'core 0 event mask','core 1 event mask'}
     assert all(e['to']!='BIO events' for e in common['connections'])
     mixed=host('sampled-and-level',['i0','sampled'])
-    assert mixed['blocks']==['logic_gate','logic_gate'] and {'SN74LVC1G04':2} not in mixed['partial_boms'],mixed
+    assert mixed['blocks']==['logic_gate','logic_gate'] and {'SN74HC04N':2} not in mixed['partial_boms'],mixed
     sampled_report=json.loads((dest/'sampled-and-level/core-1/report.json').read_text())
     assert any(f['edge']=='quantum' and f['evidence']['truth_table']==[1,0]
                for f in sampled_report['functions']['features'].values())
