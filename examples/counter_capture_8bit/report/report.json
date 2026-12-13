@@ -2085,7 +2085,7 @@
         "target_bus": null
       }
     ],
-    "catalog_sha256": "2e031bf4563c0fe289c5f0395bc452a1760c721839fd657f59a5d9702b6e644c",
+    "catalog_sha256": "dfa77f469508982679d03b8755b5318e33e11e713989d75a8064ed3ede2d56be",
     "configurations": [
       {
         "assessment": {
@@ -3576,7 +3576,7 @@
       }
     ],
     "direct_comparisons": [],
-    "discrete_equivalence": "One wiring representative per permutation of independent, identical sampled counter contracts; part counts and lane capacity are preserved.",
+    "discrete_equivalence": "",
     "frequency_selection": {
       "bands": [
         {
@@ -9562,7 +9562,7 @@
           "output": "out",
           "role": "count bus",
           "to": "F2",
-          "width": 1
+          "width": 8
         },
         {
           "from": "GPIO3",
@@ -15921,6 +15921,7 @@
     ],
     "requirements": {
       "bio_image_bytes": 160,
+      "directional_pads": null,
       "driven_pad_modes": [],
       "event_architectural_internal_width": null,
       "event_classes": null,
@@ -16046,6 +16047,7 @@
           "SN74HC393N": 1
         },
         "method": "Edge-clocked counter with parallel capture",
+        "operating_conditions": "Apply reset before use. Establish the initial input levels during reset; keep them stable through release. Separate count, capture and reset edges. Hold each level across a BIO sample and observe after publication. Capture only after counter ripple and register setup; meet hold and reset recovery. Board timing and hardware NOT_TESTED.",
         "outstanding": [],
         "packages": 3,
         "scope": "open timing"
