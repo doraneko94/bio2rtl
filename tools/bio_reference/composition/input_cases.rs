@@ -49,6 +49,17 @@ pub(super) fn prove(
     {
         return Err("invalid segment partition".into());
     }
+    // AIG rewriting of the complete combinational miter shares equivalent
+    // cones across the instruction rules and the independent word transfer.
+    // Keep every output obligation and every primary input in the miter.
+    let path = std::env::var_os("PATH").unwrap_or_default();
+    let abc = ["berkeley-abc", "yosys-abc"]
+        .into_iter()
+        .find(|exe| std::env::split_paths(&path).any(|dir| dir.join(exe).is_file()));
+    let normalize = abc.map_or_else(
+        || "opt -full; techmap; opt -full".to_owned(),
+        |exe| format!("opt -fast; techmap; opt_clean; abc -exe {exe} -g AND; opt_clean"),
+    );
     let mask = bits.iter().fold(0, |a, b| a | b);
     for case in 0..1usize << bits.len() {
         let value = bits
@@ -75,7 +86,7 @@ pub(super) fn prove(
         };
         fs::write(dir.join(format!("{stem}.v")), wrapper)?;
         let script = format!(
-            "read_verilog {source} {stem}.v; hierarchy -check -top sliced; proc; flatten; opt -full; techmap; opt -full; check -assert; sat -timeout 40 -prove ok 1 -verify"
+            "read_verilog {source} {stem}.v; hierarchy -check -top sliced; proc; flatten; {normalize}; check -assert; sat -timeout 40 -prove ok 1 -verify"
         );
         let log = fs::File::create(dir.join(format!("{stem}.log")))?;
         if !Command::new(solver)
@@ -95,7 +106,7 @@ pub(super) fn prove(
     fs::write(
         dir.join(format!("{top}_cases.json")),
         serde_json::to_vec_pretty(
-            &json!({"status":"PASS","sampled_mask":mask,"cases":1usize<<bits.len(),"cut_bits":width}),
+            &json!({"status":"PASS","sampled_mask":mask,"cases":1usize<<bits.len(),"cut_bits":width,"aig_preprocessor":abc}),
         )?,
     )?;
     Ok(())
