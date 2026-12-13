@@ -89,12 +89,25 @@ You need a Dabao, a USB data cable, jumper wires and low-current LEDs with one 2
 
 ### 2. Load the BIO program
 
-Run [bio-loader](https://github.com/baochip/bio-loader) on the OS that owns the USB serial port. These commands use Windows PowerShell. To install the version used for these tests, use Python 3.9 or newer and pipx.
+For both demos, install [this patched version of bio-loader](https://github.com/doraneko94/bio-loader/tree/d8ab3c70cd82f07390c69fab6192cf5c5fc69a35). It fixes a startup error after pipx installation and keeps the console from dropping replies when multiple lines arrive in a single read.
+
+Use Windows PowerShell on the PC where Dabao appears as a COM port. You need Git, Python 3.9 or later, and pipx. **Run only one of the following blocks.**
+
+**First installation**
 
 ```powershell
-pipx install git+https://github.com/baochip/bio-loader.git@a827a3c944c44c1b507e4eab55c76fc67871a8ca
+pipx install "git+https://github.com/doraneko94/bio-loader.git@d8ab3c70cd82f07390c69fab6192cf5c5fc69a35"
 bio-loader --help
 ```
+
+**Replace an existing pipx installation of bio-loader**
+
+```powershell
+pipx install --force "git+https://github.com/doraneko94/bio-loader.git@d8ab3c70cd82f07390c69fab6192cf5c5fc69a35"
+bio-loader --help
+```
+
+Check that `bio-loader --help` lists both `--port` and `--console` before continuing.
 
 Close any other serial terminal. Compare the list with and without the board connected. Replace `COM7` with the actual port.
 

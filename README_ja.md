@@ -89,12 +89,25 @@ Dabao、データ通信対応のUSBケーブル、ジャンパ線、低電流LED
 
 ### 2．BIOプログラムを転送する
 
-USBシリアルを認識しているOSで [bio-loader](https://github.com/baochip/bio-loader) を使います。以下はWindowsのPowerShell用です。未導入ならPython 3.9以上とpipxを用意し、次のコマンドで検証に使った版を入れます。
+どちらのデモでも、[bio-loaderの修正版](https://github.com/doraneko94/bio-loader/tree/d8ab3c70cd82f07390c69fab6192cf5c5fc69a35)をPCにインストールします。pipxでのインストール後に起動できない不具合と、Dabaoから複数行の応答が一度に届くと一部が表示されない不具合を修正した版です。
+
+DabaoのCOMポートを認識しているWindows環境で、Git、Python 3.9以上、pipxを用意します。PowerShellで**次のどちらか一方**を実行してください。
+
+**新規インストール**
 
 ```powershell
-pipx install git+https://github.com/baochip/bio-loader.git@a827a3c944c44c1b507e4eab55c76fc67871a8ca
+pipx install "git+https://github.com/doraneko94/bio-loader.git@d8ab3c70cd82f07390c69fab6192cf5c5fc69a35"
 bio-loader --help
 ```
+
+**pipxでインストール済みのbio-loaderを更新する場合**
+
+```powershell
+pipx install --force "git+https://github.com/doraneko94/bio-loader.git@d8ab3c70cd82f07390c69fab6192cf5c5fc69a35"
+bio-loader --help
+```
+
+`bio-loader --help` で使い方が表示され、オプションに `--port` と `--console` があれば、起動確認は完了です。
 
 他のシリアル端末を閉じます。接続前後の一覧を比べ、`COM7` をDabaoのポートに置き換えてください。
 

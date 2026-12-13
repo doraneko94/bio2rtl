@@ -2116,3 +2116,7 @@ PDMの期待値だけを1個削った一時コピーで、公式APBが285件一�
 両配布版の `Test::process` は、引数なし・未知のサブコマンドで、そのファームウェアが実装するデモの構文も返すようにした。デモ自身の使用法と同じ文字列を使用する。固定Xousの動詞切出しと配布ソースを使ったホスト試験で、連続空白付きのcount 1はGPIO書込み2回、level 42は26回だった。引数不足、不正値、範囲外のLEVELでは静止中のGPIO書込みは0回。従来のホスト3試験と新しいディスパッチ試験が合格した。
 
 両デモを固定Xousの独立コピーでUF2に再ビルドし、専用ヘルプをバイナリでも確認した。Rust全169件、TR-1umの5回路・10比較が合格。外部bio-loaderの固定版で同時受信時の応答消失を再現し、別コピーの修正前4件中2件失敗、修正後4件合格。実機はNOT_TESTED。[試験記録・UF2ハッシュ・再現手順](practical/preflight.md)
+
+### 2026-12-13　Dabaoデモ用のbio-loader
+
+日英のREADMEで、両デモのインストール先を [doraneko94/bio-loader の修正版](https://github.com/doraneko94/bio-loader/tree/d8ab3c70cd82f07390c69fab6192cf5c5fc69a35) に固定した。新規導入とpipxでの更新の両方で、同じコミットを指定している。[パッケージ試験](https://github.com/doraneko94/bio-loader/actions/runs/49062455829)はWindows・UbuntuとPython 3.11・3.13の4通りで合格した。両デモのDabao実機判定は引き続きNOT_TESTED。次に実機でBIOの転送とコンソールの応答表示を確認する。
