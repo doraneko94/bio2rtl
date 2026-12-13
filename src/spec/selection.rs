@@ -1,5 +1,6 @@
 //! Product screening over the functional graph, existing allocations and catalog.
 //! A conditional design has an identified implementation and explicit open checks.
+mod directional;
 use super::*;
 
 fn rows(v: &Value) -> impl Iterator<Item = &Value> {
@@ -61,6 +62,10 @@ fn requirements(r: &Value) -> Value {
         .filter(|p| p["driver"] != "input only")
         .collect();
     outputs.extend(pads.iter().filter_map(|p| p["bit"].as_u64()));
+    let directional = directional::interface(r, &inputs).map(|(pins, modes)| {
+        outputs.extend(pins);
+        modes
+    });
     let mut internal = 0u64;
     let mut state = Vec::new();
     let masks = g["features"]
@@ -113,7 +118,7 @@ fn requirements(r: &Value) -> Value {
     }
     json!({"input_pins":inputs,"output_pins":outputs,"known_gpio_count":inputs.union(&outputs).count(),
         "gpio_scope":if r["sampled_gpio"].is_object(){"fixed-direction observable cone"}else{"observed event, data and enable ports; additional unobserved inputs are open"},
-        "driven_pad_modes":pads,"bio_image_bytes":r["bio_image_bytes"],"state":state,"packed_snapshot_bytes":{"input_once":inputs.len().div_ceil(8),"output_data_once":outputs.len().div_ceil(8),"scope":"One packed snapshot of each observed direction. Native alignment, output enable, double buffering and stack depend on the design."},
+        "directional_pads":directional,"driven_pad_modes":pads,"bio_image_bytes":r["bio_image_bytes"],"state":state,"packed_snapshot_bytes":{"input_once":inputs.len().div_ceil(8),"output_data_once":outputs.len().div_ceil(8),"scope":"One packed snapshot of each observed direction. Native alignment, output enable, double buffering and stack depend on the design."},
         "event_architectural_internal_width":(raw_internal>0).then_some(raw_internal),
         "event_variable_bits_including_gpio_and_history":masks.map(|m|m.values().filter_map(Value::as_u64).map(u64::count_ones).sum::<u32>()),
         "event_variable_masks":masks,"internal_state_bits":(!state.is_empty() && bounded).then_some(internal),"operations":operations,
@@ -263,6 +268,9 @@ fn product(r: &Value, req: &Value, d: &Value) -> Value {
                 "pin_assignment":required.iter().zip(&pads).map(|(bio,pin)|json!({"bio":bio,"pad":pin})).collect::<Vec<_>>(),
                 "reason":if multi {"Take one snapshot per input bank and publish one masked update per output bank. Validate inter-bank skew, RAM, service deadline and timer grid."}else{"Extend the existing pin mask to the listed pins on one GPIO bank. Validate the wider port access, worker size, service deadline and timer grid."},"sample_ceiling_hz":null}));
         }
+    }
+    if let Some(v) = directional::candidate(req, d) {
+        attempts.push(v);
     }
     attempts.extend(rows(&a["mcu_peripheral_plans"][part]).cloned());
     let bus = &d["target_bus"];
