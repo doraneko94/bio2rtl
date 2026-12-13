@@ -50,6 +50,20 @@ fn gates(
     Some(())
 }
 
+// These candidates promise separately driven control edges and settled
+// data. A BIO can alias those functions onto a single sampled bit; that
+// assignment cannot satisfy this physical contract.
+fn separated(controls: &[usize], data: &[usize], outputs: &[usize]) -> bool {
+    let unique =
+        |pins: &[usize]| pins.iter().collect::<std::collections::BTreeSet<_>>().len() == pins.len();
+    unique(controls)
+        && unique(outputs)
+        && !controls.iter().any(|v| data.contains(v))
+        && !outputs
+            .iter()
+            .any(|v| controls.contains(v) || data.contains(v))
+}
+
 pub(super) fn bind(
     transfer: &Transfer,
     design: &mut allocation::Design,
@@ -85,7 +99,11 @@ pub(super) fn bind(
                     && p["resource"]["edge"] == "rising"
             })?;
             let width = p["resource"]["width"].as_u64()? as usize;
-            if width != 4 || preset.is_empty() || outputs.len() != preset.len() + 1 {
+            if !separated(&[*clk, *reset], preset, outputs)
+                || width != 4
+                || preset.is_empty()
+                || outputs.len() != preset.len() + 1
+            {
                 return None;
             }
             let clear = reset_net(*reset, *active_high);
@@ -157,6 +175,24 @@ pub(super) fn bind(
             active_high,
             outputs,
         } => {
+            let mut controls = vec![*clk, *reset];
+            let mut operands = Vec::new();
+            for input in [left, right] {
+                match input {
+                    Operand::Parallel(pins) => operands.extend(pins),
+                    Operand::Stored(s) => {
+                        controls.extend([s.shift, s.store]);
+                        operands.push(s.serial);
+                    }
+                }
+            }
+            if !separated(
+                &controls,
+                &operands,
+                &outputs.iter().map(|v| v.1).collect::<Vec<_>>(),
+            ) {
+                return None;
+            }
             let p = part("cascaded_unsigned_compare")?;
             let f = parts.iter().find(|p| {
                 allocation::supply(p)
@@ -255,4 +291,16 @@ pub(super) fn bind(
         _ => return None,
     }
     gates(design, parts, 1, &inverted)
+}
+
+#[cfg(test)]
+mod tests {
+    use super::separated;
+    #[test]
+    fn physical_setup_requires_independent_clocks_and_data() {
+        assert!(separated(&[0, 1], &[2, 3, 2], &[4]));
+        assert!(!separated(&[0, 0], &[2], &[4]));
+        assert!(!separated(&[0, 1], &[1], &[4]));
+        assert!(!separated(&[0, 1], &[2], &[2]));
+    }
 }

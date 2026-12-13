@@ -81,14 +81,18 @@ fn compare_range(op: &str, x: Range, y: Range, left: bool, truth: bool) -> Optio
     result
 }
 
-fn constrained(
+fn under(
     g: &Graph,
     v: &[Range],
     c: usize,
     truth: bool,
     x: usize,
     depth: u8,
+    path: &[(usize, bool)],
 ) -> Option<Range> {
+    if path.contains(&(c, !truth)) {
+        return None;
+    }
     let base = v[x];
     if depth == 0 {
         return Some(base);
@@ -109,7 +113,7 @@ fn constrained(
     if matches!(op, "eq" | "ne") {
         for (zero, other) in [(a, b), (b, a)] {
             if v[zero] == Range(0, 0) {
-                return constrained(g, v, other, truth == (op == "ne"), x, depth - 1);
+                return under(g, v, other, truth == (op == "ne"), x, depth - 1, path);
             }
         }
     }
@@ -119,8 +123,8 @@ fn constrained(
     let logical = matches!(op, "both" | "either")
         || (matches!(op, "and" | "or") && v[a].1 <= 1 && v[b].1 <= 1);
     if logical {
-        let l = constrained(g, v, a, truth, x, depth - 1);
-        let r = constrained(g, v, b, truth, x, depth - 1);
+        let l = under(g, v, a, truth, x, depth - 1, path);
+        let r = under(g, v, b, truth, x, depth - 1, path);
         return if truth == matches!(op, "both" | "and") {
             l?.intersect(r?)
         } else {
@@ -131,11 +135,30 @@ fn constrained(
 }
 
 fn selected(g: &Graph, v: &[Range], c: usize, truth: bool, x: usize) -> Option<Range> {
-    let direct = constrained(g, v, c, truth, x, 8)?;
+    selected_path(g, v, x, &[(c, truth)])
+}
+
+fn selected_path(g: &Graph, v: &[Range], x: usize, path: &[(usize, bool)]) -> Option<Range> {
+    let bound = |value| {
+        path.iter().try_fold(v[value], |r: Range, &(c, on)| {
+            r.intersect(under(g, v, c, on, value, 8, path)?)
+        })
+    };
+    let direct = bound(x)?;
     match g.nodes[x] {
+        // Nested control-flow joins may put a value under (a || b)
+        // and !b. Use both path predicates to constrain its operands.
+        Expr::Select(c, t, f) if path.len() < 3 => {
+            let mut conditions = path.to_vec();
+            conditions.push((c, true));
+            let yes = selected_path(g, v, t, &conditions);
+            conditions.last_mut()?.1 = false;
+            let no = selected_path(g, v, f, &conditions);
+            direct.intersect(hull(yes, no)?)
+        }
         Expr::Binary(op @ ("add" | "sub"), a, b) => {
-            let l = constrained(g, v, c, truth, a, 8)?;
-            let r = constrained(g, v, c, truth, b, 8)?;
+            let l = bound(a)?;
+            let r = bound(b)?;
             let (lo, hi) = if op == "add" {
                 (
                     i64::from(l.0) + i64::from(r.0),
@@ -297,6 +320,39 @@ mod tests {
     use super::*;
     use crate::word_updates::invariant::ANY;
     #[test]
+    fn nested_join_refines_only_the_arm_where_the_guard_holds() {
+        let mut g = Graph::default();
+        let x = g.add(Expr::Register(0));
+        let go = g.add(Expr::Register(1));
+        let top = g.constant(15);
+        let one = g.constant(1);
+        let zero = g.constant(0);
+        let small = g.op("ltu", x, top);
+        let not_small = g.op("eq", small, zero);
+        let a = g.op("both", go, small);
+        let b = g.op("both", go, not_small);
+        let used = g.op("either", a, b);
+        let plus = g.op("add", x, one);
+        let pending = g.select(b, zero, plus);
+        let next = g.select(used, pending, x);
+        let (range, _) = evaluate(
+            &g,
+            &[
+                Bits {
+                    ones: 0,
+                    possible: 15,
+                },
+                Bits {
+                    ones: 0,
+                    possible: 1,
+                },
+            ],
+        );
+        assert_eq!(range[next], Range(0, 15));
+        // Outside the combined path the inner false arm can still be 16.
+        assert_eq!(range[pending].1, 16);
+    }
+    #[test]
     fn selected_max_distinguishes_unsigned_comparison_polarity() {
         for limit in [0, 1, 255, 256, 0x7fff_ffff, 0x8000_0000, u32::MAX] {
             let mut g = Graph::default();
@@ -319,7 +375,7 @@ mod tests {
                 (bounded_or, Some(limit)),
             ] {
                 assert_eq!(
-                    constrained(&g, &ranges, guard, true, x, 8).map(|r| r.1),
+                    under(&g, &ranges, guard, true, x, 8, &[]).map(|r| r.1),
                     expected
                 );
             }
@@ -327,7 +383,7 @@ mod tests {
                 for a in [0, 1, 254, 255, 256, 0x7fff_ffff, 0x8000_0000, u32::MAX] {
                     let concrete = invariant::evaluate(&g, &[Bits::exact(a)]);
                     let truth = concrete[guard].ones != 0;
-                    let r = constrained(&g, &ranges, guard, truth, x, 8).unwrap();
+                    let r = under(&g, &ranges, guard, truth, x, 8, &[]).unwrap();
                     assert!(r.0 <= a && a <= r.1);
                 }
             }

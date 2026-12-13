@@ -33,6 +33,19 @@ def miter(report, word=None, boundary=None, interface="", projected=False):
         member.append(test("s"))
         if word is None or word == i:
             closed.append(test("gold"))
+    # The independent reference evaluates all 32 untruncated result bits.
+    # Prove every proposed cross-word invariant on that result, including
+    # histories/inputs not present in the finite test vectors.
+    for relation in transfer.get("proved_width_reductions", []):
+        if "history_word" not in relation:
+            continue
+        history, count = relation["history_word"], relation["word"]
+        assert transfer["initial"][history].bit_count() == transfer["initial"][count]
+        def population(bus):
+            total = "32'd0 + " + " + ".join(f"{bus}[{32*history+b}]" for b in range(32))
+            return f"({bus}[{32*count}+:32] == ({total}))"
+        member.append(population("s"))
+        closed.append(population("gold"))
     arguments = ""
     ports = ""
     if interface:

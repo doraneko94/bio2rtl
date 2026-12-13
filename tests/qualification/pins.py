@@ -5,6 +5,7 @@ import os
 import sys
 from pathlib import Path
 import model
+import unseen
 HERE=Path(__file__).resolve().parent
 sys.path.insert(0,str(HERE.parent/'comprehensive'))
 from assess import run, oracle, holdout
@@ -87,7 +88,7 @@ if __name__=='__main__':
     p.add_argument('out',type=Path)
     a=p.parse_args()
     name=a.report.parents[1].name if a.report.parent.name=='spec' else a.report.parent.name
-    suite=next(s for s in [model,oracle,holdout] if name in s.PINS)
+    suite=next(s for s in [model,unseen,oracle,holdout] if name in s.PINS)
     result=compare(a.report,suite,a.out.resolve())
     print(json.dumps(result,indent=2))
     sys.exit(result['status']!='PASS')

@@ -21,7 +21,16 @@ fn receive(
     {
         return None;
     }
-    let bus = nets("stored", width);
+    let prior = design
+        .devices
+        .get(rx["part"].as_str()?)
+        .copied()
+        .unwrap_or(0);
+    let bus = if prior == 0 {
+        nets("stored", width)
+    } else {
+        nets(&format!("stored{prior}_"), width)
+    };
     let mut w = pins(
         rx,
         &[
