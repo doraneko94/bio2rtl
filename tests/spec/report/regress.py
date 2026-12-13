@@ -21,7 +21,7 @@ def check_result(before,after):
             assert any(e['from']==b['from'] and e['to']==b['to'] and e.get('width')==b['width'] and e['role']==b['role'] for e in edges)
             a['width']=b['width']
     scope=after['allocation']['discrete_equivalence']
-    assert scope in (old['allocation']['discrete_equivalence'],None)
+    assert scope in (old['allocation']['discrete_equivalence'],'')
     old['allocation']['discrete_equivalence']=scope
     for a,b in zip(old['semiconductor_selection']['specialist_ics'],after['semiconductor_selection']['specialist_ics']):
         if a.get('operating_conditions')!=b.get('operating_conditions'):

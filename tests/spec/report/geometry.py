@@ -35,7 +35,7 @@ def audit(page):
         const all=q=>Array.from(document.querySelectorAll(q));
         const box=e=>{const b=e.getBBox();return [b.x,b.y,b.x+b.width,b.y+b.height]};
         const vb=document.documentElement.viewBox.baseVal;
-        return {view:[vb.x,vb.y,vb.x+vb.width,vb.y+vb.height],
+        return {legends:all("g[data-legend]").map(box),view:[vb.x,vb.y,vb.x+vb.width,vb.y+vb.height],
           nodes:all('g[data-node]').map(n=>[n.dataset.node,box(n.querySelector('rect')),
               Array.from(n.querySelectorAll('text')).map(box)]),
           paths:all('path.signal').map(p=>[p.dataset.net??p.querySelector('title').textContent.split(' → ')[0],
@@ -66,7 +66,7 @@ def audit(page):
         for s in lines:
             collisions += sum(enters(s,r) for k,r in rects.items() if k not in (src,dst))
             wire_text += sum(enters(s,t) for _,t in labels)
-    extents = list(rects.values()) + [s for _,s in runs]
+    extents = list(rects.values()) + [s for _,s in runs] + doc["legends"]
     margins = [min(r[0] for r in extents)-view[0],min(r[1] for r in extents)-view[1],
                view[2]-max(r[2] for r in extents),view[3]-max(r[3] for r in extents)]
     return dict(nodes=len(nodes), paths=len(paths), aspect=round((view[2]-view[0])/(view[3]-view[1]),2),

@@ -100,7 +100,7 @@ def main():
             if args.stage=='before':continue
             for key in ('node_collisions','label_collisions','escaped_labels','wire_node','wire_label','shared_foreign_track'):
                 assert metrics[key]==0, (name,key,metrics)
-            assert metrics['margins']==[24]*4
+            assert all(23<=v<=30 for v in metrics['margins']), metrics['margins']
             page.goto((folder/'report.html').resolve().as_uri())
             links(page,folder)
             r=check(folder)

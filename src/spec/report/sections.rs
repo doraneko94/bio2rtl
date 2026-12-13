@@ -221,7 +221,12 @@ pub(super) fn functions(h: &mut String, r: &Value) -> Result<()> {
                 function_name(f).into(),
                 bits(&f["width"]),
                 inputs.into_iter().collect::<Vec<_>>().join(", "),
-                label(&f["edge"]),
+                match (f["input"].as_u64(), f["edge"].as_str()) {
+                    (Some(pin), Some(edge @ ("rising" | "falling"))) => {
+                        format!("GPIO{pin} {edge} edge")
+                    }
+                    _ => label(&f["edge"]),
+                },
                 outputs,
                 description(f),
             ],

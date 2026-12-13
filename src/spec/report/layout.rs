@@ -197,7 +197,13 @@ pub(super) fn draw(view: &Value, features: &Value, expanded: bool) -> Option<Str
             from,
             to,
             port: port.into(),
-            role: label(&e["role"]),
+            role: if e["role"] == "input"
+                && matches!(e["input"].as_str(), Some("rising" | "falling"))
+            {
+                "event".to_owned()
+            } else {
+                label(&e["role"])
+            },
             titles: vec![wire_title(e)],
         });
     }
@@ -320,6 +326,7 @@ pub(super) fn draw(view: &Value, features: &Value, expanded: bool) -> Option<Str
         }
     }
     let mut body = String::new();
+    let mut styles = BTreeSet::new();
     let mut junctions = BTreeMap::<(usize, Point), BTreeSet<Point>>::new();
     let mut extents = (i32::MAX, i32::MAX, 0, 0);
     let mut include = |p: Point| {
@@ -359,14 +366,12 @@ pub(super) fn draw(view: &Value, features: &Value, expanded: bool) -> Option<Str
         }
         let style = if w.role.contains("clear") || w.role.contains("initial") {
             "2 3"
-        } else if matches!(
-            w.role.as_str(),
-            "event" | "sample_clock" | "control" | "input"
-        ) {
+        } else if matches!(w.role.as_str(), "event" | "sample_clock" | "control") {
             "6 3"
         } else {
             "none"
         };
+        styles.insert(style);
         let owners = BTreeSet::from([blocks[&w.from].fid.as_str(), blocks[&w.to].fid.as_str()])
             .into_iter()
             .collect::<Vec<_>>()
@@ -413,12 +418,34 @@ pub(super) fn draw(view: &Value, features: &Value, expanded: bool) -> Option<Str
         write!(body,"<g data-node='{id}' data-features='{f}' tabindex='0'><title>{} · {}</title><rect x='{x}' y='{y}' width='{w}' height='{h}' rx='3' fill='{}' stroke='#526a74'/><text x='{}' y='{}' font-size='10' fill='#42636e'>{head}</text><text x='{}' y='{}' font-size='14' font-weight='bold'>{}</text>{labels}</g>",esc(&b.name),esc(&b.detail),if f.is_empty(){"#fff"}else{"#edf4f4"},x+10,y+14,x+10,y+34,esc(&b.name)).ok()?;
     }
     let (l, t, r, b) = extents;
-    let (x, y, width, height) = (
-        (l - 3) * GRID,
-        (t - 3) * GRID,
-        (r - l + 6) * GRID,
-        (b - t + 6) * GRID,
-    );
+    let (x, y) = ((l - 3) * GRID, (t - 3) * GRID);
+    let mut right = r * GRID;
+    let mut bottom = b * GRID;
+    if !styles.is_empty() {
+        let left = l * GRID;
+        let mut cursor = left;
+        let baseline = bottom + 26;
+        let mut legend = String::new();
+        for (dash, text, span) in [
+            ("none", "Data", 64),
+            ("6 3", "Control / event", 115),
+            ("2 3", "Reset / initialization", 146),
+        ] {
+            if styles.contains(dash) {
+                write!(legend,"<path d='M{cursor} {}h20' fill='none' stroke='#3c5966' stroke-width='1.6' stroke-dasharray='{dash}'/><text x='{}' y='{baseline}'>{text}</text>",baseline-4,cursor+25).ok()?;
+                cursor += span;
+            }
+        }
+        right = right.max(cursor - 6);
+        bottom = baseline + 5;
+        write!(
+            body,
+            "<g data-legend='signals' font-size='11' fill='#405963'>{legend}</g>"
+        )
+        .ok()?;
+    }
+    let width = right - x + 3 * GRID;
+    let height = bottom - y + 3 * GRID;
     Some(format!(
         "<svg xmlns='http://www.w3.org/2000/svg' viewBox='{x} {y} {width} {height}' width='{width}' height='{height}' role='img' font-family='Arial,sans-serif' fill='#192e37'><title>Functional architecture</title><desc>Signal flow follows arrows. Dashed lines indicate sampled control; dotted lines indicate clear or initialization. Dots mark connected branches.</desc><defs><marker id='wire-arrow' viewBox='0 0 8 8' refX='8' refY='4' markerWidth='6' markerHeight='6' orient='auto'><path d='M0 0L8 4L0 8Z' fill='#3c5966'/></marker></defs><rect x='{x}' y='{y}' width='{width}' height='{height}' fill='white'/>{body}</svg>"
     ))

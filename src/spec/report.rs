@@ -554,7 +554,7 @@ fn render(dir: &Path, name: &str, r: &Value) -> Result<()> {
     section(&mut h, 1);
     write!(
         h,
-        "<div class='figure'><div class='tools'><b>Functional block diagram</b><button id='smaller' aria-label='Zoom out'>−</button><button id='larger' aria-label='Zoom in'>+</button><button id='fit'>Fit</button><a href='architecture.svg'>Open SVG</a><a href='architecture.svg' download>Save</a></div><div class='viewport'>{drawing}</div><div class='legend'><i></i>Data <i class='dash'></i>Control / event <i class='dot'></i>Reset &nbsp; · &nbsp; Dots indicate connected branches</div></div>"
+        "<div class='figure'><div class='tools'><b>Functional block diagram</b><button id='smaller' aria-label='Zoom out'>−</button><button id='larger' aria-label='Zoom in'>+</button><button id='fit'>Fit</button><a href='architecture.svg'>Open SVG</a><a href='architecture.svg' download>Save</a></div><div class='viewport'>{drawing}</div></div>"
     )?;
     sections::functions(&mut h, r)?;
     h.push_str("</section>");
@@ -665,6 +665,7 @@ fn render(dir: &Path, name: &str, r: &Value) -> Result<()> {
         ("Machine boundary", &arch["machine_boundary"]),
     ] {
         if !v.is_null()
+            && v.as_str() != Some("")
             && (k != "Mapping equivalence scope"
                 || objects(&f["features"])
                     .filter(|(_, f)| f["kind"] == "counter")
