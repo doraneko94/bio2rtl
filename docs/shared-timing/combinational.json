@@ -1,0 +1,188 @@
+{
+  "mixer": {
+    "origin": "Prior published combinational measurement, same firmware and 25 MHz target",
+    "default_synthesis": "ABC9 XAigerAnalysis::visit recursion: wasm trap: call stack exhausted",
+    "alternate_abc": {
+      "utilization": {
+        "TRELLIS_COMB": 11496,
+        "TRELLIS_FF": 80,
+        "DP16KD": 0,
+        "MULT18X18D": 0
+      },
+      "fmax": {
+        "achieved": 1.414147138595581,
+        "constraint": 25
+      },
+      "critical_path_ns": 707.14,
+      "critical_endpoints": [
+        {
+          "cell": "core.state_TRELLIS_FF_Q_19",
+          "loc": [
+            69,
+            27
+          ],
+          "port": "Q"
+        },
+        {
+          "cell": "core.state_TRELLIS_FF_Q_5",
+          "loc": [
+            72,
+            24
+          ],
+          "port": "DI"
+        }
+      ]
+    },
+    "mapped_tr1um": [
+      "constants",
+      "emit",
+      "induction",
+      "map",
+      "synthesize"
+    ]
+  },
+  "filter": {
+    "origin": "Prior published combinational measurement, same firmware and 25 MHz target",
+    "default_synthesis": "ABC9 XAigerAnalysis::visit recursion: wasm trap: call stack exhausted",
+    "alternate_abc": {
+      "utilization": {
+        "TRELLIS_COMB": 4633,
+        "TRELLIS_FF": 41,
+        "DP16KD": 0,
+        "MULT18X18D": 0
+      },
+      "fmax": {
+        "achieved": 1.8077985048294067,
+        "constraint": 25
+      },
+      "critical_path_ns": 553.159,
+      "critical_endpoints": [
+        {
+          "cell": "core.state_TRELLIS_FF_Q_7",
+          "loc": [
+            43,
+            2
+          ],
+          "port": "Q"
+        },
+        {
+          "cell": "core.state_TRELLIS_FF_Q_1",
+          "loc": [
+            43,
+            4
+          ],
+          "port": "DI"
+        }
+      ]
+    },
+    "mapped_tr1um": [
+      "constants"
+    ]
+  },
+  "scramble": {
+    "measurements": {
+      "deploy": {
+        "status": "PASS",
+        "exit_code": 0,
+        "seconds": 0.02,
+        "peak_rss_kib": 15124
+      },
+      "read": {
+        "status": "PASS",
+        "exit_code": 0,
+        "seconds": 0.541,
+        "peak_rss_kib": 158684
+      },
+      "synth": {
+        "status": "TIMEOUT",
+        "exit_code": 124,
+        "seconds": 120.028,
+        "peak_rss_kib": 234364
+      },
+      "asic": {
+        "status": "TIMEOUT",
+        "exit_code": 124,
+        "seconds": 180.005,
+        "peak_rss_kib": 12160
+      }
+    }
+  },
+  "alternator": {
+    "measurements": {
+      "deploy": {
+        "status": "PASS",
+        "exit_code": 0,
+        "seconds": 0.064,
+        "peak_rss_kib": 14596
+      },
+      "read": {
+        "status": "PASS",
+        "exit_code": 0,
+        "seconds": 1.904,
+        "peak_rss_kib": 147948
+      },
+      "synth": {
+        "status": "PASS",
+        "exit_code": 0,
+        "seconds": 96.091,
+        "peak_rss_kib": 198636
+      },
+      "route": {
+        "status": "TIMEOUT",
+        "exit_code": 124,
+        "seconds": 180.177,
+        "peak_rss_kib": 364768
+      },
+      "asic": {
+        "status": "TIMEOUT",
+        "exit_code": 124,
+        "seconds": 180.018,
+        "peak_rss_kib": 12032
+      }
+    }
+  },
+  "channels": {
+    "measurements": {
+      "deploy": {
+        "status": "PASS",
+        "exit_code": 0,
+        "seconds": 0.017,
+        "peak_rss_kib": 14984
+      },
+      "read": {
+        "status": "PASS",
+        "exit_code": 0,
+        "seconds": 0.405,
+        "peak_rss_kib": 152664
+      },
+      "synth": {
+        "status": "PASS",
+        "exit_code": 0,
+        "seconds": 16.205,
+        "peak_rss_kib": 207516
+      },
+      "route": {
+        "status": "ERROR",
+        "exit_code": 1,
+        "seconds": 103.04,
+        "peak_rss_kib": 413660
+      },
+      "asic": {
+        "status": "TIMEOUT",
+        "exit_code": 124,
+        "seconds": 180.004,
+        "peak_rss_kib": 12160
+      }
+    },
+    "resources": {
+      "TRELLIS_COMB": 5547,
+      "TRELLIS_FF": 120,
+      "DP16KD": 0,
+      "MULT18X18D": 0
+    },
+    "fmax_mhz": {
+      "achieved": 4.144614219665527,
+      "constraint": 25
+    }
+  }
+}

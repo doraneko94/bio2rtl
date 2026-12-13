@@ -208,6 +208,7 @@ impl<'a> Program<'a> {
         })
     }
 }
+#[derive(Clone)]
 pub(crate) struct Simulator<'a> {
     program: &'a Program<'a>,
     pub regs: Registers,

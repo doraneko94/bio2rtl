@@ -1,0 +1,48 @@
+
+program.elf:     file format elf32-littleriscv
+
+
+Disassembly of section .text:
+
+00000000 <_start>:
+   0:	001f07b7          	lui	x15,0x1f0
+   4:	00078d13          	addi	x26,x15,0 # 1f0000 <__global_pointer$+0x1ee77c>
+   8:	00000a93          	addi	x21,x0,0
+   c:	00078c13          	addi	x24,x15,0
+  10:	00000413          	addi	x8,x0,0
+  14:	00000493          	addi	x9,x0,0
+  18:	00000313          	addi	x6,x0,0
+
+0000001c <sample>:
+  1c:	00000a13          	addi	x20,x0,0
+  20:	000a8293          	addi	x5,x21,0
+  24:	fff34393          	xori	x7,x6,-1
+  28:	0053f3b3          	and	x7,x7,x5
+  2c:	00028313          	addi	x6,x5,0
+  30:	0042f613          	andi	x12,x5,4
+  34:	02061663          	bne	x12,x0,60 <clear>
+  38:	0023f613          	andi	x12,x7,2
+  3c:	02060663          	beq	x12,x0,68 <show>
+  40:	0012f513          	andi	x10,x5,1
+  44:	00845593          	srli	x11,x8,0x8
+  48:	00a484b3          	add	x9,x9,x10
+  4c:	40b484b3          	sub	x9,x9,x11
+  50:	00141413          	slli	x8,x8,0x1
+  54:	00a46433          	or	x8,x8,x10
+  58:	1ff47413          	andi	x8,x8,511
+  5c:	00000663          	beq	x0,x0,68 <show>
+
+00000060 <clear>:
+  60:	00000413          	addi	x8,x0,0
+  64:	00000493          	addi	x9,x0,0
+
+00000068 <show>:
+  68:	0054b613          	sltiu	x12,x9,5
+  6c:	00164613          	xori	x12,x12,1
+  70:	00461613          	slli	x12,x12,0x4
+  74:	00966633          	or	x12,x12,x9
+
+00000078 <publish>:
+  78:	01061613          	slli	x12,x12,0x10
+  7c:	00060a93          	addi	x21,x12,0
+  80:	f8000ee3          	beq	x0,x0,1c <sample>

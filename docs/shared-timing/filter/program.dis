@@ -1,0 +1,1316 @@
+
+program.elf:     file format elf32-littleriscv
+
+
+Disassembly of section .text:
+
+00000000 <_start>:
+   0:	00000193          	addi	x3,x0,0
+   4:	00000a93          	addi	x21,x0,0
+   8:	10000313          	addi	x6,x0,256
+   c:	00030c13          	addi	x24,x6,0
+
+00000010 <sample>:
+  10:	00000a13          	addi	x20,x0,0
+  14:	000a8393          	addi	x7,x21,0
+  18:	0ff3f213          	andi	x4,x7,255
+  1c:	003242b3          	xor	x5,x4,x3
+  20:	0012f293          	andi	x5,x5,1
+  24:	00028463          	beq	x5,x0,2c <skip0>
+  28:	00118193          	addi	x3,x3,1 # 27ed <__global_pointer$+0x1>
+
+0000002c <skip0>:
+  2c:	0011d293          	srli	x5,x3,0x1
+  30:	0032c1b3          	xor	x3,x5,x3
+  34:	0ff1f193          	andi	x3,x3,255
+  38:	003242b3          	xor	x5,x4,x3
+  3c:	0022f293          	andi	x5,x5,2
+  40:	00028463          	beq	x5,x0,48 <skip1>
+  44:	02718193          	addi	x3,x3,39 # 2813 <__global_pointer$+0x27>
+
+00000048 <skip1>:
+  48:	0011d293          	srli	x5,x3,0x1
+  4c:	0032c1b3          	xor	x3,x5,x3
+  50:	0ff1f193          	andi	x3,x3,255
+  54:	003242b3          	xor	x5,x4,x3
+  58:	0042f293          	andi	x5,x5,4
+  5c:	00028463          	beq	x5,x0,64 <skip2>
+  60:	04d18193          	addi	x3,x3,77 # 2839 <__global_pointer$+0x4d>
+
+00000064 <skip2>:
+  64:	0011d293          	srli	x5,x3,0x1
+  68:	0032c1b3          	xor	x3,x5,x3
+  6c:	0ff1f193          	andi	x3,x3,255
+  70:	003242b3          	xor	x5,x4,x3
+  74:	0082f293          	andi	x5,x5,8
+  78:	00028463          	beq	x5,x0,80 <skip3>
+  7c:	07318193          	addi	x3,x3,115 # 285f <__global_pointer$+0x73>
+
+00000080 <skip3>:
+  80:	0011d293          	srli	x5,x3,0x1
+  84:	0032c1b3          	xor	x3,x5,x3
+  88:	0ff1f193          	andi	x3,x3,255
+  8c:	003242b3          	xor	x5,x4,x3
+  90:	0102f293          	andi	x5,x5,16
+  94:	00028463          	beq	x5,x0,9c <skip4>
+  98:	01b18193          	addi	x3,x3,27 # 2807 <__global_pointer$+0x1b>
+
+0000009c <skip4>:
+  9c:	0011d293          	srli	x5,x3,0x1
+  a0:	0032c1b3          	xor	x3,x5,x3
+  a4:	0ff1f193          	andi	x3,x3,255
+  a8:	003242b3          	xor	x5,x4,x3
+  ac:	0202f293          	andi	x5,x5,32
+  b0:	00028463          	beq	x5,x0,b8 <skip5>
+  b4:	04118193          	addi	x3,x3,65 # 282d <__global_pointer$+0x41>
+
+000000b8 <skip5>:
+  b8:	0011d293          	srli	x5,x3,0x1
+  bc:	0032c1b3          	xor	x3,x5,x3
+  c0:	0ff1f193          	andi	x3,x3,255
+  c4:	003242b3          	xor	x5,x4,x3
+  c8:	0402f293          	andi	x5,x5,64
+  cc:	00028463          	beq	x5,x0,d4 <skip6>
+  d0:	06718193          	addi	x3,x3,103 # 2853 <__global_pointer$+0x67>
+
+000000d4 <skip6>:
+  d4:	0011d293          	srli	x5,x3,0x1
+  d8:	0032c1b3          	xor	x3,x5,x3
+  dc:	0ff1f193          	andi	x3,x3,255
+  e0:	003242b3          	xor	x5,x4,x3
+  e4:	0802f293          	andi	x5,x5,128
+  e8:	00028463          	beq	x5,x0,f0 <skip7>
+  ec:	01118193          	addi	x3,x3,17 # 27fd <__global_pointer$+0x11>
+
+000000f0 <skip7>:
+  f0:	0011d293          	srli	x5,x3,0x1
+  f4:	0032c1b3          	xor	x3,x5,x3
+  f8:	0ff1f193          	andi	x3,x3,255
+  fc:	003242b3          	xor	x5,x4,x3
+ 100:	0012f293          	andi	x5,x5,1
+ 104:	00028463          	beq	x5,x0,10c <skip8>
+ 108:	03718193          	addi	x3,x3,55 # 2823 <__global_pointer$+0x37>
+
+0000010c <skip8>:
+ 10c:	0011d293          	srli	x5,x3,0x1
+ 110:	0032c1b3          	xor	x3,x5,x3
+ 114:	0ff1f193          	andi	x3,x3,255
+ 118:	003242b3          	xor	x5,x4,x3
+ 11c:	0022f293          	andi	x5,x5,2
+ 120:	00028463          	beq	x5,x0,128 <skip9>
+ 124:	05d18193          	addi	x3,x3,93 # 2849 <__global_pointer$+0x5d>
+
+00000128 <skip9>:
+ 128:	0011d293          	srli	x5,x3,0x1
+ 12c:	0032c1b3          	xor	x3,x5,x3
+ 130:	0ff1f193          	andi	x3,x3,255
+ 134:	003242b3          	xor	x5,x4,x3
+ 138:	0042f293          	andi	x5,x5,4
+ 13c:	00028463          	beq	x5,x0,144 <skip10>
+ 140:	00518193          	addi	x3,x3,5 # 27f1 <__global_pointer$+0x5>
+
+00000144 <skip10>:
+ 144:	0011d293          	srli	x5,x3,0x1
+ 148:	0032c1b3          	xor	x3,x5,x3
+ 14c:	0ff1f193          	andi	x3,x3,255
+ 150:	003242b3          	xor	x5,x4,x3
+ 154:	0082f293          	andi	x5,x5,8
+ 158:	00028463          	beq	x5,x0,160 <skip11>
+ 15c:	02b18193          	addi	x3,x3,43 # 2817 <__global_pointer$+0x2b>
+
+00000160 <skip11>:
+ 160:	0011d293          	srli	x5,x3,0x1
+ 164:	0032c1b3          	xor	x3,x5,x3
+ 168:	0ff1f193          	andi	x3,x3,255
+ 16c:	003242b3          	xor	x5,x4,x3
+ 170:	0102f293          	andi	x5,x5,16
+ 174:	00028463          	beq	x5,x0,17c <skip12>
+ 178:	05118193          	addi	x3,x3,81 # 283d <__global_pointer$+0x51>
+
+0000017c <skip12>:
+ 17c:	0011d293          	srli	x5,x3,0x1
+ 180:	0032c1b3          	xor	x3,x5,x3
+ 184:	0ff1f193          	andi	x3,x3,255
+ 188:	003242b3          	xor	x5,x4,x3
+ 18c:	0202f293          	andi	x5,x5,32
+ 190:	00028463          	beq	x5,x0,198 <skip13>
+ 194:	07718193          	addi	x3,x3,119 # 2863 <__global_pointer$+0x77>
+
+00000198 <skip13>:
+ 198:	0011d293          	srli	x5,x3,0x1
+ 19c:	0032c1b3          	xor	x3,x5,x3
+ 1a0:	0ff1f193          	andi	x3,x3,255
+ 1a4:	003242b3          	xor	x5,x4,x3
+ 1a8:	0402f293          	andi	x5,x5,64
+ 1ac:	00028463          	beq	x5,x0,1b4 <skip14>
+ 1b0:	02118193          	addi	x3,x3,33 # 280d <__global_pointer$+0x21>
+
+000001b4 <skip14>:
+ 1b4:	0011d293          	srli	x5,x3,0x1
+ 1b8:	0032c1b3          	xor	x3,x5,x3
+ 1bc:	0ff1f193          	andi	x3,x3,255
+ 1c0:	003242b3          	xor	x5,x4,x3
+ 1c4:	0802f293          	andi	x5,x5,128
+ 1c8:	00028463          	beq	x5,x0,1d0 <skip15>
+ 1cc:	04718193          	addi	x3,x3,71 # 2833 <__global_pointer$+0x47>
+
+000001d0 <skip15>:
+ 1d0:	0011d293          	srli	x5,x3,0x1
+ 1d4:	0032c1b3          	xor	x3,x5,x3
+ 1d8:	0ff1f193          	andi	x3,x3,255
+ 1dc:	003242b3          	xor	x5,x4,x3
+ 1e0:	0012f293          	andi	x5,x5,1
+ 1e4:	00028463          	beq	x5,x0,1ec <skip16>
+ 1e8:	06d18193          	addi	x3,x3,109 # 2859 <__global_pointer$+0x6d>
+
+000001ec <skip16>:
+ 1ec:	0011d293          	srli	x5,x3,0x1
+ 1f0:	0032c1b3          	xor	x3,x5,x3
+ 1f4:	0ff1f193          	andi	x3,x3,255
+ 1f8:	003242b3          	xor	x5,x4,x3
+ 1fc:	0022f293          	andi	x5,x5,2
+ 200:	00028463          	beq	x5,x0,208 <skip17>
+ 204:	01518193          	addi	x3,x3,21 # 2801 <__global_pointer$+0x15>
+
+00000208 <skip17>:
+ 208:	0011d293          	srli	x5,x3,0x1
+ 20c:	0032c1b3          	xor	x3,x5,x3
+ 210:	0ff1f193          	andi	x3,x3,255
+ 214:	003242b3          	xor	x5,x4,x3
+ 218:	0042f293          	andi	x5,x5,4
+ 21c:	00028463          	beq	x5,x0,224 <skip18>
+ 220:	03b18193          	addi	x3,x3,59 # 2827 <__global_pointer$+0x3b>
+
+00000224 <skip18>:
+ 224:	0011d293          	srli	x5,x3,0x1
+ 228:	0032c1b3          	xor	x3,x5,x3
+ 22c:	0ff1f193          	andi	x3,x3,255
+ 230:	003242b3          	xor	x5,x4,x3
+ 234:	0082f293          	andi	x5,x5,8
+ 238:	00028463          	beq	x5,x0,240 <skip19>
+ 23c:	06118193          	addi	x3,x3,97 # 284d <__global_pointer$+0x61>
+
+00000240 <skip19>:
+ 240:	0011d293          	srli	x5,x3,0x1
+ 244:	0032c1b3          	xor	x3,x5,x3
+ 248:	0ff1f193          	andi	x3,x3,255
+ 24c:	003242b3          	xor	x5,x4,x3
+ 250:	0102f293          	andi	x5,x5,16
+ 254:	00028463          	beq	x5,x0,25c <skip20>
+ 258:	00918193          	addi	x3,x3,9 # 27f5 <__global_pointer$+0x9>
+
+0000025c <skip20>:
+ 25c:	0011d293          	srli	x5,x3,0x1
+ 260:	0032c1b3          	xor	x3,x5,x3
+ 264:	0ff1f193          	andi	x3,x3,255
+ 268:	003242b3          	xor	x5,x4,x3
+ 26c:	0202f293          	andi	x5,x5,32
+ 270:	00028463          	beq	x5,x0,278 <skip21>
+ 274:	03118193          	addi	x3,x3,49 # 281d <__global_pointer$+0x31>
+
+00000278 <skip21>:
+ 278:	0011d293          	srli	x5,x3,0x1
+ 27c:	0032c1b3          	xor	x3,x5,x3
+ 280:	0ff1f193          	andi	x3,x3,255
+ 284:	003242b3          	xor	x5,x4,x3
+ 288:	0402f293          	andi	x5,x5,64
+ 28c:	00028463          	beq	x5,x0,294 <skip22>
+ 290:	05718193          	addi	x3,x3,87 # 2843 <__global_pointer$+0x57>
+
+00000294 <skip22>:
+ 294:	0011d293          	srli	x5,x3,0x1
+ 298:	0032c1b3          	xor	x3,x5,x3
+ 29c:	0ff1f193          	andi	x3,x3,255
+ 2a0:	003242b3          	xor	x5,x4,x3
+ 2a4:	0802f293          	andi	x5,x5,128
+ 2a8:	00028463          	beq	x5,x0,2b0 <skip23>
+ 2ac:	07d18193          	addi	x3,x3,125 # 2869 <__global_pointer$+0x7d>
+
+000002b0 <skip23>:
+ 2b0:	0011d293          	srli	x5,x3,0x1
+ 2b4:	0032c1b3          	xor	x3,x5,x3
+ 2b8:	0ff1f193          	andi	x3,x3,255
+ 2bc:	003242b3          	xor	x5,x4,x3
+ 2c0:	0012f293          	andi	x5,x5,1
+ 2c4:	00028463          	beq	x5,x0,2cc <skip24>
+ 2c8:	02518193          	addi	x3,x3,37 # 2811 <__global_pointer$+0x25>
+
+000002cc <skip24>:
+ 2cc:	0011d293          	srli	x5,x3,0x1
+ 2d0:	0032c1b3          	xor	x3,x5,x3
+ 2d4:	0ff1f193          	andi	x3,x3,255
+ 2d8:	003242b3          	xor	x5,x4,x3
+ 2dc:	0022f293          	andi	x5,x5,2
+ 2e0:	00028463          	beq	x5,x0,2e8 <skip25>
+ 2e4:	04b18193          	addi	x3,x3,75 # 2837 <__global_pointer$+0x4b>
+
+000002e8 <skip25>:
+ 2e8:	0011d293          	srli	x5,x3,0x1
+ 2ec:	0032c1b3          	xor	x3,x5,x3
+ 2f0:	0ff1f193          	andi	x3,x3,255
+ 2f4:	003242b3          	xor	x5,x4,x3
+ 2f8:	0042f293          	andi	x5,x5,4
+ 2fc:	00028463          	beq	x5,x0,304 <skip26>
+ 300:	07118193          	addi	x3,x3,113 # 285d <__global_pointer$+0x71>
+
+00000304 <skip26>:
+ 304:	0011d293          	srli	x5,x3,0x1
+ 308:	0032c1b3          	xor	x3,x5,x3
+ 30c:	0ff1f193          	andi	x3,x3,255
+ 310:	003242b3          	xor	x5,x4,x3
+ 314:	0082f293          	andi	x5,x5,8
+ 318:	00028463          	beq	x5,x0,320 <skip27>
+ 31c:	01918193          	addi	x3,x3,25 # 2805 <__global_pointer$+0x19>
+
+00000320 <skip27>:
+ 320:	0011d293          	srli	x5,x3,0x1
+ 324:	0032c1b3          	xor	x3,x5,x3
+ 328:	0ff1f193          	andi	x3,x3,255
+ 32c:	003242b3          	xor	x5,x4,x3
+ 330:	0102f293          	andi	x5,x5,16
+ 334:	00028463          	beq	x5,x0,33c <skip28>
+ 338:	04118193          	addi	x3,x3,65 # 282d <__global_pointer$+0x41>
+
+0000033c <skip28>:
+ 33c:	0011d293          	srli	x5,x3,0x1
+ 340:	0032c1b3          	xor	x3,x5,x3
+ 344:	0ff1f193          	andi	x3,x3,255
+ 348:	003242b3          	xor	x5,x4,x3
+ 34c:	0202f293          	andi	x5,x5,32
+ 350:	00028463          	beq	x5,x0,358 <skip29>
+ 354:	06718193          	addi	x3,x3,103 # 2853 <__global_pointer$+0x67>
+
+00000358 <skip29>:
+ 358:	0011d293          	srli	x5,x3,0x1
+ 35c:	0032c1b3          	xor	x3,x5,x3
+ 360:	0ff1f193          	andi	x3,x3,255
+ 364:	003242b3          	xor	x5,x4,x3
+ 368:	0402f293          	andi	x5,x5,64
+ 36c:	00028463          	beq	x5,x0,374 <skip30>
+ 370:	00f18193          	addi	x3,x3,15 # 27fb <__global_pointer$+0xf>
+
+00000374 <skip30>:
+ 374:	0011d293          	srli	x5,x3,0x1
+ 378:	0032c1b3          	xor	x3,x5,x3
+ 37c:	0ff1f193          	andi	x3,x3,255
+ 380:	003242b3          	xor	x5,x4,x3
+ 384:	0802f293          	andi	x5,x5,128
+ 388:	00028463          	beq	x5,x0,390 <skip31>
+ 38c:	03518193          	addi	x3,x3,53 # 2821 <__global_pointer$+0x35>
+
+00000390 <skip31>:
+ 390:	0011d293          	srli	x5,x3,0x1
+ 394:	0032c1b3          	xor	x3,x5,x3
+ 398:	0ff1f193          	andi	x3,x3,255
+ 39c:	003242b3          	xor	x5,x4,x3
+ 3a0:	0012f293          	andi	x5,x5,1
+ 3a4:	00028463          	beq	x5,x0,3ac <skip32>
+ 3a8:	05b18193          	addi	x3,x3,91 # 2847 <__global_pointer$+0x5b>
+
+000003ac <skip32>:
+ 3ac:	0011d293          	srli	x5,x3,0x1
+ 3b0:	0032c1b3          	xor	x3,x5,x3
+ 3b4:	0ff1f193          	andi	x3,x3,255
+ 3b8:	003242b3          	xor	x5,x4,x3
+ 3bc:	0022f293          	andi	x5,x5,2
+ 3c0:	00028463          	beq	x5,x0,3c8 <skip33>
+ 3c4:	00318193          	addi	x3,x3,3 # 27ef <__global_pointer$+0x3>
+
+000003c8 <skip33>:
+ 3c8:	0011d293          	srli	x5,x3,0x1
+ 3cc:	0032c1b3          	xor	x3,x5,x3
+ 3d0:	0ff1f193          	andi	x3,x3,255
+ 3d4:	003242b3          	xor	x5,x4,x3
+ 3d8:	0042f293          	andi	x5,x5,4
+ 3dc:	00028463          	beq	x5,x0,3e4 <skip34>
+ 3e0:	02918193          	addi	x3,x3,41 # 2815 <__global_pointer$+0x29>
+
+000003e4 <skip34>:
+ 3e4:	0011d293          	srli	x5,x3,0x1
+ 3e8:	0032c1b3          	xor	x3,x5,x3
+ 3ec:	0ff1f193          	andi	x3,x3,255
+ 3f0:	003242b3          	xor	x5,x4,x3
+ 3f4:	0082f293          	andi	x5,x5,8
+ 3f8:	00028463          	beq	x5,x0,400 <skip35>
+ 3fc:	05118193          	addi	x3,x3,81 # 283d <__global_pointer$+0x51>
+
+00000400 <skip35>:
+ 400:	0011d293          	srli	x5,x3,0x1
+ 404:	0032c1b3          	xor	x3,x5,x3
+ 408:	0ff1f193          	andi	x3,x3,255
+ 40c:	003242b3          	xor	x5,x4,x3
+ 410:	0102f293          	andi	x5,x5,16
+ 414:	00028463          	beq	x5,x0,41c <skip36>
+ 418:	07718193          	addi	x3,x3,119 # 2863 <__global_pointer$+0x77>
+
+0000041c <skip36>:
+ 41c:	0011d293          	srli	x5,x3,0x1
+ 420:	0032c1b3          	xor	x3,x5,x3
+ 424:	0ff1f193          	andi	x3,x3,255
+ 428:	003242b3          	xor	x5,x4,x3
+ 42c:	0202f293          	andi	x5,x5,32
+ 430:	00028463          	beq	x5,x0,438 <skip37>
+ 434:	01f18193          	addi	x3,x3,31 # 280b <__global_pointer$+0x1f>
+
+00000438 <skip37>:
+ 438:	0011d293          	srli	x5,x3,0x1
+ 43c:	0032c1b3          	xor	x3,x5,x3
+ 440:	0ff1f193          	andi	x3,x3,255
+ 444:	003242b3          	xor	x5,x4,x3
+ 448:	0402f293          	andi	x5,x5,64
+ 44c:	00028463          	beq	x5,x0,454 <skip38>
+ 450:	04518193          	addi	x3,x3,69 # 2831 <__global_pointer$+0x45>
+
+00000454 <skip38>:
+ 454:	0011d293          	srli	x5,x3,0x1
+ 458:	0032c1b3          	xor	x3,x5,x3
+ 45c:	0ff1f193          	andi	x3,x3,255
+ 460:	003242b3          	xor	x5,x4,x3
+ 464:	0802f293          	andi	x5,x5,128
+ 468:	00028463          	beq	x5,x0,470 <skip39>
+ 46c:	06b18193          	addi	x3,x3,107 # 2857 <__global_pointer$+0x6b>
+
+00000470 <skip39>:
+ 470:	0011d293          	srli	x5,x3,0x1
+ 474:	0032c1b3          	xor	x3,x5,x3
+ 478:	0ff1f193          	andi	x3,x3,255
+ 47c:	003242b3          	xor	x5,x4,x3
+ 480:	0012f293          	andi	x5,x5,1
+ 484:	00028463          	beq	x5,x0,48c <skip40>
+ 488:	01318193          	addi	x3,x3,19 # 27ff <__global_pointer$+0x13>
+
+0000048c <skip40>:
+ 48c:	0011d293          	srli	x5,x3,0x1
+ 490:	0032c1b3          	xor	x3,x5,x3
+ 494:	0ff1f193          	andi	x3,x3,255
+ 498:	003242b3          	xor	x5,x4,x3
+ 49c:	0022f293          	andi	x5,x5,2
+ 4a0:	00028463          	beq	x5,x0,4a8 <skip41>
+ 4a4:	03918193          	addi	x3,x3,57 # 2825 <__global_pointer$+0x39>
+
+000004a8 <skip41>:
+ 4a8:	0011d293          	srli	x5,x3,0x1
+ 4ac:	0032c1b3          	xor	x3,x5,x3
+ 4b0:	0ff1f193          	andi	x3,x3,255
+ 4b4:	003242b3          	xor	x5,x4,x3
+ 4b8:	0042f293          	andi	x5,x5,4
+ 4bc:	00028463          	beq	x5,x0,4c4 <skip42>
+ 4c0:	06118193          	addi	x3,x3,97 # 284d <__global_pointer$+0x61>
+
+000004c4 <skip42>:
+ 4c4:	0011d293          	srli	x5,x3,0x1
+ 4c8:	0032c1b3          	xor	x3,x5,x3
+ 4cc:	0ff1f193          	andi	x3,x3,255
+ 4d0:	003242b3          	xor	x5,x4,x3
+ 4d4:	0082f293          	andi	x5,x5,8
+ 4d8:	00028463          	beq	x5,x0,4e0 <skip43>
+ 4dc:	00918193          	addi	x3,x3,9 # 27f5 <__global_pointer$+0x9>
+
+000004e0 <skip43>:
+ 4e0:	0011d293          	srli	x5,x3,0x1
+ 4e4:	0032c1b3          	xor	x3,x5,x3
+ 4e8:	0ff1f193          	andi	x3,x3,255
+ 4ec:	003242b3          	xor	x5,x4,x3
+ 4f0:	0102f293          	andi	x5,x5,16
+ 4f4:	00028463          	beq	x5,x0,4fc <skip44>
+ 4f8:	02f18193          	addi	x3,x3,47 # 281b <__global_pointer$+0x2f>
+
+000004fc <skip44>:
+ 4fc:	0011d293          	srli	x5,x3,0x1
+ 500:	0032c1b3          	xor	x3,x5,x3
+ 504:	0ff1f193          	andi	x3,x3,255
+ 508:	003242b3          	xor	x5,x4,x3
+ 50c:	0202f293          	andi	x5,x5,32
+ 510:	00028463          	beq	x5,x0,518 <skip45>
+ 514:	05518193          	addi	x3,x3,85 # 2841 <__global_pointer$+0x55>
+
+00000518 <skip45>:
+ 518:	0011d293          	srli	x5,x3,0x1
+ 51c:	0032c1b3          	xor	x3,x5,x3
+ 520:	0ff1f193          	andi	x3,x3,255
+ 524:	003242b3          	xor	x5,x4,x3
+ 528:	0402f293          	andi	x5,x5,64
+ 52c:	00028463          	beq	x5,x0,534 <skip46>
+ 530:	07b18193          	addi	x3,x3,123 # 2867 <__global_pointer$+0x7b>
+
+00000534 <skip46>:
+ 534:	0011d293          	srli	x5,x3,0x1
+ 538:	0032c1b3          	xor	x3,x5,x3
+ 53c:	0ff1f193          	andi	x3,x3,255
+ 540:	003242b3          	xor	x5,x4,x3
+ 544:	0802f293          	andi	x5,x5,128
+ 548:	00028463          	beq	x5,x0,550 <skip47>
+ 54c:	02318193          	addi	x3,x3,35 # 280f <__global_pointer$+0x23>
+
+00000550 <skip47>:
+ 550:	0011d293          	srli	x5,x3,0x1
+ 554:	0032c1b3          	xor	x3,x5,x3
+ 558:	0ff1f193          	andi	x3,x3,255
+ 55c:	003242b3          	xor	x5,x4,x3
+ 560:	0012f293          	andi	x5,x5,1
+ 564:	00028463          	beq	x5,x0,56c <skip48>
+ 568:	04918193          	addi	x3,x3,73 # 2835 <__global_pointer$+0x49>
+
+0000056c <skip48>:
+ 56c:	0011d293          	srli	x5,x3,0x1
+ 570:	0032c1b3          	xor	x3,x5,x3
+ 574:	0ff1f193          	andi	x3,x3,255
+ 578:	003242b3          	xor	x5,x4,x3
+ 57c:	0022f293          	andi	x5,x5,2
+ 580:	00028463          	beq	x5,x0,588 <skip49>
+ 584:	07118193          	addi	x3,x3,113 # 285d <__global_pointer$+0x71>
+
+00000588 <skip49>:
+ 588:	0011d293          	srli	x5,x3,0x1
+ 58c:	0032c1b3          	xor	x3,x5,x3
+ 590:	0ff1f193          	andi	x3,x3,255
+ 594:	003242b3          	xor	x5,x4,x3
+ 598:	0042f293          	andi	x5,x5,4
+ 59c:	00028463          	beq	x5,x0,5a4 <skip50>
+ 5a0:	01918193          	addi	x3,x3,25 # 2805 <__global_pointer$+0x19>
+
+000005a4 <skip50>:
+ 5a4:	0011d293          	srli	x5,x3,0x1
+ 5a8:	0032c1b3          	xor	x3,x5,x3
+ 5ac:	0ff1f193          	andi	x3,x3,255
+ 5b0:	003242b3          	xor	x5,x4,x3
+ 5b4:	0082f293          	andi	x5,x5,8
+ 5b8:	00028463          	beq	x5,x0,5c0 <skip51>
+ 5bc:	03f18193          	addi	x3,x3,63 # 282b <__global_pointer$+0x3f>
+
+000005c0 <skip51>:
+ 5c0:	0011d293          	srli	x5,x3,0x1
+ 5c4:	0032c1b3          	xor	x3,x5,x3
+ 5c8:	0ff1f193          	andi	x3,x3,255
+ 5cc:	003242b3          	xor	x5,x4,x3
+ 5d0:	0102f293          	andi	x5,x5,16
+ 5d4:	00028463          	beq	x5,x0,5dc <skip52>
+ 5d8:	06518193          	addi	x3,x3,101 # 2851 <__global_pointer$+0x65>
+
+000005dc <skip52>:
+ 5dc:	0011d293          	srli	x5,x3,0x1
+ 5e0:	0032c1b3          	xor	x3,x5,x3
+ 5e4:	0ff1f193          	andi	x3,x3,255
+ 5e8:	003242b3          	xor	x5,x4,x3
+ 5ec:	0202f293          	andi	x5,x5,32
+ 5f0:	00028463          	beq	x5,x0,5f8 <skip53>
+ 5f4:	00d18193          	addi	x3,x3,13 # 27f9 <__global_pointer$+0xd>
+
+000005f8 <skip53>:
+ 5f8:	0011d293          	srli	x5,x3,0x1
+ 5fc:	0032c1b3          	xor	x3,x5,x3
+ 600:	0ff1f193          	andi	x3,x3,255
+ 604:	003242b3          	xor	x5,x4,x3
+ 608:	0402f293          	andi	x5,x5,64
+ 60c:	00028463          	beq	x5,x0,614 <skip54>
+ 610:	03318193          	addi	x3,x3,51 # 281f <__global_pointer$+0x33>
+
+00000614 <skip54>:
+ 614:	0011d293          	srli	x5,x3,0x1
+ 618:	0032c1b3          	xor	x3,x5,x3
+ 61c:	0ff1f193          	andi	x3,x3,255
+ 620:	003242b3          	xor	x5,x4,x3
+ 624:	0802f293          	andi	x5,x5,128
+ 628:	00028463          	beq	x5,x0,630 <skip55>
+ 62c:	05918193          	addi	x3,x3,89 # 2845 <__global_pointer$+0x59>
+
+00000630 <skip55>:
+ 630:	0011d293          	srli	x5,x3,0x1
+ 634:	0032c1b3          	xor	x3,x5,x3
+ 638:	0ff1f193          	andi	x3,x3,255
+ 63c:	003242b3          	xor	x5,x4,x3
+ 640:	0012f293          	andi	x5,x5,1
+ 644:	00028463          	beq	x5,x0,64c <skip56>
+ 648:	00318193          	addi	x3,x3,3 # 27ef <__global_pointer$+0x3>
+
+0000064c <skip56>:
+ 64c:	0011d293          	srli	x5,x3,0x1
+ 650:	0032c1b3          	xor	x3,x5,x3
+ 654:	0ff1f193          	andi	x3,x3,255
+ 658:	003242b3          	xor	x5,x4,x3
+ 65c:	0022f293          	andi	x5,x5,2
+ 660:	00028463          	beq	x5,x0,668 <skip57>
+ 664:	02918193          	addi	x3,x3,41 # 2815 <__global_pointer$+0x29>
+
+00000668 <skip57>:
+ 668:	0011d293          	srli	x5,x3,0x1
+ 66c:	0032c1b3          	xor	x3,x5,x3
+ 670:	0ff1f193          	andi	x3,x3,255
+ 674:	003242b3          	xor	x5,x4,x3
+ 678:	0042f293          	andi	x5,x5,4
+ 67c:	00028463          	beq	x5,x0,684 <skip58>
+ 680:	04f18193          	addi	x3,x3,79 # 283b <__global_pointer$+0x4f>
+
+00000684 <skip58>:
+ 684:	0011d293          	srli	x5,x3,0x1
+ 688:	0032c1b3          	xor	x3,x5,x3
+ 68c:	0ff1f193          	andi	x3,x3,255
+ 690:	003242b3          	xor	x5,x4,x3
+ 694:	0082f293          	andi	x5,x5,8
+ 698:	00028463          	beq	x5,x0,6a0 <skip59>
+ 69c:	07518193          	addi	x3,x3,117 # 2861 <__global_pointer$+0x75>
+
+000006a0 <skip59>:
+ 6a0:	0011d293          	srli	x5,x3,0x1
+ 6a4:	0032c1b3          	xor	x3,x5,x3
+ 6a8:	0ff1f193          	andi	x3,x3,255
+ 6ac:	003242b3          	xor	x5,x4,x3
+ 6b0:	0102f293          	andi	x5,x5,16
+ 6b4:	00028463          	beq	x5,x0,6bc <skip60>
+ 6b8:	01d18193          	addi	x3,x3,29 # 2809 <__global_pointer$+0x1d>
+
+000006bc <skip60>:
+ 6bc:	0011d293          	srli	x5,x3,0x1
+ 6c0:	0032c1b3          	xor	x3,x5,x3
+ 6c4:	0ff1f193          	andi	x3,x3,255
+ 6c8:	003242b3          	xor	x5,x4,x3
+ 6cc:	0202f293          	andi	x5,x5,32
+ 6d0:	00028463          	beq	x5,x0,6d8 <skip61>
+ 6d4:	04318193          	addi	x3,x3,67 # 282f <__global_pointer$+0x43>
+
+000006d8 <skip61>:
+ 6d8:	0011d293          	srli	x5,x3,0x1
+ 6dc:	0032c1b3          	xor	x3,x5,x3
+ 6e0:	0ff1f193          	andi	x3,x3,255
+ 6e4:	003242b3          	xor	x5,x4,x3
+ 6e8:	0402f293          	andi	x5,x5,64
+ 6ec:	00028463          	beq	x5,x0,6f4 <skip62>
+ 6f0:	06918193          	addi	x3,x3,105 # 2855 <__global_pointer$+0x69>
+
+000006f4 <skip62>:
+ 6f4:	0011d293          	srli	x5,x3,0x1
+ 6f8:	0032c1b3          	xor	x3,x5,x3
+ 6fc:	0ff1f193          	andi	x3,x3,255
+ 700:	003242b3          	xor	x5,x4,x3
+ 704:	0802f293          	andi	x5,x5,128
+ 708:	00028463          	beq	x5,x0,710 <skip63>
+ 70c:	01318193          	addi	x3,x3,19 # 27ff <__global_pointer$+0x13>
+
+00000710 <skip63>:
+ 710:	0011d293          	srli	x5,x3,0x1
+ 714:	0032c1b3          	xor	x3,x5,x3
+ 718:	0ff1f193          	andi	x3,x3,255
+ 71c:	003242b3          	xor	x5,x4,x3
+ 720:	0012f293          	andi	x5,x5,1
+ 724:	00028463          	beq	x5,x0,72c <skip64>
+ 728:	03918193          	addi	x3,x3,57 # 2825 <__global_pointer$+0x39>
+
+0000072c <skip64>:
+ 72c:	0011d293          	srli	x5,x3,0x1
+ 730:	0032c1b3          	xor	x3,x5,x3
+ 734:	0ff1f193          	andi	x3,x3,255
+ 738:	003242b3          	xor	x5,x4,x3
+ 73c:	0022f293          	andi	x5,x5,2
+ 740:	00028463          	beq	x5,x0,748 <skip65>
+ 744:	05f18193          	addi	x3,x3,95 # 284b <__global_pointer$+0x5f>
+
+00000748 <skip65>:
+ 748:	0011d293          	srli	x5,x3,0x1
+ 74c:	0032c1b3          	xor	x3,x5,x3
+ 750:	0ff1f193          	andi	x3,x3,255
+ 754:	003242b3          	xor	x5,x4,x3
+ 758:	0042f293          	andi	x5,x5,4
+ 75c:	00028463          	beq	x5,x0,764 <skip66>
+ 760:	00718193          	addi	x3,x3,7 # 27f3 <__global_pointer$+0x7>
+
+00000764 <skip66>:
+ 764:	0011d293          	srli	x5,x3,0x1
+ 768:	0032c1b3          	xor	x3,x5,x3
+ 76c:	0ff1f193          	andi	x3,x3,255
+ 770:	003242b3          	xor	x5,x4,x3
+ 774:	0082f293          	andi	x5,x5,8
+ 778:	00028463          	beq	x5,x0,780 <skip67>
+ 77c:	02d18193          	addi	x3,x3,45 # 2819 <__global_pointer$+0x2d>
+
+00000780 <skip67>:
+ 780:	0011d293          	srli	x5,x3,0x1
+ 784:	0032c1b3          	xor	x3,x5,x3
+ 788:	0ff1f193          	andi	x3,x3,255
+ 78c:	003242b3          	xor	x5,x4,x3
+ 790:	0102f293          	andi	x5,x5,16
+ 794:	00028463          	beq	x5,x0,79c <skip68>
+ 798:	05318193          	addi	x3,x3,83 # 283f <__global_pointer$+0x53>
+
+0000079c <skip68>:
+ 79c:	0011d293          	srli	x5,x3,0x1
+ 7a0:	0032c1b3          	xor	x3,x5,x3
+ 7a4:	0ff1f193          	andi	x3,x3,255
+ 7a8:	003242b3          	xor	x5,x4,x3
+ 7ac:	0202f293          	andi	x5,x5,32
+ 7b0:	00028463          	beq	x5,x0,7b8 <skip69>
+ 7b4:	07918193          	addi	x3,x3,121 # 2865 <__global_pointer$+0x79>
+
+000007b8 <skip69>:
+ 7b8:	0011d293          	srli	x5,x3,0x1
+ 7bc:	0032c1b3          	xor	x3,x5,x3
+ 7c0:	0ff1f193          	andi	x3,x3,255
+ 7c4:	003242b3          	xor	x5,x4,x3
+ 7c8:	0402f293          	andi	x5,x5,64
+ 7cc:	00028463          	beq	x5,x0,7d4 <skip70>
+ 7d0:	02318193          	addi	x3,x3,35 # 280f <__global_pointer$+0x23>
+
+000007d4 <skip70>:
+ 7d4:	0011d293          	srli	x5,x3,0x1
+ 7d8:	0032c1b3          	xor	x3,x5,x3
+ 7dc:	0ff1f193          	andi	x3,x3,255
+ 7e0:	003242b3          	xor	x5,x4,x3
+ 7e4:	0802f293          	andi	x5,x5,128
+ 7e8:	00028463          	beq	x5,x0,7f0 <skip71>
+ 7ec:	04918193          	addi	x3,x3,73 # 2835 <__global_pointer$+0x49>
+
+000007f0 <skip71>:
+ 7f0:	0011d293          	srli	x5,x3,0x1
+ 7f4:	0032c1b3          	xor	x3,x5,x3
+ 7f8:	0ff1f193          	andi	x3,x3,255
+ 7fc:	003242b3          	xor	x5,x4,x3
+ 800:	0012f293          	andi	x5,x5,1
+ 804:	00028463          	beq	x5,x0,80c <skip72>
+ 808:	06f18193          	addi	x3,x3,111 # 285b <__global_pointer$+0x6f>
+
+0000080c <skip72>:
+ 80c:	0011d293          	srli	x5,x3,0x1
+ 810:	0032c1b3          	xor	x3,x5,x3
+ 814:	0ff1f193          	andi	x3,x3,255
+ 818:	003242b3          	xor	x5,x4,x3
+ 81c:	0022f293          	andi	x5,x5,2
+ 820:	00028463          	beq	x5,x0,828 <skip73>
+ 824:	01718193          	addi	x3,x3,23 # 2803 <__global_pointer$+0x17>
+
+00000828 <skip73>:
+ 828:	0011d293          	srli	x5,x3,0x1
+ 82c:	0032c1b3          	xor	x3,x5,x3
+ 830:	0ff1f193          	andi	x3,x3,255
+ 834:	003242b3          	xor	x5,x4,x3
+ 838:	0042f293          	andi	x5,x5,4
+ 83c:	00028463          	beq	x5,x0,844 <skip74>
+ 840:	03d18193          	addi	x3,x3,61 # 2829 <__global_pointer$+0x3d>
+
+00000844 <skip74>:
+ 844:	0011d293          	srli	x5,x3,0x1
+ 848:	0032c1b3          	xor	x3,x5,x3
+ 84c:	0ff1f193          	andi	x3,x3,255
+ 850:	003242b3          	xor	x5,x4,x3
+ 854:	0082f293          	andi	x5,x5,8
+ 858:	00028463          	beq	x5,x0,860 <skip75>
+ 85c:	06318193          	addi	x3,x3,99 # 284f <__global_pointer$+0x63>
+
+00000860 <skip75>:
+ 860:	0011d293          	srli	x5,x3,0x1
+ 864:	0032c1b3          	xor	x3,x5,x3
+ 868:	0ff1f193          	andi	x3,x3,255
+ 86c:	003242b3          	xor	x5,x4,x3
+ 870:	0102f293          	andi	x5,x5,16
+ 874:	00028463          	beq	x5,x0,87c <skip76>
+ 878:	00b18193          	addi	x3,x3,11 # 27f7 <__global_pointer$+0xb>
+
+0000087c <skip76>:
+ 87c:	0011d293          	srli	x5,x3,0x1
+ 880:	0032c1b3          	xor	x3,x5,x3
+ 884:	0ff1f193          	andi	x3,x3,255
+ 888:	003242b3          	xor	x5,x4,x3
+ 88c:	0202f293          	andi	x5,x5,32
+ 890:	00028463          	beq	x5,x0,898 <skip77>
+ 894:	03318193          	addi	x3,x3,51 # 281f <__global_pointer$+0x33>
+
+00000898 <skip77>:
+ 898:	0011d293          	srli	x5,x3,0x1
+ 89c:	0032c1b3          	xor	x3,x5,x3
+ 8a0:	0ff1f193          	andi	x3,x3,255
+ 8a4:	003242b3          	xor	x5,x4,x3
+ 8a8:	0402f293          	andi	x5,x5,64
+ 8ac:	00028463          	beq	x5,x0,8b4 <skip78>
+ 8b0:	05918193          	addi	x3,x3,89 # 2845 <__global_pointer$+0x59>
+
+000008b4 <skip78>:
+ 8b4:	0011d293          	srli	x5,x3,0x1
+ 8b8:	0032c1b3          	xor	x3,x5,x3
+ 8bc:	0ff1f193          	andi	x3,x3,255
+ 8c0:	003242b3          	xor	x5,x4,x3
+ 8c4:	0802f293          	andi	x5,x5,128
+ 8c8:	00028463          	beq	x5,x0,8d0 <skip79>
+ 8cc:	00118193          	addi	x3,x3,1 # 27ed <__global_pointer$+0x1>
+
+000008d0 <skip79>:
+ 8d0:	0011d293          	srli	x5,x3,0x1
+ 8d4:	0032c1b3          	xor	x3,x5,x3
+ 8d8:	0ff1f193          	andi	x3,x3,255
+ 8dc:	003242b3          	xor	x5,x4,x3
+ 8e0:	0012f293          	andi	x5,x5,1
+ 8e4:	00028463          	beq	x5,x0,8ec <skip80>
+ 8e8:	02718193          	addi	x3,x3,39 # 2813 <__global_pointer$+0x27>
+
+000008ec <skip80>:
+ 8ec:	0011d293          	srli	x5,x3,0x1
+ 8f0:	0032c1b3          	xor	x3,x5,x3
+ 8f4:	0ff1f193          	andi	x3,x3,255
+ 8f8:	003242b3          	xor	x5,x4,x3
+ 8fc:	0022f293          	andi	x5,x5,2
+ 900:	00028463          	beq	x5,x0,908 <skip81>
+ 904:	04d18193          	addi	x3,x3,77 # 2839 <__global_pointer$+0x4d>
+
+00000908 <skip81>:
+ 908:	0011d293          	srli	x5,x3,0x1
+ 90c:	0032c1b3          	xor	x3,x5,x3
+ 910:	0ff1f193          	andi	x3,x3,255
+ 914:	003242b3          	xor	x5,x4,x3
+ 918:	0042f293          	andi	x5,x5,4
+ 91c:	00028463          	beq	x5,x0,924 <skip82>
+ 920:	07318193          	addi	x3,x3,115 # 285f <__global_pointer$+0x73>
+
+00000924 <skip82>:
+ 924:	0011d293          	srli	x5,x3,0x1
+ 928:	0032c1b3          	xor	x3,x5,x3
+ 92c:	0ff1f193          	andi	x3,x3,255
+ 930:	003242b3          	xor	x5,x4,x3
+ 934:	0082f293          	andi	x5,x5,8
+ 938:	00028463          	beq	x5,x0,940 <skip83>
+ 93c:	01b18193          	addi	x3,x3,27 # 2807 <__global_pointer$+0x1b>
+
+00000940 <skip83>:
+ 940:	0011d293          	srli	x5,x3,0x1
+ 944:	0032c1b3          	xor	x3,x5,x3
+ 948:	0ff1f193          	andi	x3,x3,255
+ 94c:	003242b3          	xor	x5,x4,x3
+ 950:	0102f293          	andi	x5,x5,16
+ 954:	00028463          	beq	x5,x0,95c <skip84>
+ 958:	04318193          	addi	x3,x3,67 # 282f <__global_pointer$+0x43>
+
+0000095c <skip84>:
+ 95c:	0011d293          	srli	x5,x3,0x1
+ 960:	0032c1b3          	xor	x3,x5,x3
+ 964:	0ff1f193          	andi	x3,x3,255
+ 968:	003242b3          	xor	x5,x4,x3
+ 96c:	0202f293          	andi	x5,x5,32
+ 970:	00028463          	beq	x5,x0,978 <skip85>
+ 974:	06918193          	addi	x3,x3,105 # 2855 <__global_pointer$+0x69>
+
+00000978 <skip85>:
+ 978:	0011d293          	srli	x5,x3,0x1
+ 97c:	0032c1b3          	xor	x3,x5,x3
+ 980:	0ff1f193          	andi	x3,x3,255
+ 984:	003242b3          	xor	x5,x4,x3
+ 988:	0402f293          	andi	x5,x5,64
+ 98c:	00028463          	beq	x5,x0,994 <skip86>
+ 990:	01118193          	addi	x3,x3,17 # 27fd <__global_pointer$+0x11>
+
+00000994 <skip86>:
+ 994:	0011d293          	srli	x5,x3,0x1
+ 998:	0032c1b3          	xor	x3,x5,x3
+ 99c:	0ff1f193          	andi	x3,x3,255
+ 9a0:	003242b3          	xor	x5,x4,x3
+ 9a4:	0802f293          	andi	x5,x5,128
+ 9a8:	00028463          	beq	x5,x0,9b0 <skip87>
+ 9ac:	03718193          	addi	x3,x3,55 # 2823 <__global_pointer$+0x37>
+
+000009b0 <skip87>:
+ 9b0:	0011d293          	srli	x5,x3,0x1
+ 9b4:	0032c1b3          	xor	x3,x5,x3
+ 9b8:	0ff1f193          	andi	x3,x3,255
+ 9bc:	003242b3          	xor	x5,x4,x3
+ 9c0:	0012f293          	andi	x5,x5,1
+ 9c4:	00028463          	beq	x5,x0,9cc <skip88>
+ 9c8:	05d18193          	addi	x3,x3,93 # 2849 <__global_pointer$+0x5d>
+
+000009cc <skip88>:
+ 9cc:	0011d293          	srli	x5,x3,0x1
+ 9d0:	0032c1b3          	xor	x3,x5,x3
+ 9d4:	0ff1f193          	andi	x3,x3,255
+ 9d8:	003242b3          	xor	x5,x4,x3
+ 9dc:	0022f293          	andi	x5,x5,2
+ 9e0:	00028463          	beq	x5,x0,9e8 <skip89>
+ 9e4:	00518193          	addi	x3,x3,5 # 27f1 <__global_pointer$+0x5>
+
+000009e8 <skip89>:
+ 9e8:	0011d293          	srli	x5,x3,0x1
+ 9ec:	0032c1b3          	xor	x3,x5,x3
+ 9f0:	0ff1f193          	andi	x3,x3,255
+ 9f4:	003242b3          	xor	x5,x4,x3
+ 9f8:	0042f293          	andi	x5,x5,4
+ 9fc:	00028463          	beq	x5,x0,a04 <skip90>
+ a00:	02b18193          	addi	x3,x3,43 # 2817 <__global_pointer$+0x2b>
+
+00000a04 <skip90>:
+ a04:	0011d293          	srli	x5,x3,0x1
+ a08:	0032c1b3          	xor	x3,x5,x3
+ a0c:	0ff1f193          	andi	x3,x3,255
+ a10:	003242b3          	xor	x5,x4,x3
+ a14:	0082f293          	andi	x5,x5,8
+ a18:	00028463          	beq	x5,x0,a20 <skip91>
+ a1c:	05318193          	addi	x3,x3,83 # 283f <__global_pointer$+0x53>
+
+00000a20 <skip91>:
+ a20:	0011d293          	srli	x5,x3,0x1
+ a24:	0032c1b3          	xor	x3,x5,x3
+ a28:	0ff1f193          	andi	x3,x3,255
+ a2c:	003242b3          	xor	x5,x4,x3
+ a30:	0102f293          	andi	x5,x5,16
+ a34:	00028463          	beq	x5,x0,a3c <skip92>
+ a38:	07918193          	addi	x3,x3,121 # 2865 <__global_pointer$+0x79>
+
+00000a3c <skip92>:
+ a3c:	0011d293          	srli	x5,x3,0x1
+ a40:	0032c1b3          	xor	x3,x5,x3
+ a44:	0ff1f193          	andi	x3,x3,255
+ a48:	003242b3          	xor	x5,x4,x3
+ a4c:	0202f293          	andi	x5,x5,32
+ a50:	00028463          	beq	x5,x0,a58 <skip93>
+ a54:	02118193          	addi	x3,x3,33 # 280d <__global_pointer$+0x21>
+
+00000a58 <skip93>:
+ a58:	0011d293          	srli	x5,x3,0x1
+ a5c:	0032c1b3          	xor	x3,x5,x3
+ a60:	0ff1f193          	andi	x3,x3,255
+ a64:	003242b3          	xor	x5,x4,x3
+ a68:	0402f293          	andi	x5,x5,64
+ a6c:	00028463          	beq	x5,x0,a74 <skip94>
+ a70:	04718193          	addi	x3,x3,71 # 2833 <__global_pointer$+0x47>
+
+00000a74 <skip94>:
+ a74:	0011d293          	srli	x5,x3,0x1
+ a78:	0032c1b3          	xor	x3,x5,x3
+ a7c:	0ff1f193          	andi	x3,x3,255
+ a80:	003242b3          	xor	x5,x4,x3
+ a84:	0802f293          	andi	x5,x5,128
+ a88:	00028463          	beq	x5,x0,a90 <skip95>
+ a8c:	06d18193          	addi	x3,x3,109 # 2859 <__global_pointer$+0x6d>
+
+00000a90 <skip95>:
+ a90:	0011d293          	srli	x5,x3,0x1
+ a94:	0032c1b3          	xor	x3,x5,x3
+ a98:	0ff1f193          	andi	x3,x3,255
+ a9c:	003242b3          	xor	x5,x4,x3
+ aa0:	0012f293          	andi	x5,x5,1
+ aa4:	00028463          	beq	x5,x0,aac <skip96>
+ aa8:	01518193          	addi	x3,x3,21 # 2801 <__global_pointer$+0x15>
+
+00000aac <skip96>:
+ aac:	0011d293          	srli	x5,x3,0x1
+ ab0:	0032c1b3          	xor	x3,x5,x3
+ ab4:	0ff1f193          	andi	x3,x3,255
+ ab8:	003242b3          	xor	x5,x4,x3
+ abc:	0022f293          	andi	x5,x5,2
+ ac0:	00028463          	beq	x5,x0,ac8 <skip97>
+ ac4:	03b18193          	addi	x3,x3,59 # 2827 <__global_pointer$+0x3b>
+
+00000ac8 <skip97>:
+ ac8:	0011d293          	srli	x5,x3,0x1
+ acc:	0032c1b3          	xor	x3,x5,x3
+ ad0:	0ff1f193          	andi	x3,x3,255
+ ad4:	003242b3          	xor	x5,x4,x3
+ ad8:	0042f293          	andi	x5,x5,4
+ adc:	00028463          	beq	x5,x0,ae4 <skip98>
+ ae0:	06318193          	addi	x3,x3,99 # 284f <__global_pointer$+0x63>
+
+00000ae4 <skip98>:
+ ae4:	0011d293          	srli	x5,x3,0x1
+ ae8:	0032c1b3          	xor	x3,x5,x3
+ aec:	0ff1f193          	andi	x3,x3,255
+ af0:	003242b3          	xor	x5,x4,x3
+ af4:	0082f293          	andi	x5,x5,8
+ af8:	00028463          	beq	x5,x0,b00 <skip99>
+ afc:	00b18193          	addi	x3,x3,11 # 27f7 <__global_pointer$+0xb>
+
+00000b00 <skip99>:
+ b00:	0011d293          	srli	x5,x3,0x1
+ b04:	0032c1b3          	xor	x3,x5,x3
+ b08:	0ff1f193          	andi	x3,x3,255
+ b0c:	003242b3          	xor	x5,x4,x3
+ b10:	0102f293          	andi	x5,x5,16
+ b14:	00028463          	beq	x5,x0,b1c <skip100>
+ b18:	03118193          	addi	x3,x3,49 # 281d <__global_pointer$+0x31>
+
+00000b1c <skip100>:
+ b1c:	0011d293          	srli	x5,x3,0x1
+ b20:	0032c1b3          	xor	x3,x5,x3
+ b24:	0ff1f193          	andi	x3,x3,255
+ b28:	003242b3          	xor	x5,x4,x3
+ b2c:	0202f293          	andi	x5,x5,32
+ b30:	00028463          	beq	x5,x0,b38 <skip101>
+ b34:	05718193          	addi	x3,x3,87 # 2843 <__global_pointer$+0x57>
+
+00000b38 <skip101>:
+ b38:	0011d293          	srli	x5,x3,0x1
+ b3c:	0032c1b3          	xor	x3,x5,x3
+ b40:	0ff1f193          	andi	x3,x3,255
+ b44:	003242b3          	xor	x5,x4,x3
+ b48:	0402f293          	andi	x5,x5,64
+ b4c:	00028463          	beq	x5,x0,b54 <skip102>
+ b50:	07d18193          	addi	x3,x3,125 # 2869 <__global_pointer$+0x7d>
+
+00000b54 <skip102>:
+ b54:	0011d293          	srli	x5,x3,0x1
+ b58:	0032c1b3          	xor	x3,x5,x3
+ b5c:	0ff1f193          	andi	x3,x3,255
+ b60:	003242b3          	xor	x5,x4,x3
+ b64:	0802f293          	andi	x5,x5,128
+ b68:	00028463          	beq	x5,x0,b70 <skip103>
+ b6c:	02518193          	addi	x3,x3,37 # 2811 <__global_pointer$+0x25>
+
+00000b70 <skip103>:
+ b70:	0011d293          	srli	x5,x3,0x1
+ b74:	0032c1b3          	xor	x3,x5,x3
+ b78:	0ff1f193          	andi	x3,x3,255
+ b7c:	003242b3          	xor	x5,x4,x3
+ b80:	0012f293          	andi	x5,x5,1
+ b84:	00028463          	beq	x5,x0,b8c <skip104>
+ b88:	04b18193          	addi	x3,x3,75 # 2837 <__global_pointer$+0x4b>
+
+00000b8c <skip104>:
+ b8c:	0011d293          	srli	x5,x3,0x1
+ b90:	0032c1b3          	xor	x3,x5,x3
+ b94:	0ff1f193          	andi	x3,x3,255
+ b98:	003242b3          	xor	x5,x4,x3
+ b9c:	0022f293          	andi	x5,x5,2
+ ba0:	00028463          	beq	x5,x0,ba8 <skip105>
+ ba4:	07318193          	addi	x3,x3,115 # 285f <__global_pointer$+0x73>
+
+00000ba8 <skip105>:
+ ba8:	0011d293          	srli	x5,x3,0x1
+ bac:	0032c1b3          	xor	x3,x5,x3
+ bb0:	0ff1f193          	andi	x3,x3,255
+ bb4:	003242b3          	xor	x5,x4,x3
+ bb8:	0042f293          	andi	x5,x5,4
+ bbc:	00028463          	beq	x5,x0,bc4 <skip106>
+ bc0:	01b18193          	addi	x3,x3,27 # 2807 <__global_pointer$+0x1b>
+
+00000bc4 <skip106>:
+ bc4:	0011d293          	srli	x5,x3,0x1
+ bc8:	0032c1b3          	xor	x3,x5,x3
+ bcc:	0ff1f193          	andi	x3,x3,255
+ bd0:	003242b3          	xor	x5,x4,x3
+ bd4:	0082f293          	andi	x5,x5,8
+ bd8:	00028463          	beq	x5,x0,be0 <skip107>
+ bdc:	04118193          	addi	x3,x3,65 # 282d <__global_pointer$+0x41>
+
+00000be0 <skip107>:
+ be0:	0011d293          	srli	x5,x3,0x1
+ be4:	0032c1b3          	xor	x3,x5,x3
+ be8:	0ff1f193          	andi	x3,x3,255
+ bec:	003242b3          	xor	x5,x4,x3
+ bf0:	0102f293          	andi	x5,x5,16
+ bf4:	00028463          	beq	x5,x0,bfc <skip108>
+ bf8:	06718193          	addi	x3,x3,103 # 2853 <__global_pointer$+0x67>
+
+00000bfc <skip108>:
+ bfc:	0011d293          	srli	x5,x3,0x1
+ c00:	0032c1b3          	xor	x3,x5,x3
+ c04:	0ff1f193          	andi	x3,x3,255
+ c08:	003242b3          	xor	x5,x4,x3
+ c0c:	0202f293          	andi	x5,x5,32
+ c10:	00028463          	beq	x5,x0,c18 <skip109>
+ c14:	00f18193          	addi	x3,x3,15 # 27fb <__global_pointer$+0xf>
+
+00000c18 <skip109>:
+ c18:	0011d293          	srli	x5,x3,0x1
+ c1c:	0032c1b3          	xor	x3,x5,x3
+ c20:	0ff1f193          	andi	x3,x3,255
+ c24:	003242b3          	xor	x5,x4,x3
+ c28:	0402f293          	andi	x5,x5,64
+ c2c:	00028463          	beq	x5,x0,c34 <skip110>
+ c30:	03518193          	addi	x3,x3,53 # 2821 <__global_pointer$+0x35>
+
+00000c34 <skip110>:
+ c34:	0011d293          	srli	x5,x3,0x1
+ c38:	0032c1b3          	xor	x3,x5,x3
+ c3c:	0ff1f193          	andi	x3,x3,255
+ c40:	003242b3          	xor	x5,x4,x3
+ c44:	0802f293          	andi	x5,x5,128
+ c48:	00028463          	beq	x5,x0,c50 <skip111>
+ c4c:	05b18193          	addi	x3,x3,91 # 2847 <__global_pointer$+0x5b>
+
+00000c50 <skip111>:
+ c50:	0011d293          	srli	x5,x3,0x1
+ c54:	0032c1b3          	xor	x3,x5,x3
+ c58:	0ff1f193          	andi	x3,x3,255
+ c5c:	003242b3          	xor	x5,x4,x3
+ c60:	0012f293          	andi	x5,x5,1
+ c64:	00028463          	beq	x5,x0,c6c <skip112>
+ c68:	00518193          	addi	x3,x3,5 # 27f1 <__global_pointer$+0x5>
+
+00000c6c <skip112>:
+ c6c:	0011d293          	srli	x5,x3,0x1
+ c70:	0032c1b3          	xor	x3,x5,x3
+ c74:	0ff1f193          	andi	x3,x3,255
+ c78:	003242b3          	xor	x5,x4,x3
+ c7c:	0022f293          	andi	x5,x5,2
+ c80:	00028463          	beq	x5,x0,c88 <skip113>
+ c84:	02b18193          	addi	x3,x3,43 # 2817 <__global_pointer$+0x2b>
+
+00000c88 <skip113>:
+ c88:	0011d293          	srli	x5,x3,0x1
+ c8c:	0032c1b3          	xor	x3,x5,x3
+ c90:	0ff1f193          	andi	x3,x3,255
+ c94:	003242b3          	xor	x5,x4,x3
+ c98:	0042f293          	andi	x5,x5,4
+ c9c:	00028463          	beq	x5,x0,ca4 <skip114>
+ ca0:	05118193          	addi	x3,x3,81 # 283d <__global_pointer$+0x51>
+
+00000ca4 <skip114>:
+ ca4:	0011d293          	srli	x5,x3,0x1
+ ca8:	0032c1b3          	xor	x3,x5,x3
+ cac:	0ff1f193          	andi	x3,x3,255
+ cb0:	003242b3          	xor	x5,x4,x3
+ cb4:	0082f293          	andi	x5,x5,8
+ cb8:	00028463          	beq	x5,x0,cc0 <skip115>
+ cbc:	07718193          	addi	x3,x3,119 # 2863 <__global_pointer$+0x77>
+
+00000cc0 <skip115>:
+ cc0:	0011d293          	srli	x5,x3,0x1
+ cc4:	0032c1b3          	xor	x3,x5,x3
+ cc8:	0ff1f193          	andi	x3,x3,255
+ ccc:	003242b3          	xor	x5,x4,x3
+ cd0:	0102f293          	andi	x5,x5,16
+ cd4:	00028463          	beq	x5,x0,cdc <skip116>
+ cd8:	01f18193          	addi	x3,x3,31 # 280b <__global_pointer$+0x1f>
+
+00000cdc <skip116>:
+ cdc:	0011d293          	srli	x5,x3,0x1
+ ce0:	0032c1b3          	xor	x3,x5,x3
+ ce4:	0ff1f193          	andi	x3,x3,255
+ ce8:	003242b3          	xor	x5,x4,x3
+ cec:	0202f293          	andi	x5,x5,32
+ cf0:	00028463          	beq	x5,x0,cf8 <skip117>
+ cf4:	04518193          	addi	x3,x3,69 # 2831 <__global_pointer$+0x45>
+
+00000cf8 <skip117>:
+ cf8:	0011d293          	srli	x5,x3,0x1
+ cfc:	0032c1b3          	xor	x3,x5,x3
+ d00:	0ff1f193          	andi	x3,x3,255
+ d04:	003242b3          	xor	x5,x4,x3
+ d08:	0402f293          	andi	x5,x5,64
+ d0c:	00028463          	beq	x5,x0,d14 <skip118>
+ d10:	06b18193          	addi	x3,x3,107 # 2857 <__global_pointer$+0x6b>
+
+00000d14 <skip118>:
+ d14:	0011d293          	srli	x5,x3,0x1
+ d18:	0032c1b3          	xor	x3,x5,x3
+ d1c:	0ff1f193          	andi	x3,x3,255
+ d20:	003242b3          	xor	x5,x4,x3
+ d24:	0802f293          	andi	x5,x5,128
+ d28:	00028463          	beq	x5,x0,d30 <skip119>
+ d2c:	01518193          	addi	x3,x3,21 # 2801 <__global_pointer$+0x15>
+
+00000d30 <skip119>:
+ d30:	0011d293          	srli	x5,x3,0x1
+ d34:	0032c1b3          	xor	x3,x5,x3
+ d38:	0ff1f193          	andi	x3,x3,255
+ d3c:	003242b3          	xor	x5,x4,x3
+ d40:	0012f293          	andi	x5,x5,1
+ d44:	00028463          	beq	x5,x0,d4c <skip120>
+ d48:	03b18193          	addi	x3,x3,59 # 2827 <__global_pointer$+0x3b>
+
+00000d4c <skip120>:
+ d4c:	0011d293          	srli	x5,x3,0x1
+ d50:	0032c1b3          	xor	x3,x5,x3
+ d54:	0ff1f193          	andi	x3,x3,255
+ d58:	003242b3          	xor	x5,x4,x3
+ d5c:	0022f293          	andi	x5,x5,2
+ d60:	00028463          	beq	x5,x0,d68 <skip121>
+ d64:	06118193          	addi	x3,x3,97 # 284d <__global_pointer$+0x61>
+
+00000d68 <skip121>:
+ d68:	0011d293          	srli	x5,x3,0x1
+ d6c:	0032c1b3          	xor	x3,x5,x3
+ d70:	0ff1f193          	andi	x3,x3,255
+ d74:	003242b3          	xor	x5,x4,x3
+ d78:	0042f293          	andi	x5,x5,4
+ d7c:	00028463          	beq	x5,x0,d84 <skip122>
+ d80:	00918193          	addi	x3,x3,9 # 27f5 <__global_pointer$+0x9>
+
+00000d84 <skip122>:
+ d84:	0011d293          	srli	x5,x3,0x1
+ d88:	0032c1b3          	xor	x3,x5,x3
+ d8c:	0ff1f193          	andi	x3,x3,255
+ d90:	003242b3          	xor	x5,x4,x3
+ d94:	0082f293          	andi	x5,x5,8
+ d98:	00028463          	beq	x5,x0,da0 <skip123>
+ d9c:	02f18193          	addi	x3,x3,47 # 281b <__global_pointer$+0x2f>
+
+00000da0 <skip123>:
+ da0:	0011d293          	srli	x5,x3,0x1
+ da4:	0032c1b3          	xor	x3,x5,x3
+ da8:	0ff1f193          	andi	x3,x3,255
+ dac:	003242b3          	xor	x5,x4,x3
+ db0:	0102f293          	andi	x5,x5,16
+ db4:	00028463          	beq	x5,x0,dbc <skip124>
+ db8:	05518193          	addi	x3,x3,85 # 2841 <__global_pointer$+0x55>
+
+00000dbc <skip124>:
+ dbc:	0011d293          	srli	x5,x3,0x1
+ dc0:	0032c1b3          	xor	x3,x5,x3
+ dc4:	0ff1f193          	andi	x3,x3,255
+ dc8:	003242b3          	xor	x5,x4,x3
+ dcc:	0202f293          	andi	x5,x5,32
+ dd0:	00028463          	beq	x5,x0,dd8 <skip125>
+ dd4:	07b18193          	addi	x3,x3,123 # 2867 <__global_pointer$+0x7b>
+
+00000dd8 <skip125>:
+ dd8:	0011d293          	srli	x5,x3,0x1
+ ddc:	0032c1b3          	xor	x3,x5,x3
+ de0:	0ff1f193          	andi	x3,x3,255
+ de4:	003242b3          	xor	x5,x4,x3
+ de8:	0402f293          	andi	x5,x5,64
+ dec:	00028463          	beq	x5,x0,df4 <skip126>
+ df0:	02518193          	addi	x3,x3,37 # 2811 <__global_pointer$+0x25>
+
+00000df4 <skip126>:
+ df4:	0011d293          	srli	x5,x3,0x1
+ df8:	0032c1b3          	xor	x3,x5,x3
+ dfc:	0ff1f193          	andi	x3,x3,255
+ e00:	003242b3          	xor	x5,x4,x3
+ e04:	0802f293          	andi	x5,x5,128
+ e08:	00028463          	beq	x5,x0,e10 <skip127>
+ e0c:	04b18193          	addi	x3,x3,75 # 2837 <__global_pointer$+0x4b>
+
+00000e10 <skip127>:
+ e10:	0011d293          	srli	x5,x3,0x1
+ e14:	0032c1b3          	xor	x3,x5,x3
+ e18:	0ff1f193          	andi	x3,x3,255
+ e1c:	003242b3          	xor	x5,x4,x3
+ e20:	0012f293          	andi	x5,x5,1
+ e24:	00028463          	beq	x5,x0,e2c <skip128>
+ e28:	07118193          	addi	x3,x3,113 # 285d <__global_pointer$+0x71>
+
+00000e2c <skip128>:
+ e2c:	0011d293          	srli	x5,x3,0x1
+ e30:	0032c1b3          	xor	x3,x5,x3
+ e34:	0ff1f193          	andi	x3,x3,255
+ e38:	003242b3          	xor	x5,x4,x3
+ e3c:	0022f293          	andi	x5,x5,2
+ e40:	00028463          	beq	x5,x0,e48 <skip129>
+ e44:	01918193          	addi	x3,x3,25 # 2805 <__global_pointer$+0x19>
+
+00000e48 <skip129>:
+ e48:	0011d293          	srli	x5,x3,0x1
+ e4c:	0032c1b3          	xor	x3,x5,x3
+ e50:	0ff1f193          	andi	x3,x3,255
+ e54:	003242b3          	xor	x5,x4,x3
+ e58:	0042f293          	andi	x5,x5,4
+ e5c:	00028463          	beq	x5,x0,e64 <skip130>
+ e60:	03f18193          	addi	x3,x3,63 # 282b <__global_pointer$+0x3f>
+
+00000e64 <skip130>:
+ e64:	0011d293          	srli	x5,x3,0x1
+ e68:	0032c1b3          	xor	x3,x5,x3
+ e6c:	0ff1f193          	andi	x3,x3,255
+ e70:	003242b3          	xor	x5,x4,x3
+ e74:	0082f293          	andi	x5,x5,8
+ e78:	00028463          	beq	x5,x0,e80 <skip131>
+ e7c:	06518193          	addi	x3,x3,101 # 2851 <__global_pointer$+0x65>
+
+00000e80 <skip131>:
+ e80:	0011d293          	srli	x5,x3,0x1
+ e84:	0032c1b3          	xor	x3,x5,x3
+ e88:	0ff1f193          	andi	x3,x3,255
+ e8c:	003242b3          	xor	x5,x4,x3
+ e90:	0102f293          	andi	x5,x5,16
+ e94:	00028463          	beq	x5,x0,e9c <skip132>
+ e98:	00d18193          	addi	x3,x3,13 # 27f9 <__global_pointer$+0xd>
+
+00000e9c <skip132>:
+ e9c:	0011d293          	srli	x5,x3,0x1
+ ea0:	0032c1b3          	xor	x3,x5,x3
+ ea4:	0ff1f193          	andi	x3,x3,255
+ ea8:	003242b3          	xor	x5,x4,x3
+ eac:	0202f293          	andi	x5,x5,32
+ eb0:	00028463          	beq	x5,x0,eb8 <skip133>
+ eb4:	03518193          	addi	x3,x3,53 # 2821 <__global_pointer$+0x35>
+
+00000eb8 <skip133>:
+ eb8:	0011d293          	srli	x5,x3,0x1
+ ebc:	0032c1b3          	xor	x3,x5,x3
+ ec0:	0ff1f193          	andi	x3,x3,255
+ ec4:	003242b3          	xor	x5,x4,x3
+ ec8:	0402f293          	andi	x5,x5,64
+ ecc:	00028463          	beq	x5,x0,ed4 <skip134>
+ ed0:	05b18193          	addi	x3,x3,91 # 2847 <__global_pointer$+0x5b>
+
+00000ed4 <skip134>:
+ ed4:	0011d293          	srli	x5,x3,0x1
+ ed8:	0032c1b3          	xor	x3,x5,x3
+ edc:	0ff1f193          	andi	x3,x3,255
+ ee0:	003242b3          	xor	x5,x4,x3
+ ee4:	0802f293          	andi	x5,x5,128
+ ee8:	00028463          	beq	x5,x0,ef0 <skip135>
+ eec:	00318193          	addi	x3,x3,3 # 27ef <__global_pointer$+0x3>
+
+00000ef0 <skip135>:
+ ef0:	0011d293          	srli	x5,x3,0x1
+ ef4:	0032c1b3          	xor	x3,x5,x3
+ ef8:	0ff1f193          	andi	x3,x3,255
+ efc:	003242b3          	xor	x5,x4,x3
+ f00:	0012f293          	andi	x5,x5,1
+ f04:	00028463          	beq	x5,x0,f0c <skip136>
+ f08:	02918193          	addi	x3,x3,41 # 2815 <__global_pointer$+0x29>
+
+00000f0c <skip136>:
+ f0c:	0011d293          	srli	x5,x3,0x1
+ f10:	0032c1b3          	xor	x3,x5,x3
+ f14:	0ff1f193          	andi	x3,x3,255
+ f18:	003242b3          	xor	x5,x4,x3
+ f1c:	0022f293          	andi	x5,x5,2
+ f20:	00028463          	beq	x5,x0,f28 <skip137>
+ f24:	04f18193          	addi	x3,x3,79 # 283b <__global_pointer$+0x4f>
+
+00000f28 <skip137>:
+ f28:	0011d293          	srli	x5,x3,0x1
+ f2c:	0032c1b3          	xor	x3,x5,x3
+ f30:	0ff1f193          	andi	x3,x3,255
+ f34:	003242b3          	xor	x5,x4,x3
+ f38:	0042f293          	andi	x5,x5,4
+ f3c:	00028463          	beq	x5,x0,f44 <skip138>
+ f40:	07518193          	addi	x3,x3,117 # 2861 <__global_pointer$+0x75>
+
+00000f44 <skip138>:
+ f44:	0011d293          	srli	x5,x3,0x1
+ f48:	0032c1b3          	xor	x3,x5,x3
+ f4c:	0ff1f193          	andi	x3,x3,255
+ f50:	003242b3          	xor	x5,x4,x3
+ f54:	0082f293          	andi	x5,x5,8
+ f58:	00028463          	beq	x5,x0,f60 <skip139>
+ f5c:	01d18193          	addi	x3,x3,29 # 2809 <__global_pointer$+0x1d>
+
+00000f60 <skip139>:
+ f60:	0011d293          	srli	x5,x3,0x1
+ f64:	0032c1b3          	xor	x3,x5,x3
+ f68:	0ff1f193          	andi	x3,x3,255
+ f6c:	003242b3          	xor	x5,x4,x3
+ f70:	0102f293          	andi	x5,x5,16
+ f74:	00028463          	beq	x5,x0,f7c <skip140>
+ f78:	04518193          	addi	x3,x3,69 # 2831 <__global_pointer$+0x45>
+
+00000f7c <skip140>:
+ f7c:	0011d293          	srli	x5,x3,0x1
+ f80:	0032c1b3          	xor	x3,x5,x3
+ f84:	0ff1f193          	andi	x3,x3,255
+ f88:	003242b3          	xor	x5,x4,x3
+ f8c:	0202f293          	andi	x5,x5,32
+ f90:	00028463          	beq	x5,x0,f98 <skip141>
+ f94:	06b18193          	addi	x3,x3,107 # 2857 <__global_pointer$+0x6b>
+
+00000f98 <skip141>:
+ f98:	0011d293          	srli	x5,x3,0x1
+ f9c:	0032c1b3          	xor	x3,x5,x3
+ fa0:	0ff1f193          	andi	x3,x3,255
+ fa4:	003242b3          	xor	x5,x4,x3
+ fa8:	0402f293          	andi	x5,x5,64
+ fac:	00028463          	beq	x5,x0,fb4 <skip142>
+ fb0:	01318193          	addi	x3,x3,19 # 27ff <__global_pointer$+0x13>
+
+00000fb4 <skip142>:
+ fb4:	0011d293          	srli	x5,x3,0x1
+ fb8:	0032c1b3          	xor	x3,x5,x3
+ fbc:	0ff1f193          	andi	x3,x3,255
+ fc0:	003242b3          	xor	x5,x4,x3
+ fc4:	0802f293          	andi	x5,x5,128
+ fc8:	00028463          	beq	x5,x0,fd0 <skip143>
+ fcc:	03918193          	addi	x3,x3,57 # 2825 <__global_pointer$+0x39>
+
+00000fd0 <skip143>:
+ fd0:	0011d293          	srli	x5,x3,0x1
+ fd4:	0032c1b3          	xor	x3,x5,x3
+ fd8:	0ff1f193          	andi	x3,x3,255
+ fdc:	0011f293          	andi	x5,x3,1
+ fe0:	00829293          	slli	x5,x5,0x8
+ fe4:	00028a93          	addi	x21,x5,0
+ fe8:	82000463          	beq	x0,x0,10 <sample>

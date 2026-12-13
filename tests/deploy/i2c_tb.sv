@@ -18,7 +18,7 @@ module testbench;
     task hold; #480; endtask
     task high_phase(input bit level, input bit enable);
         // Check at the sampling edge and again before the falling edge.
-        if (sda!==level || dut.oe[17]!==enable) $fatal(1,"SDA/OE at rising edge");
+        if (sda!==level || dut.oe[17]!==enable) $fatal(1,"SDA/OE at rising edge: got %b/%b expected %b/%b",sda,dut.oe[17],level,enable);
         #(high_time-1);
         if (sda!==level || dut.oe[17]!==enable) $fatal(1,"SDA/OE during SCL high");
         #1;
@@ -45,6 +45,11 @@ module testbench;
         if(got!==expected) $fatal(1,"read %h expected %h got %h",regno,expected,got);
     endtask
     initial begin
+`ifdef RATED_BUS_ONLY
+        // Allow reset and settled idle samples even for a slow board oscillator.
+        @(negedge clk); reset=1; repeat (3) @(negedge clk);
+        reset=0; repeat (3) @(negedge clk);
+`else
         #3;reset=1;hold();reset=0;hold();
         start_bus();send(8'h86,0);stop_bus();
         wr(0,0,1);wr(1,1,1);
@@ -59,6 +64,7 @@ module testbench;
         wr(0,3,1);
         if(dut.oe[19:18]!==2'b00) $fatal(1,"GPIO not released");
         external_enable=1; wr(2,0,1);rd(2,1);wr(3,255,1);rd(3,8'h20);
+`endif
         rated_profile=1;
         for (integer rate=0;rate<2;rate++) begin
             // Low comprises after_fall + before_rise. Nominal SCL periods 10 us and 2.5 us.
@@ -66,11 +72,14 @@ module testbench;
             after_fall = rate==0 ? 1200 : 300;
             before_rise = rate==0 ? 3800 : 1000;
             for(integer phase=0;phase<40;phase++) begin
-                @(negedge clk); #(phase+1);
+                @(negedge clk); #(1+phase*(2*`BOARD_CLOCK_HALF_NS)/40);
                 rd(3,8'h20); start_bus();send(8'h86,0);stop_bus();
             end
         end
         $display("PASS: 2 SCL rates x 40 starting offsets; ACK, repeated START, data bits, NACK, release");
-        $display("PASS: resolved SDA, address NACK, ACK, DIR/OUT/INPUT/ID, BaoProbe output sequence, repeated START and release");$finish;
+`ifndef RATED_BUS_ONLY
+        $display("PASS: resolved SDA, address NACK, ACK, DIR/OUT/INPUT/ID, BaoProbe output sequence, repeated START and release");
+`endif
+        $finish;
     end
 endmodule

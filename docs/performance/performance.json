@@ -1,0 +1,513 @@
+{
+  "pulse_density_8bit/program": {
+    "image_sha256": "9a3d58a5e4f6bfee62f9410a08f239b07bb06b3d557e06da1d07f9fb9f857ef9",
+    "rtl_sha256": "3866e97a300a9ae227a4d5a4c23122ae3a6187732454a51c34eee73deaeed04c",
+    "bitstream_sha256": "c8d0ddccd916f633dbcc05abffea5cc78312466cb7671943a959603d27330130",
+    "tr1um_sha256": "b134d600497aab2403109f65168be3fb30cb122301663cb9ffa3514408723cf4",
+    "fpga": {
+      "TRELLIS_COMB": 53,
+      "TRELLIS_FF": 44,
+      "DP16KD": 0,
+      "MULT18X18D": 0
+    },
+    "fmax_mhz": {
+      "achieved": 253.22866821289062,
+      "constraint": 25
+    },
+    "board_steps": {
+      "synth": {
+        "status": "PASS",
+        "exit_code": 0,
+        "seconds": 1.02,
+        "peak_rss_kib": 175064
+      },
+      "route": {
+        "status": "PASS",
+        "exit_code": 0,
+        "seconds": 1.79,
+        "peak_rss_kib": 294876
+      },
+      "pack": {
+        "status": "PASS",
+        "exit_code": 0,
+        "seconds": 1.571,
+        "peak_rss_kib": 149080
+      }
+    },
+    "cells": 279,
+    "area_um2": 1109046.64,
+    "certified_run_seconds": 66.8,
+    "peak_rss_kib": 1048272,
+    "timing": {
+      "between_publications": "DATA and OE hold. At T the old staged bank is published while the next synchronized input is captured. Operand reads use this frozen word.",
+      "capture_rate_hz": {
+        "denominator": 512,
+        "numerator": 25000000
+      },
+      "data_publication_delay_in_snaps": 1,
+      "input_snap_edge": 0,
+      "input_to_publication_aclk": 514,
+      "oe_publication_delay_in_snaps": 1,
+      "period_aclk": 512,
+      "physical_aperture_ps": null,
+      "physical_timing": "UNKNOWN",
+      "pulse_visibility": "A pulse must cover an acquisition edge outside its aperture. Pulses strictly between consecutive acquisition edges can be missed. The ideal phase-independent width is greater than one period, plus actual aperture and clock uncertainty.",
+      "raw_input_edge_relative_to_snap_aclk": -2,
+      "reference_clock_hz": 25000000,
+      "released_core_edge_relative_to_snap_aclk": 1,
+      "reset": "Comparison starts at an aligned initialized boundary. Reset release alone does not establish the official divider phase or boot state.",
+      "route_fmax_hz": null,
+      "scope": "Core 0 input and output snap, two synchronous input stages, equal phase-aligned reference clocks, no inversion or host changes. Conditional on completing exactly one transfer before the next snap."
+    },
+    "levels": {
+      "L1": "PASS",
+      "L2": "PASS",
+      "L3": "PASS",
+      "L4": "UNKNOWN"
+    },
+    "finite": {
+      "official_samples": 125,
+      "pin_aclk": 65056,
+      "status": "PASS",
+      "hardware": "NOT_TESTED"
+    }
+  },
+  "pulse_density_8bit/alternative": {
+    "image_sha256": "4d629eddc062f69dc5110e804d00aa7e438b61ad40f30a41f5f07fed3b0c3d69",
+    "rtl_sha256": "c6ea843f2fa1e913c01ff9818cce59be0846bcbc24be299e44f550c071790fcc",
+    "bitstream_sha256": "48ed3349044b6e97e4e2d27a455b9a0cad7e345e77b3a07f157f55a02b9ab7fd",
+    "tr1um_sha256": "66513df239e9465ed4c055daf89208d2d1fa85d16a99f5bab034615f69c3dd6f",
+    "fpga": {
+      "TRELLIS_COMB": 53,
+      "TRELLIS_FF": 44,
+      "DP16KD": 0,
+      "MULT18X18D": 0
+    },
+    "fmax_mhz": {
+      "achieved": 249.56326293945312,
+      "constraint": 25
+    },
+    "board_steps": {
+      "synth": {
+        "status": "PASS",
+        "exit_code": 0,
+        "seconds": 1.044,
+        "peak_rss_kib": 174808
+      },
+      "route": {
+        "status": "PASS",
+        "exit_code": 0,
+        "seconds": 1.933,
+        "peak_rss_kib": 295004
+      },
+      "pack": {
+        "status": "PASS",
+        "exit_code": 0,
+        "seconds": 1.972,
+        "peak_rss_kib": 149204
+      }
+    },
+    "cells": 302,
+    "area_um2": 1154732.12,
+    "certified_run_seconds": 84.98,
+    "peak_rss_kib": 1023636,
+    "timing": {
+      "between_publications": "DATA and OE hold. At T the old staged bank is published while the next synchronized input is captured. Operand reads use this frozen word.",
+      "capture_rate_hz": {
+        "denominator": 512,
+        "numerator": 25000000
+      },
+      "data_publication_delay_in_snaps": 1,
+      "input_snap_edge": 0,
+      "input_to_publication_aclk": 514,
+      "oe_publication_delay_in_snaps": 1,
+      "period_aclk": 512,
+      "physical_aperture_ps": null,
+      "physical_timing": "UNKNOWN",
+      "pulse_visibility": "A pulse must cover an acquisition edge outside its aperture. Pulses strictly between consecutive acquisition edges can be missed. The ideal phase-independent width is greater than one period, plus actual aperture and clock uncertainty.",
+      "raw_input_edge_relative_to_snap_aclk": -2,
+      "reference_clock_hz": 25000000,
+      "released_core_edge_relative_to_snap_aclk": 1,
+      "reset": "Comparison starts at an aligned initialized boundary. Reset release alone does not establish the official divider phase or boot state.",
+      "route_fmax_hz": null,
+      "scope": "Core 0 input and output snap, two synchronous input stages, equal phase-aligned reference clocks, no inversion or host changes. Conditional on completing exactly one transfer before the next snap."
+    },
+    "levels": {
+      "L1": "PASS",
+      "L2": "PASS",
+      "L3": "PASS",
+      "L4": "UNKNOWN"
+    },
+    "finite": {
+      "official_samples": 125,
+      "pin_aclk": 65056,
+      "status": "PASS",
+      "hardware": "NOT_TESTED"
+    }
+  },
+  "saturating_integrator_8bit/program": {
+    "image_sha256": "a5deda16b3f099262e50471e9270b987bb26d700b4d9a811142a5edf76e9c5d9",
+    "rtl_sha256": "bb1fbc5a25967606171e6d15373d958c37c0ee49ad70a0061c33b3bc04281b5c",
+    "bitstream_sha256": "54e2e0bc65dbd7854d231564bc89ee9a274e6359420fd93093ee170b303621be",
+    "tr1um_sha256": "91cba2178844b6f2b9c729bcd442d903c3b24998b04da44032a6749162f40539",
+    "fpga": {
+      "TRELLIS_COMB": 106,
+      "TRELLIS_FF": 74,
+      "DP16KD": 0,
+      "MULT18X18D": 0
+    },
+    "fmax_mhz": {
+      "achieved": 146.39144897460938,
+      "constraint": 25
+    },
+    "board_steps": {
+      "synth": {
+        "status": "PASS",
+        "exit_code": 0,
+        "seconds": 0.941,
+        "peak_rss_kib": 175584
+      },
+      "route": {
+        "status": "PASS",
+        "exit_code": 0,
+        "seconds": 1.654,
+        "peak_rss_kib": 297180
+      },
+      "pack": {
+        "status": "PASS",
+        "exit_code": 0,
+        "seconds": 1.351,
+        "peak_rss_kib": 149208
+      }
+    },
+    "cells": 582,
+    "area_um2": 2126847.52,
+    "certified_run_seconds": 54.91,
+    "peak_rss_kib": 1019596,
+    "timing": {
+      "between_publications": "DATA and OE hold. At T the old staged bank is published while the next synchronized input is captured. Operand reads use this frozen word.",
+      "capture_rate_hz": {
+        "denominator": 512,
+        "numerator": 25000000
+      },
+      "data_publication_delay_in_snaps": 1,
+      "input_snap_edge": 0,
+      "input_to_publication_aclk": 514,
+      "oe_publication_delay_in_snaps": 1,
+      "period_aclk": 512,
+      "physical_aperture_ps": null,
+      "physical_timing": "UNKNOWN",
+      "pulse_visibility": "A pulse must cover an acquisition edge outside its aperture. Pulses strictly between consecutive acquisition edges can be missed. The ideal phase-independent width is greater than one period, plus actual aperture and clock uncertainty.",
+      "raw_input_edge_relative_to_snap_aclk": -2,
+      "reference_clock_hz": 25000000,
+      "released_core_edge_relative_to_snap_aclk": 1,
+      "reset": "Comparison starts at an aligned initialized boundary. Reset release alone does not establish the official divider phase or boot state.",
+      "route_fmax_hz": null,
+      "scope": "Core 0 input and output snap, two synchronous input stages, equal phase-aligned reference clocks, no inversion or host changes. Conditional on completing exactly one transfer before the next snap."
+    },
+    "levels": {
+      "L1": "PASS",
+      "L2": "PASS",
+      "L3": "PASS",
+      "L4": "UNKNOWN"
+    },
+    "finite": {
+      "official_samples": 125,
+      "pin_aclk": 65056,
+      "status": "PASS",
+      "hardware": "NOT_TESTED"
+    }
+  },
+  "saturating_integrator_8bit/alternative": {
+    "image_sha256": "d51dc546a0d73166b65a8c1cac0ed5ff2538a928128f1467492a270c4ce3f823",
+    "rtl_sha256": "d2487561ed2a5760acdc2d6721f1e48eaf67ffda21dda8e6b63b1e72aa4e9cf0",
+    "bitstream_sha256": "22af36cac517deff3f2411e9f467344e1d4bf64407a6259a7b42b09b613681a9",
+    "tr1um_sha256": "f9fca049b1e68173f06a11f293809b49036a6cc9169f90662b4ca9ce452ae642",
+    "fpga": {
+      "TRELLIS_COMB": 60,
+      "TRELLIS_FF": 50,
+      "DP16KD": 0,
+      "MULT18X18D": 0
+    },
+    "fmax_mhz": {
+      "achieved": 220.55580139160156,
+      "constraint": 25
+    },
+    "board_steps": {
+      "synth": {
+        "status": "PASS",
+        "exit_code": 0,
+        "seconds": 0.863,
+        "peak_rss_kib": 175448
+      },
+      "route": {
+        "status": "PASS",
+        "exit_code": 0,
+        "seconds": 1.373,
+        "peak_rss_kib": 295516
+      },
+      "pack": {
+        "status": "PASS",
+        "exit_code": 0,
+        "seconds": 1.179,
+        "peak_rss_kib": 149204
+      }
+    },
+    "cells": 334,
+    "area_um2": 1298411.64,
+    "certified_run_seconds": 61.06,
+    "peak_rss_kib": 1038412,
+    "timing": {
+      "between_publications": "DATA and OE hold. At T the old staged bank is published while the next synchronized input is captured. Operand reads use this frozen word.",
+      "capture_rate_hz": {
+        "denominator": 512,
+        "numerator": 25000000
+      },
+      "data_publication_delay_in_snaps": 1,
+      "input_snap_edge": 0,
+      "input_to_publication_aclk": 514,
+      "oe_publication_delay_in_snaps": 1,
+      "period_aclk": 512,
+      "physical_aperture_ps": null,
+      "physical_timing": "UNKNOWN",
+      "pulse_visibility": "A pulse must cover an acquisition edge outside its aperture. Pulses strictly between consecutive acquisition edges can be missed. The ideal phase-independent width is greater than one period, plus actual aperture and clock uncertainty.",
+      "raw_input_edge_relative_to_snap_aclk": -2,
+      "reference_clock_hz": 25000000,
+      "released_core_edge_relative_to_snap_aclk": 1,
+      "reset": "Comparison starts at an aligned initialized boundary. Reset release alone does not establish the official divider phase or boot state.",
+      "route_fmax_hz": null,
+      "scope": "Core 0 input and output snap, two synchronous input stages, equal phase-aligned reference clocks, no inversion or host changes. Conditional on completing exactly one transfer before the next snap."
+    },
+    "levels": {
+      "L1": "PASS",
+      "L2": "PASS",
+      "L3": "PASS",
+      "L4": "UNKNOWN"
+    },
+    "finite": {
+      "official_samples": 125,
+      "pin_aclk": 65056,
+      "status": "PASS",
+      "hardware": "NOT_TESTED"
+    }
+  },
+  "serial_mailbox_8bit/program": {
+    "image_sha256": "d215ffd582b1524708edd181881c12354cbb977c5692c97891487121b6c5f508",
+    "rtl_sha256": "231cf88ed2880e19c7df7ef902ee977f5f6972977c87e173370b343c188f3c0a",
+    "bitstream_sha256": "53b5dcd050afd7ea69d9868b77aa3b05b5297109c71bb456fd7f9bf38cca6164",
+    "tr1um_sha256": "99a21bb6ea0a9f122c7d9bbbd5afd9d852121b69aedbfcb921f223ee3b73e5ac",
+    "fpga": {
+      "TRELLIS_COMB": 43,
+      "TRELLIS_FF": 51,
+      "DP16KD": 0,
+      "MULT18X18D": 0
+    },
+    "fmax_mhz": {
+      "achieved": 269.1065673828125,
+      "constraint": 25
+    },
+    "board_steps": {
+      "synth": {
+        "status": "PASS",
+        "exit_code": 0,
+        "seconds": 0.709,
+        "peak_rss_kib": 174552
+      },
+      "route": {
+        "status": "PASS",
+        "exit_code": 0,
+        "seconds": 1.259,
+        "peak_rss_kib": 294876
+      },
+      "pack": {
+        "status": "PASS",
+        "exit_code": 0,
+        "seconds": 1.221,
+        "peak_rss_kib": 149076
+      }
+    },
+    "cells": 280,
+    "area_um2": 1183859.9,
+    "certified_run_seconds": 49.79,
+    "peak_rss_kib": 1031272,
+    "timing": {
+      "between_publications": "DATA and OE hold. At T the old staged bank is published while the next synchronized input is captured. Operand reads use this frozen word.",
+      "capture_rate_hz": {
+        "denominator": 512,
+        "numerator": 25000000
+      },
+      "data_publication_delay_in_snaps": 1,
+      "input_snap_edge": 0,
+      "input_to_publication_aclk": 514,
+      "oe_publication_delay_in_snaps": 1,
+      "period_aclk": 512,
+      "physical_aperture_ps": null,
+      "physical_timing": "UNKNOWN",
+      "pulse_visibility": "A pulse must cover an acquisition edge outside its aperture. Pulses strictly between consecutive acquisition edges can be missed. The ideal phase-independent width is greater than one period, plus actual aperture and clock uncertainty.",
+      "raw_input_edge_relative_to_snap_aclk": -2,
+      "reference_clock_hz": 25000000,
+      "released_core_edge_relative_to_snap_aclk": 1,
+      "reset": "Comparison starts at an aligned initialized boundary. Reset release alone does not establish the official divider phase or boot state.",
+      "route_fmax_hz": null,
+      "scope": "Core 0 input and output snap, two synchronous input stages, equal phase-aligned reference clocks, no inversion or host changes. Conditional on completing exactly one transfer before the next snap."
+    },
+    "levels": {
+      "L1": "PASS",
+      "L2": "PASS",
+      "L3": "PASS",
+      "L4": "UNKNOWN"
+    },
+    "finite": {
+      "official_samples": 186,
+      "pin_aclk": 96288,
+      "status": "PASS",
+      "hardware": "NOT_TESTED"
+    }
+  },
+  "serial_mailbox_8bit/alternative": {
+    "image_sha256": "21b1e95b1d176a3317dbf2a032703bbe2ae4cde10e5750016efb0ec79c27d8d6",
+    "rtl_sha256": "0249f68325e277e268bc08ebf6382a8b5643c57073fb84acca61fd895b69d751",
+    "bitstream_sha256": "eb17e0587ecb2ef60191183ec4f7ac6ef69a5a87cb13cd93fef975291e1042c9",
+    "tr1um_sha256": "5f1f3a156ff173a45517b84abfc250ee5524c7f3d9c1e84ab30bf8a1c161d095",
+    "fpga": {
+      "TRELLIS_COMB": 43,
+      "TRELLIS_FF": 51,
+      "DP16KD": 0,
+      "MULT18X18D": 0
+    },
+    "fmax_mhz": {
+      "achieved": 243.54603576660156,
+      "constraint": 25
+    },
+    "board_steps": {
+      "synth": {
+        "status": "PASS",
+        "exit_code": 0,
+        "seconds": 0.817,
+        "peak_rss_kib": 174172
+      },
+      "route": {
+        "status": "PASS",
+        "exit_code": 0,
+        "seconds": 1.428,
+        "peak_rss_kib": 294876
+      },
+      "pack": {
+        "status": "PASS",
+        "exit_code": 0,
+        "seconds": 1.344,
+        "peak_rss_kib": 149204
+      }
+    },
+    "cells": 280,
+    "area_um2": 1183859.9,
+    "certified_run_seconds": 59.1,
+    "peak_rss_kib": 1040884,
+    "timing": {
+      "between_publications": "DATA and OE hold. At T the old staged bank is published while the next synchronized input is captured. Operand reads use this frozen word.",
+      "capture_rate_hz": {
+        "denominator": 512,
+        "numerator": 25000000
+      },
+      "data_publication_delay_in_snaps": 1,
+      "input_snap_edge": 0,
+      "input_to_publication_aclk": 514,
+      "oe_publication_delay_in_snaps": 1,
+      "period_aclk": 512,
+      "physical_aperture_ps": null,
+      "physical_timing": "UNKNOWN",
+      "pulse_visibility": "A pulse must cover an acquisition edge outside its aperture. Pulses strictly between consecutive acquisition edges can be missed. The ideal phase-independent width is greater than one period, plus actual aperture and clock uncertainty.",
+      "raw_input_edge_relative_to_snap_aclk": -2,
+      "reference_clock_hz": 25000000,
+      "released_core_edge_relative_to_snap_aclk": 1,
+      "reset": "Comparison starts at an aligned initialized boundary. Reset release alone does not establish the official divider phase or boot state.",
+      "route_fmax_hz": null,
+      "scope": "Core 0 input and output snap, two synchronous input stages, equal phase-aligned reference clocks, no inversion or host changes. Conditional on completing exactly one transfer before the next snap."
+    },
+    "levels": {
+      "L1": "PASS",
+      "L2": "PASS",
+      "L3": "PASS",
+      "L4": "UNKNOWN"
+    },
+    "finite": {
+      "official_samples": 186,
+      "pin_aclk": 96288,
+      "status": "PASS",
+      "hardware": "NOT_TESTED"
+    }
+  },
+  "usb_integrator/program": {
+    "image_sha256": "d0c009904dba97a6be514e75529b500542172026b43ac99fde8f739506efc150",
+    "rtl_sha256": "045225dda9c8bedf13e2b0dd2d19d3e165da1f93a21130d1f2bdae35a9694bc3",
+    "bitstream_sha256": "b88f9217c908e26e0972b3abed129e55a940f3cc829c533c7dcd759d9e945335",
+    "tr1um_sha256": "68dfb680f6cf7bee2d13aa89ec2671d0a0361cdd0ab1edc9070c5f1345a5633c",
+    "fpga": {
+      "TRELLIS_COMB": 106,
+      "TRELLIS_FF": 74,
+      "DP16KD": 0,
+      "MULT18X18D": 0
+    },
+    "fmax_mhz": {
+      "achieved": 144.446044921875,
+      "constraint": 25
+    },
+    "board_steps": {
+      "synth": {
+        "status": "PASS",
+        "exit_code": 0,
+        "seconds": 0.961,
+        "peak_rss_kib": 174812
+      },
+      "route": {
+        "status": "PASS",
+        "exit_code": 0,
+        "seconds": 1.393,
+        "peak_rss_kib": 297180
+      },
+      "pack": {
+        "status": "PASS",
+        "exit_code": 0,
+        "seconds": 1.057,
+        "peak_rss_kib": 149204
+      }
+    },
+    "cells": 582,
+    "area_um2": 2126847.52,
+    "certified_run_seconds": 77.46,
+    "peak_rss_kib": 1024308,
+    "timing": {
+      "between_publications": "DATA and OE hold. At T the old staged bank is published while the next synchronized input is captured. Operand reads use this frozen word.",
+      "capture_rate_hz": {
+        "denominator": 512,
+        "numerator": 25000000
+      },
+      "data_publication_delay_in_snaps": 1,
+      "input_snap_edge": 0,
+      "input_to_publication_aclk": 514,
+      "oe_publication_delay_in_snaps": 1,
+      "period_aclk": 512,
+      "physical_aperture_ps": null,
+      "physical_timing": "UNKNOWN",
+      "pulse_visibility": "A pulse must cover an acquisition edge outside its aperture. Pulses strictly between consecutive acquisition edges can be missed. The ideal phase-independent width is greater than one period, plus actual aperture and clock uncertainty.",
+      "raw_input_edge_relative_to_snap_aclk": -2,
+      "reference_clock_hz": 25000000,
+      "released_core_edge_relative_to_snap_aclk": 1,
+      "reset": "Comparison starts at an aligned initialized boundary. Reset release alone does not establish the official divider phase or boot state.",
+      "route_fmax_hz": null,
+      "scope": "Core 0 input and output snap, two synchronous input stages, equal phase-aligned reference clocks, no inversion or host changes. Conditional on completing exactly one transfer before the next snap."
+    },
+    "levels": {
+      "L1": "PASS",
+      "L2": "PASS",
+      "L3": "PASS",
+      "L4": "UNKNOWN"
+    },
+    "finite": {
+      "official_samples": 125,
+      "pin_aclk": 65056,
+      "status": "PASS",
+      "hardware": "NOT_TESTED"
+    }
+  }
+}

@@ -1,0 +1,1776 @@
+{
+  "programmable_reload_timer": {
+    "bytes": 116,
+    "sha256": "9720e0de32ad5e4c1f511b22fe516b7512d32b5c5a617f5d5f5b8eeab6806e0f",
+    "seed": 20261213,
+    "trace": "195cd40a34ff94674495e6f263f269b4a832305285ff89fb3379427580d9c30c",
+    "samples": 3354,
+    "stages": {
+      "spec": {
+        "status": "PASS",
+        "seconds": 0.13,
+        "peak_kib": 54844
+      },
+      "deploy": {
+        "status": "PASS",
+        "seconds": 0.0,
+        "peak_kib": 14340
+      },
+      "rtl_reference": {
+        "status": "PASS",
+        "seconds": 0.05,
+        "peak_kib": 7808
+      },
+      "fpga": {
+        "status": "PASS",
+        "seconds": 3.81,
+        "peak_kib": 298200,
+        "resources": {
+          "ALU54B": 0,
+          "CLKDIVF": 0,
+          "DCCA": 1,
+          "DCSC": 0,
+          "DCUA": 0,
+          "DDRDLL": 0,
+          "DLLDELD": 0,
+          "DP16KD": 0,
+          "DQSBUFM": 0,
+          "DTR": 0,
+          "ECLKBRIDGECS": 0,
+          "ECLKSYNCB": 0,
+          "EHXPLLL": 0,
+          "EXTREFB": 0,
+          "GSR": 0,
+          "IOLOGIC": 0,
+          "JTAGG": 0,
+          "MULT18X18D": 0,
+          "OSCG": 0,
+          "PCSCLKDIV": 0,
+          "SEDGA": 0,
+          "SIOLOGIC": 0,
+          "TRELLIS_COMB": 213,
+          "TRELLIS_ECLKBUF": 0,
+          "TRELLIS_FF": 74,
+          "TRELLIS_IO": 21,
+          "TRELLIS_RAMW": 0,
+          "USRMCLK": 0
+        },
+        "fmax": {
+          "$glbnet$clk$TRELLIS_IO_IN": {
+            "achieved": 123.04663848876953,
+            "constraint": 25
+          }
+        },
+        "bit_sha256": "9d51b2c9e30d752d75b99eb6fc64bf7f657578e36a4119c688e61f0e17b6ca2e"
+      },
+      "asic": {
+        "status": "PASS",
+        "seconds": 1.19,
+        "peak_kib": 46420,
+        "total_cells": 486,
+        "area_um2": 1684102.76,
+        "scope": "All retained flip-flops and pad bits of the synthesized sampled model and mapped TR-1um circuit, reset base and arbitrary one-clock induction step. Independent official CPU timing remains open."
+      },
+      "missing_evidence": {
+        "status": "UNSUPPORTED",
+        "seconds": 0.0,
+        "peak_kib": 8576,
+        "reason": [
+          "bio2rtl: ERROR: UNSUPPORTED: timing-equivalent requires a clocked implementation and an independent timing proof"
+        ]
+      },
+      "cycle": {
+        "status": "UNSUPPORTED",
+        "seconds": 0.0,
+        "peak_kib": 8704,
+        "reason": [
+          "bio2rtl: ERROR: UNSUPPORTED: cycle-equivalent requires a clocked implementation and an independent timing proof"
+        ]
+      },
+      "induction": {
+        "status": "PASS",
+        "seconds": 1.07,
+        "peak_kib": 60604
+      },
+      "official": {
+        "status": "PASS",
+        "seconds": 4.53,
+        "peak_kib": 7936,
+        "samples": 3354,
+        "period": 512,
+        "phase": 256
+      }
+    },
+    "first_selection": {
+      "state_bits": 33,
+      "feature_matches": {},
+      "specialists": [],
+      "mcu": {
+        "RP2040": "CONDITIONAL",
+        "RP2350A": "CONDITIONAL",
+        "AVR32DA28": "DESIGN_CANDIDATE",
+        "STM32G031K8": "DESIGN_CANDIDATE",
+        "ATtiny402": "INSUFFICIENT"
+      }
+    },
+    "qualification": {
+      "symbols": {
+        "status": "PASS",
+        "seconds": 0.02,
+        "peak_kib": 3200
+      },
+      "netlist": {
+        "status": "FAIL",
+        "seconds": 0.66,
+        "peak_kib": 18064,
+        "reason": [
+          "   A possible reason is that the X server is not running or DISPLAY shell variable",
+          "   is incorrectly set.",
+          "   Starting Xschem in text only mode."
+        ]
+      },
+      "timing_map": {
+        "status": "PASS",
+        "seconds": 3.9,
+        "peak_kib": 52720
+      },
+      "timing_evidence": {
+        "status": "PASS",
+        "seconds": 35.57,
+        "peak_kib": 257072
+      },
+      "timing_deploy": {
+        "status": "UNSUPPORTED",
+        "seconds": 0.0,
+        "peak_kib": 11272,
+        "reason": [
+          "bio2rtl: ERROR: UNSUPPORTED: strict snapped deployment exports portable RTL with an aligned reference clock; board integration and product qualification require independent timing evidence"
+        ]
+      }
+    },
+    "strict_portable": {
+      "timing": {
+        "status": "PASS",
+        "levels": {
+          "L1": "PASS",
+          "L2": "PASS",
+          "L3": "PASS",
+          "L4": "UNKNOWN"
+        },
+        "period": 512
+      }
+    }
+  },
+  "serial_limit_alarm": {
+    "bytes": 140,
+    "sha256": "da847f429dcd40fc577c8fb8aed80d3e69c3efd85af01752a9b4e0f62e2af13c",
+    "seed": 20261213,
+    "trace": "ccc8cec7189dbc7fd66b2d793a98e8d0f9381983bde1cb4bd0de1eda86dedc81",
+    "samples": 137985,
+    "stages": {
+      "spec": {
+        "status": "PASS",
+        "seconds": 0.08,
+        "peak_kib": 39816
+      },
+      "deploy": {
+        "status": "PASS",
+        "seconds": 0.0,
+        "peak_kib": 13824
+      },
+      "rtl_reference": {
+        "status": "PASS",
+        "seconds": 1.53,
+        "peak_kib": 19328
+      },
+      "fpga": {
+        "status": "PASS",
+        "seconds": 3.05,
+        "peak_kib": 294744,
+        "resources": {
+          "ALU54B": 0,
+          "CLKDIVF": 0,
+          "DCCA": 1,
+          "DCSC": 0,
+          "DCUA": 0,
+          "DDRDLL": 0,
+          "DLLDELD": 0,
+          "DP16KD": 0,
+          "DQSBUFM": 0,
+          "DTR": 0,
+          "ECLKBRIDGECS": 0,
+          "ECLKSYNCB": 0,
+          "EHXPLLL": 0,
+          "EXTREFB": 0,
+          "GSR": 0,
+          "IOLOGIC": 0,
+          "JTAGG": 0,
+          "MULT18X18D": 0,
+          "OSCG": 0,
+          "PCSCLKDIV": 0,
+          "SEDGA": 0,
+          "SIOLOGIC": 0,
+          "TRELLIS_COMB": 40,
+          "TRELLIS_ECLKBUF": 0,
+          "TRELLIS_FF": 58,
+          "TRELLIS_IO": 16,
+          "TRELLIS_RAMW": 0,
+          "USRMCLK": 0
+        },
+        "fmax": {
+          "$glbnet$clk$TRELLIS_IO_IN": {
+            "achieved": 222.1728515625,
+            "constraint": 25
+          }
+        },
+        "bit_sha256": "50cc1706579eab7cc9cba5f348ab9942241bd32863baa559759511d579984a5f"
+      },
+      "asic": {
+        "status": "PASS",
+        "seconds": 0.9,
+        "peak_kib": 30976,
+        "total_cells": 204,
+        "area_um2": 774793.94,
+        "scope": "All retained flip-flops and pad bits of the synthesized sampled model and mapped TR-1um circuit, reset base and arbitrary one-clock induction step. Independent official CPU timing remains open."
+      },
+      "missing_evidence": {
+        "status": "UNSUPPORTED",
+        "seconds": 0.0,
+        "peak_kib": 8576,
+        "reason": [
+          "bio2rtl: ERROR: UNSUPPORTED: timing-equivalent requires a clocked implementation and an independent timing proof"
+        ]
+      },
+      "cycle": {
+        "status": "UNSUPPORTED",
+        "seconds": 0.0,
+        "peak_kib": 8448,
+        "reason": [
+          "bio2rtl: ERROR: UNSUPPORTED: cycle-equivalent requires a clocked implementation and an independent timing proof"
+        ]
+      },
+      "induction": {
+        "status": "PASS",
+        "seconds": 1.16,
+        "peak_kib": 66736
+      },
+      "official": {
+        "status": "PASS",
+        "seconds": 403.27,
+        "peak_kib": 214988,
+        "samples": 137985,
+        "period": 512,
+        "phase": 256
+      }
+    },
+    "first_selection": {
+      "state_bits": 20,
+      "feature_matches": {},
+      "specialists": [
+        {
+          "classification": "PARTIAL_IMPLEMENTATION",
+          "devices": {
+            "SN74HC595N": 1
+          },
+          "packages": 1
+        },
+        {
+          "classification": "PARTIAL_IMPLEMENTATION",
+          "devices": {
+            "SN74HC157N": 2,
+            "SN74HC273N": 1
+          },
+          "packages": 3
+        },
+        {
+          "classification": "PARTIAL_IMPLEMENTATION",
+          "devices": {
+            "SN74HC157N": 2,
+            "SN74HC273N": 1
+          },
+          "packages": 3
+        },
+        {
+          "classification": "PARTIAL_IMPLEMENTATION",
+          "devices": {
+            "SN74HC157N": 2,
+            "SN74HC273N": 1,
+            "SN74HC595N": 1
+          },
+          "packages": 4
+        },
+        {
+          "classification": "PARTIAL_IMPLEMENTATION",
+          "devices": {
+            "SN74HC157N": 4,
+            "SN74HC273N": 2
+          },
+          "packages": 6
+        }
+      ],
+      "mcu": {
+        "RP2040": "CONDITIONAL",
+        "RP2350A": "CONDITIONAL",
+        "AVR32DA28": "DESIGN_CANDIDATE",
+        "STM32G031K8": "DESIGN_CANDIDATE",
+        "ATtiny402": "INSUFFICIENT"
+      }
+    },
+    "qualification": {
+      "symbols": {
+        "status": "PASS",
+        "seconds": 0.01,
+        "peak_kib": 3200
+      },
+      "netlist": {
+        "status": "PASS",
+        "seconds": 0.19,
+        "peak_kib": 16040
+      },
+      "connectivity": {
+        "status": "PASS",
+        "seconds": 0.07,
+        "peak_kib": 12032
+      },
+      "timing_map": {
+        "status": "PASS",
+        "seconds": 3.04,
+        "peak_kib": 36896
+      },
+      "timing_evidence": {
+        "status": "PASS",
+        "seconds": 41.84,
+        "peak_kib": 257196
+      },
+      "timing_deploy": {
+        "status": "UNSUPPORTED",
+        "seconds": 0.0,
+        "peak_kib": 11524,
+        "reason": [
+          "bio2rtl: ERROR: UNSUPPORTED: strict snapped deployment exports portable RTL with an aligned reference clock; board integration and product qualification require independent timing evidence"
+        ]
+      }
+    },
+    "strict_portable": {
+      "timing": {
+        "status": "PASS",
+        "levels": {
+          "L1": "PASS",
+          "L2": "PASS",
+          "L3": "PASS",
+          "L4": "UNKNOWN"
+        },
+        "period": 512
+      }
+    }
+  },
+  "signed_hysteresis": {
+    "bytes": 112,
+    "sha256": "972b193add2ad96da438c5f713dcb3cb1e629c8ec344908085540f48fdb47720",
+    "seed": 20261213,
+    "trace": "41e4e83ebff5ad34583cbc26e18b841d12965d4eb5041e6b110b90856cd98884",
+    "samples": 3329,
+    "stages": {
+      "spec": {
+        "status": "PASS",
+        "seconds": 0.1,
+        "peak_kib": 33848
+      },
+      "deploy": {
+        "status": "PASS",
+        "seconds": 0.0,
+        "peak_kib": 14588
+      },
+      "rtl_reference": {
+        "status": "PASS",
+        "seconds": 0.04,
+        "peak_kib": 7808
+      },
+      "fpga": {
+        "status": "PASS",
+        "seconds": 3.51,
+        "peak_kib": 295256,
+        "resources": {
+          "ALU54B": 0,
+          "CLKDIVF": 0,
+          "DCCA": 1,
+          "DCSC": 0,
+          "DCUA": 0,
+          "DDRDLL": 0,
+          "DLLDELD": 0,
+          "DP16KD": 0,
+          "DQSBUFM": 0,
+          "DTR": 0,
+          "ECLKBRIDGECS": 0,
+          "ECLKSYNCB": 0,
+          "EHXPLLL": 0,
+          "EXTREFB": 0,
+          "GSR": 0,
+          "IOLOGIC": 0,
+          "JTAGG": 0,
+          "MULT18X18D": 0,
+          "OSCG": 0,
+          "PCSCLKDIV": 0,
+          "SEDGA": 0,
+          "SIOLOGIC": 0,
+          "TRELLIS_COMB": 52,
+          "TRELLIS_ECLKBUF": 0,
+          "TRELLIS_FF": 35,
+          "TRELLIS_IO": 13,
+          "TRELLIS_RAMW": 0,
+          "USRMCLK": 0
+        },
+        "fmax": {
+          "$glbnet$clk$TRELLIS_IO_IN": {
+            "achieved": 222.12350463867188,
+            "constraint": 25
+          }
+        },
+        "bit_sha256": "d317a3cd45f7f8f3fd677746dd8dd206d0ec2e4f06d6e3fe49f3ac578b3997b0"
+      },
+      "asic": {
+        "status": "PASS",
+        "seconds": 0.82,
+        "peak_kib": 27004,
+        "total_cells": 154,
+        "area_um2": 512249.54,
+        "scope": "All retained flip-flops and pad bits of the synthesized sampled model and mapped TR-1um circuit, reset base and arbitrary one-clock induction step. Independent official CPU timing remains open."
+      },
+      "missing_evidence": {
+        "status": "UNSUPPORTED",
+        "seconds": 0.0,
+        "peak_kib": 8704,
+        "reason": [
+          "bio2rtl: ERROR: UNSUPPORTED: timing-equivalent requires a clocked implementation and an independent timing proof"
+        ]
+      },
+      "cycle": {
+        "status": "UNSUPPORTED",
+        "seconds": 0.0,
+        "peak_kib": 8576,
+        "reason": [
+          "bio2rtl: ERROR: UNSUPPORTED: cycle-equivalent requires a clocked implementation and an independent timing proof"
+        ]
+      },
+      "induction": {
+        "status": "PASS",
+        "seconds": 1.06,
+        "peak_kib": 55616
+      },
+      "official": {
+        "status": "PASS",
+        "seconds": 4.49,
+        "peak_kib": 10880,
+        "samples": 3329,
+        "period": 512,
+        "phase": 256
+      }
+    },
+    "first_selection": {
+      "state_bits": 2,
+      "feature_matches": {},
+      "specialists": [
+        {
+          "classification": "PARTIAL_IMPLEMENTATION",
+          "devices": {
+            "SN74HC02N": 1
+          },
+          "packages": 1
+        },
+        {
+          "classification": "PARTIAL_IMPLEMENTATION",
+          "devices": {
+            "SN74HC08N": 1
+          },
+          "packages": 1
+        },
+        {
+          "classification": "PARTIAL_IMPLEMENTATION",
+          "devices": {
+            "SN74HC32N": 1
+          },
+          "packages": 1
+        }
+      ],
+      "mcu": {
+        "RP2040": "CONDITIONAL",
+        "RP2350A": "CONDITIONAL",
+        "AVR32DA28": "DESIGN_CANDIDATE",
+        "STM32G031K8": "DESIGN_CANDIDATE",
+        "ATtiny402": "INSUFFICIENT"
+      }
+    },
+    "qualification": {
+      "symbols": {
+        "status": "PASS",
+        "seconds": 0.01,
+        "peak_kib": 3200
+      },
+      "netlist": {
+        "status": "PASS",
+        "seconds": 0.17,
+        "peak_kib": 15548
+      },
+      "connectivity": {
+        "status": "PASS",
+        "seconds": 0.06,
+        "peak_kib": 11956
+      },
+      "timing_map": {
+        "status": "PASS",
+        "seconds": 2.57,
+        "peak_kib": 34128
+      },
+      "timing_evidence": {
+        "status": "PASS",
+        "seconds": 55.54,
+        "peak_kib": 257084
+      },
+      "timing_deploy": {
+        "status": "UNSUPPORTED",
+        "seconds": 0.02,
+        "peak_kib": 11396,
+        "reason": [
+          "bio2rtl: ERROR: UNSUPPORTED: strict snapped deployment exports portable RTL with an aligned reference clock; board integration and product qualification require independent timing evidence"
+        ]
+      }
+    },
+    "strict_portable": {
+      "timing": {
+        "status": "PASS",
+        "levels": {
+          "L1": "PASS",
+          "L2": "PASS",
+          "L3": "PASS",
+          "L4": "UNKNOWN"
+        },
+        "period": 512
+      }
+    }
+  },
+  "majority_history_5": {
+    "bytes": 184,
+    "sha256": "b6b1a0251a64ec19a1ac4660cfe15301a8ccde3e5479fefd685e864864b7d6e9",
+    "seed": 20261213,
+    "trace": "a3203c7528bf2c193208183f495bd3e27667d27183f6f1d577dde758e9fac151",
+    "samples": 769,
+    "stages": {
+      "spec": {
+        "status": "PASS",
+        "seconds": 0.04,
+        "peak_kib": 35052
+      },
+      "deploy": {
+        "status": "PASS",
+        "seconds": 0.0,
+        "peak_kib": 14332
+      },
+      "rtl_reference": {
+        "status": "PASS",
+        "seconds": 0.01,
+        "peak_kib": 7680
+      },
+      "fpga": {
+        "status": "PASS",
+        "seconds": 3.11,
+        "peak_kib": 294360,
+        "resources": {
+          "ALU54B": 0,
+          "CLKDIVF": 0,
+          "DCCA": 1,
+          "DCSC": 0,
+          "DCUA": 0,
+          "DDRDLL": 0,
+          "DLLDELD": 0,
+          "DP16KD": 0,
+          "DQSBUFM": 0,
+          "DTR": 0,
+          "ECLKBRIDGECS": 0,
+          "ECLKSYNCB": 0,
+          "EHXPLLL": 0,
+          "EXTREFB": 0,
+          "GSR": 0,
+          "IOLOGIC": 0,
+          "JTAGG": 0,
+          "MULT18X18D": 0,
+          "OSCG": 0,
+          "PCSCLKDIV": 0,
+          "SEDGA": 0,
+          "SIOLOGIC": 0,
+          "TRELLIS_COMB": 34,
+          "TRELLIS_ECLKBUF": 0,
+          "TRELLIS_FF": 24,
+          "TRELLIS_IO": 6,
+          "TRELLIS_RAMW": 0,
+          "USRMCLK": 0
+        },
+        "fmax": {
+          "$glbnet$clk$TRELLIS_IO_IN": {
+            "achieved": 234.19203186035156,
+            "constraint": 25
+          }
+        },
+        "bit_sha256": "600d2cde0bfc2ecd8f91b2bd0e70b3c512c4d640b2aca35ef6cdd875d10edfdb"
+      },
+      "asic": {
+        "status": "PASS",
+        "seconds": 0.8,
+        "peak_kib": 26320,
+        "total_cells": 120,
+        "area_um2": 414850.2,
+        "scope": "All retained flip-flops and pad bits of the synthesized sampled model and mapped TR-1um circuit, reset base and arbitrary one-clock induction step. Independent official CPU timing remains open."
+      },
+      "missing_evidence": {
+        "status": "UNSUPPORTED",
+        "seconds": 0.0,
+        "peak_kib": 8576,
+        "reason": [
+          "bio2rtl: ERROR: UNSUPPORTED: timing-equivalent requires a clocked implementation and an independent timing proof"
+        ]
+      },
+      "cycle": {
+        "status": "UNSUPPORTED",
+        "seconds": 0.0,
+        "peak_kib": 8704,
+        "reason": [
+          "bio2rtl: ERROR: UNSUPPORTED: cycle-equivalent requires a clocked implementation and an independent timing proof"
+        ]
+      },
+      "induction": {
+        "status": "PASS",
+        "seconds": 1.36,
+        "peak_kib": 74708
+      },
+      "official": {
+        "status": "PASS",
+        "seconds": 1.07,
+        "peak_kib": 5888,
+        "samples": 769,
+        "period": 512,
+        "phase": 256
+      }
+    },
+    "first_selection": {
+      "state_bits": 6,
+      "feature_matches": {},
+      "specialists": [
+        {
+          "classification": "PARTIAL_IMPLEMENTATION",
+          "devices": {
+            "SN74HC08N": 1
+          },
+          "packages": 1
+        },
+        {
+          "classification": "PARTIAL_IMPLEMENTATION",
+          "devices": {
+            "SN74HC86N": 1
+          },
+          "packages": 1
+        }
+      ],
+      "mcu": {
+        "AVR32DA28": "CONDITIONAL",
+        "STM32G031K8": "CONDITIONAL",
+        "RP2040": "CONDITIONAL",
+        "RP2350A": "CONDITIONAL",
+        "ATtiny402": "DESIGN_CANDIDATE"
+      }
+    },
+    "qualification": {
+      "symbols": {
+        "status": "PASS",
+        "seconds": 0.01,
+        "peak_kib": 3328
+      },
+      "netlist": {
+        "status": "PASS",
+        "seconds": 0.14,
+        "peak_kib": 15656
+      },
+      "connectivity": {
+        "status": "PASS",
+        "seconds": 0.05,
+        "peak_kib": 11904
+      },
+      "timing_map": {
+        "status": "PASS",
+        "seconds": 2.53,
+        "peak_kib": 32508
+      },
+      "timing_evidence": {
+        "status": "PASS",
+        "seconds": 41.59,
+        "peak_kib": 257088
+      },
+      "timing_deploy": {
+        "status": "UNSUPPORTED",
+        "seconds": 0.0,
+        "peak_kib": 11648,
+        "reason": [
+          "bio2rtl: ERROR: UNSUPPORTED: strict snapped deployment exports portable RTL with an aligned reference clock; board integration and product qualification require independent timing evidence"
+        ]
+      }
+    },
+    "strict_portable": {}
+  },
+  "dual_pulse_timestamp": {
+    "bytes": 268,
+    "sha256": "dcfd8e0ef4a4887d1ec169e5e8d5315f0e2e3b983b5aaafaa6dd4482985f7fb6",
+    "seed": 20261213,
+    "trace": "53089682be3cb56c592bd69b38ae5e2c1404e76c693da5803aa0c501f61b432c",
+    "samples": 8458,
+    "stages": {
+      "spec": {
+        "status": "PASS",
+        "seconds": 0.17,
+        "peak_kib": 104616
+      },
+      "deploy": {
+        "status": "PASS",
+        "seconds": 0.0,
+        "peak_kib": 14464
+      },
+      "rtl_reference": {
+        "status": "PASS",
+        "seconds": 0.1,
+        "peak_kib": 8320
+      },
+      "fpga": {
+        "status": "PASS",
+        "seconds": 3.43,
+        "peak_kib": 297308,
+        "resources": {
+          "ALU54B": 0,
+          "CLKDIVF": 0,
+          "DCCA": 1,
+          "DCSC": 0,
+          "DCUA": 0,
+          "DDRDLL": 0,
+          "DLLDELD": 0,
+          "DP16KD": 0,
+          "DQSBUFM": 0,
+          "DTR": 0,
+          "ECLKBRIDGECS": 0,
+          "ECLKSYNCB": 0,
+          "EHXPLLL": 0,
+          "EXTREFB": 0,
+          "GSR": 0,
+          "IOLOGIC": 0,
+          "JTAGG": 0,
+          "MULT18X18D": 0,
+          "OSCG": 0,
+          "PCSCLKDIV": 0,
+          "SEDGA": 0,
+          "SIOLOGIC": 0,
+          "TRELLIS_COMB": 167,
+          "TRELLIS_ECLKBUF": 0,
+          "TRELLIS_FF": 111,
+          "TRELLIS_IO": 19,
+          "TRELLIS_RAMW": 0,
+          "USRMCLK": 0
+        },
+        "fmax": {
+          "$glbnet$clk$TRELLIS_IO_IN": {
+            "achieved": 161.39443969726562,
+            "constraint": 25
+          }
+        },
+        "bit_sha256": "5807dd53a8f09600740aa57c74bc54efaca23de1092d721c4028b020770ad9b7"
+      },
+      "asic": {
+        "status": "PASS",
+        "seconds": 1.91,
+        "peak_kib": 55176,
+        "total_cells": 625,
+        "area_um2": 2280924.9,
+        "scope": "All retained flip-flops and pad bits of the synthesized sampled model and mapped TR-1um circuit, reset base and arbitrary one-clock induction step. Independent official CPU timing remains open."
+      },
+      "missing_evidence": {
+        "status": "UNSUPPORTED",
+        "seconds": 0.0,
+        "peak_kib": 8576,
+        "reason": [
+          "bio2rtl: ERROR: UNSUPPORTED: timing-equivalent requires a clocked implementation and an independent timing proof"
+        ]
+      },
+      "cycle": {
+        "status": "UNSUPPORTED",
+        "seconds": 0.0,
+        "peak_kib": 8576,
+        "reason": [
+          "bio2rtl: ERROR: UNSUPPORTED: cycle-equivalent requires a clocked implementation and an independent timing proof"
+        ]
+      },
+      "induction": {
+        "status": "PASS",
+        "seconds": 2.71,
+        "peak_kib": 119868
+      },
+      "official": {
+        "status": "PASS",
+        "seconds": 11.84,
+        "peak_kib": 11904,
+        "samples": 8458,
+        "period": 512,
+        "phase": 256
+      }
+    },
+    "first_selection": {
+      "state_bits": 66,
+      "feature_matches": {},
+      "specialists": [],
+      "mcu": {
+        "RP2040": "CONDITIONAL",
+        "RP2350A": "CONDITIONAL",
+        "AVR32DA28": "DESIGN_CANDIDATE",
+        "STM32G031K8": "DESIGN_CANDIDATE",
+        "ATtiny402": "INSUFFICIENT"
+      }
+    },
+    "qualification": {
+      "symbols": {
+        "status": "PASS",
+        "seconds": 0.01,
+        "peak_kib": 3200
+      },
+      "netlist": {
+        "status": "FAIL",
+        "seconds": 0.86,
+        "peak_kib": 19496,
+        "reason": [
+          "   A possible reason is that the X server is not running or DISPLAY shell variable",
+          "   is incorrectly set.",
+          "   Starting Xschem in text only mode."
+        ]
+      },
+      "timing_map": {
+        "status": "PASS",
+        "seconds": 5.89,
+        "peak_kib": 63004
+      },
+      "timing_evidence": {
+        "status": "PASS",
+        "seconds": 41.63,
+        "peak_kib": 257136
+      },
+      "timing_deploy": {
+        "status": "UNSUPPORTED",
+        "seconds": 0.01,
+        "peak_kib": 11400,
+        "reason": [
+          "bio2rtl: ERROR: UNSUPPORTED: strict snapped deployment exports portable RTL with an aligned reference clock; board integration and product qualification require independent timing evidence"
+        ]
+      }
+    },
+    "strict_portable": {}
+  },
+  "serial_crc16": {
+    "bytes": 148,
+    "sha256": "d6e9bcb50363ad03049bc7fa77130d542913a41432379d875146c76ada4d2c9b",
+    "seed": 20261213,
+    "trace": "3aeaad5946a37ec2428f917b172dee47685bdc916526003f4914a8463b1d2770",
+    "samples": 1995,
+    "stages": {
+      "spec": {
+        "status": "PASS",
+        "seconds": 0.07,
+        "peak_kib": 55600
+      },
+      "deploy": {
+        "status": "PASS",
+        "seconds": 0.0,
+        "peak_kib": 14344
+      },
+      "rtl_reference": {
+        "status": "PASS",
+        "seconds": 0.02,
+        "peak_kib": 7680
+      },
+      "fpga": {
+        "status": "PASS",
+        "seconds": 3.36,
+        "peak_kib": 296280,
+        "resources": {
+          "ALU54B": 0,
+          "CLKDIVF": 0,
+          "DCCA": 1,
+          "DCSC": 0,
+          "DCUA": 0,
+          "DDRDLL": 0,
+          "DLLDELD": 0,
+          "DP16KD": 0,
+          "DQSBUFM": 0,
+          "DTR": 0,
+          "ECLKBRIDGECS": 0,
+          "ECLKSYNCB": 0,
+          "EHXPLLL": 0,
+          "EXTREFB": 0,
+          "GSR": 0,
+          "IOLOGIC": 0,
+          "JTAGG": 0,
+          "MULT18X18D": 0,
+          "OSCG": 0,
+          "PCSCLKDIV": 0,
+          "SEDGA": 0,
+          "SIOLOGIC": 0,
+          "TRELLIS_COMB": 119,
+          "TRELLIS_ECLKBUF": 0,
+          "TRELLIS_FF": 85,
+          "TRELLIS_IO": 22,
+          "TRELLIS_RAMW": 0,
+          "USRMCLK": 0
+        },
+        "fmax": {
+          "$glbnet$clk$TRELLIS_IO_IN": {
+            "achieved": 207.03933715820312,
+            "constraint": 25
+          }
+        },
+        "bit_sha256": "f366a7c5f3ad91ea39977026476c73f2186f2f7ec188a634f1313e9b45e007a8"
+      },
+      "asic": {
+        "status": "PASS",
+        "seconds": 1.07,
+        "peak_kib": 36400,
+        "total_cells": 293,
+        "area_um2": 1225100.78,
+        "scope": "All retained flip-flops and pad bits of the synthesized sampled model and mapped TR-1um circuit, reset base and arbitrary one-clock induction step. Independent official CPU timing remains open."
+      },
+      "missing_evidence": {
+        "status": "UNSUPPORTED",
+        "seconds": 0.0,
+        "peak_kib": 8704,
+        "reason": [
+          "bio2rtl: ERROR: UNSUPPORTED: timing-equivalent requires a clocked implementation and an independent timing proof"
+        ]
+      },
+      "cycle": {
+        "status": "UNSUPPORTED",
+        "seconds": 0.0,
+        "peak_kib": 8448,
+        "reason": [
+          "bio2rtl: ERROR: UNSUPPORTED: cycle-equivalent requires a clocked implementation and an independent timing proof"
+        ]
+      },
+      "induction": {
+        "status": "PASS",
+        "seconds": 1.15,
+        "peak_kib": 67676
+      },
+      "official": {
+        "status": "PASS",
+        "seconds": 2.74,
+        "peak_kib": 6784,
+        "samples": 1995,
+        "period": 512,
+        "phase": 256
+      }
+    },
+    "first_selection": {
+      "state_bits": 34,
+      "feature_matches": {},
+      "specialists": [
+        {
+          "classification": "PARTIAL_IMPLEMENTATION",
+          "devices": {
+            "SN74HC157N": 4,
+            "SN74HC273N": 2
+          },
+          "packages": 6
+        },
+        {
+          "classification": "PARTIAL_IMPLEMENTATION",
+          "devices": {
+            "SN74HC04N": 1
+          },
+          "packages": 1
+        }
+      ],
+      "mcu": {
+        "RP2040": "CONDITIONAL",
+        "RP2350A": "CONDITIONAL",
+        "AVR32DA28": "DESIGN_CANDIDATE",
+        "STM32G031K8": "DESIGN_CANDIDATE",
+        "ATtiny402": "INSUFFICIENT"
+      }
+    },
+    "qualification": {
+      "symbols": {
+        "status": "PASS",
+        "seconds": 0.01,
+        "peak_kib": 3200
+      },
+      "netlist": {
+        "status": "FAIL",
+        "seconds": 0.33,
+        "peak_kib": 16812,
+        "reason": [
+          "   A possible reason is that the X server is not running or DISPLAY shell variable",
+          "   is incorrectly set.",
+          "   Starting Xschem in text only mode."
+        ]
+      },
+      "timing_map": {
+        "status": "PASS",
+        "seconds": 3.08,
+        "peak_kib": 43184
+      },
+      "timing_evidence": {
+        "status": "PASS",
+        "seconds": 39.39,
+        "peak_kib": 256964
+      },
+      "timing_deploy": {
+        "status": "UNSUPPORTED",
+        "seconds": 0.0,
+        "peak_kib": 11656,
+        "reason": [
+          "bio2rtl: ERROR: UNSUPPORTED: strict snapped deployment exports portable RTL with an aligned reference clock; board integration and product qualification require independent timing evidence"
+        ]
+      }
+    },
+    "strict_portable": {
+      "timing": {
+        "status": "PASS",
+        "levels": {
+          "L1": "PASS",
+          "L2": "PASS",
+          "L3": "PASS",
+          "L4": "UNKNOWN"
+        },
+        "period": 512
+      }
+    }
+  },
+  "wide_signed_accumulator": {
+    "bytes": 212,
+    "sha256": "5158885af1c9fe4db152848a23e9e2a92298fb3ddeed44d15dff008fcabb26a7",
+    "seed": 20261213,
+    "trace": "ac59ed88924956b5f6874248ceb1ba33bbafe2c8e14f6e836e662776eff0a2cc",
+    "samples": 437,
+    "stages": {
+      "spec": {
+        "status": "PASS",
+        "seconds": 0.05,
+        "peak_kib": 33436
+      },
+      "deploy": {
+        "status": "PASS",
+        "seconds": 0.0,
+        "peak_kib": 14856
+      },
+      "rtl_reference": {
+        "status": "PASS",
+        "seconds": 0.01,
+        "peak_kib": 7680
+      },
+      "fpga": {
+        "status": "PASS",
+        "seconds": 4.54,
+        "peak_kib": 302936,
+        "resources": {
+          "ALU54B": 0,
+          "CLKDIVF": 0,
+          "DCCA": 1,
+          "DCSC": 0,
+          "DCUA": 0,
+          "DDRDLL": 0,
+          "DLLDELD": 0,
+          "DP16KD": 0,
+          "DQSBUFM": 0,
+          "DTR": 0,
+          "ECLKBRIDGECS": 0,
+          "ECLKSYNCB": 0,
+          "EHXPLLL": 0,
+          "EXTREFB": 0,
+          "GSR": 0,
+          "IOLOGIC": 0,
+          "JTAGG": 0,
+          "MULT18X18D": 0,
+          "OSCG": 0,
+          "PCSCLKDIV": 0,
+          "SEDGA": 0,
+          "SIOLOGIC": 0,
+          "TRELLIS_COMB": 448,
+          "TRELLIS_ECLKBUF": 0,
+          "TRELLIS_FF": 121,
+          "TRELLIS_IO": 25,
+          "TRELLIS_RAMW": 0,
+          "USRMCLK": 0
+        },
+        "fmax": {
+          "$glbnet$clk$TRELLIS_IO_IN": {
+            "achieved": 83.00132751464844,
+            "constraint": 25
+          }
+        },
+        "bit_sha256": "917250106f3d72eb1ed54079966e6e4a318b732de0d018ef1f471328a9d78c97"
+      },
+      "asic": {
+        "status": "PASS",
+        "seconds": 2.59,
+        "peak_kib": 85180,
+        "total_cells": 1156,
+        "area_um2": 3692717.66,
+        "scope": "All retained flip-flops and pad bits of the synthesized sampled model and mapped TR-1um circuit, reset base and arbitrary one-clock induction step. Independent official CPU timing remains open."
+      },
+      "missing_evidence": {
+        "status": "UNSUPPORTED",
+        "seconds": 0.0,
+        "peak_kib": 8704,
+        "reason": [
+          "bio2rtl: ERROR: UNSUPPORTED: timing-equivalent requires a clocked implementation and an independent timing proof"
+        ]
+      },
+      "cycle": {
+        "status": "UNSUPPORTED",
+        "seconds": 0.0,
+        "peak_kib": 8704,
+        "reason": [
+          "bio2rtl: ERROR: UNSUPPORTED: cycle-equivalent requires a clocked implementation and an independent timing proof"
+        ]
+      },
+      "induction": {
+        "status": "PASS",
+        "seconds": 2.28,
+        "peak_kib": 84780
+      },
+      "official": {
+        "status": "PASS",
+        "seconds": 0.66,
+        "peak_kib": 6784,
+        "samples": 437,
+        "period": 512,
+        "phase": 256
+      }
+    },
+    "first_selection": {
+      "state_bits": 65,
+      "feature_matches": {},
+      "specialists": [],
+      "mcu": {
+        "RP2040": "CONDITIONAL",
+        "RP2350A": "CONDITIONAL",
+        "STM32G031K8": "DESIGN_CANDIDATE",
+        "AVR32DA28": "UNDETERMINED",
+        "ATtiny402": "INSUFFICIENT"
+      }
+    },
+    "qualification": {
+      "symbols": {
+        "status": "PASS",
+        "seconds": 0.03,
+        "peak_kib": 3200
+      },
+      "netlist": {
+        "status": "FAIL",
+        "seconds": 8.45,
+        "peak_kib": 23992,
+        "reason": [
+          "   A possible reason is that the X server is not running or DISPLAY shell variable",
+          "   is incorrectly set.",
+          "   Starting Xschem in text only mode."
+        ]
+      },
+      "timing_map": {
+        "status": "PASS",
+        "seconds": 14.4,
+        "peak_kib": 91776
+      },
+      "timing_evidence": {
+        "status": "PASS",
+        "seconds": 78.48,
+        "peak_kib": 256492
+      },
+      "timing_deploy": {
+        "status": "UNSUPPORTED",
+        "seconds": 0.03,
+        "peak_kib": 11656,
+        "reason": [
+          "bio2rtl: ERROR: UNSUPPORTED: strict snapped deployment exports portable RTL with an aligned reference clock; board integration and product qualification require independent timing evidence"
+        ]
+      }
+    },
+    "strict_portable": {
+      "timing": {
+        "status": "PASS",
+        "levels": {
+          "L1": "PASS",
+          "L2": "PASS",
+          "L3": "PASS",
+          "L4": "UNKNOWN"
+        },
+        "period": 512
+      }
+    }
+  },
+  "variable_shift_engine": {
+    "bytes": 192,
+    "sha256": "3fab4ee47050dc012cf47d14657c7e8ef3f8db1f2b334766f4bf4ae11775a583",
+    "seed": 20261213,
+    "trace": "7a226497520035a563d86993111a88121431df09e97fc76696d51d39ff33d3e0",
+    "samples": 827,
+    "stages": {
+      "spec": {
+        "status": "PASS",
+        "seconds": 0.05,
+        "peak_kib": 33964
+      },
+      "deploy": {
+        "status": "FAIL",
+        "seconds": 0.0,
+        "peak_kib": 13960,
+        "reason": [
+          "bio2rtl: ERROR: no compatible clock pin or insufficient header pins"
+        ]
+      },
+      "spec_rtl_reference": {
+        "status": "PASS",
+        "seconds": 0.01,
+        "peak_kib": 7680
+      },
+      "asic": {
+        "status": "PASS",
+        "seconds": 2.95,
+        "peak_kib": 82156,
+        "total_cells": 1070,
+        "area_um2": 3996384.0,
+        "scope": "All retained flip-flops and pad bits of the synthesized sampled model and mapped TR-1um circuit, reset base and arbitrary one-clock induction step. Independent official CPU timing remains open."
+      },
+      "missing_evidence": {
+        "status": "UNSUPPORTED",
+        "seconds": 0.0,
+        "peak_kib": 8832,
+        "reason": [
+          "bio2rtl: ERROR: UNSUPPORTED: timing-equivalent requires a clocked implementation and an independent timing proof"
+        ]
+      },
+      "cycle": {
+        "status": "UNSUPPORTED",
+        "seconds": 0.0,
+        "peak_kib": 8960,
+        "reason": [
+          "bio2rtl: ERROR: UNSUPPORTED: cycle-equivalent requires a clocked implementation and an independent timing proof"
+        ]
+      },
+      "induction": {
+        "status": "PASS",
+        "seconds": 2.75,
+        "peak_kib": 79736
+      },
+      "official": {
+        "status": "PASS",
+        "seconds": 1.3,
+        "peak_kib": 8704,
+        "samples": 827,
+        "period": 512,
+        "phase": 256
+      }
+    },
+    "first_selection": {
+      "state_bits": 33,
+      "feature_matches": {},
+      "specialists": [],
+      "mcu": {
+        "RP2040": "CONDITIONAL",
+        "RP2350A": "CONDITIONAL",
+        "STM32G031K8": "UNDETERMINED",
+        "ATtiny402": "INSUFFICIENT",
+        "AVR32DA28": "INSUFFICIENT"
+      }
+    },
+    "qualification": {
+      "symbols": {
+        "status": "PASS",
+        "seconds": 0.02,
+        "peak_kib": 3200
+      },
+      "netlist": {
+        "status": "FAIL",
+        "seconds": 3.99,
+        "peak_kib": 23464,
+        "reason": [
+          "   A possible reason is that the X server is not running or DISPLAY shell variable",
+          "   is incorrectly set.",
+          "   Starting Xschem in text only mode."
+        ]
+      },
+      "timing_map": {
+        "status": "PASS",
+        "seconds": 13.91,
+        "peak_kib": 89120
+      },
+      "timing_evidence": {
+        "status": "PASS",
+        "seconds": 72.73,
+        "peak_kib": 256672
+      },
+      "timing_deploy": {
+        "status": "UNSUPPORTED",
+        "seconds": 0.02,
+        "peak_kib": 11656,
+        "reason": [
+          "bio2rtl: ERROR: UNSUPPORTED: strict snapped deployment exports portable RTL with an aligned reference clock; board integration and product qualification require independent timing evidence"
+        ]
+      }
+    },
+    "strict_portable": {
+      "timing": {
+        "status": "PASS",
+        "levels": {
+          "L1": "PASS",
+          "L2": "PASS",
+          "L3": "PASS",
+          "L4": "UNKNOWN"
+        },
+        "period": 512
+      }
+    }
+  },
+  "open_drain_handshake": {
+    "bytes": 188,
+    "sha256": "9f435ac515a96bcf63870be636b50264491d08dd5036e6a5b0252c3f6642e465",
+    "seed": 20261213,
+    "trace": "22dcc9fb0df745c2a0d07dc489e7400c6df702db1fa6c1c9b87939f5b45094e5",
+    "samples": 361,
+    "stages": {
+      "spec": {
+        "status": "PASS",
+        "seconds": 0.01,
+        "peak_kib": 22564
+      },
+      "deploy": {
+        "status": "PASS",
+        "seconds": 0.0,
+        "peak_kib": 14080
+      },
+      "rtl_reference": {
+        "status": "FAIL",
+        "seconds": 0.0,
+        "peak_kib": 7808,
+        "reason": [
+          "FATAL: build/comprehensive/baseline/open_drain_handshake/rtl-tb.sv:14: row           0 data 00000000 oe 00000000 expected 0000000000010000",
+          "       Time: 12 Scope: tb"
+        ]
+      },
+      "fpga": {
+        "status": "PASS",
+        "seconds": 3.36,
+        "peak_kib": 294488,
+        "resources": {
+          "ALU54B": 0,
+          "CLKDIVF": 0,
+          "DCCA": 1,
+          "DCSC": 0,
+          "DCUA": 0,
+          "DDRDLL": 0,
+          "DLLDELD": 0,
+          "DP16KD": 0,
+          "DQSBUFM": 0,
+          "DTR": 0,
+          "ECLKBRIDGECS": 0,
+          "ECLKSYNCB": 0,
+          "EHXPLLL": 0,
+          "EXTREFB": 0,
+          "GSR": 0,
+          "IOLOGIC": 0,
+          "JTAGG": 0,
+          "MULT18X18D": 0,
+          "OSCG": 0,
+          "PCSCLKDIV": 0,
+          "SEDGA": 0,
+          "SIOLOGIC": 0,
+          "TRELLIS_COMB": 38,
+          "TRELLIS_ECLKBUF": 0,
+          "TRELLIS_FF": 29,
+          "TRELLIS_IO": 8,
+          "TRELLIS_RAMW": 0,
+          "USRMCLK": 0
+        },
+        "fmax": {
+          "$glbnet$clk$TRELLIS_IO_IN": {
+            "achieved": 224.21524047851562,
+            "constraint": 25
+          }
+        },
+        "bit_sha256": "19c32d62932904f1cd7ec73e020920914af2dbfed6a1f79137804f067722f569"
+      },
+      "asic": {
+        "status": "PASS",
+        "seconds": 1.14,
+        "peak_kib": 31740,
+        "total_cells": 225,
+        "area_um2": 912895.8,
+        "scope": "All retained flip-flops and pad bits of the synthesized sampled model and mapped TR-1um circuit, reset base and arbitrary one-clock induction step. Independent official CPU timing remains open."
+      },
+      "missing_evidence": {
+        "status": "UNSUPPORTED",
+        "seconds": 0.0,
+        "peak_kib": 8704,
+        "reason": [
+          "bio2rtl: ERROR: UNSUPPORTED: timing-equivalent requires a clocked implementation and an independent timing proof"
+        ]
+      },
+      "cycle": {
+        "status": "UNSUPPORTED",
+        "seconds": 0.0,
+        "peak_kib": 8704,
+        "reason": [
+          "bio2rtl: ERROR: UNSUPPORTED: cycle-equivalent requires a clocked implementation and an independent timing proof"
+        ]
+      },
+      "induction": {
+        "status": "FAIL",
+        "seconds": 0.75,
+        "peak_kib": 35504,
+        "reason": [
+          "  File \"tests/spec/circuits/prove_architecture.py\", line 194, in check",
+          "    assert result.returncode == 0 and (b\"SUCCESS!\" if positive else b\"model found: FAIL\") in result.stdout, label",
+          "AssertionError: architecture-proof"
+        ]
+      },
+      "official": {
+        "status": "PASS",
+        "seconds": 0.57,
+        "peak_kib": 5760,
+        "samples": 361,
+        "period": 512,
+        "phase": 256
+      }
+    },
+    "first_selection": {
+      "state_bits": 3,
+      "feature_matches": {},
+      "specialists": [
+        {
+          "classification": "PARTIAL_IMPLEMENTATION",
+          "devices": {
+            "SN74HC08N": 1
+          },
+          "packages": 1
+        },
+        {
+          "classification": "PARTIAL_IMPLEMENTATION",
+          "devices": {
+            "SN74HC32N": 1
+          },
+          "packages": 1
+        }
+      ],
+      "mcu": {
+        "ATtiny402": "UNDETERMINED",
+        "AVR32DA28": "UNDETERMINED",
+        "STM32G031K8": "UNDETERMINED",
+        "RP2040": "UNDETERMINED",
+        "RP2350A": "UNDETERMINED"
+      }
+    },
+    "qualification": {
+      "symbols": {
+        "status": "PASS",
+        "seconds": 0.01,
+        "peak_kib": 3200
+      },
+      "netlist": {
+        "status": "PASS",
+        "seconds": 0.16,
+        "peak_kib": 16172
+      },
+      "connectivity": {
+        "status": "PASS",
+        "seconds": 0.04,
+        "peak_kib": 12160
+      },
+      "timing_map": {
+        "status": "PASS",
+        "seconds": 2.3,
+        "peak_kib": 32928
+      },
+      "timing_evidence": {
+        "status": "PASS",
+        "seconds": 38.3,
+        "peak_kib": 256532
+      },
+      "timing_deploy": {
+        "status": "UNSUPPORTED",
+        "seconds": 0.0,
+        "peak_kib": 11780,
+        "reason": [
+          "bio2rtl: ERROR: UNSUPPORTED: strict snapped deployment exports portable RTL with an aligned reference clock; board integration and product qualification require independent timing evidence"
+        ]
+      }
+    },
+    "strict_portable": {}
+  },
+  "dual_lane_nonlinear_filter": {
+    "bytes": 312,
+    "sha256": "5d62c5b19f8d9352c58755ad82185ea019cb9e51c169cb580e921a06207f77b4",
+    "seed": 20261213,
+    "trace": "6e7ad4233c110d146c951cab67d466e740e4c5a0247e9427a63f3189fc145808",
+    "samples": 770,
+    "stages": {
+      "spec": {
+        "status": "PASS",
+        "seconds": 0.05,
+        "peak_kib": 33472
+      },
+      "deploy": {
+        "status": "PASS",
+        "seconds": 0.0,
+        "peak_kib": 14724
+      },
+      "rtl_reference": {
+        "status": "PASS",
+        "seconds": 0.12,
+        "peak_kib": 7680
+      },
+      "fpga": {
+        "status": "PASS",
+        "seconds": 15.99,
+        "peak_kib": 316632,
+        "resources": {
+          "ALU54B": 0,
+          "CLKDIVF": 0,
+          "DCCA": 1,
+          "DCSC": 0,
+          "DCUA": 0,
+          "DDRDLL": 0,
+          "DLLDELD": 0,
+          "DP16KD": 0,
+          "DQSBUFM": 0,
+          "DTR": 0,
+          "ECLKBRIDGECS": 0,
+          "ECLKSYNCB": 0,
+          "EHXPLLL": 0,
+          "EXTREFB": 0,
+          "GSR": 0,
+          "IOLOGIC": 0,
+          "JTAGG": 0,
+          "MULT18X18D": 0,
+          "OSCG": 0,
+          "PCSCLKDIV": 0,
+          "SEDGA": 0,
+          "SIOLOGIC": 0,
+          "TRELLIS_COMB": 1274,
+          "TRELLIS_ECLKBUF": 0,
+          "TRELLIS_FF": 111,
+          "TRELLIS_IO": 28,
+          "TRELLIS_RAMW": 0,
+          "USRMCLK": 0
+        },
+        "fmax": {
+          "$glbnet$clk$TRELLIS_IO_IN": {
+            "achieved": 38.28776931762695,
+            "constraint": 25
+          }
+        },
+        "bit_sha256": "825006ad50746333927434c2cf7d240e512a9f31b1f591945124812d4a719690"
+      },
+      "asic": {
+        "status": "TIMEOUT",
+        "seconds": 150.0,
+        "peak_kib": 8960,
+        "reason": [
+          "[1/2] Compiling semantic model, architecture and physical mapping..."
+        ]
+      },
+      "missing_evidence": {
+        "status": "UNSUPPORTED",
+        "seconds": 0.0,
+        "peak_kib": 9344,
+        "reason": [
+          "bio2rtl: ERROR: UNSUPPORTED: timing-equivalent requires a clocked implementation and an independent timing proof"
+        ]
+      },
+      "cycle": {
+        "status": "UNSUPPORTED",
+        "seconds": 0.0,
+        "peak_kib": 8960,
+        "reason": [
+          "bio2rtl: ERROR: UNSUPPORTED: cycle-equivalent requires a clocked implementation and an independent timing proof"
+        ]
+      },
+      "induction": {
+        "status": "FAIL",
+        "seconds": 130.94,
+        "peak_kib": 128416,
+        "reason": [
+          "  File \"tests/spec/circuits/prove_architecture.py\", line 193, in check",
+          "    raise ProofTimeout(\"word_transfer\")",
+          "__main__.ProofTimeout: word_transfer"
+        ]
+      },
+      "official": {
+        "status": "FAIL",
+        "seconds": 10.25,
+        "peak_kib": 7040,
+        "sample": 1,
+        "expected": [
+          16777216,
+          4294901760
+        ],
+        "actual": {
+          "gpio_out": 0,
+          "gpio_dir": 4294901760
+        }
+      }
+    },
+    "first_selection": {
+      "state_bits": 64,
+      "feature_matches": {},
+      "specialists": [],
+      "mcu": {
+        "RP2040": "CONDITIONAL",
+        "RP2350A": "CONDITIONAL",
+        "STM32G031K8": "UNDETERMINED",
+        "ATtiny402": "INSUFFICIENT",
+        "AVR32DA28": "INSUFFICIENT"
+      }
+    },
+    "same_raw_trace_scored_before_next_release": {
+      "samples": 770,
+      "period": 512,
+      "phase": 256,
+      "status": "PASS"
+    },
+    "qualification": {
+      "timing_map": {
+        "status": "TIMEOUT",
+        "seconds": 180.0,
+        "peak_kib": 9344,
+        "reason": [
+          "[1/2] Compiling semantic model, architecture and physical mapping..."
+        ]
+      },
+      "shared_map": {
+        "status": "PASS",
+        "seconds": 56.29,
+        "peak_kib": 386704
+      },
+      "shared_evidence": {
+        "status": "PASS",
+        "seconds": 101.12,
+        "peak_kib": 256780
+      },
+      "shared_deploy": {
+        "status": "UNSUPPORTED",
+        "seconds": 0.01,
+        "peak_kib": 11528,
+        "reason": [
+          "bio2rtl: ERROR: UNSUPPORTED: strict snapped deployment exports portable RTL with an aligned reference clock; board integration and product qualification require independent timing evidence"
+        ]
+      }
+    },
+    "strict_portable": {}
+  },
+  "dual_lane_nonlinear_filter_long": {
+    "bytes": 3832,
+    "sha256": "b9f16742ed74543b1becf33a51fb434ac8b9859d22375c9d45dbeead92effed3",
+    "seed": 20261213,
+    "trace": "bd96e1e42ecd5257d59e6d02f37d024877afd730539832463155685bbcf30fb4",
+    "samples": 770,
+    "stages": {
+      "spec": {
+        "status": "PASS",
+        "seconds": 0.11,
+        "peak_kib": 42852
+      },
+      "deploy": {
+        "status": "PASS",
+        "seconds": 0.01,
+        "peak_kib": 15784
+      },
+      "rtl_reference": {
+        "status": "PASS",
+        "seconds": 39.27,
+        "peak_kib": 8832
+      },
+      "fpga": {
+        "status": "TIMEOUT",
+        "seconds": 180.0,
+        "peak_kib": 127956,
+        "reason": []
+      },
+      "asic": {
+        "status": "TIMEOUT",
+        "seconds": 150.03,
+        "peak_kib": 9472,
+        "reason": [
+          "[1/2] Compiling semantic model, architecture and physical mapping..."
+        ]
+      },
+      "missing_evidence": {
+        "status": "UNSUPPORTED",
+        "seconds": 0.06,
+        "peak_kib": 8832,
+        "reason": [
+          "bio2rtl: ERROR: UNSUPPORTED: timing-equivalent requires a clocked implementation and an independent timing proof"
+        ]
+      },
+      "cycle": {
+        "status": "UNSUPPORTED",
+        "seconds": 0.02,
+        "peak_kib": 8832,
+        "reason": [
+          "bio2rtl: ERROR: UNSUPPORTED: cycle-equivalent requires a clocked implementation and an independent timing proof"
+        ]
+      },
+      "induction": {
+        "status": "TIMEOUT",
+        "seconds": 150.01,
+        "peak_kib": 39536,
+        "reason": []
+      },
+      "official": {
+        "status": "PASS",
+        "seconds": 146.49,
+        "peak_kib": 7168,
+        "samples": 770,
+        "period": 16384,
+        "phase": 8192
+      }
+    },
+    "first_selection": {
+      "state_bits": 64,
+      "feature_matches": {},
+      "specialists": [],
+      "mcu": {
+        "RP2040": "CONDITIONAL",
+        "RP2350A": "CONDITIONAL",
+        "STM32G031K8": "UNDETERMINED",
+        "ATtiny402": "INSUFFICIENT",
+        "AVR32DA28": "INSUFFICIENT"
+      }
+    },
+    "qualification": {
+      "timing_map": {
+        "status": "TIMEOUT",
+        "seconds": 180.02,
+        "peak_kib": 9216,
+        "reason": [
+          "[1/2] Compiling semantic model, architecture and physical mapping..."
+        ]
+      },
+      "shared_map": {
+        "status": "PASS",
+        "seconds": 163.92,
+        "peak_kib": 608840
+      },
+      "shared_evidence": {
+        "status": "PASS",
+        "seconds": 111.45,
+        "peak_kib": 257044
+      },
+      "shared_deploy": {
+        "status": "UNSUPPORTED",
+        "seconds": 0.01,
+        "peak_kib": 11948,
+        "reason": [
+          "bio2rtl: ERROR: UNSUPPORTED: strict snapped deployment exports portable RTL with an aligned reference clock; board integration and product qualification require independent timing evidence"
+        ]
+      }
+    },
+    "strict_portable": {}
+  }
+}

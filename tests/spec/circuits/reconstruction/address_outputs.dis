@@ -1,0 +1,53 @@
+
+address_outputs.elf:     file format elf32-littleriscv
+
+
+Disassembly of section .text:
+
+00000000 <_start>:
+   0:	00000a93          	li	x21,0
+   4:	01ff0c37          	lui	x24,0x1ff0
+
+00000008 <loop>:
+   8:	00000a13          	li	x20,0
+   c:	000a8293          	mv	x5,x21
+  10:	0022d613          	srli	x12,x5,0x2
+  14:	0012f313          	andi	x6,x5,1
+  18:	0012d393          	srli	x7,x5,0x1
+  1c:	0013f393          	andi	x7,x7,1
+  20:	00134413          	xori	x8,x6,1
+  24:	0013c493          	xori	x9,x7,1
+  28:	00736533          	or	x10,x6,x7
+  2c:	007465b3          	or	x11,x8,x7
+  30:	00159593          	slli	x11,x11,0x1
+  34:	00b56533          	or	x10,x10,x11
+  38:	009365b3          	or	x11,x6,x9
+  3c:	00259593          	slli	x11,x11,0x2
+  40:	00b56533          	or	x10,x10,x11
+  44:	009465b3          	or	x11,x8,x9
+  48:	00359593          	slli	x11,x11,0x3
+  4c:	00b56533          	or	x10,x10,x11
+  50:	00050693          	mv	x13,x10
+  54:	00167313          	andi	x6,x12,1
+  58:	00165393          	srli	x7,x12,0x1
+  5c:	0013f393          	andi	x7,x7,1
+  60:	00134413          	xori	x8,x6,1
+  64:	0013c493          	xori	x9,x7,1
+  68:	00736533          	or	x10,x6,x7
+  6c:	007465b3          	or	x11,x8,x7
+  70:	00159593          	slli	x11,x11,0x1
+  74:	00b56533          	or	x10,x10,x11
+  78:	009365b3          	or	x11,x6,x9
+  7c:	00259593          	slli	x11,x11,0x2
+  80:	00b56533          	or	x10,x10,x11
+  84:	009465b3          	or	x11,x8,x9
+  88:	00359593          	slli	x11,x11,0x3
+  8c:	00b56533          	or	x10,x10,x11
+  90:	00451513          	slli	x10,x10,0x4
+  94:	00a6e6b3          	or	x13,x13,x10
+  98:	007445b3          	xor	x11,x8,x7
+  9c:	00859593          	slli	x11,x11,0x8
+  a0:	00b6e6b3          	or	x13,x13,x11
+  a4:	01069693          	slli	x13,x13,0x10
+  a8:	00068a93          	mv	x21,x13
+  ac:	f5dff06f          	j	8 <loop>

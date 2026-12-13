@@ -1,0 +1,170 @@
+{
+  "baseline": "66741145af01c08095ddc5ef6d12455c58d9377b",
+  "ordinary_cli": {
+    "before": {
+      "cpu_estimated": 32,
+      "historical_fail": 6,
+      "placements": 32,
+      "quantified": 32,
+      "reports": 36
+    },
+    "after": {
+      "cpu_estimated": 32,
+      "historical_fail": 6,
+      "placements": 32,
+      "quantified": 32,
+      "reports": 36
+    },
+    "external_executables_on_path": 0
+  },
+  "rust_tests": {
+    "passed": 145,
+    "failed": 0,
+    "ignored": 0
+  },
+  "selection": {
+    "linked_scenario_comparisons": {
+      "both_empty": 1,
+      "optimistic": 0,
+      "optimistic_boundaries": 1,
+      "pessimistic": 27,
+      "pessimistic_boundaries": 27,
+      "same_recommendation": 35,
+      "tested_chip_rates": 168
+    },
+    "guarantee": false
+  },
+  "frozen_recognition": {
+    "scorer": "tests/spec/cover/score.py",
+    "units": 29,
+    "direct": 13,
+    "matched_including_composed_reference_signals": 29,
+    "correct_width": 11,
+    "assigned": 6,
+    "by_resource_including_overlaps": {
+      "PIO": 5,
+      "fixed IC": 1,
+      "MCU peripheral": 2
+    }
+  },
+  "numbered_wiring": {
+    "configurations": 16,
+    "inputs": 6,
+    "feedback_counterexamples": 16,
+    "reset_polarity_counterexamples": 6
+  },
+  "other_negative_checks": {
+    "semantic_mutants": 8,
+    "packed_five_ic_swapped_lane_counterexample": true,
+    "numbered_duplicate_output_driver_rejected": true,
+    "operand_bus_width_contract_rejected": true
+  },
+  "tr1um": {
+    "executable_listing": true,
+    "cell_delta": 0,
+    "area_delta_um2": 0,
+    "rows": [
+      {
+        "program": "clock_divider_by4",
+        "scope": "core",
+        "cells": 12,
+        "area_um2": 42862.22
+      },
+      {
+        "program": "clock_divider_by4",
+        "scope": "with support",
+        "cells": 16,
+        "area_um2": 51526.06
+      },
+      {
+        "program": "clock_divider_by4_75pct",
+        "scope": "core",
+        "cells": 11,
+        "area_um2": 40351.96
+      },
+      {
+        "program": "clock_divider_by4_75pct",
+        "scope": "with support",
+        "cells": 15,
+        "area_um2": 49015.8
+      },
+      {
+        "program": "i2c_gpio_2bit",
+        "scope": "core",
+        "cells": 122,
+        "area_um2": 422625.12
+      },
+      {
+        "program": "i2c_gpio_2bit",
+        "scope": "with support",
+        "cells": 135,
+        "area_um2": 450094.0
+      },
+      {
+        "program": "serial_pattern_1101",
+        "scope": "core",
+        "cells": 29,
+        "area_um2": 95521.34
+      },
+      {
+        "program": "serial_pattern_1101",
+        "scope": "with support",
+        "cells": 33,
+        "area_um2": 104185.18
+      },
+      {
+        "program": "set_after_3_rises",
+        "scope": "core",
+        "cells": 16,
+        "area_um2": 51870.36
+      },
+      {
+        "program": "set_after_3_rises",
+        "scope": "with support",
+        "cells": 20,
+        "area_um2": 60534.2
+      }
+    ]
+  },
+  "ulx3s_85k": {
+    "byte_identical": [
+      "divider/core.sv",
+      "divider/ulx3s-85/top.bit",
+      "i2c/core.sv",
+      "i2c/ulx3s-85/top.bit"
+    ]
+  },
+  "wide": {
+    "programs": [
+      "count32",
+      "count4x8",
+      "count64",
+      "crc32",
+      "shift32"
+    ],
+    "scope": "initialization, induction, readout",
+    "L4": "UNKNOWN"
+  },
+  "silicon_measurements": "NOT_TESTED",
+  "architecture_cases": "summary.json",
+  "filter_repeat": {
+    "image_bytes": 4076,
+    "SAT_timeout_seconds": 120,
+    "retained_word_transfer": "PASS",
+    "registered_pad_reset": "PASS",
+    "registered_pad_induction": "TIMEOUT",
+    "whole_initialized_behavior": "TIMEOUT",
+    "scope": "Separate replay of the same graph. Timing out in one run and finishing the word check in another leaves the recorded individual results intact."
+  },
+  "representative_initialized_graphs": [
+    "hold",
+    "hold6",
+    "meter",
+    "parallel",
+    "pulse",
+    "pwm",
+    "serial",
+    "tally",
+    "vote"
+  ]
+}

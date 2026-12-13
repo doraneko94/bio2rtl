@@ -1,0 +1,606 @@
+** sch_path: serial_pdm_8bit_core.sch
+**.subckt serial_pdm_8bit_core RESET time_ref DATA SHIFT_CLK LATCH RESET_n TICK PDM_OUT_O PDM_OUT_OE VDD VSS
+
+*.ipin RESET
+*.ipin time_ref
+*.ipin DATA
+*.ipin SHIFT_CLK
+*.ipin LATCH
+*.ipin RESET_n
+*.ipin TICK
+*.opin PDM_OUT_O
+*.opin PDM_OUT_OE
+*.ipin VDD
+*.ipin VSS
+xgpio_cell_0 VDD net272 net270 net271 VSS OR2
+xgpio_cell_1 VDD net275 net273 net274 VSS OR2
+xgpio_cell_2 VDD net278 net276 net277 VSS OR2
+xgpio_cell_3 VDD net281 net279 net280 VSS OR2
+xgpio_cell_4 VDD net282 net272 net275 VSS OR2
+xgpio_cell_5 VDD net283 net278 net281 VSS OR2
+xgpio_cell_6 VDD net284 net282 net283 VSS OR2
+xgpio_cell_7 VDD net286 net284 net285 VSS OR2
+xgpio_cell_8 VDD net288 net287 net271 VSS OR2
+xgpio_cell_9 VDD net291 net289 net290 VSS OR2
+xgpio_cell_10 VDD net294 net292 net293 VSS OR2
+xgpio_cell_11 VDD net297 net295 net296 VSS OR2
+xgpio_cell_12 VDD net298 net288 net291 VSS OR2
+xgpio_cell_13 VDD net299 net294 net297 VSS OR2
+xgpio_cell_14 VDD net300 net298 net299 VSS OR2
+xgpio_cell_15 VDD net2 net300 net1 VSS OR2
+xgpio_cell_16 VDD net3 net4 VSS INV_X1
+xgpio_cell_17 VDD net5 net6 VSS INV_X1
+xgpio_cell_18 VDD net286 net7 VSS INV_X1
+xgpio_cell_19 VDD net2 net8 VSS INV_X1
+xgpio_cell_20 VDD net9 net10 VSS INV_X1
+xgpio_cell_21 VDD net11 net5 net3 VSS AND2_X1
+xgpio_cell_22 VDD net13 net6 net12 VSS OR2
+xgpio_cell_23 VDD net12 net5 net4 VSS AND2_X1
+xgpio_cell_24 VDD net15 net14 net8 VSS AND2_X1
+xgpio_cell_25 VDD net18 net16 net17 VSS AND2_X1
+xgpio_cell_26 VDD net16 net19 net20 VSS OR2
+xgpio_cell_27 VDD net20 net21 net9 VSS AND2_X1
+xgpio_cell_28 VDD net19 net21 net10 VSS AND2_X1
+xgpio_cell_29 VDD net21 net13 net11 VSS OR2
+xgpio_cell_30 net22 net23 net11 VDD net24 VSS MUX2
+xgpio_cell_31 net25 net26 net11 VDD net27 VSS MUX2
+xgpio_cell_32 net28 net29 net11 VDD net30 VSS MUX2
+xgpio_cell_33 net31 net32 net11 VDD net33 VSS MUX2
+xgpio_cell_34 net34 net35 net11 VDD net36 VSS MUX2
+xgpio_cell_35 net37 net38 net11 VDD net39 VSS MUX2
+xgpio_cell_36 net40 net41 net11 VDD net42 VSS MUX2
+xgpio_cell_37 net43 net44 net11 VDD net45 VSS MUX2
+xgpio_cell_38 VSS net46 net12 VDD net47 VSS MUX2
+xgpio_cell_39 VSS net48 net12 VDD net22 VSS MUX2
+xgpio_cell_40 VSS net49 net12 VDD net25 VSS MUX2
+xgpio_cell_41 VSS net50 net12 VDD net28 VSS MUX2
+xgpio_cell_42 VSS net51 net12 VDD net31 VSS MUX2
+xgpio_cell_43 VSS net52 net12 VDD net34 VSS MUX2
+xgpio_cell_44 VSS net53 net12 VDD net37 VSS MUX2
+xgpio_cell_45 VSS net54 net12 VDD net40 VSS MUX2
+xgpio_cell_46 VSS net55 net12 VDD net43 VSS MUX2
+xgpio_cell_47 net56 VSS RESET VDD net301 VSS MUX2
+xgpio_cell_48 net57 VSS RESET VDD net302 VSS MUX2
+xgpio_cell_49 net58 VSS RESET VDD net303 VSS MUX2
+xgpio_cell_50 net59 VSS RESET VDD net304 VSS MUX2
+xgpio_cell_51 net60 VSS RESET VDD net305 VSS MUX2
+xgpio_cell_52 net61 VSS RESET VDD net306 VSS MUX2
+xgpio_cell_53 net62 VSS RESET VDD net307 VSS MUX2
+xgpio_cell_54 net63 VSS RESET VDD net308 VSS MUX2
+xgpio_cell_55 net64 VSS RESET VDD net309 VSS MUX2
+xgpio_cell_56 net65 VSS RESET VDD net310 VSS MUX2
+xgpio_cell_57 net66 VSS RESET VDD net311 VSS MUX2
+xgpio_cell_58 net67 VSS RESET VDD net312 VSS MUX2
+xgpio_cell_59 net68 VSS RESET VDD net313 VSS MUX2
+xgpio_cell_60 net69 VSS RESET VDD net314 VSS MUX2
+xgpio_cell_61 net70 VSS RESET VDD net315 VSS MUX2
+xgpio_cell_62 net71 VSS RESET VDD net316 VSS MUX2
+xgpio_cell_63 net72 VSS RESET VDD PDM_OUT_OE VSS MUX2
+xgpio_cell_64 net73 VSS RESET VDD net317 VSS MUX2
+xgpio_cell_65 net74 VSS RESET VDD net318 VSS MUX2
+xgpio_cell_66 net75 VSS RESET VDD net319 VSS MUX2
+xgpio_cell_67 net76 VSS RESET VDD net320 VSS MUX2
+xgpio_cell_68 net77 VSS RESET VDD net321 VSS MUX2
+xgpio_cell_69 net78 VSS RESET VDD net322 VSS MUX2
+xgpio_cell_70 net79 VSS RESET VDD net323 VSS MUX2
+xgpio_cell_71 net80 VSS RESET VDD net324 VSS MUX2
+xgpio_cell_72 net81 VSS RESET VDD net325 VSS MUX2
+xgpio_cell_73 net82 VSS RESET VDD net326 VSS MUX2
+xgpio_cell_74 net83 VSS RESET VDD net327 VSS MUX2
+xgpio_cell_75 net84 VSS RESET VDD net328 VSS MUX2
+xgpio_cell_76 net85 VSS RESET VDD net329 VSS MUX2
+xgpio_cell_77 net86 VSS RESET VDD net330 VSS MUX2
+xgpio_cell_78 net87 VSS RESET VDD net331 VSS MUX2
+xgpio_cell_79 VSS net270 net286 VDD net88 VSS MUX2
+xgpio_cell_80 VSS net89 net286 VDD net90 VSS MUX2
+xgpio_cell_81 VSS net91 net286 VDD net92 VSS MUX2
+xgpio_cell_82 VSS net93 net286 VDD net94 VSS MUX2
+xgpio_cell_83 VSS net95 net286 VDD net96 VSS MUX2
+xgpio_cell_84 VSS net97 net286 VDD net98 VSS MUX2
+xgpio_cell_85 VSS net99 net286 VDD net100 VSS MUX2
+xgpio_cell_86 VSS net101 net286 VDD net102 VSS MUX2
+xgpio_cell_87 VSS net103 net286 VDD net104 VSS MUX2
+xgpio_cell_88 net105 net106 net15 VDD net107 VSS MUX2
+xgpio_cell_89 net108 net109 net15 VDD net110 VSS MUX2
+xgpio_cell_90 net111 net112 net15 VDD net113 VSS MUX2
+xgpio_cell_91 net114 net115 net15 VDD net116 VSS MUX2
+xgpio_cell_92 net117 net118 net15 VDD net119 VSS MUX2
+xgpio_cell_93 net120 net121 net15 VDD net122 VSS MUX2
+xgpio_cell_94 net123 net124 net15 VDD net125 VSS MUX2
+xgpio_cell_95 net126 net127 net15 VDD net128 VSS MUX2
+xgpio_cell_96 net129 net130 net15 VDD net131 VSS MUX2
+xgpio_cell_97 net46 net106 net15 VDD net132 VSS MUX2
+xgpio_cell_98 net48 net24 net15 VDD net133 VSS MUX2
+xgpio_cell_99 net49 net27 net15 VDD net134 VSS MUX2
+xgpio_cell_100 net50 net30 net15 VDD net135 VSS MUX2
+xgpio_cell_101 net51 net33 net15 VDD net136 VSS MUX2
+xgpio_cell_102 net52 net36 net15 VDD net137 VSS MUX2
+xgpio_cell_103 net53 net39 net15 VDD net138 VSS MUX2
+xgpio_cell_104 net54 net42 net15 VDD net139 VSS MUX2
+xgpio_cell_105 net55 net45 net15 VDD net140 VSS MUX2
+xgpio_cell_106 PDM_OUT_O net105 net15 VDD net141 VSS MUX2
+xgpio_cell_107 net142 net143 net15 VDD net144 VSS MUX2
+xgpio_cell_108 net145 net146 net15 VDD net147 VSS MUX2
+xgpio_cell_109 net148 net149 net15 VDD net150 VSS MUX2
+xgpio_cell_110 net151 net152 net15 VDD net153 VSS MUX2
+xgpio_cell_111 net154 net155 net15 VDD net156 VSS MUX2
+xgpio_cell_112 net157 net158 net15 VDD net159 VSS MUX2
+xgpio_cell_113 net160 net161 net15 VDD net162 VSS MUX2
+xgpio_cell_114 net163 net164 net15 VDD net165 VSS MUX2
+xgpio_cell_115 net166 net167 net15 VDD net168 VSS MUX2
+xgpio_cell_116 net169 net170 net15 VDD net171 VSS MUX2
+xgpio_cell_117 net172 net173 net15 VDD net174 VSS MUX2
+xgpio_cell_118 net56 VSS net15 VDD net175 VSS MUX2
+xgpio_cell_119 net57 VSS net15 VDD net176 VSS MUX2
+xgpio_cell_120 net58 VSS net15 VDD net177 VSS MUX2
+xgpio_cell_121 net59 VSS net15 VDD net178 VSS MUX2
+xgpio_cell_122 net60 VSS net15 VDD net179 VSS MUX2
+xgpio_cell_123 net61 VSS net15 VDD net180 VSS MUX2
+xgpio_cell_124 net62 VSS net15 VDD net181 VSS MUX2
+xgpio_cell_125 net63 VSS net15 VDD net182 VSS MUX2
+xgpio_cell_126 net64 VSS net15 VDD net183 VSS MUX2
+xgpio_cell_127 net65 VSS net15 VDD net184 VSS MUX2
+xgpio_cell_128 net66 VSS net15 VDD net185 VSS MUX2
+xgpio_cell_129 net67 VSS net15 VDD net186 VSS MUX2
+xgpio_cell_130 net68 VSS net15 VDD net187 VSS MUX2
+xgpio_cell_131 net69 VSS net15 VDD net188 VSS MUX2
+xgpio_cell_132 net70 VSS net15 VDD net189 VSS MUX2
+xgpio_cell_133 net71 VSS net15 VDD net190 VSS MUX2
+xgpio_cell_134 net72 VDD net15 VDD net191 VSS MUX2
+xgpio_cell_135 net73 VSS net15 VDD net192 VSS MUX2
+xgpio_cell_136 net74 VSS net15 VDD net193 VSS MUX2
+xgpio_cell_137 net75 VSS net15 VDD net194 VSS MUX2
+xgpio_cell_138 net76 VSS net15 VDD net195 VSS MUX2
+xgpio_cell_139 net77 VSS net15 VDD net196 VSS MUX2
+xgpio_cell_140 net78 VSS net15 VDD net197 VSS MUX2
+xgpio_cell_141 net79 VSS net15 VDD net198 VSS MUX2
+xgpio_cell_142 net80 VSS net15 VDD net199 VSS MUX2
+xgpio_cell_143 net81 VSS net15 VDD net200 VSS MUX2
+xgpio_cell_144 net82 VSS net15 VDD net201 VSS MUX2
+xgpio_cell_145 net83 VSS net15 VDD net202 VSS MUX2
+xgpio_cell_146 net84 VSS net15 VDD net203 VSS MUX2
+xgpio_cell_147 net85 VSS net15 VDD net204 VSS MUX2
+xgpio_cell_148 net86 VSS net15 VDD net205 VSS MUX2
+xgpio_cell_149 net87 VSS net15 VDD net206 VSS MUX2
+xgpio_cell_150 net142 net207 net18 VDD net143 VSS MUX2
+xgpio_cell_151 net145 net142 net18 VDD net146 VSS MUX2
+xgpio_cell_152 net148 net145 net18 VDD net149 VSS MUX2
+xgpio_cell_153 net151 net148 net18 VDD net152 VSS MUX2
+xgpio_cell_154 net154 net151 net18 VDD net155 VSS MUX2
+xgpio_cell_155 net157 net154 net18 VDD net158 VSS MUX2
+xgpio_cell_156 net160 net157 net18 VDD net161 VSS MUX2
+xgpio_cell_157 net163 net160 net18 VDD net164 VSS MUX2
+xgpio_cell_158 net108 net142 net20 VDD net109 VSS MUX2
+xgpio_cell_159 net111 net145 net20 VDD net112 VSS MUX2
+xgpio_cell_160 net114 net148 net20 VDD net115 VSS MUX2
+xgpio_cell_161 net117 net151 net20 VDD net118 VSS MUX2
+xgpio_cell_162 net120 net154 net20 VDD net121 VSS MUX2
+xgpio_cell_163 net123 net157 net20 VDD net124 VSS MUX2
+xgpio_cell_164 net126 net160 net20 VDD net127 VSS MUX2
+xgpio_cell_165 net129 net163 net20 VDD net130 VSS MUX2
+xgpio_cell_166 net47 net208 net11 VDD net106 VSS MUX2
+xgpio_cell_167 VDD net332 DATA net209 RESET VSS time_ref DFFR
+xgpio_cell_168 VDD net333 SHIFT_CLK net210 RESET VSS time_ref DFFR
+xgpio_cell_169 VDD net334 LATCH net211 RESET VSS time_ref DFFR
+xgpio_cell_170 VDD net335 RESET_n net212 RESET VSS time_ref DFFR
+xgpio_cell_171 VDD net336 TICK net213 RESET VSS time_ref DFFR
+xgpio_cell_172 VDD net337 net209 net207 RESET VSS time_ref DFFR
+xgpio_cell_173 VDD net338 net210 net167 RESET VSS time_ref DFFR
+xgpio_cell_174 VDD net339 net211 net170 RESET VSS time_ref DFFR
+xgpio_cell_175 VDD net340 net212 net5 RESET VSS time_ref DFFR
+xgpio_cell_176 VDD net341 net213 net173 RESET VSS time_ref DFFR
+xgpio_cell_177 VDD net342 net88 net287 RESET VSS time_ref DFFR
+xgpio_cell_178 VDD net343 net90 net214 RESET VSS time_ref DFFR
+xgpio_cell_179 VDD net344 net92 net289 RESET VSS time_ref DFFR
+xgpio_cell_180 VDD net345 net94 net290 RESET VSS time_ref DFFR
+xgpio_cell_181 VDD net346 net96 net292 RESET VSS time_ref DFFR
+xgpio_cell_182 VDD net347 net98 net293 RESET VSS time_ref DFFR
+xgpio_cell_183 VDD net348 net100 net295 RESET VSS time_ref DFFR
+xgpio_cell_184 VDD net349 net102 net296 RESET VSS time_ref DFFR
+xgpio_cell_185 VDD net350 net104 net1 RESET VSS time_ref DFFR
+xgpio_cell_186 VDD net351 net141 PDM_OUT_O RESET VSS time_ref DFFR
+xgpio_cell_187 VDD net352 net168 net166 RESET VSS time_ref DFFR
+xgpio_cell_188 VDD net353 net171 net169 RESET VSS time_ref DFFR
+xgpio_cell_189 VDD net354 net174 net172 RESET VSS time_ref DFFR
+xgpio_cell_190 VDD net355 net144 net142 RESET VSS time_ref DFFR
+xgpio_cell_191 VDD net356 net147 net145 RESET VSS time_ref DFFR
+xgpio_cell_192 VDD net357 net150 net148 RESET VSS time_ref DFFR
+xgpio_cell_193 VDD net358 net153 net151 RESET VSS time_ref DFFR
+xgpio_cell_194 VDD net359 net156 net154 RESET VSS time_ref DFFR
+xgpio_cell_195 VDD net360 net159 net157 RESET VSS time_ref DFFR
+xgpio_cell_196 VDD net361 net162 net160 RESET VSS time_ref DFFR
+xgpio_cell_197 VDD net362 net165 net163 RESET VSS time_ref DFFR
+xgpio_cell_198 VDD net363 net110 net108 RESET VSS time_ref DFFR
+xgpio_cell_199 VDD net364 net113 net111 RESET VSS time_ref DFFR
+xgpio_cell_200 VDD net365 net116 net114 RESET VSS time_ref DFFR
+xgpio_cell_201 VDD net366 net119 net117 RESET VSS time_ref DFFR
+xgpio_cell_202 VDD net367 net122 net120 RESET VSS time_ref DFFR
+xgpio_cell_203 VDD net368 net125 net123 RESET VSS time_ref DFFR
+xgpio_cell_204 VDD net369 net128 net126 RESET VSS time_ref DFFR
+xgpio_cell_205 VDD net370 net131 net129 RESET VSS time_ref DFFR
+xgpio_cell_206 VDD net371 net133 net48 RESET VSS time_ref DFFR
+xgpio_cell_207 VDD net372 net134 net49 RESET VSS time_ref DFFR
+xgpio_cell_208 VDD net373 net135 net50 RESET VSS time_ref DFFR
+xgpio_cell_209 VDD net374 net136 net51 RESET VSS time_ref DFFR
+xgpio_cell_210 VDD net375 net137 net52 RESET VSS time_ref DFFR
+xgpio_cell_211 VDD net376 net138 net53 RESET VSS time_ref DFFR
+xgpio_cell_212 VDD net377 net139 net54 RESET VSS time_ref DFFR
+xgpio_cell_213 VDD net378 net140 net55 RESET VSS time_ref DFFR
+xgpio_cell_214 VDD net379 net132 net46 RESET VSS time_ref DFFR
+xgpio_cell_215 VDD net380 net107 net105 RESET VSS time_ref DFFR
+xgpio_cell_216 VDD net381 net175 net56 RESET VSS time_ref DFFR
+xgpio_cell_217 VDD net382 net176 net57 RESET VSS time_ref DFFR
+xgpio_cell_218 VDD net383 net177 net58 RESET VSS time_ref DFFR
+xgpio_cell_219 VDD net384 net178 net59 RESET VSS time_ref DFFR
+xgpio_cell_220 VDD net385 net179 net60 RESET VSS time_ref DFFR
+xgpio_cell_221 VDD net386 net180 net61 RESET VSS time_ref DFFR
+xgpio_cell_222 VDD net387 net181 net62 RESET VSS time_ref DFFR
+xgpio_cell_223 VDD net388 net182 net63 RESET VSS time_ref DFFR
+xgpio_cell_224 VDD net389 net183 net64 RESET VSS time_ref DFFR
+xgpio_cell_225 VDD net390 net184 net65 RESET VSS time_ref DFFR
+xgpio_cell_226 VDD net391 net185 net66 RESET VSS time_ref DFFR
+xgpio_cell_227 VDD net392 net186 net67 RESET VSS time_ref DFFR
+xgpio_cell_228 VDD net393 net187 net68 RESET VSS time_ref DFFR
+xgpio_cell_229 VDD net394 net188 net69 RESET VSS time_ref DFFR
+xgpio_cell_230 VDD net395 net189 net70 RESET VSS time_ref DFFR
+xgpio_cell_231 VDD net396 net190 net71 RESET VSS time_ref DFFR
+xgpio_cell_232 VDD net397 net191 net72 RESET VSS time_ref DFFR
+xgpio_cell_233 VDD net398 net192 net73 RESET VSS time_ref DFFR
+xgpio_cell_234 VDD net399 net193 net74 RESET VSS time_ref DFFR
+xgpio_cell_235 VDD net400 net194 net75 RESET VSS time_ref DFFR
+xgpio_cell_236 VDD net401 net195 net76 RESET VSS time_ref DFFR
+xgpio_cell_237 VDD net402 net196 net77 RESET VSS time_ref DFFR
+xgpio_cell_238 VDD net403 net197 net78 RESET VSS time_ref DFFR
+xgpio_cell_239 VDD net404 net198 net79 RESET VSS time_ref DFFR
+xgpio_cell_240 VDD net405 net199 net80 RESET VSS time_ref DFFR
+xgpio_cell_241 VDD net406 net200 net81 RESET VSS time_ref DFFR
+xgpio_cell_242 VDD net407 net201 net82 RESET VSS time_ref DFFR
+xgpio_cell_243 VDD net408 net202 net83 RESET VSS time_ref DFFR
+xgpio_cell_244 VDD net409 net203 net84 RESET VSS time_ref DFFR
+xgpio_cell_245 VDD net410 net204 net85 RESET VSS time_ref DFFR
+xgpio_cell_246 VDD net411 net205 net86 RESET VSS time_ref DFFR
+xgpio_cell_247 VDD net412 net206 net87 RESET VSS time_ref DFFR
+xgpio_cell_248 VDD net413 net215 net14 RESET VSS time_ref DFFR
+xgpio_cell_249 VDD net17 net216 net167 VSS AND2_X1
+xgpio_cell_250 VDD net9 net217 net170 VSS AND2_X1
+xgpio_cell_251 VDD net3 net218 net173 VSS AND2_X1
+xgpio_cell_252 VDD net216 net166 VDD VSS XOR2
+xgpio_cell_253 VDD net217 net169 VDD VSS XOR2
+xgpio_cell_254 VDD net218 net172 VDD VSS XOR2
+xgpio_cell_255 VDD net219 net48 net108 VSS AND2_X1
+xgpio_cell_256 VDD net220 net49 net111 VSS AND2_X1
+xgpio_cell_257 VDD net221 net50 net114 VSS AND2_X1
+xgpio_cell_258 VDD net222 net51 net117 VSS AND2_X1
+xgpio_cell_259 VDD net223 net52 net120 VSS AND2_X1
+xgpio_cell_260 VDD net224 net53 net123 VSS AND2_X1
+xgpio_cell_261 VDD net225 net54 net126 VSS AND2_X1
+xgpio_cell_262 VDD net226 net55 net129 VSS AND2_X1
+xgpio_cell_263 VDD net26 net227 net219 VSS XOR2
+xgpio_cell_264 VDD net29 net228 net229 VSS XOR2
+xgpio_cell_265 VDD net32 net230 net231 VSS XOR2
+xgpio_cell_266 VDD net35 net232 net233 VSS XOR2
+xgpio_cell_267 VDD net38 net234 net235 VSS XOR2
+xgpio_cell_268 VDD net41 net236 net237 VSS XOR2
+xgpio_cell_269 VDD net44 net238 net239 VSS XOR2
+xgpio_cell_270 VDD net23 net48 net108 VSS XOR2
+xgpio_cell_271 VDD net227 net49 net111 VSS XOR2
+xgpio_cell_272 VDD net228 net50 net114 VSS XOR2
+xgpio_cell_273 VDD net230 net51 net117 VSS XOR2
+xgpio_cell_274 VDD net232 net52 net120 VSS XOR2
+xgpio_cell_275 VDD net234 net53 net123 VSS XOR2
+xgpio_cell_276 VDD net236 net54 net126 VSS XOR2
+xgpio_cell_277 VDD net238 net55 net129 VSS XOR2
+xgpio_cell_278 VDD net89 net214 net287 VSS XOR2
+xgpio_cell_279 VDD net91 net289 net240 VSS XOR2
+xgpio_cell_280 VDD net93 net290 net241 VSS XOR2
+xgpio_cell_281 VDD net95 net292 net242 VSS XOR2
+xgpio_cell_282 VDD net97 net293 net243 VSS XOR2
+xgpio_cell_283 VDD net99 net295 net244 VSS XOR2
+xgpio_cell_284 VDD net101 net296 net245 VSS XOR2
+xgpio_cell_285 VDD net103 net1 net246 VSS XOR2
+xgpio_cell_286 VDD net270 VDD net287 VSS XOR2
+xgpio_cell_287 VDD net247 net227 net219 VSS AND2_X1
+xgpio_cell_288 VDD net248 net230 net221 VSS AND2_X1
+xgpio_cell_289 VDD net249 net234 net223 VSS AND2_X1
+xgpio_cell_290 VDD net250 net238 net225 VSS AND2_X1
+xgpio_cell_291 VDD net252 net251 net229 VSS AND2_X1
+xgpio_cell_292 VDD net255 net253 net254 VSS AND2_X1
+xgpio_cell_293 VDD net257 net256 net233 VSS AND2_X1
+xgpio_cell_294 VDD net251 net230 net228 VSS AND2_X1
+xgpio_cell_295 VDD net258 net234 net232 VSS AND2_X1
+xgpio_cell_296 VDD net253 net238 net236 VSS AND2_X1
+xgpio_cell_297 VDD net256 net253 net258 VSS AND2_X1
+xgpio_cell_298 VDD net259 net258 net233 VSS AND2_X1
+xgpio_cell_299 VDD net260 net228 net229 VSS AND2_X1
+xgpio_cell_300 VDD net261 net232 net233 VSS AND2_X1
+xgpio_cell_301 VDD net262 net236 net237 VSS AND2_X1
+xgpio_cell_302 VDD net229 net220 net247 VSS OR2
+xgpio_cell_303 VDD net263 net222 net248 VSS OR2
+xgpio_cell_304 VDD net254 net224 net249 VSS OR2
+xgpio_cell_305 VDD net264 net226 net250 VSS OR2
+xgpio_cell_306 VDD net233 net263 net252 VSS OR2
+xgpio_cell_307 VDD net265 net264 net255 VSS OR2
+xgpio_cell_308 VDD net208 net265 net257 VSS OR2
+xgpio_cell_309 VDD net237 net254 net259 VSS OR2
+xgpio_cell_310 VDD net231 net221 net260 VSS OR2
+xgpio_cell_311 VDD net235 net223 net261 VSS OR2
+xgpio_cell_312 VDD net239 net225 net262 VSS OR2
+xgpio_cell_313 VDD net240 net214 net287 VSS AND2_X1
+xgpio_cell_314 VDD net242 net266 net240 VSS AND2_X1
+xgpio_cell_315 VDD net246 net267 net242 VSS AND2_X1
+xgpio_cell_316 VDD net266 net290 net289 VSS AND2_X1
+xgpio_cell_317 VDD net268 net293 net292 VSS AND2_X1
+xgpio_cell_318 VDD net269 net296 net295 VSS AND2_X1
+xgpio_cell_319 VDD net267 net269 net268 VSS AND2_X1
+xgpio_cell_320 VDD net244 net268 net242 VSS AND2_X1
+xgpio_cell_321 VDD net241 net289 net240 VSS AND2_X1
+xgpio_cell_322 VDD net243 net292 net242 VSS AND2_X1
+xgpio_cell_323 VDD net245 net295 net244 VSS AND2_X1
+xgpio_cell_324 VDD net273 net289 VDD VSS XOR2
+xgpio_cell_325 VDD net274 net290 VDD VSS XOR2
+xgpio_cell_326 VDD net276 net292 VDD VSS XOR2
+xgpio_cell_327 VDD net277 net293 VDD VSS XOR2
+xgpio_cell_328 VDD net279 net295 VDD VSS XOR2
+xgpio_cell_329 VDD net280 net296 VDD VSS XOR2
+xgpio_cell_330 VDD net285 net1 VDD VSS XOR2
+xgpio_cell_331 VDD net271 net214 VDD VSS XOR2
+xgpio_cell_332 VDD net215 net14 net7 VSS OR2
+* noconn #net301
+* noconn #net302
+* noconn #net303
+* noconn #net304
+* noconn #net305
+* noconn #net306
+* noconn #net307
+* noconn #net308
+* noconn #net309
+* noconn #net310
+* noconn #net311
+* noconn #net312
+* noconn #net313
+* noconn #net314
+* noconn #net315
+* noconn #net316
+* noconn #net317
+* noconn #net318
+* noconn #net319
+* noconn #net320
+* noconn #net321
+* noconn #net322
+* noconn #net323
+* noconn #net324
+* noconn #net325
+* noconn #net326
+* noconn #net327
+* noconn #net328
+* noconn #net329
+* noconn #net330
+* noconn #net331
+* noconn #net332
+* noconn #net333
+* noconn #net334
+* noconn #net335
+* noconn #net336
+* noconn #net337
+* noconn #net338
+* noconn #net339
+* noconn #net340
+* noconn #net341
+* noconn #net342
+* noconn #net343
+* noconn #net344
+* noconn #net345
+* noconn #net346
+* noconn #net347
+* noconn #net348
+* noconn #net349
+* noconn #net350
+* noconn #net351
+* noconn #net352
+* noconn #net353
+* noconn #net354
+* noconn #net355
+* noconn #net356
+* noconn #net357
+* noconn #net358
+* noconn #net359
+* noconn #net360
+* noconn #net361
+* noconn #net362
+* noconn #net363
+* noconn #net364
+* noconn #net365
+* noconn #net366
+* noconn #net367
+* noconn #net368
+* noconn #net369
+* noconn #net370
+* noconn #net371
+* noconn #net372
+* noconn #net373
+* noconn #net374
+* noconn #net375
+* noconn #net376
+* noconn #net377
+* noconn #net378
+* noconn #net379
+* noconn #net380
+* noconn #net381
+* noconn #net382
+* noconn #net383
+* noconn #net384
+* noconn #net385
+* noconn #net386
+* noconn #net387
+* noconn #net388
+* noconn #net389
+* noconn #net390
+* noconn #net391
+* noconn #net392
+* noconn #net393
+* noconn #net394
+* noconn #net395
+* noconn #net396
+* noconn #net397
+* noconn #net398
+* noconn #net399
+* noconn #net400
+* noconn #net401
+* noconn #net402
+* noconn #net403
+* noconn #net404
+* noconn #net405
+* noconn #net406
+* noconn #net407
+* noconn #net408
+* noconn #net409
+* noconn #net410
+* noconn #net411
+* noconn #net412
+* noconn #net413
+**.ends
+
+* expanding   symbol:  TR-1um_5_stdcell/OR2.sym # of pins=5
+** sym_path: TR-1um_5_stdcell/OR2.sym
+** sch_path: TR-1um_5_stdcell/OR2.sch
+.subckt OR2 VDD Y A B GND
+*.ipin A
+*.ipin B
+*.opin Y
+*.iopin VDD
+*.iopin GND
+XM7 net2 B VDD VDD PMOS w=10.2u l=1u nrd=0 nrs=0
+XM2 net1 A net2 VDD PMOS w=10.2u l=1u nrd=0 nrs=0
+XM4 Y net1 VDD VDD PMOS w=10.2u l=1u nrd=0 nrs=0
+XM1 net1 B GND GND NMOS w=3.4u l=1u nrd=0 nrs=0
+XM3 net1 A GND GND NMOS w=3.4u l=1u nrd=0 nrs=0
+XM5 Y net1 GND GND NMOS w=3.4u l=1u nrd=0 nrs=0
+.ends
+
+
+* expanding   symbol:  TR-1um_5_stdcell/INV_X1.sym # of pins=4
+** sym_path: TR-1um_5_stdcell/INV_X1.sym
+** sch_path: TR-1um_5_stdcell/INV_X1.sch
+.subckt INV_X1 VDD A Y GND
+*.ipin A
+*.opin Y
+*.iopin GND
+*.iopin VDD
+XM7 Y A VDD VDD PMOS w=10.2u l=1u nrd=0 nrs=0
+XM2 Y A GND GND NMOS w=3.4u l=1u nrd=0 nrs=0
+.ends
+
+
+* expanding   symbol:  TR-1um_5_stdcell/AND2_X1.sym # of pins=5
+** sym_path: TR-1um_5_stdcell/AND2_X1.sym
+** sch_path: TR-1um_5_stdcell/AND2_X1.sch
+.subckt AND2_X1 VDD Y A B GND
+*.opin Y
+*.ipin A
+*.ipin B
+*.iopin VDD
+*.iopin GND
+XM7 net1 B VDD VDD PMOS w=10.2u l=1u nrd=0 nrs=0
+XM1 net1 A VDD VDD PMOS w=10.2u l=1u nrd=0 nrs=0
+XM2 Y net1 VDD VDD PMOS w=10.2u l=1u nrd=0 nrs=0
+XM3 Y net1 GND GND NMOS w=3.4u l=1u nrd=0 nrs=0
+XM4 net1 A net2 GND NMOS w=3.4u l=1u nrd=0 nrs=0
+XM5 net2 B GND GND NMOS w=3.4u l=1u nrd=0 nrs=0
+.ends
+
+
+* expanding   symbol:  TR-1um_5_stdcell/MUX2.sym # of pins=6
+** sym_path: TR-1um_5_stdcell/MUX2.sym
+** sch_path: TR-1um_5_stdcell/MUX2.sch
+.subckt MUX2 A B S VDD Y GND
+*.ipin B
+*.ipin S
+*.opin Y
+*.iopin VDD
+*.iopin GND
+*.ipin A
+XM13 net1 S VDD VDD PMOS w=6.8u l=1u nrd=0 nrs=0
+XM9 net2 B VDD VDD PMOS w=6.8u l=1u nrd=0 nrs=0
+XM8 net4 net1 net2 VDD PMOS w=6.8u l=1u nrd=0 nrs=0
+XM10 Y net4 VDD VDD PMOS w=5.1u l=1u nrd=0 nrs=0 m=2
+XM2 net4 S net3 VDD PMOS w=6.8u l=1u nrd=0 nrs=0
+XM12 net1 S GND GND NMOS w=3.4u l=1u nrd=0 nrs=0
+XM3 net2 B GND GND NMOS w=3.4u l=1u nrd=0 nrs=0
+XM1 Y net4 GND GND NMOS w=3.4u l=1u nrd=0 nrs=0
+XM5 net3 A GND GND NMOS w=3.4u l=1u nrd=0 nrs=0
+XM6 net4 S net2 GND NMOS w=3.4u l=1u nrd=0 nrs=0 m=2
+XM4 net4 net1 net3 GND NMOS w=3.4u l=1u nrd=0 nrs=0 m=2
+XM7 net3 A VDD VDD PMOS w=6.8u l=1u nrd=0 nrs=0
+.ends
+
+
+* expanding   symbol:  TR-1um_5_stdcell/DFFR.sym # of pins=7
+** sym_path: TR-1um_5_stdcell/DFFR.sym
+** sch_path: TR-1um_5_stdcell/DFFR.sch
+.subckt DFFR VDD QB D Q RST GND CK
+*.iopin VDD
+*.iopin GND
+*.ipin CK
+*.ipin D
+*.opin Q
+*.opin QB
+*.ipin RST
+XM2 net2 D VDD VDD PMOS w=10.2u l=1u nrd=0 nrs=0
+XM1 net3 CLK net2 VDD PMOS w=10.2u l=1u nrd=0 nrs=0
+XM11 net5 net8 VDD VDD PMOS w=10.2u l=1u nrd=0 nrs=0
+XM12 net3 CKB net5 VDD PMOS w=10.2u l=1u nrd=0 nrs=0
+XM15 net7 net3 VDD VDD PMOS w=10.2u l=1u nrd=0 nrs=0
+XM16 net8 RST net7 VDD PMOS w=10.2u l=1u nrd=0 nrs=0
+XM18 net9 net8 VDD VDD PMOS w=10.2u l=1u nrd=0 nrs=0
+XM19 net10 CKB net9 VDD PMOS w=10.2u l=1u nrd=0 nrs=0
+XM23 net12 net14 VDD VDD PMOS w=10.2u l=1u nrd=0 nrs=0
+XM24 net10 CLK net12 VDD PMOS w=10.2u l=1u nrd=0 nrs=0
+XM27 net15 net10 VDD VDD PMOS w=10.2u l=1u nrd=0 nrs=0
+XM28 net14 RST net15 VDD PMOS w=10.2u l=1u nrd=0 nrs=0
+XM31 QB net14 VDD VDD PMOS w=10.2u l=1u nrd=0 nrs=0
+XM33 Q QB VDD VDD PMOS w=10.2u l=1u nrd=0 nrs=0
+XM35 QB net14 GND GND NMOS w=3.4u l=1u nrd=0 nrs=0
+XM32 Q QB GND GND NMOS w=3.4u l=1u nrd=0 nrs=0
+XM29 net14 RST GND GND NMOS w=3.4u l=1u nrd=0 nrs=0
+XM30 net14 net10 GND GND NMOS w=3.4u l=1u nrd=0 nrs=0
+XM25 net10 CKB net13 GND NMOS w=3.4u l=1u nrd=0 nrs=0
+XM26 net13 net14 GND GND NMOS w=3.4u l=1u nrd=0 nrs=0
+XM20 net10 CLK net11 GND NMOS w=3.4u l=1u nrd=0 nrs=0
+XM21 net11 net8 GND GND NMOS w=3.4u l=1u nrd=0 nrs=0
+XM17 net8 net3 GND GND NMOS w=3.4u l=1u nrd=0 nrs=0
+XM22 net8 RST GND GND NMOS w=3.4u l=1u nrd=0 nrs=0
+XM13 net3 CLK net6 GND NMOS w=3.4u l=1u nrd=0 nrs=0
+XM14 net6 net8 GND GND NMOS w=3.4u l=1u nrd=0 nrs=0
+XM7 net3 CKB net4 GND NMOS w=3.4u l=1u nrd=0 nrs=0
+XM8 net4 D GND GND NMOS w=3.4u l=1u nrd=0 nrs=0
+XM3 net1 CK VDD VDD PMOS w=10.2u l=1u nrd=0 nrs=0
+XM4 CLK net1 VDD VDD PMOS w=10.2u l=1u nrd=0 nrs=0
+XM5 CKB CLK VDD VDD PMOS w=10.2u l=1u nrd=0 nrs=0
+XM34 net1 CK GND GND NMOS w=3.4u l=1u nrd=0 nrs=0
+XM6 CLK net1 GND GND NMOS w=3.4u l=1u nrd=0 nrs=0
+XM9 CKB CLK GND GND NMOS w=3.4u l=1u nrd=0 nrs=0
+.ends
+
+
+* expanding   symbol:  TR-1um_5_stdcell/XOR2.sym # of pins=5
+** sym_path: TR-1um_5_stdcell/XOR2.sym
+** sch_path: TR-1um_5_stdcell/XOR2.sch
+.subckt XOR2 VDD Y A B GND
+*.iopin VDD
+*.iopin GND
+*.ipin A
+*.ipin B
+*.opin Y
+XM10 net1 A VDD VDD PMOS w=10.2u l=1u nrd=0 nrs=0
+XM1 net2 B net1 VDD PMOS w=10.2u l=1u nrd=0 nrs=0
+XM8 net3 B VDD VDD PMOS w=10.2u l=1u nrd=0 nrs=0
+XM2 net3 A VDD VDD PMOS w=10.2u l=1u nrd=0 nrs=0
+XM9 Y net2 net3 VDD PMOS w=10.2u l=1u nrd=0 nrs=0
+XM3 net2 A GND GND NMOS w=3.4u l=1u nrd=0 nrs=0
+XM4 net2 B GND GND NMOS w=3.4u l=1u nrd=0 nrs=0
+XM5 Y net2 GND GND NMOS w=3.4u l=1u nrd=0 nrs=0
+XM7 net4 B GND GND NMOS w=3.4u l=1u nrd=0 nrs=0
+XM6 Y A net4 GND NMOS w=3.4u l=1u nrd=0 nrs=0
+.ends
+
+.end

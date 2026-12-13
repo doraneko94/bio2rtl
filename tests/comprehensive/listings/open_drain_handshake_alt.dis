@@ -1,0 +1,71 @@
+
+program.elf:     file format elf32-littleriscv
+
+
+Disassembly of section .text:
+
+00000000 <_start>:
+   0:	000107b7          	lui	x15,0x10
+   4:	01078793          	addi	x15,x15,16 # 10010 <__global_pointer$+0xe750>
+   8:	00078d13          	addi	x26,x15,0
+   c:	01000793          	addi	x15,x0,16
+  10:	00078c93          	addi	x25,x15,0
+  14:	000107b7          	lui	x15,0x10
+  18:	00000a93          	addi	x21,x0,0
+  1c:	00078c13          	addi	x24,x15,0 # 10000 <__global_pointer$+0xe740>
+  20:	00100413          	addi	x8,x0,1
+  24:	00000493          	addi	x9,x0,0
+
+00000028 <sample>:
+  28:	00000a13          	addi	x20,x0,0
+  2c:	000a8293          	addi	x5,x21,0
+  30:	0082f613          	andi	x12,x5,8
+  34:	06061663          	bne	x12,x0,a0 <reset>
+  38:	00147613          	andi	x12,x8,1
+  3c:	02061263          	bne	x12,x0,60 <idle>
+  40:	00247613          	andi	x12,x8,2
+  44:	02061e63          	bne	x12,x0,80 <read_bus>
+  48:	00447613          	andi	x12,x8,4
+  4c:	04061263          	bne	x12,x0,90 <ack>
+  50:	0012f613          	andi	x12,x5,1
+  54:	04061e63          	bne	x12,x0,b0 <show>
+  58:	00100413          	addi	x8,x0,1
+  5c:	04000a63          	beq	x0,x0,b0 <show>
+
+00000060 <idle>:
+  60:	0012f613          	andi	x12,x5,1
+  64:	04060663          	beq	x12,x0,b0 <show>
+  68:	00141413          	slli	x8,x8,0x1
+  6c:	0022f613          	andi	x12,x5,2
+  70:	04060063          	beq	x12,x0,b0 <show>
+  74:	01000613          	addi	x12,x0,16
+  78:	00060c13          	addi	x24,x12,0
+  7c:	02000a63          	beq	x0,x0,b0 <show>
+
+00000080 <read_bus>:
+  80:	0042d493          	srli	x9,x5,0x4
+  84:	0014f493          	andi	x9,x9,1
+  88:	00141413          	slli	x8,x8,0x1
+  8c:	02000263          	beq	x0,x0,b0 <show>
+
+00000090 <ack>:
+  90:	0042f613          	andi	x12,x5,4
+  94:	00060e63          	beq	x12,x0,b0 <show>
+  98:	00141413          	slli	x8,x8,0x1
+  9c:	00000663          	beq	x0,x0,a8 <release>
+
+000000a0 <reset>:
+  a0:	00100413          	addi	x8,x0,1
+  a4:	00000493          	addi	x9,x0,0
+
+000000a8 <release>:
+  a8:	01000613          	addi	x12,x0,16
+  ac:	00060c93          	addi	x25,x12,0
+
+000000b0 <show>:
+  b0:	00048613          	addi	x12,x9,0
+
+000000b4 <publish>:
+  b4:	01061613          	slli	x12,x12,0x10
+  b8:	00060a93          	addi	x21,x12,0
+  bc:	f60006e3          	beq	x0,x0,28 <sample>

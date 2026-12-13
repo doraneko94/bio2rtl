@@ -2,9 +2,19 @@
 //! next GPIO read. Merge incoming paths symbolically, including pad effects.
 pub(crate) mod build;
 mod circuit;
+mod cone;
+pub(crate) mod cuts;
+mod cuts_sv;
+mod epochs;
+mod mapped_step;
+pub(crate) mod profile;
+mod schedule;
+pub(crate) use cone::WordKernel;
+pub(crate) mod functions;
 mod protocol;
 mod retirement;
 pub(crate) mod sampled;
+mod wait_phase;
 use super::{Action, Block, Expr, Graph, Operand, Result, evaluate, machine, successors};
 use crate::disassembly::Disassembly;
 use clap::Parser;
@@ -16,7 +26,7 @@ use std::{
     path::PathBuf,
 };
 
-const DATA: usize = 16;
+pub(crate) const DATA: usize = 16;
 const OE: usize = 17;
 const MASK: usize = 18;
 const SAMPLE: u8 = 19;
@@ -49,6 +59,7 @@ struct Program {
     code: BTreeMap<u64, Block>,
     reads: BTreeSet<u64>,
     barriers: BTreeSet<u64>,
+    implicit_waits: BTreeSet<u64>,
     code_end: u32,
 }
 impl Program {
@@ -60,6 +71,7 @@ impl Program {
     }
     fn from_image(dis: &Disassembly, sampled: bool) -> Result<Self> {
         let mut barriers = BTreeSet::new();
+        let mut implicit_waits = BTreeSet::new();
         let image: BTreeMap<_, _> = dis.instructions.iter().map(|i| (i.address, i)).collect();
         let unchanged = crate::timing::reset_event_mask_preserved(dis);
         let mut code = BTreeMap::new();
@@ -80,6 +92,10 @@ impl Program {
             let raw = u32::from_str_radix(&i.raw_bytes, 16).map_err(|e| e.to_string())?;
             if sampled && crate::disassembly::is_quantum_write(raw, i.raw_bytes.len() / 2) {
                 barriers.insert(pc);
+            } else if sampled {
+                if crate::timing::sampled_implicit_wait(i, unchanged)? {
+                    implicit_waits.insert(pc);
+                }
             } else {
                 crate::timing::validate_event_timing(i, unchanged)?;
             }
@@ -123,6 +139,7 @@ impl Program {
             reads,
             code_end,
             barriers,
+            implicit_waits,
             code,
         })
     }
@@ -200,6 +217,7 @@ struct Segment {
     targets: BTreeSet<u64>,
     writes: Vec<(u64, usize, usize, usize)>,
     private_boot_stores: Vec<(u64, u32)>,
+    retirement_cuts: Vec<(u64, usize, usize)>,
 }
 fn write_word(g: &mut Graph, s: &mut State, rd: u32, v: usize) -> Result<bool> {
     let mask = s.words[MASK];
@@ -233,6 +251,28 @@ fn write_word(g: &mut Graph, s: &mut State, rd: u32, v: usize) -> Result<bool> {
 }
 // Use the same state update primitive as the instruction-path extractor in
 // the independent register-file/aggregator RTL refinement check.
+pub(crate) fn constant_gpio_write(bank: &mut [u32; 3], rd: u32, data: u32) -> Result<()> {
+    let mut g = Graph::default();
+    let mut s = State {
+        words: [g.constant(0); WORDS],
+        changes: 0,
+        enable: 1,
+        longest: 0,
+    };
+    for (i, &v) in [MASK, DATA, OE].into_iter().zip(bank.iter()) {
+        s.words[i] = g.constant(v);
+    }
+    let v = g.constant(data);
+    write_word(&mut g, &mut s, rd, v)?;
+    for (out, i) in bank.iter_mut().zip([MASK, DATA, OE]) {
+        let Expr::Constant(v) = g.nodes[s.words[i]] else {
+            return Err("nonconstant GPIO initialization".into());
+        };
+        *out = v;
+    }
+    Ok(())
+}
+
 fn gpio_write_rules() -> Result<String> {
     let mut graph = Graph::default();
     let mut state = State {
@@ -288,8 +328,47 @@ fn segment(p: &Program, start: u64) -> Result<Segment> {
     let mut exits = BTreeMap::<u64, State>::new();
     let mut writes = Vec::new();
     let mut private_boot_stores = Vec::new();
+    let mut retirement_cuts = Vec::new();
+    let mut arithmetic_cuts = Vec::new();
     for pc in p.sorted(start)? {
         let mut s = frames.remove(&pc).ok_or("missing incoming path")?;
+        // A reconverged live word is a possible cut for independently checking
+        // long sequences of guarded instructions. Never assume the match.
+        if p.code.len() >= 256
+            && frames.is_empty()
+            && exits.is_empty()
+            && let Some((r, id)) = s.words[1..16]
+                .iter()
+                .copied()
+                .enumerate()
+                .filter(|(_, id)| matches!(g.nodes[*id], Expr::Select(..)))
+                .max_by_key(|(_, id)| *id)
+            && retirement_cuts
+                .last()
+                .is_none_or(|&(_, _, prev)| id > prev + 6)
+        {
+            retirement_cuts.push((pc, r + 1, id));
+        }
+        // A value at a visited retirement PC is only a correspondence proposal.
+        // The composition checker compares the two uncut values for arbitrary
+        // preceding cuts, including paths where this instruction is bypassed.
+        if p.code.len() >= 64
+            && let Some((r, &node)) = s.words[1..16]
+                .iter()
+                .enumerate()
+                .filter(|(_, n)| {
+                    matches!(
+                        g.nodes[**n],
+                        Expr::Binary("add" | "sub" | "xor" | "shl" | "sar" | "shr", _, _)
+                    )
+                })
+                .max_by_key(|(_, n)| **n)
+            && arithmetic_cuts
+                .last()
+                .is_none_or(|&(_, _, prev)| node > prev + 10)
+        {
+            arithmetic_cuts.push((pc, r + 1, node));
+        }
         let b = &p.code[&pc];
         let action = if p.barriers.contains(&pc) {
             Action::Continue
@@ -374,6 +453,11 @@ fn segment(p: &Program, start: u64) -> Result<Segment> {
         targets,
         writes,
         private_boot_stores,
+        retirement_cuts: if retirement_cuts.len() < 4 && arithmetic_cuts.len() >= 4 {
+            arithmetic_cuts
+        } else {
+            retirement_cuts
+        },
     })
 }
 impl Segment {

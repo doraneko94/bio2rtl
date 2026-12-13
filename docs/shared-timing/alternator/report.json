@@ -1,0 +1,1814 @@
+{
+  "advancing_loop_clocks_upper_bound": 900,
+  "area_um2": 9349266.18,
+  "back_at_wait_by_aclk_after_tick": 903,
+  "cells": 3133,
+  "commit_after_accept": 307,
+  "config_sha256": "56790a57bed3c320a26c48955b2d63e2177909f684177833df76a2e1929b486b",
+  "cpu_proof_sha256": "74c1311b6322ed5b13965cac9c2fdce5ea40ddb8434cfee8531f4c5b0fd6ca81",
+  "deadline": {
+    "advancing_loop_edges_range": [
+      899,
+      900
+    ],
+    "branch_suffixes": [
+      {
+        "advancing_edges": 5,
+        "maximum_edges_from_branch_to_wait": 900,
+        "minimum_edges_from_branch_to_wait": 900,
+        "pc": 24,
+        "successor": 28
+      },
+      {
+        "advancing_edges": 4,
+        "maximum_edges_from_branch_to_wait": 899,
+        "minimum_edges_from_branch_to_wait": 899,
+        "pc": 24,
+        "successor": 28
+      }
+    ],
+    "cpu_back_at_wait_by": 903,
+    "cpu_proof_sha256": "74c1311b6322ed5b13965cac9c2fdce5ea40ddb8434cfee8531f4c5b0fd6ca81",
+    "deadline_met": true,
+    "hardware_minimum_spacing": 308,
+    "period": 16384,
+    "program_sha256": "171a75970e906aa6c701673e31d932234b9e1885b4e9cd971c06c8dec81d3639",
+    "safe_cpu_period": 904,
+    "scope": "Bound from registered-bus successor clocks. Boot entry, snapped pins and mapped logic are separate obligations.",
+    "sufficient_steady_period": 904
+  },
+  "induction": "The snapped input remains fixed through the only subsequent operand read. The releasing CPU edge occurs one ACLK after the tick. The closed instruction path executes exactly once, establishes its next image-derived words and pad bank and reaches the next x20 before the following tick. Parked RAM is closed under either dead-response parity, with no register or pad side effects. The next capture publishes the previous bank. Holding clock and configuration active repeats the relation for arbitrary input and any number of periods.",
+  "initial_relation": {
+    "boot_values": [
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      4294901760,
+      4294901760
+    ],
+    "live": [
+      8,
+      16,
+      17,
+      18
+    ],
+    "phase": "Immediately before a common Quantum capture, the active core is parked on the sole x20 strobe in its proved cutpoint path, its mask/GPR and staged/published pad words agree with the dedicated circuit, and its two synchronized samples agree. The byte-enable registered instruction RAM contains the verified image. Other cores quiet, core enabled, bank selected, reset and test overrides inactive, inversions off, input/output snap both select this core. Reachability from a particular boot needs separate evidence."
+  },
+  "io_schedule": {
+    "between_publications": "DATA and OE hold. At T the old staged bank is published while the next synchronized input is captured. Operand reads use this frozen word.",
+    "capture_rate_hz": {
+      "denominator": 16384,
+      "numerator": 25000000
+    },
+    "data_publication_delay_in_snaps": 1,
+    "input_snap_edge": 0,
+    "input_to_publication_aclk": 16386,
+    "oe_publication_delay_in_snaps": 1,
+    "period_aclk": 16384,
+    "physical_aperture_ps": null,
+    "physical_timing": "UNKNOWN",
+    "pulse_visibility": "A pulse must cover an acquisition edge outside its aperture. Pulses strictly between consecutive acquisition edges can be missed. The ideal phase-independent width is greater than one period, plus actual aperture and clock uncertainty.",
+    "raw_input_edge_relative_to_snap_aclk": -2,
+    "reference_clock_hz": 25000000,
+    "released_core_edge_relative_to_snap_aclk": 1,
+    "reset": "Comparison starts at an aligned initialized boundary. Reset release alone does not establish the official divider phase or boot state.",
+    "route_fmax_hz": null,
+    "scope": "Core 0 input and output snap, two synchronous input stages, equal phase-aligned reference clocks, no inversion or host changes. Conditional on completing exactly one transfer before the next snap."
+  },
+  "levels": {
+    "L1": "PASS",
+    "L2": "PASS",
+    "L3": "PASS",
+    "L4": "UNKNOWN"
+  },
+  "load": "full-bank",
+  "loop_pc_count": 224,
+  "mode": "timing-equivalent",
+  "period": 16384,
+  "physical_sha256": "a440c9b417740245073ff4b585297cff378cd0a8b68465a9f8c38fb4b1b78be1",
+  "physical_timing": "NOT_TESTED",
+  "pin_checker": "decoded transfers and independent pad scheduler",
+  "pin_proof_sha256": "6eef2311d32a54d15542842e8eec75e779b30cc78bcb89890f7e27509bc84a33",
+  "portable_rtl": {
+    "clock": "time_ref",
+    "path": "core.sv",
+    "top": "sampled_loop"
+  },
+  "portable_rtl_sha256": "08d7b72fb8d24ba91924b93d7e6d59e7526e963f028c4568bad22ee8efff84a2",
+  "program_sha256": "171a75970e906aa6c701673e31d932234b9e1885b4e9cd971c06c8dec81d3639",
+  "register_write_strobes": {
+    "edges": [
+      {
+        "destination_register": 5,
+        "max_aclk": 2,
+        "min_aclk": 2,
+        "pc": 28,
+        "successor_pc": 32
+      },
+      {
+        "destination_register": 5,
+        "max_aclk": 6,
+        "min_aclk": 6,
+        "pc": 32,
+        "successor_pc": 36
+      },
+      {
+        "destination_register": 8,
+        "max_aclk": 10,
+        "min_aclk": 10,
+        "pc": 36,
+        "successor_pc": 40
+      },
+      {
+        "destination_register": 10,
+        "max_aclk": 14,
+        "min_aclk": 14,
+        "pc": 40,
+        "successor_pc": 44
+      },
+      {
+        "destination_register": 8,
+        "max_aclk": 18,
+        "min_aclk": 18,
+        "pc": 44,
+        "successor_pc": 48
+      },
+      {
+        "destination_register": 10,
+        "max_aclk": 22,
+        "min_aclk": 22,
+        "pc": 48,
+        "successor_pc": 52
+      },
+      {
+        "destination_register": 8,
+        "max_aclk": 26,
+        "min_aclk": 26,
+        "pc": 52,
+        "successor_pc": 56
+      },
+      {
+        "destination_register": 8,
+        "max_aclk": 30,
+        "min_aclk": 30,
+        "pc": 56,
+        "successor_pc": 60
+      },
+      {
+        "destination_register": 10,
+        "max_aclk": 34,
+        "min_aclk": 34,
+        "pc": 60,
+        "successor_pc": 64
+      },
+      {
+        "destination_register": 8,
+        "max_aclk": 38,
+        "min_aclk": 38,
+        "pc": 64,
+        "successor_pc": 68
+      },
+      {
+        "destination_register": 8,
+        "max_aclk": 42,
+        "min_aclk": 42,
+        "pc": 68,
+        "successor_pc": 72
+      },
+      {
+        "destination_register": 10,
+        "max_aclk": 46,
+        "min_aclk": 46,
+        "pc": 72,
+        "successor_pc": 76
+      },
+      {
+        "destination_register": 8,
+        "max_aclk": 50,
+        "min_aclk": 50,
+        "pc": 76,
+        "successor_pc": 80
+      },
+      {
+        "destination_register": 10,
+        "max_aclk": 54,
+        "min_aclk": 54,
+        "pc": 80,
+        "successor_pc": 84
+      },
+      {
+        "destination_register": 8,
+        "max_aclk": 58,
+        "min_aclk": 58,
+        "pc": 84,
+        "successor_pc": 88
+      },
+      {
+        "destination_register": 8,
+        "max_aclk": 62,
+        "min_aclk": 62,
+        "pc": 88,
+        "successor_pc": 92
+      },
+      {
+        "destination_register": 10,
+        "max_aclk": 66,
+        "min_aclk": 66,
+        "pc": 92,
+        "successor_pc": 96
+      },
+      {
+        "destination_register": 8,
+        "max_aclk": 70,
+        "min_aclk": 70,
+        "pc": 96,
+        "successor_pc": 100
+      },
+      {
+        "destination_register": 8,
+        "max_aclk": 74,
+        "min_aclk": 74,
+        "pc": 100,
+        "successor_pc": 104
+      },
+      {
+        "destination_register": 10,
+        "max_aclk": 78,
+        "min_aclk": 78,
+        "pc": 104,
+        "successor_pc": 108
+      },
+      {
+        "destination_register": 8,
+        "max_aclk": 82,
+        "min_aclk": 82,
+        "pc": 108,
+        "successor_pc": 112
+      },
+      {
+        "destination_register": 10,
+        "max_aclk": 86,
+        "min_aclk": 86,
+        "pc": 112,
+        "successor_pc": 116
+      },
+      {
+        "destination_register": 8,
+        "max_aclk": 90,
+        "min_aclk": 90,
+        "pc": 116,
+        "successor_pc": 120
+      },
+      {
+        "destination_register": 8,
+        "max_aclk": 94,
+        "min_aclk": 94,
+        "pc": 120,
+        "successor_pc": 124
+      },
+      {
+        "destination_register": 10,
+        "max_aclk": 98,
+        "min_aclk": 98,
+        "pc": 124,
+        "successor_pc": 128
+      },
+      {
+        "destination_register": 8,
+        "max_aclk": 102,
+        "min_aclk": 102,
+        "pc": 128,
+        "successor_pc": 132
+      },
+      {
+        "destination_register": 8,
+        "max_aclk": 106,
+        "min_aclk": 106,
+        "pc": 132,
+        "successor_pc": 136
+      },
+      {
+        "destination_register": 10,
+        "max_aclk": 110,
+        "min_aclk": 110,
+        "pc": 136,
+        "successor_pc": 140
+      },
+      {
+        "destination_register": 8,
+        "max_aclk": 114,
+        "min_aclk": 114,
+        "pc": 140,
+        "successor_pc": 144
+      },
+      {
+        "destination_register": 10,
+        "max_aclk": 118,
+        "min_aclk": 118,
+        "pc": 144,
+        "successor_pc": 148
+      },
+      {
+        "destination_register": 8,
+        "max_aclk": 122,
+        "min_aclk": 122,
+        "pc": 148,
+        "successor_pc": 152
+      },
+      {
+        "destination_register": 8,
+        "max_aclk": 126,
+        "min_aclk": 126,
+        "pc": 152,
+        "successor_pc": 156
+      },
+      {
+        "destination_register": 10,
+        "max_aclk": 130,
+        "min_aclk": 130,
+        "pc": 156,
+        "successor_pc": 160
+      },
+      {
+        "destination_register": 8,
+        "max_aclk": 134,
+        "min_aclk": 134,
+        "pc": 160,
+        "successor_pc": 164
+      },
+      {
+        "destination_register": 8,
+        "max_aclk": 138,
+        "min_aclk": 138,
+        "pc": 164,
+        "successor_pc": 168
+      },
+      {
+        "destination_register": 10,
+        "max_aclk": 142,
+        "min_aclk": 142,
+        "pc": 168,
+        "successor_pc": 172
+      },
+      {
+        "destination_register": 8,
+        "max_aclk": 146,
+        "min_aclk": 146,
+        "pc": 172,
+        "successor_pc": 176
+      },
+      {
+        "destination_register": 10,
+        "max_aclk": 150,
+        "min_aclk": 150,
+        "pc": 176,
+        "successor_pc": 180
+      },
+      {
+        "destination_register": 8,
+        "max_aclk": 154,
+        "min_aclk": 154,
+        "pc": 180,
+        "successor_pc": 184
+      },
+      {
+        "destination_register": 8,
+        "max_aclk": 158,
+        "min_aclk": 158,
+        "pc": 184,
+        "successor_pc": 188
+      },
+      {
+        "destination_register": 10,
+        "max_aclk": 162,
+        "min_aclk": 162,
+        "pc": 188,
+        "successor_pc": 192
+      },
+      {
+        "destination_register": 8,
+        "max_aclk": 166,
+        "min_aclk": 166,
+        "pc": 192,
+        "successor_pc": 196
+      },
+      {
+        "destination_register": 8,
+        "max_aclk": 170,
+        "min_aclk": 170,
+        "pc": 196,
+        "successor_pc": 200
+      },
+      {
+        "destination_register": 10,
+        "max_aclk": 174,
+        "min_aclk": 174,
+        "pc": 200,
+        "successor_pc": 204
+      },
+      {
+        "destination_register": 8,
+        "max_aclk": 178,
+        "min_aclk": 178,
+        "pc": 204,
+        "successor_pc": 208
+      },
+      {
+        "destination_register": 10,
+        "max_aclk": 182,
+        "min_aclk": 182,
+        "pc": 208,
+        "successor_pc": 212
+      },
+      {
+        "destination_register": 8,
+        "max_aclk": 186,
+        "min_aclk": 186,
+        "pc": 212,
+        "successor_pc": 216
+      },
+      {
+        "destination_register": 8,
+        "max_aclk": 190,
+        "min_aclk": 190,
+        "pc": 216,
+        "successor_pc": 220
+      },
+      {
+        "destination_register": 10,
+        "max_aclk": 194,
+        "min_aclk": 194,
+        "pc": 220,
+        "successor_pc": 224
+      },
+      {
+        "destination_register": 8,
+        "max_aclk": 198,
+        "min_aclk": 198,
+        "pc": 224,
+        "successor_pc": 228
+      },
+      {
+        "destination_register": 8,
+        "max_aclk": 202,
+        "min_aclk": 202,
+        "pc": 228,
+        "successor_pc": 232
+      },
+      {
+        "destination_register": 10,
+        "max_aclk": 206,
+        "min_aclk": 206,
+        "pc": 232,
+        "successor_pc": 236
+      },
+      {
+        "destination_register": 8,
+        "max_aclk": 210,
+        "min_aclk": 210,
+        "pc": 236,
+        "successor_pc": 240
+      },
+      {
+        "destination_register": 10,
+        "max_aclk": 214,
+        "min_aclk": 214,
+        "pc": 240,
+        "successor_pc": 244
+      },
+      {
+        "destination_register": 8,
+        "max_aclk": 218,
+        "min_aclk": 218,
+        "pc": 244,
+        "successor_pc": 248
+      },
+      {
+        "destination_register": 8,
+        "max_aclk": 222,
+        "min_aclk": 222,
+        "pc": 248,
+        "successor_pc": 252
+      },
+      {
+        "destination_register": 10,
+        "max_aclk": 226,
+        "min_aclk": 226,
+        "pc": 252,
+        "successor_pc": 256
+      },
+      {
+        "destination_register": 8,
+        "max_aclk": 230,
+        "min_aclk": 230,
+        "pc": 256,
+        "successor_pc": 260
+      },
+      {
+        "destination_register": 8,
+        "max_aclk": 234,
+        "min_aclk": 234,
+        "pc": 260,
+        "successor_pc": 264
+      },
+      {
+        "destination_register": 10,
+        "max_aclk": 238,
+        "min_aclk": 238,
+        "pc": 264,
+        "successor_pc": 268
+      },
+      {
+        "destination_register": 8,
+        "max_aclk": 242,
+        "min_aclk": 242,
+        "pc": 268,
+        "successor_pc": 272
+      },
+      {
+        "destination_register": 10,
+        "max_aclk": 246,
+        "min_aclk": 246,
+        "pc": 272,
+        "successor_pc": 276
+      },
+      {
+        "destination_register": 8,
+        "max_aclk": 250,
+        "min_aclk": 250,
+        "pc": 276,
+        "successor_pc": 280
+      },
+      {
+        "destination_register": 8,
+        "max_aclk": 254,
+        "min_aclk": 254,
+        "pc": 280,
+        "successor_pc": 284
+      },
+      {
+        "destination_register": 10,
+        "max_aclk": 258,
+        "min_aclk": 258,
+        "pc": 284,
+        "successor_pc": 288
+      },
+      {
+        "destination_register": 8,
+        "max_aclk": 262,
+        "min_aclk": 262,
+        "pc": 288,
+        "successor_pc": 292
+      },
+      {
+        "destination_register": 8,
+        "max_aclk": 266,
+        "min_aclk": 266,
+        "pc": 292,
+        "successor_pc": 296
+      },
+      {
+        "destination_register": 10,
+        "max_aclk": 270,
+        "min_aclk": 270,
+        "pc": 296,
+        "successor_pc": 300
+      },
+      {
+        "destination_register": 8,
+        "max_aclk": 274,
+        "min_aclk": 274,
+        "pc": 300,
+        "successor_pc": 304
+      },
+      {
+        "destination_register": 10,
+        "max_aclk": 278,
+        "min_aclk": 278,
+        "pc": 304,
+        "successor_pc": 308
+      },
+      {
+        "destination_register": 8,
+        "max_aclk": 282,
+        "min_aclk": 282,
+        "pc": 308,
+        "successor_pc": 312
+      },
+      {
+        "destination_register": 8,
+        "max_aclk": 286,
+        "min_aclk": 286,
+        "pc": 312,
+        "successor_pc": 316
+      },
+      {
+        "destination_register": 10,
+        "max_aclk": 290,
+        "min_aclk": 290,
+        "pc": 316,
+        "successor_pc": 320
+      },
+      {
+        "destination_register": 8,
+        "max_aclk": 294,
+        "min_aclk": 294,
+        "pc": 320,
+        "successor_pc": 324
+      },
+      {
+        "destination_register": 8,
+        "max_aclk": 298,
+        "min_aclk": 298,
+        "pc": 324,
+        "successor_pc": 328
+      },
+      {
+        "destination_register": 10,
+        "max_aclk": 302,
+        "min_aclk": 302,
+        "pc": 328,
+        "successor_pc": 332
+      },
+      {
+        "destination_register": 8,
+        "max_aclk": 306,
+        "min_aclk": 306,
+        "pc": 332,
+        "successor_pc": 336
+      },
+      {
+        "destination_register": 10,
+        "max_aclk": 310,
+        "min_aclk": 310,
+        "pc": 336,
+        "successor_pc": 340
+      },
+      {
+        "destination_register": 8,
+        "max_aclk": 314,
+        "min_aclk": 314,
+        "pc": 340,
+        "successor_pc": 344
+      },
+      {
+        "destination_register": 8,
+        "max_aclk": 318,
+        "min_aclk": 318,
+        "pc": 344,
+        "successor_pc": 348
+      },
+      {
+        "destination_register": 10,
+        "max_aclk": 322,
+        "min_aclk": 322,
+        "pc": 348,
+        "successor_pc": 352
+      },
+      {
+        "destination_register": 8,
+        "max_aclk": 326,
+        "min_aclk": 326,
+        "pc": 352,
+        "successor_pc": 356
+      },
+      {
+        "destination_register": 8,
+        "max_aclk": 330,
+        "min_aclk": 330,
+        "pc": 356,
+        "successor_pc": 360
+      },
+      {
+        "destination_register": 10,
+        "max_aclk": 334,
+        "min_aclk": 334,
+        "pc": 360,
+        "successor_pc": 364
+      },
+      {
+        "destination_register": 8,
+        "max_aclk": 338,
+        "min_aclk": 338,
+        "pc": 364,
+        "successor_pc": 368
+      },
+      {
+        "destination_register": 10,
+        "max_aclk": 342,
+        "min_aclk": 342,
+        "pc": 368,
+        "successor_pc": 372
+      },
+      {
+        "destination_register": 8,
+        "max_aclk": 346,
+        "min_aclk": 346,
+        "pc": 372,
+        "successor_pc": 376
+      },
+      {
+        "destination_register": 8,
+        "max_aclk": 350,
+        "min_aclk": 350,
+        "pc": 376,
+        "successor_pc": 380
+      },
+      {
+        "destination_register": 10,
+        "max_aclk": 354,
+        "min_aclk": 354,
+        "pc": 380,
+        "successor_pc": 384
+      },
+      {
+        "destination_register": 8,
+        "max_aclk": 358,
+        "min_aclk": 358,
+        "pc": 384,
+        "successor_pc": 388
+      },
+      {
+        "destination_register": 8,
+        "max_aclk": 362,
+        "min_aclk": 362,
+        "pc": 388,
+        "successor_pc": 392
+      },
+      {
+        "destination_register": 10,
+        "max_aclk": 366,
+        "min_aclk": 366,
+        "pc": 392,
+        "successor_pc": 396
+      },
+      {
+        "destination_register": 8,
+        "max_aclk": 370,
+        "min_aclk": 370,
+        "pc": 396,
+        "successor_pc": 400
+      },
+      {
+        "destination_register": 10,
+        "max_aclk": 374,
+        "min_aclk": 374,
+        "pc": 400,
+        "successor_pc": 404
+      },
+      {
+        "destination_register": 8,
+        "max_aclk": 378,
+        "min_aclk": 378,
+        "pc": 404,
+        "successor_pc": 408
+      },
+      {
+        "destination_register": 8,
+        "max_aclk": 382,
+        "min_aclk": 382,
+        "pc": 408,
+        "successor_pc": 412
+      },
+      {
+        "destination_register": 10,
+        "max_aclk": 386,
+        "min_aclk": 386,
+        "pc": 412,
+        "successor_pc": 416
+      },
+      {
+        "destination_register": 8,
+        "max_aclk": 390,
+        "min_aclk": 390,
+        "pc": 416,
+        "successor_pc": 420
+      },
+      {
+        "destination_register": 8,
+        "max_aclk": 394,
+        "min_aclk": 394,
+        "pc": 420,
+        "successor_pc": 424
+      },
+      {
+        "destination_register": 10,
+        "max_aclk": 398,
+        "min_aclk": 398,
+        "pc": 424,
+        "successor_pc": 428
+      },
+      {
+        "destination_register": 8,
+        "max_aclk": 402,
+        "min_aclk": 402,
+        "pc": 428,
+        "successor_pc": 432
+      },
+      {
+        "destination_register": 10,
+        "max_aclk": 406,
+        "min_aclk": 406,
+        "pc": 432,
+        "successor_pc": 436
+      },
+      {
+        "destination_register": 8,
+        "max_aclk": 410,
+        "min_aclk": 410,
+        "pc": 436,
+        "successor_pc": 440
+      },
+      {
+        "destination_register": 8,
+        "max_aclk": 414,
+        "min_aclk": 414,
+        "pc": 440,
+        "successor_pc": 444
+      },
+      {
+        "destination_register": 10,
+        "max_aclk": 418,
+        "min_aclk": 418,
+        "pc": 444,
+        "successor_pc": 448
+      },
+      {
+        "destination_register": 8,
+        "max_aclk": 422,
+        "min_aclk": 422,
+        "pc": 448,
+        "successor_pc": 452
+      },
+      {
+        "destination_register": 8,
+        "max_aclk": 426,
+        "min_aclk": 426,
+        "pc": 452,
+        "successor_pc": 456
+      },
+      {
+        "destination_register": 10,
+        "max_aclk": 430,
+        "min_aclk": 430,
+        "pc": 456,
+        "successor_pc": 460
+      },
+      {
+        "destination_register": 8,
+        "max_aclk": 434,
+        "min_aclk": 434,
+        "pc": 460,
+        "successor_pc": 464
+      },
+      {
+        "destination_register": 10,
+        "max_aclk": 438,
+        "min_aclk": 438,
+        "pc": 464,
+        "successor_pc": 468
+      },
+      {
+        "destination_register": 8,
+        "max_aclk": 442,
+        "min_aclk": 442,
+        "pc": 468,
+        "successor_pc": 472
+      },
+      {
+        "destination_register": 8,
+        "max_aclk": 446,
+        "min_aclk": 446,
+        "pc": 472,
+        "successor_pc": 476
+      },
+      {
+        "destination_register": 10,
+        "max_aclk": 450,
+        "min_aclk": 450,
+        "pc": 476,
+        "successor_pc": 480
+      },
+      {
+        "destination_register": 8,
+        "max_aclk": 454,
+        "min_aclk": 454,
+        "pc": 480,
+        "successor_pc": 484
+      },
+      {
+        "destination_register": 8,
+        "max_aclk": 458,
+        "min_aclk": 458,
+        "pc": 484,
+        "successor_pc": 488
+      },
+      {
+        "destination_register": 10,
+        "max_aclk": 462,
+        "min_aclk": 462,
+        "pc": 488,
+        "successor_pc": 492
+      },
+      {
+        "destination_register": 8,
+        "max_aclk": 466,
+        "min_aclk": 466,
+        "pc": 492,
+        "successor_pc": 496
+      },
+      {
+        "destination_register": 10,
+        "max_aclk": 470,
+        "min_aclk": 470,
+        "pc": 496,
+        "successor_pc": 500
+      },
+      {
+        "destination_register": 8,
+        "max_aclk": 474,
+        "min_aclk": 474,
+        "pc": 500,
+        "successor_pc": 504
+      },
+      {
+        "destination_register": 8,
+        "max_aclk": 478,
+        "min_aclk": 478,
+        "pc": 504,
+        "successor_pc": 508
+      },
+      {
+        "destination_register": 10,
+        "max_aclk": 482,
+        "min_aclk": 482,
+        "pc": 508,
+        "successor_pc": 512
+      },
+      {
+        "destination_register": 8,
+        "max_aclk": 486,
+        "min_aclk": 486,
+        "pc": 512,
+        "successor_pc": 516
+      },
+      {
+        "destination_register": 8,
+        "max_aclk": 490,
+        "min_aclk": 490,
+        "pc": 516,
+        "successor_pc": 520
+      },
+      {
+        "destination_register": 10,
+        "max_aclk": 494,
+        "min_aclk": 494,
+        "pc": 520,
+        "successor_pc": 524
+      },
+      {
+        "destination_register": 8,
+        "max_aclk": 498,
+        "min_aclk": 498,
+        "pc": 524,
+        "successor_pc": 528
+      },
+      {
+        "destination_register": 10,
+        "max_aclk": 502,
+        "min_aclk": 502,
+        "pc": 528,
+        "successor_pc": 532
+      },
+      {
+        "destination_register": 8,
+        "max_aclk": 506,
+        "min_aclk": 506,
+        "pc": 532,
+        "successor_pc": 536
+      },
+      {
+        "destination_register": 8,
+        "max_aclk": 510,
+        "min_aclk": 510,
+        "pc": 536,
+        "successor_pc": 540
+      },
+      {
+        "destination_register": 10,
+        "max_aclk": 514,
+        "min_aclk": 514,
+        "pc": 540,
+        "successor_pc": 544
+      },
+      {
+        "destination_register": 8,
+        "max_aclk": 518,
+        "min_aclk": 518,
+        "pc": 544,
+        "successor_pc": 548
+      },
+      {
+        "destination_register": 8,
+        "max_aclk": 522,
+        "min_aclk": 522,
+        "pc": 548,
+        "successor_pc": 552
+      },
+      {
+        "destination_register": 10,
+        "max_aclk": 526,
+        "min_aclk": 526,
+        "pc": 552,
+        "successor_pc": 556
+      },
+      {
+        "destination_register": 8,
+        "max_aclk": 530,
+        "min_aclk": 530,
+        "pc": 556,
+        "successor_pc": 560
+      },
+      {
+        "destination_register": 10,
+        "max_aclk": 534,
+        "min_aclk": 534,
+        "pc": 560,
+        "successor_pc": 564
+      },
+      {
+        "destination_register": 8,
+        "max_aclk": 538,
+        "min_aclk": 538,
+        "pc": 564,
+        "successor_pc": 568
+      },
+      {
+        "destination_register": 8,
+        "max_aclk": 542,
+        "min_aclk": 542,
+        "pc": 568,
+        "successor_pc": 572
+      },
+      {
+        "destination_register": 10,
+        "max_aclk": 546,
+        "min_aclk": 546,
+        "pc": 572,
+        "successor_pc": 576
+      },
+      {
+        "destination_register": 8,
+        "max_aclk": 550,
+        "min_aclk": 550,
+        "pc": 576,
+        "successor_pc": 580
+      },
+      {
+        "destination_register": 8,
+        "max_aclk": 554,
+        "min_aclk": 554,
+        "pc": 580,
+        "successor_pc": 584
+      },
+      {
+        "destination_register": 10,
+        "max_aclk": 558,
+        "min_aclk": 558,
+        "pc": 584,
+        "successor_pc": 588
+      },
+      {
+        "destination_register": 8,
+        "max_aclk": 562,
+        "min_aclk": 562,
+        "pc": 588,
+        "successor_pc": 592
+      },
+      {
+        "destination_register": 10,
+        "max_aclk": 566,
+        "min_aclk": 566,
+        "pc": 592,
+        "successor_pc": 596
+      },
+      {
+        "destination_register": 8,
+        "max_aclk": 570,
+        "min_aclk": 570,
+        "pc": 596,
+        "successor_pc": 600
+      },
+      {
+        "destination_register": 8,
+        "max_aclk": 574,
+        "min_aclk": 574,
+        "pc": 600,
+        "successor_pc": 604
+      },
+      {
+        "destination_register": 10,
+        "max_aclk": 578,
+        "min_aclk": 578,
+        "pc": 604,
+        "successor_pc": 608
+      },
+      {
+        "destination_register": 8,
+        "max_aclk": 582,
+        "min_aclk": 582,
+        "pc": 608,
+        "successor_pc": 612
+      },
+      {
+        "destination_register": 8,
+        "max_aclk": 586,
+        "min_aclk": 586,
+        "pc": 612,
+        "successor_pc": 616
+      },
+      {
+        "destination_register": 10,
+        "max_aclk": 590,
+        "min_aclk": 590,
+        "pc": 616,
+        "successor_pc": 620
+      },
+      {
+        "destination_register": 8,
+        "max_aclk": 594,
+        "min_aclk": 594,
+        "pc": 620,
+        "successor_pc": 624
+      },
+      {
+        "destination_register": 10,
+        "max_aclk": 598,
+        "min_aclk": 598,
+        "pc": 624,
+        "successor_pc": 628
+      },
+      {
+        "destination_register": 8,
+        "max_aclk": 602,
+        "min_aclk": 602,
+        "pc": 628,
+        "successor_pc": 632
+      },
+      {
+        "destination_register": 8,
+        "max_aclk": 606,
+        "min_aclk": 606,
+        "pc": 632,
+        "successor_pc": 636
+      },
+      {
+        "destination_register": 10,
+        "max_aclk": 610,
+        "min_aclk": 610,
+        "pc": 636,
+        "successor_pc": 640
+      },
+      {
+        "destination_register": 8,
+        "max_aclk": 614,
+        "min_aclk": 614,
+        "pc": 640,
+        "successor_pc": 644
+      },
+      {
+        "destination_register": 8,
+        "max_aclk": 618,
+        "min_aclk": 618,
+        "pc": 644,
+        "successor_pc": 648
+      },
+      {
+        "destination_register": 10,
+        "max_aclk": 622,
+        "min_aclk": 622,
+        "pc": 648,
+        "successor_pc": 652
+      },
+      {
+        "destination_register": 8,
+        "max_aclk": 626,
+        "min_aclk": 626,
+        "pc": 652,
+        "successor_pc": 656
+      },
+      {
+        "destination_register": 10,
+        "max_aclk": 630,
+        "min_aclk": 630,
+        "pc": 656,
+        "successor_pc": 660
+      },
+      {
+        "destination_register": 8,
+        "max_aclk": 634,
+        "min_aclk": 634,
+        "pc": 660,
+        "successor_pc": 664
+      },
+      {
+        "destination_register": 8,
+        "max_aclk": 638,
+        "min_aclk": 638,
+        "pc": 664,
+        "successor_pc": 668
+      },
+      {
+        "destination_register": 10,
+        "max_aclk": 642,
+        "min_aclk": 642,
+        "pc": 668,
+        "successor_pc": 672
+      },
+      {
+        "destination_register": 8,
+        "max_aclk": 646,
+        "min_aclk": 646,
+        "pc": 672,
+        "successor_pc": 676
+      },
+      {
+        "destination_register": 8,
+        "max_aclk": 650,
+        "min_aclk": 650,
+        "pc": 676,
+        "successor_pc": 680
+      },
+      {
+        "destination_register": 10,
+        "max_aclk": 654,
+        "min_aclk": 654,
+        "pc": 680,
+        "successor_pc": 684
+      },
+      {
+        "destination_register": 8,
+        "max_aclk": 658,
+        "min_aclk": 658,
+        "pc": 684,
+        "successor_pc": 688
+      },
+      {
+        "destination_register": 10,
+        "max_aclk": 662,
+        "min_aclk": 662,
+        "pc": 688,
+        "successor_pc": 692
+      },
+      {
+        "destination_register": 8,
+        "max_aclk": 666,
+        "min_aclk": 666,
+        "pc": 692,
+        "successor_pc": 696
+      },
+      {
+        "destination_register": 8,
+        "max_aclk": 670,
+        "min_aclk": 670,
+        "pc": 696,
+        "successor_pc": 700
+      },
+      {
+        "destination_register": 10,
+        "max_aclk": 674,
+        "min_aclk": 674,
+        "pc": 700,
+        "successor_pc": 704
+      },
+      {
+        "destination_register": 8,
+        "max_aclk": 678,
+        "min_aclk": 678,
+        "pc": 704,
+        "successor_pc": 708
+      },
+      {
+        "destination_register": 8,
+        "max_aclk": 682,
+        "min_aclk": 682,
+        "pc": 708,
+        "successor_pc": 712
+      },
+      {
+        "destination_register": 10,
+        "max_aclk": 686,
+        "min_aclk": 686,
+        "pc": 712,
+        "successor_pc": 716
+      },
+      {
+        "destination_register": 8,
+        "max_aclk": 690,
+        "min_aclk": 690,
+        "pc": 716,
+        "successor_pc": 720
+      },
+      {
+        "destination_register": 10,
+        "max_aclk": 694,
+        "min_aclk": 694,
+        "pc": 720,
+        "successor_pc": 724
+      },
+      {
+        "destination_register": 8,
+        "max_aclk": 698,
+        "min_aclk": 698,
+        "pc": 724,
+        "successor_pc": 728
+      },
+      {
+        "destination_register": 8,
+        "max_aclk": 702,
+        "min_aclk": 702,
+        "pc": 728,
+        "successor_pc": 732
+      },
+      {
+        "destination_register": 10,
+        "max_aclk": 706,
+        "min_aclk": 706,
+        "pc": 732,
+        "successor_pc": 736
+      },
+      {
+        "destination_register": 8,
+        "max_aclk": 710,
+        "min_aclk": 710,
+        "pc": 736,
+        "successor_pc": 740
+      },
+      {
+        "destination_register": 8,
+        "max_aclk": 714,
+        "min_aclk": 714,
+        "pc": 740,
+        "successor_pc": 744
+      },
+      {
+        "destination_register": 10,
+        "max_aclk": 718,
+        "min_aclk": 718,
+        "pc": 744,
+        "successor_pc": 748
+      },
+      {
+        "destination_register": 8,
+        "max_aclk": 722,
+        "min_aclk": 722,
+        "pc": 748,
+        "successor_pc": 752
+      },
+      {
+        "destination_register": 10,
+        "max_aclk": 726,
+        "min_aclk": 726,
+        "pc": 752,
+        "successor_pc": 756
+      },
+      {
+        "destination_register": 8,
+        "max_aclk": 730,
+        "min_aclk": 730,
+        "pc": 756,
+        "successor_pc": 760
+      },
+      {
+        "destination_register": 8,
+        "max_aclk": 734,
+        "min_aclk": 734,
+        "pc": 760,
+        "successor_pc": 764
+      },
+      {
+        "destination_register": 10,
+        "max_aclk": 738,
+        "min_aclk": 738,
+        "pc": 764,
+        "successor_pc": 768
+      },
+      {
+        "destination_register": 8,
+        "max_aclk": 742,
+        "min_aclk": 742,
+        "pc": 768,
+        "successor_pc": 772
+      },
+      {
+        "destination_register": 8,
+        "max_aclk": 746,
+        "min_aclk": 746,
+        "pc": 772,
+        "successor_pc": 776
+      },
+      {
+        "destination_register": 10,
+        "max_aclk": 750,
+        "min_aclk": 750,
+        "pc": 776,
+        "successor_pc": 780
+      },
+      {
+        "destination_register": 8,
+        "max_aclk": 754,
+        "min_aclk": 754,
+        "pc": 780,
+        "successor_pc": 784
+      },
+      {
+        "destination_register": 10,
+        "max_aclk": 758,
+        "min_aclk": 758,
+        "pc": 784,
+        "successor_pc": 788
+      },
+      {
+        "destination_register": 8,
+        "max_aclk": 762,
+        "min_aclk": 762,
+        "pc": 788,
+        "successor_pc": 792
+      },
+      {
+        "destination_register": 8,
+        "max_aclk": 766,
+        "min_aclk": 766,
+        "pc": 792,
+        "successor_pc": 796
+      },
+      {
+        "destination_register": 10,
+        "max_aclk": 770,
+        "min_aclk": 770,
+        "pc": 796,
+        "successor_pc": 800
+      },
+      {
+        "destination_register": 8,
+        "max_aclk": 774,
+        "min_aclk": 774,
+        "pc": 800,
+        "successor_pc": 804
+      },
+      {
+        "destination_register": 8,
+        "max_aclk": 778,
+        "min_aclk": 778,
+        "pc": 804,
+        "successor_pc": 808
+      },
+      {
+        "destination_register": 10,
+        "max_aclk": 782,
+        "min_aclk": 782,
+        "pc": 808,
+        "successor_pc": 812
+      },
+      {
+        "destination_register": 8,
+        "max_aclk": 786,
+        "min_aclk": 786,
+        "pc": 812,
+        "successor_pc": 816
+      },
+      {
+        "destination_register": 10,
+        "max_aclk": 790,
+        "min_aclk": 790,
+        "pc": 816,
+        "successor_pc": 820
+      },
+      {
+        "destination_register": 8,
+        "max_aclk": 794,
+        "min_aclk": 794,
+        "pc": 820,
+        "successor_pc": 824
+      },
+      {
+        "destination_register": 8,
+        "max_aclk": 798,
+        "min_aclk": 798,
+        "pc": 824,
+        "successor_pc": 828
+      },
+      {
+        "destination_register": 10,
+        "max_aclk": 802,
+        "min_aclk": 802,
+        "pc": 828,
+        "successor_pc": 832
+      },
+      {
+        "destination_register": 8,
+        "max_aclk": 806,
+        "min_aclk": 806,
+        "pc": 832,
+        "successor_pc": 836
+      },
+      {
+        "destination_register": 8,
+        "max_aclk": 810,
+        "min_aclk": 810,
+        "pc": 836,
+        "successor_pc": 840
+      },
+      {
+        "destination_register": 10,
+        "max_aclk": 814,
+        "min_aclk": 814,
+        "pc": 840,
+        "successor_pc": 844
+      },
+      {
+        "destination_register": 8,
+        "max_aclk": 818,
+        "min_aclk": 818,
+        "pc": 844,
+        "successor_pc": 848
+      },
+      {
+        "destination_register": 10,
+        "max_aclk": 822,
+        "min_aclk": 822,
+        "pc": 848,
+        "successor_pc": 852
+      },
+      {
+        "destination_register": 8,
+        "max_aclk": 826,
+        "min_aclk": 826,
+        "pc": 852,
+        "successor_pc": 856
+      },
+      {
+        "destination_register": 8,
+        "max_aclk": 830,
+        "min_aclk": 830,
+        "pc": 856,
+        "successor_pc": 860
+      },
+      {
+        "destination_register": 10,
+        "max_aclk": 834,
+        "min_aclk": 834,
+        "pc": 860,
+        "successor_pc": 864
+      },
+      {
+        "destination_register": 8,
+        "max_aclk": 838,
+        "min_aclk": 838,
+        "pc": 864,
+        "successor_pc": 868
+      },
+      {
+        "destination_register": 8,
+        "max_aclk": 842,
+        "min_aclk": 842,
+        "pc": 868,
+        "successor_pc": 872
+      },
+      {
+        "destination_register": 10,
+        "max_aclk": 846,
+        "min_aclk": 846,
+        "pc": 872,
+        "successor_pc": 876
+      },
+      {
+        "destination_register": 8,
+        "max_aclk": 850,
+        "min_aclk": 850,
+        "pc": 876,
+        "successor_pc": 880
+      },
+      {
+        "destination_register": 10,
+        "max_aclk": 854,
+        "min_aclk": 854,
+        "pc": 880,
+        "successor_pc": 884
+      },
+      {
+        "destination_register": 8,
+        "max_aclk": 858,
+        "min_aclk": 858,
+        "pc": 884,
+        "successor_pc": 888
+      },
+      {
+        "destination_register": 8,
+        "max_aclk": 862,
+        "min_aclk": 862,
+        "pc": 888,
+        "successor_pc": 892
+      },
+      {
+        "destination_register": 10,
+        "max_aclk": 866,
+        "min_aclk": 866,
+        "pc": 892,
+        "successor_pc": 896
+      },
+      {
+        "destination_register": 8,
+        "max_aclk": 870,
+        "min_aclk": 870,
+        "pc": 896,
+        "successor_pc": 900
+      },
+      {
+        "destination_register": 8,
+        "max_aclk": 874,
+        "min_aclk": 874,
+        "pc": 900,
+        "successor_pc": 904
+      },
+      {
+        "destination_register": 10,
+        "max_aclk": 878,
+        "min_aclk": 878,
+        "pc": 904,
+        "successor_pc": 908
+      },
+      {
+        "destination_register": 10,
+        "max_aclk": 882,
+        "min_aclk": 882,
+        "pc": 908,
+        "successor_pc": 912
+      },
+      {
+        "destination_register": 21,
+        "max_aclk": 886,
+        "min_aclk": 886,
+        "pc": 912,
+        "successor_pc": 916
+      }
+    ],
+    "origin": "Entry to the proved GPIO instruction cutpoint after release. Branch-specific exit delays, measured in advancing ACLK edges; extrema may overapproximate feasible data paths."
+  },
+  "shared_binding": {
+    "core_sha256": "102d0a764abea406591edf88bb9801c7cdde2bc5a57886f7b8dda147a76ad738",
+    "minimum_spacing": 308,
+    "operand_groups": 22,
+    "operator_steps": 306,
+    "partitions": {
+      "routing": {
+        "clauses": 50865,
+        "peak_rss_kib": 37476,
+        "status": "PASS",
+        "variables": 19810,
+        "wall_seconds": 4.893
+      },
+      "transition": {
+        "clauses": 92905,
+        "peak_rss_kib": 49944,
+        "status": "PASS",
+        "variables": 36164,
+        "wall_seconds": 4.827
+      },
+      "unit-add": {
+        "clauses": 4,
+        "peak_rss_kib": 16384,
+        "status": "PASS",
+        "variables": 66,
+        "wall_seconds": 0.063
+      },
+      "unit-and": {
+        "clauses": 4,
+        "peak_rss_kib": 16256,
+        "status": "PASS",
+        "variables": 66,
+        "wall_seconds": 0.088
+      },
+      "unit-shl": {
+        "clauses": 4,
+        "peak_rss_kib": 16384,
+        "status": "PASS",
+        "variables": 66,
+        "wall_seconds": 0.068
+      },
+      "unit-shr": {
+        "clauses": 4,
+        "peak_rss_kib": 16384,
+        "status": "PASS",
+        "variables": 66,
+        "wall_seconds": 0.076
+      },
+      "unit-xor": {
+        "clauses": 4,
+        "peak_rss_kib": 16384,
+        "status": "PASS",
+        "variables": 66,
+        "wall_seconds": 0.072
+      }
+    },
+    "reference_sha256": "f8918e495e24dc77418f6041aa5af7f8c103f24e73778387f12c414fdbc29837",
+    "scope": "Initialized sample transfer vs the emitted combinational cut RTL, any input words and reset at any clock; phase counter and strobe spacing compose the steps.",
+    "status": "PASS"
+  },
+  "shared_proof_inputs": {
+    "cut_reference_sha256": "f8918e495e24dc77418f6041aa5af7f8c103f24e73778387f12c414fdbc29837",
+    "gpio_write_proof_sha256": "e364b5fe2c615390c6e6d92a30cf523f9209ba2bdedf19b3e2b8a308872043bf",
+    "mapped_verilog_sha256": "091bf39dc6834a81b3be97b5203dfcb240eba84ee0c1720ee547887b5776cf43",
+    "pin_contract_sha256": "ab4da1bf9ec0abfe1dfd03607d8dbf71fd2c47da9ed90e962dc9de402aa7b28e",
+    "schedule_sha256": "317f35bafdaebd82e8384bfa35bead502f10fa0183eecb8227a5792a310c6025",
+    "snap_proof_sha256": "311b4b3b0368ab45faff01e622c05b7294c690aeab150797b5a9c666f19cb46c",
+    "word_contract_sha256": "8c859ade8efa89827a3a9c335a6b6c2d7da3bf0424b8d3242a3601df07a94acb"
+  },
+  "startup": {
+    "L4": "UNKNOWN",
+    "arbitrary_host_boot": "NOT_PROVED",
+    "conditional_prefix": "PASS",
+    "early_empty_snap_after_restart": 2,
+    "entry_contract": "R is the last effective divider reset edge. Stable integer divisor and snapped core-zero I/O. Published DATA and OE initially zero. Both staging banks must still be zero at R+2. At PC zero the pad staging and mask must have reset values; live GPRs are derived from the decoded boot transfer with arbitrary incoming register values. The loaded core runs from the proved PC-zero cutpoint without intervening stalls until the sole explicit wait, before R+Q+3. No other core or host pad writer. Two synchronized samples at the first functional snap come from the same pins.",
+    "first_processing_snap_after_restart": 16387,
+    "latest_pc_zero_entry_after_divider_restart": 16360,
+    "pc_zero_to_first_park_advancing_clocks_upper_bound": 26,
+    "reset_live_projection": {
+      "constant_after_prefix": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        4294901760,
+        4294901760
+      ],
+      "first_input": "arbitrary second synchronizer stage at the functional snap",
+      "live_slots": [
+        8,
+        16,
+        17,
+        18
+      ],
+      "other_gprs": "unconstrained at prefix entry",
+      "published_before_first_functional_snap": [
+        0,
+        0
+      ],
+      "staged_data_oe": [
+        0,
+        4294901760
+      ]
+    },
+    "reset_to_pc_zero": {
+      "arbitrary_response_reaches_first_pc_with_clean_prefix": "PASS",
+      "arbitrary_response_to_entry_cube": "FAIL",
+      "effective_reset": {
+        "idle_premise_satisfiable": true,
+        "scope": "Three consecutive common CPU and RAM clock edges with reset asserted, last pre-edge halt low. Idle after the third edge supplies the reset-to-PC-zero proof premise. Host configuration and unused-core isolation are separate.",
+        "three_consecutive_effective_resets_to_idle": "FAIL",
+        "three_with_last_hold_clear_to_idle": "PASS"
+      },
+      "fixed_flop_bits": 388,
+      "idle_response_to_entry_cube": "PASS",
+      "model_steps": 12,
+      "no_store_extends_over_frozen_core": "PASS: valid and every write strobe are positive-edge CPU flip-flop outputs. A state reached within the proved store-free execution remains store-free while its CPU clock is frozen, through the first resuming edge (pre-edge RAM observation). Further advancing execution on a replaced image needs separate proof.",
+      "pending_clear_dead_arbitrary_to_entry_cube": "PASS",
+      "readback_word_at_reset": {
+        "distinct_loaded_words": 22,
+        "eligible_values_nonempty": true,
+        "scope": "At the effective reset the registered RAM output has a value from the checked image. A completed read and no subsequent writes establish this for a full bank. The short bank also needs the last enabled read to be in its loaded prefix. No host-to-reset no-write or read-address restriction is assumed in the whole-system verdict.",
+        "to_entry_cube": "FAIL"
+      },
+      "scope": "Initial CPU flops, RAM output and response bits free before a clocked reset; advancing common clock and retained ROM. Checks PC zero and exactly one stack initialization before first instruction, no trap, store, external request or FIFO/event strobe on this prefix. Fixed Q bits are compared to the independently closed invariant. A cube mismatch is not a whole-circuit pin counterexample.",
+      "two_reset_edges_arbitrary_response_to_entry_cube": "FAIL"
+    }
+  },
+  "status": "PASS"
+}

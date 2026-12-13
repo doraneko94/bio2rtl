@@ -1,5 +1,5 @@
 //! Generic behavioral SystemVerilog to TR-1um, with an independent structural audit.
-mod bdd;
+pub(crate) mod bdd;
 mod dag;
 mod mapping;
 pub(crate) mod resub;

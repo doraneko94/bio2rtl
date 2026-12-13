@@ -1,0 +1,105 @@
+
+program.elf:     file format elf32-littleriscv
+
+
+Disassembly of section .text:
+
+00000000 <_start>:
+   0:	ffff07b7          	lui	x15,0xffff0
+   4:	00078d13          	addi	x26,x15,0 # ffff0000 <__global_pointer$+0xfffee6c8>
+   8:	00000a93          	addi	x21,x0,0
+   c:	00078c13          	addi	x24,x15,0
+  10:	00000413          	addi	x8,x0,0
+  14:	00000493          	addi	x9,x0,0
+
+00000018 <sample>:
+  18:	00000a13          	addi	x20,x0,0
+  1c:	000a8293          	addi	x5,x21,0
+  20:	2002f613          	andi	x12,x5,512
+  24:	0e061463          	bne	x12,x0,10c <clear>
+  28:	01c29613          	slli	x12,x5,0x1c
+  2c:	41c65613          	srai	x12,x12,0x1c
+  30:	ffd00693          	addi	x13,x0,-3
+  34:	00d65463          	bge	x12,x13,3c <lower_0>
+  38:	00068613          	addi	x12,x13,0
+
+0000003c <lower_0>:
+  3c:	00500693          	addi	x13,x0,5
+  40:	00c6d463          	bge	x13,x12,48 <clipped_0>
+  44:	00068613          	addi	x12,x13,0
+
+00000048 <clipped_0>:
+  48:	00c40433          	add	x8,x8,x12
+  4c:	1002f693          	andi	x13,x5,256
+  50:	00068663          	beq	x13,x0,5c <plus_0>
+  54:	40c40433          	sub	x8,x8,x12
+  58:	40c40433          	sub	x8,x8,x12
+
+0000005c <plus_0>:
+  5c:	40345613          	srai	x12,x8,0x3
+  60:	00c44433          	xor	x8,x8,x12
+  64:	00241613          	slli	x12,x8,0x2
+  68:	00c40433          	add	x8,x8,x12
+  6c:	00b40413          	addi	x8,x8,11
+  70:	40345613          	srai	x12,x8,0x3
+  74:	00c44433          	xor	x8,x8,x12
+  78:	00241613          	slli	x12,x8,0x2
+  7c:	00c40433          	add	x8,x8,x12
+  80:	00b40413          	addi	x8,x8,11
+  84:	40345613          	srai	x12,x8,0x3
+  88:	00c44433          	xor	x8,x8,x12
+  8c:	00241613          	slli	x12,x8,0x2
+  90:	00c40433          	add	x8,x8,x12
+  94:	00b40413          	addi	x8,x8,11
+  98:	01829613          	slli	x12,x5,0x18
+  9c:	41c65613          	srai	x12,x12,0x1c
+  a0:	ffd00693          	addi	x13,x0,-3
+  a4:	00d65463          	bge	x12,x13,ac <lower_1>
+  a8:	00068613          	addi	x12,x13,0
+
+000000ac <lower_1>:
+  ac:	00500693          	addi	x13,x0,5
+  b0:	00c6d463          	bge	x13,x12,b8 <clipped_1>
+  b4:	00068613          	addi	x12,x13,0
+
+000000b8 <clipped_1>:
+  b8:	00c484b3          	add	x9,x9,x12
+  bc:	1002f693          	andi	x13,x5,256
+  c0:	00068663          	beq	x13,x0,cc <plus_1>
+  c4:	40c484b3          	sub	x9,x9,x12
+  c8:	40c484b3          	sub	x9,x9,x12
+
+000000cc <plus_1>:
+  cc:	4034d613          	srai	x12,x9,0x3
+  d0:	00c4c4b3          	xor	x9,x9,x12
+  d4:	00249613          	slli	x12,x9,0x2
+  d8:	00c484b3          	add	x9,x9,x12
+  dc:	01148493          	addi	x9,x9,17
+  e0:	4034d613          	srai	x12,x9,0x3
+  e4:	00c4c4b3          	xor	x9,x9,x12
+  e8:	00249613          	slli	x12,x9,0x2
+  ec:	00c484b3          	add	x9,x9,x12
+  f0:	01148493          	addi	x9,x9,17
+  f4:	4034d613          	srai	x12,x9,0x3
+  f8:	00c4c4b3          	xor	x9,x9,x12
+  fc:	00249613          	slli	x12,x9,0x2
+ 100:	00c484b3          	add	x9,x9,x12
+ 104:	01148493          	addi	x9,x9,17
+ 108:	00000663          	beq	x0,x0,114 <show>
+
+0000010c <clear>:
+ 10c:	00000413          	addi	x8,x0,0
+ 110:	00000493          	addi	x9,x0,0
+
+00000114 <show>:
+ 114:	40945613          	srai	x12,x8,0x9
+ 118:	4094d693          	srai	x13,x9,0x9
+ 11c:	0ff67613          	andi	x12,x12,255
+ 120:	0ff6f693          	andi	x13,x13,255
+ 124:	00869693          	slli	x13,x13,0x8
+ 128:	00d66633          	or	x12,x12,x13
+
+0000012c <publish>:
+ 12c:	01061613          	slli	x12,x12,0x10
+ 130:	00060a93          	addi	x21,x12,0
+ 134:	ee0002e3          	beq	x0,x0,18 <sample>

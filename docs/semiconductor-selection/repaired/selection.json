@@ -1,0 +1,867 @@
+{
+  "development-5": {
+    "original": {
+      "machine_sha256": "7a4fcd2320ed9d85e620e85962f6be53a614698963ec06ff0047fca60eaf577a",
+      "bytes": 76,
+      "model": "Retired GPIO-read transfer",
+      "features": [],
+      "recognized_cuts": [
+        {
+          "kind": "eq",
+          "root": 24,
+          "width": 1,
+          "selected": true
+        },
+        {
+          "kind": "eq",
+          "root": 24,
+          "width": 1,
+          "selected": false
+        }
+      ],
+      "retained_internal_bits": 32,
+      "timebase": null,
+      "timing": null,
+      "source_waits": {
+        "status": "UNKNOWN"
+      },
+      "specialist_bindings": [],
+      "mcu": {
+        "ATtiny402": "UNDETERMINED",
+        "AVR32DA28": "UNDETERMINED",
+        "STM32G031K8": "UNDETERMINED",
+        "RP2040": "UNDETERMINED",
+        "RP2350A": "UNDETERMINED"
+      },
+      "main_checker_findings": 1,
+      "gpio_operand_edges": {
+        "255": 128,
+        "256": 1,
+        "257": 128
+      },
+      "independent_pads_q256": {
+        "status": "FAIL",
+        "difference": "pin mismatch at half-clock 933 expected data/OE 4096/4096 observed 0/4096"
+      }
+    },
+    "repaired": {
+      "machine_sha256": "83805e74a8dc9270c42faf0bb978bda6a75fea4029b58ec4150e81a8f9462467",
+      "bytes": 80,
+      "model": "Quantum sample transfer",
+      "features": [],
+      "recognized_cuts": [
+        {
+          "kind": "eq",
+          "root": 25,
+          "width": 1,
+          "selected": true
+        },
+        {
+          "kind": "eq",
+          "root": 25,
+          "width": 1,
+          "selected": false
+        }
+      ],
+      "retained_internal_bits": 32,
+      "timebase": {
+        "consecutive_same_polarity_edges_min_samples": 2,
+        "event_detection_delay_quantum_ticks": {
+          "condition": "At the synchronized input; aperture, pad delay and CPU retirement are separate.",
+          "max": 1,
+          "min": 0
+        },
+        "gpio_and_state_update_interval_quantum_ticks": 1,
+        "initialized_external_input_condition": "For a phase-independent observation, each synchronized level must cover a sample instant outside setup/hold. Hold strictly longer than one sample interval plus applicable aperture and uncertainty.",
+        "instruction_clock_hz": null,
+        "max_iteration_instructions": 12,
+        "max_same_polarity_event_rate": "one per two Quantum samples",
+        "physical_pad_aperture_seconds": null,
+        "prior_sample_publication_delay_ticks": 1,
+        "quantum_divider_raw": null,
+        "sample_period_seconds": null,
+        "sample_to_internal_update_cpu_cycles": null,
+        "sample_to_logical_publication_quantum_ticks": 0,
+        "sampled_result_to_publication_quantum_ticks": 1,
+        "verified_cpu_completion_bound_cycles": null
+      },
+      "timing": null,
+      "source_waits": null,
+      "specialist_bindings": [],
+      "mcu": {
+        "AVR32DA28": "CONDITIONAL",
+        "STM32G031K8": "CONDITIONAL",
+        "RP2040": "CONDITIONAL",
+        "RP2350A": "CONDITIONAL",
+        "ATtiny402": "UNDETERMINED"
+      },
+      "main_checker_findings": 0,
+      "gpio_operand_edges": {
+        "255": 512,
+        "256": 512,
+        "257": 512
+      },
+      "independent_pads_q256": {
+        "output_changes": 86,
+        "samples": 512,
+        "status": "PASS"
+      }
+    }
+  },
+  "held-out-2": {
+    "original": {
+      "machine_sha256": "eabdf43ab2c97d80b1908f1b066aa4f767e5e4dc48baa0cb447de93939f3bb02",
+      "bytes": 132,
+      "model": "Retired GPIO-read transfer",
+      "features": [],
+      "recognized_cuts": [
+        {
+          "kind": "serial_shift",
+          "root": 47,
+          "width": 8,
+          "selected": true
+        },
+        {
+          "kind": "both",
+          "root": 29,
+          "width": 1,
+          "selected": false
+        },
+        {
+          "kind": "eq",
+          "root": 42,
+          "width": 1,
+          "selected": false
+        },
+        {
+          "kind": "eq",
+          "root": 42,
+          "width": 1,
+          "selected": false
+        },
+        {
+          "kind": "modulo_counter",
+          "root": 46,
+          "width": 4,
+          "selected": true
+        },
+        {
+          "kind": "enabled_register",
+          "root": 46,
+          "width": 4,
+          "selected": false
+        },
+        {
+          "kind": "enabled_register",
+          "root": 47,
+          "width": 8,
+          "selected": false
+        },
+        {
+          "kind": "logic_table",
+          "root": 22,
+          "width": 1,
+          "selected": false
+        },
+        {
+          "kind": "logic_table",
+          "root": 28,
+          "width": 1,
+          "selected": false
+        },
+        {
+          "kind": "logic_table",
+          "root": 29,
+          "width": 1,
+          "selected": true
+        },
+        {
+          "kind": "logic_table",
+          "root": 29,
+          "width": 1,
+          "selected": false
+        },
+        {
+          "kind": "logic_table",
+          "root": 29,
+          "width": 1,
+          "selected": false
+        },
+        {
+          "kind": "logic_table",
+          "root": 29,
+          "width": 1,
+          "selected": false
+        },
+        {
+          "kind": "logic_table",
+          "root": 29,
+          "width": 1,
+          "selected": false
+        },
+        {
+          "kind": "logic_table",
+          "root": 29,
+          "width": 1,
+          "selected": false
+        },
+        {
+          "kind": "logic_table",
+          "root": 29,
+          "width": 1,
+          "selected": false
+        },
+        {
+          "kind": "logic_table",
+          "root": 29,
+          "width": 1,
+          "selected": false
+        }
+      ],
+      "retained_internal_bits": 41,
+      "timebase": null,
+      "timing": null,
+      "source_waits": {
+        "status": "UNKNOWN"
+      },
+      "specialist_bindings": [
+        [
+          [
+            "CD74HC194"
+          ],
+          2,
+          "PARTIAL_IMPLEMENTATION"
+        ]
+      ],
+      "mcu": {
+        "AVR32DA28": "UNDETERMINED",
+        "STM32G031K8": "UNDETERMINED",
+        "RP2040": "UNDETERMINED",
+        "RP2350A": "UNDETERMINED",
+        "ATtiny402": "INSUFFICIENT"
+      },
+      "main_checker_findings": 1,
+      "gpio_operand_edges": {
+        "255": 295,
+        "256": 1,
+        "257": 290
+      },
+      "independent_pads_q256": {
+        "status": "FAIL",
+        "difference": "pin mismatch at half-clock 901 expected data/OE 16777216/268369920 observed 0/268369920"
+      }
+    },
+    "repaired": {
+      "machine_sha256": "30249e95d317e4be806dbc1ceeb715b6e95ec59b372fff8aad4f1a19e02daf3a",
+      "bytes": 136,
+      "model": "Quantum sample transfer",
+      "features": [
+        {
+          "kind": "counter",
+          "width": 2,
+          "edge": "rising"
+        }
+      ],
+      "recognized_cuts": [
+        {
+          "kind": "serial_shift",
+          "root": 48,
+          "width": 8,
+          "selected": true
+        },
+        {
+          "kind": "both",
+          "root": 29,
+          "width": 1,
+          "selected": false
+        },
+        {
+          "kind": "eq",
+          "root": 43,
+          "width": 1,
+          "selected": true
+        },
+        {
+          "kind": "eq",
+          "root": 43,
+          "width": 1,
+          "selected": false
+        },
+        {
+          "kind": "enabled_register",
+          "root": 47,
+          "width": 32,
+          "selected": true
+        },
+        {
+          "kind": "enabled_register",
+          "root": 48,
+          "width": 8,
+          "selected": false
+        },
+        {
+          "kind": "logic_table",
+          "root": 22,
+          "width": 1,
+          "selected": false
+        },
+        {
+          "kind": "logic_table",
+          "root": 28,
+          "width": 1,
+          "selected": false
+        },
+        {
+          "kind": "logic_table",
+          "root": 29,
+          "width": 1,
+          "selected": true
+        },
+        {
+          "kind": "logic_table",
+          "root": 29,
+          "width": 1,
+          "selected": false
+        },
+        {
+          "kind": "logic_table",
+          "root": 29,
+          "width": 1,
+          "selected": false
+        },
+        {
+          "kind": "logic_table",
+          "root": 29,
+          "width": 1,
+          "selected": false
+        },
+        {
+          "kind": "logic_table",
+          "root": 29,
+          "width": 1,
+          "selected": false
+        },
+        {
+          "kind": "logic_table",
+          "root": 29,
+          "width": 1,
+          "selected": false
+        },
+        {
+          "kind": "logic_table",
+          "root": 29,
+          "width": 1,
+          "selected": false
+        },
+        {
+          "kind": "logic_table",
+          "root": 29,
+          "width": 1,
+          "selected": false
+        }
+      ],
+      "retained_internal_bits": 41,
+      "timebase": {
+        "consecutive_same_polarity_edges_min_samples": 2,
+        "event_detection_delay_quantum_ticks": {
+          "condition": "At the synchronized input; aperture, pad delay and CPU retirement are separate.",
+          "max": 1,
+          "min": 0
+        },
+        "gpio_and_state_update_interval_quantum_ticks": 1,
+        "initialized_external_input_condition": "For a phase-independent observation, each synchronized level must cover a sample instant outside setup/hold. Hold strictly longer than one sample interval plus applicable aperture and uncertainty.",
+        "instruction_clock_hz": null,
+        "max_iteration_instructions": 23,
+        "max_same_polarity_event_rate": "one per two Quantum samples",
+        "physical_pad_aperture_seconds": null,
+        "prior_sample_publication_delay_ticks": 1,
+        "quantum_divider_raw": null,
+        "sample_period_seconds": null,
+        "sample_to_internal_update_cpu_cycles": null,
+        "sample_to_logical_publication_quantum_ticks": 0,
+        "sampled_result_to_publication_quantum_ticks": 1,
+        "verified_cpu_completion_bound_cycles": null
+      },
+      "timing": null,
+      "source_waits": null,
+      "specialist_bindings": [
+        [
+          [
+            "SN74LV595A"
+          ],
+          1,
+          "PARTIAL_IMPLEMENTATION"
+        ],
+        [
+          [
+            "LTC6900",
+            "SN74LV161A",
+            "SN74LV273A"
+          ],
+          3,
+          "PARTIAL_IMPLEMENTATION"
+        ],
+        [
+          [
+            "LTC6900",
+            "SN74HC161",
+            "SN74LV273A"
+          ],
+          3,
+          "PARTIAL_IMPLEMENTATION"
+        ],
+        [
+          [
+            "SN74LV157A",
+            "SN74LV273A"
+          ],
+          3,
+          "PARTIAL_IMPLEMENTATION"
+        ],
+        [
+          [
+            "SN74LV157A",
+            "SN74LV273A"
+          ],
+          3,
+          "PARTIAL_IMPLEMENTATION"
+        ],
+        [
+          [
+            "LTC6900",
+            "SN74LV273A",
+            "SN74LV393A",
+            "SN74LVC1G74"
+          ],
+          4,
+          "PARTIAL_IMPLEMENTATION"
+        ],
+        [
+          [
+            "LTC6900",
+            "SN74HC393",
+            "SN74LV273A",
+            "SN74LVC1G74"
+          ],
+          4,
+          "PARTIAL_IMPLEMENTATION"
+        ],
+        [
+          [
+            "LTC6900",
+            "SN74LV161A",
+            "SN74LVC1G74"
+          ],
+          5,
+          "PARTIAL_IMPLEMENTATION"
+        ],
+        [
+          [
+            "LTC6900",
+            "SN74HC161",
+            "SN74LVC1G74"
+          ],
+          5,
+          "PARTIAL_IMPLEMENTATION"
+        ],
+        [
+          [
+            "LTC6900",
+            "SN74LV393A",
+            "SN74LVC1G74"
+          ],
+          5,
+          "PARTIAL_IMPLEMENTATION"
+        ],
+        [
+          [
+            "LTC6900",
+            "SN74HC393",
+            "SN74LVC1G74"
+          ],
+          5,
+          "PARTIAL_IMPLEMENTATION"
+        ],
+        [
+          [
+            "SN74LVC1G08"
+          ],
+          1,
+          "PARTIAL_IMPLEMENTATION"
+        ],
+        [
+          [
+            "SN74LVC02A"
+          ],
+          1,
+          "PARTIAL_IMPLEMENTATION"
+        ],
+        [
+          [
+            "SN74LVC04A"
+          ],
+          1,
+          "PARTIAL_IMPLEMENTATION"
+        ],
+        [
+          [
+            "SN74LVC08A"
+          ],
+          1,
+          "PARTIAL_IMPLEMENTATION"
+        ],
+        [
+          [
+            "CD74HC194"
+          ],
+          2,
+          "PARTIAL_IMPLEMENTATION"
+        ]
+      ],
+      "mcu": {
+        "RP2040": "CONDITIONAL",
+        "RP2350A": "CONDITIONAL",
+        "AVR32DA28": "DESIGN_CANDIDATE",
+        "STM32G031K8": "DESIGN_CANDIDATE",
+        "ATtiny402": "INSUFFICIENT"
+      },
+      "main_checker_findings": 0,
+      "gpio_operand_edges": {
+        "255": 512,
+        "256": 512,
+        "257": 512
+      },
+      "independent_pads_q256": {
+        "output_changes": 140,
+        "samples": 512,
+        "status": "PASS"
+      }
+    }
+  },
+  "held-out-4": {
+    "original": {
+      "machine_sha256": "508fce8334bb87c0f2a10442e6c5bb0eb34ade792842c1f62b2f7b37304e0a34",
+      "bytes": 68,
+      "model": "Retired GPIO-read transfer",
+      "features": [],
+      "recognized_cuts": [
+        {
+          "kind": "serial_shift",
+          "root": 25,
+          "width": 3,
+          "selected": null
+        },
+        {
+          "kind": "both",
+          "root": 22,
+          "width": 1,
+          "selected": true
+        },
+        {
+          "kind": "eq",
+          "root": 28,
+          "width": 1,
+          "selected": true
+        },
+        {
+          "kind": "eq",
+          "root": 28,
+          "width": 1,
+          "selected": false
+        }
+      ],
+      "retained_internal_bits": 3,
+      "timebase": null,
+      "timing": null,
+      "source_waits": {
+        "status": "UNKNOWN"
+      },
+      "specialist_bindings": [
+        [
+          [
+            "CD74HC194"
+          ],
+          1,
+          "PARTIAL_IMPLEMENTATION"
+        ]
+      ],
+      "mcu": {
+        "ATtiny402": "UNDETERMINED",
+        "AVR32DA28": "UNDETERMINED",
+        "STM32G031K8": "UNDETERMINED",
+        "RP2040": "UNDETERMINED",
+        "RP2350A": "UNDETERMINED"
+      },
+      "main_checker_findings": 1,
+      "gpio_operand_edges": {
+        "255": 128,
+        "256": 1,
+        "257": 128
+      },
+      "independent_pads_q256": {
+        "status": "FAIL",
+        "difference": "pin mismatch at half-clock 977 expected data/OE 65536/2031616 observed 0/2031616"
+      }
+    },
+    "repaired": {
+      "machine_sha256": "5aa14a29bbc3819039015b0d92f922c1e06b9fb102d2fc4d414b78b7a22e63a4",
+      "bytes": 72,
+      "model": "Quantum sample transfer",
+      "features": [
+        {
+          "kind": "shift_register",
+          "width": 4,
+          "edge": "quantum"
+        }
+      ],
+      "recognized_cuts": [
+        {
+          "kind": "serial_shift",
+          "root": 25,
+          "width": 3,
+          "selected": null
+        },
+        {
+          "kind": "both",
+          "root": 22,
+          "width": 1,
+          "selected": true
+        },
+        {
+          "kind": "eq",
+          "root": 28,
+          "width": 1,
+          "selected": true
+        },
+        {
+          "kind": "eq",
+          "root": 28,
+          "width": 1,
+          "selected": false
+        }
+      ],
+      "retained_internal_bits": 3,
+      "timebase": {
+        "consecutive_same_polarity_edges_min_samples": 2,
+        "event_detection_delay_quantum_ticks": {
+          "condition": "At the synchronized input; aperture, pad delay and CPU retirement are separate.",
+          "max": 1,
+          "min": 0
+        },
+        "gpio_and_state_update_interval_quantum_ticks": 1,
+        "initialized_external_input_condition": "For a phase-independent observation, each synchronized level must cover a sample instant outside setup/hold. Hold strictly longer than one sample interval plus applicable aperture and uncertainty.",
+        "instruction_clock_hz": null,
+        "max_iteration_instructions": 14,
+        "max_same_polarity_event_rate": "one per two Quantum samples",
+        "physical_pad_aperture_seconds": null,
+        "prior_sample_publication_delay_ticks": 1,
+        "quantum_divider_raw": null,
+        "sample_period_seconds": null,
+        "sample_to_internal_update_cpu_cycles": null,
+        "sample_to_logical_publication_quantum_ticks": 0,
+        "sampled_result_to_publication_quantum_ticks": 1,
+        "verified_cpu_completion_bound_cycles": null
+      },
+      "timing": null,
+      "source_waits": null,
+      "specialist_bindings": [
+        [
+          [
+            "SN74LV595A"
+          ],
+          1,
+          "PARTIAL_IMPLEMENTATION"
+        ],
+        [
+          [
+            "LTC6900",
+            "SN74LV595A"
+          ],
+          2,
+          "PARTIAL_IMPLEMENTATION"
+        ],
+        [
+          [
+            "SN74LVC1G08"
+          ],
+          1,
+          "PARTIAL_IMPLEMENTATION"
+        ],
+        [
+          [
+            "SN74LVC08A"
+          ],
+          1,
+          "PARTIAL_IMPLEMENTATION"
+        ],
+        [
+          [
+            "CD74HC194"
+          ],
+          1,
+          "PARTIAL_IMPLEMENTATION"
+        ]
+      ],
+      "mcu": {
+        "AVR32DA28": "CONDITIONAL",
+        "STM32G031K8": "CONDITIONAL",
+        "RP2040": "CONDITIONAL",
+        "RP2350A": "CONDITIONAL",
+        "ATtiny402": "UNDETERMINED"
+      },
+      "main_checker_findings": 0,
+      "gpio_operand_edges": {
+        "255": 512,
+        "256": 512,
+        "257": 512
+      },
+      "independent_pads_q256": {
+        "output_changes": 485,
+        "samples": 512,
+        "status": "PASS"
+      }
+    }
+  },
+  "independent-7": {
+    "original": {
+      "machine_sha256": "5fd280ff85e72f86d4292b793fe79ce4d5911928c81a34c7f0ae7c470556e220",
+      "bytes": 76,
+      "model": "Retired GPIO-read transfer",
+      "features": [],
+      "recognized_cuts": [
+        {
+          "kind": "enabled_register",
+          "root": 27,
+          "width": 4,
+          "selected": true
+        },
+        {
+          "kind": "enabled_register",
+          "root": 36,
+          "width": 4,
+          "selected": true
+        }
+      ],
+      "retained_internal_bits": 8,
+      "timebase": null,
+      "timing": null,
+      "source_waits": {
+        "status": "UNKNOWN"
+      },
+      "specialist_bindings": [],
+      "mcu": {
+        "AVR32DA28": "UNDETERMINED",
+        "STM32G031K8": "UNDETERMINED",
+        "RP2040": "UNDETERMINED",
+        "RP2350A": "UNDETERMINED",
+        "ATtiny402": "INSUFFICIENT"
+      },
+      "main_checker_findings": 1,
+      "gpio_operand_edges": {
+        "255": 128,
+        "256": 1,
+        "257": 128
+      },
+      "independent_pads_q256": {
+        "status": "FAIL",
+        "difference": "pin mismatch at half-clock 969 expected data/OE 3211264/16711680 observed 0/16711680"
+      }
+    },
+    "repaired": {
+      "machine_sha256": "ef3086b18aadcfe57ae79e6cf49e6f1495394394df3886c1b393a46067216b24",
+      "bytes": 80,
+      "model": "Quantum sample transfer",
+      "features": [],
+      "recognized_cuts": [
+        {
+          "kind": "enabled_register",
+          "root": 27,
+          "width": 4,
+          "selected": true
+        },
+        {
+          "kind": "enabled_register",
+          "root": 36,
+          "width": 4,
+          "selected": true
+        }
+      ],
+      "retained_internal_bits": 8,
+      "timebase": {
+        "consecutive_same_polarity_edges_min_samples": 2,
+        "event_detection_delay_quantum_ticks": {
+          "condition": "At the synchronized input; aperture, pad delay and CPU retirement are separate.",
+          "max": 1,
+          "min": 0
+        },
+        "gpio_and_state_update_interval_quantum_ticks": 1,
+        "initialized_external_input_condition": "For a phase-independent observation, each synchronized level must cover a sample instant outside setup/hold. Hold strictly longer than one sample interval plus applicable aperture and uncertainty.",
+        "instruction_clock_hz": null,
+        "max_iteration_instructions": 15,
+        "max_same_polarity_event_rate": "one per two Quantum samples",
+        "physical_pad_aperture_seconds": null,
+        "prior_sample_publication_delay_ticks": 1,
+        "quantum_divider_raw": null,
+        "sample_period_seconds": null,
+        "sample_to_internal_update_cpu_cycles": null,
+        "sample_to_logical_publication_quantum_ticks": 0,
+        "sampled_result_to_publication_quantum_ticks": 1,
+        "verified_cpu_completion_bound_cycles": null
+      },
+      "timing": null,
+      "source_waits": null,
+      "specialist_bindings": [
+        [
+          [
+            "SN74LV157A",
+            "SN74LV273A"
+          ],
+          2,
+          "PARTIAL_IMPLEMENTATION"
+        ],
+        [
+          [
+            "SN74LV157A",
+            "SN74LV273A"
+          ],
+          2,
+          "PARTIAL_IMPLEMENTATION"
+        ],
+        [
+          [
+            "SN74LV157A",
+            "SN74LV273A"
+          ],
+          3,
+          "PARTIAL_IMPLEMENTATION"
+        ],
+        [
+          [
+            "SN74LV157A",
+            "SN74LV273A"
+          ],
+          4,
+          "PARTIAL_IMPLEMENTATION"
+        ]
+      ],
+      "mcu": {
+        "RP2040": "CONDITIONAL",
+        "RP2350A": "CONDITIONAL",
+        "AVR32DA28": "DESIGN_CANDIDATE",
+        "STM32G031K8": "DESIGN_CANDIDATE",
+        "ATtiny402": "INSUFFICIENT"
+      },
+      "main_checker_findings": 0,
+      "gpio_operand_edges": {
+        "255": 512,
+        "256": 512,
+        "257": 512
+      },
+      "independent_pads_q256": {
+        "output_changes": 372,
+        "samples": 512,
+        "status": "PASS"
+      }
+    }
+  }
+}

@@ -332,9 +332,9 @@ pub(super) fn html(out: &Path, r: &Value) -> Result<()> {
                 continue;
             };
             let (mark, style) = match check["result"].as_str() {
-                Some("WITHIN_LIMIT" | "MATCH") => ("✓", "ok"),
-                Some("CONFLICT") => ("×", "no"),
-                _ => ("?", "unknown"),
+                Some("WITHIN_LIMIT" | "MATCH") => ("Fits", "ok"),
+                Some("CONFLICT") => ("Conflict", "no"),
+                _ => ("Unknown", "unknown"),
             };
             let limit = compact_value(metric, &check["capability"]);
             write!(page, "<td class=\"num {style}\">{mark} {limit}</td>")?;
@@ -344,7 +344,7 @@ pub(super) fn html(out: &Path, r: &Value) -> Result<()> {
     for c in candidates {
         details += &checks_table(c, list(&c["comparisons"])?)?;
     }
-    page.push_str("</tbody></table></div><p class=key>✓ Fits · × Conflict · ? Unknown · — Not compared. Pin counts are package limits.</p><details><summary>All comparisons by device</summary><ul>");
+    page.push_str("</tbody></table></div><p class=key>An em dash indicates an unavailable comparison. Pin counts are package limits.</p><details><summary>All comparisons by device</summary><ul>");
     page += &details;
     page.push_str("</ul></details><details><summary>Implementation and verification</summary>");
     for b in list(&r["boards"])? {

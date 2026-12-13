@@ -1,0 +1,164 @@
+{
+  "advancing_loop_clocks_upper_bound": 53,
+  "area_um2": 438262.6,
+  "back_at_wait_by_aclk_after_tick": 56,
+  "cells": 120,
+  "config_sha256": "c9bc2e925945b1650aad4fe4f188b965d65d5fce603e42ace57562a4ebbd8e55",
+  "cpu_proof_sha256": "74f5e18cb74a361323394a6c08d8164240cdbf0f4992a7929a9bf01207b5b205",
+  "induction": "The snapped input remains fixed through the only subsequent operand read. The releasing CPU edge occurs one ACLK after the tick. The closed instruction path executes exactly once, establishes its next image-derived words and pad bank and reaches the next x20 before the following tick. Parked RAM is closed under either dead-response parity, with no register or pad side effects. The next capture publishes the previous bank. Holding clock and configuration active repeats the relation for arbitrary input and any number of periods.",
+  "initial_relation": {
+    "boot_values": [
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      2031616,
+      2031616
+    ],
+    "live": [
+      8,
+      16,
+      17,
+      18
+    ],
+    "phase": "Immediately before a common Quantum capture, the active core is parked on the sole x20 strobe in its proved cutpoint path, its mask/GPR and staged/published pad words agree with the dedicated circuit, and its two synchronized samples agree. The byte-enable registered instruction RAM contains the verified image. Other cores quiet, core enabled, bank selected, reset and test overrides inactive, inversions off, input/output snap both select this core. Reachability from a particular boot needs separate evidence."
+  },
+  "io_schedule": {
+    "between_publications": "DATA and OE hold. At T the old staged bank is published while the next synchronized input is captured. Operand reads use this frozen word.",
+    "capture_rate_hz": {
+      "denominator": 512,
+      "numerator": 25000000
+    },
+    "data_publication_delay_in_snaps": 1,
+    "input_snap_edge": 0,
+    "input_to_publication_aclk": 514,
+    "oe_publication_delay_in_snaps": 1,
+    "period_aclk": 512,
+    "physical_aperture_ps": null,
+    "physical_timing": "UNKNOWN",
+    "pulse_visibility": "A pulse must cover an acquisition edge outside its aperture. Pulses strictly between consecutive acquisition edges can be missed. The ideal phase-independent width is greater than one period, plus actual aperture and clock uncertainty.",
+    "raw_input_edge_relative_to_snap_aclk": -2,
+    "reference_clock_hz": 25000000,
+    "released_core_edge_relative_to_snap_aclk": 1,
+    "reset": "Comparison starts at an aligned initialized boundary. Reset release alone does not establish the official divider phase or boot state.",
+    "route_fmax_hz": null,
+    "scope": "Core 0 input and output snap, two synchronous input stages, equal phase-aligned reference clocks, no inversion or host changes. Conditional on completing exactly one transfer before the next snap."
+  },
+  "levels": {
+    "L1": "PASS",
+    "L2": "PASS",
+    "L3": "PASS",
+    "L4": "UNKNOWN"
+  },
+  "load": "full-bank",
+  "loop_pc_count": 13,
+  "mode": "timing-equivalent",
+  "period": 512,
+  "physical_sha256": "45253990d3e83e576028b82b476a640d2b093e012e064f31e5758956cb1e92af",
+  "physical_timing": "NOT_TESTED",
+  "pin_checker": "decoded transfers and independent pad scheduler",
+  "pin_proof_sha256": "b77c54df416cb4ae96c0e091cd4daf228d49e524c3286a9b33b2fdbd746f4797",
+  "portable_rtl": {
+    "clock": "time_ref",
+    "path": "core.sv",
+    "top": "sampled_loop"
+  },
+  "portable_rtl_sha256": "003750a19fdee59af2fae05c6d55dbdd78abd5ab09148d6cefabbb78f4114340",
+  "program_sha256": "0177f16a6d8cfa070ef29c216a960cfbc2342a27599fc97592efe1661e05b429",
+  "register_write_strobes": {
+    "edges": [
+      {
+        "destination_register": 5,
+        "max_aclk": 2,
+        "min_aclk": 2,
+        "pc": 28,
+        "successor_pc": 32
+      },
+      {
+        "destination_register": 6,
+        "max_aclk": 6,
+        "min_aclk": 6,
+        "pc": 32,
+        "successor_pc": 36
+      },
+      {
+        "destination_register": 7,
+        "max_aclk": 10,
+        "min_aclk": 10,
+        "pc": 36,
+        "successor_pc": 40
+      },
+      {
+        "destination_register": 6,
+        "max_aclk": 14,
+        "min_aclk": 14,
+        "pc": 40,
+        "successor_pc": 44
+      },
+      {
+        "destination_register": 8,
+        "max_aclk": 18,
+        "min_aclk": 18,
+        "pc": 44,
+        "successor_pc": 48
+      },
+      {
+        "destination_register": 8,
+        "max_aclk": 22,
+        "min_aclk": 22,
+        "pc": 48,
+        "successor_pc": 52
+      },
+      {
+        "destination_register": 8,
+        "max_aclk": 26,
+        "min_aclk": 26,
+        "pc": 52,
+        "successor_pc": 56
+      },
+      {
+        "destination_register": 10,
+        "max_aclk": 30,
+        "min_aclk": 30,
+        "pc": 56,
+        "successor_pc": 60
+      },
+      {
+        "destination_register": 10,
+        "max_aclk": 34,
+        "min_aclk": 34,
+        "pc": 60,
+        "successor_pc": 64
+      },
+      {
+        "destination_register": 10,
+        "max_aclk": 38,
+        "min_aclk": 38,
+        "pc": 64,
+        "successor_pc": 68
+      },
+      {
+        "destination_register": 21,
+        "max_aclk": 42,
+        "min_aclk": 42,
+        "pc": 68,
+        "successor_pc": 72
+      }
+    ],
+    "origin": "Entry to the proved GPIO instruction cutpoint after release. Branch-specific exit delays, measured in advancing ACLK edges; extrema may overapproximate feasible data paths."
+  },
+  "status": "PASS"
+}

@@ -1,0 +1,269 @@
+{
+  "baseline": "ba31ced3de7af08798074b527dabe1aa3adb6106",
+  "corpus_freeze": "a3ad1ab925021c3740b43c135238cfbb923aa8da",
+  "engine_tree_at": "c8a13e244c4e18560c9bbaff1695d91bdd0deb6a",
+  "rust": {
+    "passed": 154,
+    "failed": 0,
+    "ignored": 0,
+    "command": "cargo test --all-features --all-targets --locked"
+  },
+  "fmt": "PASS",
+  "clippy_all_features_all_targets_deny_warnings": "PASS",
+  "release": "PASS",
+  "fixed_29": {
+    "units": 29,
+    "direct": 29,
+    "width": 28,
+    "finite_probe": 29,
+    "assigned": 13
+  },
+  "fixed_44": {
+    "total": 44,
+    "conditional_mcu": 39,
+    "conditional_or_design": 40,
+    "catalog_small_configurations": 73,
+    "known_gpio_shortages": 26,
+    "rejected_gpio_shortages": 26,
+    "whole_small_assembly": 1,
+    "median_seconds": 0.02765,
+    "max_seconds": 1.1397,
+    "peak_rss_kib": 140916
+  },
+  "fixed_44_classes": {
+    "classes": {
+      "PARTIAL_IMPLEMENTATION": 76,
+      "FULL_FUNCTION_MATCH": 1,
+      "ASSISTED_MATCH": 5,
+      "FUNCTIONAL_ALTERNATIVE": 3,
+      "INCOMPATIBLE": 1
+    },
+    "partial_high_function_bindings": 34,
+    "whole_small_by_assembly_or_edge_contract": 2,
+    "additional_width_matched_shift_units": [
+      {
+        "case": "held-out/2",
+        "unit": "left shift",
+        "parts": [
+          {
+            "part": "CD74HC194E",
+            "count": 2
+          }
+        ]
+      }
+    ],
+    "scope": "Counts are per input and distinct offered binding, including alternative implementations and partial roots. Multiple bindings can cover the same function. Edge-contract coverage requires matched input sampling and reset."
+  },
+  "fixed_44_monolithic": {
+    "PASS": 37,
+    "NO_SAMPLED_MITER": 6,
+    "TIMEOUT": 1
+  },
+  "filter_partition": {
+    "status": "PASS",
+    "publication": "PASS",
+    "machine_sha256": "1a52ede1216fd60d042f8e59650e6d5b486ff0e4b45ceac00d44d4da683b6807",
+    "scope": "Initialized retained-state projection, invariant closure and registered previous-Q pad data/OE"
+  },
+  "filter_passing_obligations": 51,
+  "initialized_total": 38,
+  "conditional_event_step": {
+    "divider4": "PASS",
+    "i2c": "PASS"
+  },
+  "errata_linked_code_scan": {
+    "development/5": {
+      "original": [
+        "(44, 4282713491, 'BUG2 phantom-rs2')"
+      ],
+      "official_rewrite": []
+    },
+    "held-out/2": {
+      "original": [
+        "(112, 4282746643, 'BUG2 phantom-rs2')"
+      ],
+      "official_rewrite": []
+    },
+    "held-out/4": {
+      "original": [
+        "(52, 21337491, 'BUG2 phantom-rs2')"
+      ],
+      "official_rewrite": []
+    },
+    "independent/7": {
+      "original": [
+        "(56, 21337619, 'BUG2 phantom-rs2')"
+      ],
+      "official_rewrite": []
+    }
+  },
+  "package_checks": {
+    "divider": [
+      {
+        "devices": [
+          "SN74HC175N"
+        ],
+        "packages": 1,
+        "reachable_states": 9,
+        "wrong_edge": "COUNTEREXAMPLE",
+        "wrong_tap": "COUNTEREXAMPLE"
+      },
+      {
+        "devices": [
+          "SN74HC74N"
+        ],
+        "packages": 2,
+        "reachable_states": 9,
+        "wrong_edge": "COUNTEREXAMPLE",
+        "wrong_tap": "COUNTEREXAMPLE"
+      },
+      {
+        "devices": [
+          "SN74HC161N",
+          "SN74HC86N",
+          "SN74HC74N"
+        ],
+        "packages": 3,
+        "reachable_states": 33,
+        "wrong_edge": "COUNTEREXAMPLE",
+        "wrong_tap": "COUNTEREXAMPLE"
+      }
+    ],
+    "serial_shift": [
+      {
+        "case": "development/3",
+        "root": 25,
+        "packages": 1,
+        "direction": "left",
+        "visible_bits": 3,
+        "one_step_checks": 128
+      },
+      {
+        "case": "development/8",
+        "root": 55,
+        "packages": 1,
+        "direction": "left",
+        "visible_bits": 3,
+        "one_step_checks": 128
+      },
+      {
+        "case": "held-out/2",
+        "root": 47,
+        "packages": 2,
+        "direction": "left",
+        "visible_bits": 8,
+        "one_step_checks": 2048
+      },
+      {
+        "case": "held-out/4",
+        "root": 25,
+        "packages": 1,
+        "direction": "left",
+        "visible_bits": 3,
+        "one_step_checks": 128
+      },
+      {
+        "case": "independent/11",
+        "root": 40,
+        "packages": 2,
+        "direction": "right",
+        "visible_bits": 8,
+        "one_step_checks": 2048
+      },
+      {
+        "case": "independent/4",
+        "root": 30,
+        "packages": 2,
+        "direction": "right",
+        "visible_bits": 8,
+        "one_step_checks": 2048
+      }
+    ],
+    "registered_minmax_roots": 2,
+    "event_comparator_outputs": 3,
+    "site_configurations_held_out_12": 15,
+    "common_observations": 574,
+    "q": [
+      256,
+      17500
+    ],
+    "mutations": {
+      "register_input_3_4": "row 14 expected 0x06, actual 0x05",
+      "register_input_17_18": "row 168 expected 0x40, actual 0x80"
+    },
+    "input_variants": [
+      "renamed registers matched",
+      "4-bit matched",
+      "reverse edge excluded",
+      "missing capture clear excluded"
+    ]
+  },
+  "legacy_tr1um": [
+    "clock_divider_by4 core: 12 cells (+0), 42862.22 um^2 (+0.00)",
+    "clock_divider_by4 with support: 16 cells (+0), 51526.06 um^2 (+0.00)",
+    "clock_divider_by4_75pct core: 11 cells (+0), 40351.96 um^2 (+0.00)",
+    "clock_divider_by4_75pct with support: 15 cells (+0), 49015.80 um^2 (+0.00)",
+    "i2c_gpio_2bit core: 122 cells (+0), 422625.12 um^2 (-0.00)",
+    "i2c_gpio_2bit with support: 135 cells (+0), 450094.00 um^2 (-0.00)",
+    "serial_pattern_1101 core: 29 cells (+0), 95521.34 um^2 (+0.00)",
+    "serial_pattern_1101 with support: 33 cells (+0), 104185.18 um^2 (+0.00)",
+    "set_after_3_rises core: 16 cells (+0), 51870.36 um^2 (+0.00)",
+    "set_after_3_rises with support: 20 cells (+0), 60534.20 um^2 (+0.00)"
+  ],
+  "legacy_ulx3s_bitstream_sha256": {
+    "divider": "c524a9ef555e70cb37d80c82000680ebd9602908258c2490dfec3738afb57f9b",
+    "i2c": "f940e3a1e1713ea06fe048c3e0cb7ec36d46620c3b1891ff7c85365e86698891"
+  },
+  "clean_checkout": {
+    "source": "single-branch local clone of published source history; locked offline crate cache only",
+    "runtime_isolation": "Fresh directory with only executable and BIO listing; empty tool PATH and EPERM on socket/socketpair/connect/sendto/sendmsg.",
+    "report_sha256": {
+      "report.json": "2394e2d069356b84e360abd4f1e8cf8f997c82a84e2f785a03e011dd8d03cce0",
+      "report.html": "7eb26cf14ab125ae5d7085f4546bf005611504ab86ec4486534b5c974477f0dc",
+      "architecture.svg": "b86040daf91f77a1bc78aa1347216ebba5e65af63f94c5837f535c4e70da3737"
+    },
+    "demo_portable_rtl_sha256": "c564036468432d1bacc6b28d1b65f5041b16d69d456f9d7816fb84b5cfb93b7b",
+    "demo_bitstream_sha256": "169a11f5cc36810b8c2105e58d167e12123de585e2a718a4c7581e1dabce8df9",
+    "divider_tr1um": {
+      "status": "PASS",
+      "total_cells": 12,
+      "area_um2": 42862.22
+    }
+  },
+  "unknown_portable_rtl_sha256_identical_to_baseline": {
+    "batch_meter": "b338318eab8268bee56060d95612b4ffb1afb2a676061ca00e842b391e3a881c",
+    "position": "9c2648867c0a45c8890c42ce41afb85b739ffb8629495960b992742f27007feb",
+    "dose_remaining": "d26752d784a1a164c495f2c1a22a20210595f4036edca3074c74a49daa774c93",
+    "pulse_peak": "f17b2467e5c1af9c5d156ffdd732a78144122b48779defa4b0416a7589295345",
+    "interval_alarm": "af564368d44ba03b1ae257318c60fb5440b355fdd0f8338466ab47cceef35026",
+    "serializer": "9815e7bd573aa2da8fc09b2cb1723c0b5e396a6d53cdfb2556b496c8616305b9",
+    "delimiter": "f0ee2a127ca52cd07f0a8dc198c74f821bab7c84d7024006c21fa2b77162ae68",
+    "contacts": "0c9898346c5787929483afbe5dcff53f98348680efc8594efacc810ad6f9d5c3",
+    "window_trip": "f07a99f1e06cbfc15bf847c14b8044eb64a73a40148b91746d91139238518686",
+    "watchdog": "1465591dffade8ae40747a284c673b8103929ec4f2dc3a3272254ab5944a9dc5",
+    "lane_interlock": "da5c33448dc5861af9128041c4790bb1c17909648c4f53d19906488cd278bb38",
+    "mixer": "571d390a54c7379d151ede5bd73ba292d1e2d586dc08118333cc653c7f23eb62",
+    "parity_reserve": "0b28b05e3a3ab9befcab0a395227293a1602466a3da6e6731418f95e958d86ec",
+    "activity_reserve": "0b9236ac7271702988c0041ca38cc47def3d42d0fab1dfbb87ef622a5f28645c",
+    "alarm_reserve": "f7d1f782e3f235b74f9359fec9bda0cdc84315a05531ddfd7f0f30171c6193f3"
+  },
+  "mixer_retries": {
+    "yosys_abc9_wasm": "FAIL: call stack exhausted",
+    "native_synthesis_seconds": 31.61,
+    "native_json_nextpnr": "FAIL: Expecting string value but got integer 1",
+    "alternate_synthesis_seconds": 8.13,
+    "alternate_route_seconds": 180.07,
+    "alternate_route_peak_kib": 515548,
+    "alternate_placement_comb": 11495,
+    "alternate_placement_ff": 79,
+    "placement_estimate_mhz": 1.54,
+    "constraint_mhz": 25,
+    "bitstream": "NOT_GENERATED",
+    "tr1um_retry": "TIMEOUT at 180 s limit",
+    "monolithic_proof": "TIMEOUT at 150 s",
+    "partition_retry": "TIMEOUT at 180 s"
+  },
+  "hardware": "NOT_TESTED",
+  "wide_L4": "UNKNOWN (historical; no new startup qualification)",
+  "strict_reference_startup": "Six historical discrepancies remain; startup not requalified by the sampled suite."
+}

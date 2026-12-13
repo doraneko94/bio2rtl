@@ -77,14 +77,18 @@ fn recover(
     roles: &Value,
     canonical: &Value,
     polling: &Value,
-    sv: &str,
+    mut start: Startup,
 ) -> Result<Value> {
     let edges = items(&canonical["canonical_events"]);
     let polling = items(&polling["rows"]);
     let roles = items(&roles["rows"]);
     let history = sources(edges, "latch")?;
     let phases = sources(polling, "state")?;
-    let start = Startup::read(sv, !polling.is_empty())?;
+    if polling.is_empty() {
+        start.wait = None;
+    } else if start.wait.is_none() {
+        return Err("missing GPIO startup wait contract".into());
+    }
     let mut owned = Vec::new();
     for (i, &(src, bit)) in history.iter().enumerate() {
         let init = if let Some(wait) = &start.wait {
@@ -281,18 +285,29 @@ struct Args {
     polling: PathBuf,
     #[arg(long)]
     semantic_sv: PathBuf,
+    #[arg(long)]
+    startup_json: bool,
     #[arg(short, long)]
     output: PathBuf,
 }
 pub(crate) fn run(args: &[OsString]) -> Result<String> {
     let a = Args::parse_from(args);
+    let polling: Value = read_json(&a.polling)?;
+    let start = if a.startup_json {
+        read_json(&a.semantic_sv)?
+    } else {
+        Startup::read(
+            &fs::read_to_string(&a.semantic_sv).map_err(|e| e.to_string())?,
+            !items(&polling["rows"]).is_empty(),
+        )?
+    };
     let out = recover(
         &read_json(&a.fse)?,
         &read_json(&a.state)?,
         &read_json(&a.state_role)?,
         &read_json(&a.canonical_event)?,
-        &read_json(&a.polling)?,
-        &fs::read_to_string(a.semantic_sv).map_err(|e| e.to_string())?,
+        &polling,
+        start,
     )?;
     write_json(&a.output, &out)?;
     Ok(format!(

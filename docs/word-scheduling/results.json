@@ -1,0 +1,1894 @@
+{
+  "mixer": {
+    "listing_sha256": "fc14ee01f9c8f2f6ec2515defb8be6db207ded2b3a76c6fdf7df31fc17f0301d",
+    "program_sha256": "775355bb5cbf880de605067e536d8b0ab52d09b7410edb7ff61fda422ff514ab",
+    "program_bytes": 3940,
+    "deployed_core_sha256": "6044fa3dfb7e5d90869c13e65a756067cf1fec8f31b970e8fbfa8fccb78a4e4e",
+    "comb_core_sha256": "571d390a54c7379d151ede5bd73ba292d1e2d586dc08118333cc653c7f23eb62",
+    "word_nodes": 1977,
+    "operators": [
+      "add",
+      "and",
+      "shl",
+      "shr",
+      "xor"
+    ],
+    "temporary_words": 2,
+    "operator_clocks": 1369,
+    "minimum_strobe_spacing": 1371,
+    "commit_after_accept": 1370,
+    "period": 16384,
+    "measurements": {
+      "deploy": {
+        "status": "PASS",
+        "exit_code": 0,
+        "seconds": 0.057,
+        "peak_rss_kib": 17368
+      },
+      "read": {
+        "status": "PASS",
+        "exit_code": 0,
+        "seconds": 0.555,
+        "peak_rss_kib": 146644
+      },
+      "synth": {
+        "status": "PASS",
+        "exit_code": 0,
+        "seconds": 17.542,
+        "peak_rss_kib": 206052
+      },
+      "route": {
+        "status": "PASS",
+        "exit_code": 0,
+        "seconds": 24.557,
+        "peak_rss_kib": 313788
+      },
+      "bitstream": {
+        "status": "PASS",
+        "exit_code": 0,
+        "seconds": 5.867,
+        "peak_rss_kib": 150100
+      },
+      "asic": {
+        "status": "PASS",
+        "exit_code": 0,
+        "seconds": 73.681,
+        "peak_rss_kib": 332596
+      },
+      "finite": {
+        "status": "PASS",
+        "exit_code": 0,
+        "seconds": 12.958,
+        "peak_rss_kib": 257088
+      },
+      "partition": {
+        "status": "PASS",
+        "exit_code": 0,
+        "seconds": 40.573,
+        "peak_rss_kib": 103800
+      }
+    },
+    "lowering_profile": [
+      {
+        "items": 985,
+        "process_high_water_kib": 12504,
+        "seconds": 0.001749395,
+        "stage": "retirement_cfg"
+      },
+      {
+        "items": 1054,
+        "process_high_water_kib": 13272,
+        "seconds": 0.000937759,
+        "stage": "boot_and_step_dags"
+      },
+      {
+        "items": 4,
+        "process_high_water_kib": 13784,
+        "seconds": 0.001357287,
+        "stage": "live_state_and_bit_closure"
+      },
+      {
+        "items": 1016,
+        "process_high_water_kib": 13784,
+        "seconds": 0.000434675,
+        "stage": "normalize_and_refine"
+      },
+      {
+        "items": 995,
+        "process_high_water_kib": 17112,
+        "seconds": 0.01110908,
+        "stage": "emit_sampled_rtl"
+      }
+    ],
+    "fpga": {
+      "utilization": {
+        "TRELLIS_COMB": 1168,
+        "TRELLIS_FF": 182,
+        "DP16KD": 0,
+        "MULT18X18D": 0
+      },
+      "fmax": {
+        "achieved": 83.7310562133789,
+        "constraint": 25
+      },
+      "critical_path_ns": 11.943,
+      "critical_endpoints": [
+        {
+          "cell": "phase_TRELLIS_FF_Q_7",
+          "loc": [
+            19,
+            4
+          ],
+          "port": "Q"
+        },
+        {
+          "cell": "core.enable0_TRELLIS_FF_Q",
+          "loc": [
+            5,
+            4
+          ],
+          "port": "M"
+        }
+      ]
+    },
+    "bitstream_sha256": "9b6f7ae4dc5bf9f5bc614719cde424b5901f1f12158688b7aff579967dd77f45",
+    "tr1um": {
+      "status": "PASS",
+      "mode": "sample-equivalent",
+      "total_cells": 5918,
+      "area_um2": 14765856.38,
+      "by_type": {
+        "AND2_X1": 416,
+        "DFFR": 266,
+        "INV_X1": 1223,
+        "MUX2": 678,
+        "OR2": 3186,
+        "XOR2": 149
+      },
+      "stored_bits": 266,
+      "known_bit_proof_seconds": 7.028003619,
+      "synthesis_seconds": 19.683105437000002,
+      "map_seconds": 4.36859958,
+      "mapped_proof_seconds": 33.931093733,
+      "may_drive_mask": 4294901760,
+      "mapped_verilog_sha256": "0278d7ab9a570fcc7c46bfd9ea980c446838ea65d4bf38d868bc18d4c93bdf5a",
+      "physical_verilog_sha256": "5670bca413dcb0e37ff5c09347dae8b55025f59cd753a494d04d85e5a0a40809",
+      "yosys_process_statistics": {
+        "constants": {
+          "user_s": 5.32,
+          "system_s": 0.28,
+          "reported_total_mb": 128.78,
+          "reported_resident_mb": 116.33
+        },
+        "synthesize": {
+          "user_s": 17.67,
+          "system_s": 0.55,
+          "reported_total_mb": 194.9,
+          "reported_resident_mb": 188.7
+        },
+        "map": {
+          "user_s": 3.69,
+          "system_s": 0.14,
+          "reported_total_mb": 56.52,
+          "reported_resident_mb": 50.18
+        },
+        "emit": {
+          "user_s": 2.41,
+          "system_s": 0.17,
+          "reported_total_mb": 72.58,
+          "reported_resident_mb": 66.36
+        },
+        "induction": {
+          "user_s": 27.57,
+          "system_s": 0.75,
+          "reported_total_mb": 190.0,
+          "reported_resident_mb": 179.46
+        }
+      }
+    },
+    "gate_depth": {
+      "gates": 22,
+      "start": "DFFR.Q",
+      "end": "DFFR.D",
+      "cell_sequence": [
+        "XOR2",
+        "OR2",
+        "OR2",
+        "OR2",
+        "OR2",
+        "INV_X1",
+        "OR2",
+        "OR2",
+        "OR2",
+        "OR2",
+        "OR2",
+        "OR2",
+        "OR2",
+        "OR2",
+        "OR2",
+        "OR2",
+        "MUX2",
+        "AND2_X1",
+        "AND2_X1",
+        "OR2",
+        "MUX2",
+        "MUX2"
+      ],
+      "scope": "Longest combinational gate-count path in mapped.json; all register outputs and primary inputs are boundaries. No delay library."
+    },
+    "finite": {
+      "status": "PASS",
+      "independent_vectors": 301,
+      "publication_edges": 302,
+      "checked_hold_edges": 413740,
+      "cancelled_transfer": true
+    },
+    "cross_clock_boundary": {
+      "status": "PASS",
+      "exit_code": 0,
+      "seconds": 0.132,
+      "peak_rss_kib": 16612,
+      "source_sha256": "9f1260cf2839c8762bf7b851d0bee0cf58f336cd027c2f0f227a2f23275ad59d",
+      "scope": "All reference clock edges, two sampled input registers, initialized phase, pad mask and reset gating; separate asynchronous reset rails. External delays and BIO boot excluded."
+    },
+    "source_to_combinational": {
+      "status": "PASS",
+      "obligations": 43,
+      "wall_sum_s": 458.44,
+      "max_variables": 17976,
+      "max_clauses": 43128,
+      "peak_rss_kib": 118416
+    },
+    "combinational_to_shared": {
+      "status": "PASS",
+      "obligations": 7,
+      "wall_sum_s": 40.46,
+      "max_variables": 69104,
+      "max_clauses": 177693,
+      "peak_rss_kib": 103800
+    },
+    "admission": {
+      "sample-equivalent-1370": {
+        "admitted": false,
+        "diagnostic": "bio2rtl: ERROR: UNSUPPORTED: shared word datapath needs 1371 clocks between samples; project allows 1370"
+      },
+      "sample-equivalent-1371": {
+        "admitted": true,
+        "diagnostic": null
+      },
+      "timing-equivalent-16384": {
+        "admitted": false,
+        "diagnostic": "bio2rtl: ERROR: build/word-schedule/measured/mixer/mode-check/project.toml: UNSUPPORTED: word_implementation requires sample-equivalent mode"
+      }
+    },
+    "spec_profile": [
+      {
+        "items": 985,
+        "process_high_water_kib": 8572,
+        "seconds": 0.004687284,
+        "stage": "decode"
+      },
+      {
+        "items": 985,
+        "process_high_water_kib": 12924,
+        "seconds": 0.001554068,
+        "stage": "retirement_cfg"
+      },
+      {
+        "items": 1054,
+        "process_high_water_kib": 12924,
+        "seconds": 0.000786216,
+        "stage": "boot_and_step_dags"
+      },
+      {
+        "items": 4,
+        "process_high_water_kib": 12924,
+        "seconds": 0.001535248,
+        "stage": "live_state_and_bit_closure"
+      },
+      {
+        "items": 1016,
+        "process_high_water_kib": 12924,
+        "seconds": 0.000378434,
+        "stage": "normalize_and_refine"
+      },
+      {
+        "items": 995,
+        "process_high_water_kib": 12944,
+        "seconds": 0.000319372,
+        "stage": "live_word_cuts"
+      },
+      {
+        "items": 0,
+        "process_high_water_kib": 37188,
+        "seconds": 0.140161446,
+        "stage": "bit_functions"
+      },
+      {
+        "items": 1,
+        "process_high_water_kib": 37188,
+        "seconds": 0.001946763,
+        "stage": "functional_matching"
+      }
+    ],
+    "spec_total": {
+      "seconds": 0.29,
+      "peak_rss_kib": 43316,
+      "exit_code": 0
+    },
+    "retained_word_fallback": [
+      "Bit-function node budget exceeded after 169638 BDD nodes during add; retained word transfer"
+    ],
+    "baseline": {
+      "commands": {
+        "tr1um": {
+          "seconds": 60.0,
+          "peak_rss_kib": 9856,
+          "exit_code": 124
+        },
+        "deploy": {
+          "seconds": 0.01,
+          "peak_rss_kib": 15520,
+          "exit_code": 0
+        },
+        "spec": {
+          "seconds": 7.88,
+          "peak_rss_kib": 1355436,
+          "exit_code": 0
+        },
+        "fpga": {
+          "seconds": 2.82,
+          "peak_rss_kib": 224396,
+          "exit_code": 1
+        },
+        "read": {
+          "seconds": 0.18,
+          "peak_rss_kib": 55360,
+          "exit_code": 0
+        },
+        "induction": {
+          "seconds": 150.0,
+          "peak_rss_kib": 39572,
+          "exit_code": 124
+        }
+      },
+      "techmap_yosys_wasm": "ABC9 XAigerAnalysis::visit recursion: wasm trap: call stack exhausted",
+      "bit_recognition": [
+        "Bit-function node budget exceeded after 11865662 BDD nodes at word 34; retained word transfer"
+      ],
+      "last_asic_evidence": [
+        "constants",
+        "emit",
+        "induction",
+        "map",
+        "synthesize"
+      ],
+      "abc4_synth": {
+        "seconds": 7.27,
+        "peak_rss_kib": 229600,
+        "exit_code": 0
+      },
+      "abc4_route": {
+        "seconds": 180.15,
+        "peak_rss_kib": 513880,
+        "exit_code": 124
+      },
+      "native_yosys": {
+        "seconds": 21.09,
+        "peak_rss_kib": 296592,
+        "exit_code": 0
+      },
+      "native_nextpnr": {
+        "seconds": 2.34,
+        "peak_rss_kib": 361180,
+        "exit_code": 125
+      },
+      "hierarchy_preserved": {
+        "seconds": 10.6,
+        "peak_rss_kib": 242372,
+        "exit_code": 1
+      },
+      "noabc9": {
+        "seconds": 7.17,
+        "peak_rss_kib": 224184,
+        "exit_code": 1
+      },
+      "word_rtl_nodes": 1977,
+      "abc4_result": {
+        "utilization": {
+          "TRELLIS_COMB": 11496,
+          "TRELLIS_FF": 80,
+          "DP16KD": 0,
+          "MULT18X18D": 0
+        },
+        "fmax": {
+          "achieved": 1.414147138595581,
+          "constraint": 25
+        },
+        "critical_path_ns": 707.14,
+        "critical_endpoints": [
+          {
+            "cell": "core.state_TRELLIS_FF_Q_19",
+            "loc": [
+              69,
+              27
+            ],
+            "port": "Q"
+          },
+          {
+            "cell": "core.state_TRELLIS_FF_Q_5",
+            "loc": [
+              72,
+              24
+            ],
+            "port": "DI"
+          }
+        ]
+      },
+      "abc4_final_route": {
+        "seconds": 258.11,
+        "peak_rss_kib": 519176,
+        "exit_code": 1
+      },
+      "unproved_mapping": {
+        "counts": {
+          "OR2": 9325,
+          "MUX2": 78,
+          "INV_X1": 1,
+          "DFFR": 94,
+          "XOR2": 16315,
+          "AND2_X1": 18837
+        },
+        "total_cells": 44650,
+        "area_um2": 108466926.1,
+        "gate_depth": {
+          "gates": 2531,
+          "start": "DFFR.Q",
+          "end": "DFFR.D"
+        }
+      }
+    },
+    "simplified": {
+      "rtl_nodes": 993,
+      "first": {
+        "deploy": {
+          "status": "PASS",
+          "exit_code": 0,
+          "seconds": 0.039,
+          "peak_rss_kib": 15620
+        },
+        "read": {
+          "status": "PASS",
+          "exit_code": 0,
+          "seconds": 0.836,
+          "peak_rss_kib": 155092
+        },
+        "synth": {
+          "status": "ERROR",
+          "exit_code": 1,
+          "seconds": 12.62,
+          "peak_rss_kib": 219760
+        },
+        "asic": {
+          "status": "ERROR",
+          "exit_code": 2,
+          "seconds": 93.953,
+          "peak_rss_kib": 462388
+        }
+      },
+      "monolithic": {
+        "status": "TIMEOUT",
+        "exit_code": 124,
+        "seconds": 120.091,
+        "peak_rss_kib": 519916
+      },
+      "partition": {
+        "status": "UNPROVED",
+        "obligations": 7,
+        "wall_sum_s": 214.409,
+        "max_variables": 30407,
+        "max_clauses": 80216,
+        "peak_rss_kib": 93652
+      },
+      "final_asic_measurements": {
+        "deploy": {
+          "status": "PASS",
+          "exit_code": 0,
+          "seconds": 0.025,
+          "peak_rss_kib": 16032
+        },
+        "asic": {
+          "status": "TIMEOUT",
+          "exit_code": 124,
+          "seconds": 180.021,
+          "peak_rss_kib": 11904
+        }
+      },
+      "shared_arithmetic_checkpoints": {
+        "status": "PASS",
+        "obligations": 19,
+        "wall_sum_s": 141.133,
+        "max_variables": 15800,
+        "max_clauses": 41728,
+        "peak_rss_kib": 74452
+      }
+    }
+  },
+  "filter": {
+    "listing_sha256": "ab2fa0584d51d27a76b722fd42d458daf48a611adb26131859e4c3a696b93dd0",
+    "program_sha256": "1a52ede1216fd60d042f8e59650e6d5b486ff0e4b45ceac00d44d4da683b6807",
+    "program_bytes": 4076,
+    "deployed_core_sha256": "ac2f77c801648899cb147c0a6c3c19e6ae784cf2a25fb6913d139fe191507aa6",
+    "comb_core_sha256": "40a08bf2beb17dd3213bf63a0993edfc8f5e16631213f5f2cdad8332674ab25d",
+    "word_nodes": 2681,
+    "operators": [
+      "add",
+      "and",
+      "eq",
+      "select",
+      "shl",
+      "shr",
+      "xor"
+    ],
+    "temporary_words": 4,
+    "operator_clocks": 2603,
+    "minimum_strobe_spacing": 2605,
+    "commit_after_accept": 2604,
+    "period": 16384,
+    "measurements": {
+      "deploy": {
+        "status": "PASS",
+        "exit_code": 0,
+        "seconds": 0.085,
+        "peak_rss_kib": 19244
+      },
+      "read": {
+        "status": "PASS",
+        "exit_code": 0,
+        "seconds": 0.846,
+        "peak_rss_kib": 152536
+      },
+      "synth": {
+        "status": "PASS",
+        "exit_code": 0,
+        "seconds": 31.649,
+        "peak_rss_kib": 213744
+      },
+      "route": {
+        "status": "PASS",
+        "exit_code": 0,
+        "seconds": 34.948,
+        "peak_rss_kib": 316636
+      },
+      "bitstream": {
+        "status": "PASS",
+        "exit_code": 0,
+        "seconds": 4.221,
+        "peak_rss_kib": 150844
+      },
+      "asic": {
+        "status": "PASS",
+        "exit_code": 0,
+        "seconds": 146.478,
+        "peak_rss_kib": 619112
+      },
+      "finite": {
+        "status": "PASS",
+        "exit_code": 0,
+        "seconds": 20.088,
+        "peak_rss_kib": 269968
+      },
+      "partition": {
+        "status": "PASS",
+        "exit_code": 0,
+        "seconds": 155.578,
+        "peak_rss_kib": 194484
+      }
+    },
+    "lowering_profile": [
+      {
+        "items": 1019,
+        "process_high_water_kib": 12844,
+        "seconds": 0.001966057,
+        "stage": "retirement_cfg"
+      },
+      {
+        "items": 1869,
+        "process_high_water_kib": 13612,
+        "seconds": 0.001830324,
+        "stage": "boot_and_step_dags"
+      },
+      {
+        "items": 4,
+        "process_high_water_kib": 13996,
+        "seconds": 0.001129583,
+        "stage": "live_state_and_bit_closure"
+      },
+      {
+        "items": 1398,
+        "process_high_water_kib": 14124,
+        "seconds": 0.000496332,
+        "stage": "normalize_and_refine"
+      },
+      {
+        "items": 1378,
+        "process_high_water_kib": 19244,
+        "seconds": 0.019537291,
+        "stage": "emit_sampled_rtl"
+      }
+    ],
+    "fpga": {
+      "utilization": {
+        "TRELLIS_COMB": 1406,
+        "TRELLIS_FF": 193,
+        "DP16KD": 4,
+        "MULT18X18D": 0
+      },
+      "fmax": {
+        "achieved": 68.10133361816406,
+        "constraint": 25
+      },
+      "critical_path_ns": 14.684,
+      "critical_endpoints": [
+        {
+          "cell": "core.phase_TRELLIS_FF_Q_3",
+          "loc": [
+            53,
+            6
+          ],
+          "port": "Q"
+        },
+        {
+          "cell": "core.tmp2_TRELLIS_FF_Q_27",
+          "loc": [
+            64,
+            5
+          ],
+          "port": "M"
+        }
+      ]
+    },
+    "bitstream_sha256": "287b74cdad8647233bccfe1c6fb147f06332141a8cd15691af84bbb302a43e46",
+    "tr1um": {
+      "status": "PASS",
+      "mode": "sample-equivalent",
+      "total_cells": 11439,
+      "area_um2": 26288926.34,
+      "by_type": {
+        "AND2_X1": 517,
+        "DFFR": 255,
+        "INV_X1": 2467,
+        "MUX2": 712,
+        "OR2": 7368,
+        "XOR2": 120
+      },
+      "stored_bits": 255,
+      "known_bit_proof_seconds": 22.790887671,
+      "synthesis_seconds": 45.795820772,
+      "map_seconds": 4.158821881,
+      "mapped_proof_seconds": 53.198073633,
+      "may_drive_mask": 256,
+      "mapped_verilog_sha256": "aae24f131ae2402e2c53391a1f571740fe90e2dfd8531155e74f506f3b6d9a10",
+      "physical_verilog_sha256": "f6f2f6b1f9ca3641925c1e7a65845310e4026d02f8bec399997103b831151958",
+      "yosys_process_statistics": {
+        "constants": {
+          "user_s": 21.6,
+          "system_s": 0.67,
+          "reported_total_mb": 214.12,
+          "reported_resident_mb": 199.72
+        },
+        "synthesize": {
+          "user_s": 40.85,
+          "system_s": 0.58,
+          "reported_total_mb": 390.88,
+          "reported_resident_mb": 384.77
+        },
+        "map": {
+          "user_s": 4.02,
+          "system_s": 0.09,
+          "reported_total_mb": 94.46,
+          "reported_resident_mb": 88.55
+        },
+        "emit": {
+          "user_s": 3.19,
+          "system_s": 0.1,
+          "reported_total_mb": 126.79,
+          "reported_resident_mb": 120.48
+        },
+        "induction": {
+          "user_s": 52.55,
+          "system_s": 0.37,
+          "reported_total_mb": 310.04,
+          "reported_resident_mb": 303.42
+        }
+      }
+    },
+    "gate_depth": {
+      "gates": 32,
+      "start": "DFFR.Q",
+      "end": "DFFR.D",
+      "cell_sequence": [
+        "XOR2",
+        "OR2",
+        "OR2",
+        "OR2",
+        "OR2",
+        "INV_X1",
+        "OR2",
+        "OR2",
+        "OR2",
+        "OR2",
+        "OR2",
+        "OR2",
+        "OR2",
+        "OR2",
+        "MUX2",
+        "XOR2",
+        "AND2_X1",
+        "OR2",
+        "AND2_X1",
+        "OR2",
+        "AND2_X1",
+        "OR2",
+        "AND2_X1",
+        "AND2_X1",
+        "AND2_X1",
+        "AND2_X1",
+        "AND2_X1",
+        "XOR2",
+        "AND2_X1",
+        "OR2",
+        "MUX2",
+        "MUX2"
+      ],
+      "scope": "Longest combinational gate-count path in mapped.json; all register outputs and primary inputs are boundaries. No delay library."
+    },
+    "finite": {
+      "status": "PASS",
+      "independent_vectors": 56,
+      "publication_edges": 57,
+      "checked_hold_edges": 148428,
+      "cancelled_transfer": true
+    },
+    "cross_clock_boundary": {
+      "status": "PASS",
+      "exit_code": 0,
+      "seconds": 0.209,
+      "peak_rss_kib": 17280,
+      "source_sha256": "a0a3cd894406334a78844f613cd9126a5d3c38d26e80de1ebcc1e218844a6956",
+      "scope": "All reference clock edges, two sampled input registers, initialized phase, pad mask and reset gating; separate asynchronous reset rails. External delays and BIO boot excluded."
+    },
+    "source_to_combinational": {
+      "status": "PASS",
+      "obligations": 51,
+      "wall_sum_s": 252.656,
+      "max_variables": 4703,
+      "max_clauses": 7419,
+      "peak_rss_kib": 145352
+    },
+    "combinational_to_shared": {
+      "status": "PASS",
+      "obligations": 9,
+      "wall_sum_s": 155.462,
+      "max_variables": 127756,
+      "max_clauses": 329123,
+      "peak_rss_kib": 194484
+    },
+    "admission": {
+      "sample-equivalent-2604": {
+        "admitted": false,
+        "diagnostic": "bio2rtl: ERROR: UNSUPPORTED: shared word datapath needs 2605 clocks between samples; project allows 2604"
+      },
+      "sample-equivalent-2605": {
+        "admitted": true,
+        "diagnostic": null
+      },
+      "timing-equivalent-16384": {
+        "admitted": false,
+        "diagnostic": "bio2rtl: ERROR: build/word-schedule/measured/filter/mode-check/project.toml: UNSUPPORTED: word_implementation requires sample-equivalent mode"
+      }
+    },
+    "spec_profile": [
+      {
+        "items": 1019,
+        "process_high_water_kib": 8452,
+        "seconds": 0.009543567,
+        "stage": "decode"
+      },
+      {
+        "items": 1019,
+        "process_high_water_kib": 12676,
+        "seconds": 0.007574874,
+        "stage": "retirement_cfg"
+      },
+      {
+        "items": 1869,
+        "process_high_water_kib": 12676,
+        "seconds": 0.00121778,
+        "stage": "boot_and_step_dags"
+      },
+      {
+        "items": 4,
+        "process_high_water_kib": 12676,
+        "seconds": 0.005428074,
+        "stage": "live_state_and_bit_closure"
+      },
+      {
+        "items": 1398,
+        "process_high_water_kib": 12676,
+        "seconds": 0.000634371,
+        "stage": "normalize_and_refine"
+      },
+      {
+        "items": 1378,
+        "process_high_water_kib": 12676,
+        "seconds": 0.000588106,
+        "stage": "live_word_cuts"
+      },
+      {
+        "items": 0,
+        "process_high_water_kib": 38380,
+        "seconds": 0.232541215,
+        "stage": "bit_functions"
+      },
+      {
+        "items": 1,
+        "process_high_water_kib": 38380,
+        "seconds": 0.005437957,
+        "stage": "functional_matching"
+      }
+    ],
+    "spec_total": {
+      "seconds": 0.71,
+      "peak_rss_kib": 72428,
+      "exit_code": 0
+    },
+    "retained_word_fallback": [
+      "Bit-function node budget exceeded after 161151 BDD nodes during add; retained word transfer"
+    ],
+    "baseline": {
+      "commands": {
+        "tr1um": {
+          "seconds": 60.0,
+          "peak_rss_kib": 9600,
+          "exit_code": 124
+        },
+        "deploy": {
+          "seconds": 0.01,
+          "peak_rss_kib": 15272,
+          "exit_code": 0
+        },
+        "spec": {
+          "seconds": 0.2,
+          "peak_rss_kib": 72636,
+          "exit_code": 0
+        },
+        "fpga": {
+          "seconds": 2.71,
+          "peak_rss_kib": 200112,
+          "exit_code": 1
+        },
+        "read": {
+          "seconds": 0.34,
+          "peak_rss_kib": 79976,
+          "exit_code": 0
+        },
+        "induction": {
+          "seconds": 140.51,
+          "peak_rss_kib": 674584,
+          "exit_code": 1
+        }
+      },
+      "techmap_yosys_wasm": "ABC9 XAigerAnalysis::visit recursion: wasm trap: call stack exhausted",
+      "bit_recognition": [
+        "Bit-function node budget exceeded after 168191 BDD nodes at word 94; retained word transfer"
+      ],
+      "last_asic_evidence": [
+        "constants"
+      ],
+      "abc4_synth": {
+        "seconds": 6.36,
+        "peak_rss_kib": 205364,
+        "exit_code": 0
+      },
+      "abc4_route": {
+        "seconds": 40.92,
+        "peak_rss_kib": 362332,
+        "exit_code": 1
+      },
+      "native_yosys": {
+        "seconds": 18.88,
+        "peak_rss_kib": 288076,
+        "exit_code": 0
+      },
+      "native_nextpnr": {
+        "seconds": 2.1,
+        "peak_rss_kib": 332508,
+        "exit_code": 125
+      },
+      "hierarchy_preserved": {
+        "seconds": 9.44,
+        "peak_rss_kib": 212456,
+        "exit_code": 1
+      },
+      "noabc9": {
+        "seconds": 5.97,
+        "peak_rss_kib": 200760,
+        "exit_code": 1
+      },
+      "word_rtl_nodes": 2681,
+      "abc4_result": {
+        "utilization": {
+          "TRELLIS_COMB": 4633,
+          "TRELLIS_FF": 41,
+          "DP16KD": 0,
+          "MULT18X18D": 0
+        },
+        "fmax": {
+          "achieved": 1.8077985048294067,
+          "constraint": 25
+        },
+        "critical_path_ns": 553.159,
+        "critical_endpoints": [
+          {
+            "cell": "core.state_TRELLIS_FF_Q_7",
+            "loc": [
+              43,
+              2
+            ],
+            "port": "Q"
+          },
+          {
+            "cell": "core.state_TRELLIS_FF_Q_1",
+            "loc": [
+              43,
+              4
+            ],
+            "port": "DI"
+          }
+        ]
+      },
+      "monolithic_sat": {
+        "variables": 81031,
+        "clauses": 215347
+      }
+    },
+    "simplified": {
+      "rtl_nodes": 1520,
+      "first": {
+        "deploy": {
+          "status": "PASS",
+          "exit_code": 0,
+          "seconds": 0.063,
+          "peak_rss_kib": 15912
+        },
+        "read": {
+          "status": "PASS",
+          "exit_code": 0,
+          "seconds": 0.865,
+          "peak_rss_kib": 161984
+        },
+        "synth": {
+          "status": "ERROR",
+          "exit_code": 1,
+          "seconds": 8.942,
+          "peak_rss_kib": 195000
+        },
+        "asic": {
+          "status": "ERROR",
+          "exit_code": 2,
+          "seconds": 56.799,
+          "peak_rss_kib": 232116
+        }
+      },
+      "monolithic": {
+        "status": "TIMEOUT",
+        "exit_code": 124,
+        "seconds": 120.047,
+        "peak_rss_kib": 507604
+      },
+      "partition": {
+        "status": "PASS",
+        "obligations": 51,
+        "wall_sum_s": 257.047,
+        "max_variables": 4512,
+        "max_clauses": 11900,
+        "peak_rss_kib": 100988
+      },
+      "final_asic_measurements": {
+        "deploy": {
+          "status": "PASS",
+          "exit_code": 0,
+          "seconds": 0.033,
+          "peak_rss_kib": 16552
+        },
+        "asic": {
+          "status": "TIMEOUT",
+          "exit_code": 124,
+          "seconds": 180.015,
+          "peak_rss_kib": 12032
+        }
+      },
+      "shared_arithmetic_checkpoints": {
+        "status": "PASS",
+        "obligations": 23,
+        "wall_sum_s": 61.024,
+        "max_variables": 2083,
+        "max_clauses": 5492,
+        "peak_rss_kib": 95616
+      }
+    }
+  },
+  "scramble": {
+    "listing_sha256": "60af8f30c09fd2a3a464c083332e08fc5eb3ae7d7d07fd021efeb4f584274862",
+    "program_sha256": "7b70cac9799e7593761975758077b3f125fd582a6c3cbe2fe7450f24d2eb8392",
+    "program_bytes": 2596,
+    "deployed_core_sha256": "40312f9b04ae4d9134450a8ef99083adbf6a3526951abc03e06dc643d5c3e0cb",
+    "comb_core_sha256": "ef254d780cd572ed2b2f7ba29ad3866f731c54ced35012624324a5005c26ea5b",
+    "word_nodes": 1300,
+    "operators": [
+      "add",
+      "and",
+      "shl",
+      "shr",
+      "xor"
+    ],
+    "temporary_words": 3,
+    "operator_clocks": 898,
+    "minimum_strobe_spacing": 900,
+    "commit_after_accept": 899,
+    "period": 16384,
+    "measurements": {
+      "deploy": {
+        "status": "PASS",
+        "exit_code": 0,
+        "seconds": 0.055,
+        "peak_rss_kib": 16532
+      },
+      "read": {
+        "status": "PASS",
+        "exit_code": 0,
+        "seconds": 0.664,
+        "peak_rss_kib": 145788
+      },
+      "synth": {
+        "status": "PASS",
+        "exit_code": 0,
+        "seconds": 12.786,
+        "peak_rss_kib": 210560
+      },
+      "route": {
+        "status": "PASS",
+        "exit_code": 0,
+        "seconds": 24.118,
+        "peak_rss_kib": 312284
+      },
+      "bitstream": {
+        "status": "PASS",
+        "exit_code": 0,
+        "seconds": 5.764,
+        "peak_rss_kib": 150400
+      },
+      "asic": {
+        "status": "PASS",
+        "exit_code": 0,
+        "seconds": 70.667,
+        "peak_rss_kib": 309008
+      },
+      "finite": {
+        "status": "PASS",
+        "exit_code": 0,
+        "seconds": 14.131,
+        "peak_rss_kib": 257204
+      },
+      "partition": {
+        "status": "PASS",
+        "exit_code": 0,
+        "seconds": 20.055,
+        "peak_rss_kib": 84408
+      }
+    },
+    "lowering_profile": [
+      {
+        "items": 649,
+        "process_high_water_kib": 12564,
+        "seconds": 0.001212528,
+        "stage": "retirement_cfg"
+      },
+      {
+        "items": 714,
+        "process_high_water_kib": 13332,
+        "seconds": 0.000623,
+        "stage": "boot_and_step_dags"
+      },
+      {
+        "items": 4,
+        "process_high_water_kib": 13588,
+        "seconds": 0.002358593,
+        "stage": "live_state_and_bit_closure"
+      },
+      {
+        "items": 676,
+        "process_high_water_kib": 13716,
+        "seconds": 0.000239472,
+        "stage": "normalize_and_refine"
+      },
+      {
+        "items": 655,
+        "process_high_water_kib": 16276,
+        "seconds": 0.014974479,
+        "stage": "emit_sampled_rtl"
+      }
+    ],
+    "fpga": {
+      "utilization": {
+        "TRELLIS_COMB": 1027,
+        "TRELLIS_FF": 214,
+        "DP16KD": 0,
+        "MULT18X18D": 0
+      },
+      "fmax": {
+        "achieved": 77.86949157714844,
+        "constraint": 25
+      },
+      "critical_path_ns": 12.842,
+      "critical_endpoints": [
+        {
+          "cell": "core.phase_TRELLIS_FF_Q_9",
+          "loc": [
+            5,
+            9
+          ],
+          "port": "Q"
+        },
+        {
+          "cell": "core.result_shr_TRELLIS_FF_Q",
+          "loc": [
+            16,
+            11
+          ],
+          "port": "DI"
+        }
+      ]
+    },
+    "bitstream_sha256": "503e28a245459842a2ac68d23f2081149465cbda1cf1a4b6d12c3963d6fe3d00",
+    "tr1um": {
+      "status": "PASS",
+      "mode": "sample-equivalent",
+      "total_cells": 5418,
+      "area_um2": 13953496.18,
+      "by_type": {
+        "AND2_X1": 406,
+        "DFFR": 297,
+        "INV_X1": 933,
+        "MUX2": 706,
+        "OR2": 2935,
+        "XOR2": 141
+      },
+      "stored_bits": 297,
+      "known_bit_proof_seconds": 7.020029119,
+      "synthesis_seconds": 15.56491167,
+      "map_seconds": 3.322037931,
+      "mapped_proof_seconds": 35.544702324,
+      "may_drive_mask": 4294901760,
+      "mapped_verilog_sha256": "738d29ca05dee4e892b42aae52402b688858d879cfccf50fa88a0403e2cf2cd2",
+      "physical_verilog_sha256": "fe1ac86aaf439b861ab708afe6f9c4ce3af2ec2d6d0d3242e58618f2d9819fd6",
+      "yosys_process_statistics": {
+        "constants": {
+          "user_s": 6.04,
+          "system_s": 0.39,
+          "reported_total_mb": 79.34,
+          "reported_resident_mb": 70.19
+        },
+        "synthesize": {
+          "user_s": 14.12,
+          "system_s": 0.23,
+          "reported_total_mb": 152.8,
+          "reported_resident_mb": 146.99
+        },
+        "map": {
+          "user_s": 3.17,
+          "system_s": 0.12,
+          "reported_total_mb": 53.09,
+          "reported_resident_mb": 47.36
+        },
+        "emit": {
+          "user_s": 2.09,
+          "system_s": 0.07,
+          "reported_total_mb": 67.84,
+          "reported_resident_mb": 61.46
+        },
+        "induction": {
+          "user_s": 29.75,
+          "system_s": 0.59,
+          "reported_total_mb": 175.03,
+          "reported_resident_mb": 166.98
+        }
+      }
+    },
+    "gate_depth": {
+      "gates": 35,
+      "start": "DFFR.Q",
+      "end": "DFFR.D",
+      "cell_sequence": [
+        "XOR2",
+        "OR2",
+        "OR2",
+        "OR2",
+        "OR2",
+        "INV_X1",
+        "OR2",
+        "OR2",
+        "OR2",
+        "OR2",
+        "OR2",
+        "OR2",
+        "OR2",
+        "OR2",
+        "MUX2",
+        "AND2_X1",
+        "AND2_X1",
+        "OR2",
+        "AND2_X1",
+        "OR2",
+        "AND2_X1",
+        "OR2",
+        "AND2_X1",
+        "OR2",
+        "AND2_X1",
+        "OR2",
+        "AND2_X1",
+        "OR2",
+        "AND2_X1",
+        "OR2",
+        "AND2_X1",
+        "OR2",
+        "XOR2",
+        "MUX2",
+        "MUX2"
+      ],
+      "scope": "Longest combinational gate-count path in mapped.json; all register outputs and primary inputs are boundaries. No delay library."
+    },
+    "finite": {
+      "status": "PASS",
+      "independent_vectors": 56,
+      "publication_edges": 57,
+      "checked_hold_edges": 51243,
+      "cancelled_transfer": true
+    },
+    "cross_clock_boundary": {
+      "status": "PASS",
+      "exit_code": 0,
+      "seconds": 0.108,
+      "peak_rss_kib": 16128,
+      "source_sha256": "8b29c2f1276d7f10642e5e69dd85f978bd8059d8c673aa4bd808aedd865594df",
+      "scope": "All reference clock edges, two sampled input registers, initialized phase, pad mask and reset gating; separate asynchronous reset rails. External delays and BIO boot excluded."
+    },
+    "source_to_combinational": {
+      "status": "PASS",
+      "obligations": 31,
+      "wall_sum_s": 343.662,
+      "max_variables": 23920,
+      "max_clauses": 59146,
+      "peak_rss_kib": 81432
+    },
+    "combinational_to_shared": {
+      "status": "PASS",
+      "obligations": 7,
+      "wall_sum_s": 19.925,
+      "max_variables": 62646,
+      "max_clauses": 161365,
+      "peak_rss_kib": 84408
+    },
+    "admission": {
+      "sample-equivalent-899": {
+        "admitted": false,
+        "diagnostic": "bio2rtl: ERROR: UNSUPPORTED: shared word datapath needs 900 clocks between samples; project allows 899"
+      },
+      "sample-equivalent-900": {
+        "admitted": true,
+        "diagnostic": null
+      },
+      "timing-equivalent-16384": {
+        "admitted": false,
+        "diagnostic": "bio2rtl: ERROR: build/word-schedule/measured/scramble/mode-check/project.toml: UNSUPPORTED: word_implementation requires sample-equivalent mode"
+      }
+    },
+    "stock_simulator": {
+      "contract": {
+        "status": "PASS",
+        "samples": 56,
+        "q": 16384
+      },
+      "size_selected_period": {
+        "status": "PASS",
+        "samples": 56,
+        "q": 16384
+      }
+    }
+  },
+  "alternator": {
+    "listing_sha256": "18ccd2c34f13c3b90731ed8f16a02b7cc0235f56f79425b3c83df7620443365b",
+    "program_sha256": "171a75970e906aa6c701673e31d932234b9e1885b4e9cd971c06c8dec81d3639",
+    "program_bytes": 920,
+    "deployed_core_sha256": "b8d95bc73b052fdfc8ab4f48020cd67578d8a8de0e927beae1f8b8e6af2e4144",
+    "comb_core_sha256": "fa418b7bcd2c231696cad0d68274f8a4d93d9374bbda032fd26f47e8c9c7503c",
+    "word_nodes": 460,
+    "operators": [
+      "add",
+      "and",
+      "shl",
+      "shr",
+      "xor"
+    ],
+    "temporary_words": 2,
+    "operator_clocks": 306,
+    "minimum_strobe_spacing": 308,
+    "commit_after_accept": 307,
+    "period": 16384,
+    "measurements": {
+      "deploy": {
+        "status": "PASS",
+        "exit_code": 0,
+        "seconds": 0.036,
+        "peak_rss_kib": 15620
+      },
+      "read": {
+        "status": "PASS",
+        "exit_code": 0,
+        "seconds": 0.654,
+        "peak_rss_kib": 144384
+      },
+      "synth": {
+        "status": "PASS",
+        "exit_code": 0,
+        "seconds": 7.133,
+        "peak_rss_kib": 192568
+      },
+      "route": {
+        "status": "PASS",
+        "exit_code": 0,
+        "seconds": 14.678,
+        "peak_rss_kib": 304704
+      },
+      "bitstream": {
+        "status": "PASS",
+        "exit_code": 0,
+        "seconds": 6.593,
+        "peak_rss_kib": 149460
+      },
+      "asic": {
+        "status": "PASS",
+        "exit_code": 0,
+        "seconds": 37.429,
+        "peak_rss_kib": 187508
+      },
+      "finite": {
+        "status": "PASS",
+        "exit_code": 0,
+        "seconds": 22.948,
+        "peak_rss_kib": 256156
+      },
+      "partition": {
+        "status": "PASS",
+        "exit_code": 0,
+        "seconds": 10.664,
+        "peak_rss_kib": 49840
+      }
+    },
+    "lowering_profile": [
+      {
+        "items": 230,
+        "process_high_water_kib": 12292,
+        "seconds": 0.000546148,
+        "stage": "retirement_cfg"
+      },
+      {
+        "items": 293,
+        "process_high_water_kib": 12804,
+        "seconds": 0.000312213,
+        "stage": "boot_and_step_dags"
+      },
+      {
+        "items": 4,
+        "process_high_water_kib": 13188,
+        "seconds": 0.0003616,
+        "stage": "live_state_and_bit_closure"
+      },
+      {
+        "items": 255,
+        "process_high_water_kib": 13188,
+        "seconds": 9.8075e-05,
+        "stage": "normalize_and_refine"
+      },
+      {
+        "items": 233,
+        "process_high_water_kib": 15364,
+        "seconds": 0.002734028,
+        "stage": "emit_sampled_rtl"
+      }
+    ],
+    "fpga": {
+      "utilization": {
+        "TRELLIS_COMB": 608,
+        "TRELLIS_FF": 180,
+        "DP16KD": 0,
+        "MULT18X18D": 0
+      },
+      "fmax": {
+        "achieved": 97.24788665771484,
+        "constraint": 25
+      },
+      "critical_path_ns": 10.283,
+      "critical_endpoints": [
+        {
+          "cell": "core.phase_TRELLIS_FF_Q_5",
+          "loc": [
+            11,
+            3
+          ],
+          "port": "Q"
+        },
+        {
+          "cell": "core.xor_in0_TRELLIS_FF_Q_1",
+          "loc": [
+            11,
+            8
+          ],
+          "port": "DI"
+        }
+      ]
+    },
+    "bitstream_sha256": "18dae2439efa3aba637f027b6805d6ff2ed71384dd5598b4921490d193035d12",
+    "tr1um": {
+      "status": "PASS",
+      "mode": "sample-equivalent",
+      "total_cells": 3052,
+      "area_um2": 8949684.12,
+      "by_type": {
+        "AND2_X1": 413,
+        "DFFR": 264,
+        "INV_X1": 325,
+        "MUX2": 733,
+        "OR2": 1174,
+        "XOR2": 143
+      },
+      "stored_bits": 264,
+      "known_bit_proof_seconds": 2.050023623,
+      "synthesis_seconds": 7.165849114,
+      "map_seconds": 2.532184661,
+      "mapped_proof_seconds": 19.245882837,
+      "may_drive_mask": 4294901760,
+      "mapped_verilog_sha256": "00184a995c18204e6c904367e28386387769964f5a94387cf8af936046765f6a",
+      "physical_verilog_sha256": "0bed7de512f9029283730582b9c85d38943c3e1289432afd932c2e11053c5ffd",
+      "yosys_process_statistics": {
+        "constants": {
+          "user_s": 1.87,
+          "system_s": 0.13,
+          "reported_total_mb": 49.58,
+          "reported_resident_mb": 41.71
+        },
+        "synthesize": {
+          "user_s": 5.91,
+          "system_s": 0.18,
+          "reported_total_mb": 58.92,
+          "reported_resident_mb": 53.01
+        },
+        "map": {
+          "user_s": 2.08,
+          "system_s": 0.21,
+          "reported_total_mb": 37.21,
+          "reported_resident_mb": 31.26
+        },
+        "emit": {
+          "user_s": 1.31,
+          "system_s": 0.06,
+          "reported_total_mb": 48.13,
+          "reported_resident_mb": 41.28
+        },
+        "induction": {
+          "user_s": 15.79,
+          "system_s": 0.32,
+          "reported_total_mb": 115.48,
+          "reported_resident_mb": 105.34
+        }
+      }
+    },
+    "gate_depth": {
+      "gates": 33,
+      "start": "DFFR.Q",
+      "end": "DFFR.D",
+      "cell_sequence": [
+        "XOR2",
+        "OR2",
+        "OR2",
+        "OR2",
+        "OR2",
+        "INV_X1",
+        "OR2",
+        "OR2",
+        "OR2",
+        "OR2",
+        "OR2",
+        "OR2",
+        "MUX2",
+        "XOR2",
+        "AND2_X1",
+        "OR2",
+        "AND2_X1",
+        "OR2",
+        "AND2_X1",
+        "OR2",
+        "AND2_X1",
+        "OR2",
+        "AND2_X1",
+        "OR2",
+        "AND2_X1",
+        "OR2",
+        "AND2_X1",
+        "OR2",
+        "AND2_X1",
+        "OR2",
+        "XOR2",
+        "MUX2",
+        "MUX2"
+      ],
+      "scope": "Longest combinational gate-count path in mapped.json; all register outputs and primary inputs are boundaries. No delay library."
+    },
+    "finite": {
+      "status": "PASS",
+      "independent_vectors": 56,
+      "publication_edges": 57,
+      "checked_hold_edges": 17499,
+      "cancelled_transfer": true
+    },
+    "cross_clock_boundary": {
+      "status": "PASS",
+      "exit_code": 0,
+      "seconds": 0.148,
+      "peak_rss_kib": 15616,
+      "source_sha256": "729b8d8f7dcb3abb46eb562e97caeff1923c347be55acb7cf322be86ac29a1ee",
+      "scope": "All reference clock edges, two sampled input registers, initialized phase, pad mask and reset gating; separate asynchronous reset rails. External delays and BIO boot excluded."
+    },
+    "source_to_combinational": {
+      "status": "PASS",
+      "obligations": 17,
+      "wall_sum_s": 193.64,
+      "max_variables": 24792,
+      "max_clauses": 61750,
+      "peak_rss_kib": 70084
+    },
+    "combinational_to_shared": {
+      "status": "PASS",
+      "obligations": 7,
+      "wall_sum_s": 10.473,
+      "max_variables": 36132,
+      "max_clauses": 92809,
+      "peak_rss_kib": 49840
+    },
+    "admission": {
+      "sample-equivalent-307": {
+        "admitted": false,
+        "diagnostic": "bio2rtl: ERROR: UNSUPPORTED: shared word datapath needs 308 clocks between samples; project allows 307"
+      },
+      "sample-equivalent-308": {
+        "admitted": true,
+        "diagnostic": null
+      },
+      "timing-equivalent-16384": {
+        "admitted": false,
+        "diagnostic": "bio2rtl: ERROR: build/word-schedule/measured/alternator/mode-check/project.toml: UNSUPPORTED: word_implementation requires sample-equivalent mode"
+      }
+    },
+    "stock_simulator": {
+      "contract": {
+        "status": "PASS",
+        "samples": 56,
+        "q": 16384
+      },
+      "size_selected_period": {
+        "status": "FAIL",
+        "index": 0,
+        "expected": 61738,
+        "actual": 0,
+        "direction": 4294901760,
+        "q": 512
+      }
+    }
+  },
+  "channels": {
+    "listing_sha256": "3a17ee96a7627db92ecff9ae87a5c68d50e514bcddda4683691380e8efcc1c47",
+    "program_sha256": "fddd0917363c865e7fb1e3e5839b859c0e0024d9feeea5679c67a19993085738",
+    "program_bytes": 1576,
+    "deployed_core_sha256": "335a0446491c4ee8a02c4fc85fdcbd67a91b4b26fa974bb2d3526662f4e5132c",
+    "comb_core_sha256": "eebc589d75fd9fd5a54ee9509a41aa639681c3a09c4dedd2b55884f702955500",
+    "word_nodes": 792,
+    "operators": [
+      "add",
+      "and",
+      "shl",
+      "shr",
+      "xor"
+    ],
+    "temporary_words": 3,
+    "operator_clocks": 646,
+    "minimum_strobe_spacing": 648,
+    "commit_after_accept": 647,
+    "period": 16384,
+    "measurements": {
+      "deploy": {
+        "status": "PASS",
+        "exit_code": 0,
+        "seconds": 0.042,
+        "peak_rss_kib": 16136
+      },
+      "read": {
+        "status": "PASS",
+        "exit_code": 0,
+        "seconds": 0.627,
+        "peak_rss_kib": 146432
+      },
+      "synth": {
+        "status": "PASS",
+        "exit_code": 0,
+        "seconds": 16.733,
+        "peak_rss_kib": 221916
+      },
+      "route": {
+        "status": "PASS",
+        "exit_code": 0,
+        "seconds": 30.103,
+        "peak_rss_kib": 318772
+      },
+      "bitstream": {
+        "status": "PASS",
+        "exit_code": 0,
+        "seconds": 4.845,
+        "peak_rss_kib": 150856
+      },
+      "asic": {
+        "status": "PASS",
+        "exit_code": 0,
+        "seconds": 64.918,
+        "peak_rss_kib": 319368
+      },
+      "finite": {
+        "status": "PASS",
+        "exit_code": 0,
+        "seconds": 14.159,
+        "peak_rss_kib": 257088
+      },
+      "partition": {
+        "status": "PASS",
+        "exit_code": 0,
+        "seconds": 15.679,
+        "peak_rss_kib": 76724
+      }
+    },
+    "lowering_profile": [
+      {
+        "items": 394,
+        "process_high_water_kib": 12424,
+        "seconds": 0.00146838,
+        "stage": "retirement_cfg"
+      },
+      {
+        "items": 457,
+        "process_high_water_kib": 13320,
+        "seconds": 0.000738975,
+        "stage": "boot_and_step_dags"
+      },
+      {
+        "items": 5,
+        "process_high_water_kib": 13576,
+        "seconds": 0.000999203,
+        "stage": "live_state_and_bit_closure"
+      },
+      {
+        "items": 419,
+        "process_high_water_kib": 13704,
+        "seconds": 0.000591556,
+        "stage": "normalize_and_refine"
+      },
+      {
+        "items": 398,
+        "process_high_water_kib": 15880,
+        "seconds": 0.005358166,
+        "stage": "emit_sampled_rtl"
+      }
+    ],
+    "fpga": {
+      "utilization": {
+        "TRELLIS_COMB": 1524,
+        "TRELLIS_FF": 237,
+        "DP16KD": 0,
+        "MULT18X18D": 0
+      },
+      "fmax": {
+        "achieved": 73.49698638916016,
+        "constraint": 25
+      },
+      "critical_path_ns": 13.606,
+      "critical_endpoints": [
+        {
+          "cell": "core.phase_TRELLIS_FF_Q_6",
+          "loc": [
+            6,
+            7
+          ],
+          "port": "Q"
+        },
+        {
+          "cell": "core.tmp2_TRELLIS_FF_Q_6",
+          "loc": [
+            12,
+            9
+          ],
+          "port": "M"
+        }
+      ]
+    },
+    "bitstream_sha256": "28378653c4ee3219d4ba730cf8ac70a90751112f2793b7711b45b0119d466336",
+    "tr1um": {
+      "status": "PASS",
+      "mode": "sample-equivalent",
+      "total_cells": 5515,
+      "area_um2": 14935170.6,
+      "by_type": {
+        "AND2_X1": 767,
+        "DFFR": 329,
+        "INV_X1": 681,
+        "MUX2": 1027,
+        "OR2": 2570,
+        "XOR2": 141
+      },
+      "stored_bits": 329,
+      "known_bit_proof_seconds": 4.035228626,
+      "synthesis_seconds": 13.416911638,
+      "map_seconds": 3.751364515,
+      "mapped_proof_seconds": 35.901243437,
+      "may_drive_mask": 4294901760,
+      "mapped_verilog_sha256": "1a048d47545dd49b7b13ec830beef9c4a62515bdb68e68770c2ace14121b8d22",
+      "physical_verilog_sha256": "c836cf6ba12ac26b5a830430b562cc78ae1ad580b536201cb06915a7e8025b43",
+      "yosys_process_statistics": {
+        "constants": {
+          "user_s": 3.06,
+          "system_s": 0.26,
+          "reported_total_mb": 71.18,
+          "reported_resident_mb": 61.15
+        },
+        "synthesize": {
+          "user_s": 12.62,
+          "system_s": 0.28,
+          "reported_total_mb": 114.57,
+          "reported_resident_mb": 108.88
+        },
+        "map": {
+          "user_s": 3.62,
+          "system_s": 0.05,
+          "reported_total_mb": 54.32,
+          "reported_resident_mb": 48.11
+        },
+        "emit": {
+          "user_s": 2.04,
+          "system_s": 0.11,
+          "reported_total_mb": 70.32,
+          "reported_resident_mb": 64.0
+        },
+        "induction": {
+          "user_s": 30.21,
+          "system_s": 0.71,
+          "reported_total_mb": 187.71,
+          "reported_resident_mb": 177.68
+        }
+      }
+    },
+    "gate_depth": {
+      "gates": 39,
+      "start": "DFFR.Q",
+      "end": "DFFR.D",
+      "cell_sequence": [
+        "XOR2",
+        "OR2",
+        "OR2",
+        "OR2",
+        "OR2",
+        "INV_X1",
+        "OR2",
+        "OR2",
+        "OR2",
+        "OR2",
+        "OR2",
+        "OR2",
+        "AND2_X1",
+        "OR2",
+        "OR2",
+        "MUX2",
+        "AND2_X1",
+        "AND2_X1",
+        "OR2",
+        "AND2_X1",
+        "OR2",
+        "AND2_X1",
+        "OR2",
+        "AND2_X1",
+        "OR2",
+        "AND2_X1",
+        "OR2",
+        "AND2_X1",
+        "OR2",
+        "AND2_X1",
+        "OR2",
+        "AND2_X1",
+        "OR2",
+        "XOR2",
+        "AND2_X1",
+        "OR2",
+        "OR2",
+        "MUX2",
+        "MUX2"
+      ],
+      "scope": "Longest combinational gate-count path in mapped.json; all register outputs and primary inputs are boundaries. No delay library."
+    },
+    "finite": {
+      "status": "PASS",
+      "independent_vectors": 56,
+      "publication_edges": 57,
+      "checked_hold_edges": 36879,
+      "cancelled_transfer": true
+    },
+    "cross_clock_boundary": {
+      "status": "PASS",
+      "exit_code": 0,
+      "seconds": 0.095,
+      "peak_rss_kib": 15872,
+      "source_sha256": "c9904e4b321eeaa9c6231a1253a83f22795f57907c3d2a2304d5d5cd3385e234",
+      "scope": "All reference clock edges, two sampled input registers, initialized phase, pad mask and reset gating; separate asynchronous reset rails. External delays and BIO boot excluded."
+    },
+    "source_to_combinational": {
+      "status": "PASS",
+      "obligations": 31,
+      "wall_sum_s": 577.608,
+      "max_variables": 32982,
+      "max_clauses": 83050,
+      "peak_rss_kib": 112916
+    },
+    "combinational_to_shared": {
+      "status": "PASS",
+      "obligations": 7,
+      "wall_sum_s": 15.562,
+      "max_variables": 57920,
+      "max_clauses": 149291,
+      "peak_rss_kib": 76724
+    },
+    "admission": {
+      "sample-equivalent-647": {
+        "admitted": false,
+        "diagnostic": "bio2rtl: ERROR: UNSUPPORTED: shared word datapath needs 648 clocks between samples; project allows 647"
+      },
+      "sample-equivalent-648": {
+        "admitted": true,
+        "diagnostic": null
+      },
+      "timing-equivalent-16384": {
+        "admitted": false,
+        "diagnostic": "bio2rtl: ERROR: build/word-schedule/measured/channels/mode-check/project.toml: UNSUPPORTED: word_implementation requires sample-equivalent mode"
+      }
+    },
+    "stock_simulator": {
+      "contract": {
+        "status": "PASS",
+        "samples": 56,
+        "q": 16384
+      },
+      "size_selected_period": {
+        "status": "FAIL",
+        "index": 0,
+        "expected": 18933,
+        "actual": 0,
+        "direction": 4294901760,
+        "q": 512
+      }
+    }
+  }
+}

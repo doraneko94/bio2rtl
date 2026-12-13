@@ -149,6 +149,33 @@ impl<'a> Runner<'a> {
                 .map_err(|e| format!("invalid production pipeline: {e}"))?,
         })
     }
+    /// Reuse the verified event relation pipeline up to the semantic boundary.
+    /// Its initialization artifact comes from the word model directly.
+    pub(crate) fn for_spec(binary: &'a Path) -> Result<Self> {
+        let mut runner = Self::new(binary)?;
+        let stage = runner
+            .pipeline
+            .stage
+            .iter_mut()
+            .find(|s| s.id == "frontend")
+            .ok_or("missing frontend")?;
+        for s in stage.outputs.iter_mut().chain(stage.args.iter_mut()) {
+            *s = s.replace("semantic.sv", "startup.json");
+        }
+        stage.args.push("--startup-only".into());
+        stage.verify = vec!["stdout".into(), "SEMANTIC REPORTS: PASS".into()];
+        let stage = runner
+            .pipeline
+            .stage
+            .iter_mut()
+            .find(|s| s.id == "scheduler_recovery")
+            .ok_or("missing event scheduler")?;
+        stage
+            .inputs
+            .insert("semantic_sv".into(), "frontend/startup.json".into());
+        stage.args.push("--startup-json".into());
+        Ok(runner)
+    }
     fn command(
         &self,
         s: &Stage,

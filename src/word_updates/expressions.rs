@@ -18,7 +18,7 @@ pub(super) struct Graph {
     pub nodes: Vec<Expr>,
     ids: BTreeMap<Expr, usize>,
 }
-pub(super) fn constant_binary(op: &str, x: u32, y: u32) -> u32 {
+pub(crate) fn constant_binary(op: &str, x: u32, y: u32) -> u32 {
     match op {
         "add" => x.wrapping_add(y),
         "sub" => x.wrapping_sub(y),
@@ -74,6 +74,40 @@ impl Graph {
         }
         self.add(Expr::Binary(op, a, b))
     }
+    /// Normalize a word-transfer view for function recognition. Existing
+    /// circuit emitters retain their original graph and node numbering.
+    pub fn normalized(&self) -> (Self, Vec<usize>) {
+        let mut graph = Self::default();
+        let mut ids = Vec::with_capacity(self.nodes.len());
+        for n in &self.nodes {
+            let id = match *n {
+                Expr::Constant(v) => graph.constant(v),
+                Expr::Register(r) => graph.add(Expr::Register(r)),
+                Expr::Select(c, t, f) => graph.select(ids[c], ids[t], ids[f]),
+                Expr::Binary(op, l, r) => {
+                    let (a, b) = (ids[l], ids[r]);
+                    let is_zero_test = |test, word| {
+                        matches!(graph.nodes[test],Expr::Binary("eq",x,y)
+                        if x==word && matches!(graph.nodes[y],Expr::Constant(0))
+                        || y==word && matches!(graph.nodes[x],Expr::Constant(0)))
+                    };
+                    if op == "either" && (is_zero_test(a, b) || is_zero_test(b, a)) {
+                        graph.constant(1)
+                    } else if a == b && matches!(op, "sub" | "xor" | "ne" | "ltu" | "lts") {
+                        graph.constant(0)
+                    } else if a == b && op == "eq" {
+                        graph.constant(1)
+                    } else if a == b && matches!(op, "or" | "and") {
+                        a
+                    } else {
+                        graph.op(op, a, b)
+                    }
+                }
+            };
+            ids.push(id);
+        }
+        (graph, ids)
+    }
     pub fn dependencies(&self) -> Vec<BTreeSet<u8>> {
         let mut deps: Vec<BTreeSet<u8>> = Vec::new();
         for e in &self.nodes {
@@ -103,29 +137,7 @@ impl Graph {
                 Expr::Register(r) => input(*r),
                 Expr::Constant(c) => format!("32'h{c:08x}"),
                 Expr::Select(g, t, f) => format!("n{g} ? n{t} : n{f}"),
-                Expr::Binary(op, a, b) => match *op {
-                    "lts" => format!("$signed(n{a}) < $signed(n{b})"),
-                    "sar" => format!("$signed(n{a}) >>> n{b}[4:0]"),
-                    "shl" | "shr" => {
-                        format!("n{a} {} n{b}[4:0]", if *op == "shl" { "<<" } else { ">>" })
-                    }
-                    op => {
-                        let v = match op {
-                            "add" => "+",
-                            "sub" => "-",
-                            "and" => "&",
-                            "or" => "|",
-                            "xor" => "^",
-                            "ltu" => "<",
-                            "eq" => "==",
-                            "ne" => "!=",
-                            "both" => "&&",
-                            "either" => "||",
-                            _ => unreachable!(),
-                        };
-                        format!("n{a} {v} n{b}")
-                    }
-                },
+                Expr::Binary(op, a, b) => binary_rtl(op, &format!("n{a}"), &format!("n{b}")),
             };
             writeln!(s, "wire [31:0] n{i} = {rhs};").unwrap();
         }
@@ -152,5 +164,31 @@ impl Graph {
         }
         s.push_str("endmodule\n");
         s
+    }
+}
+
+pub(super) fn binary_rtl(op: &str, a: &str, b: &str) -> String {
+    match op {
+        "lts" => format!("$signed({a}) < $signed({b})"),
+        "sar" => format!("$signed({a}) >>> {b}[4:0]"),
+        "shl" | "shr" => {
+            format!("{a} {} {b}[4:0]", if op == "shl" { "<<" } else { ">>" })
+        }
+        op => {
+            let v = match op {
+                "add" => "+",
+                "sub" => "-",
+                "and" => "&",
+                "or" => "|",
+                "xor" => "^",
+                "ltu" => "<",
+                "eq" => "==",
+                "ne" => "!=",
+                "both" => "&&",
+                "either" => "||",
+                _ => unreachable!(),
+            };
+            format!("{a} {v} {b}")
+        }
     }
 }

@@ -94,7 +94,21 @@ fn schematic(c: &Circuit, p: &Placement, r: &Routed) -> String {
         .unwrap();
     }
     let mut number = 0;
-    let mut port = |sym: &str, n: &str, (x, y): Point| {
+    let mut port = |sym: &str, n: &str, (x, y): Point, alias: bool| {
+        // Xschem gives a connected wire one net name. Keep port identities
+        // distinct with the same ideal short used by the mapped SPICE deck.
+        let x = if alias {
+            let dx = if sym == "opin" { 30 } else { -30 };
+            let center = x + dx;
+            writeln!(
+                s,
+                "C {{devices/vsource.sym}} {center} {y} 1 0 {{name=Vportalias{number} value=0}}"
+            )
+            .unwrap();
+            x + 2 * dx
+        } else {
+            x
+        };
         number += 1;
         writeln!(
             s,
@@ -103,10 +117,15 @@ fn schematic(c: &Circuit, p: &Placement, r: &Routed) -> String {
         .unwrap();
     };
     for e in &r.ends.all[r.ends.cell_pins..] {
-        port(if e.output { "opin" } else { "ipin" }, &e.pin, e.xy);
+        port(
+            if e.output { "opin" } else { "ipin" },
+            &e.pin,
+            e.xy,
+            e.pin != e.net,
+        );
     }
     for &(n, xy) in &r.power {
-        port("ipin", n, xy);
+        port("ipin", n, xy, false);
     }
     for (i, id) in r.nc_order.iter().enumerate() {
         let (x, y) = r.ends.all[*id].xy;
@@ -120,6 +139,70 @@ fn schematic(c: &Circuit, p: &Placement, r: &Routed) -> String {
     s
 }
 
+// Full symbol and terminal view for headless LVS. Local named connections
+// avoid the geometric intersection search on very long row-routing tracks.
+fn labelled(c: &Circuit, p: &Placement, r: &Routed) -> String {
+    let mut s = format!("{HEADER}K {{}}\n{SECTIONS}");
+    let loc = |i: usize| ((i % 64) as i32 * 600, (i / 64) as i32 * 400);
+    for (i, cell) in c.cells.iter().enumerate() {
+        let (x, y) = loc(i);
+        writeln!(
+            s,
+            "C {{TR-1um_5_stdcell/{}.sym}} {x} {y} 0 0 {{name=x{}}}",
+            cell.kind, cell.name
+        )
+        .unwrap();
+    }
+    for (j, e) in r.ends.all[..r.ends.cell_pins].iter().enumerate() {
+        let i = e.cell.expect("cell pin");
+        let (x, y) = loc(i);
+        let [ox, oy, _, _] = p.positions[i];
+        writeln!(
+            s,
+            "C {{devices/lab_pin.sym}} {} {} 0 0 {{name=n{j} lab={}}}",
+            x + e.xy.0 - ox,
+            y + e.xy.1 - oy,
+            e.net
+        )
+        .unwrap();
+    }
+    for (i, (label, net, sym)) in r.ends.all[r.ends.cell_pins..]
+        .iter()
+        .map(|e| {
+            (
+                e.pin.as_str(),
+                e.net.as_str(),
+                if e.output { "opin" } else { "ipin" },
+            )
+        })
+        .chain(r.power.iter().map(|&(n, _)| (n, n, "ipin")))
+        .enumerate()
+    {
+        let x = (i as i32) * 180;
+        writeln!(
+            s,
+            "C {{devices/{sym}.sym}} {x} -500 0 0 {{name=p{} lab={label} sim_pinnumber={}}}",
+            i + 1,
+            i + 1
+        )
+        .unwrap();
+        if label != net {
+            writeln!(
+                s,
+                "C {{devices/vsource.sym}} {} -500 1 0 {{name=Vportalias{i} value=0}}",
+                x + 30
+            )
+            .unwrap();
+            writeln!(
+                s,
+                "C {{devices/lab_pin.sym}} {} -500 0 0 {{name=a{i} lab={net}}}",
+                x + 60
+            )
+            .unwrap();
+        }
+    }
+    s
+}
 pub(super) fn write(
     root: &Path,
     c: &Circuit,
@@ -142,8 +225,18 @@ pub(super) fn write(
         return Err(text);
     }
     std::fs::create_dir_all(&dir).map_err(|e| e.to_string())?;
+    write_file(
+        &dir.join("xschemrc.bio2rtl"),
+        include_str!("../templates/xschemrc.bio2rtl"),
+    )?;
     let sym = symbol(c)?;
     write_file(&dir.join(format!("{name}_core.sch")), &schematic(c, p, r))?;
+    if c.cells.len() >= 1024 {
+        let local = dir.join("labelled");
+        std::fs::create_dir_all(&local).map_err(|e| e.to_string())?;
+        write_file(&local.join(format!("{name}_core.sch")), &labelled(c, p, r))?;
+        write_file(&local.join(format!("{name}_core.sym")), &sym)?;
+    }
     for suffix in ["_core.sym", "_tb.sym"] {
         write_file(&dir.join(format!("{name}{suffix}")), &sym)?;
     }

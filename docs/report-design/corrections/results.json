@@ -1,0 +1,82 @@
+{
+  "baseline": "902ea87ef8e3690f68017bc60978ca3aff9127da",
+  "official_bio_sim": "7e9c9615e1c900c7ddae1c4645a87078b217abc3",
+  "published_artifacts_identical": {
+    "report.json": 50,
+    "architecture.svg": 50
+  },
+  "local_links": 850,
+  "fixed_json_and_svg_identical": 44,
+  "initialized_proof": {
+    "PASS": 37,
+    "NO_SAMPLED_MITER": 6,
+    "TIMEOUT": 1
+  },
+  "feature_score": {
+    "units": 29,
+    "direct": 29,
+    "width": 28,
+    "finite_probe": 29,
+    "assigned": 13
+  },
+  "rust_tests": 174,
+  "tr1um_area_comparisons": [
+    "clock_divider_by4 core: 12 cells (+0), 42862.22 um^2 (+0.00)",
+    "clock_divider_by4 with support: 16 cells (+0), 51526.06 um^2 (+0.00)",
+    "clock_divider_by4_75pct core: 11 cells (+0), 40351.96 um^2 (+0.00)",
+    "clock_divider_by4_75pct with support: 15 cells (+0), 49015.80 um^2 (+0.00)",
+    "i2c_gpio_2bit core: 122 cells (+0), 422625.12 um^2 (-0.00)",
+    "i2c_gpio_2bit with support: 135 cells (+0), 450094.00 um^2 (-0.00)",
+    "serial_pattern_1101 core: 29 cells (+0), 95521.34 um^2 (+0.00)",
+    "serial_pattern_1101 with support: 33 cells (+0), 104185.18 um^2 (+0.00)",
+    "set_after_3_rises core: 16 cells (+0), 51870.36 um^2 (+0.00)",
+    "set_after_3_rises with support: 20 cells (+0), 60534.20 um^2 (+0.00)"
+  ],
+  "filter_partition": {
+    "status": "PASS",
+    "publication": "PASS",
+    "obligations": 51
+  },
+  "demos": {
+    "counter_capture_8bit": {
+      "status": "PASS",
+      "mode": "timing-equivalent",
+      "levels": {
+        "L1": "PASS",
+        "L2": "PASS",
+        "L3": "PASS",
+        "L4": "UNKNOWN"
+      },
+      "cells": 318,
+      "area_um2": 1309548.18,
+      "program_sha256": "5b3f1ea8e5a3a16dde24c469ff836a9ff39e68930cbd452670e7ad3cc6d66e4b",
+      "config_sha256": "72e3974695193edf4c488e5c31fa858c00b7161cb16206dd828703193731050e",
+      "portable_rtl_sha256": "b29f755500e5ec0da1609040643d480732474d96943bcb3fe4a959c259f3e6cd",
+      "period_aclk": 1250,
+      "reference_clock_hz": 25000000,
+      "hardware_validation": "NOT_TESTED",
+      "baseline_deploy_error": "bio2rtl: ERROR: UNSUPPORTED: timing-equivalent requires a clocked implementation and an independent timing proof",
+      "board_core_sha256": "c564036468432d1bacc6b28d1b65f5041b16d69d456f9d7816fb84b5cfb93b7b"
+    },
+    "serial_pdm_8bit": {
+      "status": "PASS",
+      "mode": "timing-equivalent",
+      "levels": {
+        "L1": "PASS",
+        "L2": "PASS",
+        "L3": "PASS",
+        "L4": "UNKNOWN"
+      },
+      "cells": 333,
+      "area_um2": 1318280.88,
+      "program_sha256": "56527c0f02a3db7d88603be4516fe7af176fa8c98a7f16ccc51a07e567ea6010",
+      "config_sha256": "0b39a73b792a56956b2a9ac13d00e760e3074d3393eb6c7964158e70fd6c5673",
+      "portable_rtl_sha256": "a25d5c6622af791a62f204ece05ce5b20669aa5e1aa85991731d505aa00baec8",
+      "period_aclk": 512,
+      "reference_clock_hz": 25000000,
+      "hardware_validation": "NOT_TESTED",
+      "baseline_deploy_error": "bio2rtl: ERROR: UNSUPPORTED: timing-equivalent requires a clocked implementation and an independent timing proof",
+      "board_core_sha256": "a25d5c6622af791a62f204ece05ce5b20669aa5e1aa85991731d505aa00baec8"
+    }
+  }
+}

@@ -735,66 +735,74 @@ fn recover_with(
                 files.console_predicates(output);
             }
             reports.schedules.write_predicates(files)?;
-            let rtl = if let Some(blocks) = event_blocks {
-                if zeros.is_empty() {
-                    Err("event-local found no boundary-constant persistent states".into())
-                } else {
-                    let kept = widths
-                        .iter()
-                        .filter(|(f, _)| !zeros.contains(f.as_str()))
-                        .map(|(f, w)| (f.clone(), w.clone()))
-                        .collect();
-                    event_local(
-                        blocks,
-                        &fsm,
-                        regions,
-                        kept,
-                        files.hardware_enable_report.as_deref(),
-                    )
-                    .map(|(rtl, structure, model)| {
-                        use std::fmt::Write;
-                        writeln!(
+            if files.startup_only {
+                let metadata = design
+                    .as_ref()
+                    .ok_or("missing word transfer model")?
+                    .startup_contract()?;
+                crate::event_relation::write_json(&files.output, &metadata)?;
+            } else {
+                let rtl = if let Some(blocks) = event_blocks {
+                    if zeros.is_empty() {
+                        Err("event-local found no boundary-constant persistent states".into())
+                    } else {
+                        let kept = widths
+                            .iter()
+                            .filter(|(f, _)| !zeros.contains(f.as_str()))
+                            .map(|(f, w)| (f.clone(), w.clone()))
+                            .collect();
+                        event_local(
+                            blocks,
+                            &fsm,
+                            regions,
+                            kept,
+                            files.hardware_enable_report.as_deref(),
+                        )
+                        .map(|(rtl, structure, model)| {
+                            use std::fmt::Write;
+                            writeln!(
                             summary,
                             "\nevent-local demoted states : {}\nevent-local state bits      : {}",
                             zeros.iter().copied().collect::<Vec<_>>().join(", "),
                             structure.total_bits()
                         )
                         .unwrap();
+                            files.console_backend(&mut summary, &zeros);
+                            files.console_result(
+                                &mut summary,
+                                &program.program,
+                                optimized,
+                                regions,
+                                &structure,
+                                &model,
+                            );
+                            rtl
+                        })
+                    }
+                } else {
+                    let design = design.as_ref().ok_or("missing emitted Verilog")?;
+                    if let (Some(path), Some(behavior)) =
+                        (&files.hardware_enable_report, &reports.behavior)
+                    {
+                        design.write_enables(behavior.enables(), path)?;
+                    }
+                    if files.verbose {
                         files.console_backend(&mut summary, &zeros);
                         files.console_result(
                             &mut summary,
                             &program.program,
                             optimized,
                             regions,
-                            &structure,
-                            &model,
+                            structure,
+                            &ssa,
                         );
-                        rtl
-                    })
-                }
-            } else {
-                let design = design.as_ref().ok_or("missing emitted Verilog")?;
-                if let (Some(path), Some(behavior)) =
-                    (&files.hardware_enable_report, &reports.behavior)
-                {
-                    design.write_enables(behavior.enables(), path)?;
-                }
-                if files.verbose {
-                    files.console_backend(&mut summary, &zeros);
-                    files.console_result(
-                        &mut summary,
-                        &program.program,
-                        optimized,
-                        regions,
-                        structure,
-                        &ssa,
-                    );
-                }
-                reports
-                    .assignments(files, definitions.as_ref())
-                    .and_then(|a| design.render(&zeros, a))
-            };
-            crate::event_relation::write_text(&files.output, &rtl?)?;
+                    }
+                    reports
+                        .assignments(files, definitions.as_ref())
+                        .and_then(|a| design.render(&zeros, a))
+                };
+                crate::event_relation::write_text(&files.output, &rtl?)?;
+            }
             output.push_str(&summary);
             None
         } else {

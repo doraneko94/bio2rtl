@@ -1,0 +1,21 @@
+.program count_fall
+.wrap_target
+low:
+jmp pin low_high
+mov pins, ~x [1]
+jmp low [1]
+low_high:
+mov pins, ~x
+nop
+to_high:
+jmp high [1]
+high:
+jmp pin still_high
+mov pins, ~x
+jmp x-- to_low
+to_low:
+jmp low [1]
+still_high:
+mov pins, ~x [1]
+jmp high [1]
+.wrap

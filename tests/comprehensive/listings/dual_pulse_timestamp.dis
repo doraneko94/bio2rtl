@@ -1,0 +1,92 @@
+
+program.elf:     file format elf32-littleriscv
+
+
+Disassembly of section .text:
+
+00000000 <_start>:
+   0:	1fff07b7          	lui	x15,0x1fff0
+   4:	00078d13          	addi	x26,x15,0 # 1fff0000 <__global_pointer$+0x1ffee6f4>
+   8:	00000a93          	addi	x21,x0,0
+   c:	00078c13          	addi	x24,x15,0
+  10:	00000113          	addi	x2,x0,0
+  14:	00000193          	addi	x3,x0,0
+  18:	00001237          	lui	x4,0x1
+  1c:	fff20213          	addi	x4,x4,-1 # fff <publish+0xeff>
+  20:	00000313          	addi	x6,x0,0
+  24:	00000413          	addi	x8,x0,0
+  28:	00000493          	addi	x9,x0,0
+  2c:	00000513          	addi	x10,x0,0
+  30:	00000593          	addi	x11,x0,0
+  34:	00000693          	addi	x13,x0,0
+
+00000038 <sample>:
+  38:	00000a13          	addi	x20,x0,0
+  3c:	000a8293          	addi	x5,x21,0
+  40:	0082f613          	andi	x12,x5,8
+  44:	08061063          	bne	x12,x0,c4 <clear>
+  48:	0062c3b3          	xor	x7,x5,x6
+  4c:	00028313          	addi	x6,x5,0
+  50:	0013f613          	andi	x12,x7,1
+  54:	02060863          	beq	x12,x0,84 <end_a>
+  58:	0012f613          	andi	x12,x5,1
+  5c:	00060863          	beq	x12,x0,6c <fall_a>
+  60:	00040493          	addi	x9,x8,0
+  64:	0011e193          	ori	x3,x3,1
+  68:	00000e63          	beq	x0,x0,84 <end_a>
+
+0000006c <fall_a>:
+  6c:	0011f613          	andi	x12,x3,1
+  70:	00060a63          	beq	x12,x0,84 <end_a>
+  74:	ffe1f193          	andi	x3,x3,-2
+  78:	409405b3          	sub	x11,x8,x9
+  7c:	0045f5b3          	and	x11,x11,x4
+  80:	00116113          	ori	x2,x2,1
+
+00000084 <end_a>:
+  84:	0023f613          	andi	x12,x7,2
+  88:	02060863          	beq	x12,x0,b8 <end_b>
+  8c:	0022f613          	andi	x12,x5,2
+  90:	00060863          	beq	x12,x0,a0 <fall_b>
+  94:	00040513          	addi	x10,x8,0
+  98:	0021e193          	ori	x3,x3,2
+  9c:	00000e63          	beq	x0,x0,b8 <end_b>
+
+000000a0 <fall_b>:
+  a0:	0021f613          	andi	x12,x3,2
+  a4:	00060a63          	beq	x12,x0,b8 <end_b>
+  a8:	ffd1f193          	andi	x3,x3,-3
+  ac:	40a406b3          	sub	x13,x8,x10
+  b0:	0046f6b3          	and	x13,x13,x4
+  b4:	00216113          	ori	x2,x2,2
+
+000000b8 <end_b>:
+  b8:	00140413          	addi	x8,x8,1
+  bc:	00447433          	and	x8,x8,x4
+  c0:	00000e63          	beq	x0,x0,dc <show>
+
+000000c4 <clear>:
+  c4:	00000413          	addi	x8,x0,0
+  c8:	00000193          	addi	x3,x0,0
+  cc:	00000113          	addi	x2,x0,0
+  d0:	00000593          	addi	x11,x0,0
+  d4:	00000693          	addi	x13,x0,0
+  d8:	00028313          	addi	x6,x5,0
+
+000000dc <show>:
+  dc:	0042f613          	andi	x12,x5,4
+  e0:	00061a63          	bne	x12,x0,f4 <show_b>
+  e4:	00117613          	andi	x12,x2,1
+  e8:	00c61613          	slli	x12,x12,0xc
+  ec:	00b66633          	or	x12,x12,x11
+  f0:	00000863          	beq	x0,x0,100 <publish>
+
+000000f4 <show_b>:
+  f4:	00217613          	andi	x12,x2,2
+  f8:	00b61613          	slli	x12,x12,0xb
+  fc:	00d66633          	or	x12,x12,x13
+
+00000100 <publish>:
+ 100:	01061613          	slli	x12,x12,0x10
+ 104:	00060a93          	addi	x21,x12,0
+ 108:	f20008e3          	beq	x0,x0,38 <sample>

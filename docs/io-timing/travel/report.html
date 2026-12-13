@@ -1,0 +1,1568 @@
+<!doctype html><html lang='en'><head><meta charset='utf-8'><meta name='viewport' content='width=device-width,initial-scale=1'><title>travel (archived image) · bio2spec</title><style>:root {
+  color-scheme: light;
+  --ink: #172c37;
+  --accent: #14666b;
+  --line: #cbd6d9;
+  --muted: #4b626d;
+  --wash: #f1f6f6;
+  font: 15px/1.46 Inter, "Segoe UI", Arial, sans-serif;
+  color: var(--ink);
+  background: white;
+  font-variant-numeric: tabular-nums
+}
+
+* {
+  box-sizing: border-box
+}
+
+body {
+  margin: 0
+}
+
+a,
+.link {
+  color: var(--accent);
+  text-underline-offset: 3px
+}
+
+a:focus-visible,
+button:focus-visible,
+summary:focus-visible,
+select:focus-visible,
+input:focus-visible,
+[tabindex]:focus-visible {
+  outline: 3px solid #bf7f23;
+  outline-offset: 2px
+}
+
+button,
+select,
+input {
+  font: inherit
+}
+
+button,
+select {
+  cursor: pointer
+}
+
+button,
+select,
+input {
+  background: white;
+  border: 1px solid #a9babe;
+  border-radius: 3px;
+  padding: .35em .65em;
+  color: var(--ink)
+}
+
+button:hover,
+summary:hover {
+  color: var(--accent)
+}
+
+.link {
+  background: none;
+  border: 0;
+  padding: 0;
+  text-decoration: underline;
+  font: inherit
+}
+
+aside {
+  width: 234px;
+  position: fixed;
+  inset: 0 auto 0 0;
+  border-right: 1px solid var(--line);
+  background: #f5f8f8;
+  padding: 33px 18px;
+  overflow: auto
+}
+
+.brand {
+  font: 700 24px/1.1 Consolas, monospace;
+  letter-spacing: -1.2px;
+  margin: 0 10px 29px
+}
+
+.brand span {
+  color: var(--accent)
+}
+
+nav a {
+  display: block;
+  font-size: 14px;
+  text-decoration: none;
+  color: #425963;
+  padding: 9px 11px;
+  border-left: 3px solid transparent
+}
+
+nav a[aria-current] {
+  background: #dfedeb;
+  border-color: var(--accent);
+  color: #174b51;
+  font-weight: 650
+}
+
+main {
+  margin-left: 234px;
+  max-width: 1600px;
+  padding: 32px clamp(22px, 3.2vw, 62px) 80px;
+  min-width: 0
+}
+
+header,
+section {
+  scroll-margin-top: 15px
+}
+
+h1 {
+  font-size: clamp(25px, 2.3vw, 42px);
+  letter-spacing: -.045em;
+  margin: 6px 0 0;
+  line-height: 1.12;
+  overflow-wrap: anywhere
+}
+
+.eyebrow,
+.metrics dt {
+  font-size: 11px;
+  letter-spacing: .09em;
+  font-weight: 650;
+  text-transform: uppercase;
+  color: var(--muted)
+}
+
+.lead {
+  font-size: 19px;
+  margin: 7px 0 18px
+}
+
+h2 {
+  font-size: 25px;
+  letter-spacing: -.035em;
+  margin: 0 0 10px;
+  line-height: 1.2
+}
+
+h3 {
+  margin: 18px 0 7px;
+  font-size: 17px
+}
+
+h4 {
+  margin: 10px 0 4px
+}
+
+p {
+  margin: .5em 0
+}
+
+.metrics {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0;
+  margin: 0 0 12px;
+  border-block: 1px solid #b5c7c9;
+  background: #f6f9f9
+}
+
+.metrics div {
+  flex: 1;
+  padding: 10px 14px
+}
+
+.metrics dd {
+  font-size: 19px;
+  margin: 2px 0 0;
+  font-weight: 650
+}
+
+.scope,
+.tools,
+.rate {
+  display: flex;
+  gap: 9px 16px;
+  flex-wrap: wrap;
+  align-items: center
+}
+
+.scope {
+  color: var(--muted);
+  font-size: 13px
+}
+
+.scope span+span {
+  border-left: 1px solid var(--line);
+  padding-left: 16px
+}
+
+section {
+  border-top: 1px solid var(--line);
+  margin-top: 26px;
+  padding-top: 21px
+}
+
+section#architecture {
+  margin-top: 19px
+}
+
+.figure {
+  border: 1px solid #a7bbbf;
+  border-radius: 4px;
+  overflow: hidden;
+  margin: 12px 0
+}
+
+.tools {
+  background: var(--wash);
+  border-bottom: 1px solid var(--line);
+  padding: 6px 10px;
+  font-size: 13px;
+  gap: 6px
+}
+
+.tools b {
+  margin-right: auto
+}
+
+.tools a {
+  margin-left: 5px
+}
+
+.viewport {
+  overflow: auto;
+  max-height: 64vh;
+  touch-action: pan-x pan-y;
+  cursor: grab
+}
+
+.viewport:active {
+  cursor: grabbing
+}
+
+.viewport svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  max-height: 49vh;
+  min-height: 165px
+}
+
+.viewport.zoomed svg {
+  max-height: none;
+  min-height: 0
+}
+
+.scroll,
+.wiring-scroll {
+  max-width: 100%;
+  overflow: auto
+}
+
+.wiring-scroll {
+  max-height: 65vh
+}
+
+.wiring-scroll svg {
+  min-width: 550px;
+  max-width: 100%;
+  height: auto
+}
+
+.scroll table {
+  border-collapse: collapse;
+  width: 100%;
+  font-size: 13.5px;
+  text-align: left
+}
+
+.scroll th,
+.scroll td {
+  padding: 7px 10px;
+  border-bottom: 1px solid var(--line);
+  vertical-align: top;
+  overflow-wrap: anywhere
+}
+
+.scroll thead th {
+  word-break: normal;
+  overflow-wrap: normal
+}
+
+/* Keep device names, clock values and sampling ceilings intact. Tables have
+   their own scroll container when their minimum content width exceeds the page. */
+.mcu-row td:nth-child(2),
+.mcu-row td:nth-child(3),
+.mcu-row td:nth-child(4),
+.mcu-row td:nth-child(6),
+.product, summary code, .pin-map td, .file-token {
+  white-space: nowrap;
+  overflow-wrap: normal
+}
+
+pre[data-command] {
+  white-space: pre;
+  overflow-wrap: normal
+}
+
+h1 { overflow-x: auto }
+
+.scroll td:first-child button {
+  white-space: nowrap
+}
+
+.scroll th {
+  background: #edf2f3;
+  color: #344e5b;
+  font-weight: 600;
+  white-space: normal
+}
+
+.scroll td:first-child {
+  font-weight: 550
+}
+
+.scroll small {
+  display: block;
+  color: var(--muted);
+  font-size: 12px;
+  margin-top: 2px
+}
+
+code,
+pre,
+.pin,
+.product,
+.status {
+  font-family: Consolas, "Liberation Mono", monospace
+}
+
+pre {
+  max-height: 34em;
+  overflow: auto;
+  padding: 10px;
+  background: var(--wash);
+  font-size: 12px;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere
+}
+
+details {
+  margin: 7px 0;
+  border: 1px solid var(--line);
+  border-radius: 3px;
+  padding: 0 10px
+}
+
+summary {
+  cursor: pointer;
+  padding: 8px 0;
+  font-weight: 580;
+  overflow-wrap: anywhere
+}
+
+details[open]>summary {
+  color: var(--accent)
+}
+
+.solution>summary span {
+  font-size: 12px;
+  color: var(--muted);
+  margin-left: 12px
+}
+
+.inset {
+  padding: 0 0 10px
+}
+
+.status {
+  background: #edf3f3;
+  color: #254e52;
+  padding: 2px 4px;
+  font-size: 11px;
+  overflow-wrap: anywhere
+}
+
+.rate {
+  border-block: 1px solid var(--line);
+  padding: 10px 0
+}
+
+.rate p {
+  color: var(--muted);
+  font-size: 13px
+}
+
+.rate input[type=number] {
+  width: 10em
+}
+
+.rate label {
+  font-size: 14px
+}
+
+.pin {
+  display: inline-block;
+  margin: 3px;
+  background: var(--wash)
+}
+
+ul {
+  padding-left: 22px
+}
+
+tr.active td {
+  background: #e2efed
+}
+
+.signal.active {
+  stroke: #a84c0e;
+  stroke-width: 3
+}
+
+svg g.active>rect {
+  stroke: #a84c0e;
+  stroke-width: 3
+}
+
+svg g[data-features]:not([data-features=""]) {
+  cursor: pointer
+}
+
+main svg {
+  max-width: 100%
+}
+
+.viewport.zoomed svg {
+  max-width: none
+}
+
+.device:target {
+  border-color: var(--accent)
+}
+
+.subtle {
+  color: var(--muted)
+}
+
+dt {
+  font-weight: 600
+}
+
+@media(min-width:1700px) {
+  main {
+    margin-inline: auto;
+    padding-left: calc(234px + 30px);
+    max-width: 1820px
+  }
+}
+
+@media(max-width:800px) {
+  aside {
+    position: sticky;
+    z-index: 5;
+    top: 0;
+    width: auto;
+    padding: 4px 8px;
+    border: 0;
+    border-bottom: 1px solid var(--line)
+  }
+
+  .brand {
+    display: none
+  }
+
+  nav {
+    display: flex;
+    overflow: auto
+  }
+
+  nav a {
+    white-space: nowrap;
+    padding: 7px;
+    font-size: 13px;
+    border: 0;
+    border-bottom: 2px solid transparent
+  }
+
+  main {
+    margin: 0;
+    padding: 17px 12px 46px
+  }
+
+  section,
+  header,
+  .wiring,
+  .rate {
+    scroll-margin-top: 53px
+  }
+
+  .lead {
+    font-size: 16px
+  }
+
+  .metrics div {
+    min-width: 30%;
+    padding: 6px
+  }
+
+  .metrics dd {
+    font-size: 16px
+  }
+
+  .scope span+span {
+    border: 0;
+    padding: 0
+  }
+
+  .tools b {
+    width: 100%
+  }
+
+  .scroll table {
+    min-width: 520px
+  }
+
+  .viewport svg {
+    min-width: 0;
+    min-height: 0;
+    max-height: none
+  }
+
+  .eyebrow {
+    font-size: 10px
+  }
+}
+
+@page {
+  size: A4;
+  margin: 12mm
+}
+
+@media print {
+
+  aside,
+  .tools button,
+  .tools a,
+  .rate button {
+    display: none
+  }
+
+  main {
+    margin: 0;
+    padding: 0;
+    max-width: none
+  }
+
+  :root {
+    font-size: 10pt;
+    color: black
+  }
+
+  .viewport,
+  .scroll,
+  .wiring-scroll {
+    overflow: visible;
+    max-height: none
+  }
+
+  .viewport svg,
+  .viewport.zoomed svg {
+    width: 100% !important;
+    height: auto !important;
+    min-width: 0;
+    max-height: 70mm
+  }
+
+  .scroll table {
+    min-width: 0;
+    font-size: 8pt
+  }
+
+  summary,
+  h2,
+  h3 {
+    break-after: avoid
+  }
+
+  .figure,
+  tr {
+    break-inside: avoid
+  }
+
+  .metrics,
+  .status,
+  .scope {
+    color: black
+  }
+
+  .metrics div {
+    padding: 4px
+  }
+
+  a {
+    color: black
+  }
+}
+
+.viewport svg.port-sheet {
+  max-height: none;
+  min-height: 0
+}
+
+.viewport svg.port-sheet.fitted {
+  max-height: 49vh
+}
+
+.viewport.zoomed svg.port-sheet {
+  max-height: none
+}</style></head><body><aside><div class='brand'>bio<span>2</span>spec</div><nav aria-label='Report contents'><a href='#summary'>Summary</a><a href='#architecture'>Functional architecture</a><a href='#resources'>Resource requirements</a><a href='#discrete'>Discrete IC solutions</a><a href='#mcu'>Microcontroller solutions</a><a href='#implementation'>FPGA / ASIC implementation</a><a href='#verification'>Verification and limitations</a><a href='#details'>Detailed analysis</a></nav></aside><main><header id='summary'><div class='eyebrow'>BIO2SPEC &nbsp;/&nbsp; SEMICONDUCTOR SELECTION</div><h1><span class='file-token'>travel (archived image)</span></h1><p class='lead'>No classified function</p><dl class='metrics'><div><dt>Machine code</dt><dd>68 bytes</dd></div><div><dt>Input GPIOs</dt><dd>2</dd></div><div><dt>Output GPIOs</dt><dd>9</dd></div><div><dt>Internal state</dt><dd>9 bits</dd></div><div><dt>Discrete ICs</dt><dd>6 · conditional</dd></div></dl><p><b>Conditional MCU candidates</b> &nbsp; RP2040, RP2350A &nbsp;·&nbsp; <a href='#mcu'>Compare devices</a></p><div class='scope'><span>Incomplete or unverified functional coverage</span><span>Required sample rate: unknown</span><span>Hardware validation: not performed (NOT_TESTED)</span></div></header><section id='architecture'><h2>Functional architecture</h2><div class='figure'><div class='tools'><b>Functional block diagram</b><button id='smaller' aria-label='Zoom out'>−</button><button id='larger' aria-label='Zoom in'>+</button><button id='fit'>Fit</button><a href='architecture.svg'>Open SVG</a><a href='architecture.svg' download>Save</a></div><div class='viewport'><svg xmlns='http://www.w3.org/2000/svg' viewBox='24 40 912 335' width='912' height='335' role='img' font-family='Arial,sans-serif' fill='#192e37'><title>Functional architecture</title><desc>Signal flow follows arrows. Dashed lines indicate sampled control; dotted lines indicate clear or initialization. Dots mark connected branches.</desc><defs><marker id='wire-arrow' viewBox='0 0 8 8' refX='8' refY='4' markerWidth='6' markerHeight='6' orient='auto'><path d='M0 0L8 4L0 8Z' fill='#3c5966'/></marker></defs><rect x='24' y='40' width='912' height='335' fill='white'/><path class='signal' data-source='Quantum' data-target='pad_data' data-net='0' data-features='' d='M232 96L792 96L792 128L808 128' fill='none' stroke='#3c5966' stroke-width='1.6' stroke-dasharray='6 3' marker-end='url(#wire-arrow)'><title>Quantum.tick → pad_data.publish · 1 bits · event</title><desc>Quantum.tick → pad_data.publish · 1 bits · event</desc></path><path class='signal' data-source='Quantum' data-target='pad_enable' data-net='0' data-features='' d='M232 96L792 96L792 224L808 224' fill='none' stroke='#3c5966' stroke-width='1.6' stroke-dasharray='6 3' marker-end='url(#wire-arrow)'><title>Quantum.tick → pad_enable.publish · 1 bits · event</title><desc>Quantum.tick → pad_enable.publish · 1 bits · event</desc></path><path class='signal' data-source='Quantum' data-target='w16' data-net='0' data-features='' d='M232 96L632 96L632 128L648 128' fill='none' stroke='#3c5966' stroke-width='1.6' stroke-dasharray='6 3' marker-end='url(#wire-arrow)'><title>Quantum.tick → w16.update · 1 bits · event</title><desc>Quantum.tick → w16.update · 1 bits · event</desc></path><path class='signal' data-source='Quantum' data-target='w17' data-net='0' data-features='' d='M232 96L272 96L272 224L288 224' fill='none' stroke='#3c5966' stroke-width='1.6' stroke-dasharray='6 3' marker-end='url(#wire-arrow)'><title>Quantum.tick → w17.update · 1 bits · event</title><desc>Quantum.tick → w17.update · 1 bits · event</desc></path><path class='signal' data-source='Quantum' data-target='w8' data-net='0' data-features='' d='M232 96L632 96L632 224L648 224' fill='none' stroke='#3c5966' stroke-width='1.6' stroke-dasharray='6 3' marker-end='url(#wire-arrow)'><title>Quantum.tick → w8.update · 1 bits · event</title><desc>Quantum.tick → w8.update · 1 bits · event</desc></path><path class='signal' data-source='gpio_in' data-target='n23' data-net='1' data-features='' d='M232 192L264 192L264 144L288 144' fill='none' stroke='#3c5966' stroke-width='1.6' stroke-dasharray='none' marker-end='url(#wire-arrow)'><title>gpio_in.pins → n23.a · 32 bits · data</title><desc>gpio_in.pins → n23.a · 32 bits · data</desc></path><path class='signal' data-source='gpio_in' data-target='n27' data-net='1' data-features='' d='M232 192L432 192L432 176L448 176' fill='none' stroke='#3c5966' stroke-width='1.6' stroke-dasharray='none' marker-end='url(#wire-arrow)'><title>gpio_in.pins → n27.a · 32 bits · data</title><desc>gpio_in.pins → n27.a · 32 bits · data</desc></path><path class='signal' data-source='n23' data-target='n27' data-net='2' data-features='' d='M392 144L424 144L424 200L432 200L432 192L448 192' fill='none' stroke='#3c5966' stroke-width='1.6' stroke-dasharray='none' marker-end='url(#wire-arrow)'><title>n23.value → n27.a · 1 bits · data</title><desc>n23.value → n27.a · 1 bits · data</desc></path><path class='signal' data-source='n27' data-target='w16' data-net='3' data-features='' d='M592 192L624 192L624 144L648 144' fill='none' stroke='#3c5966' stroke-width='1.6' stroke-dasharray='none' marker-end='url(#wire-arrow)'><title>n27.value → w16.D · 9 bits · data</title><desc>n27.value → w16.D · 9 bits · data</desc></path><path class='signal' data-source='n27' data-target='w8' data-net='3' data-features='' d='M592 192L624 192L624 240L648 240' fill='none' stroke='#3c5966' stroke-width='1.6' stroke-dasharray='none' marker-end='url(#wire-arrow)'><title>n27.value → w8.D · 32 bits · data</title><desc>n27.value → w8.D · 32 bits · data</desc></path><path class='signal' data-source='start' data-target='pad_data' data-net='4' data-features='' d='M232 288L784 288L784 144L808 144' fill='none' stroke='#3c5966' stroke-width='1.6' stroke-dasharray='2 3' marker-end='url(#wire-arrow)'><title>start.seed → pad_data.initialize · 1 bits · initialization</title><desc>start.seed → pad_data.initialize · 1 bits · initialization</desc></path><path class='signal' data-source='start' data-target='pad_enable' data-net='4' data-features='' d='M232 288L792 288L792 240L808 240' fill='none' stroke='#3c5966' stroke-width='1.6' stroke-dasharray='2 3' marker-end='url(#wire-arrow)'><title>start.seed → pad_enable.initialize · 1 bits · initialization</title><desc>start.seed → pad_enable.initialize · 1 bits · initialization</desc></path><path class='signal' data-source='start' data-target='w16' data-net='4' data-features='' d='M232 288L616 288L616 160L648 160' fill='none' stroke='#3c5966' stroke-width='1.6' stroke-dasharray='2 3' marker-end='url(#wire-arrow)'><title>start.seed → w16.initialize · 1 bits · initialization</title><desc>start.seed → w16.initialize · 1 bits · initialization</desc></path><path class='signal' data-source='start' data-target='w17' data-net='4' data-features='' d='M232 288L272 288L272 248L288 248' fill='none' stroke='#3c5966' stroke-width='1.6' stroke-dasharray='2 3' marker-end='url(#wire-arrow)'><title>start.seed → w17.initialize · 1 bits · initialization</title><desc>start.seed → w17.initialize · 1 bits · initialization</desc></path><path class='signal' data-source='start' data-target='w8' data-net='4' data-features='' d='M232 288L632 288L632 256L648 256' fill='none' stroke='#3c5966' stroke-width='1.6' stroke-dasharray='2 3' marker-end='url(#wire-arrow)'><title>start.seed → w8.initialize · 1 bits · initialization</title><desc>start.seed → w8.initialize · 1 bits · initialization</desc></path><path class='signal' data-source='w16' data-target='pad_data' data-net='5' data-features='' d='M752 144L776 144L776 160L808 160' fill='none' stroke='#3c5966' stroke-width='1.6' stroke-dasharray='none' marker-end='url(#wire-arrow)'><title>w16.Q → pad_data.published · 32 bits · prior_publication</title><desc>w16.Q → pad_data.published · 32 bits · prior_publication</desc></path><path class='signal' data-source='w17' data-target='pad_enable' data-net='6' data-features='' d='M392 240L624 240L624 296L776 296L776 256L808 256' fill='none' stroke='#3c5966' stroke-width='1.6' stroke-dasharray='none' marker-end='url(#wire-arrow)'><title>w17.Q → pad_enable.published · 32 bits · prior_publication</title><desc>w17.Q → pad_enable.published · 32 bits · prior_publication</desc></path><path class='signal' data-source='w8' data-target='n27' data-net='7' data-features='' d='M752 240L768 240L768 304L432 304L432 208L448 208' fill='none' stroke='#3c5966' stroke-width='1.6' stroke-dasharray='none' marker-end='url(#wire-arrow)'><title>w8.Q → n27.a · 9 bits · data</title><desc>w8.Q → n27.a · 9 bits · data</desc></path><circle cx='272' cy='96' r='3' fill='#274953'/><circle cx='632' cy='96' r='3' fill='#274953'/><circle cx='632' cy='128' r='3' fill='#274953'/><circle cx='792' cy='128' r='3' fill='#274953'/><circle cx='264' cy='192' r='3' fill='#274953'/><circle cx='624' cy='192' r='3' fill='#274953'/><circle cx='272' cy='288' r='3' fill='#274953'/><circle cx='616' cy='288' r='3' fill='#274953'/><circle cx='632' cy='288' r='3' fill='#274953'/><circle cx='784' cy='288' r='3' fill='#274953'/><g data-node='Quantum' data-features='' tabindex='0'><title>Update event · 1 bit</title><rect x='48' y='64' width='184' height='64' rx='3' fill='#fff' stroke='#526a74'/><text x='58' y='78' font-size='10' fill='#42636e'>Quantum</text><text x='58' y='98' font-size='14' font-weight='bold'>Update event</text><text x='58' y='115' font-size='11'>1 bit</text></g><g data-node='gpio_in' data-features='' tabindex='0'><title>Sampled GPIO · 32 bits</title><rect x='48' y='160' width='184' height='64' rx='3' fill='#fff' stroke='#526a74'/><text x='58' y='174' font-size='10' fill='#42636e'>gpio_in</text><text x='58' y='194' font-size='14' font-weight='bold'>Sampled GPIO</text><text x='58' y='211' font-size='11'>32 bits</text></g><g data-node='n23' data-features='' tabindex='0'><title>Both · 1 bit</title><rect x='288' y='112' width='104' height='64' rx='3' fill='#fff' stroke='#526a74'/><text x='298' y='126' font-size='10' fill='#42636e'>n23</text><text x='298' y='146' font-size='14' font-weight='bold'>Both</text><text x='298' y='163' font-size='11'>1 bit</text></g><g data-node='n27' data-features='' tabindex='0'><title>Up down counter · 9 bits</title><rect x='448' y='160' width='144' height='64' rx='3' fill='#fff' stroke='#526a74'/><text x='458' y='174' font-size='10' fill='#42636e'>n27</text><text x='458' y='194' font-size='14' font-weight='bold'>Up down counter</text><text x='458' y='211' font-size='11'>9 bits</text></g><g data-node='pad_data' data-features='' tabindex='0'><title>Pad data · 32 bits</title><rect x='808' y='112' width='104' height='64' rx='3' fill='#fff' stroke='#526a74'/><text x='818' y='126' font-size='10' fill='#42636e'>pad_data</text><text x='818' y='146' font-size='14' font-weight='bold'>Pad data</text><text x='818' y='163' font-size='11'>32 bits</text></g><g data-node='pad_enable' data-features='' tabindex='0'><title>Pad enable · 32 bits</title><rect x='808' y='208' width='104' height='64' rx='3' fill='#fff' stroke='#526a74'/><text x='818' y='222' font-size='10' fill='#42636e'>pad_enable</text><text x='818' y='242' font-size='14' font-weight='bold'>Pad enable</text><text x='818' y='259' font-size='11'>32 bits</text></g><g data-node='start' data-features='' tabindex='0'><title>Initialized boundary · 1 bit</title><rect x='48' y='256' width='184' height='64' rx='3' fill='#fff' stroke='#526a74'/><text x='58' y='270' font-size='10' fill='#42636e'>start</text><text x='58' y='290' font-size='14' font-weight='bold'>Initialized boundary</text><text x='58' y='307' font-size='11'>1 bit</text></g><g data-node='w16' data-features='' tabindex='0'><title>Register · 9 bits</title><rect x='648' y='112' width='104' height='64' rx='3' fill='#fff' stroke='#526a74'/><text x='658' y='126' font-size='10' fill='#42636e'>w16</text><text x='658' y='146' font-size='14' font-weight='bold'>Register</text><text x='658' y='163' font-size='11'>9 bits</text></g><g data-node='w17' data-features='' tabindex='0'><title>Register · 0 bits</title><rect x='288' y='208' width='104' height='64' rx='3' fill='#fff' stroke='#526a74'/><text x='298' y='222' font-size='10' fill='#42636e'>w17</text><text x='298' y='242' font-size='14' font-weight='bold'>Register</text><text x='298' y='259' font-size='11'>0 bits</text></g><g data-node='w8' data-features='' tabindex='0'><title>Register · 9 bits</title><rect x='648' y='208' width='104' height='64' rx='3' fill='#fff' stroke='#526a74'/><text x='658' y='222' font-size='10' fill='#42636e'>w8</text><text x='658' y='242' font-size='14' font-weight='bold'>Register</text><text x='658' y='259' font-size='11'>9 bits</text></g><g data-legend='signals' font-size='11' fill='#405963'><path d='M48 342h20' fill='none' stroke='#3c5966' stroke-width='1.6' stroke-dasharray='none'/><text x='73' y='346'>Data</text><path d='M112 342h20' fill='none' stroke='#3c5966' stroke-width='1.6' stroke-dasharray='6 3'/><text x='137' y='346'>Control / event</text><path d='M227 342h20' fill='none' stroke='#3c5966' stroke-width='1.6' stroke-dasharray='2 3'/><text x='252' y='346'>Reset / initialization</text></g></svg></div></div><div class='scroll'><table><thead><tr><th scope='col'>ID</th><th scope='col'>Function</th><th scope='col'>Width</th><th scope='col'>Input</th><th scope='col'>Trigger / conditions</th><th scope='col'>Output</th><th scope='col'>Description</th></tr></thead><tbody></tbody></table></div><p>No recognized feature. See the retained operations and unresolved behavior below.</p></section><section id='resources'><h2>Resource requirements</h2><h3>GPIO interface</h3><p><strong>11</strong> known physical pins · 0 used in both directions.</p><div class='scroll'><table><thead><tr><th scope='col'>Pin</th><th scope='col'>Direction</th><th scope='col'>Logical bit or role</th></tr></thead><tbody><tr><td>GPIO0</td><td>Input</td><td>—</td></tr><tr><td>GPIO1</td><td>Input</td><td>—</td></tr><tr><td>GPIO16</td><td>Output</td><td>—</td></tr><tr><td>GPIO17</td><td>Output</td><td>—</td></tr><tr><td>GPIO18</td><td>Output</td><td>—</td></tr><tr><td>GPIO19</td><td>Output</td><td>—</td></tr><tr><td>GPIO20</td><td>Output</td><td>—</td></tr><tr><td>GPIO21</td><td>Output</td><td>—</td></tr><tr><td>GPIO22</td><td>Output</td><td>—</td></tr><tr><td>GPIO23</td><td>Output</td><td>—</td></tr><tr><td>GPIO24</td><td>Output</td><td>—</td></tr></tbody></table></div><h3>Retained state</h3><div class='scroll'><table><thead><tr><th scope='col'>State</th><th scope='col'>Role</th><th scope='col'>Bits</th><th scope='col'>Initial value</th><th scope='col'>Update</th></tr></thead><tbody><tr><td>x8</td><td>internal</td><td>9</td><td>0</td><td>Word net n27</td></tr><tr><td>x16</td><td>pad data</td><td>9</td><td>0</td><td>Word net n35</td></tr><tr><td>x17</td><td>pad enable</td><td>0</td><td>33488896</td><td>Word net n19</td></tr></tbody></table></div><p>Internal state totals 9 bits. Pad publication, MCU workspace and BIO instruction bytes are accounted for separately.</p><h3>Sampling and publication</h3><div class='scroll'><table><thead><tr><th scope='col'>Quantity</th><th scope='col'>Recovered value</th></tr></thead><tbody><tr><td>Source clock</td><td>Unknown</td></tr><tr><td>Quantum divider (raw)</td><td>Unknown</td></tr><tr><td>Sample interval</td><td>Unknown</td></tr><tr><td>State and GPIO update interval</td><td>1 Quantum ticks</td></tr><tr><td>Sampled result to publication</td><td>1 Quantum ticks</td></tr><tr><td>Input stability</td><td>For a phase-independent observation, each synchronized level must cover a sample instant outside setup/hold. Hold strictly longer than one sample interval plus applicable aperture and uncertainty.</td></tr><tr><td>Physical pad aperture</td><td>Unknown</td></tr></tbody></table></div></section><section id='discrete'><h2>Discrete IC solutions</h2><p>Whole-circuit candidates cover the modeled outputs under the conditions listed for each assembly. Board timing and electrical qualification remain open.</p><details class='solution' data-configuration='1' open><summary><b>SN74HC139N × 1, SN74HC193N × 3, SN74HC273N × 2</b> <span>6 ICs · CONDITIONAL_WHOLE</span></summary><div class='inset'><p><span class='status' title='The modeled function uses supporting components.'>ASSISTED_MATCH</span> &nbsp; Latched requests with nonoverlapping count strobe</p><div class='scroll'><table><thead><tr><th scope='col'>Part</th><th scope='col'>Qty</th><th scope='col'>Role and function</th><th scope='col'>Source</th></tr></thead><tbody><tr><td><code>SN74HC139N</code></td><td>1</td><td>exclusive count or parallel-load pulse on the settled request</td><td> <a href='https://www.ti.com/lit/ds/symlink/sn74hc139.pdf' rel='noreferrer'>Datasheet</a></td></tr><tr><td><code>SN74HC193N</code></td><td>3</td><td>count on selected rising pulse, cascade terminal signals</td><td> <a href='https://www.ti.com/lit/ds/symlink/sn74hc193.pdf' rel='noreferrer'>Datasheet</a></td></tr><tr><td><code>SN74HC273N</code></td><td>2</td><td>latch external requests and publish the prior sample</td><td> <a href='https://www.ti.com/lit/ds/symlink/sn74hc273.pdf' rel='noreferrer'>Datasheet</a></td></tr></tbody></table></div><h4>Operating conditions</h4><ul><li>Supply coherent external SAMPLE and STROBE_n. No onboard timebase is included. Exactly one low strobe entirely between successive rising samples. A self-timed board needs a separately budgeted phase source.</li><li>At startup hold INIT_CLEAR high and STROBE_n high; clock zero count into publication registers. Release clear outside count/load recovery windows.</li><li>Keep STROBE_n disabled throughout sample and request settling. Both external levels must match the BIO synchronized acquisition and meet register setup/hold.</li><li>Strobe width must cover decoder propagation and counter minimum low or load pulse time. Close strobe and allow decoder, carry/borrow and counter Q (including any nonzero comparison) to settle before the next publication setup window. Check high time, skew and hold at the actual 3.3 V load.</li><li>Each selected clock returns high once with the opposite clock high. Equal up/down requests cancel in bidirectional mode. A zero-inhibited decrement samples the previous count. Parallel load has priority. Observe constant OE and registered DATA after sample clock-to-Q.</li></ul><p>Initialized publication at each sample under externally supplied nonoverlapping phases</p><p>External component · capacitance nf: 100 · part: bypass capacitor · quantity: 6</p><details class='wiring'><summary>Physical wiring diagram</summary><p>Matching net labels are connected. Each NC terminal is open. Check the manufacturer’s package drawing for orientation.</p><div class='wiring-scroll'><svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 936 548' width='936' height='548' font-size='12' font-family='monospace' role='img'><title>Numbered package terminals and shared nets</title><rect width='100%' height='100%' fill='white'/><g><title>SN74HC139N#1</title><text x='156' y='28' text-anchor='middle' font-weight='bold'>SN74HC139N#1</text><rect x='119' y='36' width='74' height='168' fill='#f1f6f6' stroke='#526a74'/><path d='M119 49H103' stroke='#506774'/><text x='133' y='53' text-anchor='middle'>1</text><text x='99' y='53' text-anchor='end'>STROBE_n</text><path d='M119 69H103' stroke='#506774'/><text x='133' y='73' text-anchor='middle'>2</text><text x='99' y='73' text-anchor='end'>request_a</text><path d='M119 89H103' stroke='#506774'/><text x='133' y='93' text-anchor='middle'>3</text><text x='99' y='93' text-anchor='end'>request_b</text><path d='M119 109H103' stroke='#506774'/><text x='133' y='113' text-anchor='middle'>4</text><text x='99' y='113' text-anchor='end'>NC</text><path d='M119 129H103' stroke='#506774'/><text x='133' y='133' text-anchor='middle'>5</text><text x='99' y='133' text-anchor='end'>up_pulse</text><path d='M119 149H103' stroke='#506774'/><text x='133' y='153' text-anchor='middle'>6</text><text x='99' y='153' text-anchor='end'>down_pulse</text><path d='M119 169H103' stroke='#506774'/><text x='133' y='173' text-anchor='middle'>7</text><text x='99' y='173' text-anchor='end'>NC</text><path d='M119 189H103' stroke='#506774'/><text x='133' y='193' text-anchor='middle'>8</text><text x='99' y='193' text-anchor='end'>GND</text><path d='M193 189H209' stroke='#506774'/><text x='179' y='193' text-anchor='middle'>9</text><text x='213' y='193' text-anchor='start'>NC</text><path d='M193 169H209' stroke='#506774'/><text x='179' y='173' text-anchor='middle'>10</text><text x='213' y='173' text-anchor='start'>NC</text><path d='M193 149H209' stroke='#506774'/><text x='179' y='153' text-anchor='middle'>11</text><text x='213' y='153' text-anchor='start'>NC</text><path d='M193 129H209' stroke='#506774'/><text x='179' y='133' text-anchor='middle'>12</text><text x='213' y='133' text-anchor='start'>NC</text><path d='M193 109H209' stroke='#506774'/><text x='179' y='113' text-anchor='middle'>13</text><text x='213' y='113' text-anchor='start'>GND</text><path d='M193 89H209' stroke='#506774'/><text x='179' y='93' text-anchor='middle'>14</text><text x='213' y='93' text-anchor='start'>GND</text><path d='M193 69H209' stroke='#506774'/><text x='179' y='73' text-anchor='middle'>15</text><text x='213' y='73' text-anchor='start'>3V3</text><path d='M193 49H209' stroke='#506774'/><text x='179' y='53' text-anchor='middle'>16</text><text x='213' y='53' text-anchor='start'>3V3</text></g><g><title>SN74HC193N#1</title><text x='468' y='28' text-anchor='middle' font-weight='bold'>SN74HC193N#1</text><rect x='431' y='36' width='74' height='168' fill='#f1f6f6' stroke='#526a74'/><path d='M431 49H415' stroke='#506774'/><text x='445' y='53' text-anchor='middle'>1</text><text x='411' y='53' text-anchor='end'>GND</text><path d='M431 69H415' stroke='#506774'/><text x='445' y='73' text-anchor='middle'>2</text><text x='411' y='73' text-anchor='end'>count_1</text><path d='M431 89H415' stroke='#506774'/><text x='445' y='93' text-anchor='middle'>3</text><text x='411' y='93' text-anchor='end'>count_0</text><path d='M431 109H415' stroke='#506774'/><text x='445' y='113' text-anchor='middle'>4</text><text x='411' y='113' text-anchor='end'>down_pulse</text><path d='M431 129H415' stroke='#506774'/><text x='445' y='133' text-anchor='middle'>5</text><text x='411' y='133' text-anchor='end'>up_pulse</text><path d='M431 149H415' stroke='#506774'/><text x='445' y='153' text-anchor='middle'>6</text><text x='411' y='153' text-anchor='end'>count_2</text><path d='M431 169H415' stroke='#506774'/><text x='445' y='173' text-anchor='middle'>7</text><text x='411' y='173' text-anchor='end'>count_3</text><path d='M431 189H415' stroke='#506774'/><text x='445' y='193' text-anchor='middle'>8</text><text x='411' y='193' text-anchor='end'>GND</text><path d='M505 189H521' stroke='#506774'/><text x='491' y='193' text-anchor='middle'>9</text><text x='525' y='193' text-anchor='start'>GND</text><path d='M505 169H521' stroke='#506774'/><text x='491' y='173' text-anchor='middle'>10</text><text x='525' y='173' text-anchor='start'>GND</text><path d='M505 149H521' stroke='#506774'/><text x='491' y='153' text-anchor='middle'>11</text><text x='525' y='153' text-anchor='start'>3V3</text><path d='M505 129H521' stroke='#506774'/><text x='491' y='133' text-anchor='middle'>12</text><text x='525' y='133' text-anchor='start'>carry0</text><path d='M505 109H521' stroke='#506774'/><text x='491' y='113' text-anchor='middle'>13</text><text x='525' y='113' text-anchor='start'>borrow0</text><path d='M505 89H521' stroke='#506774'/><text x='491' y='93' text-anchor='middle'>14</text><text x='525' y='93' text-anchor='start'>INIT_CLEAR</text><path d='M505 69H521' stroke='#506774'/><text x='491' y='73' text-anchor='middle'>15</text><text x='525' y='73' text-anchor='start'>GND</text><path d='M505 49H521' stroke='#506774'/><text x='491' y='53' text-anchor='middle'>16</text><text x='525' y='53' text-anchor='start'>3V3</text></g><g><title>SN74HC193N#2</title><text x='780' y='28' text-anchor='middle' font-weight='bold'>SN74HC193N#2</text><rect x='743' y='36' width='74' height='168' fill='#f1f6f6' stroke='#526a74'/><path d='M743 49H727' stroke='#506774'/><text x='757' y='53' text-anchor='middle'>1</text><text x='723' y='53' text-anchor='end'>GND</text><path d='M743 69H727' stroke='#506774'/><text x='757' y='73' text-anchor='middle'>2</text><text x='723' y='73' text-anchor='end'>count_5</text><path d='M743 89H727' stroke='#506774'/><text x='757' y='93' text-anchor='middle'>3</text><text x='723' y='93' text-anchor='end'>count_4</text><path d='M743 109H727' stroke='#506774'/><text x='757' y='113' text-anchor='middle'>4</text><text x='723' y='113' text-anchor='end'>borrow0</text><path d='M743 129H727' stroke='#506774'/><text x='757' y='133' text-anchor='middle'>5</text><text x='723' y='133' text-anchor='end'>carry0</text><path d='M743 149H727' stroke='#506774'/><text x='757' y='153' text-anchor='middle'>6</text><text x='723' y='153' text-anchor='end'>count_6</text><path d='M743 169H727' stroke='#506774'/><text x='757' y='173' text-anchor='middle'>7</text><text x='723' y='173' text-anchor='end'>count_7</text><path d='M743 189H727' stroke='#506774'/><text x='757' y='193' text-anchor='middle'>8</text><text x='723' y='193' text-anchor='end'>GND</text><path d='M817 189H833' stroke='#506774'/><text x='803' y='193' text-anchor='middle'>9</text><text x='837' y='193' text-anchor='start'>GND</text><path d='M817 169H833' stroke='#506774'/><text x='803' y='173' text-anchor='middle'>10</text><text x='837' y='173' text-anchor='start'>GND</text><path d='M817 149H833' stroke='#506774'/><text x='803' y='153' text-anchor='middle'>11</text><text x='837' y='153' text-anchor='start'>3V3</text><path d='M817 129H833' stroke='#506774'/><text x='803' y='133' text-anchor='middle'>12</text><text x='837' y='133' text-anchor='start'>carry1</text><path d='M817 109H833' stroke='#506774'/><text x='803' y='113' text-anchor='middle'>13</text><text x='837' y='113' text-anchor='start'>borrow1</text><path d='M817 89H833' stroke='#506774'/><text x='803' y='93' text-anchor='middle'>14</text><text x='837' y='93' text-anchor='start'>INIT_CLEAR</text><path d='M817 69H833' stroke='#506774'/><text x='803' y='73' text-anchor='middle'>15</text><text x='837' y='73' text-anchor='start'>GND</text><path d='M817 49H833' stroke='#506774'/><text x='803' y='53' text-anchor='middle'>16</text><text x='837' y='53' text-anchor='start'>3V3</text></g><g><title>SN74HC193N#3</title><text x='156' y='302' text-anchor='middle' font-weight='bold'>SN74HC193N#3</text><rect x='119' y='310' width='74' height='168' fill='#f1f6f6' stroke='#526a74'/><path d='M119 323H103' stroke='#506774'/><text x='133' y='327' text-anchor='middle'>1</text><text x='99' y='327' text-anchor='end'>GND</text><path d='M119 343H103' stroke='#506774'/><text x='133' y='347' text-anchor='middle'>2</text><text x='99' y='347' text-anchor='end'>NC</text><path d='M119 363H103' stroke='#506774'/><text x='133' y='367' text-anchor='middle'>3</text><text x='99' y='367' text-anchor='end'>count_8</text><path d='M119 383H103' stroke='#506774'/><text x='133' y='387' text-anchor='middle'>4</text><text x='99' y='387' text-anchor='end'>borrow1</text><path d='M119 403H103' stroke='#506774'/><text x='133' y='407' text-anchor='middle'>5</text><text x='99' y='407' text-anchor='end'>carry1</text><path d='M119 423H103' stroke='#506774'/><text x='133' y='427' text-anchor='middle'>6</text><text x='99' y='427' text-anchor='end'>NC</text><path d='M119 443H103' stroke='#506774'/><text x='133' y='447' text-anchor='middle'>7</text><text x='99' y='447' text-anchor='end'>NC</text><path d='M119 463H103' stroke='#506774'/><text x='133' y='467' text-anchor='middle'>8</text><text x='99' y='467' text-anchor='end'>GND</text><path d='M193 463H209' stroke='#506774'/><text x='179' y='467' text-anchor='middle'>9</text><text x='213' y='467' text-anchor='start'>GND</text><path d='M193 443H209' stroke='#506774'/><text x='179' y='447' text-anchor='middle'>10</text><text x='213' y='447' text-anchor='start'>GND</text><path d='M193 423H209' stroke='#506774'/><text x='179' y='427' text-anchor='middle'>11</text><text x='213' y='427' text-anchor='start'>3V3</text><path d='M193 403H209' stroke='#506774'/><text x='179' y='407' text-anchor='middle'>12</text><text x='213' y='407' text-anchor='start'>NC</text><path d='M193 383H209' stroke='#506774'/><text x='179' y='387' text-anchor='middle'>13</text><text x='213' y='387' text-anchor='start'>NC</text><path d='M193 363H209' stroke='#506774'/><text x='179' y='367' text-anchor='middle'>14</text><text x='213' y='367' text-anchor='start'>INIT_CLEAR</text><path d='M193 343H209' stroke='#506774'/><text x='179' y='347' text-anchor='middle'>15</text><text x='213' y='347' text-anchor='start'>GND</text><path d='M193 323H209' stroke='#506774'/><text x='179' y='327' text-anchor='middle'>16</text><text x='213' y='327' text-anchor='start'>3V3</text></g><g><title>SN74HC273N#1</title><text x='468' y='302' text-anchor='middle' font-weight='bold'>SN74HC273N#1</text><rect x='431' y='310' width='74' height='208' fill='#f1f6f6' stroke='#526a74'/><path d='M431 323H415' stroke='#506774'/><text x='445' y='327' text-anchor='middle'>1</text><text x='411' y='327' text-anchor='end'>3V3</text><path d='M431 343H415' stroke='#506774'/><text x='445' y='347' text-anchor='middle'>2</text><text x='411' y='347' text-anchor='end'>request_a</text><path d='M431 363H415' stroke='#506774'/><text x='445' y='367' text-anchor='middle'>3</text><text x='411' y='367' text-anchor='end'>GPIO0</text><path d='M431 383H415' stroke='#506774'/><text x='445' y='387' text-anchor='middle'>4</text><text x='411' y='387' text-anchor='end'>GPIO1</text><path d='M431 403H415' stroke='#506774'/><text x='445' y='407' text-anchor='middle'>5</text><text x='411' y='407' text-anchor='end'>request_b</text><path d='M431 423H415' stroke='#506774'/><text x='445' y='427' text-anchor='middle'>6</text><text x='411' y='427' text-anchor='end'>GPIO16</text><path d='M431 443H415' stroke='#506774'/><text x='445' y='447' text-anchor='middle'>7</text><text x='411' y='447' text-anchor='end'>count_0</text><path d='M431 463H415' stroke='#506774'/><text x='445' y='467' text-anchor='middle'>8</text><text x='411' y='467' text-anchor='end'>count_1</text><path d='M431 483H415' stroke='#506774'/><text x='445' y='487' text-anchor='middle'>9</text><text x='411' y='487' text-anchor='end'>GPIO17</text><path d='M431 503H415' stroke='#506774'/><text x='445' y='507' text-anchor='middle'>10</text><text x='411' y='507' text-anchor='end'>GND</text><path d='M505 503H521' stroke='#506774'/><text x='491' y='507' text-anchor='middle'>11</text><text x='525' y='507' text-anchor='start'>SAMPLE</text><path d='M505 483H521' stroke='#506774'/><text x='491' y='487' text-anchor='middle'>12</text><text x='525' y='487' text-anchor='start'>GPIO18</text><path d='M505 463H521' stroke='#506774'/><text x='491' y='467' text-anchor='middle'>13</text><text x='525' y='467' text-anchor='start'>count_2</text><path d='M505 443H521' stroke='#506774'/><text x='491' y='447' text-anchor='middle'>14</text><text x='525' y='447' text-anchor='start'>count_3</text><path d='M505 423H521' stroke='#506774'/><text x='491' y='427' text-anchor='middle'>15</text><text x='525' y='427' text-anchor='start'>GPIO19</text><path d='M505 403H521' stroke='#506774'/><text x='491' y='407' text-anchor='middle'>16</text><text x='525' y='407' text-anchor='start'>GPIO20</text><path d='M505 383H521' stroke='#506774'/><text x='491' y='387' text-anchor='middle'>17</text><text x='525' y='387' text-anchor='start'>count_4</text><path d='M505 363H521' stroke='#506774'/><text x='491' y='367' text-anchor='middle'>18</text><text x='525' y='367' text-anchor='start'>count_5</text><path d='M505 343H521' stroke='#506774'/><text x='491' y='347' text-anchor='middle'>19</text><text x='525' y='347' text-anchor='start'>GPIO21</text><path d='M505 323H521' stroke='#506774'/><text x='491' y='327' text-anchor='middle'>20</text><text x='525' y='327' text-anchor='start'>3V3</text></g><g><title>SN74HC273N#2</title><text x='780' y='302' text-anchor='middle' font-weight='bold'>SN74HC273N#2</text><rect x='743' y='310' width='74' height='208' fill='#f1f6f6' stroke='#526a74'/><path d='M743 323H727' stroke='#506774'/><text x='757' y='327' text-anchor='middle'>1</text><text x='723' y='327' text-anchor='end'>3V3</text><path d='M743 343H727' stroke='#506774'/><text x='757' y='347' text-anchor='middle'>2</text><text x='723' y='347' text-anchor='end'>GPIO22</text><path d='M743 363H727' stroke='#506774'/><text x='757' y='367' text-anchor='middle'>3</text><text x='723' y='367' text-anchor='end'>count_6</text><path d='M743 383H727' stroke='#506774'/><text x='757' y='387' text-anchor='middle'>4</text><text x='723' y='387' text-anchor='end'>count_7</text><path d='M743 403H727' stroke='#506774'/><text x='757' y='407' text-anchor='middle'>5</text><text x='723' y='407' text-anchor='end'>GPIO23</text><path d='M743 423H727' stroke='#506774'/><text x='757' y='427' text-anchor='middle'>6</text><text x='723' y='427' text-anchor='end'>GPIO24</text><path d='M743 443H727' stroke='#506774'/><text x='757' y='447' text-anchor='middle'>7</text><text x='723' y='447' text-anchor='end'>count_8</text><path d='M743 463H727' stroke='#506774'/><text x='757' y='467' text-anchor='middle'>8</text><text x='723' y='467' text-anchor='end'>GND</text><path d='M743 483H727' stroke='#506774'/><text x='757' y='487' text-anchor='middle'>9</text><text x='723' y='487' text-anchor='end'>NC</text><path d='M743 503H727' stroke='#506774'/><text x='757' y='507' text-anchor='middle'>10</text><text x='723' y='507' text-anchor='end'>GND</text><path d='M817 503H833' stroke='#506774'/><text x='803' y='507' text-anchor='middle'>11</text><text x='837' y='507' text-anchor='start'>SAMPLE</text><path d='M817 483H833' stroke='#506774'/><text x='803' y='487' text-anchor='middle'>12</text><text x='837' y='487' text-anchor='start'>NC</text><path d='M817 463H833' stroke='#506774'/><text x='803' y='467' text-anchor='middle'>13</text><text x='837' y='467' text-anchor='start'>GND</text><path d='M817 443H833' stroke='#506774'/><text x='803' y='447' text-anchor='middle'>14</text><text x='837' y='447' text-anchor='start'>GND</text><path d='M817 423H833' stroke='#506774'/><text x='803' y='427' text-anchor='middle'>15</text><text x='837' y='427' text-anchor='start'>NC</text><path d='M817 403H833' stroke='#506774'/><text x='803' y='407' text-anchor='middle'>16</text><text x='837' y='407' text-anchor='start'>NC</text><path d='M817 383H833' stroke='#506774'/><text x='803' y='387' text-anchor='middle'>17</text><text x='837' y='387' text-anchor='start'>GND</text><path d='M817 363H833' stroke='#506774'/><text x='803' y='367' text-anchor='middle'>18</text><text x='837' y='367' text-anchor='start'>GND</text><path d='M817 343H833' stroke='#506774'/><text x='803' y='347' text-anchor='middle'>19</text><text x='837' y='347' text-anchor='start'>NC</text><path d='M817 323H833' stroke='#506774'/><text x='803' y='327' text-anchor='middle'>20</text><text x='837' y='327' text-anchor='start'>3V3</text></g></svg></div></details><details><summary>Package connections · numbered pins</summary><div class='scroll'><table><thead><tr><th scope='col'>Signal</th><th scope='col'>Physical terminals</th></tr></thead><tbody><tr><td>3V3</td><td>SN74HC139N#1.15 · SN74HC139N#1.16 · SN74HC193N#1.11 · SN74HC193N#1.16 · SN74HC193N#2.11 · SN74HC193N#2.16 · SN74HC193N#3.11 · SN74HC193N#3.16 · SN74HC273N#1.1 · SN74HC273N#1.20 · SN74HC273N#2.1 · SN74HC273N#2.20</td></tr><tr><td>GND</td><td>SN74HC139N#1.13 · SN74HC139N#1.14 · SN74HC139N#1.8 · SN74HC193N#1.1 · SN74HC193N#1.10 · SN74HC193N#1.15 · SN74HC193N#1.8 · SN74HC193N#1.9 · SN74HC193N#2.1 · SN74HC193N#2.10 · SN74HC193N#2.15 · SN74HC193N#2.8 · SN74HC193N#2.9 · SN74HC193N#3.1 · SN74HC193N#3.10 · SN74HC193N#3.15 · SN74HC193N#3.8 · SN74HC193N#3.9 · SN74HC273N#1.10 · SN74HC273N#2.10 · SN74HC273N#2.13 · SN74HC273N#2.14 · SN74HC273N#2.17 · SN74HC273N#2.18 · SN74HC273N#2.8</td></tr><tr><td>GPIO0</td><td>SN74HC273N#1.3</td></tr><tr><td>GPIO1</td><td>SN74HC273N#1.4</td></tr><tr><td>GPIO16</td><td>SN74HC273N#1.6</td></tr><tr><td>GPIO17</td><td>SN74HC273N#1.9</td></tr><tr><td>GPIO18</td><td>SN74HC273N#1.12</td></tr><tr><td>GPIO19</td><td>SN74HC273N#1.15</td></tr><tr><td>GPIO20</td><td>SN74HC273N#1.16</td></tr><tr><td>GPIO21</td><td>SN74HC273N#1.19</td></tr><tr><td>GPIO22</td><td>SN74HC273N#2.2</td></tr><tr><td>GPIO23</td><td>SN74HC273N#2.5</td></tr><tr><td>GPIO24</td><td>SN74HC273N#2.6</td></tr><tr><td>INIT_CLEAR</td><td>SN74HC193N#1.14 · SN74HC193N#2.14 · SN74HC193N#3.14</td></tr><tr><td>SAMPLE</td><td>SN74HC273N#1.11 · SN74HC273N#2.11</td></tr><tr><td>STROBE_n</td><td>SN74HC139N#1.1</td></tr><tr><td>borrow0</td><td>SN74HC193N#1.13 · SN74HC193N#2.4</td></tr><tr><td>borrow1</td><td>SN74HC193N#2.13 · SN74HC193N#3.4</td></tr><tr><td>carry0</td><td>SN74HC193N#1.12 · SN74HC193N#2.5</td></tr><tr><td>carry1</td><td>SN74HC193N#2.12 · SN74HC193N#3.5</td></tr><tr><td>count_0</td><td>SN74HC193N#1.3 · SN74HC273N#1.7</td></tr><tr><td>count_1</td><td>SN74HC193N#1.2 · SN74HC273N#1.8</td></tr><tr><td>count_2</td><td>SN74HC193N#1.6 · SN74HC273N#1.13</td></tr><tr><td>count_3</td><td>SN74HC193N#1.7 · SN74HC273N#1.14</td></tr><tr><td>count_4</td><td>SN74HC193N#2.3 · SN74HC273N#1.17</td></tr><tr><td>count_5</td><td>SN74HC193N#2.2 · SN74HC273N#1.18</td></tr><tr><td>count_6</td><td>SN74HC193N#2.6 · SN74HC273N#2.3</td></tr><tr><td>count_7</td><td>SN74HC193N#2.7 · SN74HC273N#2.4</td></tr><tr><td>count_8</td><td>SN74HC193N#3.3 · SN74HC273N#2.7</td></tr><tr><td>down_pulse</td><td>SN74HC139N#1.6 · SN74HC193N#1.4</td></tr><tr><td>request_a</td><td>SN74HC139N#1.2 · SN74HC273N#1.2</td></tr><tr><td>request_b</td><td>SN74HC139N#1.3 · SN74HC273N#1.5</td></tr><tr><td>up_pulse</td><td>SN74HC139N#1.5 · SN74HC193N#1.5</td></tr></tbody></table></div></details></div></details><details><summary>Partial implementations (1)</summary><details class='solution' data-configuration='15' ><summary><b>SN74HC08N × 1</b> <span>1 ICs · PARTIAL</span></summary><div class='inset'><p><span class='status' title='Additional functions or connections remain to be implemented.'>PARTIAL_IMPLEMENTATION</span> &nbsp; Functional cell pin mapping</p><div class='scroll'><table><thead><tr><th scope='col'>Part</th><th scope='col'>Qty</th><th scope='col'>Role and function</th><th scope='col'>Source</th></tr></thead><tbody><tr><td><code>SN74HC08N</code></td><td>1</td><td></td><td> <a href='https://www.ti.com/lit/ds/symlink/sn74hc08.pdf' rel='noreferrer'>Datasheet</a></td></tr></tbody></table></div><h4>Operating conditions</h4><p>Timing and electrical suitability require qualification.</p><ul><li>Implement the residual word nets and register bank; route cut pins and verify sample setup, hold and publication timing.</li></ul><details class='wiring'><summary>Physical wiring diagram</summary><p>Matching net labels are connected. Each NC terminal is open. Check the manufacturer’s package drawing for orientation.</p><div class='wiring-scroll'><svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 280 114' width='280' height='114' font-size='12' font-family='monospace' role='img'><title>Numbered package terminals and shared nets</title><rect width='100%' height='100%' fill='white'/><g><title>U1</title><text x='140' y='28' text-anchor='middle' font-weight='bold'>U1</text><rect x='103' y='36' width='74' height='48' fill='#f1f6f6' stroke='#526a74'/><path d='M103 49H87' stroke='#506774'/><text x='117' y='53' text-anchor='middle'>1</text><text x='83' y='53' text-anchor='end'>n22</text><path d='M103 69H87' stroke='#506774'/><text x='117' y='73' text-anchor='middle'>2</text><text x='83' y='73' text-anchor='end'>n1</text><path d='M177 49H193' stroke='#506774'/><text x='163' y='53' text-anchor='middle'>3</text><text x='197' y='53' text-anchor='start'>n23</text></g></svg></div></details><details><summary>Package connections · numbered pins</summary><div class='scroll'><table><thead><tr><th scope='col'>Signal</th><th scope='col'>Physical terminals</th></tr></thead><tbody><tr><td>n1</td><td>U1.2</td></tr><tr><td>n22</td><td>U1.1</td></tr><tr><td>n23</td><td>U1.3</td></tr></tbody></table></div></details></div></details></details><details><summary>Function-level alternatives and device mismatches</summary><h4>SN74HC193N <span class='status' title='Additional functions or connections remain to be implemented.'>PARTIAL_IMPLEMENTATION</span></h4><ul><li>The decoded guard and a hazard-free pulse generator are outside this binding. Qualify parallel load, asynchronous clear, cascade settling and registered pad publication separately.</li></ul> <a href='https://www.ti.com/lit/ds/symlink/sn74hc193.pdf' rel='noreferrer'>Datasheet</a></details></section><section id='mcu'><h2>Microcontroller solutions</h2><div class='rate'><label for='rate-input'>Required sampling rate</label> <input id='rate-input' type='number' min='0' step='any' placeholder='Unspecified' value=''> <select aria-label='Sample rate unit' id='rate-unit'><option value='1'>Hz</option><option value='1000'>kHz</option><option value='1000000'>MHz</option></select> <button id='rate-reset'>Reset</button> <label><input type='checkbox' id='rate-only'> Show only devices within modeled throughput</label><p id='rate-note' aria-live='polite'>Source sampling rate unknown. Enter a design assumption to screen candidates.</p></div><p>The ceiling column describes the preferred implementation. The rate check considers all conditional implementations for that device. Rates are samples per second. Timer settings, phase, service latency and pin timing require separate checks.</p><div class='scroll'><table><thead><tr><th scope='col'>Device / CPU</th><th scope='col'>Clock</th><th scope='col'>RAM / internal flash</th><th scope='col'>GPIO needed / available</th><th scope='col'>Preferred resources</th><th scope='col'>Preferred ceiling</th><th scope='col'>Assessment at requested rate</th></tr></thead><tbody><tr class='mcu-row' data-status='CONDITIONAL' data-grids='[[120000000,[1,255],[2,65536],[8,361445],361445]]' data-ceiling='361445'><td><a href='#mcu-0' class='product'><code>RP2040</code></a><small>Cortex-M0+</small></td><td>120 MHz</td><td>270,336 B / 0 B</td><td>11 / 30</td><td>PWM slice 0, free running; core 0; SIO</td><td>361,445 samples/s</td><td><span class='status' title='The implementation fits under the listed resource and timing assumptions.'>CONDITIONAL</span><small class='rate-result' aria-live='polite'></small></td></tr><tr class='mcu-row' data-status='CONDITIONAL' data-grids='[[120000000,[1,255],[2,65536],[8,249480],249480]]' data-ceiling='249480'><td><a href='#mcu-1' class='product'><code>RP2350A</code></a><small>Cortex-M33 or Hazard3</small></td><td>120 MHz</td><td>532,480 B / 0 B</td><td>11 / 30</td><td>PWM slice 0, free running; core 0; SIO</td><td>249,480 samples/s</td><td><span class='status' title='The implementation fits under the listed resource and timing assumptions.'>CONDITIONAL</span><small class='rate-result' aria-live='polite'></small></td></tr><tr class='mcu-row' data-status='DESIGN_CANDIDATE' data-grids='[]' data-ceiling=''><td><a href='#mcu-2' class='product'><code>AVR32DA28</code></a><small>AVRxt</small></td><td>Unknown</td><td>4,096 B / 32,768 B</td><td>11 / 23</td><td>CPU on multiple GPIO banks</td><td>Unknown</td><td><span class='status' title='A proposed implementation still has unresolved requirements.'>DESIGN_CANDIDATE</span><small class='rate-result' aria-live='polite'></small></td></tr><tr class='mcu-row' data-status='DESIGN_CANDIDATE' data-grids='[]' data-ceiling=''><td><a href='#mcu-3' class='product'><code>STM32G031K8</code></a><small>Cortex-M0+</small></td><td>Unknown</td><td>8,192 B / 65,536 B</td><td>11 / 29</td><td>CPU using additional pins on the same GPIO bank</td><td>Unknown</td><td><span class='status' title='A proposed implementation still has unresolved requirements.'>DESIGN_CANDIDATE</span><small class='rate-result' aria-live='polite'></small></td></tr><tr class='mcu-row' data-status='INSUFFICIENT' data-grids='[]' data-ceiling=''><td><a href='#mcu-4' class='product'><code>ATtiny402</code></a><small>AVRxt</small></td><td>Unknown</td><td>256 B / 4,096 B</td><td>11 / 6</td><td>Unknown</td><td>Unknown</td><td><span class='status' title='A modeled device limit is exceeded.'>INSUFFICIENT</span><small class='rate-result' aria-live='polite'></small></td></tr></tbody></table></div><details id='mcu-0' class='device'><summary><code>RP2040</code> · implementation options</summary><div class='inset'><p> Physical service timing, reset-to-first-operation behavior and electrical performance require separate checks.</p><details open><summary>CPU sampled transfer with PWM wrap polling · Conditional</summary><div class='scroll'><table><thead><tr><th scope='col'>Implementation</th><th scope='col'>Model</th></tr></thead><tbody><tr><td>CPU work</td><td>Unknown</td></tr><tr><td>Peripheral work</td><td>PWM slice 0, free running; core 0; SIO</td></tr><tr><td>CPU clocks per sample</td><td>332</td></tr><tr><td>Estimated worker code</td><td>1,328 B</td></tr><tr><td>RAM reservation</td><td>1,412 B</td></tr><tr><td>CPU fraction per Hz of sample rate</td><td>Unknown</td></tr><tr><td>Performance basis</td><td>SDK-free CPU operation estimate: scheduled work, GPIO and timer polling</td></tr><tr><td>Conditions</td><td>Straight-line SRAM-slot schedule. Each shared net is computed once; the prior sample is published first. Includes one missed poll, flag acknowledge and loop return. Dedicated core, interrupts disabled, no competing masters, modeled single-access waits only. Instruction scheduling, flag loss, clock phase, initial reachability and pad delays require separate checks.</td></tr><tr><td>Remaining work</td><td>—</td></tr></tbody></table></div><div class='pin-map'><h4>GPIO assignment</h4><div class='scroll'><table><thead><tr><th scope='col'>BIO GPIO</th><th scope='col'>MCU GPIO / port</th><th scope='col'>Pico board GPIO</th><th scope='col'>Physical package pin</th></tr></thead><tbody><tr><td>GPIO0</td><td>GPIO0</td><td>GP0</td><td>Unknown</td></tr><tr><td>GPIO1</td><td>GPIO1</td><td>GP1</td><td>Unknown</td></tr><tr><td>GPIO16</td><td>GPIO2</td><td>GP2</td><td>Unknown</td></tr><tr><td>GPIO17</td><td>GPIO3</td><td>GP3</td><td>Unknown</td></tr><tr><td>GPIO18</td><td>GPIO4</td><td>GP4</td><td>Unknown</td></tr><tr><td>GPIO19</td><td>GPIO5</td><td>GP5</td><td>Unknown</td></tr><tr><td>GPIO20</td><td>GPIO6</td><td>GP6</td><td>Unknown</td></tr><tr><td>GPIO21</td><td>GPIO7</td><td>GP7</td><td>Unknown</td></tr><tr><td>GPIO22</td><td>GPIO8</td><td>GP8</td><td>Unknown</td></tr><tr><td>GPIO23</td><td>GPIO9</td><td>GP9</td><td>Unknown</td></tr><tr><td>GPIO24</td><td>GPIO10</td><td>GP10</td><td>Unknown</td></tr></tbody></table></div></div></details><details ><summary>Sampled circuit partition · Incomplete</summary><div class='scroll'><table><thead><tr><th scope='col'>Implementation</th><th scope='col'>Model</th></tr></thead><tbody><tr><td>CPU work</td><td>Unknown</td></tr><tr><td>Peripheral work</td><td>INTERP0 lane 0, PWM slice 0, free running; core 0; SIO</td></tr><tr><td>CPU clocks per sample</td><td>Unknown</td></tr><tr><td>Estimated worker code</td><td>Unknown</td></tr><tr><td>RAM reservation</td><td>Unknown</td></tr><tr><td>CPU fraction per Hz of sample rate</td><td>Unknown</td></tr><tr><td>Performance basis</td><td>PWM flag polling; full service deadline open</td></tr><tr><td>Conditions</td><td>Unknown</td></tr><tr><td>Remaining work</td><td>—</td></tr></tbody></table></div><div class='pin-map'><h4>GPIO assignment</h4><div class='scroll'><table><thead><tr><th scope='col'>BIO GPIO</th><th scope='col'>MCU GPIO / port</th><th scope='col'>Pico board GPIO</th><th scope='col'>Physical package pin</th></tr></thead><tbody><tr><td>GPIO0</td><td>GPIO0</td><td>GP0</td><td>Unknown</td></tr><tr><td>GPIO1</td><td>GPIO1</td><td>GP1</td><td>Unknown</td></tr><tr><td>GPIO16</td><td>GPIO2</td><td>GP2</td><td>Unknown</td></tr><tr><td>GPIO17</td><td>GPIO3</td><td>GP3</td><td>Unknown</td></tr><tr><td>GPIO18</td><td>GPIO4</td><td>GP4</td><td>Unknown</td></tr><tr><td>GPIO19</td><td>GPIO5</td><td>GP5</td><td>Unknown</td></tr><tr><td>GPIO20</td><td>GPIO6</td><td>GP6</td><td>Unknown</td></tr><tr><td>GPIO21</td><td>GPIO7</td><td>GP7</td><td>Unknown</td></tr><tr><td>GPIO22</td><td>GPIO8</td><td>GP8</td><td>Unknown</td></tr><tr><td>GPIO23</td><td>GPIO9</td><td>GP9</td><td>Unknown</td></tr><tr><td>GPIO24</td><td>GPIO10</td><td>GP10</td><td>Unknown</td></tr></tbody></table></div></div></details><details ><summary>Allocated peripheral channels · Incomplete</summary><div class='scroll'><table><thead><tr><th scope='col'>Implementation</th><th scope='col'>Model</th></tr></thead><tbody><tr><td>CPU work</td><td>Unknown</td></tr><tr><td>Peripheral work</td><td>Allocated peripheral channels</td></tr><tr><td>CPU clocks per sample</td><td>Unknown</td></tr><tr><td>Estimated worker code</td><td>Unknown</td></tr><tr><td>RAM reservation</td><td>Unknown</td></tr><tr><td>CPU fraction per Hz of sample rate</td><td>Unknown</td></tr><tr><td>Performance basis</td><td>Unknown</td></tr><tr><td>Conditions</td><td>CLKDIV=1 at 12 MHz; hold each synchronized level for at least 3 SM clocks (250 ns); reset at input Low. WAIT reads synchronized GPIO; exclude transitions in the synchronizer aperture. Check the independent BIO polling envelope.</td></tr><tr><td>Remaining work</td><td>GPIO16 data, initialization or output enable has no assigned model, GPIO17 data, initialization or output enable has no assigned model, GPIO18 data, initialization or output enable has no assigned model, GPIO19 data, initialization or output enable has no assigned model, GPIO20 data, initialization or output enable has no assigned model, GPIO21 data, initialization or output enable has no assigned model, GPIO22 data, initialization or output enable has no assigned model, GPIO23 data, initialization or output enable has no assigned model, GPIO24 data, initialization or output enable has no assigned model</td></tr></tbody></table></div></details> <a href='https://datasheets.raspberrypi.com/rp2040/rp2040-datasheet.pdf' rel='noreferrer'>Datasheet</a></div></details><details id='mcu-1' class='device'><summary><code>RP2350A</code> · implementation options</summary><div class='inset'><p> Physical service timing, reset-to-first-operation behavior and electrical performance require separate checks.</p><details open><summary>CPU sampled transfer with PWM wrap polling · Conditional</summary><div class='scroll'><table><thead><tr><th scope='col'>Implementation</th><th scope='col'>Model</th></tr></thead><tbody><tr><td>CPU work</td><td>Unknown</td></tr><tr><td>Peripheral work</td><td>PWM slice 0, free running; core 0; SIO</td></tr><tr><td>CPU clocks per sample</td><td>481</td></tr><tr><td>Estimated worker code</td><td>1,924 B</td></tr><tr><td>RAM reservation</td><td>2,008 B</td></tr><tr><td>CPU fraction per Hz of sample rate</td><td>Unknown</td></tr><tr><td>Performance basis</td><td>SDK-free CPU operation estimate: scheduled work, GPIO and timer polling</td></tr><tr><td>Conditions</td><td>Straight-line SRAM-slot schedule. Each shared net is computed once; the prior sample is published first. Includes one missed poll, flag acknowledge and loop return. Dedicated core, interrupts disabled, no competing masters, modeled single-access waits only. Instruction scheduling, flag loss, clock phase, initial reachability and pad delays require separate checks.</td></tr><tr><td>Remaining work</td><td>—</td></tr></tbody></table></div><div class='pin-map'><h4>GPIO assignment</h4><div class='scroll'><table><thead><tr><th scope='col'>BIO GPIO</th><th scope='col'>MCU GPIO / port</th><th scope='col'>Pico board GPIO</th><th scope='col'>Physical package pin</th></tr></thead><tbody><tr><td>GPIO0</td><td>GPIO0</td><td>GP0</td><td>Unknown</td></tr><tr><td>GPIO1</td><td>GPIO1</td><td>GP1</td><td>Unknown</td></tr><tr><td>GPIO16</td><td>GPIO2</td><td>GP2</td><td>Unknown</td></tr><tr><td>GPIO17</td><td>GPIO3</td><td>GP3</td><td>Unknown</td></tr><tr><td>GPIO18</td><td>GPIO4</td><td>GP4</td><td>Unknown</td></tr><tr><td>GPIO19</td><td>GPIO5</td><td>GP5</td><td>Unknown</td></tr><tr><td>GPIO20</td><td>GPIO6</td><td>GP6</td><td>Unknown</td></tr><tr><td>GPIO21</td><td>GPIO7</td><td>GP7</td><td>Unknown</td></tr><tr><td>GPIO22</td><td>GPIO8</td><td>GP8</td><td>Unknown</td></tr><tr><td>GPIO23</td><td>GPIO9</td><td>GP9</td><td>Unknown</td></tr><tr><td>GPIO24</td><td>GPIO10</td><td>GP10</td><td>Unknown</td></tr></tbody></table></div></div></details><details ><summary>Sampled circuit partition · Incomplete</summary><div class='scroll'><table><thead><tr><th scope='col'>Implementation</th><th scope='col'>Model</th></tr></thead><tbody><tr><td>CPU work</td><td>Unknown</td></tr><tr><td>Peripheral work</td><td>INTERP0 lane 0, PWM slice 0, free running; core 0; SIO</td></tr><tr><td>CPU clocks per sample</td><td>Unknown</td></tr><tr><td>Estimated worker code</td><td>Unknown</td></tr><tr><td>RAM reservation</td><td>Unknown</td></tr><tr><td>CPU fraction per Hz of sample rate</td><td>Unknown</td></tr><tr><td>Performance basis</td><td>PWM flag polling; full service deadline open</td></tr><tr><td>Conditions</td><td>Unknown</td></tr><tr><td>Remaining work</td><td>—</td></tr></tbody></table></div><div class='pin-map'><h4>GPIO assignment</h4><div class='scroll'><table><thead><tr><th scope='col'>BIO GPIO</th><th scope='col'>MCU GPIO / port</th><th scope='col'>Pico board GPIO</th><th scope='col'>Physical package pin</th></tr></thead><tbody><tr><td>GPIO0</td><td>GPIO0</td><td>GP0</td><td>Unknown</td></tr><tr><td>GPIO1</td><td>GPIO1</td><td>GP1</td><td>Unknown</td></tr><tr><td>GPIO16</td><td>GPIO2</td><td>GP2</td><td>Unknown</td></tr><tr><td>GPIO17</td><td>GPIO3</td><td>GP3</td><td>Unknown</td></tr><tr><td>GPIO18</td><td>GPIO4</td><td>GP4</td><td>Unknown</td></tr><tr><td>GPIO19</td><td>GPIO5</td><td>GP5</td><td>Unknown</td></tr><tr><td>GPIO20</td><td>GPIO6</td><td>GP6</td><td>Unknown</td></tr><tr><td>GPIO21</td><td>GPIO7</td><td>GP7</td><td>Unknown</td></tr><tr><td>GPIO22</td><td>GPIO8</td><td>GP8</td><td>Unknown</td></tr><tr><td>GPIO23</td><td>GPIO9</td><td>GP9</td><td>Unknown</td></tr><tr><td>GPIO24</td><td>GPIO10</td><td>GP10</td><td>Unknown</td></tr></tbody></table></div></div></details><details ><summary>Allocated peripheral channels · Incomplete</summary><div class='scroll'><table><thead><tr><th scope='col'>Implementation</th><th scope='col'>Model</th></tr></thead><tbody><tr><td>CPU work</td><td>Unknown</td></tr><tr><td>Peripheral work</td><td>Allocated peripheral channels</td></tr><tr><td>CPU clocks per sample</td><td>Unknown</td></tr><tr><td>Estimated worker code</td><td>Unknown</td></tr><tr><td>RAM reservation</td><td>Unknown</td></tr><tr><td>CPU fraction per Hz of sample rate</td><td>Unknown</td></tr><tr><td>Performance basis</td><td>Unknown</td></tr><tr><td>Conditions</td><td>CLKDIV=1 at 12 MHz; hold each synchronized level for at least 3 SM clocks (250 ns); reset at input Low. WAIT reads synchronized GPIO; exclude transitions in the synchronizer aperture. Check the independent BIO polling envelope.</td></tr><tr><td>Remaining work</td><td>GPIO16 data, initialization or output enable has no assigned model, GPIO17 data, initialization or output enable has no assigned model, GPIO18 data, initialization or output enable has no assigned model, GPIO19 data, initialization or output enable has no assigned model, GPIO20 data, initialization or output enable has no assigned model, GPIO21 data, initialization or output enable has no assigned model, GPIO22 data, initialization or output enable has no assigned model, GPIO23 data, initialization or output enable has no assigned model, GPIO24 data, initialization or output enable has no assigned model</td></tr></tbody></table></div></details> <a href='https://datasheets.raspberrypi.com/rp2350/rp2350-datasheet.pdf' rel='noreferrer'>Datasheet</a></div></details><details id='mcu-2' class='device'><summary><code>AVR32DA28</code> · implementation options</summary><div class='inset'><p> Physical service timing, reset-to-first-operation behavior and electrical performance require separate checks.</p><details ><summary>Allocated peripheral channels · Incomplete</summary><div class='scroll'><table><thead><tr><th scope='col'>Implementation</th><th scope='col'>Model</th></tr></thead><tbody><tr><td>CPU work</td><td>Unknown</td></tr><tr><td>Peripheral work</td><td>Allocated peripheral channels</td></tr><tr><td>CPU clocks per sample</td><td>Unknown</td></tr><tr><td>Estimated worker code</td><td>Unknown</td></tr><tr><td>RAM reservation</td><td>Unknown</td></tr><tr><td>CPU fraction per Hz of sample rate</td><td>Unknown</td></tr><tr><td>Performance basis</td><td>Unknown</td></tr><tr><td>Conditions</td><td>Align counter phase to the initialized sample boundary. Proposed clock and mux must be configured before enabling outputs. Pad timing and board clock tolerance require verification.</td></tr><tr><td>Remaining work</td><td>GPIO16 data, initialization or output enable has no assigned model, GPIO17 data, initialization or output enable has no assigned model, GPIO18 data, initialization or output enable has no assigned model, GPIO19 data, initialization or output enable has no assigned model, GPIO20 data, initialization or output enable has no assigned model, GPIO21 data, initialization or output enable has no assigned model, GPIO22 data, initialization or output enable has no assigned model, GPIO23 data, initialization or output enable has no assigned model, GPIO24 data, initialization or output enable has no assigned model</td></tr></tbody></table></div></details><details ><summary>Functional cell pin mapping · Incomplete</summary><div class='scroll'><table><thead><tr><th scope='col'>Implementation</th><th scope='col'>Model</th></tr></thead><tbody><tr><td>CPU work</td><td>Unknown</td></tr><tr><td>Peripheral work</td><td>CCL LUT0</td></tr><tr><td>CPU clocks per sample</td><td>Unknown</td></tr><tr><td>Estimated worker code</td><td>Unknown</td></tr><tr><td>RAM reservation</td><td>Unknown</td></tr><tr><td>CPU fraction per Hz of sample rate</td><td>Unknown</td></tr><tr><td>Performance basis</td><td>Unknown</td></tr><tr><td>Conditions</td><td>Unknown</td></tr><tr><td>Remaining work</td><td>Implement the residual word nets and register bank; route cut pins and verify sample setup, hold and publication timing.</td></tr></tbody></table></div></details><details ><summary>Timer-paced CPU on a single GPIO port · Incomplete</summary><div class='scroll'><table><thead><tr><th scope='col'>Implementation</th><th scope='col'>Model</th></tr></thead><tbody><tr><td>CPU work</td><td>Unknown</td></tr><tr><td>Peripheral work</td><td>Timer-paced CPU on a single GPIO port</td></tr><tr><td>CPU clocks per sample</td><td>Unknown</td></tr><tr><td>Estimated worker code</td><td>Unknown</td></tr><tr><td>RAM reservation</td><td>Unknown</td></tr><tr><td>CPU fraction per Hz of sample rate</td><td>Unknown</td></tr><tr><td>Performance basis</td><td>Unknown</td></tr><tr><td>Conditions</td><td>Unknown</td></tr><tr><td>Remaining work</td><td>11 distinct GPIOs required; this simultaneous port template exposes 8 pads. Multi-port sampling and publication are unmodeled.</td></tr></tbody></table></div></details><details open><summary>CPU on multiple GPIO banks · Design candidate</summary><div class='scroll'><table><thead><tr><th scope='col'>Implementation</th><th scope='col'>Model</th></tr></thead><tbody><tr><td>CPU work</td><td>Unknown</td></tr><tr><td>Peripheral work</td><td>CPU on multiple GPIO banks</td></tr><tr><td>CPU clocks per sample</td><td>Unknown</td></tr><tr><td>Estimated worker code</td><td>Unknown</td></tr><tr><td>RAM reservation</td><td>Unknown</td></tr><tr><td>CPU fraction per Hz of sample rate</td><td>Unknown</td></tr><tr><td>Performance basis</td><td>Unknown</td></tr><tr><td>Conditions</td><td>Unknown</td></tr><tr><td>Remaining work</td><td>Unknown</td></tr></tbody></table></div></details> <a href='https://www.microchip.com/en-us/product/avr32da28' rel='noreferrer'>Datasheet</a></div></details><details id='mcu-3' class='device'><summary><code>STM32G031K8</code> · implementation options</summary><div class='inset'><p> Physical service timing, reset-to-first-operation behavior and electrical performance require separate checks.</p><details ><summary>Allocated peripheral channels · Incomplete</summary><div class='scroll'><table><thead><tr><th scope='col'>Implementation</th><th scope='col'>Model</th></tr></thead><tbody><tr><td>CPU work</td><td>Unknown</td></tr><tr><td>Peripheral work</td><td>Allocated peripheral channels</td></tr><tr><td>CPU clocks per sample</td><td>Unknown</td></tr><tr><td>Estimated worker code</td><td>Unknown</td></tr><tr><td>RAM reservation</td><td>Unknown</td></tr><tr><td>CPU fraction per Hz of sample rate</td><td>Unknown</td></tr><tr><td>Performance basis</td><td>Unknown</td></tr><tr><td>Conditions</td><td>Align counter phase to the initialized sample boundary. Proposed clock and mux must be configured before enabling outputs. Pad timing and board clock tolerance require verification.</td></tr><tr><td>Remaining work</td><td>GPIO16 data, initialization or output enable has no assigned model, GPIO17 data, initialization or output enable has no assigned model, GPIO18 data, initialization or output enable has no assigned model, GPIO19 data, initialization or output enable has no assigned model, GPIO20 data, initialization or output enable has no assigned model, GPIO21 data, initialization or output enable has no assigned model, GPIO22 data, initialization or output enable has no assigned model, GPIO23 data, initialization or output enable has no assigned model, GPIO24 data, initialization or output enable has no assigned model</td></tr></tbody></table></div></details><details ><summary>Timer-paced CPU on a single GPIO port · Incomplete</summary><div class='scroll'><table><thead><tr><th scope='col'>Implementation</th><th scope='col'>Model</th></tr></thead><tbody><tr><td>CPU work</td><td>Unknown</td></tr><tr><td>Peripheral work</td><td>Timer-paced CPU on a single GPIO port</td></tr><tr><td>CPU clocks per sample</td><td>Unknown</td></tr><tr><td>Estimated worker code</td><td>Unknown</td></tr><tr><td>RAM reservation</td><td>Unknown</td></tr><tr><td>CPU fraction per Hz of sample rate</td><td>Unknown</td></tr><tr><td>Performance basis</td><td>Unknown</td></tr><tr><td>Conditions</td><td>Unknown</td></tr><tr><td>Remaining work</td><td>11 distinct GPIOs required; this simultaneous port template exposes 8 pads. Multi-port sampling and publication are unmodeled.</td></tr></tbody></table></div></details><details open><summary>CPU using additional pins on the same GPIO bank · Design candidate</summary><div class='scroll'><table><thead><tr><th scope='col'>Implementation</th><th scope='col'>Model</th></tr></thead><tbody><tr><td>CPU work</td><td>Unknown</td></tr><tr><td>Peripheral work</td><td>CPU using additional pins on the same GPIO bank</td></tr><tr><td>CPU clocks per sample</td><td>Unknown</td></tr><tr><td>Estimated worker code</td><td>Unknown</td></tr><tr><td>RAM reservation</td><td>Unknown</td></tr><tr><td>CPU fraction per Hz of sample rate</td><td>Unknown</td></tr><tr><td>Performance basis</td><td>Unknown</td></tr><tr><td>Conditions</td><td>Unknown</td></tr><tr><td>Remaining work</td><td>Unknown</td></tr></tbody></table></div></details> <a href='https://www.st.com/en/microcontrollers-microprocessors/stm32g031k8.html' rel='noreferrer'>Datasheet</a></div></details><details id='mcu-4' class='device'><summary><code>ATtiny402</code> · implementation options</summary><div class='inset'><p>Required pads exceed the package GPIO count Physical service timing, reset-to-first-operation behavior and electrical performance require separate checks.</p><details ><summary>Allocated peripheral channels · Incomplete</summary><div class='scroll'><table><thead><tr><th scope='col'>Implementation</th><th scope='col'>Model</th></tr></thead><tbody><tr><td>CPU work</td><td>Unknown</td></tr><tr><td>Peripheral work</td><td>Allocated peripheral channels</td></tr><tr><td>CPU clocks per sample</td><td>Unknown</td></tr><tr><td>Estimated worker code</td><td>Unknown</td></tr><tr><td>RAM reservation</td><td>Unknown</td></tr><tr><td>CPU fraction per Hz of sample rate</td><td>Unknown</td></tr><tr><td>Performance basis</td><td>Unknown</td></tr><tr><td>Conditions</td><td>Align counter phase to the initialized sample boundary. Proposed clock and mux must be configured before enabling outputs. Pad timing and board clock tolerance require verification.</td></tr><tr><td>Remaining work</td><td>GPIO16 data, initialization or output enable has no assigned model, GPIO17 data, initialization or output enable has no assigned model, GPIO18 data, initialization or output enable has no assigned model, GPIO19 data, initialization or output enable has no assigned model, GPIO20 data, initialization or output enable has no assigned model, GPIO21 data, initialization or output enable has no assigned model, GPIO22 data, initialization or output enable has no assigned model, GPIO23 data, initialization or output enable has no assigned model, GPIO24 data, initialization or output enable has no assigned model</td></tr></tbody></table></div></details> <a href='https://www.microchip.com/en-us/product/attiny402' rel='noreferrer'>Datasheet</a></div></details><details><summary>Operating frequency bands</summary><div class='scroll'><table><thead><tr><th scope='col'>Requested samples/s (inclusive)</th><th scope='col'>Eligible products before exact timer checks</th></tr></thead><tbody><tr><td>1 – 7</td><td>None</td></tr><tr><td>8 – 249480</td><td>RP2040, RP2350A</td></tr><tr><td>249481 – 361445</td><td>RP2040</td></tr><tr><td>361446 – ∞</td><td>None</td></tr></tbody></table></div></details></section><section id='implementation'><h2>FPGA / ASIC implementation</h2><p>Run these Bash commands from the bio2rtl source checkout. Install the Rust toolchain. Use the linked disassembly and a project describing its GPIOs, clock and required equivalence. Use a fresh output directory.</p><pre data-command='setup'>: &quot;${D:?Set D to the project directory}&quot; &quot;${LISTING:?Set LISTING to the linked disassembly}&quot;
+mkdir -p build
+OUT=$(mktemp -d &quot;$PWD/build/bio2rtl.XXXXXX&quot;)
+cargo build --locked --release --bin bio2rtl
+BIO2RTL=$(realpath &quot;${CARGO_TARGET_DIR:-target}/release/bio2rtl&quot;)</pre><h3>Sample-equivalent RTL</h3><p>This core consumes successive input samples. The wrapper supplies the sample enable and input synchronization. This contract covers the sampled sequence.</p><p>For a supported sampled design, set SAMPLE_PROJECT to your matching sample-equivalent TOML file.</p><pre data-command='sample'>&quot;$BIO2RTL&quot; deploy &quot;$LISTING&quot; -c &quot;${SAMPLE_PROJECT:?Set the sample-equivalent configuration}&quot; -o &quot;$OUT/sample&quot;</pre><h3>TR-1um mapping</h3><p>Install the mapping toolchain described in <code>docs/SETUP_en.md</code>. The mapped build emits structural Verilog, SPICE and evidence for subsequent checks.</p><pre data-command='mapped'>: &quot;${PROJECT:?Set PROJECT to the matching project TOML}&quot;
+&quot;$BIO2RTL&quot; build &quot;$LISTING&quot; -c &quot;$PROJECT&quot; --build-dir &quot;$OUT/mapped&quot;</pre><h3>Timing-equivalent RTL for Quantum-sampled GPIO</h3><p>This recipe requires a supported core-zero snapped GPIO project in timing-equivalent mode with an integer Quantum divider. Use the same machine image, divider, reference clock, synchronization and host restart conditions for mapping, proof and deployment. Install native Yosys with SAT and ABC and obtain the official bio-sim checkout specified in the repository README. Set BIO_SIM to its absolute path. Other timing contracts have separate procedures in <code>docs/CLI.md</code>.</p><pre data-command='timed'>: &quot;${Q:?Set Q to the matching integer Quantum period in reference clocks}&quot;
+: &quot;${BIO_SIM:?Set BIO_SIM to the official bio-sim checkout}&quot;
+export BIO2RTL_PROOF_YOSYS=$(realpath &quot;$(command -v yosys)&quot;)
+cargo build --locked --release --example prove-counter-projection \
+  --example check-retirement-control --example check-gpio-composition
+&quot;$(dirname &quot;$BIO2RTL&quot;)/examples/prove-counter-projection&quot; &quot;$BIO_SIM&quot; &quot;$OUT/projection&quot; \
+  --yosys &quot;$BIO2RTL_PROOF_YOSYS&quot;
+bash tests/timing/prepare_snapped.sh &quot;$LISTING&quot; &quot;$OUT/mapped&quot; &quot;$Q&quot; \
+  &quot;$BIO_SIM&quot; &quot;$OUT/projection&quot; &quot;$BIO2RTL&quot; &quot;$OUT/evidence&quot;
+&quot;$BIO2RTL&quot; deploy &quot;$LISTING&quot; -c &quot;$PROJECT&quot; \
+  --timing-evidence &quot;$OUT/evidence&quot; --formal-yosys &quot;$BIO2RTL_PROOF_YOSYS&quot; -o &quot;$OUT/timed&quot;</pre><p>Inspect <code>core.sv</code> and the proof levels in <code>report.json</code> in the deploy output. Timing acceptance requires matching evidence. FPGA synthesis, routing, bitstream generation and board validation are separate steps. This report runs none of these commands.</p></section><section id='verification'><h2>Verification and limitations</h2><div class='scroll'><table><thead><tr><th scope='col'>Property</th><th scope='col'>Evidence and scope</th></tr></thead><tbody><tr><td>Recognized functions</td><td>0 feature(s) in the Quantum sample transfer model.</td></tr><tr><td>Output coverage</td><td>Incomplete</td></tr><tr><td>Resource assignment</td><td>See each whole or partial configuration and its remaining work.</td></tr><tr><td>Initialized behavior</td><td>NOT_TESTED</td></tr><tr><td>Power-up and startup</td><td>UNVERIFIED</td></tr><tr><td>Required sampling rate</td><td>Unknown</td></tr><tr><td>Physical pin timing</td><td>UNVERIFIED</td></tr><tr><td>Electrical conditions</td><td>Target supply: 3,300 mV. Check package timing, drive and load for the assembled circuit.</td></tr><tr><td>Hardware validation</td><td>NOT_TESTED</td></tr></tbody></table></div><h3 id='unresolved-behavior'>Unresolved behavior</h3><ul><li>GPIO16 data, initialization or output enable has no assigned model</li><li>GPIO17 data, initialization or output enable has no assigned model</li><li>GPIO18 data, initialization or output enable has no assigned model</li><li>GPIO19 data, initialization or output enable has no assigned model</li><li>GPIO20 data, initialization or output enable has no assigned model</li><li>GPIO21 data, initialization or output enable has no assigned model</li><li>GPIO22 data, initialization or output enable has no assigned model</li><li>GPIO23 data, initialization or output enable has no assigned model</li><li>GPIO24 data, initialization or output enable has no assigned model</li></ul><details><summary>Assessment codes and definitions</summary><div class='scroll'><table><thead><tr><th scope='col'>Code</th><th scope='col'>Meaning</th></tr></thead><tbody><tr><td>FULL_FUNCTION_MATCH</td><td>One device matches the modeled function; check the stated conditions.</td></tr><tr><td>ASSISTED_MATCH</td><td>The modeled function uses supporting components.</td></tr><tr><td>CONDITIONAL_WHOLE</td><td>All modeled outputs and resources are covered under the stated conditions.</td></tr><tr><td>PARTIAL_IMPLEMENTATION</td><td>Additional functions or connections remain to be implemented.</td></tr><tr><td>PARTIAL</td><td>Only part of the behavior is covered.</td></tr><tr><td>INCOMPATIBLE</td><td>A required behavior conflicts with the product model.</td></tr><tr><td>CONDITIONAL</td><td>The implementation fits under the listed resource and timing assumptions.</td></tr><tr><td>DESIGN_CANDIDATE</td><td>A proposed implementation still has unresolved requirements.</td></tr><tr><td>INSUFFICIENT</td><td>A modeled device limit is exceeded.</td></tr><tr><td>UNDETERMINED</td><td>The available model cannot decide suitability.</td></tr><tr><td>PASS</td><td>The specified check succeeded within its stated scope.</td></tr><tr><td>FAIL</td><td>A check found a discrepancy.</td></tr><tr><td>UNKNOWN</td><td>Evidence is insufficient for a decision.</td></tr><tr><td>UNVERIFIED</td><td>This property has no completed verification.</td></tr><tr><td>NOT_TESTED</td><td>No physical test was performed for this report.</td></tr></tbody></table></div></details></section><section id='details'><h2>Detailed analysis</h2><p><a href='report.json'>Open machine-readable report</a> · Complete equations, register transfers, device checks and analysis metadata.</p><details><summary>Machine identity and verification evidence</summary><p>SHA-256 <code>607d8a2cafc3ec0a5435f3cae9f7864b1e8e5c77f7d8e607d6d89aff34a524ba</code></p><h4>Conditional snapped GPIO timing</h4><pre>{
+  &quot;between_publications&quot;: &quot;DATA and OE hold. At T the old staged bank is published while the next synchronized input is captured. Operand reads use this frozen word.&quot;,
+  &quot;capture_rate_hz&quot;: null,
+  &quot;data_publication_delay_in_snaps&quot;: 1,
+  &quot;input_snap_edge&quot;: 0,
+  &quot;input_to_publication_aclk&quot;: null,
+  &quot;oe_publication_delay_in_snaps&quot;: 1,
+  &quot;period_aclk&quot;: null,
+  &quot;physical_aperture_ps&quot;: null,
+  &quot;physical_timing&quot;: &quot;UNKNOWN&quot;,
+  &quot;pulse_visibility&quot;: &quot;A pulse must cover an acquisition edge outside its aperture. Pulses strictly between consecutive acquisition edges can be missed. The ideal phase-independent width is greater than one period, plus actual aperture and clock uncertainty.&quot;,
+  &quot;raw_input_edge_relative_to_snap_aclk&quot;: -2,
+  &quot;reference_clock_hz&quot;: null,
+  &quot;released_core_edge_relative_to_snap_aclk&quot;: 1,
+  &quot;reset&quot;: &quot;Comparison starts at an aligned initialized boundary. Reset release alone does not establish the official divider phase or boot state.&quot;,
+  &quot;route_fmax_hz&quot;: null,
+  &quot;scope&quot;: &quot;Core 0 input and output snap, two synchronous input stages, equal phase-aligned reference clocks, no inversion or host changes. Conditional on completing exactly one transfer before the next snap.&quot;
+}</pre><h4>Retirement and publication</h4><pre>{
+  &quot;events&quot;: [
+    {
+      &quot;destination_register&quot;: 5,
+      &quot;implicit_wait&quot;: false,
+      &quot;instruction&quot;: &quot;18:\t000a8293          \taddi\tx5,x21,0&quot;,
+      &quot;max_retired_index&quot;: 0,
+      &quot;min_retired_index&quot;: 0,
+      &quot;pad_bank_write&quot;: null,
+      &quot;pc&quot;: 24,
+      &quot;reads_snapped_input&quot;: true,
+      &quot;successors&quot;: [
+        28
+      ],
+      &quot;wait_write&quot;: false
+    },
+    {
+      &quot;destination_register&quot;: 10,
+      &quot;implicit_wait&quot;: false,
+      &quot;instruction&quot;: &quot;1c:\t0012f513          \tandi\tx10,x5,1&quot;,
+      &quot;max_retired_index&quot;: 1,
+      &quot;min_retired_index&quot;: 1,
+      &quot;pad_bank_write&quot;: null,
+      &quot;pc&quot;: 28,
+      &quot;reads_snapped_input&quot;: false,
+      &quot;successors&quot;: [
+        32
+      ],
+      &quot;wait_write&quot;: false
+    },
+    {
+      &quot;destination_register&quot;: 11,
+      &quot;implicit_wait&quot;: false,
+      &quot;instruction&quot;: &quot;20:\t0012d593          \tsrli\tx11,x5,0x1&quot;,
+      &quot;max_retired_index&quot;: 2,
+      &quot;min_retired_index&quot;: 2,
+      &quot;pad_bank_write&quot;: null,
+      &quot;pc&quot;: 32,
+      &quot;reads_snapped_input&quot;: false,
+      &quot;successors&quot;: [
+        36
+      ],
+      &quot;wait_write&quot;: false
+    },
+    {
+      &quot;destination_register&quot;: 11,
+      &quot;implicit_wait&quot;: false,
+      &quot;instruction&quot;: &quot;24:\t0015f593          \tandi\tx11,x11,1&quot;,
+      &quot;max_retired_index&quot;: 3,
+      &quot;min_retired_index&quot;: 3,
+      &quot;pad_bank_write&quot;: null,
+      &quot;pc&quot;: 36,
+      &quot;reads_snapped_input&quot;: false,
+      &quot;successors&quot;: [
+        40
+      ],
+      &quot;wait_write&quot;: false
+    },
+    {
+      &quot;destination_register&quot;: 8,
+      &quot;implicit_wait&quot;: false,
+      &quot;instruction&quot;: &quot;28:\t00a40433          \tadd\tx8,x8,x10&quot;,
+      &quot;max_retired_index&quot;: 4,
+      &quot;min_retired_index&quot;: 4,
+      &quot;pad_bank_write&quot;: null,
+      &quot;pc&quot;: 40,
+      &quot;reads_snapped_input&quot;: false,
+      &quot;successors&quot;: [
+        44
+      ],
+      &quot;wait_write&quot;: false
+    },
+    {
+      &quot;destination_register&quot;: 8,
+      &quot;implicit_wait&quot;: false,
+      &quot;instruction&quot;: &quot;2c:\t40b40433          \tsub\tx8,x8,x11&quot;,
+      &quot;max_retired_index&quot;: 5,
+      &quot;min_retired_index&quot;: 5,
+      &quot;pad_bank_write&quot;: null,
+      &quot;pc&quot;: 44,
+      &quot;reads_snapped_input&quot;: false,
+      &quot;successors&quot;: [
+        48
+      ],
+      &quot;wait_write&quot;: false
+    },
+    {
+      &quot;destination_register&quot;: 8,
+      &quot;implicit_wait&quot;: false,
+      &quot;instruction&quot;: &quot;30:\t1ff47413          \tandi\tx8,x8,511&quot;,
+      &quot;max_retired_index&quot;: 6,
+      &quot;min_retired_index&quot;: 6,
+      &quot;pad_bank_write&quot;: null,
+      &quot;pc&quot;: 48,
+      &quot;reads_snapped_input&quot;: false,
+      &quot;successors&quot;: [
+        52
+      ],
+      &quot;wait_write&quot;: false
+    },
+    {
+      &quot;destination_register&quot;: 10,
+      &quot;implicit_wait&quot;: false,
+      &quot;instruction&quot;: &quot;34:\t00841513          \tslli\tx10,x8,0x8&quot;,
+      &quot;max_retired_index&quot;: 7,
+      &quot;min_retired_index&quot;: 7,
+      &quot;pad_bank_write&quot;: null,
+      &quot;pc&quot;: 52,
+      &quot;reads_snapped_input&quot;: false,
+      &quot;successors&quot;: [
+        56
+      ],
+      &quot;wait_write&quot;: false
+    },
+    {
+      &quot;destination_register&quot;: 10,
+      &quot;implicit_wait&quot;: false,
+      &quot;instruction&quot;: &quot;38:\t00851513          \tslli\tx10,x10,0x8&quot;,
+      &quot;max_retired_index&quot;: 8,
+      &quot;min_retired_index&quot;: 8,
+      &quot;pad_bank_write&quot;: null,
+      &quot;pc&quot;: 56,
+      &quot;reads_snapped_input&quot;: false,
+      &quot;successors&quot;: [
+        60
+      ],
+      &quot;wait_write&quot;: false
+    },
+    {
+      &quot;destination_register&quot;: 21,
+      &quot;implicit_wait&quot;: false,
+      &quot;instruction&quot;: &quot;3c:\t00050a93          \taddi\tx21,x10,0&quot;,
+      &quot;max_retired_index&quot;: 9,
+      &quot;min_retired_index&quot;: 9,
+      &quot;pad_bank_write&quot;: &quot;gpio_data_write&quot;,
+      &quot;pc&quot;: 60,
+      &quot;reads_snapped_input&quot;: false,
+      &quot;successors&quot;: [
+        64
+      ],
+      &quot;wait_write&quot;: false
+    },
+    {
+      &quot;destination_register&quot;: null,
+      &quot;implicit_wait&quot;: false,
+      &quot;instruction&quot;: &quot;40:\tfc000ae3          \tbeq\tx0,x0,14 &lt;sample&gt;&quot;,
+      &quot;max_retired_index&quot;: 10,
+      &quot;min_retired_index&quot;: 10,
+      &quot;pad_bank_write&quot;: null,
+      &quot;pc&quot;: 64,
+      &quot;reads_snapped_input&quot;: false,
+      &quot;successors&quot;: [
+        20
+      ],
+      &quot;wait_write&quot;: false
+    },
+    {
+      &quot;destination_register&quot;: 20,
+      &quot;implicit_wait&quot;: false,
+      &quot;instruction&quot;: &quot;14:\t00000a13          \taddi\tx20,x0,0&quot;,
+      &quot;max_retired_index&quot;: 11,
+      &quot;min_retired_index&quot;: 11,
+      &quot;pad_bank_write&quot;: null,
+      &quot;pc&quot;: 20,
+      &quot;reads_snapped_input&quot;: false,
+      &quot;successors&quot;: [
+        24
+      ],
+      &quot;wait_write&quot;: true
+    }
+  ],
+  &quot;origin&quot;: &quot;GPIO operand instruction, index zero. Follow successor PCs to preserve conditions and ordering. Distances count retired instructions; CPU clocks depend on retirement, stalls and the selected RAM.&quot;,
+  &quot;read_pc&quot;: 24
+}</pre><h4>Machine boundary</h4><pre>{
+  &quot;observation&quot;: &quot;Initialized loop; inputs sampled once per Quantum; final pad data and enables per iteration. Snapped outputs publish the preceding iteration at the next Quantum. Configure snapped I/O and allow each iteration to retire before the next tick.&quot;,
+  &quot;retirement_events&quot;: null,
+  &quot;sample_read_pc&quot;: 24,
+  &quot;wait_pc&quot;: 20
+}</pre></details><details><summary>Detailed logical circuit · direct cell ports</summary><details><summary>Quantum … n29</summary><svg class="port-sheet" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1060 1264" width="1060" height="1264" role="img" font-family="system-ui,sans-serif" fill="#222"><title>Direct functional cell ports</title><rect width="100%" height="100%" fill="white"/><text x="12" y="23" font-size="17" font-weight="bold">Direct functional cell ports</text><text x="12" y="42" font-size="12">Source port</text><text x="370" y="42" font-size="12">Circuit instance</text><text x="760" y="42" font-size="12">Destination port</text><g data-node="Quantum"><rect x="355" y="52" width="330" height="120" rx="1" fill="white" stroke="#555"/><text x="371" y="70" font-size="12">Quantum</text><text x="371" y="92" font-weight="bold">update event</text><text x="371" y="114" font-size="12"><title>1 bits · </title>1 bits · </text><g class="signal"><title>Quantum.tick → w8.update · 1 bits · event</title><path d="M685 69H752" fill="none" stroke="#222" stroke-dasharray="5 2"/><path d="M747 66l5 3 -5 3" fill="#222"/><text x="760" y="73" font-size="12">w8.update · 1b · event</text></g><g class="signal"><title>Quantum.tick → w16.update · 1 bits · event</title><path d="M685 89H752" fill="none" stroke="#222" stroke-dasharray="5 2"/><path d="M747 86l5 3 -5 3" fill="#222"/><text x="760" y="93" font-size="12">w16.update · 1b · event</text></g><g class="signal"><title>Quantum.tick → pad_data.publish · 1 bits · event</title><path d="M685 109H752" fill="none" stroke="#222" stroke-dasharray="5 2"/><path d="M747 106l5 3 -5 3" fill="#222"/><text x="760" y="113" font-size="12">pad_data.publish · 1b · event</text></g><g class="signal"><title>Quantum.tick → w17.update · 1 bits · event</title><path d="M685 129H752" fill="none" stroke="#222" stroke-dasharray="5 2"/><path d="M747 126l5 3 -5 3" fill="#222"/><text x="760" y="133" font-size="12">w17.update · 1b · event</text></g><g class="signal"><title>Quantum.tick → pad_enable.publish · 1 bits · event</title><path d="M685 149H752" fill="none" stroke="#222" stroke-dasharray="5 2"/><path d="M747 146l5 3 -5 3" fill="#222"/><text x="760" y="153" font-size="12">pad_enable.publish · 1b · event</text></g></g><g data-node="gpio_in"><rect x="355" y="186" width="330" height="84" rx="1" fill="white" stroke="#555"/><text x="371" y="204" font-size="12">gpio_in</text><text x="371" y="226" font-weight="bold">sampled GPIO</text><text x="371" y="248" font-size="12"><title>32 bits · </title>32 bits · </text><g class="signal"><title>gpio_in.pins → n2.sample · 32 bits · gpio_input</title><path d="M685 203H752" fill="none" stroke="#222" stroke-dasharray="4 2"/><path d="M747 200l5 3 -5 3" fill="#222"/><text x="760" y="207" font-size="12">n2.sample · 32b · gpio_input</text></g></g><g data-node="n1"><rect x="355" y="284" width="330" height="84" rx="1" fill="white" stroke="#555"/><text x="371" y="302" font-size="12">n1</text><text x="371" y="324" font-weight="bold">wire</text><text x="371" y="346" font-size="12"><title>1 bits · op literal</title>1 bits · op literal</text><g class="signal"><title>n1.value → n21.b · 1 bits · data</title><path d="M685 301H752" fill="none" stroke="#222" stroke-dasharray="none"/><path d="M747 298l5 3 -5 3" fill="#222"/><text x="760" y="305" font-size="12">n21.b · 1b · data</text></g><g class="signal"><title>n1.value → n22.distance · 1 bits · control</title><path d="M685 321H752" fill="none" stroke="#222" stroke-dasharray="4 2"/><path d="M747 318l5 3 -5 3" fill="#222"/><text x="760" y="325" font-size="12">n22.distance · 1b · control</text></g></g><g data-node="n10"><rect x="355" y="382" width="330" height="84" rx="1" fill="white" stroke="#555"/><text x="371" y="400" font-size="12">n10</text><text x="371" y="422" font-weight="bold">wire</text><text x="371" y="444" font-size="12"><title>9 bits · op previous</title>9 bits · op previous</text><g class="signal"><title>w8.Q → n10.old · 9 bits · old_state</title><path d="M284 399H355" fill="none" stroke="#222" stroke-dasharray="none"/><path d="M350 396l5 3 -5 3" fill="#222"/><text x="12" y="403" font-size="12">w8.Q · 9b · old_state</text></g><g class="signal"><title>n10.value → n27.q · 9 bits · old_state</title><path d="M685 399H752" fill="none" stroke="#222" stroke-dasharray="none"/><path d="M747 396l5 3 -5 3" fill="#222"/><text x="760" y="403" font-size="12">n27.q · 9b · old_state</text></g></g><g data-node="n19"><rect x="355" y="480" width="330" height="84" rx="1" fill="white" stroke="#555"/><text x="371" y="498" font-size="12">n19</text><text x="371" y="520" font-weight="bold">wire</text><text x="371" y="542" font-size="12"><title>25 bits · op literal</title>25 bits · op literal</text><g class="signal"><title>n19.value → w17.D · 32 bits · data</title><path d="M685 497H752" fill="none" stroke="#222" stroke-dasharray="none"/><path d="M747 494l5 3 -5 3" fill="#222"/><text x="760" y="501" font-size="12">w17.D · 32b · data</text></g></g><g data-node="n2"><rect x="355" y="578" width="330" height="84" rx="1" fill="white" stroke="#555"/><text x="371" y="596" font-size="12">n2</text><text x="371" y="618" font-weight="bold">wire</text><text x="371" y="640" font-size="12"><title>2 bits · op sample</title>2 bits · op sample</text><g class="signal"><title>gpio_in.pins → n2.sample · 32 bits · gpio_input</title><path d="M284 595H355" fill="none" stroke="#222" stroke-dasharray="4 2"/><path d="M350 592l5 3 -5 3" fill="#222"/><text x="12" y="599" font-size="12">gpio_in.pins · 32b · gpio_input</text></g><g class="signal"><title>n2.value → n21.a · 2 bits · data</title><path d="M685 595H752" fill="none" stroke="#222" stroke-dasharray="none"/><path d="M747 592l5 3 -5 3" fill="#222"/><text x="760" y="599" font-size="12">n21.a · 2b · data</text></g><g class="signal"><title>n2.value → n22.a · 2 bits · data</title><path d="M685 615H752" fill="none" stroke="#222" stroke-dasharray="none"/><path d="M747 612l5 3 -5 3" fill="#222"/><text x="760" y="619" font-size="12">n22.a · 2b · data</text></g></g><g data-node="n20"><rect x="355" y="676" width="330" height="84" rx="1" fill="white" stroke="#555"/><text x="371" y="694" font-size="12">n20</text><text x="371" y="716" font-weight="bold">wire</text><text x="371" y="738" font-size="12"><title>25 bits · op literal</title>25 bits · op literal</text><g class="signal"><title>n20.value → n32.b · 25 bits · data</title><path d="M685 693H752" fill="none" stroke="#222" stroke-dasharray="none"/><path d="M747 690l5 3 -5 3" fill="#222"/><text x="760" y="697" font-size="12">n32.b · 25b · data</text></g></g><g data-node="n21"><rect x="355" y="774" width="330" height="84" rx="1" fill="white" stroke="#555"/><text x="371" y="792" font-size="12">n21</text><text x="371" y="814" font-weight="bold">logic</text><text x="371" y="836" font-size="12"><title>1 bits · op and</title>1 bits · op and</text><g class="signal"><title>n2.value → n21.a · 2 bits · data</title><path d="M284 791H355" fill="none" stroke="#222" stroke-dasharray="none"/><path d="M350 788l5 3 -5 3" fill="#222"/><text x="12" y="795" font-size="12">n2.value · 2b · data</text></g><g class="signal"><title>n1.value → n21.b · 1 bits · data</title><path d="M284 811H355" fill="none" stroke="#222" stroke-dasharray="none"/><path d="M350 808l5 3 -5 3" fill="#222"/><text x="12" y="815" font-size="12">n1.value · 1b · data</text></g><g class="signal"><title>n21.value → n27.up_21 · 1 bits · data</title><path d="M685 791H752" fill="none" stroke="#222" stroke-dasharray="none"/><path d="M747 788l5 3 -5 3" fill="#222"/><text x="760" y="795" font-size="12">n27.up_21 · 1b · data</text></g></g><g data-node="n22"><rect x="355" y="872" width="330" height="84" rx="1" fill="white" stroke="#555"/><text x="371" y="890" font-size="12">n22</text><text x="371" y="912" font-weight="bold">shift</text><text x="371" y="934" font-size="12"><title>1 bits · op shr</title>1 bits · op shr</text><g class="signal"><title>n2.value → n22.a · 2 bits · data</title><path d="M284 889H355" fill="none" stroke="#222" stroke-dasharray="none"/><path d="M350 886l5 3 -5 3" fill="#222"/><text x="12" y="893" font-size="12">n2.value · 2b · data</text></g><g class="signal"><title>n1.value → n22.distance · 1 bits · control</title><path d="M284 909H355" fill="none" stroke="#222" stroke-dasharray="4 2"/><path d="M350 906l5 3 -5 3" fill="#222"/><text x="12" y="913" font-size="12">n1.value · 1b · control</text></g><g class="signal"><title>n22.value → n27.down_22 · 1 bits · data</title><path d="M685 889H752" fill="none" stroke="#222" stroke-dasharray="none"/><path d="M747 886l5 3 -5 3" fill="#222"/><text x="760" y="893" font-size="12">n27.down_22 · 1b · data</text></g></g><g data-node="n27"><rect x="355" y="970" width="330" height="84" rx="1" fill="white" stroke="#555"/><text x="371" y="988" font-size="12">n27</text><text x="371" y="1010" font-weight="bold">up down counter</text><text x="371" y="1032" font-size="12"><title>9 bits · op functional_cell</title>9 bits · op functional_cell</text><g class="signal"><title>n22.value → n27.down_22 · 1 bits · data</title><path d="M284 987H355" fill="none" stroke="#222" stroke-dasharray="none"/><path d="M350 984l5 3 -5 3" fill="#222"/><text x="12" y="991" font-size="12">n22.value · 1b · data</text></g><g class="signal"><title>n10.value → n27.q · 9 bits · old_state</title><path d="M284 1007H355" fill="none" stroke="#222" stroke-dasharray="none"/><path d="M350 1004l5 3 -5 3" fill="#222"/><text x="12" y="1011" font-size="12">n10.value · 9b · old_state</text></g><g class="signal"><title>n21.value → n27.up_21 · 1 bits · data</title><path d="M284 1027H355" fill="none" stroke="#222" stroke-dasharray="none"/><path d="M350 1024l5 3 -5 3" fill="#222"/><text x="12" y="1031" font-size="12">n21.value · 1b · data</text></g><g class="signal"><title>n27.value → n29.a · 9 bits · data</title><path d="M685 987H752" fill="none" stroke="#222" stroke-dasharray="none"/><path d="M747 984l5 3 -5 3" fill="#222"/><text x="760" y="991" font-size="12">n29.a · 9b · data</text></g><g class="signal"><title>n27.value → w8.D · 32 bits · data</title><path d="M685 1007H752" fill="none" stroke="#222" stroke-dasharray="none"/><path d="M747 1004l5 3 -5 3" fill="#222"/><text x="760" y="1011" font-size="12">w8.D · 32b · data</text></g></g><g data-node="n28"><rect x="355" y="1068" width="330" height="84" rx="1" fill="white" stroke="#555"/><text x="371" y="1086" font-size="12">n28</text><text x="371" y="1108" font-weight="bold">wire</text><text x="371" y="1130" font-size="12"><title>4 bits · op literal</title>4 bits · op literal</text><g class="signal"><title>n28.value → n29.distance · 4 bits · control</title><path d="M685 1085H752" fill="none" stroke="#222" stroke-dasharray="4 2"/><path d="M747 1082l5 3 -5 3" fill="#222"/><text x="760" y="1089" font-size="12">n29.distance · 4b · control</text></g><g class="signal"><title>n28.value → n30.distance · 4 bits · control</title><path d="M685 1105H752" fill="none" stroke="#222" stroke-dasharray="4 2"/><path d="M747 1102l5 3 -5 3" fill="#222"/><text x="760" y="1109" font-size="12">n30.distance · 4b · control</text></g></g><g data-node="n29"><rect x="355" y="1166" width="330" height="84" rx="1" fill="white" stroke="#555"/><text x="371" y="1184" font-size="12">n29</text><text x="371" y="1206" font-weight="bold">shift</text><text x="371" y="1228" font-size="12"><title>17 bits · op shl</title>17 bits · op shl</text><g class="signal"><title>n27.value → n29.a · 9 bits · data</title><path d="M284 1183H355" fill="none" stroke="#222" stroke-dasharray="none"/><path d="M350 1180l5 3 -5 3" fill="#222"/><text x="12" y="1187" font-size="12">n27.value · 9b · data</text></g><g class="signal"><title>n28.value → n29.distance · 4 bits · control</title><path d="M284 1203H355" fill="none" stroke="#222" stroke-dasharray="4 2"/><path d="M350 1200l5 3 -5 3" fill="#222"/><text x="12" y="1207" font-size="12">n28.value · 4b · control</text></g><g class="signal"><title>n29.value → n30.a · 17 bits · data</title><path d="M685 1183H752" fill="none" stroke="#222" stroke-dasharray="none"/><path d="M747 1180l5 3 -5 3" fill="#222"/><text x="760" y="1187" font-size="12">n30.a · 17b · data</text></g></g></svg></details><details><summary>n30 … w8</summary><svg class="port-sheet" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1060 1068" width="1060" height="1068" role="img" font-family="system-ui,sans-serif" fill="#222"><title>Direct functional cell ports</title><rect width="100%" height="100%" fill="white"/><text x="12" y="23" font-size="17" font-weight="bold">Direct functional cell ports</text><text x="12" y="42" font-size="12">Source port</text><text x="370" y="42" font-size="12">Circuit instance</text><text x="760" y="42" font-size="12">Destination port</text><g data-node="n30"><rect x="355" y="52" width="330" height="84" rx="1" fill="white" stroke="#555"/><text x="371" y="70" font-size="12">n30</text><text x="371" y="92" font-weight="bold">shift</text><text x="371" y="114" font-size="12"><title>25 bits · op shl</title>25 bits · op shl</text><g class="signal"><title>n29.value → n30.a · 17 bits · data</title><path d="M284 69H355" fill="none" stroke="#222" stroke-dasharray="none"/><path d="M350 66l5 3 -5 3" fill="#222"/><text x="12" y="73" font-size="12">n29.value · 17b · data</text></g><g class="signal"><title>n28.value → n30.distance · 4 bits · control</title><path d="M284 89H355" fill="none" stroke="#222" stroke-dasharray="4 2"/><path d="M350 86l5 3 -5 3" fill="#222"/><text x="12" y="93" font-size="12">n28.value · 4b · control</text></g><g class="signal"><title>n30.value → n32.a · 25 bits · data</title><path d="M685 69H752" fill="none" stroke="#222" stroke-dasharray="none"/><path d="M747 66l5 3 -5 3" fill="#222"/><text x="760" y="73" font-size="12">n32.a · 25b · data</text></g></g><g data-node="n32"><rect x="355" y="150" width="330" height="84" rx="1" fill="white" stroke="#555"/><text x="371" y="168" font-size="12">n32</text><text x="371" y="190" font-weight="bold">logic</text><text x="371" y="212" font-size="12"><title>25 bits · op and</title>25 bits · op and</text><g class="signal"><title>n30.value → n32.a · 25 bits · data</title><path d="M284 167H355" fill="none" stroke="#222" stroke-dasharray="none"/><path d="M350 164l5 3 -5 3" fill="#222"/><text x="12" y="171" font-size="12">n30.value · 25b · data</text></g><g class="signal"><title>n20.value → n32.b · 25 bits · data</title><path d="M284 187H355" fill="none" stroke="#222" stroke-dasharray="none"/><path d="M350 184l5 3 -5 3" fill="#222"/><text x="12" y="191" font-size="12">n20.value · 25b · data</text></g><g class="signal"><title>n32.value → n35.b · 25 bits · data</title><path d="M685 167H752" fill="none" stroke="#222" stroke-dasharray="none"/><path d="M747 164l5 3 -5 3" fill="#222"/><text x="760" y="171" font-size="12">n35.b · 25b · data</text></g></g><g data-node="n34"><rect x="355" y="248" width="330" height="84" rx="1" fill="white" stroke="#555"/><text x="371" y="266" font-size="12">n34</text><text x="371" y="288" font-weight="bold">wire</text><text x="371" y="310" font-size="12"><title>1 bits · op literal</title>1 bits · op literal</text><g class="signal"><title>n34.value → n35.a · 1 bits · data</title><path d="M685 265H752" fill="none" stroke="#222" stroke-dasharray="none"/><path d="M747 262l5 3 -5 3" fill="#222"/><text x="760" y="269" font-size="12">n35.a · 1b · data</text></g></g><g data-node="n35"><rect x="355" y="346" width="330" height="84" rx="1" fill="white" stroke="#555"/><text x="371" y="364" font-size="12">n35</text><text x="371" y="386" font-weight="bold">logic</text><text x="371" y="408" font-size="12"><title>25 bits · op or</title>25 bits · op or</text><g class="signal"><title>n34.value → n35.a · 1 bits · data</title><path d="M284 363H355" fill="none" stroke="#222" stroke-dasharray="none"/><path d="M350 360l5 3 -5 3" fill="#222"/><text x="12" y="367" font-size="12">n34.value · 1b · data</text></g><g class="signal"><title>n32.value → n35.b · 25 bits · data</title><path d="M284 383H355" fill="none" stroke="#222" stroke-dasharray="none"/><path d="M350 380l5 3 -5 3" fill="#222"/><text x="12" y="387" font-size="12">n32.value · 25b · data</text></g><g class="signal"><title>n35.value → w16.D · 32 bits · data</title><path d="M685 363H752" fill="none" stroke="#222" stroke-dasharray="none"/><path d="M747 360l5 3 -5 3" fill="#222"/><text x="760" y="367" font-size="12">w16.D · 32b · data</text></g></g><g data-node="pad_data"><rect x="355" y="444" width="330" height="84" rx="1" fill="white" stroke="#555"/><text x="371" y="462" font-size="12">pad_data</text><text x="371" y="484" font-weight="bold">pad data</text><text x="371" y="506" font-size="12"><title>32 bits · </title>32 bits · </text><g class="signal"><title>w16.Q → pad_data.published · 32 bits · prior_publication</title><path d="M284 461H355" fill="none" stroke="#222" stroke-dasharray="none"/><path d="M350 458l5 3 -5 3" fill="#222"/><text x="12" y="465" font-size="12">w16.Q · 32b · prior_publication</text></g><g class="signal"><title>Quantum.tick → pad_data.publish · 1 bits · event</title><path d="M284 481H355" fill="none" stroke="#222" stroke-dasharray="5 2"/><path d="M350 478l5 3 -5 3" fill="#222"/><text x="12" y="485" font-size="12">Quantum.tick · 1b · event</text></g><g class="signal"><title>start.seed → pad_data.initialize · 1 bits · initialization</title><path d="M284 501H355" fill="none" stroke="#222" stroke-dasharray="2 2"/><path d="M350 498l5 3 -5 3" fill="#222"/><text x="12" y="505" font-size="12">start.seed · 1b · initialization</text></g></g><g data-node="pad_enable"><rect x="355" y="542" width="330" height="84" rx="1" fill="white" stroke="#555"/><text x="371" y="560" font-size="12">pad_enable</text><text x="371" y="582" font-weight="bold">pad enable</text><text x="371" y="604" font-size="12"><title>32 bits · </title>32 bits · </text><g class="signal"><title>w17.Q → pad_enable.published · 32 bits · prior_publication</title><path d="M284 559H355" fill="none" stroke="#222" stroke-dasharray="none"/><path d="M350 556l5 3 -5 3" fill="#222"/><text x="12" y="563" font-size="12">w17.Q · 32b · prior_publication</text></g><g class="signal"><title>Quantum.tick → pad_enable.publish · 1 bits · event</title><path d="M284 579H355" fill="none" stroke="#222" stroke-dasharray="5 2"/><path d="M350 576l5 3 -5 3" fill="#222"/><text x="12" y="583" font-size="12">Quantum.tick · 1b · event</text></g><g class="signal"><title>start.seed → pad_enable.initialize · 1 bits · initialization</title><path d="M284 599H355" fill="none" stroke="#222" stroke-dasharray="2 2"/><path d="M350 596l5 3 -5 3" fill="#222"/><text x="12" y="603" font-size="12">start.seed · 1b · initialization</text></g></g><g data-node="start"><rect x="355" y="640" width="330" height="120" rx="1" fill="white" stroke="#555"/><text x="371" y="658" font-size="12">start</text><text x="371" y="680" font-weight="bold">initialized boundary</text><text x="371" y="702" font-size="12"><title>1 bits · </title>1 bits · </text><g class="signal"><title>start.seed → w8.initialize · 1 bits · initialization</title><path d="M685 657H752" fill="none" stroke="#222" stroke-dasharray="2 2"/><path d="M747 654l5 3 -5 3" fill="#222"/><text x="760" y="661" font-size="12">w8.initialize · 1b · initialization</text></g><g class="signal"><title>start.seed → w16.initialize · 1 bits · initialization</title><path d="M685 677H752" fill="none" stroke="#222" stroke-dasharray="2 2"/><path d="M747 674l5 3 -5 3" fill="#222"/><text x="760" y="681" font-size="12">w16.initialize · 1b · initialization</text></g><g class="signal"><title>start.seed → pad_data.initialize · 1 bits · initialization</title><path d="M685 697H752" fill="none" stroke="#222" stroke-dasharray="2 2"/><path d="M747 694l5 3 -5 3" fill="#222"/><text x="760" y="701" font-size="12">pad_data.initialize · 1b · initialization</text></g><g class="signal"><title>start.seed → w17.initialize · 1 bits · initialization</title><path d="M685 717H752" fill="none" stroke="#222" stroke-dasharray="2 2"/><path d="M747 714l5 3 -5 3" fill="#222"/><text x="760" y="721" font-size="12">w17.initialize · 1b · initialization</text></g><g class="signal"><title>start.seed → pad_enable.initialize · 1 bits · initialization</title><path d="M685 737H752" fill="none" stroke="#222" stroke-dasharray="2 2"/><path d="M747 734l5 3 -5 3" fill="#222"/><text x="760" y="741" font-size="12">pad_enable.initialize · 1b · initialization</text></g></g><g data-node="w16"><rect x="355" y="774" width="330" height="84" rx="1" fill="white" stroke="#555"/><text x="371" y="792" font-size="12">w16</text><text x="371" y="814" font-weight="bold">register</text><text x="371" y="836" font-size="12"><title>9 bits · </title>9 bits · </text><g class="signal"><title>Quantum.tick → w16.update · 1 bits · event</title><path d="M284 791H355" fill="none" stroke="#222" stroke-dasharray="5 2"/><path d="M350 788l5 3 -5 3" fill="#222"/><text x="12" y="795" font-size="12">Quantum.tick · 1b · event</text></g><g class="signal"><title>start.seed → w16.initialize · 1 bits · initialization</title><path d="M284 811H355" fill="none" stroke="#222" stroke-dasharray="2 2"/><path d="M350 808l5 3 -5 3" fill="#222"/><text x="12" y="815" font-size="12">start.seed · 1b · initialization</text></g><g class="signal"><title>n35.value → w16.D · 32 bits · data</title><path d="M284 831H355" fill="none" stroke="#222" stroke-dasharray="none"/><path d="M350 828l5 3 -5 3" fill="#222"/><text x="12" y="835" font-size="12">n35.value · 32b · data</text></g><g class="signal"><title>w16.Q → pad_data.published · 32 bits · prior_publication</title><path d="M685 791H752" fill="none" stroke="#222" stroke-dasharray="none"/><path d="M747 788l5 3 -5 3" fill="#222"/><text x="760" y="795" font-size="12">pad_data.published · 32b · prior_publicati…</text></g></g><g data-node="w17"><rect x="355" y="872" width="330" height="84" rx="1" fill="white" stroke="#555"/><text x="371" y="890" font-size="12">w17</text><text x="371" y="912" font-weight="bold">register</text><text x="371" y="934" font-size="12"><title>0 bits · </title>0 bits · </text><g class="signal"><title>Quantum.tick → w17.update · 1 bits · event</title><path d="M284 889H355" fill="none" stroke="#222" stroke-dasharray="5 2"/><path d="M350 886l5 3 -5 3" fill="#222"/><text x="12" y="893" font-size="12">Quantum.tick · 1b · event</text></g><g class="signal"><title>start.seed → w17.initialize · 1 bits · initialization</title><path d="M284 909H355" fill="none" stroke="#222" stroke-dasharray="2 2"/><path d="M350 906l5 3 -5 3" fill="#222"/><text x="12" y="913" font-size="12">start.seed · 1b · initialization</text></g><g class="signal"><title>n19.value → w17.D · 32 bits · data</title><path d="M284 929H355" fill="none" stroke="#222" stroke-dasharray="none"/><path d="M350 926l5 3 -5 3" fill="#222"/><text x="12" y="933" font-size="12">n19.value · 32b · data</text></g><g class="signal"><title>w17.Q → pad_enable.published · 32 bits · prior_publication</title><path d="M685 889H752" fill="none" stroke="#222" stroke-dasharray="none"/><path d="M747 886l5 3 -5 3" fill="#222"/><text x="760" y="893" font-size="12">pad_enable.published · 32b · prior_publica…</text></g></g><g data-node="w8"><rect x="355" y="970" width="330" height="84" rx="1" fill="white" stroke="#555"/><text x="371" y="988" font-size="12">w8</text><text x="371" y="1010" font-weight="bold">register</text><text x="371" y="1032" font-size="12"><title>9 bits · </title>9 bits · </text><g class="signal"><title>Quantum.tick → w8.update · 1 bits · event</title><path d="M284 987H355" fill="none" stroke="#222" stroke-dasharray="5 2"/><path d="M350 984l5 3 -5 3" fill="#222"/><text x="12" y="991" font-size="12">Quantum.tick · 1b · event</text></g><g class="signal"><title>start.seed → w8.initialize · 1 bits · initialization</title><path d="M284 1007H355" fill="none" stroke="#222" stroke-dasharray="2 2"/><path d="M350 1004l5 3 -5 3" fill="#222"/><text x="12" y="1011" font-size="12">start.seed · 1b · initialization</text></g><g class="signal"><title>n27.value → w8.D · 32 bits · data</title><path d="M284 1027H355" fill="none" stroke="#222" stroke-dasharray="none"/><path d="M350 1024l5 3 -5 3" fill="#222"/><text x="12" y="1031" font-size="12">n27.value · 32b · data</text></g><g class="signal"><title>w8.Q → n10.old · 9 bits · old_state</title><path d="M685 987H752" fill="none" stroke="#222" stroke-dasharray="none"/><path d="M747 984l5 3 -5 3" fill="#222"/><text x="760" y="991" font-size="12">n10.old · 9b · old_state</text></g></g></svg></details></details><details><summary>Recognized functions and external signals · 9 nodes</summary><table><tr><th>Instance</th><th>Bits</th><th>Timing and state</th><th>Input ports and sources</th><th>Output ports and sinks</th></tr><tr data-instance="U1"><td>U1<br>unresolved scope</td><td>Unknown</td><td>GPIO16 data, initialization or output enable has no assigned model<details><summary>State and source</summary><pre>&quot;GPIO16 data, initialization or output enable has no assigned model&quot;</pre></details></td><td><pre></pre></td><td><pre></pre></td></tr><tr data-instance="U2"><td>U2<br>unresolved scope</td><td>Unknown</td><td>GPIO17 data, initialization or output enable has no assigned model<details><summary>State and source</summary><pre>&quot;GPIO17 data, initialization or output enable has no assigned model&quot;</pre></details></td><td><pre></pre></td><td><pre></pre></td></tr><tr data-instance="U3"><td>U3<br>unresolved scope</td><td>Unknown</td><td>GPIO18 data, initialization or output enable has no assigned model<details><summary>State and source</summary><pre>&quot;GPIO18 data, initialization or output enable has no assigned model&quot;</pre></details></td><td><pre></pre></td><td><pre></pre></td></tr><tr data-instance="U4"><td>U4<br>unresolved scope</td><td>Unknown</td><td>GPIO19 data, initialization or output enable has no assigned model<details><summary>State and source</summary><pre>&quot;GPIO19 data, initialization or output enable has no assigned model&quot;</pre></details></td><td><pre></pre></td><td><pre></pre></td></tr><tr data-instance="U5"><td>U5<br>unresolved scope</td><td>Unknown</td><td>GPIO20 data, initialization or output enable has no assigned model<details><summary>State and source</summary><pre>&quot;GPIO20 data, initialization or output enable has no assigned model&quot;</pre></details></td><td><pre></pre></td><td><pre></pre></td></tr><tr data-instance="U6"><td>U6<br>unresolved scope</td><td>Unknown</td><td>GPIO21 data, initialization or output enable has no assigned model<details><summary>State and source</summary><pre>&quot;GPIO21 data, initialization or output enable has no assigned model&quot;</pre></details></td><td><pre></pre></td><td><pre></pre></td></tr><tr data-instance="U7"><td>U7<br>unresolved scope</td><td>Unknown</td><td>GPIO22 data, initialization or output enable has no assigned model<details><summary>State and source</summary><pre>&quot;GPIO22 data, initialization or output enable has no assigned model&quot;</pre></details></td><td><pre></pre></td><td><pre></pre></td></tr><tr data-instance="U8"><td>U8<br>unresolved scope</td><td>Unknown</td><td>GPIO23 data, initialization or output enable has no assigned model<details><summary>State and source</summary><pre>&quot;GPIO23 data, initialization or output enable has no assigned model&quot;</pre></details></td><td><pre></pre></td><td><pre></pre></td></tr><tr data-instance="U9"><td>U9<br>unresolved scope</td><td>Unknown</td><td>GPIO24 data, initialization or output enable has no assigned model<details><summary>State and source</summary><pre>&quot;GPIO24 data, initialization or output enable has no assigned model&quot;</pre></details></td><td><pre></pre></td><td><pre></pre></td></tr></table></details><details><summary>State and control dependencies · 10 nodes</summary><table><tr><th>Instance</th><th>Bits</th><th>Timing and state</th><th>Input ports and sources</th><th>Output ports and sinks</th></tr><tr data-instance="Quantum"><td>Quantum<br>update event</td><td>1</td><td><details><summary>State and source</summary><pre>null</pre></details></td><td><pre></pre></td><td><pre>tick · pad_data.publish · 1b · event
+tick · pad_enable.publish · 1b · event
+tick · w16.update · 1b · event
+tick · w17.update · 1b · event
+tick · w8.update · 1b · event</pre></td></tr><tr data-instance="gpio_in"><td>gpio_in<br>sampled GPIO</td><td>32</td><td><details><summary>State and source</summary><pre>{
+  &quot;pin_mask&quot;: 3
+}</pre></details></td><td><pre></pre></td><td><pre>pins · n23.a · 32b · data
+pins · n27.a · 32b · data</pre></td></tr><tr data-instance="n23"><td>n23<br>both</td><td>1</td><td><details><summary>State and source</summary><pre>{
+  &quot;boundary_nets&quot;: [
+    22,
+    1
+  ],
+  &quot;kind&quot;: &quot;both&quot;,
+  &quot;member_nets&quot;: [
+    23
+  ],
+  &quot;parameters&quot;: {
+    &quot;bindings&quot;: {
+      &quot;a&quot;: 22,
+      &quot;b&quot;: 1
+    },
+    &quot;cell&quot;: &quot;boolean_and&quot;,
+    &quot;equation&quot;: [
+      &quot;both&quot;,
+      &quot;a&quot;,
+      &quot;b&quot;
+    ],
+    &quot;expansion&quot;: null,
+    &quot;proof&quot;: &quot;ROBDD equality on every retained root bit under the word-transfer invariant; fixed output bits are explicit at the root.&quot;,
+    &quot;selected&quot;: false,
+    &quot;state_word&quot;: null,
+    &quot;truth_ports_lsb_first&quot;: [
+      &quot;a&quot;,
+      &quot;b&quot;
+    ],
+    &quot;truth_table&quot;: 8
+  },
+  &quot;root&quot;: 23,
+  &quot;width_bits&quot;: 1
+}</pre></details></td><td><pre>a · gpio_in.pins · 32b · data</pre></td><td><pre>value · n27.a · 1b · data</pre></td></tr><tr data-instance="n27"><td>n27<br>up_down_counter</td><td>9</td><td><details><summary>State and source</summary><pre>{
+  &quot;boundary_nets&quot;: [
+    22,
+    10,
+    21
+  ],
+  &quot;kind&quot;: &quot;up_down_counter&quot;,
+  &quot;member_nets&quot;: [
+    23,
+    24,
+    25,
+    27
+  ],
+  &quot;parameters&quot;: {
+    &quot;actions&quot;: [
+      &quot;decrement&quot;,
+      &quot;increment&quot;
+    ],
+    &quot;bindings&quot;: {
+      &quot;down_22&quot;: 22,
+      &quot;q&quot;: 10,
+      &quot;up_21&quot;: 21
+    },
+    &quot;cell&quot;: &quot;up_down_counter&quot;,
+    &quot;equation&quot;: [
+      &quot;select&quot;,
+      &quot;up_21&quot;,
+      [
+        &quot;select&quot;,
+        &quot;down_22&quot;,
+        &quot;q&quot;,
+        [
+          &quot;add&quot;,
+          &quot;q&quot;,
+          1
+        ]
+      ],
+      [
+        &quot;select&quot;,
+        &quot;down_22&quot;,
+        [
+          &quot;sub&quot;,
+          &quot;q&quot;,
+          1
+        ],
+        &quot;q&quot;
+      ]
+    ],
+    &quot;external_ports&quot;: {
+      &quot;down_gpio&quot;: 1,
+      &quot;load_high_gpio&quot;: null,
+      &quot;mode&quot;: &quot;sampled_requests&quot;,
+      &quot;output_gpios_lsb_first&quot;: [
+        16,
+        17,
+        18,
+        19,
+        20,
+        21,
+        22,
+        23,
+        24
+      ],
+      &quot;parallel_load_value&quot;: 0,
+      &quot;proof&quot;: &quot;All count bits, constant load, GPIO data and enables compared by ROBDD.&quot;,
+      &quot;simultaneous&quot;: &quot;hold unless load&quot;,
+      &quot;state_word&quot;: 8,
+      &quot;stop_at_zero&quot;: false,
+      &quot;up_gpio&quot;: 0
+    },
+    &quot;initial&quot;: 0,
+    &quot;proof&quot;: &quot;Priority-ordered word transfer compared on all retained bits by ROBDD; conditions are bound nets sampled together.&quot;,
+    &quot;selected&quot;: true,
+    &quot;state_word&quot;: 8
+  },
+  &quot;root&quot;: 27,
+  &quot;width_bits&quot;: 9
+}</pre></details></td><td><pre>a · gpio_in.pins · 32b · data
+a · n23.value · 1b · data
+a · w8.Q · 9b · data</pre></td><td><pre>value · w16.D · 9b · data
+value · w8.D · 32b · data</pre></td></tr><tr data-instance="pad_data"><td>pad_data<br>pad_data</td><td>32</td><td><details><summary>State and source</summary><pre>{
+  &quot;initial&quot;: 0,
+  &quot;pin_mask&quot;: 33488896,
+  &quot;publication&quot;: &quot;prior Q on update&quot;
+}</pre></details></td><td><pre>publish · Quantum.tick · 1b · event
+initialize · start.seed · 1b · initialization
+published · w16.Q · 32b · prior_publication</pre></td><td><pre></pre></td></tr><tr data-instance="pad_enable"><td>pad_enable<br>pad_enable</td><td>32</td><td><details><summary>State and source</summary><pre>{
+  &quot;initial&quot;: 33488896,
+  &quot;pin_mask&quot;: 33488896,
+  &quot;publication&quot;: &quot;prior Q on update&quot;
+}</pre></details></td><td><pre>publish · Quantum.tick · 1b · event
+initialize · start.seed · 1b · initialization
+published · w17.Q · 32b · prior_publication</pre></td><td><pre></pre></td></tr><tr data-instance="start"><td>start<br>initialized boundary</td><td>1</td><td><details><summary>State and source</summary><pre>{
+  &quot;scope&quot;: &quot;Recovered seed; startup reachability is assessed separately&quot;
+}</pre></details></td><td><pre></pre></td><td><pre>seed · pad_data.initialize · 1b · initialization
+seed · pad_enable.initialize · 1b · initialization
+seed · w16.initialize · 1b · initialization
+seed · w17.initialize · 1b · initialization
+seed · w8.initialize · 1b · initialization</pre></td></tr><tr data-instance="w16"><td>w16<br>register</td><td>9</td><td><details><summary>State and source</summary><pre>{
+  &quot;d&quot;: 35,
+  &quot;feedback&quot;: null,
+  &quot;initial&quot;: 0,
+  &quot;priority_clear&quot;: null,
+  &quot;reload&quot;: null,
+  &quot;retained_mask&quot;: 4294967295,
+  &quot;role&quot;: &quot;pad_data&quot;,
+  &quot;variable_mask&quot;: 33488896,
+  &quot;word&quot;: 16,
+  &quot;write_data&quot;: 35,
+  &quot;write_when&quot;: []
+}</pre></details></td><td><pre>update · Quantum.tick · 1b · event
+D · n27.value · 9b · data
+initialize · start.seed · 1b · initialization</pre></td><td><pre>Q · pad_data.published · 32b · prior_publication</pre></td></tr><tr data-instance="w17"><td>w17<br>register</td><td>0</td><td><details><summary>State and source</summary><pre>{
+  &quot;d&quot;: 19,
+  &quot;feedback&quot;: null,
+  &quot;initial&quot;: 33488896,
+  &quot;priority_clear&quot;: null,
+  &quot;reload&quot;: null,
+  &quot;retained_mask&quot;: 4294967295,
+  &quot;role&quot;: &quot;pad_enable&quot;,
+  &quot;variable_mask&quot;: 0,
+  &quot;word&quot;: 17,
+  &quot;write_data&quot;: 19,
+  &quot;write_when&quot;: []
+}</pre></details></td><td><pre>update · Quantum.tick · 1b · event
+initialize · start.seed · 1b · initialization</pre></td><td><pre>Q · pad_enable.published · 32b · prior_publication</pre></td></tr><tr data-instance="w8"><td>w8<br>register</td><td>9</td><td><details><summary>State and source</summary><pre>{
+  &quot;d&quot;: 27,
+  &quot;feedback&quot;: null,
+  &quot;initial&quot;: 0,
+  &quot;priority_clear&quot;: null,
+  &quot;reload&quot;: null,
+  &quot;retained_mask&quot;: 511,
+  &quot;role&quot;: &quot;internal&quot;,
+  &quot;variable_mask&quot;: 511,
+  &quot;word&quot;: 8,
+  &quot;write_data&quot;: 27,
+  &quot;write_when&quot;: []
+}</pre></details></td><td><pre>update · Quantum.tick · 1b · event
+D · n27.value · 32b · data
+initialize · start.seed · 1b · initialization</pre></td><td><pre>Q · n27.a · 9b · data</pre></td></tr></table></details><details><summary>Word equations and source ports · 26 nodes</summary><table><tr><th>Instance</th><th>Bits</th><th>Timing and state</th><th>Input ports and sources</th><th>Output ports and sinks</th></tr><tr data-instance="Quantum"><td>Quantum<br>update event</td><td>1</td><td><details><summary>State and source</summary><pre>null</pre></details></td><td><pre></pre></td><td><pre>tick · w8.update · 1b · event
+tick · w16.update · 1b · event
+tick · pad_data.publish · 1b · event
+tick · w17.update · 1b · event
+tick · pad_enable.publish · 1b · event</pre></td></tr><tr data-instance="gpio_in"><td>gpio_in<br>sampled GPIO</td><td>32</td><td><details><summary>State and source</summary><pre>{
+  &quot;pin_mask&quot;: 3
+}</pre></details></td><td><pre></pre></td><td><pre>pins · n2.sample · 32b · gpio_input</pre></td></tr><tr data-instance="n1"><td>n1<br>wire</td><td>1</td><td>op literal<details><summary>State and source</summary><pre>{
+  &quot;fixed_ones&quot;: 1,
+  &quot;op&quot;: &quot;literal&quot;,
+  &quot;sample_edge&quot;: null,
+  &quot;value&quot;: 1,
+  &quot;variable_mask&quot;: 0
+}</pre></details></td><td><pre></pre></td><td><pre>value · n21.b · 1b · data
+value · n22.distance · 1b · control
+value · n23.b · 1b · data</pre></td></tr><tr data-instance="n10"><td>n10<br>wire</td><td>9</td><td>op previous<details><summary>State and source</summary><pre>{
+  &quot;fixed_ones&quot;: 0,
+  &quot;op&quot;: &quot;previous&quot;,
+  &quot;sample_edge&quot;: null,
+  &quot;value&quot;: 8,
+  &quot;variable_mask&quot;: 511
+}</pre></details></td><td><pre>old · w8.Q · 9b · old_state</pre></td><td><pre>value · n24.a · 9b · data</pre></td></tr><tr data-instance="n19"><td>n19<br>wire</td><td>25</td><td>op literal<details><summary>State and source</summary><pre>{
+  &quot;fixed_ones&quot;: 33488896,
+  &quot;op&quot;: &quot;literal&quot;,
+  &quot;sample_edge&quot;: null,
+  &quot;value&quot;: 33488896,
+  &quot;variable_mask&quot;: 0
+}</pre></details></td><td><pre></pre></td><td><pre>value · w17.D · 32b · data</pre></td></tr><tr data-instance="n2"><td>n2<br>wire</td><td>2</td><td>op sample<details><summary>State and source</summary><pre>{
+  &quot;fixed_ones&quot;: 0,
+  &quot;op&quot;: &quot;sample&quot;,
+  &quot;sample_edge&quot;: null,
+  &quot;value&quot;: null,
+  &quot;variable_mask&quot;: 3
+}</pre></details></td><td><pre>sample · gpio_in.pins · 32b · gpio_input</pre></td><td><pre>value · n21.a · 2b · data
+value · n22.a · 2b · data</pre></td></tr><tr data-instance="n20"><td>n20<br>wire</td><td>25</td><td>op literal<details><summary>State and source</summary><pre>{
+  &quot;fixed_ones&quot;: 33488896,
+  &quot;op&quot;: &quot;literal&quot;,
+  &quot;sample_edge&quot;: null,
+  &quot;value&quot;: 33488896,
+  &quot;variable_mask&quot;: 0
+}</pre></details></td><td><pre></pre></td><td><pre>value · n32.b · 25b · data</pre></td></tr><tr data-instance="n21"><td>n21<br>logic</td><td>1</td><td>op and<details><summary>State and source</summary><pre>{
+  &quot;fixed_ones&quot;: 0,
+  &quot;op&quot;: &quot;and&quot;,
+  &quot;sample_edge&quot;: null,
+  &quot;value&quot;: null,
+  &quot;variable_mask&quot;: 1
+}</pre></details></td><td><pre>a · n2.value · 2b · data
+b · n1.value · 1b · data</pre></td><td><pre>value · n24.b · 1b · data</pre></td></tr><tr data-instance="n22"><td>n22<br>shift</td><td>1</td><td>op shr<details><summary>State and source</summary><pre>{
+  &quot;fixed_ones&quot;: 0,
+  &quot;op&quot;: &quot;shr&quot;,
+  &quot;sample_edge&quot;: null,
+  &quot;value&quot;: null,
+  &quot;variable_mask&quot;: 1
+}</pre></details></td><td><pre>a · n2.value · 2b · data
+distance · n1.value · 1b · control</pre></td><td><pre>value · n23.a · 1b · data</pre></td></tr><tr data-instance="n23"><td>n23<br>logic</td><td>1</td><td>op and<details><summary>State and source</summary><pre>{
+  &quot;fixed_ones&quot;: 0,
+  &quot;op&quot;: &quot;and&quot;,
+  &quot;sample_edge&quot;: null,
+  &quot;value&quot;: null,
+  &quot;variable_mask&quot;: 1
+}</pre></details></td><td><pre>a · n22.value · 1b · data
+b · n1.value · 1b · data</pre></td><td><pre>value · n25.b · 1b · data</pre></td></tr><tr data-instance="n24"><td>n24<br>arithmetic</td><td>9</td><td>op add<details><summary>State and source</summary><pre>{
+  &quot;fixed_ones&quot;: 0,
+  &quot;op&quot;: &quot;add&quot;,
+  &quot;sample_edge&quot;: null,
+  &quot;value&quot;: null,
+  &quot;variable_mask&quot;: 511
+}</pre></details></td><td><pre>a · n10.value · 9b · data
+b · n21.value · 1b · data</pre></td><td><pre>value · n25.a · 9b · data</pre></td></tr><tr data-instance="n25"><td>n25<br>arithmetic</td><td>9</td><td>op sub<details><summary>State and source</summary><pre>{
+  &quot;fixed_ones&quot;: 0,
+  &quot;op&quot;: &quot;sub&quot;,
+  &quot;sample_edge&quot;: null,
+  &quot;value&quot;: null,
+  &quot;variable_mask&quot;: 511
+}</pre></details></td><td><pre>a · n24.value · 9b · data
+b · n23.value · 1b · data</pre></td><td><pre>value · n27.a · 9b · data</pre></td></tr><tr data-instance="n26"><td>n26<br>wire</td><td>9</td><td>op literal<details><summary>State and source</summary><pre>{
+  &quot;fixed_ones&quot;: 511,
+  &quot;op&quot;: &quot;literal&quot;,
+  &quot;sample_edge&quot;: null,
+  &quot;value&quot;: 511,
+  &quot;variable_mask&quot;: 0
+}</pre></details></td><td><pre></pre></td><td><pre>value · n27.b · 9b · data</pre></td></tr><tr data-instance="n27"><td>n27<br>logic</td><td>9</td><td>op and<details><summary>State and source</summary><pre>{
+  &quot;fixed_ones&quot;: 0,
+  &quot;op&quot;: &quot;and&quot;,
+  &quot;sample_edge&quot;: null,
+  &quot;value&quot;: null,
+  &quot;variable_mask&quot;: 511
+}</pre></details></td><td><pre>a · n25.value · 9b · data
+b · n26.value · 9b · data</pre></td><td><pre>value · n29.a · 9b · data
+value · w8.D · 32b · data</pre></td></tr><tr data-instance="n28"><td>n28<br>wire</td><td>4</td><td>op literal<details><summary>State and source</summary><pre>{
+  &quot;fixed_ones&quot;: 8,
+  &quot;op&quot;: &quot;literal&quot;,
+  &quot;sample_edge&quot;: null,
+  &quot;value&quot;: 8,
+  &quot;variable_mask&quot;: 0
+}</pre></details></td><td><pre></pre></td><td><pre>value · n29.distance · 4b · control
+value · n30.distance · 4b · control</pre></td></tr><tr data-instance="n29"><td>n29<br>shift</td><td>17</td><td>op shl<details><summary>State and source</summary><pre>{
+  &quot;fixed_ones&quot;: 0,
+  &quot;op&quot;: &quot;shl&quot;,
+  &quot;sample_edge&quot;: null,
+  &quot;value&quot;: null,
+  &quot;variable_mask&quot;: 130816
+}</pre></details></td><td><pre>a · n27.value · 9b · data
+distance · n28.value · 4b · control</pre></td><td><pre>value · n30.a · 17b · data</pre></td></tr><tr data-instance="n30"><td>n30<br>shift</td><td>25</td><td>op shl<details><summary>State and source</summary><pre>{
+  &quot;fixed_ones&quot;: 0,
+  &quot;op&quot;: &quot;shl&quot;,
+  &quot;sample_edge&quot;: null,
+  &quot;value&quot;: null,
+  &quot;variable_mask&quot;: 33488896
+}</pre></details></td><td><pre>a · n29.value · 17b · data
+distance · n28.value · 4b · control</pre></td><td><pre>value · n32.a · 25b · data</pre></td></tr><tr data-instance="n32"><td>n32<br>logic</td><td>25</td><td>op and<details><summary>State and source</summary><pre>{
+  &quot;fixed_ones&quot;: 0,
+  &quot;op&quot;: &quot;and&quot;,
+  &quot;sample_edge&quot;: null,
+  &quot;value&quot;: null,
+  &quot;variable_mask&quot;: 33488896
+}</pre></details></td><td><pre>a · n30.value · 25b · data
+b · n20.value · 25b · data</pre></td><td><pre>value · n35.b · 25b · data</pre></td></tr><tr data-instance="n34"><td>n34<br>wire</td><td>1</td><td>op literal<details><summary>State and source</summary><pre>{
+  &quot;fixed_ones&quot;: 0,
+  &quot;op&quot;: &quot;literal&quot;,
+  &quot;sample_edge&quot;: null,
+  &quot;value&quot;: 0,
+  &quot;variable_mask&quot;: 0
+}</pre></details></td><td><pre></pre></td><td><pre>value · n35.a · 1b · data</pre></td></tr><tr data-instance="n35"><td>n35<br>logic</td><td>25</td><td>op or<details><summary>State and source</summary><pre>{
+  &quot;fixed_ones&quot;: 0,
+  &quot;op&quot;: &quot;or&quot;,
+  &quot;sample_edge&quot;: null,
+  &quot;value&quot;: null,
+  &quot;variable_mask&quot;: 33488896
+}</pre></details></td><td><pre>a · n34.value · 1b · data
+b · n32.value · 25b · data</pre></td><td><pre>value · w16.D · 32b · data</pre></td></tr><tr data-instance="pad_data"><td>pad_data<br>pad_data</td><td>32</td><td><details><summary>State and source</summary><pre>{
+  &quot;initial&quot;: 0,
+  &quot;pin_mask&quot;: 33488896,
+  &quot;publication&quot;: &quot;prior Q on update&quot;
+}</pre></details></td><td><pre>published · w16.Q · 32b · prior_publication
+publish · Quantum.tick · 1b · event
+initialize · start.seed · 1b · initialization</pre></td><td><pre></pre></td></tr><tr data-instance="pad_enable"><td>pad_enable<br>pad_enable</td><td>32</td><td><details><summary>State and source</summary><pre>{
+  &quot;initial&quot;: 33488896,
+  &quot;pin_mask&quot;: 33488896,
+  &quot;publication&quot;: &quot;prior Q on update&quot;
+}</pre></details></td><td><pre>published · w17.Q · 32b · prior_publication
+publish · Quantum.tick · 1b · event
+initialize · start.seed · 1b · initialization</pre></td><td><pre></pre></td></tr><tr data-instance="start"><td>start<br>initialized boundary</td><td>1</td><td><details><summary>State and source</summary><pre>{
+  &quot;scope&quot;: &quot;Recovered seed; startup reachability is assessed separately&quot;
+}</pre></details></td><td><pre></pre></td><td><pre>seed · w8.initialize · 1b · initialization
+seed · w16.initialize · 1b · initialization
+seed · pad_data.initialize · 1b · initialization
+seed · w17.initialize · 1b · initialization
+seed · pad_enable.initialize · 1b · initialization</pre></td></tr><tr data-instance="w16"><td>w16<br>register</td><td>9</td><td><details><summary>State and source</summary><pre>{
+  &quot;d&quot;: 35,
+  &quot;feedback&quot;: null,
+  &quot;initial&quot;: 0,
+  &quot;priority_clear&quot;: null,
+  &quot;reload&quot;: null,
+  &quot;retained_mask&quot;: 4294967295,
+  &quot;role&quot;: &quot;pad_data&quot;,
+  &quot;variable_mask&quot;: 33488896,
+  &quot;word&quot;: 16,
+  &quot;write_data&quot;: 35,
+  &quot;write_when&quot;: []
+}</pre></details></td><td><pre>D · n35.value · 32b · data
+update · Quantum.tick · 1b · event
+initialize · start.seed · 1b · initialization</pre></td><td><pre>Q · pad_data.published · 32b · prior_publication</pre></td></tr><tr data-instance="w17"><td>w17<br>register</td><td>0</td><td><details><summary>State and source</summary><pre>{
+  &quot;d&quot;: 19,
+  &quot;feedback&quot;: null,
+  &quot;initial&quot;: 33488896,
+  &quot;priority_clear&quot;: null,
+  &quot;reload&quot;: null,
+  &quot;retained_mask&quot;: 4294967295,
+  &quot;role&quot;: &quot;pad_enable&quot;,
+  &quot;variable_mask&quot;: 0,
+  &quot;word&quot;: 17,
+  &quot;write_data&quot;: 19,
+  &quot;write_when&quot;: []
+}</pre></details></td><td><pre>D · n19.value · 32b · data
+update · Quantum.tick · 1b · event
+initialize · start.seed · 1b · initialization</pre></td><td><pre>Q · pad_enable.published · 32b · prior_publication</pre></td></tr><tr data-instance="w8"><td>w8<br>register</td><td>9</td><td><details><summary>State and source</summary><pre>{
+  &quot;d&quot;: 27,
+  &quot;feedback&quot;: null,
+  &quot;initial&quot;: 0,
+  &quot;priority_clear&quot;: null,
+  &quot;reload&quot;: null,
+  &quot;retained_mask&quot;: 511,
+  &quot;role&quot;: &quot;internal&quot;,
+  &quot;variable_mask&quot;: 511,
+  &quot;word&quot;: 8,
+  &quot;write_data&quot;: 27,
+  &quot;write_when&quot;: []
+}</pre></details></td><td><pre>D · n27.value · 32b · data
+update · Quantum.tick · 1b · event
+initialize · start.seed · 1b · initialization</pre></td><td><pre>Q · n10.old · 9b · old_state</pre></td></tr></table></details><details data-configuration='14'><summary>AVR32DA28 × 1 · terminal assignment</summary><svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 280 114' width='280' height='114' font-size='12' font-family='monospace' role='img'><title>Numbered package terminals and shared nets</title><rect width='100%' height='100%' fill='white'/><g><title>U1</title><text x='140' y='28' text-anchor='middle' font-weight='bold'>U1</text><rect x='103' y='36' width='74' height='48' fill='#f1f6f6' stroke='#526a74'/><path d='M103 49H87' stroke='#506774'/><text x='117' y='53' text-anchor='middle'>22</text><text x='83' y='53' text-anchor='end'>n22</text><path d='M103 69H87' stroke='#506774'/><text x='117' y='73' text-anchor='middle'>23</text><text x='83' y='73' text-anchor='end'>n1</text><path d='M177 49H193' stroke='#506774'/><text x='163' y='53' text-anchor='middle'>25</text><text x='197' y='53' text-anchor='start'>n23</text></g></svg></details><details id='model-sample-4d0cabb7bb0f2d2d87e67eb8e51af7c0a4ba8598fda5369e4ad38ad5e5694468.c'><summary>sample-4d0cabb7bb0f2d2d87e67eb8e51af7c0a4ba8598fda5369e4ad38ad5e5694468.c</summary><pre>#include &lt;stdint.h&gt;
+#ifdef BIO_HOST_TEST
+extern uint32_t cut_field(uint32_t,unsigned,unsigned);
+#else
+#include &quot;hardware/interp.h&quot;
+static inline uint32_t cut_field(uint32_t v,unsigned shift,unsigned width) {
+    interp_config cfg=interp_default_config();
+    interp_config_set_shift(&amp;cfg,shift);
+    interp_config_set_mask(&amp;cfg,0,width-1);
+    interp_set_config(interp0,0,&amp;cfg);
+    interp0-&gt;accum[0]=v;
+    return interp0-&gt;peek[0];
+}
+#endif
+#include &lt;stdint.h&gt;
+static uint32_t w8 = 0u;
+static uint32_t w16 = 0u;
+static uint32_t w17 = 33488896u;
+uint32_t bio_output(void) { return w16 &amp; 33488896u; }
+void bio_step(uint32_t input) {
+    const uint32_t n1 = 1u;
+    const uint32_t n2 = (((uint32_t)(input)) &amp; 3u) | 0u;
+    const uint32_t n10 = (((uint32_t)(w8)) &amp; 511u) | 0u;
+    const uint32_t n19 = 33488896u;
+    const uint32_t n20 = 33488896u;
+    const uint32_t n21 = (((uint32_t)(n2 &amp; n1)) &amp; 1u) | 0u;
+    const uint32_t n23 = (((uint32_t)(cut_field(n2,1,1))) &amp; 1u) | 0u;
+    const uint32_t n24 = (((uint32_t)(n10 + n21)) &amp; 511u) | 0u;
+    const uint32_t n25 = (((uint32_t)(n24 - n23)) &amp; 511u) | 0u;
+    const uint32_t n26 = 511u;
+    const uint32_t n27 = (((uint32_t)(n25 &amp; n26)) &amp; 511u) | 0u;
+    const uint32_t n28 = 8u;
+    const uint32_t n29 = (((uint32_t)(n27 &lt;&lt; (n28 &amp; 31u))) &amp; 130816u) | 0u;
+    const uint32_t n30 = (((uint32_t)(n29 &lt;&lt; (n28 &amp; 31u))) &amp; 33488896u) | 0u;
+    const uint32_t n32 = (((uint32_t)(n30 &amp; n20)) &amp; 33488896u) | 0u;
+    const uint32_t n34 = 0u;
+    const uint32_t n35 = (((uint32_t)(n34 | n32)) &amp; 33488896u) | 0u;
+    w8 = n27;
+    w16 = n35;
+    w17 = n19;
+}
+#ifndef BIO_HOST_TEST
+#include &quot;pico/stdlib.h&quot;
+#include &quot;hardware/pwm.h&quot;
+#include &quot;hardware/clocks.h&quot;
+static void publish(void) {
+    uint32_t result = bio_output();
+    gpio_put_masked(2044u, ((result &amp; 0x01ff0000u) &gt;&gt; 14) | 0u);
+}
+bool start_bio_sampled(uint divider,uint counts) {
+    if (clock_get_hz(clk_sys) != 120000000u || !divider || divider&gt;255 || counts&lt;2 || counts&gt;65536) return false;
+    interp_claim_lane_mask(interp0,3);
+    interp0-&gt;base[0]=0;
+    gpio_init_mask(2047u);
+    publish();
+    gpio_set_dir_out_masked(2044u);
+    pwm_config cfg=pwm_get_default_config();
+    pwm_config_set_clkdiv_int(&amp;cfg, divider);
+    pwm_config_set_wrap(&amp;cfg, counts-1);
+    pwm_init(0, &amp;cfg, false);
+    pwm_clear_irq(0);
+    pwm_set_enabled(0,true);
+    for (;;) {
+        while (!(pwm_hw-&gt;intr &amp; 1u)) tight_loop_contents();
+        pwm_clear_irq(0);
+        uint32_t pads=gpio_get_all();
+        publish();
+        bio_step((pads &amp; 0x00000003u) | 0u);
+    }
+}
+#endif
+</pre></details><details id='model-sample-91997ee52be49bb046d33b91b94639eccb03ab429d7aaa943af1d90871b5d6a9.c'><summary>sample-91997ee52be49bb046d33b91b94639eccb03ab429d7aaa943af1d90871b5d6a9.c</summary><pre>#include &lt;stdint.h&gt;
+#include &lt;stdint.h&gt;
+static uint32_t w8 = 0u;
+static uint32_t w16 = 0u;
+static uint32_t w17 = 33488896u;
+uint32_t bio_output(void) { return w16 &amp; 33488896u; }
+void bio_step(uint32_t input) {
+    const uint32_t n1 = 1u;
+    const uint32_t n2 = (((uint32_t)(input)) &amp; 3u) | 0u;
+    const uint32_t n10 = (((uint32_t)(w8)) &amp; 511u) | 0u;
+    const uint32_t n19 = 33488896u;
+    const uint32_t n20 = 33488896u;
+    const uint32_t n21 = (((uint32_t)(n2 &amp; n1)) &amp; 1u) | 0u;
+    const uint32_t n22 = (((uint32_t)(n2 &gt;&gt; (n1 &amp; 31u))) &amp; 1u) | 0u;
+    const uint32_t n23 = (((uint32_t)(n22 &amp; n1)) &amp; 1u) | 0u;
+    const uint32_t n24 = (((uint32_t)(n10 + n21)) &amp; 511u) | 0u;
+    const uint32_t n25 = (((uint32_t)(n24 - n23)) &amp; 511u) | 0u;
+    const uint32_t n26 = 511u;
+    const uint32_t n27 = (((uint32_t)(n25 &amp; n26)) &amp; 511u) | 0u;
+    const uint32_t n28 = 8u;
+    const uint32_t n29 = (((uint32_t)(n27 &lt;&lt; (n28 &amp; 31u))) &amp; 130816u) | 0u;
+    const uint32_t n30 = (((uint32_t)(n29 &lt;&lt; (n28 &amp; 31u))) &amp; 33488896u) | 0u;
+    const uint32_t n32 = (((uint32_t)(n30 &amp; n20)) &amp; 33488896u) | 0u;
+    const uint32_t n34 = 0u;
+    const uint32_t n35 = (((uint32_t)(n34 | n32)) &amp; 33488896u) | 0u;
+    w8 = n27;
+    w16 = n35;
+    w17 = n19;
+}
+#ifndef BIO_HOST_TEST
+#include &quot;pico/stdlib.h&quot;
+#include &quot;hardware/pwm.h&quot;
+#include &quot;hardware/clocks.h&quot;
+static void publish(void) {
+    uint32_t result = bio_output();
+    gpio_put_masked(2044u, ((result &amp; 0x01ff0000u) &gt;&gt; 14) | 0u);
+}
+bool start_bio_sampled(uint divider,uint counts) {
+    if (clock_get_hz(clk_sys) != 120000000u || !divider || divider&gt;255 || counts&lt;2 || counts&gt;65536) return false;
+    gpio_init_mask(2047u);
+    publish();
+    gpio_set_dir_out_masked(2044u);
+    pwm_config cfg=pwm_get_default_config();
+    pwm_config_set_clkdiv_int(&amp;cfg, divider);
+    pwm_config_set_wrap(&amp;cfg, counts-1);
+    pwm_init(0, &amp;cfg, false);
+    pwm_clear_irq(0);
+    pwm_set_enabled(0,true);
+    for (;;) {
+        while (!(pwm_hw-&gt;intr &amp; 1u)) tight_loop_contents();
+        pwm_clear_irq(0);
+        uint32_t pads=gpio_get_all();
+        publish();
+        bio_step((pads &amp; 0x00000003u) | 0u);
+    }
+}
+#endif
+</pre></details><details id='model-sampled-circuits.sv'><summary>sampled-circuits.sv</summary><pre>module bio_cut_step(input [639:0] old_and_input, output [607:0] next_state);
+wire [31:0] n0 = 32&#39;h00000001;
+wire [31:0] n1 = 32&#39;h00000000;
+wire [31:0] n2 = old_and_input[608 +: 32];
+wire [31:0] n3 = 32&#39;h00000003;
+wire [31:0] n4 = n2 &amp; n3;
+wire [31:0] n5 = old_and_input[256 +: 32];
+wire [31:0] n6 = 32&#39;h000001ff;
+wire [31:0] n7 = n5 &amp; n6;
+wire [31:0] n8 = 32&#39;h01ff0000;
+wire [31:0] n9 = n4 &amp; n0;
+wire [31:0] n10 = n9 &amp; n0;
+wire [31:0] n11 = n4 &gt;&gt; n0[4:0];
+wire [31:0] n12 = n11 &amp; n0;
+wire [31:0] n13 = n12 &amp; n0;
+wire [31:0] n14 = n13 &amp; n0;
+wire [31:0] n15 = n7 + n10;
+wire [31:0] n16 = n15 &amp; n6;
+wire [31:0] n17 = n16 - n14;
+wire [31:0] n18 = n17 &amp; n6;
+wire [31:0] n19 = n18 &amp; n6;
+wire [31:0] n20 = n19 &amp; n6;
+wire [31:0] n21 = 32&#39;h00000008;
+wire [31:0] n22 = n20 &lt;&lt; n21[4:0];
+wire [31:0] n23 = 32&#39;h0001ff00;
+wire [31:0] n24 = n22 &amp; n23;
+wire [31:0] n25 = n24 &lt;&lt; n21[4:0];
+wire [31:0] n26 = n25 &amp; n8;
+wire [31:0] n27 = n26 &amp; n8;
+wire [31:0] n28 = n27 &amp; n8;
+wire [31:0] n29 = n28 &amp; n8;
+wire [31:0] n30 = old_and_input[512 +: 32];
+wire [31:0] n31 = old_and_input[544 +: 32];
+// word-cut 1 n0
+// word-cut 2 n4
+// word-cut 10 n7
+// word-cut 19 n8
+// word-cut 20 n8
+// word-cut 21 n10
+// word-cut 22 n12
+// word-cut 23 n14
+// word-cut 24 n16
+// word-cut 25 n18
+// word-cut 26 n6
+// word-cut 27 n20
+// word-cut 28 n21
+// word-cut 29 n24
+// word-cut 30 n26
+// word-cut 32 n28
+// word-cut 34 n1
+// word-cut 35 n29
+assign next_state[0 +: 32] = 32&#39;b0;
+assign next_state[32 +: 32] = 32&#39;b0;
+assign next_state[64 +: 32] = 32&#39;b0;
+assign next_state[96 +: 32] = 32&#39;b0;
+assign next_state[128 +: 32] = 32&#39;b0;
+assign next_state[160 +: 32] = 32&#39;b0;
+assign next_state[192 +: 32] = 32&#39;b0;
+assign next_state[224 +: 32] = 32&#39;b0;
+assign next_state[256 +: 32] = n20;
+assign next_state[288 +: 32] = 32&#39;b0;
+assign next_state[320 +: 32] = 32&#39;b0;
+assign next_state[352 +: 32] = 32&#39;b0;
+assign next_state[384 +: 32] = 32&#39;b0;
+assign next_state[416 +: 32] = 32&#39;b0;
+assign next_state[448 +: 32] = 32&#39;b0;
+assign next_state[480 +: 32] = 32&#39;b0;
+assign next_state[512 +: 32] = n29;
+assign next_state[544 +: 32] = n8;
+assign next_state[576 +: 32] = 32&#39;b0;
+endmodule
+module bio_sampled(input clk, restart, sample_enable, input [31:0] sampled_gpio, output reg [31:0] pad_data, pad_oe);
+reg [607:0] state; wire [607:0] next_state;
+bio_cut_step evaluate({sampled_gpio,state},next_state);
+always @(posedge clk) begin
+  if (restart) begin
+    state[256 +: 32] &lt;= 32&#39;h00000000;
+    state[512 +: 32] &lt;= 32&#39;h00000000;
+    state[544 +: 32] &lt;= 32&#39;h01ff0000;
+    pad_data &lt;= 32&#39;h00000000;
+    pad_oe &lt;= 32&#39;h01ff0000;
+  end else if (sample_enable) begin
+    pad_data &lt;= state[512 +: 32];
+    pad_oe &lt;= state[544 +: 32];
+    state &lt;= next_state;
+  end
+end
+endmodule
+</pre></details></section></main><script>(() => {
+  const one = (q, root = document) => root.querySelector(q);
+  const all = (q, root = document) => Array.from(root.querySelectorAll(q));
+  const nav = all('nav a');
+
+  function current() {
+    const offset = innerWidth <= 800 ? 66 : 35;
+    const link = nav.filter(a => one(a.hash).getBoundingClientRect().top <= offset).pop() || nav[0];
+    for (const a of nav) {
+      if (a === link) a.setAttribute('aria-current', 'location');
+      else a.removeAttribute('aria-current')
+    }
+  }
+  addEventListener('scroll', current, {
+    passive: true
+  });
+  current();
+  for (const link of all('a.product')) link.addEventListener('click', () => {
+    one(link.hash).open = true
+  });
+  const vp = one('.viewport'),
+    svg = one('svg', vp);
+  let scale = 1,
+    drag = null;
+
+  function zoom(factor) {
+    const original = svg.getBoundingClientRect(),
+      left = vp.scrollLeft + vp.clientWidth / 2,
+      top = vp.scrollTop + vp.clientHeight / 2;
+    scale = Math.max(.5, Math.min(5, scale * factor));
+    vp.classList.remove('zoomed');
+    svg.style.width = '';
+    svg.style.height = '';
+    const fit = svg.getBoundingClientRect();
+    if (scale !== 1) {
+      vp.classList.add('zoomed');
+      svg.style.width = fit.width * scale + 'px';
+      svg.style.height = fit.height * scale + 'px';
+      vp.scrollLeft = left * fit.width * scale / original.width - vp.clientWidth / 2;
+      vp.scrollTop = top * fit.height * scale / original.height - vp.clientHeight / 2;
+    } else {
+      vp.scrollTo(0, 0)
+    }
+  }
+  one('#larger').onclick = () => zoom(1.3);
+  one('#smaller').onclick = () => zoom(1 / 1.3);
+  one('#fit').onclick = () => {
+    svg.classList.add('fitted');
+    scale = 1;
+    zoom(1)
+  };
+  vp.onpointerdown = e => {
+    if (e.pointerType === 'mouse' && e.button === 0) drag = [e.clientX, e.clientY, vp.scrollLeft, vp.scrollTop]
+  };
+  let moved = false;
+  vp.addEventListener('pointerdown', () => {
+    moved = false
+  });
+  vp.onpointermove = e => {
+    if (drag && e.buttons === 1) {
+      const dx = drag[0] - e.clientX,
+        dy = drag[1] - e.clientY;
+      if (Math.abs(dx) + Math.abs(dy) > 3) {
+        moved = true;
+        vp.setPointerCapture(e.pointerId);
+        vp.scrollTo(drag[2] + dx, drag[3] + dy)
+      }
+    }
+  };
+  vp.onpointerup = vp.onpointercancel = () => {
+    drag = null
+  };
+
+  function select(id, fromDiagram) {
+    const row = document.getElementById('feature-' + id);
+    if (!row) return;
+    for (const e of all('[data-features]', vp)) e.classList.toggle('active', e.dataset.features.split(' ').includes(id));
+    for (const e of all('tr[data-select]')) e.classList.toggle('active', e.dataset.select === id);
+    if (fromDiagram) row.scrollIntoView({
+      block: 'nearest'
+    });
+  }
+  for (const e of all('tr[data-select]')) e.onclick = () => select(e.dataset.select, false);
+  for (const e of all('g[data-features]', vp)) {
+    const activate = () => select(e.dataset.features.split(' ')[0], true);
+    e.onclick = () => {
+      if (!moved) activate()
+    };
+    e.onkeydown = ev => {
+      if (ev.key === 'Enter' || ev.key === ' ') {
+        ev.preventDefault();
+        activate()
+      }
+    };
+  }
+  const input = one('#rate-input'),
+    unit = one('#rate-unit'),
+    note = one('#rate-note'),
+    original = note.textContent;
+  const candidates = all('.mcu-row').map(row => ({
+    row,
+    sets: JSON.parse(row.dataset.grids)
+  }));
+
+  function update() {
+    const hz = input.valueAsNumber * Number(unit.value),
+      empty = input.value === '' && !input.validity.badInput;
+    const valid = !empty && Number.isFinite(hz) && hz > 0;
+    const supplied = input.defaultValue !== '' && Number(input.defaultValue) === hz;
+    note.textContent = empty ? original : valid ? (supplied ? 'Source timing contract' : 'User assumption') + ' · ' + hz.toLocaleString('en-US', {
+      maximumFractionDigits: 8
+    }) + ' samples/s.' : 'Enter a positive sampling rate.';
+    for (const {
+        row,
+        sets
+      }
+      of candidates) {
+      let result = '';
+      if (valid) {
+        const ceiling = Number(row.dataset.ceiling);
+        if (row.dataset.status === 'INSUFFICIENT') result = 'Insufficient device resources';
+        else if (row.dataset.status !== 'CONDITIONAL' || !ceiling) result = 'Timing undetermined';
+        else if (hz > ceiling) result = 'Insufficient throughput';
+        else {
+          const exact = sets.some(([clock, div, count, range, limit]) => {
+            if (hz > limit || hz > range[1] || hz < clock / (div[1] * count[1])) return false;
+            const ticks = clock / hz;
+            if (!Number.isSafeInteger(ticks) || ticks * hz !== clock) return false;
+            const first = Math.max(div[0], Math.ceil(ticks / count[1])),
+              last = Math.min(div[1], Math.floor(ticks / count[0]));
+            for (let d = first; d <= last; d++) {
+              if (ticks % d === 0) return true
+            }
+            return false
+          });
+          result = exact ? 'Within throughput · exact timer setting' : 'Within throughput · exact period unconfirmed';
+        }
+      }
+      const hide = valid && one('#rate-only').checked && !result.startsWith('Within throughput');
+      row.hidden = hide;
+      one(one('a.product', row).hash).hidden = hide;
+      one('.rate-result', row).textContent = result;
+    }
+  }
+  input.addEventListener('input', update);
+  unit.onchange = update;
+  one('#rate-only').onchange = update;
+  one('#rate-reset').onclick = () => {
+    input.value = input.defaultValue;
+    unit.value = '1';
+    one('#rate-only').checked = false;
+    update()
+  };
+  update();
+})();</script></body></html>

@@ -1,0 +1,24 @@
+
+contact.elf:     file format elf32-littleriscv
+
+
+Disassembly of section .text:
+
+00000000 <_start>:
+   0:	000032b7          	lui	x5,0x3
+   4:	00028c13          	addi	x24,x5,0 # 3000 <__global_pointer$+0x17c4>
+   8:	00000313          	addi	x6,x0,0
+
+0000000c <tick>:
+   c:	00c31a93          	slli	x21,x6,0xc
+  10:	00000a13          	addi	x20,x0,0
+  14:	000a8393          	addi	x7,x21,0
+  18:	0013d413          	srli	x8,x7,0x1
+  1c:	00744433          	xor	x8,x8,x7
+  20:	00147413          	andi	x8,x8,1
+  24:	00830333          	add	x6,x6,x8
+  28:	00337313          	andi	x6,x6,3
+  2c:	0043f413          	andi	x8,x7,4
+  30:	fc040ee3          	beq	x8,x0,c <tick>
+  34:	00000313          	addi	x6,x0,0
+  38:	fd5ff06f          	jal	x0,c <tick>

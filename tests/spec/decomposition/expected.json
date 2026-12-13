@@ -1,0 +1,14 @@
+[
+ {"id":1,"opt":"-O2","purpose":"2-of-3 trip voter","units":["three-input majority"],"output_bits":[12],"input_bits":[0,1,2],"width":1,"event":"sample"},
+ {"id":2,"opt":"-Os","purpose":"parallel sample and hold","units":["rising detector","enabled 8-bit register"],"output_bits":[12,13,14,15,16,17,18,19],"input_bits":[0,2,3,4,5,6,7,8,9],"width":8,"event":"rising"},
+ {"id":3,"opt":"-O1","purpose":"consecutive-high qualifier","units":["4-bit sample history","all-high reduction"],"output_bits":[12],"input_bits":[0],"width":4,"event":"sample"},
+ {"id":4,"opt":"-Os","purpose":"configurable scan slot","units":["4-bit wrapping phase","live 4-bit equality"],"output_bits":[12],"input_bits":[1,2,3,4],"width":4,"event":"sample","period":16},
+ {"id":5,"opt":"-O2","purpose":"3/12 active oscillator","units":["modulo-12 phase","three-tick high window"],"output_bits":[12],"input_bits":[],"width":4,"event":"sample","period":12},
+ {"id":6,"opt":"-O1","purpose":"retriggerable programmable width","units":["rising detector","5-bit reloadable countdown","nonzero comparator"],"output_bits":[12],"input_bits":[0,1,2,3,4,5],"width":5,"event":"rising"},
+ {"id":7,"opt":"-O2","purpose":"interlocked adjustable PWM","units":["5-bit phase","live duty comparator","two-input interlock"],"output_bits":[12],"input_bits":[0,1,2,3,4,5,6],"width":5,"event":"sample","period":32},
+ {"id":8,"opt":"-Os","purpose":"framed serial sample latch","units":["rising detector","4-bit left shift","modulo-4 frame counter","4-bit result latch"],"output_bits":[12,13,14,15],"input_bits":[0,1],"width":4,"event":"rising"},
+ {"id":9,"opt":"-O1","purpose":"quadrature position","units":["A transition detector","A/B direction","8-bit observable up/down count"],"output_bits":[12,13,14,15,16,17,18,19],"input_bits":[0,1],"width":8,"event":"both"},
+ {"id":10,"opt":"-O2","purpose":"two binary phase taps","units":["one 4-bit phase counter"],"output_bits":[12,13],"input_bits":[],"width":4,"event":"sample","period":16},
+ {"id":11,"opt":"-Os","purpose":"clearable peak detector","units":["5-bit unsigned comparator","5-bit peak hold with priority clear"],"output_bits":[12,13,14,15,16],"input_bits":[0,1,2,3,4,5],"width":5,"event":"sample"},
+ {"id":12,"opt":"-O2","purpose":"recursive byte whitening","units":["8-bit feedback state","conditional polynomial XOR","8-bit input mixing"],"output_bits":[12,13,14,15,16,17,18,19],"input_bits":[0,1,2,3,4,5,6,7],"width":8,"event":"sample"}
+]

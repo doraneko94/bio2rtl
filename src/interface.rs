@@ -32,7 +32,7 @@ fn optional(path: &Path) -> Result<Value, String> {
     }
 }
 
-fn input_bits(phase: &Value) -> Result<BTreeSet<i64>, String> {
+pub(crate) fn input_bits(phase: &Value) -> Result<BTreeSet<i64>, String> {
     let mut mask = 0;
     for (list, key) in [
         ("update_rules", "outcome"),

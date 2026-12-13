@@ -6,6 +6,7 @@ mod folded;
 mod fused_events;
 mod graph;
 mod macro_transitions;
+mod startup;
 pub(crate) use macro_transitions::EventReports;
 mod values;
 mod widths;

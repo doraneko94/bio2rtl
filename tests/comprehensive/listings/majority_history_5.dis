@@ -1,0 +1,61 @@
+
+program.elf:     file format elf32-littleriscv
+
+
+Disassembly of section .text:
+
+00000000 <_start>:
+   0:	000107b7          	lui	x15,0x10
+   4:	00078d13          	addi	x26,x15,0 # 10000 <__global_pointer$+0xe748>
+   8:	00000a93          	addi	x21,x0,0
+   c:	00078c13          	addi	x24,x15,0
+  10:	00000413          	addi	x8,x0,0
+  14:	00000493          	addi	x9,x0,0
+  18:	00000313          	addi	x6,x0,0
+
+0000001c <sample>:
+  1c:	00000a13          	addi	x20,x0,0
+  20:	000a8293          	addi	x5,x21,0
+  24:	fff34393          	xori	x7,x6,-1
+  28:	0053f3b3          	and	x7,x7,x5
+  2c:	00028313          	addi	x6,x5,0
+  30:	0042f613          	andi	x12,x5,4
+  34:	06061663          	bne	x12,x0,a0 <clear>
+  38:	0023f613          	andi	x12,x7,2
+  3c:	06060663          	beq	x12,x0,a8 <show>
+  40:	00141413          	slli	x8,x8,0x1
+  44:	0012f613          	andi	x12,x5,1
+  48:	00c46433          	or	x8,x8,x12
+  4c:	01f47413          	andi	x8,x8,31
+  50:	00040693          	addi	x13,x8,0
+  54:	00000713          	addi	x14,x0,0
+  58:	0016f613          	andi	x12,x13,1
+  5c:	00c70733          	add	x14,x14,x12
+  60:	0016d693          	srli	x13,x13,0x1
+  64:	0016f613          	andi	x12,x13,1
+  68:	00c70733          	add	x14,x14,x12
+  6c:	0016d693          	srli	x13,x13,0x1
+  70:	0016f613          	andi	x12,x13,1
+  74:	00c70733          	add	x14,x14,x12
+  78:	0016d693          	srli	x13,x13,0x1
+  7c:	0016f613          	andi	x12,x13,1
+  80:	00c70733          	add	x14,x14,x12
+  84:	0016d693          	srli	x13,x13,0x1
+  88:	0016f613          	andi	x12,x13,1
+  8c:	00c70733          	add	x14,x14,x12
+  90:	0016d693          	srli	x13,x13,0x1
+  94:	00373493          	sltiu	x9,x14,3
+  98:	0014c493          	xori	x9,x9,1
+  9c:	00000663          	beq	x0,x0,a8 <show>
+
+000000a0 <clear>:
+  a0:	00000413          	addi	x8,x0,0
+  a4:	00000493          	addi	x9,x0,0
+
+000000a8 <show>:
+  a8:	00048613          	addi	x12,x9,0
+
+000000ac <publish>:
+  ac:	01061613          	slli	x12,x12,0x10
+  b0:	00060a93          	addi	x21,x12,0
+  b4:	f60004e3          	beq	x0,x0,1c <sample>

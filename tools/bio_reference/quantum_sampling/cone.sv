@@ -2,7 +2,7 @@
 // Reference counts phase in external ACLK edges. A snapped result is observable
 // on the very edge that captures the next synchronized input.
 module sampling_cone #(parameter PERIOD=256)(input aclk,reset,input [31:0] pins,staged,direction,
-    input quanta_halt, output gate_equal, output invariant, output snaps_equal, output tick, output advanced_one_early);
+    input quanta_halt, output gate_equal, output invariant, output snaps_equal, output tick, output advanced_one_early, output observed_enable);
     wire [23:0] div_counter;
     wire [15:0] div_int_r;
     wire [7:0] div_frac_r;
@@ -28,6 +28,7 @@ module sampling_cone #(parameter PERIOD=256)(input aclk,reset,input [31:0] pins,
     assign invariant=index<PERIOD && div_int_r==PERIOD && div_frac_r==0
         && div_counter=={index,8'b0} && pen==(ago<(PERIOD+1)/2)
         && old_pen==(twice<(PERIOD+1)/2) && enable==tick;
+    assign observed_enable=enable;
     wire [3:0] penable={3'b0,enable};
     wire [31:0] gpio_in,sync_bypass=0,gpio_out_aclk=staged,gpio_dir_aclk=direction;
     reg [31:0] gpio_in_sync0,gpio_in_sync1,gpio_in_snapped,gpio_out,gpio_dir;

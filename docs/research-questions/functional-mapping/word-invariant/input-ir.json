@@ -1,0 +1,145 @@
+{
+  "domain": "Quantum sample transfer",
+  "nets": {
+    "1": {
+      "fixed_ones": 1,
+      "inputs": [],
+      "kind": "wire",
+      "op": "literal",
+      "operand_widths": [],
+      "value": 1,
+      "variable_mask": 0
+    },
+    "12": {
+      "fixed_ones": 0,
+      "inputs": [],
+      "kind": "wire",
+      "op": "previous",
+      "operand_widths": [],
+      "value": 10,
+      "variable_mask": 1073741823
+    },
+    "2": {
+      "fixed_ones": 0,
+      "inputs": [],
+      "kind": "wire",
+      "op": "sample",
+      "operand_widths": [],
+      "variable_mask": 255
+    },
+    "21": {
+      "fixed_ones": 0,
+      "inputs": [
+        12,
+        1
+      ],
+      "kind": "shift",
+      "op": "shl",
+      "operand_widths": [
+        30,
+        1
+      ],
+      "variable_mask": 2147483646
+    },
+    "22": {
+      "fixed_ones": 0,
+      "inputs": [
+        21,
+        12
+      ],
+      "kind": "arithmetic",
+      "op": "add",
+      "operand_widths": [
+        31,
+        30
+      ],
+      "variable_mask": 4294967295
+    },
+    "23": {
+      "fixed_ones": 255,
+      "inputs": [],
+      "kind": "wire",
+      "op": "literal",
+      "operand_widths": [],
+      "value": 255,
+      "variable_mask": 0
+    },
+    "24": {
+      "fixed_ones": 0,
+      "inputs": [
+        2,
+        23
+      ],
+      "kind": "logic",
+      "op": "and",
+      "operand_widths": [
+        8,
+        8
+      ],
+      "variable_mask": 255
+    },
+    "25": {
+      "fixed_ones": 0,
+      "inputs": [
+        22,
+        24
+      ],
+      "kind": "arithmetic",
+      "op": "add",
+      "operand_widths": [
+        32,
+        8
+      ],
+      "variable_mask": 4294967295
+    },
+    "26": {
+      "fixed_ones": 2,
+      "inputs": [],
+      "kind": "wire",
+      "op": "literal",
+      "operand_widths": [],
+      "value": 2,
+      "variable_mask": 0
+    },
+    "27": {
+      "fixed_ones": 0,
+      "inputs": [
+        25,
+        26
+      ],
+      "kind": "arithmetic",
+      "op": "add",
+      "operand_widths": [
+        32,
+        2
+      ],
+      "variable_mask": 4294967292
+    },
+    "28": {
+      "fixed_ones": 0,
+      "inputs": [
+        27,
+        26
+      ],
+      "kind": "shift",
+      "op": "shr",
+      "operand_widths": [
+        32,
+        2
+      ],
+      "variable_mask": 1073741823
+    }
+  },
+  "roots": [
+    25,
+    28
+  ],
+  "state": {
+    "10": {
+      "d": 28,
+      "initial": 0,
+      "retained": 1073741823,
+      "variable": 1073741823
+    }
+  }
+}

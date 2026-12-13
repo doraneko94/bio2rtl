@@ -1,0 +1,54 @@
+
+program.elf:     file format elf32-littleriscv
+
+
+Disassembly of section .text:
+
+00000000 <_start>:
+   0:	ffff07b7          	lui	x15,0xffff0
+   4:	00078d13          	addi	x26,x15,0 # ffff0000 <__global_pointer$+0xfffee76c>
+   8:	00000a93          	addi	x21,x0,0
+   c:	00078c13          	addi	x24,x15,0
+  10:	00010437          	lui	x8,0x10
+  14:	fff40413          	addi	x8,x8,-1 # ffff <__global_pointer$+0xe76b>
+  18:	00000493          	addi	x9,x0,0
+  1c:	00010537          	lui	x10,0x10
+  20:	fff50513          	addi	x10,x10,-1 # ffff <__global_pointer$+0xe76b>
+  24:	000015b7          	lui	x11,0x1
+  28:	02158593          	addi	x11,x11,33 # 1021 <publish+0xf99>
+  2c:	00000313          	addi	x6,x0,0
+
+00000030 <sample>:
+  30:	00000a13          	addi	x20,x0,0
+  34:	000a8293          	addi	x5,x21,0
+  38:	fff34393          	xori	x7,x6,-1
+  3c:	0053f3b3          	and	x7,x7,x5
+  40:	00028313          	addi	x6,x5,0
+  44:	0042f613          	andi	x12,x5,4
+  48:	02061663          	bne	x12,x0,74 <frame>
+  4c:	0023f613          	andi	x12,x7,2
+  50:	02060463          	beq	x12,x0,78 <capture>
+  54:	00f45693          	srli	x13,x8,0xf
+  58:	0056c6b3          	xor	x13,x13,x5
+  5c:	0016f693          	andi	x13,x13,1
+  60:	00141413          	slli	x8,x8,0x1
+  64:	00a47433          	and	x8,x8,x10
+  68:	00068863          	beq	x13,x0,78 <capture>
+  6c:	00b44433          	xor	x8,x8,x11
+  70:	00000463          	beq	x0,x0,78 <capture>
+
+00000074 <frame>:
+  74:	00050413          	addi	x8,x10,0
+
+00000078 <capture>:
+  78:	0083f613          	andi	x12,x7,8
+  7c:	00060463          	beq	x12,x0,84 <show>
+  80:	00040493          	addi	x9,x8,0
+
+00000084 <show>:
+  84:	00048613          	addi	x12,x9,0
+
+00000088 <publish>:
+  88:	01061613          	slli	x12,x12,0x10
+  8c:	00060a93          	addi	x21,x12,0
+  90:	fa0000e3          	beq	x0,x0,30 <sample>

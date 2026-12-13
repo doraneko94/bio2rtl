@@ -1,0 +1,1920 @@
+[
+  {
+    "case": "development-5",
+    "variant": "original",
+    "sha256": "7a4fcd2320ed9d85e620e85962f6be53a614698963ec06ff0047fca60eaf577a",
+    "checks": {
+      "main": [
+        [
+          44,
+          4282713491,
+          "BUG2 phantom-rs2"
+        ]
+      ],
+      "pr9": [
+        [
+          44,
+          4282713491,
+          "BUG2 phantom-rs2"
+        ]
+      ]
+    },
+    "bytes": 76,
+    "source_model": "Retired GPIO-read transfer",
+    "source_waits": {
+      "status": "UNKNOWN"
+    },
+    "timing": null,
+    "traces": {
+      "255": {
+        "actual_output_changes": 22,
+        "fclk_ready_valid_edges": 32000,
+        "gpio_operand_enabled_core_edges": 128,
+        "half_clocks": 261120,
+        "quantum_divider": 255,
+        "quantum_releases": 512,
+        "reference_output_changes_from_initialized_recurrence": 86,
+        "sample_pc": 36,
+        "visits": 128
+      },
+      "256": {
+        "actual_output_changes": 0,
+        "fclk_ready_valid_edges": 65283,
+        "gpio_operand_enabled_core_edges": 1,
+        "half_clocks": 262144,
+        "quantum_divider": 256,
+        "quantum_releases": 512,
+        "reference_output_changes_from_initialized_recurrence": 86,
+        "sample_pc": 36,
+        "visits": 1
+      },
+      "257": {
+        "actual_output_changes": 22,
+        "fclk_ready_valid_edges": 32256,
+        "gpio_operand_enabled_core_edges": 128,
+        "half_clocks": 263168,
+        "quantum_divider": 257,
+        "quantum_releases": 512,
+        "reference_output_changes_from_initialized_recurrence": 86,
+        "sample_pc": 36,
+        "visits": 128
+      }
+    },
+    "independent_pads_q256": {
+      "status": "FAIL",
+      "difference": "pin mismatch at half-clock 933 expected data/OE 4096/4096 observed 0/4096"
+    },
+    "q256_requested_pc_address_ready_dead": {
+      "32/36/0/1": 1,
+      "36/36/1/0": 1,
+      "36/40/0/0": 1,
+      "36/40/1/0": 1,
+      "40/44/0/0": 1,
+      "40/44/1/0": 1,
+      "44/48/0/1": 2,
+      "48/48/0/1": 507
+    },
+    "q256_pc_prefix": [
+      {
+        "decoded_rs2": 0,
+        "half_clock": 0,
+        "pc": 32
+      },
+      {
+        "decoded_rs2": 0,
+        "half_clock": 423,
+        "pc": 36
+      },
+      {
+        "decoded_rs2": 1,
+        "half_clock": 433,
+        "pc": 40
+      },
+      {
+        "decoded_rs2": 20,
+        "half_clock": 441,
+        "pc": 44
+      },
+      {
+        "decoded_rs2": 20,
+        "half_clock": 2471,
+        "pc": 48
+      }
+    ]
+  },
+  {
+    "case": "development-5",
+    "variant": "repaired",
+    "sha256": "83805e74a8dc9270c42faf0bb978bda6a75fea4029b58ec4150e81a8f9462467",
+    "checks": {
+      "main": [],
+      "pr9": []
+    },
+    "bytes": 80,
+    "source_model": "Quantum sample transfer",
+    "source_waits": null,
+    "timing": null,
+    "traces": {
+      "255": {
+        "actual_output_changes": 86,
+        "fclk_ready_valid_edges": 59137,
+        "gpio_operand_enabled_core_edges": 512,
+        "half_clocks": 261120,
+        "quantum_divider": 255,
+        "quantum_releases": 512,
+        "reference_output_changes_from_initialized_recurrence": 86,
+        "sample_pc": 36,
+        "visits": 512
+      },
+      "256": {
+        "actual_output_changes": 86,
+        "fclk_ready_valid_edges": 59393,
+        "gpio_operand_enabled_core_edges": 512,
+        "half_clocks": 262144,
+        "quantum_divider": 256,
+        "quantum_releases": 512,
+        "reference_output_changes_from_initialized_recurrence": 86,
+        "sample_pc": 36,
+        "visits": 512
+      },
+      "257": {
+        "actual_output_changes": 86,
+        "fclk_ready_valid_edges": 59649,
+        "gpio_operand_enabled_core_edges": 512,
+        "half_clocks": 263168,
+        "quantum_divider": 257,
+        "quantum_releases": 512,
+        "reference_output_changes_from_initialized_recurrence": 86,
+        "sample_pc": 36,
+        "visits": 512
+      }
+    },
+    "independent_pads_q256": {
+      "drive_mask": 4096,
+      "half_clocks": 262144,
+      "output_changes": 86,
+      "quantum_clocks": 256,
+      "reference_hz": 1000000,
+      "samples": 512,
+      "scope": "Finite official BIO RTL vs original C at pins",
+      "status": "PASS"
+    },
+    "q256_requested_pc_address_ready_dead": {
+      "32/32/0/0": 512,
+      "32/32/1/0": 511,
+      "32/36/0/0": 511,
+      "32/36/0/1": 512,
+      "36/36/1/0": 512,
+      "36/40/0/0": 512,
+      "36/40/1/0": 512,
+      "40/44/0/0": 512,
+      "40/44/1/0": 512,
+      "44/48/0/0": 512,
+      "44/48/1/0": 512,
+      "48/52/0/0": 512,
+      "48/52/1/0": 512,
+      "52/56/0/0": 512,
+      "52/56/1/0": 512,
+      "56/60/0/0": 512,
+      "56/60/1/0": 512,
+      "60/64/0/0": 512,
+      "60/64/1/0": 512,
+      "64/68/0/0": 512,
+      "64/68/1/0": 512,
+      "68/72/0/0": 512,
+      "68/72/1/0": 512,
+      "72/76/0/0": 512,
+      "72/76/1/0": 512
+    },
+    "q256_pc_prefix": [
+      {
+        "decoded_rs2": 0,
+        "half_clock": 0,
+        "pc": 32
+      },
+      {
+        "decoded_rs2": 0,
+        "half_clock": 423,
+        "pc": 36
+      },
+      {
+        "decoded_rs2": 1,
+        "half_clock": 433,
+        "pc": 40
+      },
+      {
+        "decoded_rs2": 19,
+        "half_clock": 441,
+        "pc": 44
+      },
+      {
+        "decoded_rs2": 1,
+        "half_clock": 449,
+        "pc": 48
+      },
+      {
+        "decoded_rs2": 1,
+        "half_clock": 457,
+        "pc": 52
+      },
+      {
+        "decoded_rs2": 31,
+        "half_clock": 465,
+        "pc": 56
+      },
+      {
+        "decoded_rs2": 10,
+        "half_clock": 473,
+        "pc": 60
+      },
+      {
+        "decoded_rs2": 3,
+        "half_clock": 481,
+        "pc": 64
+      },
+      {
+        "decoded_rs2": 12,
+        "half_clock": 489,
+        "pc": 68
+      }
+    ]
+  },
+  {
+    "case": "development-5",
+    "variant": "pr9_repaired",
+    "sha256": "83805e74a8dc9270c42faf0bb978bda6a75fea4029b58ec4150e81a8f9462467",
+    "checks": {
+      "main": [],
+      "pr9": []
+    },
+    "bytes": 80,
+    "source_model": "Quantum sample transfer",
+    "source_waits": null,
+    "timing": null,
+    "traces": {
+      "255": {
+        "actual_output_changes": 86,
+        "fclk_ready_valid_edges": 59137,
+        "gpio_operand_enabled_core_edges": 512,
+        "half_clocks": 261120,
+        "quantum_divider": 255,
+        "quantum_releases": 512,
+        "reference_output_changes_from_initialized_recurrence": 86,
+        "sample_pc": 36,
+        "visits": 512
+      },
+      "256": {
+        "actual_output_changes": 86,
+        "fclk_ready_valid_edges": 59393,
+        "gpio_operand_enabled_core_edges": 512,
+        "half_clocks": 262144,
+        "quantum_divider": 256,
+        "quantum_releases": 512,
+        "reference_output_changes_from_initialized_recurrence": 86,
+        "sample_pc": 36,
+        "visits": 512
+      },
+      "257": {
+        "actual_output_changes": 86,
+        "fclk_ready_valid_edges": 59649,
+        "gpio_operand_enabled_core_edges": 512,
+        "half_clocks": 263168,
+        "quantum_divider": 257,
+        "quantum_releases": 512,
+        "reference_output_changes_from_initialized_recurrence": 86,
+        "sample_pc": 36,
+        "visits": 512
+      }
+    },
+    "independent_pads_q256": {
+      "drive_mask": 4096,
+      "half_clocks": 262144,
+      "output_changes": 86,
+      "quantum_clocks": 256,
+      "reference_hz": 1000000,
+      "samples": 512,
+      "scope": "Finite official BIO RTL vs original C at pins",
+      "status": "PASS"
+    },
+    "q256_requested_pc_address_ready_dead": {
+      "32/32/0/0": 512,
+      "32/32/1/0": 511,
+      "32/36/0/0": 511,
+      "32/36/0/1": 512,
+      "36/36/1/0": 512,
+      "36/40/0/0": 512,
+      "36/40/1/0": 512,
+      "40/44/0/0": 512,
+      "40/44/1/0": 512,
+      "44/48/0/0": 512,
+      "44/48/1/0": 512,
+      "48/52/0/0": 512,
+      "48/52/1/0": 512,
+      "52/56/0/0": 512,
+      "52/56/1/0": 512,
+      "56/60/0/0": 512,
+      "56/60/1/0": 512,
+      "60/64/0/0": 512,
+      "60/64/1/0": 512,
+      "64/68/0/0": 512,
+      "64/68/1/0": 512,
+      "68/72/0/0": 512,
+      "68/72/1/0": 512,
+      "72/76/0/0": 512,
+      "72/76/1/0": 512
+    },
+    "q256_pc_prefix": [
+      {
+        "decoded_rs2": 0,
+        "half_clock": 0,
+        "pc": 32
+      },
+      {
+        "decoded_rs2": 0,
+        "half_clock": 423,
+        "pc": 36
+      },
+      {
+        "decoded_rs2": 1,
+        "half_clock": 433,
+        "pc": 40
+      },
+      {
+        "decoded_rs2": 19,
+        "half_clock": 441,
+        "pc": 44
+      },
+      {
+        "decoded_rs2": 1,
+        "half_clock": 449,
+        "pc": 48
+      },
+      {
+        "decoded_rs2": 1,
+        "half_clock": 457,
+        "pc": 52
+      },
+      {
+        "decoded_rs2": 31,
+        "half_clock": 465,
+        "pc": 56
+      },
+      {
+        "decoded_rs2": 10,
+        "half_clock": 473,
+        "pc": 60
+      },
+      {
+        "decoded_rs2": 3,
+        "half_clock": 481,
+        "pc": 64
+      },
+      {
+        "decoded_rs2": 12,
+        "half_clock": 489,
+        "pc": 68
+      }
+    ]
+  },
+  {
+    "case": "held-out-2",
+    "variant": "original",
+    "sha256": "eabdf43ab2c97d80b1908f1b066aa4f767e5e4dc48baa0cb447de93939f3bb02",
+    "checks": {
+      "main": [
+        [
+          112,
+          4282746643,
+          "BUG2 phantom-rs2"
+        ]
+      ],
+      "pr9": [
+        [
+          28,
+          268371255,
+          "phantom-rs1-event"
+        ],
+        [
+          112,
+          4282746643,
+          "BUG2 phantom-rs2"
+        ]
+      ]
+    },
+    "bytes": 132,
+    "source_model": "Retired GPIO-read transfer",
+    "source_waits": {
+      "status": "UNKNOWN"
+    },
+    "timing": null,
+    "traces": {
+      "255": {
+        "actual_output_changes": 72,
+        "fclk_ready_valid_edges": 44502,
+        "gpio_operand_enabled_core_edges": 295,
+        "half_clocks": 261120,
+        "quantum_divider": 255,
+        "quantum_releases": 512,
+        "reference_output_changes_from_initialized_recurrence": 123,
+        "sample_pc": 72,
+        "visits": 295
+      },
+      "256": {
+        "actual_output_changes": 0,
+        "fclk_ready_valid_edges": 65291,
+        "gpio_operand_enabled_core_edges": 1,
+        "half_clocks": 262144,
+        "quantum_divider": 256,
+        "quantum_releases": 512,
+        "reference_output_changes_from_initialized_recurrence": 140,
+        "sample_pc": 72,
+        "visits": 1
+      },
+      "257": {
+        "actual_output_changes": 73,
+        "fclk_ready_valid_edges": 44602,
+        "gpio_operand_enabled_core_edges": 290,
+        "half_clocks": 263168,
+        "quantum_divider": 257,
+        "quantum_releases": 512,
+        "reference_output_changes_from_initialized_recurrence": 137,
+        "sample_pc": 72,
+        "visits": 290
+      }
+    },
+    "independent_pads_q256": {
+      "status": "FAIL",
+      "difference": "pin mismatch at half-clock 901 expected data/OE 16777216/268369920 observed 0/268369920"
+    },
+    "q256_requested_pc_address_ready_dead": {
+      "100/104/0/0": 1,
+      "100/104/1/0": 1,
+      "104/108/0/0": 1,
+      "104/108/1/0": 1,
+      "108/112/0/0": 1,
+      "108/112/1/0": 1,
+      "112/116/0/1": 2,
+      "116/116/0/1": 507,
+      "68/72/0/1": 1,
+      "72/72/1/0": 1,
+      "72/76/0/0": 1,
+      "72/76/1/0": 1,
+      "76/80/0/0": 1,
+      "76/80/1/0": 1,
+      "80/84/0/0": 1,
+      "80/84/1/0": 1,
+      "84/88/0/0": 1,
+      "84/88/1/0": 1,
+      "88/92/0/0": 1,
+      "88/92/1/0": 1,
+      "92/96/0/0": 1,
+      "92/96/1/0": 1,
+      "96/100/0/0": 1,
+      "96/100/1/0": 1
+    },
+    "q256_pc_prefix": [
+      {
+        "decoded_rs2": 0,
+        "half_clock": 0,
+        "pc": 68
+      },
+      {
+        "decoded_rs2": 0,
+        "half_clock": 391,
+        "pc": 72
+      },
+      {
+        "decoded_rs2": 0,
+        "half_clock": 401,
+        "pc": 76
+      },
+      {
+        "decoded_rs2": 1,
+        "half_clock": 411,
+        "pc": 80
+      },
+      {
+        "decoded_rs2": 0,
+        "half_clock": 417,
+        "pc": 84
+      },
+      {
+        "decoded_rs2": 30,
+        "half_clock": 427,
+        "pc": 88
+      },
+      {
+        "decoded_rs2": 25,
+        "half_clock": 433,
+        "pc": 92
+      },
+      {
+        "decoded_rs2": 1,
+        "half_clock": 441,
+        "pc": 96
+      },
+      {
+        "decoded_rs2": 31,
+        "half_clock": 449,
+        "pc": 100
+      },
+      {
+        "decoded_rs2": 24,
+        "half_clock": 457,
+        "pc": 104
+      }
+    ]
+  },
+  {
+    "case": "held-out-2",
+    "variant": "repaired",
+    "sha256": "30249e95d317e4be806dbc1ceeb715b6e95ec59b372fff8aad4f1a19e02daf3a",
+    "checks": {
+      "main": [],
+      "pr9": [
+        [
+          28,
+          268371255,
+          "phantom-rs1-event"
+        ]
+      ]
+    },
+    "bytes": 136,
+    "source_model": "Quantum sample transfer",
+    "source_waits": null,
+    "timing": null,
+    "traces": {
+      "255": {
+        "actual_output_changes": 123,
+        "fclk_ready_valid_edges": 58514,
+        "gpio_operand_enabled_core_edges": 512,
+        "half_clocks": 261120,
+        "quantum_divider": 255,
+        "quantum_releases": 512,
+        "reference_output_changes_from_initialized_recurrence": 123,
+        "sample_pc": 72,
+        "visits": 512
+      },
+      "256": {
+        "actual_output_changes": 140,
+        "fclk_ready_valid_edges": 58566,
+        "gpio_operand_enabled_core_edges": 512,
+        "half_clocks": 262144,
+        "quantum_divider": 256,
+        "quantum_releases": 512,
+        "reference_output_changes_from_initialized_recurrence": 140,
+        "sample_pc": 72,
+        "visits": 512
+      },
+      "257": {
+        "actual_output_changes": 137,
+        "fclk_ready_valid_edges": 58865,
+        "gpio_operand_enabled_core_edges": 512,
+        "half_clocks": 263168,
+        "quantum_divider": 257,
+        "quantum_releases": 512,
+        "reference_output_changes_from_initialized_recurrence": 137,
+        "sample_pc": 72,
+        "visits": 512
+      }
+    },
+    "independent_pads_q256": {
+      "drive_mask": 268369920,
+      "half_clocks": 262144,
+      "output_changes": 140,
+      "quantum_clocks": 256,
+      "reference_hz": 1000000,
+      "samples": 512,
+      "scope": "Finite official BIO RTL vs original C at pins",
+      "status": "PASS"
+    },
+    "q256_requested_pc_address_ready_dead": {
+      "100/104/0/0": 140,
+      "100/104/1/0": 140,
+      "104/108/0/0": 140,
+      "104/108/1/0": 140,
+      "108/112/0/0": 140,
+      "108/112/1/0": 140,
+      "112/116/0/0": 140,
+      "112/116/1/0": 140,
+      "116/120/0/0": 140,
+      "116/120/1/0": 140,
+      "120/124/0/0": 140,
+      "120/124/1/0": 140,
+      "124/128/0/0": 140,
+      "124/128/1/0": 140,
+      "128/132/0/0": 140,
+      "128/132/1/0": 140,
+      "44/44/0/0": 512,
+      "44/44/1/0": 512,
+      "44/48/0/0": 512,
+      "44/48/1/0": 512,
+      "48/52/0/0": 512,
+      "48/52/1/0": 512,
+      "52/56/0/0": 512,
+      "52/56/1/0": 512,
+      "56/60/0/0": 512,
+      "56/60/1/0": 512,
+      "60/64/0/0": 512,
+      "60/64/1/0": 512,
+      "64/68/0/0": 512,
+      "64/68/1/0": 512,
+      "68/72/0/0": 512,
+      "68/72/0/1": 251,
+      "68/72/1/0": 261,
+      "72/72/1/0": 251,
+      "72/76/0/0": 512,
+      "72/76/1/0": 512,
+      "76/80/0/0": 512,
+      "76/80/1/0": 512,
+      "80/84/0/0": 248,
+      "80/84/1/0": 248,
+      "84/88/0/0": 248,
+      "84/88/1/0": 248,
+      "88/92/0/0": 140,
+      "88/92/1/0": 140,
+      "92/96/0/0": 140,
+      "92/96/1/0": 140,
+      "96/100/0/0": 140,
+      "96/100/1/0": 140
+    },
+    "q256_pc_prefix": [
+      {
+        "decoded_rs2": 0,
+        "half_clock": 0,
+        "pc": 68
+      },
+      {
+        "decoded_rs2": 0,
+        "half_clock": 391,
+        "pc": 72
+      },
+      {
+        "decoded_rs2": 0,
+        "half_clock": 401,
+        "pc": 76
+      },
+      {
+        "decoded_rs2": 1,
+        "half_clock": 411,
+        "pc": 80
+      },
+      {
+        "decoded_rs2": 0,
+        "half_clock": 417,
+        "pc": 84
+      },
+      {
+        "decoded_rs2": 30,
+        "half_clock": 427,
+        "pc": 88
+      },
+      {
+        "decoded_rs2": 25,
+        "half_clock": 433,
+        "pc": 92
+      },
+      {
+        "decoded_rs2": 1,
+        "half_clock": 441,
+        "pc": 96
+      },
+      {
+        "decoded_rs2": 31,
+        "half_clock": 449,
+        "pc": 100
+      },
+      {
+        "decoded_rs2": 24,
+        "half_clock": 457,
+        "pc": 104
+      }
+    ]
+  },
+  {
+    "case": "held-out-2",
+    "variant": "pr9_repaired",
+    "sha256": "8eb446c8914201a0bae8c08ab00a588f353980b7c38c91dda9d69bde0c440c09",
+    "checks": {
+      "main": [],
+      "pr9": []
+    },
+    "bytes": 160,
+    "source_model": "Unresolved machine behavior",
+    "source_waits": null,
+    "timing": null,
+    "traces": {
+      "255": {
+        "actual_output_changes": 127,
+        "fclk_ready_valid_edges": 58462,
+        "gpio_operand_enabled_core_edges": 512,
+        "half_clocks": 261120,
+        "quantum_divider": 255,
+        "quantum_releases": 512,
+        "reference_output_changes_from_initialized_recurrence": 127,
+        "sample_pc": 96,
+        "visits": 512
+      },
+      "256": {
+        "actual_output_changes": 137,
+        "fclk_ready_valid_edges": 58599,
+        "gpio_operand_enabled_core_edges": 512,
+        "half_clocks": 262144,
+        "quantum_divider": 256,
+        "quantum_releases": 512,
+        "reference_output_changes_from_initialized_recurrence": 137,
+        "sample_pc": 96,
+        "visits": 512
+      },
+      "257": {
+        "actual_output_changes": 135,
+        "fclk_ready_valid_edges": 58879,
+        "gpio_operand_enabled_core_edges": 512,
+        "half_clocks": 263168,
+        "quantum_divider": 257,
+        "quantum_releases": 512,
+        "reference_output_changes_from_initialized_recurrence": 135,
+        "sample_pc": 96,
+        "visits": 512
+      }
+    },
+    "independent_pads_q256": {
+      "drive_mask": 268369920,
+      "half_clocks": 262144,
+      "output_changes": 137,
+      "quantum_clocks": 256,
+      "reference_hz": 1000000,
+      "samples": 512,
+      "scope": "Finite official BIO RTL vs original C at pins",
+      "status": "PASS"
+    },
+    "q256_requested_pc_address_ready_dead": {
+      "100/104/0/0": 512,
+      "100/104/1/0": 512,
+      "104/108/0/0": 249,
+      "104/108/1/0": 249,
+      "108/112/0/0": 249,
+      "108/112/1/0": 249,
+      "112/116/0/0": 137,
+      "112/116/1/0": 137,
+      "116/120/0/0": 137,
+      "116/120/1/0": 137,
+      "120/124/0/0": 137,
+      "120/124/1/0": 137,
+      "124/128/0/0": 137,
+      "124/128/1/0": 137,
+      "128/132/0/0": 137,
+      "128/132/1/0": 137,
+      "132/136/0/0": 137,
+      "132/136/1/0": 137,
+      "136/140/0/0": 137,
+      "136/140/1/0": 137,
+      "140/144/0/0": 137,
+      "140/144/1/0": 137,
+      "144/148/0/0": 137,
+      "144/148/1/0": 137,
+      "148/152/0/0": 137,
+      "148/152/1/0": 137,
+      "152/156/0/0": 137,
+      "152/156/1/0": 137,
+      "68/68/0/0": 512,
+      "68/68/1/0": 512,
+      "68/72/0/0": 512,
+      "68/72/1/0": 512,
+      "72/76/0/0": 512,
+      "72/76/1/0": 512,
+      "76/80/0/0": 512,
+      "76/80/1/0": 512,
+      "80/84/0/0": 512,
+      "80/84/1/0": 512,
+      "84/88/0/0": 512,
+      "84/88/1/0": 512,
+      "88/92/0/0": 512,
+      "88/92/1/0": 512,
+      "92/96/0/0": 512,
+      "92/96/0/1": 253,
+      "92/96/1/0": 259,
+      "96/100/0/0": 512,
+      "96/100/1/0": 512,
+      "96/96/1/0": 253
+    },
+    "q256_pc_prefix": [
+      {
+        "decoded_rs2": 0,
+        "half_clock": 0,
+        "pc": 92
+      },
+      {
+        "decoded_rs2": 0,
+        "half_clock": 331,
+        "pc": 96
+      },
+      {
+        "decoded_rs2": 0,
+        "half_clock": 341,
+        "pc": 100
+      },
+      {
+        "decoded_rs2": 1,
+        "half_clock": 351,
+        "pc": 104
+      },
+      {
+        "decoded_rs2": 0,
+        "half_clock": 357,
+        "pc": 108
+      },
+      {
+        "decoded_rs2": 30,
+        "half_clock": 367,
+        "pc": 68
+      },
+      {
+        "decoded_rs2": 16,
+        "half_clock": 379,
+        "pc": 72
+      },
+      {
+        "decoded_rs2": 14,
+        "half_clock": 387,
+        "pc": 76
+      },
+      {
+        "decoded_rs2": 10,
+        "half_clock": 395,
+        "pc": 80
+      },
+      {
+        "decoded_rs2": 0,
+        "half_clock": 403,
+        "pc": 84
+      }
+    ]
+  },
+  {
+    "case": "held-out-4",
+    "variant": "original",
+    "sha256": "508fce8334bb87c0f2a10442e6c5bb0eb34ade792842c1f62b2f7b37304e0a34",
+    "checks": {
+      "main": [
+        [
+          52,
+          21337491,
+          "BUG2 phantom-rs2"
+        ]
+      ],
+      "pr9": [
+        [
+          4,
+          2033079,
+          "phantom-rs1-event"
+        ],
+        [
+          52,
+          21337491,
+          "BUG2 phantom-rs2"
+        ]
+      ]
+    },
+    "bytes": 68,
+    "source_model": "Retired GPIO-read transfer",
+    "source_waits": {
+      "status": "UNKNOWN"
+    },
+    "timing": null,
+    "traces": {
+      "255": {
+        "actual_output_changes": 106,
+        "fclk_ready_valid_edges": 33280,
+        "gpio_operand_enabled_core_edges": 128,
+        "half_clocks": 261120,
+        "quantum_divider": 255,
+        "quantum_releases": 512,
+        "reference_output_changes_from_initialized_recurrence": 485,
+        "sample_pc": 20,
+        "visits": 128
+      },
+      "256": {
+        "actual_output_changes": 0,
+        "fclk_ready_valid_edges": 65289,
+        "gpio_operand_enabled_core_edges": 1,
+        "half_clocks": 262144,
+        "quantum_divider": 256,
+        "quantum_releases": 512,
+        "reference_output_changes_from_initialized_recurrence": 485,
+        "sample_pc": 20,
+        "visits": 1
+      },
+      "257": {
+        "actual_output_changes": 112,
+        "fclk_ready_valid_edges": 33536,
+        "gpio_operand_enabled_core_edges": 128,
+        "half_clocks": 263168,
+        "quantum_divider": 257,
+        "quantum_releases": 512,
+        "reference_output_changes_from_initialized_recurrence": 483,
+        "sample_pc": 20,
+        "visits": 128
+      }
+    },
+    "independent_pads_q256": {
+      "status": "FAIL",
+      "difference": "pin mismatch at half-clock 977 expected data/OE 65536/2031616 observed 0/2031616"
+    },
+    "q256_requested_pc_address_ready_dead": {
+      "16/20/0/1": 1,
+      "20/20/1/0": 1,
+      "20/24/0/0": 1,
+      "20/24/1/0": 1,
+      "24/28/0/0": 1,
+      "24/28/1/0": 1,
+      "28/32/0/0": 1,
+      "28/32/1/0": 1,
+      "32/36/0/0": 1,
+      "32/36/1/0": 1,
+      "36/40/0/0": 1,
+      "36/40/1/0": 1,
+      "40/44/0/0": 1,
+      "40/44/1/0": 1,
+      "44/48/0/0": 1,
+      "44/48/1/0": 1,
+      "48/52/0/0": 1,
+      "48/52/1/0": 1,
+      "52/56/0/1": 2,
+      "56/56/0/1": 507
+    },
+    "q256_pc_prefix": [
+      {
+        "decoded_rs2": 0,
+        "half_clock": 0,
+        "pc": 16
+      },
+      {
+        "decoded_rs2": 0,
+        "half_clock": 467,
+        "pc": 20
+      },
+      {
+        "decoded_rs2": 1,
+        "half_clock": 477,
+        "pc": 24
+      },
+      {
+        "decoded_rs2": 1,
+        "half_clock": 485,
+        "pc": 28
+      },
+      {
+        "decoded_rs2": 14,
+        "half_clock": 493,
+        "pc": 32
+      },
+      {
+        "decoded_rs2": 11,
+        "half_clock": 501,
+        "pc": 36
+      },
+      {
+        "decoded_rs2": 17,
+        "half_clock": 509,
+        "pc": 40
+      },
+      {
+        "decoded_rs2": 1,
+        "half_clock": 517,
+        "pc": 44
+      },
+      {
+        "decoded_rs2": 16,
+        "half_clock": 525,
+        "pc": 48
+      },
+      {
+        "decoded_rs2": 20,
+        "half_clock": 533,
+        "pc": 52
+      }
+    ]
+  },
+  {
+    "case": "held-out-4",
+    "variant": "repaired",
+    "sha256": "5aa14a29bbc3819039015b0d92f922c1e06b9fb102d2fc4d414b78b7a22e63a4",
+    "checks": {
+      "main": [],
+      "pr9": [
+        [
+          4,
+          2033079,
+          "phantom-rs1-event"
+        ]
+      ]
+    },
+    "bytes": 72,
+    "source_model": "Quantum sample transfer",
+    "source_waits": null,
+    "timing": null,
+    "traces": {
+      "255": {
+        "actual_output_changes": 485,
+        "fclk_ready_valid_edges": 58121,
+        "gpio_operand_enabled_core_edges": 512,
+        "half_clocks": 261120,
+        "quantum_divider": 255,
+        "quantum_releases": 512,
+        "reference_output_changes_from_initialized_recurrence": 485,
+        "sample_pc": 20,
+        "visits": 512
+      },
+      "256": {
+        "actual_output_changes": 485,
+        "fclk_ready_valid_edges": 58377,
+        "gpio_operand_enabled_core_edges": 512,
+        "half_clocks": 262144,
+        "quantum_divider": 256,
+        "quantum_releases": 512,
+        "reference_output_changes_from_initialized_recurrence": 485,
+        "sample_pc": 20,
+        "visits": 512
+      },
+      "257": {
+        "actual_output_changes": 483,
+        "fclk_ready_valid_edges": 58633,
+        "gpio_operand_enabled_core_edges": 512,
+        "half_clocks": 263168,
+        "quantum_divider": 257,
+        "quantum_releases": 512,
+        "reference_output_changes_from_initialized_recurrence": 483,
+        "sample_pc": 20,
+        "visits": 512
+      }
+    },
+    "independent_pads_q256": {
+      "drive_mask": 2031616,
+      "half_clocks": 262144,
+      "output_changes": 485,
+      "quantum_clocks": 256,
+      "reference_hz": 1000000,
+      "samples": 512,
+      "scope": "Finite official BIO RTL vs original C at pins",
+      "status": "PASS"
+    },
+    "q256_requested_pc_address_ready_dead": {
+      "16/16/0/0": 511,
+      "16/16/1/0": 511,
+      "16/20/0/0": 511,
+      "16/20/0/1": 512,
+      "20/20/1/0": 512,
+      "20/24/0/0": 512,
+      "20/24/1/0": 512,
+      "24/28/0/0": 512,
+      "24/28/1/0": 512,
+      "28/32/0/0": 512,
+      "28/32/1/0": 512,
+      "32/36/0/0": 512,
+      "32/36/1/0": 512,
+      "36/40/0/0": 512,
+      "36/40/1/0": 512,
+      "40/44/0/0": 511,
+      "40/44/1/0": 511,
+      "44/48/0/0": 511,
+      "44/48/1/0": 511,
+      "48/52/0/0": 511,
+      "48/52/1/0": 511,
+      "52/56/0/0": 511,
+      "52/56/1/0": 511,
+      "56/60/0/0": 511,
+      "56/60/1/0": 511,
+      "60/64/0/0": 511,
+      "60/64/1/0": 511,
+      "64/68/0/0": 511,
+      "64/68/1/0": 511
+    },
+    "q256_pc_prefix": [
+      {
+        "decoded_rs2": 0,
+        "half_clock": 0,
+        "pc": 16
+      },
+      {
+        "decoded_rs2": 0,
+        "half_clock": 467,
+        "pc": 20
+      },
+      {
+        "decoded_rs2": 1,
+        "half_clock": 477,
+        "pc": 24
+      },
+      {
+        "decoded_rs2": 1,
+        "half_clock": 485,
+        "pc": 28
+      },
+      {
+        "decoded_rs2": 14,
+        "half_clock": 493,
+        "pc": 32
+      },
+      {
+        "decoded_rs2": 11,
+        "half_clock": 501,
+        "pc": 36
+      },
+      {
+        "decoded_rs2": 17,
+        "half_clock": 509,
+        "pc": 40
+      },
+      {
+        "decoded_rs2": 1,
+        "half_clock": 517,
+        "pc": 44
+      },
+      {
+        "decoded_rs2": 16,
+        "half_clock": 525,
+        "pc": 48
+      },
+      {
+        "decoded_rs2": 19,
+        "half_clock": 533,
+        "pc": 52
+      }
+    ]
+  },
+  {
+    "case": "held-out-4",
+    "variant": "pr9_repaired",
+    "sha256": "ab69e1ad0c6411f2a22fdecdb4406106733cb16fb8133af5f166a0d369046a81",
+    "checks": {
+      "main": [],
+      "pr9": []
+    },
+    "bytes": 96,
+    "source_model": "Unresolved machine behavior",
+    "source_waits": null,
+    "timing": null,
+    "traces": {
+      "255": {
+        "actual_output_changes": 472,
+        "fclk_ready_valid_edges": 58113,
+        "gpio_operand_enabled_core_edges": 512,
+        "half_clocks": 261120,
+        "quantum_divider": 255,
+        "quantum_releases": 512,
+        "reference_output_changes_from_initialized_recurrence": 472,
+        "sample_pc": 44,
+        "visits": 512
+      },
+      "256": {
+        "actual_output_changes": 491,
+        "fclk_ready_valid_edges": 58369,
+        "gpio_operand_enabled_core_edges": 512,
+        "half_clocks": 262144,
+        "quantum_divider": 256,
+        "quantum_releases": 512,
+        "reference_output_changes_from_initialized_recurrence": 491,
+        "sample_pc": 44,
+        "visits": 512
+      },
+      "257": {
+        "actual_output_changes": 480,
+        "fclk_ready_valid_edges": 58625,
+        "gpio_operand_enabled_core_edges": 512,
+        "half_clocks": 263168,
+        "quantum_divider": 257,
+        "quantum_releases": 512,
+        "reference_output_changes_from_initialized_recurrence": 480,
+        "sample_pc": 44,
+        "visits": 512
+      }
+    },
+    "independent_pads_q256": {
+      "drive_mask": 2031616,
+      "half_clocks": 262144,
+      "output_changes": 491,
+      "quantum_clocks": 256,
+      "reference_hz": 1000000,
+      "samples": 512,
+      "scope": "Finite official BIO RTL vs original C at pins",
+      "status": "PASS"
+    },
+    "q256_requested_pc_address_ready_dead": {
+      "40/40/0/0": 512,
+      "40/40/1/0": 511,
+      "40/44/0/0": 511,
+      "40/44/0/1": 512,
+      "44/44/1/0": 512,
+      "44/48/0/0": 512,
+      "44/48/1/0": 512,
+      "48/52/0/0": 512,
+      "48/52/1/0": 512,
+      "52/56/0/0": 512,
+      "52/56/1/0": 512,
+      "56/60/0/0": 512,
+      "56/60/1/0": 512,
+      "60/64/0/0": 512,
+      "60/64/1/0": 512,
+      "64/68/0/0": 512,
+      "64/68/1/0": 512,
+      "68/72/0/0": 512,
+      "68/72/1/0": 512,
+      "72/76/0/0": 512,
+      "72/76/1/0": 512,
+      "76/80/0/0": 512,
+      "76/80/1/0": 512,
+      "80/84/0/0": 512,
+      "80/84/1/0": 512,
+      "84/88/0/0": 512,
+      "84/88/1/0": 512,
+      "88/92/0/0": 512,
+      "88/92/1/0": 512
+    },
+    "q256_pc_prefix": [
+      {
+        "decoded_rs2": 0,
+        "half_clock": 0,
+        "pc": 40
+      },
+      {
+        "decoded_rs2": 0,
+        "half_clock": 407,
+        "pc": 44
+      },
+      {
+        "decoded_rs2": 1,
+        "half_clock": 417,
+        "pc": 48
+      },
+      {
+        "decoded_rs2": 1,
+        "half_clock": 425,
+        "pc": 52
+      },
+      {
+        "decoded_rs2": 14,
+        "half_clock": 433,
+        "pc": 56
+      },
+      {
+        "decoded_rs2": 11,
+        "half_clock": 441,
+        "pc": 60
+      },
+      {
+        "decoded_rs2": 17,
+        "half_clock": 449,
+        "pc": 64
+      },
+      {
+        "decoded_rs2": 1,
+        "half_clock": 457,
+        "pc": 68
+      },
+      {
+        "decoded_rs2": 16,
+        "half_clock": 465,
+        "pc": 72
+      },
+      {
+        "decoded_rs2": 19,
+        "half_clock": 473,
+        "pc": 76
+      }
+    ]
+  },
+  {
+    "case": "independent-7",
+    "variant": "original",
+    "sha256": "5fd280ff85e72f86d4292b793fe79ce4d5911928c81a34c7f0ae7c470556e220",
+    "checks": {
+      "main": [
+        [
+          56,
+          21337619,
+          "BUG2 phantom-rs2"
+        ]
+      ],
+      "pr9": [
+        [
+          8,
+          16713271,
+          "phantom-rs1-event"
+        ],
+        [
+          56,
+          21337619,
+          "BUG2 phantom-rs2"
+        ]
+      ]
+    },
+    "bytes": 76,
+    "source_model": "Retired GPIO-read transfer",
+    "source_waits": {
+      "status": "UNKNOWN"
+    },
+    "timing": null,
+    "traces": {
+      "255": {
+        "actual_output_changes": 100,
+        "fclk_ready_valid_edges": 33099,
+        "gpio_operand_enabled_core_edges": 128,
+        "half_clocks": 261120,
+        "quantum_divider": 255,
+        "quantum_releases": 512,
+        "reference_output_changes_from_initialized_recurrence": 372,
+        "sample_pc": 24,
+        "visits": 128
+      },
+      "256": {
+        "actual_output_changes": 0,
+        "fclk_ready_valid_edges": 65289,
+        "gpio_operand_enabled_core_edges": 1,
+        "half_clocks": 262144,
+        "quantum_divider": 256,
+        "quantum_releases": 512,
+        "reference_output_changes_from_initialized_recurrence": 372,
+        "sample_pc": 24,
+        "visits": 1
+      },
+      "257": {
+        "actual_output_changes": 98,
+        "fclk_ready_valid_edges": 33346,
+        "gpio_operand_enabled_core_edges": 128,
+        "half_clocks": 263168,
+        "quantum_divider": 257,
+        "quantum_releases": 512,
+        "reference_output_changes_from_initialized_recurrence": 375,
+        "sample_pc": 24,
+        "visits": 128
+      }
+    },
+    "independent_pads_q256": {
+      "status": "FAIL",
+      "difference": "pin mismatch at half-clock 969 expected data/OE 3211264/16711680 observed 0/16711680"
+    },
+    "q256_requested_pc_address_ready_dead": {
+      "20/24/0/1": 1,
+      "24/24/1/0": 1,
+      "24/28/0/0": 1,
+      "24/28/1/0": 1,
+      "28/32/0/0": 1,
+      "28/32/1/0": 1,
+      "32/36/0/0": 1,
+      "32/36/1/0": 1,
+      "36/40/0/0": 1,
+      "36/40/1/0": 1,
+      "40/44/0/0": 1,
+      "40/44/1/0": 1,
+      "44/48/0/0": 1,
+      "44/48/1/0": 1,
+      "48/52/0/0": 1,
+      "48/52/1/0": 1,
+      "52/56/0/0": 1,
+      "52/56/1/0": 1,
+      "56/60/0/1": 2,
+      "60/60/0/1": 507
+    },
+    "q256_pc_prefix": [
+      {
+        "decoded_rs2": 0,
+        "half_clock": 0,
+        "pc": 20
+      },
+      {
+        "decoded_rs2": 0,
+        "half_clock": 459,
+        "pc": 24
+      },
+      {
+        "decoded_rs2": 0,
+        "half_clock": 469,
+        "pc": 28
+      },
+      {
+        "decoded_rs2": 0,
+        "half_clock": 477,
+        "pc": 32
+      },
+      {
+        "decoded_rs2": 15,
+        "half_clock": 487,
+        "pc": 36
+      },
+      {
+        "decoded_rs2": 0,
+        "half_clock": 493,
+        "pc": 40
+      },
+      {
+        "decoded_rs2": 0,
+        "half_clock": 501,
+        "pc": 44
+      },
+      {
+        "decoded_rs2": 24,
+        "half_clock": 511,
+        "pc": 48
+      },
+      {
+        "decoded_rs2": 28,
+        "half_clock": 517,
+        "pc": 52
+      },
+      {
+        "decoded_rs2": 20,
+        "half_clock": 525,
+        "pc": 56
+      }
+    ]
+  },
+  {
+    "case": "independent-7",
+    "variant": "repaired",
+    "sha256": "ef3086b18aadcfe57ae79e6cf49e6f1495394394df3886c1b393a46067216b24",
+    "checks": {
+      "main": [],
+      "pr9": [
+        [
+          8,
+          16713271,
+          "phantom-rs1-event"
+        ]
+      ]
+    },
+    "bytes": 80,
+    "source_model": "Quantum sample transfer",
+    "source_waits": null,
+    "timing": null,
+    "traces": {
+      "255": {
+        "actual_output_changes": 372,
+        "fclk_ready_valid_edges": 58131,
+        "gpio_operand_enabled_core_edges": 512,
+        "half_clocks": 261120,
+        "quantum_divider": 255,
+        "quantum_releases": 512,
+        "reference_output_changes_from_initialized_recurrence": 372,
+        "sample_pc": 24,
+        "visits": 512
+      },
+      "256": {
+        "actual_output_changes": 372,
+        "fclk_ready_valid_edges": 58364,
+        "gpio_operand_enabled_core_edges": 512,
+        "half_clocks": 262144,
+        "quantum_divider": 256,
+        "quantum_releases": 512,
+        "reference_output_changes_from_initialized_recurrence": 372,
+        "sample_pc": 24,
+        "visits": 512
+      },
+      "257": {
+        "actual_output_changes": 375,
+        "fclk_ready_valid_edges": 58628,
+        "gpio_operand_enabled_core_edges": 512,
+        "half_clocks": 263168,
+        "quantum_divider": 257,
+        "quantum_releases": 512,
+        "reference_output_changes_from_initialized_recurrence": 375,
+        "sample_pc": 24,
+        "visits": 512
+      }
+    },
+    "independent_pads_q256": {
+      "drive_mask": 16711680,
+      "half_clocks": 262144,
+      "output_changes": 372,
+      "quantum_clocks": 256,
+      "reference_hz": 1000000,
+      "samples": 512,
+      "scope": "Finite official BIO RTL vs original C at pins",
+      "status": "PASS"
+    },
+    "q256_requested_pc_address_ready_dead": {
+      "20/20/0/0": 511,
+      "20/20/1/0": 511,
+      "20/24/0/0": 511,
+      "20/24/0/1": 250,
+      "20/24/1/0": 262,
+      "24/24/1/0": 250,
+      "24/28/0/0": 512,
+      "24/28/1/0": 512,
+      "28/32/0/0": 512,
+      "28/32/1/0": 512,
+      "32/36/0/0": 512,
+      "32/36/1/0": 512,
+      "36/40/0/0": 266,
+      "36/40/1/0": 266,
+      "40/40/0/0": 246,
+      "40/40/1/0": 246,
+      "40/44/0/0": 512,
+      "40/44/1/0": 512,
+      "44/48/0/0": 512,
+      "44/48/1/0": 512,
+      "48/52/0/0": 260,
+      "48/52/1/0": 260,
+      "52/56/0/0": 260,
+      "52/56/1/0": 260,
+      "56/56/0/0": 251,
+      "56/56/1/0": 251,
+      "56/60/0/0": 511,
+      "56/60/1/0": 511,
+      "60/64/0/0": 511,
+      "60/64/1/0": 511,
+      "64/68/0/0": 511,
+      "64/68/1/0": 511,
+      "68/72/0/0": 511,
+      "68/72/1/0": 511,
+      "72/76/0/0": 511,
+      "72/76/1/0": 511
+    },
+    "q256_pc_prefix": [
+      {
+        "decoded_rs2": 0,
+        "half_clock": 0,
+        "pc": 20
+      },
+      {
+        "decoded_rs2": 0,
+        "half_clock": 459,
+        "pc": 24
+      },
+      {
+        "decoded_rs2": 0,
+        "half_clock": 469,
+        "pc": 28
+      },
+      {
+        "decoded_rs2": 0,
+        "half_clock": 477,
+        "pc": 32
+      },
+      {
+        "decoded_rs2": 15,
+        "half_clock": 487,
+        "pc": 36
+      },
+      {
+        "decoded_rs2": 0,
+        "half_clock": 493,
+        "pc": 40
+      },
+      {
+        "decoded_rs2": 0,
+        "half_clock": 501,
+        "pc": 44
+      },
+      {
+        "decoded_rs2": 24,
+        "half_clock": 511,
+        "pc": 48
+      },
+      {
+        "decoded_rs2": 28,
+        "half_clock": 517,
+        "pc": 52
+      },
+      {
+        "decoded_rs2": 19,
+        "half_clock": 525,
+        "pc": 56
+      }
+    ]
+  },
+  {
+    "case": "independent-7",
+    "variant": "pr9_repaired",
+    "sha256": "820c76bf3198d9d1eb5f10ddc60bb5c27a2bc36a15966801b3d9ddbcb7489c56",
+    "checks": {
+      "main": [],
+      "pr9": []
+    },
+    "bytes": 104,
+    "source_model": "Unresolved machine behavior",
+    "source_waits": null,
+    "timing": null,
+    "traces": {
+      "255": {
+        "actual_output_changes": 374,
+        "fclk_ready_valid_edges": 58111,
+        "gpio_operand_enabled_core_edges": 512,
+        "half_clocks": 261120,
+        "quantum_divider": 255,
+        "quantum_releases": 512,
+        "reference_output_changes_from_initialized_recurrence": 374,
+        "sample_pc": 48,
+        "visits": 512
+      },
+      "256": {
+        "actual_output_changes": 372,
+        "fclk_ready_valid_edges": 58365,
+        "gpio_operand_enabled_core_edges": 512,
+        "half_clocks": 262144,
+        "quantum_divider": 256,
+        "quantum_releases": 512,
+        "reference_output_changes_from_initialized_recurrence": 372,
+        "sample_pc": 48,
+        "visits": 512
+      },
+      "257": {
+        "actual_output_changes": 371,
+        "fclk_ready_valid_edges": 58623,
+        "gpio_operand_enabled_core_edges": 512,
+        "half_clocks": 263168,
+        "quantum_divider": 257,
+        "quantum_releases": 512,
+        "reference_output_changes_from_initialized_recurrence": 371,
+        "sample_pc": 48,
+        "visits": 512
+      }
+    },
+    "independent_pads_q256": {
+      "drive_mask": 16711680,
+      "half_clocks": 262144,
+      "output_changes": 372,
+      "quantum_clocks": 256,
+      "reference_hz": 1000000,
+      "samples": 512,
+      "scope": "Finite official BIO RTL vs original C at pins",
+      "status": "PASS"
+    },
+    "q256_requested_pc_address_ready_dead": {
+      "44/44/0/0": 512,
+      "44/44/1/0": 512,
+      "44/48/0/0": 511,
+      "44/48/0/1": 268,
+      "44/48/1/0": 244,
+      "48/48/1/0": 268,
+      "48/52/0/0": 512,
+      "48/52/1/0": 512,
+      "52/56/0/0": 512,
+      "52/56/1/0": 512,
+      "56/60/0/0": 512,
+      "56/60/1/0": 512,
+      "60/64/0/0": 259,
+      "60/64/1/0": 259,
+      "64/64/0/0": 253,
+      "64/64/1/0": 253,
+      "64/68/0/0": 512,
+      "64/68/1/0": 512,
+      "68/72/0/0": 512,
+      "68/72/1/0": 512,
+      "72/76/0/0": 258,
+      "72/76/1/0": 258,
+      "76/80/0/0": 258,
+      "76/80/1/0": 258,
+      "80/80/0/0": 254,
+      "80/80/1/0": 254,
+      "80/84/0/0": 512,
+      "80/84/1/0": 512,
+      "84/88/0/0": 512,
+      "84/88/1/0": 512,
+      "88/92/0/0": 512,
+      "88/92/1/0": 512,
+      "92/96/0/0": 512,
+      "92/96/1/0": 512,
+      "96/100/0/0": 512,
+      "96/100/1/0": 512
+    },
+    "q256_pc_prefix": [
+      {
+        "decoded_rs2": 0,
+        "half_clock": 0,
+        "pc": 44
+      },
+      {
+        "decoded_rs2": 0,
+        "half_clock": 399,
+        "pc": 48
+      },
+      {
+        "decoded_rs2": 0,
+        "half_clock": 409,
+        "pc": 52
+      },
+      {
+        "decoded_rs2": 0,
+        "half_clock": 417,
+        "pc": 56
+      },
+      {
+        "decoded_rs2": 15,
+        "half_clock": 427,
+        "pc": 60
+      },
+      {
+        "decoded_rs2": 0,
+        "half_clock": 433,
+        "pc": 64
+      },
+      {
+        "decoded_rs2": 0,
+        "half_clock": 441,
+        "pc": 68
+      },
+      {
+        "decoded_rs2": 24,
+        "half_clock": 451,
+        "pc": 72
+      },
+      {
+        "decoded_rs2": 28,
+        "half_clock": 457,
+        "pc": 76
+      },
+      {
+        "decoded_rs2": 19,
+        "half_clock": 465,
+        "pc": 80
+      }
+    ]
+  },
+  {
+    "case": "explicit-0",
+    "variant": "legitimate",
+    "sha256": "ef49db40050809f3e102f2500749db06f84f193b977a9015a609bae1a066b044",
+    "checks": {
+      "main": [],
+      "pr9": []
+    },
+    "bytes": 32,
+    "source_model": "Unresolved machine behavior",
+    "source_waits": null,
+    "timing": null,
+    "traces": {
+      "255": {
+        "actual_output_changes": 115,
+        "fclk_ready_valid_edges": 32129,
+        "gpio_operand_enabled_core_edges": 128,
+        "half_clocks": 261120,
+        "quantum_divider": 255,
+        "quantum_releases": 512,
+        "reference_output_changes_from_initialized_recurrence": 395,
+        "sample_pc": 16,
+        "visits": 128
+      },
+      "256": {
+        "actual_output_changes": 0,
+        "fclk_ready_valid_edges": 65281,
+        "gpio_operand_enabled_core_edges": 0,
+        "half_clocks": 262144,
+        "quantum_divider": 256,
+        "quantum_releases": 512,
+        "reference_output_changes_from_initialized_recurrence": 396,
+        "sample_pc": 16,
+        "visits": 1
+      },
+      "257": {
+        "actual_output_changes": 112,
+        "fclk_ready_valid_edges": 32385,
+        "gpio_operand_enabled_core_edges": 128,
+        "half_clocks": 263168,
+        "quantum_divider": 257,
+        "quantum_releases": 512,
+        "reference_output_changes_from_initialized_recurrence": 398,
+        "sample_pc": 16,
+        "visits": 128
+      }
+    },
+    "q256_requested_pc_address_ready_dead": {
+      "12/12/1/0": 1,
+      "12/16/0/1": 2,
+      "16/16/0/1": 507,
+      "8/12/0/1": 1
+    },
+    "q256_pc_prefix": [
+      {
+        "decoded_rs2": 0,
+        "half_clock": 0,
+        "pc": 8
+      },
+      {
+        "decoded_rs2": 0,
+        "half_clock": 483,
+        "pc": 12
+      },
+      {
+        "decoded_rs2": 0,
+        "half_clock": 2531,
+        "pc": 16
+      }
+    ]
+  },
+  {
+    "case": "explicit-0",
+    "variant": "write_only_control",
+    "sha256": "9ba75bb49c62437c58836534d557017eb14e9780e8f768c9201dbedf97e67061",
+    "checks": {
+      "main": [],
+      "pr9": []
+    },
+    "bytes": 32,
+    "source_model": "Unresolved machine behavior",
+    "source_waits": null,
+    "timing": null,
+    "traces": {
+      "255": {
+        "actual_output_changes": 395,
+        "fclk_ready_valid_edges": 62211,
+        "gpio_operand_enabled_core_edges": 512,
+        "half_clocks": 261120,
+        "quantum_divider": 255,
+        "quantum_releases": 512,
+        "reference_output_changes_from_initialized_recurrence": 395,
+        "sample_pc": 16,
+        "visits": 512
+      },
+      "256": {
+        "actual_output_changes": 396,
+        "fclk_ready_valid_edges": 62467,
+        "gpio_operand_enabled_core_edges": 512,
+        "half_clocks": 262144,
+        "quantum_divider": 256,
+        "quantum_releases": 512,
+        "reference_output_changes_from_initialized_recurrence": 396,
+        "sample_pc": 16,
+        "visits": 512
+      },
+      "257": {
+        "actual_output_changes": 398,
+        "fclk_ready_valid_edges": 62723,
+        "gpio_operand_enabled_core_edges": 512,
+        "half_clocks": 263168,
+        "quantum_divider": 257,
+        "quantum_releases": 512,
+        "reference_output_changes_from_initialized_recurrence": 398,
+        "sample_pc": 16,
+        "visits": 512
+      }
+    },
+    "q256_requested_pc_address_ready_dead": {
+      "12/12/1/0": 512,
+      "12/16/0/0": 512,
+      "12/16/1/0": 512,
+      "16/20/0/0": 512,
+      "16/20/1/0": 512,
+      "20/24/0/0": 512,
+      "20/24/1/0": 512,
+      "24/28/0/0": 511,
+      "24/28/1/0": 511,
+      "8/12/0/0": 511,
+      "8/12/0/1": 512,
+      "8/8/0/0": 511,
+      "8/8/1/0": 511
+    },
+    "q256_pc_prefix": [
+      {
+        "decoded_rs2": 0,
+        "half_clock": 0,
+        "pc": 8
+      },
+      {
+        "decoded_rs2": 0,
+        "half_clock": 483,
+        "pc": 12
+      },
+      {
+        "decoded_rs2": 0,
+        "half_clock": 493,
+        "pc": 16
+      },
+      {
+        "decoded_rs2": 1,
+        "half_clock": 501,
+        "pc": 20
+      },
+      {
+        "decoded_rs2": 12,
+        "half_clock": 509,
+        "pc": 24
+      },
+      {
+        "decoded_rs2": 13,
+        "half_clock": 517,
+        "pc": 28
+      },
+      {
+        "decoded_rs2": 13,
+        "half_clock": 521,
+        "pc": 8
+      },
+      {
+        "decoded_rs2": 0,
+        "half_clock": 995,
+        "pc": 12
+      },
+      {
+        "decoded_rs2": 0,
+        "half_clock": 1005,
+        "pc": 16
+      },
+      {
+        "decoded_rs2": 1,
+        "half_clock": 1013,
+        "pc": 20
+      }
+    ]
+  }
+]

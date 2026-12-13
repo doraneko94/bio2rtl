@@ -1,0 +1,48 @@
+
+meter.elf:     file format elf32-littleriscv
+
+
+Disassembly of section .text:
+
+00000000 <_start>:
+   0:	00000193          	li	x3,0
+   4:	00000213          	li	x4,0
+   8:	00000293          	li	x5,0
+
+0000000c <boot_io>:
+   c:	00000a93          	li	x21,0
+  10:	00ff0337          	lui	x6,0xff0
+  14:	00030c13          	mv	x24,x6
+
+00000018 <sample>:
+  18:	00000a13          	li	x20,0
+  1c:	000a8393          	mv	x7,x21
+
+00000020 <update>:
+  20:	0013f313          	andi	x6,x7,1
+  24:	00303433          	snez	x8,x3
+  28:	00134493          	xori	x9,x6,1
+  2c:	00947433          	and	x8,x8,x9
+  30:	40800433          	neg	x8,x8
+  34:	0041c4b3          	xor	x9,x3,x4
+  38:	0084f4b3          	and	x9,x9,x8
+  3c:	00924233          	xor	x4,x4,x9
+  40:	fff1b413          	sltiu	x8,x3,-1
+  44:	008181b3          	add	x3,x3,x8
+  48:	40600333          	neg	x6,x6
+  4c:	0061f1b3          	and	x3,x3,x6
+  50:	0083f413          	andi	x8,x7,8
+  54:	00143413          	seqz	x8,x8
+  58:	40800433          	neg	x8,x8
+  5c:	0081f1b3          	and	x3,x3,x8
+  60:	00827233          	and	x4,x4,x8
+  64:	0013d493          	srli	x9,x7,0x1
+  68:	0034f493          	andi	x9,x9,3
+  6c:	00349493          	slli	x9,x9,0x3
+  70:	009252b3          	srl	x5,x4,x9
+  74:	0ff2f293          	zext.b	x5,x5
+  78:	01029293          	slli	x5,x5,0x10
+
+0000007c <publish>:
+  7c:	00028a93          	mv	x21,x5
+  80:	f8000ce3          	beqz	x0,18 <sample>

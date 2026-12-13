@@ -1,0 +1,212 @@
+{
+  "case": "held-out/2",
+  "cells": [
+    {
+      "boundary_nets": [
+        14,
+        2,
+        29
+      ],
+      "kind": "serial_shift",
+      "member_nets": [
+        31,
+        33,
+        36,
+        38,
+        39,
+        47
+      ],
+      "parameters": {
+        "bindings": {
+          "enable0": 29,
+          "pins": 2,
+          "q": 14
+        },
+        "cell": "serial_shift",
+        "direction": "left",
+        "equation": [
+          "select",
+          "enable0",
+          [
+            "and",
+            [
+              "or",
+              [
+                "shl",
+                "q",
+                1
+              ],
+              [
+                "and",
+                [
+                  "shr",
+                  "pins",
+                  1
+                ],
+                1
+              ]
+            ],
+            255
+          ],
+          "q"
+        ],
+        "initial": 0,
+        "proof": "All shifted bit functions equal the corresponding previous-state bits and the inserted bit equals a sampled GPIO.",
+        "sampled_edge": null,
+        "selected": true,
+        "serial_gpio": 1,
+        "state_word": 12,
+        "word": 12,
+        "write_when": [
+          [
+            29,
+            true
+          ]
+        ]
+      },
+      "root": 47,
+      "width_bits": 8
+    },
+    {
+      "boundary_nets": [
+        40,
+        34
+      ],
+      "kind": "eq",
+      "member_nets": [
+        41,
+        42
+      ],
+      "parameters": {
+        "bindings": {
+          "bias": 40,
+          "x": 34
+        },
+        "cell": "masked_compare_equal",
+        "equation": [
+          "eq",
+          "x",
+          [
+            "sub",
+            0,
+            "bias"
+          ]
+        ],
+        "proof": "ROBDD equality on every retained root bit under the word-transfer invariant; fixed output bits are explicit at the root.",
+        "selected": true,
+        "state_word": null,
+        "truth_ports_lsb_first": [],
+        "truth_table": null
+      },
+      "root": 42,
+      "width_bits": 1
+    },
+    {
+      "boundary_nets": [
+        29,
+        13,
+        45
+      ],
+      "kind": "enabled_register",
+      "member_nets": [
+        46
+      ],
+      "parameters": {
+        "bindings": {
+          "load": 29,
+          "q": 13,
+          "x": 45
+        },
+        "cell": "enabled_hold",
+        "equation": [
+          "select",
+          "load",
+          "x",
+          "q"
+        ],
+        "proof": "ROBDD equality on every retained root bit under the word-transfer invariant; fixed output bits are explicit at the root.",
+        "selected": true,
+        "state_word": 11,
+        "truth_ports_lsb_first": [],
+        "truth_table": null
+      },
+      "root": 46,
+      "width_bits": 32
+    },
+    {
+      "boundary_nets": [
+        16,
+        23
+      ],
+      "kind": "logic_table",
+      "member_nets": [
+        21,
+        22,
+        24,
+        28,
+        29
+      ],
+      "parameters": {
+        "bindings": {
+          "i0": 16,
+          "i1": 23
+        },
+        "cell": "truth_table",
+        "equation": [
+          "select",
+          "i1",
+          [
+            "select",
+            "i0",
+            0,
+            1
+          ],
+          0
+        ],
+        "proof": "Enumerated every independent Boolean pin combination through the original cut, including output masks.",
+        "selected": true,
+        "truth_ports_lsb_first": [
+          "i0",
+          "i1"
+        ],
+        "truth_table": 4
+      },
+      "root": 29,
+      "width_bits": 1
+    }
+  ],
+  "placements": [],
+  "results": {
+    "after_numbered": 0,
+    "baseline_profile": {
+      "peak_rss_kib": 29072,
+      "wall_seconds": 0.022
+    },
+    "before_numbered": 0,
+    "boot_fixture_fail": true,
+    "cell_candidates": 16,
+    "completed_proof_stages": null,
+    "executable_connections": 54,
+    "executable_nodes": 36,
+    "initialized_graph_check": "NO_SAMPLED_MITER",
+    "legacy_allocation_search_visits": 1,
+    "logic_nodes": 49,
+    "machine_sha256": "eabdf43ab2c97d80b1908f1b066aa4f767e5e4dc48baa0cb447de93939f3bb02",
+    "profile": {
+      "peak_rss_kib": 29072,
+      "wall_seconds": 0.0261
+    },
+    "selected_cells": {
+      "enabled_hold": 1,
+      "masked_compare_equal": 1,
+      "serial_shift": 1,
+      "truth_table": 1
+    },
+    "source_model": "Retired GPIO-read transfer",
+    "timeout_stage": null
+  },
+  "source_residual": [
+    "UNSUPPORTED: implicit Quantum wait in sampled recurrence at 0x70"
+  ],
+  "source_scope": "Retired GPIO-read transfer"
+}

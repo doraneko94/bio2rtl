@@ -211,6 +211,23 @@ pub(crate) fn validate_event_timing(
 ) -> Result<(), String> {
     check_effects(i, &site(i), reset_event_mask_preserved)
 }
+pub(crate) fn writes_pad(i: &Instruction) -> bool {
+    pad_update(i).is_some()
+}
+pub(crate) fn pad_update(i: &Instruction) -> Option<&'static str> {
+    site(i)
+        .effects
+        .into_iter()
+        .find(|s| matches!(*s, "gpio_data_write" | "gpio_direction_write"))
+}
+/// A phantom read of x20 stalls retirement but does not replace the
+/// instruction's architectural operation. All other effects still apply.
+pub(crate) fn sampled_implicit_wait(i: &Instruction, unchanged_mask: bool) -> Result<bool, String> {
+    let mut decoded = site(i);
+    let waits = decoded.effects.remove("phantom_quantum_wait");
+    check_effects(i, &decoded, unchanged_mask)?;
+    Ok(waits)
+}
 fn check_effects(
     i: &Instruction,
     site: &Site,

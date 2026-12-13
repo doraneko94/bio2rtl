@@ -1,0 +1,2142 @@
+{
+  "schema": "bio2spec-platform-regression-v1",
+  "source_commit": "b144c5a9e833a6a12e2861f300f861488b043764",
+  "baseline_commit": "51dd8438672521a9ab840f61c9eafb063eddc4d4",
+  "comparison": "initialized sampled behavior; logic, routing models, official finite reference, SDK build and physical tests recorded separately",
+  "rust_before": {
+    "passed": 127,
+    "failed": 0,
+    "ignored": 0
+  },
+  "rust_after": {
+    "passed": 129,
+    "failed": 0,
+    "ignored": 0
+  },
+  "format": "PASS",
+  "clippy_all_features_all_targets": "PASS",
+  "variants": [
+    "aligned_different_pwm",
+    "aligned_pwm",
+    "alternate",
+    "different_pwm",
+    "four",
+    "independent_phases",
+    "mixed",
+    "nine_workers",
+    "packed",
+    "parallel",
+    "phantom",
+    "rising",
+    "shared_pwm",
+    "shifter",
+    "three",
+    "timer_and_pwm",
+    "trigger_pulse",
+    "unclassified",
+    "window",
+    "window_falling",
+    "word32",
+    "word64"
+  ],
+  "event_inputs": [
+    "bus-20",
+    "bus-21",
+    "bus-41",
+    "bus-42",
+    "bus-43",
+    "clock_divider_by4",
+    "clock_divider_by4_75pct",
+    "falling",
+    "serial_pattern_1101",
+    "set_after_3_rises"
+  ],
+  "additional_input": "meter",
+  "host_observations": {
+    "host": {
+      "machine": "fdac179fbb58a9a3530439fa219858b0b04fe749c2c2956ea4807e1e8296b56b",
+      "host": {
+        "bio_clock_hz": 1000000,
+        "equivalence": "timing-equivalent",
+        "gpio_sync_bypass_mask": 0,
+        "input_windows": {},
+        "output_max_delay_ps": null,
+        "quantum_divider_raw": 16777216,
+        "quantum_sampled": true,
+        "source": "associated bio2rtl project",
+        "tolerance_ps": null
+      },
+      "status": "CONDITIONAL MATCH",
+      "timing": {
+        "clk_sys_hz": 120000000,
+        "clock_scope": "Discrete integer settings. For an integer Quantum period Q cycles, compatible BIO rates are Q times those sample rates. Absolute input phase requires alignment.",
+        "digital_publication_delta_from_simultaneous_BIO_sample_ps": {
+          "denominator": 120000000,
+          "numerator": 1000000000000
+        },
+        "external_pad_delay_ps": null,
+        "host_period_specified": true,
+        "input_detection_plus_update": "The edge test reads the synchronized pin. Counting takes one further decrement after the publish instruction on a qualifying edge. Other sample intervals wait at WAIT GPIO.",
+        "input_test_to_count_update_sys_ticks": 2,
+        "input_test_to_next_input_test": "DIV * (TOP + 1) system ticks",
+        "integer_div_range": [
+          1,
+          255
+        ],
+        "logical_sample_to_publication_ps": {
+          "denominator": 120000000,
+          "numerator": 1000000000000
+        },
+        "max_same_polarity_input_hz": "sample_rate_hz / 2",
+        "nearest_inexact_setting": null,
+        "output_skew_instruction_cycles": 0,
+        "output_skew_scope": "Workers observing the same synchronized strobe cycle. Independent input synchronization and pad routing can introduce skew between blocks.",
+        "period_counts_range": [
+          32,
+          65536
+        ],
+        "phase_independent_minimum_high_and_low": "strictly longer than one sample period plus input aperture and uncertainty",
+        "physical_time_equivalence": "NOT_TESTED",
+        "rate_max_hz": {
+          "denominator": 32,
+          "numerator": 120000000
+        },
+        "rate_min_hz": {
+          "denominator": 16711680,
+          "numerator": 120000000
+        },
+        "sample_rate_hz": "clk_sys / (DIV * (TOP + 1))",
+        "settings": {
+          "CC_A": 15360,
+          "CTR_before_enable": 15360,
+          "DIV": 1,
+          "TOP": 30719,
+          "period_error_ps": 0
+        },
+        "sm_clkdiv": 1,
+        "specified_tolerance_ps": null,
+        "strobe_recognition_to_input_test_sys_ticks": 1,
+        "strobe_recognition_to_publication_sys_ticks": 2,
+        "synchronizer": "PWM pad and event pad pass through PIO input synchronizers. The WAIT observation is not the external strobe edge.",
+        "uniform_period_match": "EXACT"
+      }
+    },
+    "hosts/exact": {
+      "machine": "fdac179fbb58a9a3530439fa219858b0b04fe749c2c2956ea4807e1e8296b56b",
+      "host": {
+        "bio_clock_hz": 1000000,
+        "equivalence": "timing-equivalent",
+        "gpio_sync_bypass_mask": 0,
+        "input_windows": {},
+        "output_max_delay_ps": null,
+        "quantum_divider_raw": 16777216,
+        "quantum_sampled": true,
+        "source": "associated bio2rtl project",
+        "tolerance_ps": 0
+      },
+      "status": "PARTIAL MATCH",
+      "timing": {
+        "clk_sys_hz": 120000000,
+        "clock_scope": "Discrete integer settings. For an integer Quantum period Q cycles, compatible BIO rates are Q times those sample rates. Absolute input phase requires alignment.",
+        "digital_publication_delta_from_simultaneous_BIO_sample_ps": {
+          "denominator": 120000000,
+          "numerator": 1000000000000
+        },
+        "external_pad_delay_ps": null,
+        "host_period_specified": true,
+        "input_detection_plus_update": "The edge test reads the synchronized pin. Counting takes one further decrement after the publish instruction on a qualifying edge. Other sample intervals wait at WAIT GPIO.",
+        "input_test_to_count_update_sys_ticks": 2,
+        "input_test_to_next_input_test": "DIV * (TOP + 1) system ticks",
+        "integer_div_range": [
+          1,
+          255
+        ],
+        "logical_sample_to_publication_ps": {
+          "denominator": 120000000,
+          "numerator": 1000000000000
+        },
+        "max_same_polarity_input_hz": "sample_rate_hz / 2",
+        "nearest_inexact_setting": null,
+        "output_skew_instruction_cycles": 0,
+        "output_skew_scope": "Workers observing the same synchronized strobe cycle. Independent input synchronization and pad routing can introduce skew between blocks.",
+        "period_counts_range": [
+          32,
+          65536
+        ],
+        "phase_independent_minimum_high_and_low": "strictly longer than one sample period plus input aperture and uncertainty",
+        "physical_time_equivalence": "NOT_TESTED",
+        "rate_max_hz": {
+          "denominator": 32,
+          "numerator": 120000000
+        },
+        "rate_min_hz": {
+          "denominator": 16711680,
+          "numerator": 120000000
+        },
+        "sample_rate_hz": "clk_sys / (DIV * (TOP + 1))",
+        "settings": {
+          "CC_A": 15360,
+          "CTR_before_enable": 15360,
+          "DIV": 1,
+          "TOP": 30719,
+          "period_error_ps": 0
+        },
+        "sm_clkdiv": 1,
+        "specified_tolerance_ps": 0,
+        "strobe_recognition_to_input_test_sys_ticks": 1,
+        "strobe_recognition_to_publication_sys_ticks": 2,
+        "synchronizer": "PWM pad and event pad pass through PIO input synchronizers. The WAIT observation is not the external strobe edge.",
+        "uniform_period_match": "EXACT"
+      }
+    },
+    "hosts/double-clock": {
+      "machine": "fdac179fbb58a9a3530439fa219858b0b04fe749c2c2956ea4807e1e8296b56b",
+      "host": {
+        "bio_clock_hz": 2000000,
+        "equivalence": "timing-equivalent",
+        "gpio_sync_bypass_mask": 0,
+        "input_windows": {},
+        "output_max_delay_ps": null,
+        "quantum_divider_raw": 16777216,
+        "quantum_sampled": true,
+        "source": "associated bio2rtl project",
+        "tolerance_ps": 0
+      },
+      "status": "PARTIAL MATCH",
+      "timing": {
+        "clk_sys_hz": 120000000,
+        "clock_scope": "Discrete integer settings. For an integer Quantum period Q cycles, compatible BIO rates are Q times those sample rates. Absolute input phase requires alignment.",
+        "digital_publication_delta_from_simultaneous_BIO_sample_ps": {
+          "denominator": 120000000,
+          "numerator": 1000000000000
+        },
+        "external_pad_delay_ps": null,
+        "host_period_specified": true,
+        "input_detection_plus_update": "The edge test reads the synchronized pin. Counting takes one further decrement after the publish instruction on a qualifying edge. Other sample intervals wait at WAIT GPIO.",
+        "input_test_to_count_update_sys_ticks": 2,
+        "input_test_to_next_input_test": "DIV * (TOP + 1) system ticks",
+        "integer_div_range": [
+          1,
+          255
+        ],
+        "logical_sample_to_publication_ps": {
+          "denominator": 120000000,
+          "numerator": 1000000000000
+        },
+        "max_same_polarity_input_hz": "sample_rate_hz / 2",
+        "nearest_inexact_setting": null,
+        "output_skew_instruction_cycles": 0,
+        "output_skew_scope": "Workers observing the same synchronized strobe cycle. Independent input synchronization and pad routing can introduce skew between blocks.",
+        "period_counts_range": [
+          32,
+          65536
+        ],
+        "phase_independent_minimum_high_and_low": "strictly longer than one sample period plus input aperture and uncertainty",
+        "physical_time_equivalence": "NOT_TESTED",
+        "rate_max_hz": {
+          "denominator": 32,
+          "numerator": 120000000
+        },
+        "rate_min_hz": {
+          "denominator": 16711680,
+          "numerator": 120000000
+        },
+        "sample_rate_hz": "clk_sys / (DIV * (TOP + 1))",
+        "settings": {
+          "CC_A": 7680,
+          "CTR_before_enable": 7680,
+          "DIV": 1,
+          "TOP": 15359,
+          "period_error_ps": 0
+        },
+        "sm_clkdiv": 1,
+        "specified_tolerance_ps": 0,
+        "strobe_recognition_to_input_test_sys_ticks": 1,
+        "strobe_recognition_to_publication_sys_ticks": 2,
+        "synchronizer": "PWM pad and event pad pass through PIO input synchronizers. The WAIT observation is not the external strobe edge.",
+        "uniform_period_match": "EXACT"
+      }
+    },
+    "hosts/fast": {
+      "machine": "fdac179fbb58a9a3530439fa219858b0b04fe749c2c2956ea4807e1e8296b56b",
+      "host": {
+        "bio_clock_hz": 350000000,
+        "equivalence": "timing-equivalent",
+        "gpio_sync_bypass_mask": 0,
+        "input_windows": {},
+        "output_max_delay_ps": null,
+        "quantum_divider_raw": 4194304,
+        "quantum_sampled": true,
+        "source": "associated bio2rtl project",
+        "tolerance_ps": 0
+      },
+      "status": "NO MATCH",
+      "timing": {
+        "clk_sys_hz": 120000000,
+        "clock_scope": "Discrete integer settings. For an integer Quantum period Q cycles, compatible BIO rates are Q times those sample rates. Absolute input phase requires alignment.",
+        "digital_publication_delta_from_simultaneous_BIO_sample_ps": {
+          "denominator": 120000000,
+          "numerator": 1000000000000
+        },
+        "external_pad_delay_ps": null,
+        "host_period_specified": true,
+        "input_detection_plus_update": "The edge test reads the synchronized pin. Counting takes one further decrement after the publish instruction on a qualifying edge. Other sample intervals wait at WAIT GPIO.",
+        "input_test_to_count_update_sys_ticks": 2,
+        "input_test_to_next_input_test": "DIV * (TOP + 1) system ticks",
+        "integer_div_range": [
+          1,
+          255
+        ],
+        "logical_sample_to_publication_ps": {
+          "denominator": 120000000,
+          "numerator": 1000000000000
+        },
+        "max_same_polarity_input_hz": "sample_rate_hz / 2",
+        "nearest_inexact_setting": {
+          "CC_A": 16,
+          "DIV": 1,
+          "TOP": 31,
+          "absolute_period_error_seconds": {
+            "denominator": "42000000000000000",
+            "numerator": "3520000000"
+          },
+          "sample_rate_hz": {
+            "denominator": 32,
+            "numerator": 120000000
+          }
+        },
+        "output_skew_instruction_cycles": 0,
+        "output_skew_scope": "Workers observing the same synchronized strobe cycle. Independent input synchronization and pad routing can introduce skew between blocks.",
+        "period_counts_range": [
+          32,
+          65536
+        ],
+        "phase_independent_minimum_high_and_low": "strictly longer than one sample period plus input aperture and uncertainty",
+        "physical_time_equivalence": "NOT_TESTED",
+        "rate_max_hz": {
+          "denominator": 32,
+          "numerator": 120000000
+        },
+        "rate_min_hz": {
+          "denominator": 16711680,
+          "numerator": 120000000
+        },
+        "sample_rate_hz": "clk_sys / (DIV * (TOP + 1))",
+        "settings": null,
+        "sm_clkdiv": 1,
+        "specified_tolerance_ps": 0,
+        "strobe_recognition_to_input_test_sys_ticks": 1,
+        "strobe_recognition_to_publication_sys_ticks": 2,
+        "synchronizer": "PWM pad and event pad pass through PIO input synchronizers. The WAIT observation is not the external strobe edge.",
+        "uniform_period_match": "UNAVAILABLE"
+      }
+    }
+  },
+  "official_reference": {
+    "counter_wraps": [
+      13,
+      6
+    ],
+    "fclk_hz": 1000000,
+    "half_clocks": 262144,
+    "method": "finite simulation of official BIO RTL",
+    "observed_enable_mask": 130816,
+    "period_fclk": 256,
+    "quantum_ticks": 512,
+    "simultaneous_falls": 43,
+    "status": "PASS"
+  },
+  "bio_sim_commit": "7e9c9615e1c900c7ddae1c4645a87078b217abc3",
+  "implemented_architectures": {
+    "aligned_different_pwm": {
+      "machine": "4fed0249ec0cbcbf2dcf28f9f70b792060bfe7327a11b5ce0b4e0c577f4959a1",
+      "functions": [
+        [
+          "F1",
+          "pwm",
+          4,
+          "quantum"
+        ],
+        [
+          "F2",
+          "pwm",
+          4,
+          "quantum"
+        ]
+      ],
+      "unresolved": [],
+      "fixed_search": {
+        "nodes": 3,
+        "truncated": false
+      },
+      "proposals": [
+        [
+          "",
+          "UNSUPPORTED"
+        ],
+        [
+          "ATtiny402",
+          "PARTIAL MATCH"
+        ],
+        [
+          "AVR32DA28",
+          "PARTIAL MATCH"
+        ],
+        [
+          "RP2040",
+          "CONDITIONAL MATCH"
+        ],
+        [
+          "RP2350A",
+          "CONDITIONAL MATCH"
+        ],
+        [
+          "STM32G031K8",
+          "PARTIAL MATCH"
+        ],
+        [
+          "Separate hardware timer counters",
+          "PARTIAL MATCH"
+        ]
+      ]
+    },
+    "aligned_pwm": {
+      "machine": "5b04f3b6b6ff04a040f415e74ecb37db877ecf83d67854710ef9ca1f6642a752",
+      "functions": [
+        [
+          "F1",
+          "pwm",
+          4,
+          "quantum"
+        ],
+        [
+          "F2",
+          "pwm",
+          4,
+          "quantum"
+        ]
+      ],
+      "unresolved": [],
+      "fixed_search": {
+        "nodes": 3,
+        "truncated": false
+      },
+      "proposals": [
+        [
+          "",
+          "UNSUPPORTED"
+        ],
+        [
+          "ATtiny402",
+          "PARTIAL MATCH"
+        ],
+        [
+          "AVR32DA28",
+          "CONDITIONAL MATCH"
+        ],
+        [
+          "RP2040",
+          "CONDITIONAL MATCH"
+        ],
+        [
+          "RP2350A",
+          "CONDITIONAL MATCH"
+        ],
+        [
+          "STM32G031K8",
+          "CONDITIONAL MATCH"
+        ]
+      ]
+    },
+    "alternate": {
+      "machine": "2726d0de0c2e30377ef0a6b78ef58ade7679ef703e561d3a68fbe00614e33a44",
+      "functions": [
+        [
+          "F1",
+          "periodic",
+          1,
+          "quantum"
+        ],
+        [
+          "F2",
+          "counter",
+          4,
+          "falling"
+        ],
+        [
+          "F3",
+          "counter",
+          4,
+          "falling"
+        ]
+      ],
+      "unresolved": [],
+      "fixed_search": {
+        "nodes": 22,
+        "truncated": false
+      },
+      "proposals": [
+        [
+          "ATtiny402",
+          "PARTIAL MATCH"
+        ],
+        [
+          "AVR32DA28",
+          "PARTIAL MATCH"
+        ],
+        [
+          "LTC6900, SN74HC161, SN74HC393, SN74LVC1G74",
+          "PARTIAL MATCH"
+        ],
+        [
+          "LTC6900, SN74HC161, SN74LV161A, SN74LVC1G74",
+          "PARTIAL MATCH"
+        ],
+        [
+          "LTC6900, SN74HC161, SN74LV393A, SN74LVC1G74",
+          "PARTIAL MATCH"
+        ],
+        [
+          "LTC6900, SN74HC161, SN74LVC1G74",
+          "PARTIAL MATCH"
+        ],
+        [
+          "LTC6900, SN74HC393, SN74LV161A, SN74LVC1G74",
+          "PARTIAL MATCH"
+        ],
+        [
+          "LTC6900, SN74HC393, SN74LV393A, SN74LVC1G74",
+          "PARTIAL MATCH"
+        ],
+        [
+          "LTC6900, SN74HC393, SN74LVC1G74",
+          "PARTIAL MATCH"
+        ],
+        [
+          "LTC6900, SN74LV161A, SN74LV393A, SN74LVC1G74",
+          "CONDITIONAL MATCH"
+        ],
+        [
+          "LTC6900, SN74LV161A, SN74LVC1G74",
+          "CONDITIONAL MATCH"
+        ],
+        [
+          "LTC6900, SN74LV393A, SN74LVC1G74",
+          "CONDITIONAL MATCH"
+        ],
+        [
+          "PWM sample strobe and full-speed PIO",
+          "CONDITIONAL MATCH"
+        ],
+        [
+          "PWM strobe, PIO and external logic",
+          "CONDITIONAL MATCH"
+        ],
+        [
+          "RP2040",
+          "CONDITIONAL MATCH"
+        ],
+        [
+          "RP2350A",
+          "CONDITIONAL MATCH"
+        ],
+        [
+          "STM32G031K8",
+          "PARTIAL MATCH"
+        ],
+        [
+          "shared-clock register packages",
+          "CONDITIONAL MATCH"
+        ],
+        [
+          "shared-clock register packages",
+          "PARTIAL MATCH"
+        ]
+      ]
+    },
+    "different_pwm": {
+      "machine": "e4600d7fd3e187dedf005a328d24b2d325b91db89e71bc795ddd250161d6cd35",
+      "functions": [
+        [
+          "F1",
+          "pwm",
+          4,
+          "quantum"
+        ],
+        [
+          "F2",
+          "pwm",
+          4,
+          "quantum"
+        ]
+      ],
+      "unresolved": [],
+      "fixed_search": {
+        "nodes": 3,
+        "truncated": false
+      },
+      "proposals": [
+        [
+          "",
+          "UNSUPPORTED"
+        ],
+        [
+          "ATtiny402",
+          "PARTIAL MATCH"
+        ],
+        [
+          "AVR32DA28",
+          "PARTIAL MATCH"
+        ],
+        [
+          "RP2040",
+          "CONDITIONAL MATCH"
+        ],
+        [
+          "RP2350A",
+          "CONDITIONAL MATCH"
+        ],
+        [
+          "STM32G031K8",
+          "PARTIAL MATCH"
+        ],
+        [
+          "Separate hardware timer counters",
+          "PARTIAL MATCH"
+        ]
+      ]
+    },
+    "four": {
+      "machine": "0c5381aaa7626ac5978fc3bf66bb14551277f1b3f6e57e2014b1db644fbbabb8",
+      "functions": [
+        [
+          "F1",
+          "periodic",
+          1,
+          "quantum"
+        ],
+        [
+          "F2",
+          "counter",
+          4,
+          "falling"
+        ],
+        [
+          "F3",
+          "counter",
+          4,
+          "falling"
+        ],
+        [
+          "F4",
+          "counter",
+          4,
+          "falling"
+        ],
+        [
+          "F5",
+          "counter",
+          4,
+          "falling"
+        ]
+      ],
+      "unresolved": [],
+      "fixed_search": {
+        "nodes": 256,
+        "truncated": true
+      },
+      "proposals": [
+        [
+          "ATtiny402",
+          "PARTIAL MATCH"
+        ],
+        [
+          "AVR32DA28",
+          "PARTIAL MATCH"
+        ],
+        [
+          "LTC6900, SN74HC161, SN74HC393, SN74LV161A, SN74LV393A, SN74LVC1G74",
+          "PARTIAL MATCH"
+        ],
+        [
+          "LTC6900, SN74HC161, SN74HC393, SN74LV161A, SN74LVC1G74",
+          "PARTIAL MATCH"
+        ],
+        [
+          "LTC6900, SN74HC161, SN74HC393, SN74LV393A, SN74LVC1G74",
+          "PARTIAL MATCH"
+        ],
+        [
+          "LTC6900, SN74HC161, SN74HC393, SN74LVC1G74",
+          "PARTIAL MATCH"
+        ],
+        [
+          "LTC6900, SN74HC161, SN74LV161A, SN74LV393A, SN74LVC1G74",
+          "PARTIAL MATCH"
+        ],
+        [
+          "LTC6900, SN74HC161, SN74LV161A, SN74LVC1G74",
+          "PARTIAL MATCH"
+        ],
+        [
+          "LTC6900, SN74HC161, SN74LV393A, SN74LVC1G74",
+          "PARTIAL MATCH"
+        ],
+        [
+          "LTC6900, SN74HC161, SN74LVC1G74",
+          "PARTIAL MATCH"
+        ],
+        [
+          "LTC6900, SN74HC393, SN74LV161A, SN74LV393A, SN74LVC1G74",
+          "PARTIAL MATCH"
+        ],
+        [
+          "LTC6900, SN74HC393, SN74LV161A, SN74LVC1G74",
+          "PARTIAL MATCH"
+        ],
+        [
+          "LTC6900, SN74HC393, SN74LV393A, SN74LVC1G74",
+          "PARTIAL MATCH"
+        ],
+        [
+          "LTC6900, SN74HC393, SN74LVC1G74",
+          "PARTIAL MATCH"
+        ],
+        [
+          "LTC6900, SN74LV161A, SN74LV393A, SN74LVC1G74",
+          "CONDITIONAL MATCH"
+        ],
+        [
+          "LTC6900, SN74LV393A, SN74LVC1G74",
+          "CONDITIONAL MATCH"
+        ],
+        [
+          "PWM sample strobe and full-speed PIO",
+          "CONDITIONAL MATCH"
+        ],
+        [
+          "PWM strobe, PIO and external logic",
+          "CONDITIONAL MATCH"
+        ],
+        [
+          "RP2040",
+          "PARTIAL MATCH"
+        ],
+        [
+          "RP2350A",
+          "PARTIAL MATCH"
+        ],
+        [
+          "STM32G031K8",
+          "PARTIAL MATCH"
+        ],
+        [
+          "shared-clock register packages",
+          "CONDITIONAL MATCH"
+        ],
+        [
+          "shared-clock register packages",
+          "PARTIAL MATCH"
+        ]
+      ]
+    },
+    "independent_phases": {
+      "machine": "033fdaea92da06d57c7f5be0933923aa1f372bf46a480d0ba565f241ca73a9c2",
+      "functions": [
+        [
+          "F1",
+          "pwm",
+          4,
+          "quantum"
+        ],
+        [
+          "F2",
+          "pwm",
+          3,
+          "quantum"
+        ]
+      ],
+      "unresolved": [],
+      "fixed_search": {
+        "nodes": 3,
+        "truncated": false
+      },
+      "proposals": [
+        [
+          "",
+          "UNSUPPORTED"
+        ],
+        [
+          "ATtiny402",
+          "PARTIAL MATCH"
+        ],
+        [
+          "AVR32DA28",
+          "PARTIAL MATCH"
+        ],
+        [
+          "RP2040",
+          "CONDITIONAL MATCH"
+        ],
+        [
+          "RP2350A",
+          "CONDITIONAL MATCH"
+        ],
+        [
+          "STM32G031K8",
+          "PARTIAL MATCH"
+        ],
+        [
+          "Separate hardware timer counters",
+          "PARTIAL MATCH"
+        ]
+      ]
+    },
+    "mixed": {
+      "machine": "9db4dcf069e27b568197f154fbd8e97b765e756ca6e6d4f878a3fb17b45369f2",
+      "functions": [
+        [
+          "F1",
+          "periodic",
+          1,
+          "quantum"
+        ],
+        [
+          "F2",
+          "counter",
+          4,
+          "falling"
+        ],
+        [
+          "F3",
+          "counter",
+          4,
+          "rising"
+        ]
+      ],
+      "unresolved": [],
+      "fixed_search": {
+        "nodes": 22,
+        "truncated": false
+      },
+      "proposals": [
+        [
+          "ATtiny402",
+          "PARTIAL MATCH"
+        ],
+        [
+          "AVR32DA28",
+          "PARTIAL MATCH"
+        ],
+        [
+          "LTC6900, SN74HC161, SN74HC393, SN74LVC1G74",
+          "PARTIAL MATCH"
+        ],
+        [
+          "LTC6900, SN74HC161, SN74LV161A, SN74LVC1G74",
+          "PARTIAL MATCH"
+        ],
+        [
+          "LTC6900, SN74HC161, SN74LV393A, SN74LVC1G74",
+          "PARTIAL MATCH"
+        ],
+        [
+          "LTC6900, SN74HC161, SN74LVC1G74",
+          "PARTIAL MATCH"
+        ],
+        [
+          "LTC6900, SN74HC393, SN74LV161A, SN74LVC1G74",
+          "PARTIAL MATCH"
+        ],
+        [
+          "LTC6900, SN74HC393, SN74LV393A, SN74LVC1G74",
+          "PARTIAL MATCH"
+        ],
+        [
+          "LTC6900, SN74HC393, SN74LVC1G74",
+          "PARTIAL MATCH"
+        ],
+        [
+          "LTC6900, SN74LV161A, SN74LV393A, SN74LVC1G74",
+          "CONDITIONAL MATCH"
+        ],
+        [
+          "LTC6900, SN74LV161A, SN74LVC1G74",
+          "CONDITIONAL MATCH"
+        ],
+        [
+          "LTC6900, SN74LV393A, SN74LVC1G74",
+          "CONDITIONAL MATCH"
+        ],
+        [
+          "PWM sample strobe and full-speed PIO",
+          "CONDITIONAL MATCH"
+        ],
+        [
+          "PWM strobe, PIO and external logic",
+          "CONDITIONAL MATCH"
+        ],
+        [
+          "RP2040",
+          "CONDITIONAL MATCH"
+        ],
+        [
+          "RP2350A",
+          "CONDITIONAL MATCH"
+        ],
+        [
+          "STM32G031K8",
+          "PARTIAL MATCH"
+        ],
+        [
+          "shared-clock register packages",
+          "CONDITIONAL MATCH"
+        ],
+        [
+          "shared-clock register packages",
+          "PARTIAL MATCH"
+        ]
+      ]
+    },
+    "nine_workers": {
+      "machine": "7fb54086bbd478f6b10bfa218784af10d7e0a983780c5b4cbb218095439987b1",
+      "functions": [
+        [
+          "F1",
+          "periodic",
+          1,
+          "quantum"
+        ],
+        [
+          "F2",
+          "counter",
+          1,
+          "falling"
+        ],
+        [
+          "F3",
+          "counter",
+          1,
+          "falling"
+        ],
+        [
+          "F4",
+          "counter",
+          1,
+          "falling"
+        ],
+        [
+          "F5",
+          "counter",
+          1,
+          "falling"
+        ],
+        [
+          "F6",
+          "counter",
+          1,
+          "falling"
+        ],
+        [
+          "F7",
+          "counter",
+          1,
+          "falling"
+        ],
+        [
+          "F8",
+          "counter",
+          1,
+          "falling"
+        ],
+        [
+          "F9",
+          "counter",
+          1,
+          "falling"
+        ]
+      ],
+      "unresolved": [],
+      "fixed_search": {
+        "nodes": 256,
+        "truncated": true
+      },
+      "proposals": [
+        [
+          "ATtiny402",
+          "PARTIAL MATCH"
+        ],
+        [
+          "AVR32DA28",
+          "PARTIAL MATCH"
+        ],
+        [
+          "LTC6900, SN74HC161, SN74HC393, SN74LV161A, SN74LV393A, SN74LVC1G74",
+          "PARTIAL MATCH"
+        ],
+        [
+          "LTC6900, SN74HC161, SN74HC393, SN74LV161A, SN74LVC1G74",
+          "PARTIAL MATCH"
+        ],
+        [
+          "LTC6900, SN74HC161, SN74HC393, SN74LV393A, SN74LVC1G74",
+          "PARTIAL MATCH"
+        ],
+        [
+          "LTC6900, SN74HC161, SN74HC393, SN74LVC1G74",
+          "PARTIAL MATCH"
+        ],
+        [
+          "LTC6900, SN74HC393, SN74LV161A, SN74LV393A, SN74LVC1G74",
+          "PARTIAL MATCH"
+        ],
+        [
+          "LTC6900, SN74HC393, SN74LV161A, SN74LVC1G74",
+          "PARTIAL MATCH"
+        ],
+        [
+          "LTC6900, SN74HC393, SN74LV393A, SN74LVC1G74",
+          "PARTIAL MATCH"
+        ],
+        [
+          "LTC6900, SN74HC393, SN74LVC1G74",
+          "PARTIAL MATCH"
+        ],
+        [
+          "PWM sample strobe and full-speed PIO",
+          "CONDITIONAL MATCH"
+        ],
+        [
+          "PWM sample strobe and full-speed PIO",
+          "PARTIAL MATCH"
+        ],
+        [
+          "PWM strobe, PIO and external logic",
+          "CONDITIONAL MATCH"
+        ],
+        [
+          "RP2040",
+          "PARTIAL MATCH"
+        ],
+        [
+          "RP2350A",
+          "PARTIAL MATCH"
+        ],
+        [
+          "STM32G031K8",
+          "PARTIAL MATCH"
+        ],
+        [
+          "shared-clock register packages",
+          "PARTIAL MATCH"
+        ]
+      ]
+    },
+    "packed": {
+      "machine": "4719f15951319a0df96f3ebdad8fa58bc336240112ac2ca704a555568b1eb4bf",
+      "functions": [
+        [
+          "F1",
+          "periodic",
+          1,
+          "quantum"
+        ],
+        [
+          "F2",
+          "counter",
+          4,
+          "falling"
+        ],
+        [
+          "F3",
+          "counter",
+          4,
+          "falling"
+        ]
+      ],
+      "unresolved": [],
+      "fixed_search": {
+        "nodes": 22,
+        "truncated": false
+      },
+      "proposals": [
+        [
+          "ATtiny402",
+          "PARTIAL MATCH"
+        ],
+        [
+          "AVR32DA28",
+          "PARTIAL MATCH"
+        ],
+        [
+          "LTC6900, SN74HC161, SN74HC393, SN74LVC1G74",
+          "PARTIAL MATCH"
+        ],
+        [
+          "LTC6900, SN74HC161, SN74LV161A, SN74LVC1G74",
+          "PARTIAL MATCH"
+        ],
+        [
+          "LTC6900, SN74HC161, SN74LV393A, SN74LVC1G74",
+          "PARTIAL MATCH"
+        ],
+        [
+          "LTC6900, SN74HC161, SN74LVC1G74",
+          "PARTIAL MATCH"
+        ],
+        [
+          "LTC6900, SN74HC393, SN74LV161A, SN74LVC1G74",
+          "PARTIAL MATCH"
+        ],
+        [
+          "LTC6900, SN74HC393, SN74LV393A, SN74LVC1G74",
+          "PARTIAL MATCH"
+        ],
+        [
+          "LTC6900, SN74HC393, SN74LVC1G74",
+          "PARTIAL MATCH"
+        ],
+        [
+          "LTC6900, SN74LV161A, SN74LV393A, SN74LVC1G74",
+          "CONDITIONAL MATCH"
+        ],
+        [
+          "LTC6900, SN74LV161A, SN74LVC1G74",
+          "CONDITIONAL MATCH"
+        ],
+        [
+          "LTC6900, SN74LV393A, SN74LVC1G74",
+          "CONDITIONAL MATCH"
+        ],
+        [
+          "PWM sample strobe and full-speed PIO",
+          "CONDITIONAL MATCH"
+        ],
+        [
+          "PWM strobe, PIO and external logic",
+          "CONDITIONAL MATCH"
+        ],
+        [
+          "RP2040",
+          "CONDITIONAL MATCH"
+        ],
+        [
+          "RP2350A",
+          "CONDITIONAL MATCH"
+        ],
+        [
+          "STM32G031K8",
+          "PARTIAL MATCH"
+        ],
+        [
+          "shared-clock register packages",
+          "CONDITIONAL MATCH"
+        ],
+        [
+          "shared-clock register packages",
+          "PARTIAL MATCH"
+        ]
+      ]
+    },
+    "parallel": {
+      "machine": "fdac179fbb58a9a3530439fa219858b0b04fe749c2c2956ea4807e1e8296b56b",
+      "functions": [
+        [
+          "F1",
+          "periodic",
+          1,
+          "quantum"
+        ],
+        [
+          "F2",
+          "counter",
+          4,
+          "falling"
+        ],
+        [
+          "F3",
+          "counter",
+          4,
+          "falling"
+        ]
+      ],
+      "unresolved": [],
+      "fixed_search": {
+        "nodes": 22,
+        "truncated": false
+      },
+      "proposals": [
+        [
+          "ATtiny402",
+          "PARTIAL MATCH"
+        ],
+        [
+          "AVR32DA28",
+          "PARTIAL MATCH"
+        ],
+        [
+          "LTC6900, SN74HC161, SN74HC393, SN74LVC1G74",
+          "PARTIAL MATCH"
+        ],
+        [
+          "LTC6900, SN74HC161, SN74LV161A, SN74LVC1G74",
+          "PARTIAL MATCH"
+        ],
+        [
+          "LTC6900, SN74HC161, SN74LV393A, SN74LVC1G74",
+          "PARTIAL MATCH"
+        ],
+        [
+          "LTC6900, SN74HC161, SN74LVC1G74",
+          "PARTIAL MATCH"
+        ],
+        [
+          "LTC6900, SN74HC393, SN74LV161A, SN74LVC1G74",
+          "PARTIAL MATCH"
+        ],
+        [
+          "LTC6900, SN74HC393, SN74LV393A, SN74LVC1G74",
+          "PARTIAL MATCH"
+        ],
+        [
+          "LTC6900, SN74HC393, SN74LVC1G74",
+          "PARTIAL MATCH"
+        ],
+        [
+          "LTC6900, SN74LV161A, SN74LV393A, SN74LVC1G74",
+          "CONDITIONAL MATCH"
+        ],
+        [
+          "LTC6900, SN74LV161A, SN74LVC1G74",
+          "CONDITIONAL MATCH"
+        ],
+        [
+          "LTC6900, SN74LV393A, SN74LVC1G74",
+          "CONDITIONAL MATCH"
+        ],
+        [
+          "PWM sample strobe and full-speed PIO",
+          "CONDITIONAL MATCH"
+        ],
+        [
+          "PWM strobe, PIO and external logic",
+          "CONDITIONAL MATCH"
+        ],
+        [
+          "RP2040",
+          "CONDITIONAL MATCH"
+        ],
+        [
+          "RP2350A",
+          "CONDITIONAL MATCH"
+        ],
+        [
+          "STM32G031K8",
+          "PARTIAL MATCH"
+        ],
+        [
+          "shared-clock register packages",
+          "CONDITIONAL MATCH"
+        ],
+        [
+          "shared-clock register packages",
+          "PARTIAL MATCH"
+        ]
+      ]
+    },
+    "phantom": {
+      "machine": "cffb9a2292c31352f1f8be40d3e46e1430d78ea25d1847f19bd245236e213f91",
+      "functions": [],
+      "unresolved": [
+        "UNSUPPORTED: phantom_quantum_wait needs timing analysis before an event-only circuit can be generated at 0x7c"
+      ],
+      "fixed_search": {
+        "nodes": 1,
+        "truncated": false
+      },
+      "proposals": [
+        [
+          "",
+          "UNSUPPORTED"
+        ],
+        [
+          "ATtiny402",
+          "UNSUPPORTED"
+        ],
+        [
+          "AVR32DA28",
+          "UNSUPPORTED"
+        ],
+        [
+          "RP2040",
+          "UNSUPPORTED"
+        ],
+        [
+          "RP2350A",
+          "UNSUPPORTED"
+        ],
+        [
+          "STM32G031K8",
+          "UNSUPPORTED"
+        ]
+      ]
+    },
+    "rising": {
+      "machine": "fc4aa32d3dedcdbc8e5aeb995d88e1a051a0fbcb0b7004295e81fc878f37ac37",
+      "functions": [
+        [
+          "F1",
+          "periodic",
+          1,
+          "quantum"
+        ],
+        [
+          "F2",
+          "counter",
+          4,
+          "rising"
+        ],
+        [
+          "F3",
+          "counter",
+          4,
+          "rising"
+        ]
+      ],
+      "unresolved": [],
+      "fixed_search": {
+        "nodes": 22,
+        "truncated": false
+      },
+      "proposals": [
+        [
+          "ATtiny402",
+          "PARTIAL MATCH"
+        ],
+        [
+          "AVR32DA28",
+          "PARTIAL MATCH"
+        ],
+        [
+          "LTC6900, SN74HC161, SN74HC393, SN74LVC1G74",
+          "PARTIAL MATCH"
+        ],
+        [
+          "LTC6900, SN74HC161, SN74LV161A, SN74LVC1G74",
+          "PARTIAL MATCH"
+        ],
+        [
+          "LTC6900, SN74HC161, SN74LV393A, SN74LVC1G74",
+          "PARTIAL MATCH"
+        ],
+        [
+          "LTC6900, SN74HC161, SN74LVC1G74",
+          "PARTIAL MATCH"
+        ],
+        [
+          "LTC6900, SN74HC393, SN74LV161A, SN74LVC1G74",
+          "PARTIAL MATCH"
+        ],
+        [
+          "LTC6900, SN74HC393, SN74LV393A, SN74LVC1G74",
+          "PARTIAL MATCH"
+        ],
+        [
+          "LTC6900, SN74HC393, SN74LVC1G74",
+          "PARTIAL MATCH"
+        ],
+        [
+          "LTC6900, SN74LV161A, SN74LV393A, SN74LVC1G74",
+          "CONDITIONAL MATCH"
+        ],
+        [
+          "LTC6900, SN74LV161A, SN74LVC1G74",
+          "CONDITIONAL MATCH"
+        ],
+        [
+          "LTC6900, SN74LV393A, SN74LVC1G74",
+          "CONDITIONAL MATCH"
+        ],
+        [
+          "PWM sample strobe and full-speed PIO",
+          "CONDITIONAL MATCH"
+        ],
+        [
+          "PWM strobe, PIO and external logic",
+          "CONDITIONAL MATCH"
+        ],
+        [
+          "RP2040",
+          "CONDITIONAL MATCH"
+        ],
+        [
+          "RP2350A",
+          "CONDITIONAL MATCH"
+        ],
+        [
+          "STM32G031K8",
+          "PARTIAL MATCH"
+        ],
+        [
+          "shared-clock register packages",
+          "CONDITIONAL MATCH"
+        ],
+        [
+          "shared-clock register packages",
+          "PARTIAL MATCH"
+        ]
+      ]
+    },
+    "shared_pwm": {
+      "machine": "b91fbc5ee73fe7de2fd6907711c25f636445be124e3ba704fec07d401bb0da41",
+      "functions": [
+        [
+          "F1",
+          "pwm",
+          4,
+          "quantum"
+        ],
+        [
+          "F2",
+          "pwm",
+          4,
+          "quantum"
+        ]
+      ],
+      "unresolved": [],
+      "fixed_search": {
+        "nodes": 3,
+        "truncated": false
+      },
+      "proposals": [
+        [
+          "",
+          "UNSUPPORTED"
+        ],
+        [
+          "ATtiny402",
+          "PARTIAL MATCH"
+        ],
+        [
+          "AVR32DA28",
+          "PARTIAL MATCH"
+        ],
+        [
+          "RP2040",
+          "CONDITIONAL MATCH"
+        ],
+        [
+          "RP2350A",
+          "CONDITIONAL MATCH"
+        ],
+        [
+          "STM32G031K8",
+          "PARTIAL MATCH"
+        ]
+      ]
+    },
+    "shifter": {
+      "machine": "dacc56070d1dc784327517289690ec363f44261462836a1c232d960a48fb6bf5",
+      "functions": [
+        [
+          "F1",
+          "periodic",
+          1,
+          "quantum"
+        ],
+        [
+          "F2",
+          "counter",
+          4,
+          "falling"
+        ],
+        [
+          "F3",
+          "shift_register",
+          4,
+          "quantum"
+        ]
+      ],
+      "unresolved": [],
+      "fixed_search": {
+        "nodes": 7,
+        "truncated": false
+      },
+      "proposals": [
+        [
+          "ATtiny402",
+          "PARTIAL MATCH"
+        ],
+        [
+          "AVR32DA28",
+          "PARTIAL MATCH"
+        ],
+        [
+          "LTC6900, SN74HC161, SN74LV595A, SN74LVC1G74",
+          "PARTIAL MATCH"
+        ],
+        [
+          "LTC6900, SN74HC393, SN74LV595A, SN74LVC1G74",
+          "PARTIAL MATCH"
+        ],
+        [
+          "LTC6900, SN74LV161A, SN74LV595A, SN74LVC1G74",
+          "CONDITIONAL MATCH"
+        ],
+        [
+          "LTC6900, SN74LV393A, SN74LV595A, SN74LVC1G74",
+          "CONDITIONAL MATCH"
+        ],
+        [
+          "PWM sample strobe and full-speed PIO",
+          "PARTIAL MATCH"
+        ],
+        [
+          "RP2040",
+          "CONDITIONAL MATCH"
+        ],
+        [
+          "RP2350A",
+          "CONDITIONAL MATCH"
+        ],
+        [
+          "STM32G031K8",
+          "PARTIAL MATCH"
+        ],
+        [
+          "shared-clock register packages",
+          "CONDITIONAL MATCH"
+        ],
+        [
+          "shared-clock register packages",
+          "PARTIAL MATCH"
+        ]
+      ]
+    },
+    "three": {
+      "machine": "05ef564df1069690a3d40cb58add3ee812a073a1eee484592495852f800bfd9c",
+      "functions": [
+        [
+          "F1",
+          "periodic",
+          1,
+          "quantum"
+        ],
+        [
+          "F2",
+          "counter",
+          4,
+          "falling"
+        ],
+        [
+          "F3",
+          "counter",
+          4,
+          "falling"
+        ],
+        [
+          "F4",
+          "counter",
+          4,
+          "falling"
+        ]
+      ],
+      "unresolved": [],
+      "fixed_search": {
+        "nodes": 86,
+        "truncated": false
+      },
+      "proposals": [
+        [
+          "ATtiny402",
+          "PARTIAL MATCH"
+        ],
+        [
+          "AVR32DA28",
+          "PARTIAL MATCH"
+        ],
+        [
+          "LTC6900, SN74HC161, SN74HC393, SN74LV161A, SN74LVC1G74",
+          "PARTIAL MATCH"
+        ],
+        [
+          "LTC6900, SN74HC161, SN74HC393, SN74LV393A, SN74LVC1G74",
+          "PARTIAL MATCH"
+        ],
+        [
+          "LTC6900, SN74HC161, SN74HC393, SN74LVC1G74",
+          "PARTIAL MATCH"
+        ],
+        [
+          "LTC6900, SN74HC161, SN74LV161A, SN74LV393A, SN74LVC1G74",
+          "PARTIAL MATCH"
+        ],
+        [
+          "LTC6900, SN74HC161, SN74LV161A, SN74LVC1G74",
+          "PARTIAL MATCH"
+        ],
+        [
+          "LTC6900, SN74HC161, SN74LV393A, SN74LVC1G74",
+          "PARTIAL MATCH"
+        ],
+        [
+          "LTC6900, SN74HC161, SN74LVC1G74",
+          "PARTIAL MATCH"
+        ],
+        [
+          "LTC6900, SN74HC393, SN74LV161A, SN74LV393A, SN74LVC1G74",
+          "PARTIAL MATCH"
+        ],
+        [
+          "LTC6900, SN74HC393, SN74LV161A, SN74LVC1G74",
+          "PARTIAL MATCH"
+        ],
+        [
+          "LTC6900, SN74HC393, SN74LV393A, SN74LVC1G74",
+          "PARTIAL MATCH"
+        ],
+        [
+          "LTC6900, SN74HC393, SN74LVC1G74",
+          "PARTIAL MATCH"
+        ],
+        [
+          "LTC6900, SN74LV161A, SN74LV393A, SN74LVC1G74",
+          "CONDITIONAL MATCH"
+        ],
+        [
+          "LTC6900, SN74LV161A, SN74LVC1G74",
+          "CONDITIONAL MATCH"
+        ],
+        [
+          "LTC6900, SN74LV393A, SN74LVC1G74",
+          "CONDITIONAL MATCH"
+        ],
+        [
+          "PWM sample strobe and full-speed PIO",
+          "CONDITIONAL MATCH"
+        ],
+        [
+          "PWM strobe, PIO and external logic",
+          "CONDITIONAL MATCH"
+        ],
+        [
+          "RP2040",
+          "CONDITIONAL MATCH"
+        ],
+        [
+          "RP2350A",
+          "CONDITIONAL MATCH"
+        ],
+        [
+          "STM32G031K8",
+          "PARTIAL MATCH"
+        ],
+        [
+          "shared-clock register packages",
+          "CONDITIONAL MATCH"
+        ],
+        [
+          "shared-clock register packages",
+          "PARTIAL MATCH"
+        ]
+      ]
+    },
+    "timer_and_pwm": {
+      "machine": "e9e4f43f4d2a7469c74b7d21bf509b574865642255110c8c23d2a99da1a70b92",
+      "functions": [
+        [
+          "F1",
+          "periodic",
+          4,
+          "quantum"
+        ],
+        [
+          "F2",
+          "pwm",
+          4,
+          "quantum"
+        ]
+      ],
+      "unresolved": [],
+      "fixed_search": {
+        "nodes": 3,
+        "truncated": false
+      },
+      "proposals": [
+        [
+          "",
+          "UNSUPPORTED"
+        ],
+        [
+          "ATtiny402",
+          "PARTIAL MATCH"
+        ],
+        [
+          "AVR32DA28",
+          "CONDITIONAL MATCH"
+        ],
+        [
+          "RP2040",
+          "CONDITIONAL MATCH"
+        ],
+        [
+          "RP2350A",
+          "CONDITIONAL MATCH"
+        ],
+        [
+          "STM32G031K8",
+          "CONDITIONAL MATCH"
+        ]
+      ]
+    },
+    "trigger_pulse": {
+      "machine": "de63703e67e90ebd99515532a2384eb21ae0db6524066b559a9b43ff510aebc8",
+      "functions": [],
+      "unresolved": [
+        "GPIO8 data, initialization or output enable has no assigned model"
+      ],
+      "fixed_search": {
+        "nodes": 1,
+        "truncated": false
+      },
+      "proposals": [
+        [
+          "",
+          "UNSUPPORTED"
+        ],
+        [
+          "ATtiny402",
+          "UNSUPPORTED"
+        ],
+        [
+          "AVR32DA28",
+          "UNSUPPORTED"
+        ],
+        [
+          "RP2040",
+          "UNSUPPORTED"
+        ],
+        [
+          "RP2350A",
+          "UNSUPPORTED"
+        ],
+        [
+          "STM32G031K8",
+          "UNSUPPORTED"
+        ]
+      ]
+    },
+    "unclassified": {
+      "machine": "3803a972f3cec043e1a899f051e543ddb100b93073b299368d9c4e1e0d558ca9",
+      "functions": [
+        [
+          "F1",
+          "periodic",
+          1,
+          "quantum"
+        ],
+        [
+          "F2",
+          "counter",
+          4,
+          "falling"
+        ]
+      ],
+      "unresolved": [
+        "GPIO12 data, initialization or output enable has no assigned model"
+      ],
+      "fixed_search": {
+        "nodes": 6,
+        "truncated": false
+      },
+      "proposals": [
+        [
+          "ATtiny402",
+          "PARTIAL MATCH"
+        ],
+        [
+          "AVR32DA28",
+          "PARTIAL MATCH"
+        ],
+        [
+          "LTC6900, SN74HC161, SN74LVC1G74",
+          "PARTIAL MATCH"
+        ],
+        [
+          "LTC6900, SN74HC393, SN74LVC1G74",
+          "PARTIAL MATCH"
+        ],
+        [
+          "LTC6900, SN74LV161A, SN74LVC1G74",
+          "PARTIAL MATCH"
+        ],
+        [
+          "LTC6900, SN74LV393A, SN74LVC1G74",
+          "PARTIAL MATCH"
+        ],
+        [
+          "PWM sample strobe and full-speed PIO",
+          "PARTIAL MATCH"
+        ],
+        [
+          "RP2040",
+          "PARTIAL MATCH"
+        ],
+        [
+          "RP2350A",
+          "PARTIAL MATCH"
+        ],
+        [
+          "STM32G031K8",
+          "PARTIAL MATCH"
+        ],
+        [
+          "shared-clock register packages",
+          "PARTIAL MATCH"
+        ]
+      ]
+    },
+    "window": {
+      "machine": "3d7fc85fed2b5d7e42c8d9e362db08951012179af4359013d137f35d69612445",
+      "functions": [
+        [
+          "F1",
+          "timer",
+          3,
+          "quantum"
+        ],
+        [
+          "F2",
+          "counter",
+          4,
+          "rising"
+        ],
+        [
+          "F3",
+          "data_hold",
+          4,
+          "window expiry"
+        ]
+      ],
+      "unresolved": [],
+      "fixed_search": {
+        "nodes": 4,
+        "truncated": false
+      },
+      "proposals": [
+        [
+          "",
+          "UNSUPPORTED"
+        ],
+        [
+          "ATtiny402",
+          "UNSUPPORTED"
+        ],
+        [
+          "AVR32DA28",
+          "UNSUPPORTED"
+        ],
+        [
+          "PWM sample strobe and full-speed PIO",
+          "CONDITIONAL MATCH"
+        ],
+        [
+          "RP2040",
+          "UNSUPPORTED"
+        ],
+        [
+          "RP2350A",
+          "UNSUPPORTED"
+        ],
+        [
+          "STM32G031K8",
+          "UNSUPPORTED"
+        ]
+      ]
+    },
+    "window_falling": {
+      "machine": "c914b2fbc8ae60016530928b9528ac52e1072551525423011713c5bb11ecc951",
+      "functions": [
+        [
+          "F1",
+          "timer",
+          3,
+          "quantum"
+        ],
+        [
+          "F2",
+          "counter",
+          4,
+          "falling"
+        ],
+        [
+          "F3",
+          "data_hold",
+          4,
+          "window expiry"
+        ]
+      ],
+      "unresolved": [],
+      "fixed_search": {
+        "nodes": 4,
+        "truncated": false
+      },
+      "proposals": [
+        [
+          "",
+          "UNSUPPORTED"
+        ],
+        [
+          "ATtiny402",
+          "UNSUPPORTED"
+        ],
+        [
+          "AVR32DA28",
+          "UNSUPPORTED"
+        ],
+        [
+          "PWM sample strobe and full-speed PIO",
+          "CONDITIONAL MATCH"
+        ],
+        [
+          "RP2040",
+          "UNSUPPORTED"
+        ],
+        [
+          "RP2350A",
+          "UNSUPPORTED"
+        ],
+        [
+          "STM32G031K8",
+          "UNSUPPORTED"
+        ]
+      ]
+    },
+    "word32": {
+      "machine": "fd4fc8ea02be9a3c86cfc15acb706b13db42e260b3058bfcf1f3dd084f58e6a0",
+      "functions": [
+        [
+          "F1",
+          "divider",
+          32,
+          "falling"
+        ]
+      ],
+      "unresolved": [],
+      "fixed_search": {
+        "nodes": 3,
+        "truncated": false
+      },
+      "proposals": [
+        [
+          "ATtiny402",
+          "UNSUPPORTED"
+        ],
+        [
+          "AVR32DA28",
+          "UNSUPPORTED"
+        ],
+        [
+          "LTC6900, SN74HC393, SN74LVC1G74",
+          "PARTIAL MATCH"
+        ],
+        [
+          "LTC6900, SN74LV393A, SN74LVC1G74",
+          "CONDITIONAL MATCH"
+        ],
+        [
+          "RP2040",
+          "UNSUPPORTED"
+        ],
+        [
+          "RP2350A",
+          "UNSUPPORTED"
+        ],
+        [
+          "STM32G031K8",
+          "UNSUPPORTED"
+        ],
+        [
+          "shared-clock register packages",
+          "CONDITIONAL MATCH"
+        ],
+        [
+          "shared-clock register packages",
+          "PARTIAL MATCH"
+        ]
+      ]
+    },
+    "word64": {
+      "machine": "b01378baa556abc40ea485b90afb47772fde3b34d255ee8c44d0f3abac93864e",
+      "functions": [
+        [
+          "F1",
+          "divider",
+          64,
+          "falling"
+        ]
+      ],
+      "unresolved": [],
+      "fixed_search": {
+        "nodes": 3,
+        "truncated": false
+      },
+      "proposals": [
+        [
+          "ATtiny402",
+          "UNSUPPORTED"
+        ],
+        [
+          "AVR32DA28",
+          "UNSUPPORTED"
+        ],
+        [
+          "LTC6900, SN74HC393, SN74LVC1G74",
+          "PARTIAL MATCH"
+        ],
+        [
+          "LTC6900, SN74LV393A, SN74LVC1G74",
+          "CONDITIONAL MATCH"
+        ],
+        [
+          "RP2040",
+          "UNSUPPORTED"
+        ],
+        [
+          "RP2350A",
+          "UNSUPPORTED"
+        ],
+        [
+          "STM32G031K8",
+          "UNSUPPORTED"
+        ],
+        [
+          "shared-clock register packages",
+          "CONDITIONAL MATCH"
+        ],
+        [
+          "shared-clock register packages",
+          "PARTIAL MATCH"
+        ]
+      ]
+    }
+  },
+  "proofs": {
+    "ideal_discrete_settled_next_state": "PASS",
+    "swapped_pad": "COUNTEREXAMPLE",
+    "packed_register_clock_clear_D_Q": "PASS",
+    "swapped_package_Q": "COUNTEREXAMPLE",
+    "cascade_bits": [
+      32,
+      64
+    ],
+    "broken_carry_each": "COUNTEREXAMPLE",
+    "pio_word_execution_512_frame_designs": 11,
+    "capture_cases_per_polarity": 8192,
+    "native_timer_models_tested": [
+      "STM32G031K8 TIM3",
+      "AVR32DA28 TCA0"
+    ]
+  },
+  "sdk": {
+    "version": "2.2.0",
+    "compiler": "arm-none-eabi GCC 10.3.1",
+    "rp2040": {
+      "compile_link": "PASS",
+      "elf_sha256": "173950b75e6bc19055ca7fe57e39d96e4b139073518a8304030dacc40bf05b15",
+      "bin_sha256": "55aeeea00355ef061a2498ae1b202e7ad844f52bdc42fbdc316f2caa9d0a2a89",
+      "board_test": "NOT_TESTED"
+    },
+    "rp2350a": {
+      "compile_link": "PASS",
+      "elf_sha256": "3d29bdbb000f39531cc10f816884cc9737d4445337065324ea6ab32c4bb6494c",
+      "bin_sha256": "d7fffdafe5f4484be83cc9fa014a07b2564bd1178e9344d73324a45fee3bb4d4",
+      "board_test": "NOT_TESTED"
+    },
+    "rp2350a_three_blocks": {
+      "compile_link": "PASS",
+      "elf_sha256": "6a1eabf1095b612616dfec06257264a656cc8d957ac416f83dcbb3bc7b7353bd",
+      "bin_sha256": "9b0d50d3fbb413abae0e5dd1762c8f08ee3cd0cee96fe91638501462b2384dda",
+      "board_test": "NOT_TESTED"
+    }
+  },
+  "wide": {
+    "count32": {
+      "official_transactions": 308,
+      "pins_sha256": "c23d9e81ea4c73f572a3b98ef8fbd933dfd4a866e55396ccd2fc12d6079905c9",
+      "mapped_contract": "PASS",
+      "mapped_sha256": "2bf6e96c8252fcd07fb464f8ebea763e7bfa3138baef2aee04a86cdc98e4375b"
+    },
+    "count64": {
+      "official_transactions": 308,
+      "pins_sha256": "1c08121421a5ff9a3849d8769e4df94af1a0258aa89757fc662275f537b29c26",
+      "mapped_contract": "PASS",
+      "mapped_sha256": "06c1d5cb9b1639e75ba7f048fe33a43e9e69ae2486b0718fb9fbfd59dee55d0d"
+    },
+    "count4x8": {
+      "official_transactions": 308,
+      "pins_sha256": "71e7d1035560312c54a372efddf9195f7aa0fe1a1d81b5c9145e186f82979879",
+      "mapped_contract": "PASS",
+      "mapped_sha256": "1a166a99af6c8641ae330d7391db0a5c0c53a19deb2d0001baba74081a002d30"
+    },
+    "shift32": {
+      "official_transactions": 308,
+      "pins_sha256": "f1178186051b994a95b76c150609d6ea8a1d59d7eac49023eb5e1523d0d42ac4",
+      "mapped_contract": "PASS",
+      "mapped_sha256": "47e6aacc20f58450e548c3b7bf7c71b6f044f38fc400a401d43ac00bee3bf5dd"
+    },
+    "crc32": {
+      "official_transactions": 308,
+      "pins_sha256": "d00dc0eba09c32dcb6824dbf6c358f4eb1be95d00b9e6e30c9a7863b8583f41c",
+      "mapped_contract": "PASS",
+      "mapped_sha256": "26242e7c2856c2043dc3014ed401d693129c991cf91ef8c965ba59a9d19794b7"
+    }
+  },
+  "sampled_timing": {
+    "pulse_width": {
+      "status": "PASS",
+      "total_cells": 597,
+      "area_um2": 1948969.62,
+      "mapped_verilog_sha256": "b2044a3bab34aa7c50288ce1a99197c231adecfc8919ab92bd06d1beae36f90f"
+    },
+    "variable_pwm": {
+      "status": "PASS",
+      "total_cells": 313,
+      "area_um2": 1064594.38,
+      "mapped_verilog_sha256": "f885f90a59cd62c2d0c9863a53e10a2be26247ad9c8c3ad5126146d0a28a0aea"
+    },
+    "timeout": {
+      "status": "PASS",
+      "total_cells": 208,
+      "area_um2": 786212.18,
+      "mapped_verilog_sha256": "b8d1013b7a435c743d86c55a67ee23271ec211bcc0c802ccdd2270cbc3e6630c"
+    }
+  },
+  "ulx3s": {
+    "divider": {
+      "core_sv_sha256": "713da07d33e869321cabbce01c7a96eb4aabe3fe19a6188c6fb4daad4095c52b",
+      "ulx3s_bit_sha256": "c524a9ef555e70cb37d80c82000680ebd9602908258c2490dfec3738afb57f9b",
+      "reproduction": "PASS",
+      "new_hardware_test": "NOT_TESTED"
+    },
+    "i2c": {
+      "core_sv_sha256": "4970b4b9087e6edf6de2c9596a5b57c620b048619fe8c73feda9fb00ccbd6b57",
+      "ulx3s_bit_sha256": "f940e3a1e1713ea06fe048c3e0cb7ec36d46620c3b1891ff7c85365e86698891",
+      "reproduction": "PASS",
+      "new_hardware_test": "NOT_TESTED"
+    }
+  },
+  "event_area_comparisons": 10,
+  "not_rerun": [
+    "C-alternative full L3 campaign",
+    "cycle-equivalence full campaign"
+  ],
+  "product_qualification": "NOT_TESTED",
+  "replacement_hardware": "NOT_TESTED",
+  "wide_full_startup": "UNKNOWN",
+  "archive": {
+    "file": "bio2spec-platform-evidence.tar.xz",
+    "sha256": "2accd0b9d7bf54f4468a1b55d05d4d7c41ddc00721a983823134f3aba8ab4edf",
+    "members": 345
+  }
+}

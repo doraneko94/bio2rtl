@@ -1,0 +1,14 @@
+[
+ {"id":1,"purpose":"falling-strobe parallel instrument","opt":"-O2","units":["falling detector GPIO0","enabled 6-bit register GPIO3..8"],"width":6,"event":"falling"},
+ {"id":2,"purpose":"two-threshold level latch","opt":"-Os","units":["upper unsigned threshold 48","lower unsigned threshold 17","hysteretic one-bit hold"],"width":1,"event":"sample"},
+ {"id":3,"purpose":"sample-difference magnitude","opt":"-O1","units":["one-sample 8-bit delay","unsigned magnitude comparison","two-way subtraction and selection"],"width":8,"event":"sample"},
+ {"id":4,"purpose":"gated MSB-input history","opt":"-Os","units":["enabled 8-bit right shift","GPIO0 level gate"],"width":8,"event":"high"},
+ {"id":5,"purpose":"three-of-four quorum","opt":"-O2","units":["four-contact population count","threshold three"],"width":1,"event":"sample"},
+ {"id":6,"purpose":"saturating inventory","opt":"-O1","units":["5-bit saturating bidirectional count","two mutually exclusive count enables"],"width":5,"event":"sample"},
+ {"id":7,"purpose":"two independent nibble stores","opt":"-Os","units":["GPIO8-enabled low nibble store","GPIO9-enabled high nibble store","two-nibble output connection"],"width":8,"event":"two level enables"},
+ {"id":8,"purpose":"gated six-bit scan window","opt":"-O2","units":["six-bit wrapping phase","unsigned live six-bit duty comparison","output interlock GPIO6"],"width":6,"event":"sample"},
+ {"id":9,"purpose":"invalid transition alarm and motion indicator","opt":"-O1","units":["two-bit previous sample","two-contact change detection","sticky error with priority clear","single-contact direction decoder"],"width":2,"event":"sample"},
+ {"id":10,"purpose":"four-track absolute angle decoder","opt":"-Os","units":["four-bit Gray prefix XOR"],"width":4,"event":"sample"},
+ {"id":11,"purpose":"phase-gated serial receiver","opt":"-O2","units":["rising detector GPIO0","eight-bit right shift","three-bit gated wrap counter","completion gate and zero output"],"width":8,"event":"rising"},
+ {"id":12,"purpose":"live-threshold confidence qualifier","opt":"-O1","units":["two-field unsigned comparison","clearable saturating four-bit count","two setting thresholds selected by mode"],"width":4,"event":"sample"}
+]

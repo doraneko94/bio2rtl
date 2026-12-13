@@ -51,5 +51,20 @@ opt
 sat -seq 3 -set SE 0 -set CK 0 -set-at 3 CK 1 -set EN 1 -prove-skip 2 -prove CKG 1 -verify
 sat -seq 3 -set SE 0 -set CK 0 -set-at 3 CK 1 -set EN 0 -prove-skip 2 -prove CKG 0 -verify
 YS
+if ((period >= 4)); then
+    # R is the effective divider reset. The pre-edge enable at R+2 is
+    # distinct from regular captures starting at R+Q+3.
+    sed '/^sat /,$d' proof.ys >restart.ys
+    cat >>restart.ys <<'YS'
+sat -seq 2 -set reset 0 -set-at 1 reset 1 -prove-skip 1 -prove observed_enable 0 -verify
+sat -seq 3 -set reset 0 -set-at 1 reset 1 -prove-skip 2 -prove observed_enable 1 -verify
+sat -seq 4 -set reset 0 -set-at 1 reset 1 -prove-skip 3 -prove observed_enable 0 -verify
+sat -seq 5 -set reset 0 -set-at 1 reset 1 -prove-skip 4 -prove observed_enable 0 -verify
+YS
+    "$yosys" -Q -s restart.ys >restart.log
+    restart=PASS
+else
+    restart=UNSUPPORTED
+fi
 /usr/bin/time -f '%e %M %x' -o resources.tsv timeout 1800 prlimit --as=8589934592 -- "$yosys" -Q -s proof.ys >proof.log
-printf '{"status":"PASS","period":%d,"phase":"official divider from reset; after alignment one enable per integer period","pins":"snapped input, pad value and OE induction from corresponding initialized state","nonstall_or_delayed_quantum_gate":"PASS","cpu_retirement_deadline":"NOT_TESTED","wrong_phase":"FAIL"}\n' "$period" >result.json
+printf '{"status":"PASS","period":%d,"restart_pulse_sequence":"%s","phase":"official divider from reset; after alignment one enable per integer period","pins":"snapped input, pad value and OE induction from corresponding initialized state","nonstall_or_delayed_quantum_gate":"PASS","cpu_retirement_deadline":"NOT_TESTED","wrong_phase":"FAIL"}\n' "$period" "$restart" >result.json

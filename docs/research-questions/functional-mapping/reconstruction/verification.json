@@ -1,0 +1,519 @@
+{
+  "clippy": "PASS",
+  "complete_numbered_pin_proofs": {
+    "held-out/1": {
+      "feedback_counterexamples": 2,
+      "proved": 2,
+      "reversed_reset_rejected": true
+    },
+    "held-out/10": {
+      "feedback_counterexamples": 2,
+      "proved": 2,
+      "reversed_reset_rejected": true
+    },
+    "held-out/11": {
+      "feedback_counterexamples": 2,
+      "proved": 2,
+      "reversed_reset_rejected": true
+    },
+    "held-out/5": {
+      "feedback_counterexamples": 2,
+      "proved": 2,
+      "reversed_reset_rejected": true
+    },
+    "held-out/7": {
+      "feedback_counterexamples": 2,
+      "proved": 2,
+      "reversed_reset_rejected": true
+    },
+    "independent/1": {
+      "feedback_counterexamples": 4,
+      "proved": 4,
+      "reversed_reset_rejected": true
+    }
+  },
+  "cycle": {
+    "divider": "DIRECT PASS 12 68256",
+    "sync1": "DIRECT PASS 12 65952",
+    "sync2": "DIRECT PASS 12 65952"
+  },
+  "expanded_state_pin_proofs": {
+    "development/8": 2,
+    "held-out/11": 2,
+    "independent/1": 1,
+    "independent/11": 2,
+    "independent/4": 1,
+    "window": 1
+  },
+  "expansion_mutants": {
+    "checks": [
+      "comparison direction",
+      "cascade",
+      "missing register lane",
+      "reset",
+      "initial value",
+      "load",
+      "duplicated owner"
+    ],
+    "detected": 7,
+    "tested": 7
+  },
+  "fmt": "PASS",
+  "hardware": "NOT_TESTED",
+  "logic_sites": {
+    "cases": {
+      "complementary": 2,
+      "development/1": 1,
+      "development/2": 1,
+      "development/3": 2,
+      "development/6": 2,
+      "development/7": 2,
+      "development/8": 2,
+      "development/9": 1,
+      "held-out/10": 2,
+      "held-out/12": 2,
+      "held-out/3": 2,
+      "held-out/5": 4,
+      "held-out/9": 2,
+      "independent/1": 2,
+      "independent/11": 2,
+      "independent/12": 1,
+      "independent/2": 1,
+      "independent/3": 1,
+      "independent/4": 1,
+      "independent/5": 1,
+      "independent/6": 2,
+      "independent/8": 2,
+      "independent/9": 1,
+      "meter": 2,
+      "parallel": 2,
+      "window": 2
+    },
+    "checked": "Numbered gates/LUT, complete initialized word and pads, connected roots, residual ownership; duplicate site rejection",
+    "configurations": 45
+  },
+  "partition_mutants": {
+    "detected_by_sat": 4,
+    "tested": 4
+  },
+  "physical_parallel": [
+    "Settled discrete channel/pad transition SAT PASS; swapped-pad counterexample saved",
+    "11 physical D/Q lane bindings, shared clock/clear and hold: SAT PASS. Swapped package pins: counterexample."
+  ],
+  "reconstruction": {
+    "expanded_state_cells": 9,
+    "fixed_complete_numbered_alternatives": 10,
+    "fixed_complete_numbered_inputs": 5,
+    "fixed_initialized_proven": 10,
+    "fixed_inputs": 12,
+    "initialized_proven": 38,
+    "inputs": 44,
+    "inputs_with_expansions": 6,
+    "multi_output_placements": 3,
+    "newly_materialized_edge_nets": 1,
+    "proved_width_reductions": 3,
+    "qualified_guards": 8,
+    "regenerated_edge_nets": 2
+  },
+  "release": "PASS",
+  "rust_commands": [
+    "cargo fmt --all -- --check",
+    "cargo clippy --offline --all-features --all-targets --locked -- -D warnings",
+    "cargo test --offline --all-features --all-targets --locked",
+    "cargo build --offline --locked --release --bin bio2rtl"
+  ],
+  "rust_tests": {
+    "fail": 0,
+    "ignored": 0,
+    "pass": 148
+  },
+  "semantic_mutants": {
+    "detected": 8,
+    "tested": 8
+  },
+  "source_from_reset_counts": {
+    "FAIL": 6,
+    "PASS": 30
+  },
+  "startup": {
+    "development/1": {
+      "drive_mask": 4096,
+      "half_clocks": 262144,
+      "output_changes": 254,
+      "quantum_clocks": 256,
+      "reference_hz": 1000000,
+      "samples": 512,
+      "scope": "Finite official BIO RTL vs original C at pins",
+      "status": "PASS"
+    },
+    "development/10": {
+      "drive_mask": 12288,
+      "half_clocks": 262144,
+      "output_changes": 127,
+      "quantum_clocks": 256,
+      "reference_hz": 1000000,
+      "samples": 512,
+      "scope": "Finite official BIO RTL vs original C at pins",
+      "status": "PASS"
+    },
+    "development/11": {
+      "drive_mask": 126976,
+      "half_clocks": 262144,
+      "output_changes": 291,
+      "quantum_clocks": 256,
+      "reference_hz": 1000000,
+      "samples": 512,
+      "scope": "Finite official BIO RTL vs original C at pins",
+      "status": "PASS"
+    },
+    "development/12": {
+      "drive_mask": 1044480,
+      "half_clocks": 262144,
+      "output_changes": 509,
+      "quantum_clocks": 256,
+      "reference_hz": 1000000,
+      "samples": 512,
+      "scope": "Finite official BIO RTL vs original C at pins",
+      "status": "PASS"
+    },
+    "development/2": {
+      "drive_mask": 1044480,
+      "half_clocks": 262144,
+      "output_changes": 131,
+      "quantum_clocks": 256,
+      "reference_hz": 1000000,
+      "samples": 512,
+      "scope": "Finite official BIO RTL vs original C at pins",
+      "status": "PASS"
+    },
+    "development/3": {
+      "drive_mask": 4096,
+      "half_clocks": 262144,
+      "output_changes": 30,
+      "quantum_clocks": 256,
+      "reference_hz": 1000000,
+      "samples": 512,
+      "scope": "Finite official BIO RTL vs original C at pins",
+      "status": "PASS"
+    },
+    "development/4": {
+      "drive_mask": 4096,
+      "half_clocks": 262144,
+      "output_changes": 48,
+      "quantum_clocks": 256,
+      "reference_hz": 1000000,
+      "samples": 512,
+      "scope": "Finite official BIO RTL vs original C at pins",
+      "status": "PASS"
+    },
+    "development/5": {
+      "first_difference": "pin mismatch at half-clock 933 expected data/OE 4096/4096 observed 0/4096",
+      "status": "FAIL"
+    },
+    "development/6": {
+      "drive_mask": 4096,
+      "half_clocks": 262144,
+      "output_changes": 36,
+      "quantum_clocks": 256,
+      "reference_hz": 1000000,
+      "samples": 512,
+      "scope": "Finite official BIO RTL vs original C at pins",
+      "status": "PASS"
+    },
+    "development/7": {
+      "drive_mask": 4096,
+      "half_clocks": 262144,
+      "output_changes": 108,
+      "quantum_clocks": 256,
+      "reference_hz": 1000000,
+      "samples": 512,
+      "scope": "Finite official BIO RTL vs original C at pins",
+      "status": "PASS"
+    },
+    "development/8": {
+      "drive_mask": 61440,
+      "half_clocks": 262144,
+      "output_changes": 33,
+      "quantum_clocks": 256,
+      "reference_hz": 1000000,
+      "samples": 512,
+      "scope": "Finite official BIO RTL vs original C at pins",
+      "status": "PASS"
+    },
+    "development/9": {
+      "drive_mask": 1044480,
+      "half_clocks": 262144,
+      "output_changes": 281,
+      "quantum_clocks": 256,
+      "reference_hz": 1000000,
+      "samples": 512,
+      "scope": "Finite official BIO RTL vs original C at pins",
+      "status": "PASS"
+    },
+    "held-out/1": {
+      "drive_mask": 16711680,
+      "half_clocks": 262144,
+      "output_changes": 291,
+      "quantum_clocks": 256,
+      "reference_hz": 1000000,
+      "samples": 512,
+      "scope": "Finite official BIO RTL vs original C at pins",
+      "status": "PASS"
+    },
+    "held-out/10": {
+      "drive_mask": 196608,
+      "half_clocks": 262144,
+      "output_changes": 272,
+      "quantum_clocks": 256,
+      "reference_hz": 1000000,
+      "samples": 512,
+      "scope": "Finite official BIO RTL vs original C at pins",
+      "status": "PASS"
+    },
+    "held-out/11": {
+      "drive_mask": 268369920,
+      "half_clocks": 262144,
+      "output_changes": 453,
+      "quantum_clocks": 256,
+      "reference_hz": 1000000,
+      "samples": 512,
+      "scope": "Finite official BIO RTL vs original C at pins",
+      "status": "PASS"
+    },
+    "held-out/12": {
+      "drive_mask": 196608,
+      "half_clocks": 262144,
+      "output_changes": 233,
+      "quantum_clocks": 256,
+      "reference_hz": 1000000,
+      "samples": 512,
+      "scope": "Finite official BIO RTL vs original C at pins",
+      "status": "PASS"
+    },
+    "held-out/2": {
+      "first_difference": "pin mismatch at half-clock 901 expected data/OE 16777216/268369920 observed 0/268369920",
+      "status": "FAIL"
+    },
+    "held-out/3": {
+      "drive_mask": 16711680,
+      "half_clocks": 262144,
+      "output_changes": 259,
+      "quantum_clocks": 256,
+      "reference_hz": 1000000,
+      "samples": 512,
+      "scope": "Finite official BIO RTL vs original C at pins",
+      "status": "PASS"
+    },
+    "held-out/4": {
+      "first_difference": "pin mismatch at half-clock 977 expected data/OE 65536/2031616 observed 0/2031616",
+      "status": "FAIL"
+    },
+    "held-out/5": {
+      "drive_mask": 2031616,
+      "half_clocks": 262144,
+      "output_changes": 142,
+      "quantum_clocks": 256,
+      "reference_hz": 1000000,
+      "samples": 512,
+      "scope": "Finite official BIO RTL vs original C at pins",
+      "status": "PASS"
+    },
+    "held-out/6": {
+      "drive_mask": 16711680,
+      "half_clocks": 262144,
+      "output_changes": 474,
+      "quantum_clocks": 256,
+      "reference_hz": 1000000,
+      "samples": 512,
+      "scope": "Finite official BIO RTL vs original C at pins",
+      "status": "PASS"
+    },
+    "held-out/7": {
+      "drive_mask": 196608,
+      "half_clocks": 262144,
+      "output_changes": 218,
+      "quantum_clocks": 256,
+      "reference_hz": 1000000,
+      "samples": 512,
+      "scope": "Finite official BIO RTL vs original C at pins",
+      "status": "PASS"
+    },
+    "held-out/8": {
+      "drive_mask": 16711680,
+      "half_clocks": 262144,
+      "output_changes": 505,
+      "quantum_clocks": 256,
+      "reference_hz": 1000000,
+      "samples": 512,
+      "scope": "Finite official BIO RTL vs original C at pins",
+      "status": "PASS"
+    },
+    "held-out/9": {
+      "drive_mask": 16711680,
+      "half_clocks": 262144,
+      "output_changes": 238,
+      "quantum_clocks": 256,
+      "reference_hz": 1000000,
+      "samples": 512,
+      "scope": "Finite official BIO RTL vs original C at pins",
+      "status": "PASS"
+    },
+    "independent/1": {
+      "drive_mask": 4128768,
+      "half_clocks": 262144,
+      "output_changes": 139,
+      "quantum_clocks": 256,
+      "reference_hz": 1000000,
+      "samples": 512,
+      "scope": "Finite official BIO RTL vs original C at pins",
+      "status": "PASS"
+    },
+    "independent/10": {
+      "drive_mask": 983040,
+      "half_clocks": 262144,
+      "output_changes": 473,
+      "quantum_clocks": 256,
+      "reference_hz": 1000000,
+      "samples": 512,
+      "scope": "Finite official BIO RTL vs original C at pins",
+      "status": "PASS"
+    },
+    "independent/11": {
+      "drive_mask": 16711680,
+      "half_clocks": 262144,
+      "output_changes": 34,
+      "quantum_clocks": 256,
+      "reference_hz": 1000000,
+      "samples": 512,
+      "scope": "Finite official BIO RTL vs original C at pins",
+      "status": "PASS"
+    },
+    "independent/12": {
+      "drive_mask": 65536,
+      "half_clocks": 262144,
+      "output_changes": 16,
+      "quantum_clocks": 256,
+      "reference_hz": 1000000,
+      "samples": 512,
+      "scope": "Finite official BIO RTL vs original C at pins",
+      "status": "PASS"
+    },
+    "independent/2": {
+      "drive_mask": 65536,
+      "half_clocks": 262144,
+      "output_changes": 140,
+      "quantum_clocks": 256,
+      "reference_hz": 1000000,
+      "samples": 512,
+      "scope": "Finite official BIO RTL vs original C at pins",
+      "status": "PASS"
+    },
+    "independent/3": {
+      "first_difference": "pin mismatch at half-clock 939 expected data/OE 3211264/16711680 observed 0/16711680",
+      "status": "FAIL"
+    },
+    "independent/4": {
+      "drive_mask": 16711680,
+      "half_clocks": 262144,
+      "output_changes": 270,
+      "quantum_clocks": 256,
+      "reference_hz": 1000000,
+      "samples": 512,
+      "scope": "Finite official BIO RTL vs original C at pins",
+      "status": "PASS"
+    },
+    "independent/5": {
+      "drive_mask": 65536,
+      "half_clocks": 262144,
+      "output_changes": 218,
+      "quantum_clocks": 256,
+      "reference_hz": 1000000,
+      "samples": 512,
+      "scope": "Finite official BIO RTL vs original C at pins",
+      "status": "PASS"
+    },
+    "independent/6": {
+      "first_difference": "pin mismatch at half-clock 923 expected data/OE 65536/2031616 observed 0/2031616",
+      "status": "FAIL"
+    },
+    "independent/7": {
+      "first_difference": "pin mismatch at half-clock 969 expected data/OE 3211264/16711680 observed 0/16711680",
+      "status": "FAIL"
+    },
+    "independent/8": {
+      "drive_mask": 65536,
+      "half_clocks": 262144,
+      "output_changes": 200,
+      "quantum_clocks": 256,
+      "reference_hz": 1000000,
+      "samples": 512,
+      "scope": "Finite official BIO RTL vs original C at pins",
+      "status": "PASS"
+    },
+    "independent/9": {
+      "drive_mask": 196608,
+      "half_clocks": 262144,
+      "output_changes": 225,
+      "quantum_clocks": 256,
+      "reference_hz": 1000000,
+      "samples": 512,
+      "scope": "Finite official BIO RTL vs original C at pins",
+      "status": "PASS"
+    }
+  },
+  "timed_pwm": "PASS",
+  "tr1um_area": [
+    "clock_divider_by4 core: 12 cells (+0), 42862.22 um^2 (+0.00)",
+    "clock_divider_by4 with support: 16 cells (+0), 51526.06 um^2 (+0.00)",
+    "clock_divider_by4_75pct core: 11 cells (+0), 40351.96 um^2 (+0.00)",
+    "clock_divider_by4_75pct with support: 15 cells (+0), 49015.80 um^2 (+0.00)",
+    "i2c_gpio_2bit core: 122 cells (+0), 422625.12 um^2 (-0.00)",
+    "i2c_gpio_2bit with support: 135 cells (+0), 450094.00 um^2 (-0.00)",
+    "serial_pattern_1101 core: 29 cells (+0), 95521.34 um^2 (+0.00)",
+    "serial_pattern_1101 with support: 33 cells (+0), 104185.18 um^2 (+0.00)",
+    "set_after_3_rises core: 16 cells (+0), 51870.36 um^2 (+0.00)",
+    "set_after_3_rises with support: 20 cells (+0), 60534.20 um^2 (+0.00)"
+  ],
+  "ulx3s_sha256": {
+    "divider": {
+      "core.sv": "713da07d33e869321cabbce01c7a96eb4aabe3fe19a6188c6fb4daad4095c52b",
+      "ulx3s-85/top.bit": "c524a9ef555e70cb37d80c82000680ebd9602908258c2490dfec3738afb57f9b"
+    },
+    "i2c": {
+      "core.sv": "4970b4b9087e6edf6de2c9596a5b57c620b048619fe8c73feda9fb00ccbd6b57",
+      "ulx3s-85/top.bit": "f940e3a1e1713ea06fe048c3e0cb7ec36d46620c3b1891ff7c85365e86698891"
+    }
+  },
+  "wide": {
+    "count32": {
+      "L1": "PASS",
+      "L2": "PASS",
+      "L3": "PASS",
+      "L4": "UNKNOWN"
+    },
+    "count4x8": {
+      "L1": "PASS",
+      "L2": "PASS",
+      "L3": "PASS",
+      "L4": "UNKNOWN"
+    },
+    "count64": {
+      "L1": "PASS",
+      "L2": "PASS",
+      "L3": "PASS",
+      "L4": "UNKNOWN"
+    },
+    "crc32": {
+      "L1": "PASS",
+      "L2": "PASS",
+      "L3": "PASS",
+      "L4": "UNKNOWN"
+    },
+    "shift32": {
+      "L1": "PASS",
+      "L2": "PASS",
+      "L3": "PASS",
+      "L4": "UNKNOWN"
+    }
+  }
+}

@@ -1,0 +1,1985 @@
+{
+  "reload_timer_4bit_alt": {
+    "bytes": 116,
+    "sha256": "4e807959ec8a05977a596e0dd684d0c3ec740ba2fc6494e2d7b8f0e4440ec842",
+    "seed": 20261213,
+    "trace": "653bee1b0509b1c853ef0ee727487607734db1b8f87205e00111ce60bcffecf7",
+    "samples": 688,
+    "run": {
+      "spec": {
+        "status": "PASS",
+        "seconds": 0.79,
+        "peak_kib": 56116
+      },
+      "deploy": {
+        "status": "PASS",
+        "seconds": 0.05,
+        "peak_kib": 14724
+      },
+      "rtl_reference": {
+        "status": "PASS",
+        "seconds": 0.14,
+        "peak_kib": 7552
+      },
+      "fpga": {
+        "status": "PASS",
+        "seconds": 24.74,
+        "peak_kib": 297692
+      },
+      "asic": {
+        "status": "PASS",
+        "seconds": 10.89,
+        "peak_kib": 46832
+      },
+      "missing_evidence": {
+        "status": "UNSUPPORTED",
+        "seconds": 0.03,
+        "peak_kib": 8960,
+        "reason": [
+          "bio2rtl: ERROR: UNSUPPORTED: timing-equivalent requires a clocked implementation and an independent timing proof"
+        ]
+      },
+      "cycle": {
+        "status": "UNSUPPORTED",
+        "seconds": 0.02,
+        "peak_kib": 9088,
+        "reason": [
+          "bio2rtl: ERROR: UNSUPPORTED: cycle-equivalent requires a clocked implementation and an independent timing proof"
+        ]
+      },
+      "induction": {
+        "status": "PASS",
+        "seconds": 9.81,
+        "peak_kib": 61044
+      },
+      "official": {
+        "status": "PASS",
+        "seconds": 9.69,
+        "peak_kib": 6016,
+        "samples": 688,
+        "period": 512
+      }
+    },
+    "selection": {
+      "state": [
+        {
+          "d_expression_span_bits": 6,
+          "initial": 0,
+          "initialized_bound": null,
+          "observable_variable_bits": 1,
+          "retained_bits": 1,
+          "role": "internal",
+          "word": 6
+        },
+        {
+          "d_expression_span_bits": 32,
+          "initial": 0,
+          "initialized_bound": null,
+          "observable_variable_bits": 32,
+          "retained_bits": 32,
+          "role": "internal",
+          "word": 9
+        },
+        {
+          "d_expression_span_bits": 21,
+          "initial": 0,
+          "initialized_bound": null,
+          "observable_variable_bits": 5,
+          "retained_bits": 5,
+          "role": "pad_data",
+          "word": 16
+        },
+        {
+          "d_expression_span_bits": 21,
+          "initial": 2031616,
+          "initialized_bound": null,
+          "observable_variable_bits": 0,
+          "retained_bits": 0,
+          "role": "pad_enable",
+          "word": 17
+        }
+      ],
+      "physical_pads": 11,
+      "directional": null,
+      "widths": [],
+      "features": {},
+      "specialist_transfers": [],
+      "partial": [],
+      "mcu": {
+        "RP2040": {
+          "status": "CONDITIONAL",
+          "gpio_capacity": 30,
+          "reason": null,
+          "source": "https://datasheets.raspberrypi.com/rp2040/rp2040-datasheet.pdf",
+          "selected": {
+            "method": "CPU sampled transfer with PWM wrap polling",
+            "reason": "Assigned channels or scheduled update equations under the listed operating conditions",
+            "conditions": "Straight-line SRAM-slot schedule. Each shared net is computed once; the prior sample is published first. Includes one missed poll, flag acknowledge and loop return. Dedicated core, interrupts disabled, no competing masters, modeled single-access waits only. Instruction scheduling, flag loss, clock phase, initial reachability and pad delays require separate checks.",
+            "sample_ceiling_hz": 155440,
+            "clock_hz": 120000000,
+            "cycles": 772
+          }
+        },
+        "RP2350A": {
+          "status": "CONDITIONAL",
+          "gpio_capacity": 30,
+          "reason": null,
+          "source": "https://datasheets.raspberrypi.com/rp2350/rp2350-datasheet.pdf",
+          "selected": {
+            "method": "CPU sampled transfer with PWM wrap polling",
+            "reason": "Assigned channels or scheduled update equations under the listed operating conditions",
+            "conditions": "Straight-line SRAM-slot schedule. Each shared net is computed once; the prior sample is published first. Includes one missed poll, flag acknowledge and loop return. Dedicated core, interrupts disabled, no competing masters, modeled single-access waits only. Instruction scheduling, flag loss, clock phase, initial reachability and pad delays require separate checks.",
+            "sample_ceiling_hz": 108499,
+            "clock_hz": 120000000,
+            "cycles": 1106
+          }
+        },
+        "AVR32DA28": {
+          "status": "DESIGN_CANDIDATE",
+          "gpio_capacity": 23,
+          "reason": null,
+          "source": "https://www.microchip.com/en-us/product/avr32da28",
+          "selected": {
+            "method": "CPU on multiple GPIO banks",
+            "gpio_banks_used": [
+              "PA",
+              "PC"
+            ],
+            "pin_assignment": [
+              {
+                "bio": 0,
+                "pad": "PA0"
+              },
+              {
+                "bio": 1,
+                "pad": "PA1"
+              },
+              {
+                "bio": 2,
+                "pad": "PA2"
+              },
+              {
+                "bio": 3,
+                "pad": "PA3"
+              },
+              {
+                "bio": 4,
+                "pad": "PA4"
+              },
+              {
+                "bio": 5,
+                "pad": "PA5"
+              },
+              {
+                "bio": 16,
+                "pad": "PA6"
+              },
+              {
+                "bio": 17,
+                "pad": "PA7"
+              },
+              {
+                "bio": 18,
+                "pad": "PC0"
+              },
+              {
+                "bio": 19,
+                "pad": "PC1"
+              },
+              {
+                "bio": 20,
+                "pad": "PC2"
+              }
+            ],
+            "reason": "Take one snapshot per input bank and publish one masked update per output bank. Validate inter-bank skew, RAM, service deadline and timer grid.",
+            "sample_ceiling_hz": null
+          }
+        },
+        "STM32G031K8": {
+          "status": "DESIGN_CANDIDATE",
+          "gpio_capacity": 29,
+          "reason": null,
+          "source": "https://www.st.com/en/microcontrollers-microprocessors/stm32g031k8.html",
+          "selected": {
+            "method": "CPU using additional pins on the same GPIO bank",
+            "gpio_banks_used": [
+              "PA"
+            ],
+            "pin_assignment": [
+              {
+                "bio": 0,
+                "pad": "PA0"
+              },
+              {
+                "bio": 1,
+                "pad": "PA1"
+              },
+              {
+                "bio": 2,
+                "pad": "PA2"
+              },
+              {
+                "bio": 3,
+                "pad": "PA3"
+              },
+              {
+                "bio": 4,
+                "pad": "PA4"
+              },
+              {
+                "bio": 5,
+                "pad": "PA5"
+              },
+              {
+                "bio": 16,
+                "pad": "PA6"
+              },
+              {
+                "bio": 17,
+                "pad": "PA7"
+              },
+              {
+                "bio": 18,
+                "pad": "PA8"
+              },
+              {
+                "bio": 19,
+                "pad": "PA9"
+              },
+              {
+                "bio": 20,
+                "pad": "PA10"
+              }
+            ],
+            "reason": "Extend the existing pin mask to the listed pins on one GPIO bank. Validate the wider port access, worker size, service deadline and timer grid.",
+            "sample_ceiling_hz": null
+          }
+        },
+        "ATtiny402": {
+          "status": "INSUFFICIENT",
+          "gpio_capacity": 6,
+          "reason": "Required pads exceed the package GPIO count",
+          "source": "https://www.microchip.com/en-us/product/attiny402",
+          "selected": {}
+        }
+      }
+    },
+    "mapped": {
+      "status": "PASS",
+      "firmware_sha256": "4e807959ec8a05977a596e0dd684d0c3ec740ba2fc6494e2d7b8f0e4440ec842",
+      "physical_verilog_sha256": "2f65a1163c20c3619746ea62486c50c135e32d681c9160ef31a94b3ad59508fb",
+      "stored_bits": 64,
+      "total_cells": 500,
+      "by_type": {
+        "AND2_X1": 141,
+        "DFFR": 64,
+        "INV_X1": 71,
+        "MUX2": 148,
+        "OR2": 17,
+        "XOR2": 59
+      },
+      "area_um2": 1618366.5,
+      "synthesis_seconds": 2.43518007,
+      "map_seconds": 1.11779806,
+      "mapped_proof_seconds": 3.880872383
+    },
+    "board": {
+      "utilization": {
+        "ALU54B": 0,
+        "DP16KD": 0,
+        "MULT18X18D": 0,
+        "TRELLIS_COMB": 155,
+        "TRELLIS_FF": 62
+      },
+      "fmax": {
+        "$glbnet$clk$TRELLIS_IO_IN": {
+          "achieved": 119.70313262939453,
+          "constraint": 25
+        }
+      },
+      "bit_sha256": "193297d071e817578cfc9635201e3011159bc00d0b22559aec4832615ed8da47"
+    },
+    "cold_attempt": {
+      "symbols": {
+        "status": "PASS",
+        "seconds": 0.08,
+        "peak_kib": 3200
+      },
+      "netlist": {
+        "status": "PASS",
+        "seconds": 2.16,
+        "peak_kib": 18144
+      },
+      "connectivity": {
+        "status": "PASS",
+        "seconds": 0.76,
+        "peak_kib": 12800
+      },
+      "timing_map": {
+        "status": "PASS",
+        "seconds": 16.03,
+        "peak_kib": 52860
+      },
+      "timing_evidence": {
+        "status": "FAIL",
+        "seconds": 63.81,
+        "peak_kib": 73088,
+        "reason": [
+          "core.v: OK",
+          "regs.sv: OK",
+          "realpath: build/practical-bio-sim/build/bio_sim/rtl: Not a directory"
+        ]
+      }
+    }
+  },
+  "rolling_population_6": {
+    "bytes": 120,
+    "sha256": "a25720a71a9ab50fb1393845162d8292d00d98f593bda6496556f7ae77da1d9a",
+    "seed": 20261213,
+    "trace": "2272b0a35ac21fb9545451823bdecd6341496ae1e78b343a2ceca09637f9077f",
+    "samples": 2016,
+    "run": {
+      "spec": {
+        "status": "PASS",
+        "seconds": 0.43,
+        "peak_kib": 34368
+      },
+      "deploy": {
+        "status": "PASS",
+        "seconds": 0.04,
+        "peak_kib": 14592
+      },
+      "rtl_reference": {
+        "status": "PASS",
+        "seconds": 0.36,
+        "peak_kib": 7680
+      },
+      "fpga": {
+        "status": "PASS",
+        "seconds": 25.05,
+        "peak_kib": 294736
+      },
+      "asic": {
+        "status": "PASS",
+        "seconds": 6.63,
+        "peak_kib": 26748
+      },
+      "missing_evidence": {
+        "status": "UNSUPPORTED",
+        "seconds": 0.06,
+        "peak_kib": 9216,
+        "reason": [
+          "bio2rtl: ERROR: UNSUPPORTED: timing-equivalent requires a clocked implementation and an independent timing proof"
+        ]
+      },
+      "cycle": {
+        "status": "UNSUPPORTED",
+        "seconds": 0.03,
+        "peak_kib": 9088,
+        "reason": [
+          "bio2rtl: ERROR: UNSUPPORTED: cycle-equivalent requires a clocked implementation and an independent timing proof"
+        ]
+      },
+      "induction": {
+        "status": "FAIL",
+        "seconds": 3.71,
+        "peak_kib": 29568,
+        "reason": [
+          "  File \"tests/spec/circuits/prove_architecture.py\", line 194, in check",
+          "    assert result.returncode == 0 and (b\"SUCCESS!\" if positive else b\"model found: FAIL\") in result.stdout, label",
+          "AssertionError: architecture-proof"
+        ]
+      },
+      "official": {
+        "status": "PASS",
+        "seconds": 26.09,
+        "peak_kib": 7424,
+        "samples": 2016,
+        "period": 512
+      }
+    },
+    "selection": {
+      "state": [
+        {
+          "d_expression_span_bits": 3,
+          "initial": 0,
+          "initialized_bound": null,
+          "observable_variable_bits": 1,
+          "retained_bits": 1,
+          "role": "internal",
+          "word": 6
+        },
+        {
+          "d_expression_span_bits": 6,
+          "initial": 0,
+          "initialized_bound": null,
+          "observable_variable_bits": 6,
+          "retained_bits": 6,
+          "role": "internal",
+          "word": 10
+        },
+        {
+          "d_expression_span_bits": 3,
+          "initial": 0,
+          "initialized_bound": null,
+          "observable_variable_bits": 3,
+          "retained_bits": 3,
+          "role": "internal",
+          "word": 11
+        },
+        {
+          "d_expression_span_bits": 19,
+          "initial": 0,
+          "initialized_bound": null,
+          "observable_variable_bits": 3,
+          "retained_bits": 3,
+          "role": "pad_data",
+          "word": 16
+        },
+        {
+          "d_expression_span_bits": 19,
+          "initial": 458752,
+          "initialized_bound": null,
+          "observable_variable_bits": 0,
+          "retained_bits": 0,
+          "role": "pad_enable",
+          "word": 17
+        }
+      ],
+      "physical_pads": 6,
+      "directional": null,
+      "widths": [
+        {
+          "before_possible": 4294967295,
+          "history_word": 10,
+          "initial": 0,
+          "maximum": 6,
+          "possible": 7,
+          "proof": "Seed population equality and modular count delta equal to the incoming bit less the discarded bit on every paired original MUX arm",
+          "word": 11
+        }
+      ],
+      "features": {},
+      "specialist_transfers": [],
+      "partial": [],
+      "mcu": {
+        "AVR32DA28": {
+          "status": "CONDITIONAL",
+          "gpio_capacity": 23,
+          "reason": null,
+          "source": "https://www.microchip.com/en-us/product/avr32da28",
+          "selected": {
+            "method": "Timer-paced CPU on a single GPIO port",
+            "reason": "Assigned channels or scheduled update equations under the listed operating conditions",
+            "conditions": "Straight-line SRAM-slot schedule. Each shared net is computed once; the prior sample is published first. Includes one missed poll, flag acknowledge and loop return. Dedicated core, interrupts disabled, no competing masters, modeled single-access waits only. Instruction scheduling, flag loss, clock phase, initial reachability and pad delays require separate checks.",
+            "sample_ceiling_hz": 5018,
+            "clock_hz": 4000000,
+            "cycles": 797
+          }
+        },
+        "STM32G031K8": {
+          "status": "CONDITIONAL",
+          "gpio_capacity": 29,
+          "reason": null,
+          "source": "https://www.st.com/en/microcontrollers-microprocessors/stm32g031k8.html",
+          "selected": {
+            "method": "Timer-paced CPU on a single GPIO port",
+            "reason": "Assigned channels or scheduled update equations under the listed operating conditions",
+            "conditions": "Straight-line SRAM-slot schedule. Each shared net is computed once; the prior sample is published first. Includes one missed poll, flag acknowledge and loop return. Dedicated core, interrupts disabled, no competing masters, modeled single-access waits only. Instruction scheduling, flag loss, clock phase, initial reachability and pad delays require separate checks.",
+            "sample_ceiling_hz": 11940,
+            "clock_hz": 16000000,
+            "cycles": 1340
+          }
+        },
+        "RP2040": {
+          "status": "CONDITIONAL",
+          "gpio_capacity": 30,
+          "reason": null,
+          "source": "https://datasheets.raspberrypi.com/rp2040/rp2040-datasheet.pdf",
+          "selected": {
+            "method": "CPU sampled transfer with PWM wrap polling",
+            "reason": "Assigned channels or scheduled update equations under the listed operating conditions",
+            "conditions": "Straight-line SRAM-slot schedule. Each shared net is computed once; the prior sample is published first. Includes one missed poll, flag acknowledge and loop return. Dedicated core, interrupts disabled, no competing masters, modeled single-access waits only. Instruction scheduling, flag loss, clock phase, initial reachability and pad delays require separate checks.",
+            "sample_ceiling_hz": 165289,
+            "clock_hz": 120000000,
+            "cycles": 726
+          }
+        },
+        "RP2350A": {
+          "status": "CONDITIONAL",
+          "gpio_capacity": 30,
+          "reason": null,
+          "source": "https://datasheets.raspberrypi.com/rp2350/rp2350-datasheet.pdf",
+          "selected": {
+            "method": "CPU sampled transfer with PWM wrap polling",
+            "reason": "Assigned channels or scheduled update equations under the listed operating conditions",
+            "conditions": "Straight-line SRAM-slot schedule. Each shared net is computed once; the prior sample is published first. Includes one missed poll, flag acknowledge and loop return. Dedicated core, interrupts disabled, no competing masters, modeled single-access waits only. Instruction scheduling, flag loss, clock phase, initial reachability and pad delays require separate checks.",
+            "sample_ceiling_hz": 114613,
+            "clock_hz": 120000000,
+            "cycles": 1047
+          }
+        },
+        "ATtiny402": {
+          "status": "UNDETERMINED",
+          "gpio_capacity": 6,
+          "reason": null,
+          "source": "https://www.microchip.com/en-us/product/attiny402",
+          "selected": {}
+        }
+      }
+    },
+    "mapped": {
+      "status": "PASS",
+      "firmware_sha256": "a25720a71a9ab50fb1393845162d8292d00d98f593bda6496556f7ae77da1d9a",
+      "physical_verilog_sha256": "47a0337f932d9be0ef57b8514517e90be1ee91fc0ad46b84f04810ecc0d13ccc",
+      "stored_bits": 31,
+      "total_cells": 133,
+      "by_type": {
+        "AND2_X1": 18,
+        "DFFR": 31,
+        "INV_X1": 4,
+        "MUX2": 43,
+        "OR2": 10,
+        "XOR2": 27
+      },
+      "area_um2": 507391.78,
+      "synthesis_seconds": 2.244828687,
+      "map_seconds": 0.522205677,
+      "mapped_proof_seconds": 1.487949762
+    },
+    "board": {
+      "utilization": {
+        "ALU54B": 0,
+        "DP16KD": 0,
+        "MULT18X18D": 0,
+        "TRELLIS_COMB": 44,
+        "TRELLIS_FF": 30
+      },
+      "fmax": {
+        "$glbnet$clk$TRELLIS_IO_IN": {
+          "achieved": 250,
+          "constraint": 25
+        }
+      },
+      "bit_sha256": "bb75bf460772dd43ce809b1921da0c116eb5acd6417d283d496016cb0f92efb2"
+    },
+    "cold_attempt": {
+      "symbols": {
+        "status": "PASS",
+        "seconds": 0.03,
+        "peak_kib": 3200
+      },
+      "netlist": {
+        "status": "PASS",
+        "seconds": 0.52,
+        "peak_kib": 15596
+      },
+      "connectivity": {
+        "status": "PASS",
+        "seconds": 0.24,
+        "peak_kib": 12032
+      },
+      "timing_map": {
+        "status": "PASS",
+        "seconds": 7.68,
+        "peak_kib": 33152
+      },
+      "timing_evidence": {
+        "status": "FAIL",
+        "seconds": 52.74,
+        "peak_kib": 73088,
+        "reason": [
+          "core.v: OK",
+          "regs.sv: OK",
+          "realpath: build/practical-bio-sim/build/bio_sim/rtl: Not a directory"
+        ]
+      }
+    }
+  },
+  "serial_compare_reverse": {
+    "bytes": 144,
+    "sha256": "a785eb57569b4a2d992449ef8ede4be175a2778d75a015ea8e32ff280842effc",
+    "seed": 20261213,
+    "trace": "6be0b7fbb8a2e2ff3b2520283c6d4cdd6fcc6dc9832001207eb5165bed7b7278",
+    "samples": 135776,
+    "run": {
+      "spec": {
+        "status": "PASS",
+        "seconds": 0.49,
+        "peak_kib": 57244
+      },
+      "deploy": {
+        "status": "PASS",
+        "seconds": 0.04,
+        "peak_kib": 14724
+      },
+      "rtl_reference": {
+        "status": "PASS",
+        "seconds": 10.7,
+        "peak_kib": 19200
+      },
+      "fpga": {
+        "status": "PASS",
+        "seconds": 22.42,
+        "peak_kib": 295128
+      },
+      "asic": {
+        "status": "PASS",
+        "seconds": 7.96,
+        "peak_kib": 31748
+      },
+      "missing_evidence": {
+        "status": "UNSUPPORTED",
+        "seconds": 0.02,
+        "peak_kib": 8960,
+        "reason": [
+          "bio2rtl: ERROR: UNSUPPORTED: timing-equivalent requires a clocked implementation and an independent timing proof"
+        ]
+      },
+      "cycle": {
+        "status": "UNSUPPORTED",
+        "seconds": 0.03,
+        "peak_kib": 9216,
+        "reason": [
+          "bio2rtl: ERROR: UNSUPPORTED: cycle-equivalent requires a clocked implementation and an independent timing proof"
+        ]
+      },
+      "induction": {
+        "status": "PASS",
+        "seconds": 8.71,
+        "peak_kib": 69996
+      },
+      "official": {
+        "status": "TIMEOUT",
+        "seconds": 600.12,
+        "peak_kib": 210456,
+        "reason": [
+          "[mon] cyc=20983915 (839420440000 ps)  gpio_out: 0x00010000 -> 0x00000000",
+          "[mon] cyc=21175408 (847080160000 ps)  gpio_out: 0x00000000 -> 0x00010000",
+          "[mon] cyc=21"
+        ]
+      }
+    },
+    "selection": {
+      "state": [
+        {
+          "d_expression_span_bits": 13,
+          "initial": 0,
+          "initialized_bound": null,
+          "observable_variable_bits": 3,
+          "retained_bits": 3,
+          "role": "internal",
+          "word": 6
+        },
+        {
+          "d_expression_span_bits": 8,
+          "initial": 0,
+          "initialized_bound": null,
+          "observable_variable_bits": 8,
+          "retained_bits": 8,
+          "role": "internal",
+          "word": 9
+        },
+        {
+          "d_expression_span_bits": 8,
+          "initial": 0,
+          "initialized_bound": null,
+          "observable_variable_bits": 8,
+          "retained_bits": 8,
+          "role": "internal",
+          "word": 10
+        },
+        {
+          "d_expression_span_bits": 1,
+          "initial": 0,
+          "initialized_bound": null,
+          "observable_variable_bits": 1,
+          "retained_bits": 1,
+          "role": "internal",
+          "word": 11
+        },
+        {
+          "d_expression_span_bits": 17,
+          "initial": 0,
+          "initialized_bound": null,
+          "observable_variable_bits": 1,
+          "retained_bits": 1,
+          "role": "pad_data",
+          "word": 16
+        },
+        {
+          "d_expression_span_bits": 17,
+          "initial": 65536,
+          "initialized_bound": null,
+          "observable_variable_bits": 0,
+          "retained_bits": 0,
+          "role": "pad_enable",
+          "word": 17
+        }
+      ],
+      "physical_pads": 14,
+      "directional": null,
+      "widths": [],
+      "features": {
+        "F1": {
+          "edge": "rising",
+          "evidence": {
+            "connected_word_transfer": {
+              "Compare": {
+                "active_high": false,
+                "clk": 3,
+                "left": [
+                  5,
+                  6,
+                  7,
+                  8,
+                  9,
+                  10,
+                  11,
+                  12
+                ],
+                "outputs": [
+                  [
+                    "lt",
+                    16
+                  ]
+                ],
+                "reset": 4,
+                "right": {
+                  "serial": 0,
+                  "shift": 1,
+                  "store": 2,
+                  "width": 8
+                }
+              }
+            },
+            "proof": "BDD identity for all modeled old words and sampled inputs, constant OE and zero seed; physical sampling and initial training are conditional",
+            "stages": [
+              "Unsigned comparison of both old operands",
+              "Clock the comparison flags into independent storage"
+            ]
+          },
+          "history": null,
+          "initial": "initialized sample boundary",
+          "input": 3,
+          "kind": "configured_compare",
+          "outputs": {
+            "16": 0
+          },
+          "width": 8
+        }
+      },
+      "specialist_transfers": [
+        {
+          "status": "CONDITIONAL MATCH",
+          "devices": {
+            "CD74HC85E": 2,
+            "SN74HC175N": 1,
+            "SN74HC595N": 1
+          },
+          "implementation": "Registered magnitude comparison",
+          "conditions": [
+            "Assert reset across a BIO sample before use; release away from the active clock. Train serial inputs with a full shifted and latched word before measuring. Separate external edges across BIO samples. Observe after counter ripple carry, load feedback, cascaded comparison, and publication settle. Respect setup, hold and reset recovery. Maximum board frequency at 3.3 V is unknown."
+          ],
+          "transfer": {
+            "Compare": {
+              "active_high": false,
+              "clk": 3,
+              "left": [
+                5,
+                6,
+                7,
+                8,
+                9,
+                10,
+                11,
+                12
+              ],
+              "outputs": [
+                [
+                  "lt",
+                  16
+                ]
+              ],
+              "reset": 4,
+              "right": {
+                "serial": 0,
+                "shift": 1,
+                "store": 2,
+                "width": 8
+              }
+            }
+          },
+          "assignments": [
+            {
+              "device": "SN74HC595N",
+              "function": "receive shift and independent parallel storage",
+              "pins": {
+                "1": "stored1",
+                "10": "3V3",
+                "11": "GPIO1",
+                "12": "GPIO2",
+                "13": "GND",
+                "14": "GPIO0",
+                "15": "stored0",
+                "16": "3V3",
+                "2": "stored2",
+                "3": "stored3",
+                "4": "stored4",
+                "5": "stored5",
+                "6": "stored6",
+                "7": "stored7",
+                "8": "GND",
+                "9": "NC"
+              },
+              "role": "receive shift and independent parallel storage",
+              "source": "https://www.ti.com/lit/ds/symlink/sn74hc595.pdf",
+              "unit": "SN74HC595N#1"
+            },
+            {
+              "device": "CD74HC85E",
+              "function": "unsigned magnitude comparator, lower digit first",
+              "pins": {
+                "1": "stored3",
+                "10": "GPIO5",
+                "11": "stored1",
+                "12": "GPIO6",
+                "13": "GPIO7",
+                "14": "stored2",
+                "15": "GPIO8",
+                "16": "3V3",
+                "2": "GND",
+                "3": "3V3",
+                "4": "GND",
+                "5": "gt_0",
+                "6": "eq_0",
+                "7": "lt_0",
+                "8": "GND",
+                "9": "stored0"
+              },
+              "role": "unsigned magnitude comparator, lower digit first",
+              "source": "https://www.ti.com/lit/ds/symlink/cd74hc85.pdf",
+              "unit": "CD74HC85E#1"
+            },
+            {
+              "device": "CD74HC85E",
+              "function": "unsigned magnitude comparator, lower digit first",
+              "pins": {
+                "1": "stored7",
+                "10": "GPIO9",
+                "11": "stored5",
+                "12": "GPIO10",
+                "13": "GPIO11",
+                "14": "stored6",
+                "15": "GPIO12",
+                "16": "3V3",
+                "2": "lt_0",
+                "3": "eq_0",
+                "4": "gt_0",
+                "5": "gt_1",
+                "6": "eq_1",
+                "7": "lt_1",
+                "8": "GND",
+                "9": "stored4"
+              },
+              "role": "unsigned magnitude comparator, lower digit first",
+              "source": "https://www.ti.com/lit/ds/symlink/cd74hc85.pdf",
+              "unit": "CD74HC85E#2"
+            },
+            {
+              "device": "SN74HC175N",
+              "function": "sampled comparison flags",
+              "pins": {
+                "1": "GPIO4",
+                "10": "NC",
+                "11": "NC",
+                "12": "GND",
+                "13": "GND",
+                "14": "NC",
+                "15": "NC",
+                "16": "3V3",
+                "2": "GPIO16",
+                "3": "NC",
+                "4": "lt_1",
+                "5": "GND",
+                "6": "NC",
+                "7": "NC",
+                "8": "GND",
+                "9": "GPIO3"
+              },
+              "role": "sampled comparison flags",
+              "source": "https://www.ti.com/lit/ds/symlink/sn74hc175.pdf",
+              "unit": "SN74HC175N#1"
+            }
+          ],
+          "unassigned": []
+        }
+      ],
+      "partial": [
+        {
+          "auxiliary_logic_only": false,
+          "classification": "ASSISTED_MATCH",
+          "configuration_index": 1,
+          "coverage": "CONDITIONAL_WHOLE",
+          "devices": {
+            "CD74HC85E": 2,
+            "SN74HC175N": 1,
+            "SN74HC595N": 1
+          },
+          "method": "Registered magnitude comparison",
+          "operating_conditions": [
+            "Assert reset across a BIO sample before use; release away from the active clock. Train serial inputs with a full shifted and latched word before measuring. Separate external edges across BIO samples. Observe after counter ripple carry, load feedback, cascaded comparison, and publication settle. Respect setup, hold and reset recovery. Maximum board frequency at 3.3 V is unknown."
+          ],
+          "outstanding": [],
+          "packages": 4,
+          "scope": "open timing"
+        },
+        {
+          "auxiliary_logic_only": false,
+          "classification": "PARTIAL_IMPLEMENTATION",
+          "configuration_index": 23,
+          "coverage": "PARTIAL",
+          "devices": {
+            "SN74HC595N": 1
+          },
+          "method": "Catalog subgraph cover",
+          "outstanding": [
+            "Implement residual net logic, clock/guard routes, initialization, inter-block transfers and snapped pad publication."
+          ],
+          "packages": 1,
+          "scope": "partial or unverified coverage"
+        },
+        {
+          "auxiliary_logic_only": false,
+          "classification": "PARTIAL_IMPLEMENTATION",
+          "configuration_index": 21,
+          "coverage": "PARTIAL",
+          "devices": {
+            "SN74HC157N": 2,
+            "SN74HC273N": 1
+          },
+          "method": "Catalog subgraph cover",
+          "outstanding": [
+            "Implement residual net logic, clock/guard routes, initialization, inter-block transfers and snapped pad publication."
+          ],
+          "packages": 3,
+          "scope": "partial or unverified coverage"
+        },
+        {
+          "auxiliary_logic_only": false,
+          "classification": "PARTIAL_IMPLEMENTATION",
+          "configuration_index": 24,
+          "coverage": "PARTIAL",
+          "devices": {
+            "SN74HC157N": 2,
+            "SN74HC273N": 1
+          },
+          "method": "Catalog subgraph cover",
+          "outstanding": [
+            "Implement residual net logic, clock/guard routes, initialization, inter-block transfers and snapped pad publication."
+          ],
+          "packages": 3,
+          "scope": "partial or unverified coverage"
+        },
+        {
+          "auxiliary_logic_only": false,
+          "classification": "PARTIAL_IMPLEMENTATION",
+          "configuration_index": 22,
+          "coverage": "PARTIAL",
+          "devices": {
+            "SN74HC157N": 2,
+            "SN74HC273N": 1,
+            "SN74HC595N": 1
+          },
+          "method": "Catalog subgraph cover",
+          "outstanding": [
+            "Implement residual net logic, clock/guard routes, initialization, inter-block transfers and snapped pad publication."
+          ],
+          "packages": 4,
+          "scope": "partial or unverified coverage"
+        },
+        {
+          "auxiliary_logic_only": false,
+          "classification": "PARTIAL_IMPLEMENTATION",
+          "configuration_index": 20,
+          "coverage": "PARTIAL",
+          "devices": {
+            "SN74HC157N": 4,
+            "SN74HC273N": 2
+          },
+          "method": "Catalog subgraph cover",
+          "outstanding": [
+            "Implement residual net logic, clock/guard routes, initialization, inter-block transfers and snapped pad publication."
+          ],
+          "packages": 6,
+          "scope": "partial or unverified coverage"
+        }
+      ],
+      "mcu": {
+        "RP2040": {
+          "status": "CONDITIONAL",
+          "gpio_capacity": 30,
+          "reason": null,
+          "source": "https://datasheets.raspberrypi.com/rp2040/rp2040-datasheet.pdf",
+          "selected": {
+            "method": "CPU sampled transfer with PWM wrap polling",
+            "reason": "Assigned channels or scheduled update equations under the listed operating conditions",
+            "conditions": "Straight-line SRAM-slot schedule. Each shared net is computed once; the prior sample is published first. Includes one missed poll, flag acknowledge and loop return. Dedicated core, interrupts disabled, no competing masters, modeled single-access waits only. Instruction scheduling, flag loss, clock phase, initial reachability and pad delays require separate checks.",
+            "sample_ceiling_hz": 103359,
+            "clock_hz": 120000000,
+            "cycles": 1161
+          }
+        },
+        "RP2350A": {
+          "status": "CONDITIONAL",
+          "gpio_capacity": 30,
+          "reason": null,
+          "source": "https://datasheets.raspberrypi.com/rp2350/rp2350-datasheet.pdf",
+          "selected": {
+            "method": "CPU sampled transfer with PWM wrap polling",
+            "reason": "Assigned channels or scheduled update equations under the listed operating conditions",
+            "conditions": "Straight-line SRAM-slot schedule. Each shared net is computed once; the prior sample is published first. Includes one missed poll, flag acknowledge and loop return. Dedicated core, interrupts disabled, no competing masters, modeled single-access waits only. Instruction scheduling, flag loss, clock phase, initial reachability and pad delays require separate checks.",
+            "sample_ceiling_hz": 72420,
+            "clock_hz": 120000000,
+            "cycles": 1657
+          }
+        },
+        "AVR32DA28": {
+          "status": "DESIGN_CANDIDATE",
+          "gpio_capacity": 23,
+          "reason": null,
+          "source": "https://www.microchip.com/en-us/product/avr32da28",
+          "selected": {
+            "method": "CPU on multiple GPIO banks",
+            "gpio_banks_used": [
+              "PA",
+              "PC",
+              "PD"
+            ],
+            "pin_assignment": [
+              {
+                "bio": 0,
+                "pad": "PA0"
+              },
+              {
+                "bio": 1,
+                "pad": "PA1"
+              },
+              {
+                "bio": 2,
+                "pad": "PA2"
+              },
+              {
+                "bio": 3,
+                "pad": "PA3"
+              },
+              {
+                "bio": 4,
+                "pad": "PA4"
+              },
+              {
+                "bio": 5,
+                "pad": "PA5"
+              },
+              {
+                "bio": 6,
+                "pad": "PA6"
+              },
+              {
+                "bio": 7,
+                "pad": "PA7"
+              },
+              {
+                "bio": 8,
+                "pad": "PC0"
+              },
+              {
+                "bio": 9,
+                "pad": "PC1"
+              },
+              {
+                "bio": 10,
+                "pad": "PC2"
+              },
+              {
+                "bio": 11,
+                "pad": "PC3"
+              },
+              {
+                "bio": 12,
+                "pad": "PD0"
+              },
+              {
+                "bio": 16,
+                "pad": "PD1"
+              }
+            ],
+            "reason": "Take one snapshot per input bank and publish one masked update per output bank. Validate inter-bank skew, RAM, service deadline and timer grid.",
+            "sample_ceiling_hz": null
+          }
+        },
+        "STM32G031K8": {
+          "status": "DESIGN_CANDIDATE",
+          "gpio_capacity": 29,
+          "reason": null,
+          "source": "https://www.st.com/en/microcontrollers-microprocessors/stm32g031k8.html",
+          "selected": {
+            "method": "CPU using additional pins on the same GPIO bank",
+            "gpio_banks_used": [
+              "PA"
+            ],
+            "pin_assignment": [
+              {
+                "bio": 0,
+                "pad": "PA0"
+              },
+              {
+                "bio": 1,
+                "pad": "PA1"
+              },
+              {
+                "bio": 2,
+                "pad": "PA2"
+              },
+              {
+                "bio": 3,
+                "pad": "PA3"
+              },
+              {
+                "bio": 4,
+                "pad": "PA4"
+              },
+              {
+                "bio": 5,
+                "pad": "PA5"
+              },
+              {
+                "bio": 6,
+                "pad": "PA6"
+              },
+              {
+                "bio": 7,
+                "pad": "PA7"
+              },
+              {
+                "bio": 8,
+                "pad": "PA8"
+              },
+              {
+                "bio": 9,
+                "pad": "PA9"
+              },
+              {
+                "bio": 10,
+                "pad": "PA10"
+              },
+              {
+                "bio": 11,
+                "pad": "PA11"
+              },
+              {
+                "bio": 12,
+                "pad": "PA12"
+              },
+              {
+                "bio": 16,
+                "pad": "PA15"
+              }
+            ],
+            "reason": "Extend the existing pin mask to the listed pins on one GPIO bank. Validate the wider port access, worker size, service deadline and timer grid.",
+            "sample_ceiling_hz": null
+          }
+        },
+        "ATtiny402": {
+          "status": "INSUFFICIENT",
+          "gpio_capacity": 6,
+          "reason": "Required pads exceed the package GPIO count",
+          "source": "https://www.microchip.com/en-us/product/attiny402",
+          "selected": {}
+        }
+      }
+    },
+    "mapped": {
+      "status": "PASS",
+      "firmware_sha256": "a785eb57569b4a2d992449ef8ede4be175a2778d75a015ea8e32ff280842effc",
+      "physical_verilog_sha256": "5e047cf14a1855aebe4e34dbaf293736864e286b0e9f67ca1d1055bf20475631",
+      "stored_bits": 57,
+      "total_cells": 212,
+      "by_type": {
+        "AND2_X1": 43,
+        "DFFR": 57,
+        "INV_X1": 14,
+        "MUX2": 48,
+        "OR2": 22,
+        "XOR2": 28
+      },
+      "area_um2": 791777.32,
+      "synthesis_seconds": 2.013017077,
+      "map_seconds": 0.569663445,
+      "mapped_proof_seconds": 3.09985069
+    },
+    "board": {
+      "utilization": {
+        "ALU54B": 0,
+        "DP16KD": 0,
+        "MULT18X18D": 0,
+        "TRELLIS_COMB": 40,
+        "TRELLIS_FF": 58
+      },
+      "fmax": {
+        "$glbnet$clk$TRELLIS_IO_IN": {
+          "achieved": 247.58602905273438,
+          "constraint": 25
+        }
+      },
+      "bit_sha256": "5514969308a55d738e235e7bade3fadbb78c6c2f98316de067ef8e8ace6573f0"
+    },
+    "cold_attempt": {
+      "symbols": {
+        "status": "PASS",
+        "seconds": 0.04,
+        "peak_kib": 3200
+      },
+      "netlist": {
+        "status": "PASS",
+        "seconds": 0.46,
+        "peak_kib": 15976
+      },
+      "connectivity": {
+        "status": "PASS",
+        "seconds": 0.33,
+        "peak_kib": 12288
+      },
+      "timing_map": {
+        "status": "PASS",
+        "seconds": 10.36,
+        "peak_kib": 37672
+      },
+      "timing_evidence": {
+        "status": "FAIL",
+        "seconds": 54.5,
+        "peak_kib": 74368,
+        "reason": [
+          "core.v: OK",
+          "regs.sv: OK",
+          "realpath: build/practical-bio-sim/build/bio_sim/rtl: Not a directory"
+        ]
+      }
+    }
+  },
+  "dual_open_drain_exchange_alt": {
+    "bytes": 196,
+    "sha256": "d5fbb828666671b66c9e0825e9a594e594761aa32b5ad46061c7acaba4e32e22",
+    "seed": 20261213,
+    "trace": "3a34c8786f211bf17c89cb051a523ce2bc78728092088f842048113f3c1e1b6d",
+    "samples": 272,
+    "run": {
+      "spec": {
+        "status": "PASS",
+        "seconds": 0.13,
+        "peak_kib": 23004
+      },
+      "deploy": {
+        "status": "PASS",
+        "seconds": 0.03,
+        "peak_kib": 14724
+      },
+      "rtl_reference": {
+        "status": "PASS",
+        "seconds": 0.08,
+        "peak_kib": 7680
+      },
+      "fpga": {
+        "status": "PASS",
+        "seconds": 21.17,
+        "peak_kib": 295296
+      },
+      "asic": {
+        "status": "PASS",
+        "seconds": 8.66,
+        "peak_kib": 35176
+      },
+      "missing_evidence": {
+        "status": "UNSUPPORTED",
+        "seconds": 0.03,
+        "peak_kib": 8960,
+        "reason": [
+          "bio2rtl: ERROR: UNSUPPORTED: timing-equivalent requires a clocked implementation and an independent timing proof"
+        ]
+      },
+      "cycle": {
+        "status": "UNSUPPORTED",
+        "seconds": 0.02,
+        "peak_kib": 9344,
+        "reason": [
+          "bio2rtl: ERROR: UNSUPPORTED: cycle-equivalent requires a clocked implementation and an independent timing proof"
+        ]
+      },
+      "induction": {
+        "status": "PASS",
+        "seconds": 13.56,
+        "peak_kib": 95620
+      },
+      "official": {
+        "status": "PASS",
+        "seconds": 3.43,
+        "peak_kib": 5632,
+        "samples": 272,
+        "period": 512
+      }
+    },
+    "selection": {
+      "state": [
+        {
+          "d_expression_span_bits": 3,
+          "initial": 0,
+          "initialized_bound": null,
+          "observable_variable_bits": 3,
+          "retained_bits": 3,
+          "role": "internal",
+          "word": 8
+        },
+        {
+          "d_expression_span_bits": 2,
+          "initial": 0,
+          "initialized_bound": null,
+          "observable_variable_bits": 2,
+          "retained_bits": 2,
+          "role": "internal",
+          "word": 9
+        },
+        {
+          "d_expression_span_bits": 7,
+          "initial": 0,
+          "initialized_bound": null,
+          "observable_variable_bits": 2,
+          "retained_bits": 2,
+          "role": "internal",
+          "word": 10
+        },
+        {
+          "d_expression_span_bits": 18,
+          "initial": 0,
+          "initialized_bound": null,
+          "observable_variable_bits": 2,
+          "retained_bits": 2,
+          "role": "pad_data",
+          "word": 16
+        },
+        {
+          "d_expression_span_bits": 18,
+          "initial": 196608,
+          "initialized_bound": null,
+          "observable_variable_bits": 2,
+          "retained_bits": 2,
+          "role": "pad_enable",
+          "word": 17
+        }
+      ],
+      "physical_pads": 9,
+      "directional": [
+        {
+          "bit": 0,
+          "mode": "input",
+          "sample_physical_pad": true
+        },
+        {
+          "bit": 1,
+          "mode": "input",
+          "sample_physical_pad": true
+        },
+        {
+          "bit": 2,
+          "mode": "input",
+          "sample_physical_pad": true
+        },
+        {
+          "bit": 3,
+          "mode": "input",
+          "sample_physical_pad": true
+        },
+        {
+          "bit": 4,
+          "mode": "input",
+          "sample_physical_pad": true
+        },
+        {
+          "bit": 5,
+          "mode": "open_drain",
+          "sample_physical_pad": true
+        },
+        {
+          "bit": 6,
+          "mode": "open_drain",
+          "sample_physical_pad": true
+        },
+        {
+          "bit": 16,
+          "mode": "fixed_output",
+          "sample_physical_pad": false
+        },
+        {
+          "bit": 17,
+          "mode": "fixed_output",
+          "sample_physical_pad": false
+        }
+      ],
+      "widths": [],
+      "features": {},
+      "specialist_transfers": [],
+      "partial": [
+        {
+          "auxiliary_logic_only": false,
+          "classification": "PARTIAL_IMPLEMENTATION",
+          "configuration_index": 9,
+          "coverage": "PARTIAL",
+          "devices": {
+            "SN74HC157N": 1,
+            "SN74HC273N": 1
+          },
+          "method": "Catalog subgraph cover",
+          "outstanding": [
+            "Implement residual net logic, clock/guard routes, initialization, inter-block transfers and snapped pad publication."
+          ],
+          "packages": 2,
+          "scope": "partial or unverified coverage"
+        },
+        {
+          "auxiliary_logic_only": true,
+          "classification": "PARTIAL_IMPLEMENTATION",
+          "configuration_index": 11,
+          "coverage": "PARTIAL",
+          "devices": {
+            "SN74HC08N": 1
+          },
+          "method": "Functional cell pin mapping",
+          "outstanding": [
+            "Implement the residual word nets and register bank; route cut pins and verify sample setup, hold and publication timing."
+          ],
+          "packages": 1,
+          "scope": "partial or unverified coverage"
+        }
+      ],
+      "mcu": {
+        "AVR32DA28": {
+          "status": "DESIGN_CANDIDATE",
+          "gpio_capacity": 23,
+          "reason": null,
+          "source": "https://www.microchip.com/en-us/product/avr32da28",
+          "selected": {
+            "method": "CPU sampled GPIO with independent direction and physical readback",
+            "input_register": "PORTx.IN (digital input enabled)",
+            "output_register": "PORTx.OUTSET/OUTCLR",
+            "direction_register": "PORTx.DIRSET/DIRCLR",
+            "gpio_banks_used": 2,
+            "budget": {
+              "operations": {
+                "and": 12,
+                "both": 12,
+                "eq": 9,
+                "literal": 13,
+                "ne": 5,
+                "or": 2,
+                "previous": 4,
+                "sample": 1,
+                "select": 22,
+                "shl": 2,
+                "shr": 1,
+                "xor": 1
+              },
+              "snapshot_bank_reads": 2,
+              "source_period": {
+                "consecutive_same_polarity_edges_min_samples": 2,
+                "event_detection_delay_quantum_ticks": {
+                  "condition": "At the synchronized input; aperture, pad delay and CPU retirement are separate.",
+                  "max": 1,
+                  "min": 0
+                },
+                "gpio_and_state_update_interval_quantum_ticks": 1,
+                "initialized_external_input_condition": "For a phase-independent observation, each synchronized level must cover a sample instant outside setup/hold. Hold strictly longer than one sample interval plus applicable aperture and uncertainty.",
+                "instruction_clock_hz": null,
+                "max_iteration_instructions": 21,
+                "max_same_polarity_event_rate": "one per two Quantum samples",
+                "physical_pad_aperture_seconds": null,
+                "prior_sample_publication_delay_ticks": 1,
+                "quantum_divider_raw": null,
+                "sample_period_seconds": null,
+                "sample_to_internal_update_cpu_cycles": null,
+                "sample_to_logical_publication_quantum_ticks": 0,
+                "sampled_result_to_publication_quantum_ticks": 1,
+                "verified_cpu_completion_bound_cycles": null
+              },
+              "upper_sample_cycles": null
+            },
+            "pin_assignment": [
+              {
+                "bio": 0,
+                "mode": "input",
+                "pad": "PA0",
+                "read": true
+              },
+              {
+                "bio": 1,
+                "mode": "input",
+                "pad": "PA1",
+                "read": true
+              },
+              {
+                "bio": 2,
+                "mode": "input",
+                "pad": "PA2",
+                "read": true
+              },
+              {
+                "bio": 3,
+                "mode": "input",
+                "pad": "PA3",
+                "read": true
+              },
+              {
+                "bio": 4,
+                "mode": "input",
+                "pad": "PA4",
+                "read": true
+              },
+              {
+                "bio": 5,
+                "mode": "open_drain",
+                "pad": "PA5",
+                "read": true
+              },
+              {
+                "bio": 6,
+                "mode": "open_drain",
+                "pad": "PA6",
+                "read": true
+              },
+              {
+                "bio": 16,
+                "mode": "fixed_output",
+                "pad": "PA7",
+                "read": false
+              },
+              {
+                "bio": 17,
+                "mode": "fixed_output",
+                "pad": "PC0",
+                "read": false
+              }
+            ],
+            "reason": "GPIO resources identified. Service deadline, memory for the worker and startup remain unverified.",
+            "conditions": "Select digital GPIO and enable input buffers. External pull-ups for sink/release; keep their DATA latch zero. Push-pull peers must release before drive. Validate synchronizer latency, rise time and skew across writes and banks.",
+            "sample_ceiling_hz": null
+          }
+        },
+        "STM32G031K8": {
+          "status": "DESIGN_CANDIDATE",
+          "gpio_capacity": 29,
+          "reason": null,
+          "source": "https://www.st.com/en/microcontrollers-microprocessors/stm32g031k8.html",
+          "selected": {
+            "method": "CPU sampled GPIO with independent direction and physical readback",
+            "input_register": "GPIOx_IDR",
+            "output_register": "GPIOx_BSRR",
+            "direction_register": "GPIOx_MODER input/output, OTYPER open-drain for sink-only pads",
+            "gpio_banks_used": 1,
+            "budget": {
+              "operations": {
+                "and": 12,
+                "both": 12,
+                "eq": 9,
+                "literal": 13,
+                "ne": 5,
+                "or": 2,
+                "previous": 4,
+                "sample": 1,
+                "select": 22,
+                "shl": 2,
+                "shr": 1,
+                "xor": 1
+              },
+              "snapshot_bank_reads": 1,
+              "source_period": {
+                "consecutive_same_polarity_edges_min_samples": 2,
+                "event_detection_delay_quantum_ticks": {
+                  "condition": "At the synchronized input; aperture, pad delay and CPU retirement are separate.",
+                  "max": 1,
+                  "min": 0
+                },
+                "gpio_and_state_update_interval_quantum_ticks": 1,
+                "initialized_external_input_condition": "For a phase-independent observation, each synchronized level must cover a sample instant outside setup/hold. Hold strictly longer than one sample interval plus applicable aperture and uncertainty.",
+                "instruction_clock_hz": null,
+                "max_iteration_instructions": 21,
+                "max_same_polarity_event_rate": "one per two Quantum samples",
+                "physical_pad_aperture_seconds": null,
+                "prior_sample_publication_delay_ticks": 1,
+                "quantum_divider_raw": null,
+                "sample_period_seconds": null,
+                "sample_to_internal_update_cpu_cycles": null,
+                "sample_to_logical_publication_quantum_ticks": 0,
+                "sampled_result_to_publication_quantum_ticks": 1,
+                "verified_cpu_completion_bound_cycles": null
+              },
+              "upper_sample_cycles": null
+            },
+            "pin_assignment": [
+              {
+                "bio": 0,
+                "mode": "input",
+                "pad": "PA0",
+                "read": true
+              },
+              {
+                "bio": 1,
+                "mode": "input",
+                "pad": "PA1",
+                "read": true
+              },
+              {
+                "bio": 2,
+                "mode": "input",
+                "pad": "PA2",
+                "read": true
+              },
+              {
+                "bio": 3,
+                "mode": "input",
+                "pad": "PA3",
+                "read": true
+              },
+              {
+                "bio": 4,
+                "mode": "input",
+                "pad": "PA4",
+                "read": true
+              },
+              {
+                "bio": 5,
+                "mode": "open_drain",
+                "pad": "PA5",
+                "read": true
+              },
+              {
+                "bio": 6,
+                "mode": "open_drain",
+                "pad": "PA6",
+                "read": true
+              },
+              {
+                "bio": 16,
+                "mode": "fixed_output",
+                "pad": "PA7",
+                "read": false
+              },
+              {
+                "bio": 17,
+                "mode": "fixed_output",
+                "pad": "PA8",
+                "read": false
+              }
+            ],
+            "reason": "GPIO resources identified. Service deadline, memory for the worker and startup remain unverified.",
+            "conditions": "Select digital GPIO and enable input buffers. External pull-ups for sink/release; keep their DATA latch zero. Push-pull peers must release before drive. Validate synchronizer latency, rise time and skew across writes and banks.",
+            "sample_ceiling_hz": null
+          }
+        },
+        "RP2040": {
+          "status": "DESIGN_CANDIDATE",
+          "gpio_capacity": 30,
+          "reason": null,
+          "source": "https://datasheets.raspberrypi.com/rp2040/rp2040-datasheet.pdf",
+          "selected": {
+            "method": "CPU sampled GPIO with independent direction and physical readback",
+            "input_register": "SIO GPIO_IN (pad IE enabled)",
+            "output_register": "SIO GPIO_OUT_SET/CLR",
+            "direction_register": "SIO GPIO_OE_SET/CLR",
+            "gpio_banks_used": 1,
+            "budget": {
+              "operations": {
+                "and": 12,
+                "both": 12,
+                "eq": 9,
+                "literal": 13,
+                "ne": 5,
+                "or": 2,
+                "previous": 4,
+                "sample": 1,
+                "select": 22,
+                "shl": 2,
+                "shr": 1,
+                "xor": 1
+              },
+              "snapshot_bank_reads": 1,
+              "source_period": {
+                "consecutive_same_polarity_edges_min_samples": 2,
+                "event_detection_delay_quantum_ticks": {
+                  "condition": "At the synchronized input; aperture, pad delay and CPU retirement are separate.",
+                  "max": 1,
+                  "min": 0
+                },
+                "gpio_and_state_update_interval_quantum_ticks": 1,
+                "initialized_external_input_condition": "For a phase-independent observation, each synchronized level must cover a sample instant outside setup/hold. Hold strictly longer than one sample interval plus applicable aperture and uncertainty.",
+                "instruction_clock_hz": null,
+                "max_iteration_instructions": 21,
+                "max_same_polarity_event_rate": "one per two Quantum samples",
+                "physical_pad_aperture_seconds": null,
+                "prior_sample_publication_delay_ticks": 1,
+                "quantum_divider_raw": null,
+                "sample_period_seconds": null,
+                "sample_to_internal_update_cpu_cycles": null,
+                "sample_to_logical_publication_quantum_ticks": 0,
+                "sampled_result_to_publication_quantum_ticks": 1,
+                "verified_cpu_completion_bound_cycles": null
+              },
+              "upper_sample_cycles": null
+            },
+            "pin_assignment": [
+              {
+                "bio": 0,
+                "mode": "input",
+                "pad": "GP0",
+                "read": true
+              },
+              {
+                "bio": 1,
+                "mode": "input",
+                "pad": "GP1",
+                "read": true
+              },
+              {
+                "bio": 2,
+                "mode": "input",
+                "pad": "GP2",
+                "read": true
+              },
+              {
+                "bio": 3,
+                "mode": "input",
+                "pad": "GP3",
+                "read": true
+              },
+              {
+                "bio": 4,
+                "mode": "input",
+                "pad": "GP4",
+                "read": true
+              },
+              {
+                "bio": 5,
+                "mode": "open_drain",
+                "pad": "GP5",
+                "read": true
+              },
+              {
+                "bio": 6,
+                "mode": "open_drain",
+                "pad": "GP6",
+                "read": true
+              },
+              {
+                "bio": 16,
+                "mode": "fixed_output",
+                "pad": "GP7",
+                "read": false
+              },
+              {
+                "bio": 17,
+                "mode": "fixed_output",
+                "pad": "GP8",
+                "read": false
+              }
+            ],
+            "reason": "GPIO resources identified. Service deadline, memory for the worker and startup remain unverified.",
+            "conditions": "Select digital GPIO and enable input buffers. External pull-ups for sink/release; keep their DATA latch zero. Push-pull peers must release before drive. Validate synchronizer latency, rise time and skew across writes and banks.",
+            "sample_ceiling_hz": null
+          }
+        },
+        "RP2350A": {
+          "status": "DESIGN_CANDIDATE",
+          "gpio_capacity": 30,
+          "reason": null,
+          "source": "https://datasheets.raspberrypi.com/rp2350/rp2350-datasheet.pdf",
+          "selected": {
+            "method": "CPU sampled GPIO with independent direction and physical readback",
+            "input_register": "SIO GPIO_IN (pad IE enabled)",
+            "output_register": "SIO GPIO_OUT_SET/CLR",
+            "direction_register": "SIO GPIO_OE_SET/CLR",
+            "gpio_banks_used": 1,
+            "budget": {
+              "operations": {
+                "and": 12,
+                "both": 12,
+                "eq": 9,
+                "literal": 13,
+                "ne": 5,
+                "or": 2,
+                "previous": 4,
+                "sample": 1,
+                "select": 22,
+                "shl": 2,
+                "shr": 1,
+                "xor": 1
+              },
+              "snapshot_bank_reads": 1,
+              "source_period": {
+                "consecutive_same_polarity_edges_min_samples": 2,
+                "event_detection_delay_quantum_ticks": {
+                  "condition": "At the synchronized input; aperture, pad delay and CPU retirement are separate.",
+                  "max": 1,
+                  "min": 0
+                },
+                "gpio_and_state_update_interval_quantum_ticks": 1,
+                "initialized_external_input_condition": "For a phase-independent observation, each synchronized level must cover a sample instant outside setup/hold. Hold strictly longer than one sample interval plus applicable aperture and uncertainty.",
+                "instruction_clock_hz": null,
+                "max_iteration_instructions": 21,
+                "max_same_polarity_event_rate": "one per two Quantum samples",
+                "physical_pad_aperture_seconds": null,
+                "prior_sample_publication_delay_ticks": 1,
+                "quantum_divider_raw": null,
+                "sample_period_seconds": null,
+                "sample_to_internal_update_cpu_cycles": null,
+                "sample_to_logical_publication_quantum_ticks": 0,
+                "sampled_result_to_publication_quantum_ticks": 1,
+                "verified_cpu_completion_bound_cycles": null
+              },
+              "upper_sample_cycles": null
+            },
+            "pin_assignment": [
+              {
+                "bio": 0,
+                "mode": "input",
+                "pad": "GP0",
+                "read": true
+              },
+              {
+                "bio": 1,
+                "mode": "input",
+                "pad": "GP1",
+                "read": true
+              },
+              {
+                "bio": 2,
+                "mode": "input",
+                "pad": "GP2",
+                "read": true
+              },
+              {
+                "bio": 3,
+                "mode": "input",
+                "pad": "GP3",
+                "read": true
+              },
+              {
+                "bio": 4,
+                "mode": "input",
+                "pad": "GP4",
+                "read": true
+              },
+              {
+                "bio": 5,
+                "mode": "open_drain",
+                "pad": "GP5",
+                "read": true
+              },
+              {
+                "bio": 6,
+                "mode": "open_drain",
+                "pad": "GP6",
+                "read": true
+              },
+              {
+                "bio": 16,
+                "mode": "fixed_output",
+                "pad": "GP7",
+                "read": false
+              },
+              {
+                "bio": 17,
+                "mode": "fixed_output",
+                "pad": "GP8",
+                "read": false
+              }
+            ],
+            "reason": "GPIO resources identified. Service deadline, memory for the worker and startup remain unverified.",
+            "conditions": "Select digital GPIO and enable input buffers. External pull-ups for sink/release; keep their DATA latch zero. Push-pull peers must release before drive. Validate synchronizer latency, rise time and skew across writes and banks.",
+            "sample_ceiling_hz": null
+          }
+        },
+        "ATtiny402": {
+          "status": "INSUFFICIENT",
+          "gpio_capacity": 6,
+          "reason": "Required pads exceed the package GPIO count",
+          "source": "https://www.microchip.com/en-us/product/attiny402",
+          "selected": {}
+        }
+      }
+    },
+    "mapped": {
+      "status": "PASS",
+      "firmware_sha256": "d5fbb828666671b66c9e0825e9a594e594761aa32b5ad46061c7acaba4e32e22",
+      "physical_verilog_sha256": "9e95d7448e125b0598507f874d0f2c15637adc578992b2db838ac6c01c1e2810",
+      "stored_bits": 70,
+      "total_cells": 268,
+      "by_type": {
+        "AND2_X1": 25,
+        "DFFR": 70,
+        "INV_X1": 8,
+        "MUX2": 136,
+        "OR2": 10,
+        "XOR2": 19
+      },
+      "area_um2": 1114142.28,
+      "synthesis_seconds": 1.958735815,
+      "map_seconds": 0.476299282,
+      "mapped_proof_seconds": 3.413297714
+    },
+    "board": {
+      "utilization": {
+        "ALU54B": 0,
+        "DP16KD": 0,
+        "MULT18X18D": 0,
+        "TRELLIS_COMB": 62,
+        "TRELLIS_FF": 40
+      },
+      "fmax": {
+        "$glbnet$clk$TRELLIS_IO_IN": {
+          "achieved": 207.29685974121094,
+          "constraint": 25
+        }
+      },
+      "bit_sha256": "6bc8fa89a931e8e0aeebce59848099edcf4f00afc47b16244c0e320dcd60faf4"
+    },
+    "cold_attempt": {
+      "symbols": {
+        "status": "PASS",
+        "seconds": 0.07,
+        "peak_kib": 3200
+      },
+      "netlist": {
+        "status": "PASS",
+        "seconds": 1.43,
+        "peak_kib": 16216
+      },
+      "connectivity": {
+        "status": "PASS",
+        "seconds": 0.21,
+        "peak_kib": 12288
+      },
+      "timing_map": {
+        "status": "PASS",
+        "seconds": 12.65,
+        "peak_kib": 35832
+      },
+      "timing_evidence": {
+        "status": "FAIL",
+        "seconds": 59.51,
+        "peak_kib": 74396,
+        "reason": [
+          "core.v: OK",
+          "regs.sv: OK",
+          "realpath: build/practical-bio-sim/build/bio_sim/rtl: Not a directory"
+        ]
+      }
+    }
+  }
+}

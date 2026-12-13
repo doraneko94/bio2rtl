@@ -26,12 +26,14 @@ fn number(raw: &str) -> Result<BigInt> {
 fn word(n: BigInt) -> u32 {
     (n & BigInt::from(u32::MAX)).to_u32().unwrap()
 }
+#[derive(serde::Deserialize)]
 pub struct Startup {
     pub resets: Map<String, i64>,
     pub widths: Map<String, i64>,
     pub gpio: [u32; 3],
     pub wait: Option<Wait>,
 }
+#[derive(serde::Deserialize)]
 pub struct Wait {
     equal: bool,
     mask: u32,

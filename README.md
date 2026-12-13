@@ -1,201 +1,507 @@
 # bio2rtl
 
-[日本語](README_ja.md)
+[日本語](README_ja.md) · [Choose your environment](#environment) · [Compare parts on a PC](#demo-bio2spec) · [Test the program on Dabao](#dabao) · [Compare hardware](#demo-fpga) · [Rebuild from source](#rebuild)
 
-**Start the design on Baochip.** Implement the function you need in a BIO program and test it on the board. Once its behavior is right, use **bio2rtl** to turn that program into a dedicated FPGA or ASIC circuit. An experimental feature, **bio2spec**, screens possible replacement parts. Automatic qualification of a cheaper chip is outside the demonstrated FPGA and ASIC workflows.
+**Prototype an I/O function on Baochip, then use the same program to choose how to build it into a product.** bio2rtl generates dedicated logic and identifies off-the-shelf parts that could implement the function.
 
-Both tools start with the instruction bytes in a BIO disassembly (`.dis`) and a project file (`bio2rtl.toml`) that identifies the external pins. bio2rtl extracts events, state and output updates and generates logic and storage for the function. bio2spec runs inside `bio2rtl deploy`. It combines the analysis with product requirements such as the bus rate and response deadline, then compares them with a sourced device catalog.
+BIO is Baochip’s programmable I/O engine. It samples pins, processes data and drives outputs independently of the main CPU. Suppose your BIO program counts pulses but only updates a display when it receives a capture signal. The disassembly of the executable, including the machine code (`.dis`), gives you a starting point for three design decisions.
 
-## What comes out?
+| Question | Command | Result for the counter |
+|---|---|---|
+| Can I use standard ICs or another microcontroller? | `bio2rtl spec` (bio2spec) | A three-chip design with a counter, a register and a reset inverter, plus pin requirements and timing estimates for MCU candidates |
+| What logic would I need on an FPGA? | `bio2rtl deploy` | Synthesizable SystemVerilog with no CPU or instruction memory |
+| How large would a custom chip be? | `bio2rtl build` | A schematic and netlists for a core using 318 TR-1um standard cells |
 
-Take a divide-by-four program with an input on BIO GPIO16 and an output on GPIO18. Each figure below comes from a run of that program.
+**bio2spec is part of bio2rtl.** You can compare parts before porting the software to another MCU or installing FPGA tools.
 
-### ASIC circuit
+## Two demos
 
-Structural Verilog, SPICE, Xschem schematics and a cell count. The figure shows one resettable flip-flop in the generated core. The core uses **12 TR-1um cells, 42,862.22 µm²**. Including reset and I/O support gives 16 cells, 51,526.06 µm².
+| Demo | What to look for | Included design files |
+|---|---|---|
+| [1. Counter with capture register](#demo-1-counter-with-capture-register) | Capture a count of six. Count three more pulses. The display stays at six until the next capture. | [Block diagram](examples/counter_capture_8bit/report/architecture.svg) · [IC wiring](examples/counter_capture_8bit/wiring.md) · [RTL](examples/counter_capture_8bit/fpga/core.sv) |
+| [2. Serial-input pulse-density modulator](#demo-2-serial-input-pulse-density-modulator) | Send a byte to change the fraction of ticks for which an LED is on. This is pulse-density modulation (PDM). | [Block diagram](examples/serial_pdm_8bit/report/architecture.svg) · [IC wiring](examples/serial_pdm_8bit/wiring.md) · [RTL](examples/serial_pdm_8bit/fpga/core.sv) |
 
-![Detail of a resettable flip-flop in the generated TR-1um schematic](docs/figures/divider-tr1um.svg)
+Start with the counter for a visual check of each step. One Dabao board generates the test signals and runs the BIO program. The FPGA and discrete ICs are optional comparison targets.
 
-[View the complete 12-cell schematic](docs/figures/divider-tr1um-core.svg)
+> **Hardware status**  Both demos have simulation results and generated circuits. Tests on Dabao, ULX3S and discrete ICs are pending. The LED states and waveforms below are expected results. [Verification scope](#results)
 
-### FPGA circuit
+<a id="environment"></a>
 
-Synthesizable SystemVerilog, a board wrapper, pin constraints and a bitstream. The ULX3S implementation uses **3 LUT4s and 3 flip-flops**. The figure shows the two pins in RTL simulation after reset. The owner also confirmed divider operation on a ULX3S driven by Dabao.
+## Choose your environment
 
-![Simulated TICK and OUT over four milliseconds, showing four input periods per output period](docs/figures/divider-rtl-trace.svg)
+On a Windows PC, start with the task you want to finish. The [setup guide](docs/SETUP_en.md) includes installation steps and checks for each environment.
 
-### Chip replacement assessment (experimental)
+- **Windows alone** is enough to read the included reports in a browser and [test either demo on Dabao](#dabao). Use [Windows PowerShell](docs/SETUP_en.md#windows) to build and flash the console and upload the BIO program. You can also [compare against ULX3S](#demo-fpga) using the included `top.bit`.
+- **Standard Ubuntu on WSL** is sufficient to compare parts with `bio2rtl spec`, check settings with `check` and generate RTL with `deploy`. [Set up Ubuntu and Rust](docs/SETUP_en.md#ubuntu) and use Bash. Add [simulation and synthesis tools](docs/SETUP_en.md#tools) as needed.
+- **For `bio2rtl build`, we recommend ISHI-kai’s WSL image.** The [OpenSUSI-TR10 image](docs/SETUP_en.md#ishi) lets you open the resulting schematic (`.sch`) in Xschem in the same environment. It also supports the Ubuntu steps above, so you only need one WSL distribution. [Generate and open the counter schematic](docs/SETUP_en.md#pdk).
 
-Offline HTML and JSON show the demand, device limit, result and source for each check. The divider needs **2 signal pins** and the ATtiny402 has **6 GPIOs**. Requiring **7** pins for the product rules out this part with the same BIO program.
+**`cargo build` compiles the bio2rtl tool.** `bio2rtl build` generates a dedicated circuit from a BIO program. You can compile the tool on standard Ubuntu.
 
-![ATtiny402 six-pin capacity against the two-pin design and a seven-pin product requirement](docs/figures/divider-device-pins.svg)
+<a id="get-files"></a>
 
-FPGA resources and standard-cell area describe these implementations. bio2spec leaves missing capabilities and unmeasured limits visible. It does not generate MCU firmware, quote prices or claim that a smaller part is a qualified substitute. [Divider results](docs/release-candidate/divider/report.json) · [I²C expander results](docs/release-candidate/i2c/report.json)
+## Get the files
 
-## Choose the WSL environment
+Run these commands in **Windows PowerShell for board work** or **WSL Bash for analysis and circuit generation**. If you plan to use both, keep one checkout in a Windows working folder and another under your WSL home directory (`cd ~`). If you already have a checkout, check the branch with `git branch --show-current`.
 
-| Demo | Environment on Windows |
-|---|---|
-| [**ASIC with TR-1um**](#demo-asic) | **Use the ISHI-kai OpenSUSI-TR10 WSL image.** It supplies the matching PDK, Xschem libraries and EDA tools. |
-| [**FPGA on ULX3S**](#demo-fpga) | A **regular Ubuntu 24.04 WSL** installation with Rust, Verilator and the ECP5 tools is sufficient. |
-| [**Chip replacement assessment**](#demo-bio2spec) | A **regular Ubuntu WSL** installation with Git, a C linker and Rust is sufficient. You can start here without an FPGA board or FPGA tools. |
+```sh
+git clone --single-branch --branch feat/bio2spec-resource-allocation https://github.com/doraneko94/bio2rtl.git
+cd bio2rtl
+```
 
-For TR-1um, download **Image for WSL version of OpenSUSI-TR10 (Tokai Rika)**. Extract it to its permanent location. From PowerShell in the directory containing the extracted `ext4.vhdx`, register it once and start the distribution. If it is already registered, use its existing name and login. [ISHI-kai image and login instructions](https://github.com/ishi-kai/OpenEDA-PDK_SetupScript#wsl-image)
+Run subsequent commands from the `bio2rtl` directory in the indicated environment. On a native Linux PC, use Bash for the WSL steps.
+
+## Choose how to try the demos
+
+Each demo includes the same BIO program in two formats. **You can try either option on its own or do both in any order.**
+
+| Comparison | [Compare parts on a PC](#demo-bio2spec) | [Test the program on Dabao](#dabao) |
+|---|---|---|
+| Environment | WSL Bash (standard Ubuntu is sufficient) | Windows PowerShell → Dabao console |
+| Goal | Find ICs or microcontrollers that could implement the same function. | Run the original BIO program and check its outputs. |
+| Input | `program.dis` (disassembly) | `program.bin` (executable machine code) |
+| Steps | Build bio2rtl and run `bio2rtl spec` to generate a report. | Build and flash the demo console, upload the BIO program with `bio-loader`, then power down before wiring. |
+| What you can skip | Board setup and wiring | The bio2rtl build, part analysis and FPGA logic generation |
+| Counter example | Look up the three suggested ICs and their connections in the report. | Count three more pulses after capturing six. Check that the LEDs stay at six until the next `capture` shows nine. |
+
+**To read a report without building anything or connecting a board**, open the local copy of `report.html` for the [counter](examples/counter_capture_8bit/report/report.html) or [PDM](examples/serial_pdm_8bit/report/report.html) in your browser. GitHub displays the HTML source.
+
+<a id="demo-bio2spec"></a>
+
+## Compare parts on a PC
+
+**WSL Bash (standard Ubuntu is sufficient).** [Set up stable Rust, Cargo and a C linker](docs/SETUP_en.md#rust). The first two lines build the tool and set the path to its executable. The next two analyze the counter and PDM. The executable includes the parts catalog and runs offline after the first build.
+
+```bash
+cargo build --release --locked --bin bio2rtl
+BIO2RTL="${CARGO_TARGET_DIR:-target}/release/bio2rtl"
+"$BIO2RTL" spec examples/counter_capture_8bit/program.dis -o build/counter
+"$BIO2RTL" spec examples/serial_pdm_8bit/program.dis -o build/pdm
+```
+
+**Windows browser.** Run `(cd build && explorer.exe .)` in WSL Bash. In File Explorer, open `report.html` in each of the `counter` and `pdm` folders. Each folder also contains the block diagram (`architecture.svg`) and machine-readable results (`report.json`).
+
+1. In **Functional architecture**, trace the counter output to its capture register or follow the feedback path from the PDM adder back to its input.
+2. Open **Discrete IC solutions** and inspect the first whole-circuit candidate. The counter uses three packages and the PDM uses five. Expand **Physical wiring diagram** for the numbered terminals. Partial implementations have their own list.
+3. In **Microcontroller solutions**, enter a required sampling rate and inspect each device’s implementation and timer conditions. **Verification and limitations** lists the checks still needed before board use.
+
+### Generate FPGA logic from the same input (optional)
+
+**WSL Bash (same session).** Use `$BIO2RTL` and the counter disassembly to generate register-transfer level (RTL) code. It describes what the circuit stores and when it updates its outputs. Choose a new or empty output directory.
+
+```bash
+"$BIO2RTL" deploy examples/counter_capture_8bit/program.dis \
+  -c examples/counter_capture_8bit/fpga/project.toml -o build/counter-rtl
+```
+
+Compare `build/counter-rtl/core.sv` with the [included RTL](examples/counter_capture_8bit/fpga/core.sv). On ULX3S, the [board wrapper](examples/counter_capture_8bit/fpga/top.sv) synchronizes the inputs and divides the clock. The [pin constraints](examples/counter_capture_8bit/fpga/pins.lpf) map the signals to physical pins.
+
+<a id="dabao"></a>
+
+## Test the program on Dabao
+
+**Windows PowerShell.** [Set up the Windows tools](docs/SETUP_en.md#windows) and open the repository root on Windows. Both demos use the included `program.bin`. You can skip WSL and the bio2rtl build.
+
+You need a Dabao, a USB data cable, jumper wires and low-current LEDs with one 2.2 kΩ resistor each. Demo 1 uses three jumpers and eight LEDs. Demo 2 uses five jumpers and one LED. A high-impedance probe can replace the LEDs.
+
+| File | What runs on the board | How to load it |
+|---|---|---|
+| `apps.uf2` | The main CPU accepts `test` commands and drives the stimulus pins. | Build the console for the selected demo and copy it to the `BAOCHIP` drive. |
+| `program.bin` | BIO reads those signals and drives the LED outputs. | Send the included binary over USB serial with `bio-loader`. |
+
+**When changing demos, power down and disconnect all signal wiring before replacing both files.** For example, pin 27 changes from an output in demo 1 to an input in demo 2. The [loader](https://github.com/doraneko94/xous-core/blob/3fb952f0f81d83ed8dd44f57a6a68ec42f298578/apps-dabao/dabao-console/src/cmds/bio.rs) restores its saved BIO image on boot.
+
+### 1. Build and flash the demo console on Windows
+
+1. Save a copy of the original app UF2 for recovery. Record the loader and kernel versions, the original BIO binary, pad list and Quantum frequency. The source backup in the build instructions only covers the console source files.
+2. Check the [Xous instructions](https://github.com/doraneko94/xous-core/blob/3fb952f0f81d83ed8dd44f57a6a68ec42f298578/README-baochip.md) to confirm that the installed loader and kernel are compatible. Run the **first PowerShell block** in the [counter guide](examples/counter_capture_8bit/dabao-console/README.md) or the [PDM guide](examples/serial_pdm_8bit/dabao-console/README.md). It checks out Xous in a fresh directory, copies the two files for that demo and builds `apps.uf2` with `cargo xtask dabao dabao-console`.
+3. Hold PROG while connecting USB. When the `BAOCHIP` drive appears, run the **second PowerShell block** of that guide in the same session to copy the UF2. Wait for the transfer, safely eject the drive and reboot with PROG. Continue here once USB serial appears.
+
+<a id="bio-loader"></a>
+
+### 2. Set up bio-loader and find the COM port on Windows
+
+For both demos, install [this patched version of bio-loader](https://github.com/doraneko94/bio-loader/tree/d8ab3c70cd82f07390c69fab6192cf5c5fc69a35). It fixes a startup error after pipx installation and keeps the console from dropping replies when multiple lines arrive in a single read.
+
+Use [Git, Python and pipx](docs/SETUP_en.md#windows) on the Windows PC where Dabao appears as a COM port. In PowerShell, **run only one of the following blocks.**
+
+**First installation**
 
 ```powershell
-wsl --import-in-place bio2rtl-tr1um .\ext4.vhdx
-wsl -d bio2rtl-tr1um -u ishi-kai
+pipx install "git+https://github.com/doraneko94/bio-loader.git@d8ab3c70cd82f07390c69fab6192cf5c5fc69a35"
+bio-loader --help
 ```
 
-For FPGA or chip selection, open your Ubuntu WSL terminal. On a new Windows installation, run `wsl --install -d Ubuntu-24.04` from Administrator PowerShell and complete Ubuntu's initial setup. [Microsoft WSL installation guide](https://learn.microsoft.com/en-us/windows/wsl/install)
+**Replace an existing pipx installation of bio-loader**
 
-In the distribution you selected, build the same Rust CLI. Run the rustup installer if stable Rust is missing. The recorded builds used Rust 1.100.1. Run the demos below **from the repository root**, with fresh output directories. The executable listings and configurations for both designs are included.
-
-```bash
-sudo apt update
-sudo apt install -y git curl build-essential
-if ! command -v cargo >/dev/null; then
-  curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs | sh -s -- -y
-  . "$HOME/.cargo/env"
-fi
-
-git clone --single-branch --branch submission/hackathon-2026 https://github.com/doraneko94/bio2rtl.git
-cd bio2rtl
-cargo build --release --locked --bin bio2rtl
+```powershell
+pipx install --force "git+https://github.com/doraneko94/bio-loader.git@d8ab3c70cd82f07390c69fab6192cf5c5fc69a35"
+bio-loader --help
 ```
 
-<a id="demo-asic"></a>
+Check that `bio-loader --help` lists both `--port` and `--console` before continuing.
 
-## Demo 1 · Generate a TR-1um ASIC circuit
+**Windows PowerShell.** Close any other serial terminal. Compare the list with and without the board connected. Replace `COM7` with the actual port.
 
-In the **ISHI-kai image**, check the divider listing against the decoded machine code and build the dedicated circuit.
-
-```bash
-target/release/bio2rtl check examples/clock_divider_by4/clock_divider_by4.dis
-target/release/bio2rtl build examples/clock_divider_by4/clock_divider_by4.dis --build-dir build/readme-asic
-ls build/readme-asic/{clock_divider_by4.structural.v,spice/clock_divider_by4_core.spice,xschem/clock_divider_by4_fullchip.sch}
+```powershell
+[IO.Ports.SerialPort]::GetPortNames()
+$Port = 'COM7'
 ```
 
-Open the full-chip schematic to see the core, power-on reset and output driver. The two conditional links below support images in which the installed symbol directories use the older IP62 names. They are local to this generated project.
+With signal wiring disconnected, run the upload command for your demo below. Look for `bio clk 50000`, `Clock config accepted` and `Reload complete`. Unplug USB before wiring. The 50 kHz setting requests a 20 µs BIO sampling interval. The PDM test signal has a separate clock.
 
-```bash
-(
-  cd build/readme-asic/xschem
-  root="${PDK_ROOT:-$HOME/pdk}"
-  if [ -d "$root/libs.tech/xschem" ]; then lib="$root/libs.tech/xschem"; else lib="$root/${PDK:-TR-1um}/libs.tech/xschem"; fi
-  if [ -d "$lib/IP62_5_stdcell" ] && [ ! -e "$lib/TR-1um_5_stdcell" ] && [ ! -e TR-1um_5_stdcell ]; then ln -s "$lib/IP62_5_stdcell" TR-1um_5_stdcell; fi
-  if [ -d "$lib/IP62LIB" ] && [ ! -e "$lib/TR-1umLIB" ] && [ ! -e TR-1umLIB ]; then ln -s "$lib/IP62LIB" TR-1umLIB; fi
-  xschem --rcfile xschemrc.bio2rtl clock_divider_by4_fullchip.sch
-)
+**All pin numbers refer to the [Dabao physical pinout](https://baochip.github.io/dabao/pinout/)** viewed from the front with USB at the top. Connect each output through its own 2.2 kΩ resistor to an LED anode, with the cathode at GND (pin 33). The aggregate output current limit is unverified. Use high-impedance probes to minimize loading.
+
+Continue with the upload and wiring instructions for [demo 1](#demo-1-counter-with-capture-register) or [demo 2](#demo-2-serial-input-pulse-density-modulator).
+
+<a id="demo-1-counter-with-capture-register"></a>
+
+## Demo 1. Capture and display an 8-bit count
+
+The [BIO program](examples/counter_capture_8bit/program.S) increments on each falling edge of COUNT and saves the current byte on a rising edge of CAPTURE. The LEDs display the saved byte. A high RESET clears both the count and the saved value.
+
+**Upload in Windows PowerShell** after installing the [counter console](#dabao).
+
+```powershell
+bio-loader --port $Port --code examples/counter_capture_8bit/program.bin --quantum 50KHz --pads 'PB1,PB2,PB3,PC0,PC1,PC2,PC3,PC7,PC8,PC10,PC11'
 ```
 
-The netlist and schematic are design outputs. ASIC fabrication and silicon measurements are pending. To compile fresh input from C with the official bio-sim toolchain, follow the TR-1um setup instructions. [C toolchain setup](docs/SETUP.md) · [Schematic outputs](docs/XSCHEM_OUTPUTS.md) · [TR-1um PDK](https://github.com/OpenSUSI/TR-1um)
+**Wire with power off.** Connect the two pins in each row on the same Dabao.
+
+| Host output | Signal | BIO input |
+|---|---|---|
+| 35 (PB5) | COUNT | 29 (PB1) |
+| 2 (PC12) | CAPTURE | 31 (PB2) |
+| 27 (PB11) | RESET | 32 (PB3) |
+
+| LED | D7 | D6 | D5 | D4 | D3 | D2 | D1 | D0 (LSB) |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|
+| Output pin | 4 | 5 | 7 | 9 | 10 | 11 | 12 | 14 |
+
+**Windows PowerShell.** Reconnect USB and update `$Port` if it changed.
+
+```powershell
+bio-loader --port $Port --console
+```
+
+**Dabao console.** After `Console ready` appears, enter the `test` commands below one at a time in the same window.
+
+| Command | Internal count | Display (hex) | LEDs on |
+|---|---:|---|---|
+| `test counter init` | — | Set up pins | Ignore |
+| `test counter reset` | 0 | `00` | None |
+| `test counter count 6` | 6 | `00` | None |
+| `test counter capture` | 6 | `06` | D1, D2 |
+| `test counter count 3` | 9 | `06` | D1, D2 |
+| `test counter capture` | 9 | `09` | D0, D3 |
+| `test counter reset` | 0 | `00` | None |
+| `test counter close` | — | Release host pins | End of test |
+
+**Check the hold function.** The display must stay at `06` for the next three counts and change to `09` only on the second `capture`. The message `Counter signal sequence complete` confirms that the host sent the stimulus. Read the LEDs or probes to verify the result. After `Released`, press Ctrl+C at the prompt.
+
+[Pin details](examples/counter_capture_8bit/README.md) · [Repeat on FPGA or ICs](#demo-fpga) · [Rebuild the circuit](#rebuild)
+
+<a id="demo-2-serial-input-pulse-density-modulator"></a>
+
+## Demo 2. Control LED brightness with serial PDM
+
+The [BIO program](examples/serial_pdm_8bit/program.S) shifts in a byte most significant bit first. A rising LATCH edge commits the new level. Each rising TICK adds that level to the previous eight-bit remainder. A sum of 256 or more sets the output high. The low eight bits become the next remainder.
+
+**Upload in Windows PowerShell** after installing the [PDM console](#dabao). Remove all jumpers and LEDs from demo 1 first.
+
+```powershell
+bio-loader --port $Port --code examples/serial_pdm_8bit/program.bin --quantum 50KHz --pads 'PB1,PB2,PB3,PB11,PB12,PC0'
+```
+
+**Wire with power off.** Make these five connections on one Dabao. Connect the LED and its resistor to pin 14 (PC0, PDM_OUT).
+
+| Host output | Signal | BIO input |
+|---|---|---|
+| 35 (PB5) | DATA | 29 (PB1) |
+| 2 (PC12) | SHIFT_CLK | 31 (PB2) |
+| 34 (PB4) | LATCH | 32 (PB3) |
+| 5 (PC10) | RESET_n (active low) | 27 (PB11) |
+| 4 (PC11) | TICK | 26 (PB12) |
+
+**Windows PowerShell.** Reconnect USB and update `$Port` if it changed.
+
+```powershell
+bio-loader --port $Port --console
+```
+
+**Dabao console.** After `Console ready` appears, enter these four commands in order in the same window. The console requires both a level and a reset before it accepts `start`.
+
+```text
+test serialpdm init
+test serialpdm level 0
+test serialpdm reset
+test serialpdm start
+```
+
+After `TICK enabled (1 kHz target)`, enter one command at a time. Leave a few seconds between commands to observe the change in brightness.
+
+| Command | High outputs per 256 ticks | On-time with uniform ticks |
+|---|---:|---:|
+| `test serialpdm level 64` | 64 | 25% |
+| `test serialpdm level 128` | 128 | 50% |
+| `test serialpdm level 192` | 192 | 75% |
+| `test serialpdm level 255` | 255 | 99.61% |
+| `test serialpdm level 0` | 0 | 0% |
+
+**Measure the density.** Probe TICK on pin 4 and PDM_OUT on pin 14 together. Once TICK resumes after a level change, sample the settled output after each of 256 consecutive rising edges. At `128` the output alternates high and low. The host targets 1 kHz, pauses TICK while shifting a new level and can stretch a period when the OS schedules other work.
+
+**Stop the test in the Dabao console.** After setting level 0, wait for at least one tick before stopping. `stop` holds the last output. If the LED remains on, use `test serialpdm reset` before `close`. Reset clears the remainder and output while retaining the level.
+
+```text
+test serialpdm stop
+test serialpdm close
+```
+
+After `Host pads released`, press Ctrl+C at the prompt. [Pin details](examples/serial_pdm_8bit/README.md) · [Rebuild the circuit](#rebuild)
+
+<details>
+<summary>Console troubleshooting and recovery</summary>
+
+| Symptom | Action |
+|---|---|
+| No COM port | The `BAOCHIP` drive indicates programming mode. Reboot into run mode, check the port again and close competing terminals. |
+| The console only prints `test` usage | Check the demo name, spaces in the command and the UF2 you installed. Each console supports one demo. |
+| No response after a command | The command may have taken effect. Repeating `count` could add extra pulses. Check the signals, reset and repeat from a known state. |
+| `Host pads unavailable` | Check for SD, QSPI, I²C or other users of the same pins. Resolve the conflict before continuing. |
+| `Host pad release failed` | Retry the same demo’s `close` command until release succeeds, then exit the terminal. |
+
+For recovery, power down and disconnect the test wiring. Use the [counter](examples/counter_capture_8bit/dabao-console/README.md) or [PDM](examples/serial_pdm_8bit/dabao-console/README.md) guide to restore the saved app UF2. Reload the original BIO with its own pads and frequency.
+
+</details>
 
 <a id="demo-fpga"></a>
 
-## Demo 2 · Build the ULX3S bitstreams
+## Compare an FPGA or discrete ICs with Dabao
 
-In **regular Ubuntu WSL**, install the FPGA tools. The reproduction run used Verilator 5.020 and the pinned YoWASP packages below. The Python environment runs these external tools. The Rust compiler uses its bundled logic data and needs no local TR-1um PDK for this demo. [Verilator installation and tagged builds](https://verilator.org/guide/latest/install.html) · [YoWASP ECP5 tools](https://pypi.org/project/yowasp-nextpnr-ecp5/)
+**Windows and Dabao.** Use the included FPGA image or IC wiring tables to skip the WSL build. Repeat the same commands in the Dabao console and compare the outputs. You can add either target independently.
 
-```bash
-sudo apt install -y verilator python3-venv
-verilator --version
-python3 -m venv build/fpga-tools
-. build/fpga-tools/bin/activate
-python -m pip install 'yowasp-yosys==0.71.0.0.post1285' 'yowasp-nextpnr-ecp5==0.11.1.0.post826' 'yowasp-runtime==1.96' 'wasmtime==47.0.1'
-export YOSYS=yowasp-yosys NEXTPNR_ECP5=yowasp-nextpnr-ecp5 ECPPACK=yowasp-ecppack
-export BIO2RTL_PROOF_YOSYS=yowasp-yosys VERILATOR=verilator
+Prepare the wiring with power off. Branch each host output to the matching BIO and external inputs. Share ground, power boards separately, keep supply rails separate and give each output its own indicator. Drive signals only into powered devices.
 
-tools/reproduce_fpga.sh "$PWD/build/readme-fpga" ulx3s-85
-python3 tests/deploy/verify_reproduction.py build/readme-fpga
+### ULX3S 85K
+
+Use an ECP5-85K board, revision v3.0.8 or v3.1.8. The square pad marks J1 pin 1. Connect Dabao pin 33 to J1-4 (GND) for both demos.
+
+| Demo | Dabao host output → ULX3S input | Observe |
+|---|---|---|
+| Counter | COUNT 35 → J1-6, CAPTURE 2 → J1-8, RESET 27 → J1-7 | LEDs 0–7 correspond to D0–D7 |
+| PDM | DATA 35 → J1-6, SHIFT_CLK 2 → J1-8, LATCH 34 → J1-7, RESET_n 5 → J1-10, TICK 4 → J1-9 | LED0 shows PDM_OUT |
+
+**Windows PowerShell.** [Set up openFPGALoader for Windows](docs/SETUP_en.md#programmer). Leave the signal jumpers open and connect the FTDI USB port. Run `openFPGALoader -b ulx3s --detect` to confirm the target. From your Windows checkout, run only the command for your demo.
+
+For the counter, run the following command.
+
+```powershell
+openFPGALoader -b ulx3s -m examples/counter_capture_8bit/fpga/top.bit
 ```
 
-This runs the normal CLI on the divider and the two-bit I²C GPIO expander. It simulates their pins, runs the divider event proof, synthesizes, places and routes for **LFE5U-85F-6BG381C**, and packs both bitstreams. The checker compares the hashes, resources, timing and proof scope with the recorded runs.
+For PDM, use the following command instead.
 
-| Under `build/readme-fpga/` | Clock Divider | I²C GPIO Expander |
+```powershell
+openFPGALoader -b ulx3s -m examples/serial_pdm_8bit/fpga/top.bit
+```
+
+`-m` writes volatile SRAM. Reload after each power cycle. With both boards powered and the host stimulus still disabled, close the prepared jumpers. Run `bio-loader --port $Port --console` in Windows PowerShell. Repeat the sequence from `init` in the Dabao console and compare the onboard LEDs with the Dabao outputs.
+
+### Discrete ICs
+
+The ICs need no programming. Wire them with the power off. After powering up, repeat the demo commands in the **Dabao console**.
+
+| Demo | Parts used in the wiring table | Timing condition |
 |---|---|---|
-| Vendor-independent functional RTL | `divider/core.sv` | `i2c/core.sv` |
-| Board image | `divider/ulx3s-85/top.bit` | `i2c/ulx3s-85/top.bit` |
-| Synthesis use | 3 LUT4, 3 FF, 0 BRAM | 165 LUT4, 49 FF, 0 BRAM |
-| Hardware observation in the report | Owner confirmed function with Dabao. Flashed hash and numerical measurements were not reported. | **NOT_TESTED** |
-| Offline report | `divider-report/report.html` | `i2c-report/report.html` |
+| [Counter pinout](examples/counter_capture_8bit/wiring.md) | One each of SN74HC393N, SN74HC273N and SN74HC04N | Allow the count to propagate to the upper bits before CAPTURE. |
+| [PDM pinout](examples/serial_pdm_8bit/wiring.md) | One each of TC74HC595AP(F), SN74HC273N and TC74HC175AP(F), plus two CD74HC283E | Shift eight bits before LATCH. Let both adders settle before TICK. |
 
-The board subdirectory also contains `top.sv`, `pins.lpf`, `stages.tsv` and `route.json`. Another FPGA needs its own wrapper, I/O buffers, pin and clock constraints, electrical settings and target verification.
+Use 3.3 V and a 100 nF bypass capacitor at each IC. Follow the [counter](examples/counter_capture_8bit/README.md) or [PDM](examples/serial_pdm_8bit/README.md) wiring guide for 10 kΩ input resistors and LEDs. The PDM table uses Toshiba equivalents for the suggested SN74HC595N and SN74HC175N. **Leave NC pins open. U5 (TC74HC175AP) pin 10 is an output. Never tie it to ground.**
+
+BIO and the FPGA sample periodically. The discrete circuits react directly to pin edges. Separate counter events by at least 10 ms. BIO saves the incremented value if COUNT and CAPTURE occur in the same sample. The discrete circuit has no such guarantee for simultaneous edges.
+
+<a id="rebuild"></a>
+
+## Rebuild from source
+
+Skip this section when testing the included files on hardware. For a rebuild, [add tools for the stages you need](docs/SETUP_en.md#tools) and start at the repository root in WSL.
+
+- **Stage 1 alone** works on standard Ubuntu WSL for simulation and reassembly.
+- **Stage 2 uses `bio2rtl build`.** If you plan to reach that stage, we recommend using the ISHI-kai distribution from stage 1. After stage 2, go to stage 3 for the FPGA or straight to stage 4 for Xschem.
+
+**Keep the same WSL Bash session open** so variables such as `$OUT` carry over between stages. Stop at the first error.
 
 <details>
-<summary>Optional bench test with Dabao and ULX3S</summary>
+<summary>1. Check the included binary in the official simulator on WSL</summary>
 
-Use the FTDI USB port on ULX3S. Check the 85K marking on U1 and the PCB revision. The connections below apply to revisions 3.0.8 and 3.1.8. J1 pin 1 has a square pad. Change wiring with power off, power each board from its own USB port, use common ground and confirm 3.3 V I/O before connecting signals. Leave supply rails separate. Run openFPGALoader 1.2.0 on the computer with USB access. To use a Windows installation from WSL, pass the bitstream path converted by `wslpath -w`. [Programmer](https://trabucayre.github.io/openFPGALoader/guide/install.html) · [ULX3S schematics](https://github.com/emard/ulx3s) · [Dabao pinout](https://baochip.github.io/dabao/pinout/)
-
-| Signal | Dabao or probe | ULX3S |
-|---|---|---|
-| GND | Pin 33 | J1-4 |
-| TICK / SCL | Divider pin 34 (PB4) / I²C master pin 27 (PB11) | J1-6 (B11) |
-| OUT / SDA | Divider OUT to high-impedance probe / I²C master pin 26 (PB12) | J1-8 (A10) |
-| RESET | 10 kΩ to ground, momentary switch to ULX3S 3.3 V | J1-7 (A11), active high |
-| GPIO0 / GPIO1 | Probe or weak pulls for input tests | J1-10 (A9) / J1-12 (B9) |
-
-With signal jumpers open, detect the device and program SRAM. Use the bitstream for the circuit currently under test.
+**WSL Bash.** Run the first two lines of [Compare parts on a PC](#demo-bio2spec) and [prepare the simulation tools](docs/SETUP_en.md#tools). Fetch and build [bio-sim](https://github.com/baochip/bio-sim) once.
 
 ```bash
-openFPGALoader -b ulx3s --detect
-openFPGALoader -b ulx3s -m build/readme-fpga/divider/ulx3s-85/top.bit
+git clone https://github.com/baochip/bio-sim.git build/practical-bio-sim
+git -C build/practical-bio-sim checkout --detach 7e9c9615e1c900c7ddae1c4645a87078b217abc3
+make -C build/practical-bio-sim build
 ```
 
-**Divider.** Use the Dabao firmware providing `test clock start` and `test clock stop`. Connect to its run-mode port with `bio-loader --port PORT --console`. Stop the source, connect PB4 to TICK, assert and release RESET, then start the clock. Count 16 input periods over four output periods. With a measured 2 Hz input, expect 0.5 Hz output and 50% steady-state duty. Stop and verify that OUT holds, restart, then stop and reset again. The divider can reset with TICK stopped. [bio-loader](https://github.com/baochip/bio-loader)
-
-To check the original program on Dabao alone, power down, disconnect the FPGA, connect PB4 (pin 34) to PC0 (pin 14) and move the output probe to PC2 (pin 11). Load the divider binary with the following command, substituting the actual serial port for `PORT`. Use the same console clock and period-count test.
+For the counter, set the following variables.
 
 ```bash
-bio-loader --port PORT --code build/readme-fpga/divider/program.bin --quantum 1MHz --pads PC0,PC2 --console
+NAME=counter_capture_8bit
+VECTORS=sequence.csv
+Q=1250
 ```
 
-**Expander.** Power down and change the wiring. Disconnect the local BIO slave from both master lines. Use a pull-up on each bus line to 3.3 V (4.7 kΩ is a starting point for short wires). With the bus jumpers open, program SRAM, then connect the bus and reset with the 25 MHz board clock running.
+For PDM, use these settings instead.
 
 ```bash
-openFPGALoader -b ulx3s -m build/readme-fpga/i2c/ulx3s-85/top.bit
+NAME=serial_pdm_8bit
+VECTORS=vectors.json
+Q=512
 ```
 
-In the BaoProbe expander test application, `id` should return `0x20`. Run `dir 0`, `out 2`, `out`, `in` and expect readback `0x02` with unloaded outputs. `test` cycles through 0, 1, 2, 3, 0. Use a bus analyzer to check address `0x42`, repeated START, ACK and final NACK. The master is configured for 400 kHz. The two Dabao test applications are separate from the FPGA build. Record the actual flashed hash, conditions and measurements when available. [BaoProbe](https://github.com/J-IMPACT/baoprobe) · [Hardware observation format and report-only import](tests/deploy/hardware)
-
-To attach an observation without rebuilding, copy the appropriate record, enter the measurements, and run the following command with that record and a new output directory.
+The following commands work for both demos. Each run gets a fresh `OUT` directory. `Q` sets the divider for circuit generation later. This simulation uses 25 MHz divided by 500 for both designs.
 
 ```bash
-target/release/bio2rtl report-hardware build/readme-fpga/divider \
-  --record tests/deploy/hardware/divider.json -o build/readme-observed
+export BIO_SIM="$PWD/build/practical-bio-sim"
+export BIO2RTL="$(realpath "${CARGO_TARGET_DIR:-target}/release/bio2rtl")"
+D="examples/$NAME"
+mkdir -p build
+OUT="$(mktemp -d "$PWD/build/$NAME.XXXXXX")"
+echo "$OUT"
+INPUT="$D"
+"$BIO2RTL" check "$INPUT/program.dis" -c "$D/project.toml"
+python3 examples/simulate_demo.py "$INPUT/program.bin" "$D/$VECTORS" \
+  "$BIO_SIM/build/bio_sim" "$OUT/apb" --divider 500 --quantum-hz 50000
+```
+
+Look for `574 settled DATA/OE observations matched` for the counter or `286 settled DATA/OE observations matched` for PDM. These checks compare both output levels (DATA) and output enables (OE). See `$OUT/apb/official.log`.
+
+**To reassemble the program in WSL**, add GNU binutils with RV32I support (Ubuntu package `binutils-riscv64-linux-gnu`) and run the following commands.
+
+```bash
+INPUT="$OUT/assembly"
+python3 examples/assemble_bio.py "$D/program.S" "$BIO_SIM" "$INPUT"
+cmp "$D/program.bin" "$INPUT/program.bin"
+```
+
+For an unchanged program, `linked_errors` should be empty and `cmp` should exit silently. Repeat the `check` and `simulate_demo.py` commands above to use the new `program.dis` and `program.bin`. If you change the program, review the expected outputs and pin assignments.
+
+**To test the reassembled program on Dabao**, first confirm that `cmp` found no differences. In WSL Bash, run `(cd "$INPUT" && explorer.exe .)`. Copy `program.bin` to the Windows repository root as `demo-program.bin`. In **Windows PowerShell**, change only the argument to `--code` to `.\demo-program.bin` in the upload command for [demo 1](#demo-1-counter-with-capture-register) or [demo 2](#demo-2-serial-input-pulse-density-modulator).
+
+</details>
+
+<details>
+<summary>2. Check the IC wiring and generate a TR-1um circuit and timing-checked RTL on WSL</summary>
+
+**WSL Bash (ISHI-kai recommended).** Keep the variables from stage 1. The wiring check should print `3 packages matched` or `5 packages matched`.
+
+```bash
+"$BIO2RTL" spec "$INPUT/program.dis" -o "$OUT/spec"
+python3 examples/performance/wiring.py "$OUT/spec/report.json" "$D/wiring.md" --check
+```
+
+Use [Yosys with SAT and ABC](docs/SETUP_en.md#tools). The `bio2rtl build` command maps the design to TR-1um. The proof tools prepare evidence from the official BIO implementation. The `deploy` command uses this evidence to check when the circuit samples inputs and publishes outputs.
+
+```bash
+cargo build --locked --release --bin bio2rtl --example prove-counter-projection \
+  --example check-retirement-control --example check-gpio-composition
+export BIO2RTL_PROOF_YOSYS="$(realpath "$(command -v yosys)")"
+"$BIO2RTL" build "$INPUT/program.dis" -c "$D/project.toml" --build-dir "$OUT/mapped"
+"$(dirname "$BIO2RTL")/examples/prove-counter-projection" "$BIO_SIM" "$OUT/projection" --yosys "$BIO2RTL_PROOF_YOSYS"
+bash tests/timing/prepare_snapped.sh "$INPUT/program.dis" "$OUT/mapped" "$Q" \
+  "$BIO_SIM" "$OUT/projection" "$BIO2RTL" "$OUT/evidence"
+"$BIO2RTL" deploy "$INPUT/program.dis" -c "$D/project.toml" \
+  --timing-evidence "$OUT/evidence" --formal-yosys "$BIO2RTL_PROOF_YOSYS" -o "$OUT/timed"
+```
+
+Inspect `$OUT/timed/core.sv` and the `levels` field in `$OUT/timed/report.json`. Compare with the [recorded results](#results). Structural Verilog, SPICE and Xschem files are under `$OUT/mapped`.
+
+</details>
+
+<details>
+<summary>3. Build a ULX3S bitstream on WSL</summary>
+
+**WSL Bash (same session as stage 2).** Continue from stage 2 with [nextpnr-ecp5 and Project Trellis ecppack](docs/SETUP_en.md#tools). The counter board wrapper handles input synchronization and clock division. **For the counter only**, generate the matching core.
+
+```bash
+"$BIO2RTL" deploy "$INPUT/program.dis" -c "$D/fpga/project.toml" -o "$OUT/sample"
+CORE="$OUT/sample/core.sv"
+```
+
+**For PDM**, the core from stage 2 already includes synchronization and clock division.
+
+```bash
+CORE="$OUT/timed/core.sv"
+```
+
+Run the following commands for either demo.
+
+```bash
+mkdir -p "$OUT/fpga"
+cp "$CORE" "$D/fpga/top.sv" "$D/fpga/pins.lpf" "$OUT/fpga/"
+(cd "$OUT/fpga" && yosys -p 'read_verilog -sv core.sv top.sv; synth_ecp5 -top top -json synth.json' > synthesis.log)
+(cd "$OUT/fpga" && nextpnr-ecp5 --85k --package CABGA381 --speed 6 --seed 1 --json synth.json \
+  --lpf pins.lpf --freq 25 --textcfg top.config --report route.json > route.log 2>&1)
+(cd "$OUT/fpga" && ecppack --compress top.config top.bit)
+sha256sum "$OUT/fpga/top.bit" "$D/fpga/top.bit"
+```
+
+Read resource use and the post-route clock estimate in `route.json`. Record the tool versions and hashes.
+
+**To test the new bitstream**, run `(cd "$OUT/fpga" && explorer.exe .)` in WSL Bash. Copy `top.bit` from that folder to your Windows repository root as `demo-top.bit`. After [connecting and detecting ULX3S](#demo-fpga), run this command in **Windows PowerShell** in place of the command for the included image.
+
+```powershell
+openFPGALoader -b ulx3s -m .\demo-top.bit
 ```
 
 </details>
 
-<a id="demo-bio2spec"></a>
+<a id="demo-asic"></a>
 
-## Demo 3 · Screen replacement chips with bio2spec (experimental)
+<details>
+<summary>4. Open the TR-1um schematic in Xschem on ISHI-kai WSL and check its connections</summary>
 
-In **regular Ubuntu WSL**, run the Rust CLI alone. Open the resulting `build/readme-spec/report.html` locally. The corresponding JSON exposes the same criteria under `candidates[].comparisons`. The first table has one row per chip. Column headers give the required values. Each cell shows the chip specification and its result (✓ fits, × conflict, ? unknown).
+**WSL Bash (same session as stage 2).** [Check Xschem and the TR-1um PDK](docs/SETUP_en.md#pdk). Skip the following download if you already have a working PDK. Otherwise fetch the pinned revision.
 
 ```bash
-target/release/bio2rtl deploy examples/clock_divider_by4/clock_divider_by4.dis \
-  -o build/readme-spec
-printf '%s\n' '{"source":"Product connector","min_signal_pins":7}' > build/divider-7-pins.json
-target/release/bio2rtl deploy examples/clock_divider_by4/clock_divider_by4.dis \
-  --requirements build/divider-7-pins.json -o build/readme-spec-7
-target/release/bio2rtl deploy examples/i2c_gpio_2bit/i2c-gpio-hw.dis \
-  --requirements technology/deployment/io-3v3-400khz.json -o build/readme-spec-i2c
+git clone https://github.com/OpenSUSI/TR-1um.git build/practical-pdk
+git -C build/practical-pdk checkout --detach 44dc1c55c6d68d167c505721643c7a3a7e49e9c2
+export PDK_ROOT="$PWD/build/practical-pdk"
 ```
 
-Run the same commands without `--requirements` to discover the same behavior. That file supplies optional external limits such as a bus rate or reserved pins. The executable and pin bindings supply the behavior. A file containing `function` or `properties` is rejected.
+**Continue in WSL Bash.** Compare the SPICE netlist exported by Xschem with the one produced by bio2rtl, then open the schematic.
 
-| BIO observation | Catalog comparison | Result |
-|---|---|---|
-| Divider output after rising edges repeats `1001`, high for 2 of 4 periods | SN74HC393 offers ÷4 on falling edges, with sequence `0110` after reset | Excluded for direct substitution. A program using the latter edge and phase screened as a logical candidate in the regression test. |
-| Serial pattern outputs `110` and then stays high; a separate three-edge latch outputs `00` and then stays high | Neither repeats the waveform of a SN74HC393 output | Both excluded. File and project names play no role. |
-| The I²C model acknowledges only `0x42` for both reads and writes across all 128 addresses | TCA9534 and MCP23008 accept `0x20–0x27` | Both excluded for a direct swap. The scan establishes the observed address response; register compatibility and physical timing remain open. |
-| Divider has 2 signal pins; RP2350A has 30 GPIOs | Pin count fits. No validated RP2350A firmware or PIO program for this design | **Needs data**. A 7-pin requirement also exceeds the ATtiny402’s 6 GPIOs. |
+```bash
+bash examples/prepare_demo_xschem.sh "$OUT/mapped/xschem"
+(cd "$OUT/mapped/xschem" && xschem -n -q -x -o "$PWD" --rcfile xschemrc.bio2rtl "${NAME}_core.sch")
+python3 tests/practical/xschem.py "$OUT/mapped/spice/${NAME}_core.spice" "$OUT/mapped/xschem/${NAME}_core.spice"
+(cd "$OUT/mapped/xschem" && xschem --rcfile xschemrc.bio2rtl "${NAME}_core.sch")
+```
 
-For a single input and continuously driven output, bio2spec checks that the full event-model state repeats and stays fixed when the input is held. It reports the reset value, active edge, initial output sequence and repeating sequence. A two-wire interface with open-drain data can be probed for I²C address responses. Other behaviors can remain uncharacterized. Four modified I²C address comparisons stopped in the existing circuit mapper before screening. A logical match screens a part for investigation. `Qualified` requires evidence bound to the same design and requirements covering function, pad timing, electrical conditions and hardware. [Device profiles and sources](technology/deployment/devices.json) · [Selection code](src/deploy/selection.rs) · [RP2350 datasheet](https://datasheets.raspberrypi.com/rp2350/rp2350-datasheet.pdf)
+Expect `status` to be `PASS` and `checked_terminals` to be 1,901 for the counter or 1,961 for PDM. This check covers cell pins and their connections.
 
-## Verification and further use
+</details>
 
-The divider's portable RTL passed the event proof. The archived BIO comparison uses a projected reference model after initialization, one 1 MHz core, two-stage GPIO synchronization, no later host traffic and input High and Low times of at least 128 µs. The projection is only partially justified against the full RTL. The separate startup comparison failed. For I²C, pin simulations exercise ACK, SDA release and bus timing. Arbitrary-duration equivalence to official BIO and the board test are pending. Formal equivalence after FPGA routing, physical pin speed limits and ASIC silicon timing are also unverified. Wide-program startup (L4) remains `UNKNOWN` and some BIO instructions lack the required proof. [Proof scopes and hashes](docs/release-candidate/qualification.json) · [Verification guide](docs/VERIFICATION.md)
+<a id="results"></a>
 
-For your own program, place its executable listing beside a project TOML, declare its external GPIOs and event or time source, then use the same commands. In the ISHI-kai image, `make release-regression` checks the five bundled event designs. Rust tests run with `cargo test --all-features --all-targets --locked`. [Project settings](docs/TOML.md) · [CLI](docs/CLI.md) · [Examples](examples) · [Apache-2.0 license](LICENSE)
+## Results and limits
+
+| Item | Counter | Serial-input PDM |
+|---|---:|---:|
+| Machine code / inputs → outputs | 160 bytes / 3 → 8 | 172 bytes / 5 → 1 |
+| Official simulator DATA/OE observations | 574 | 286 |
+| ULX3S sampling interval | 50 µs | 20.48 µs |
+| ULX3S combinational elements / flip-flops | 61 / 44 | 56 / 51 |
+| TR-1um core cells / sum of cell areas | 318 / 1,309,548.18 µm² | 333 / 1,318,280.88 µm² |
+| Proofs for the timed circuits | [L1–L3 PASS, L4 UNKNOWN](examples/counter_capture_8bit/asic/time-proof.json) | [L1–L3 PASS, L4 UNKNOWN](examples/serial_pdm_8bit/asic/time-proof.json) |
+| Dabao, ULX3S and discrete IC bench tests | NOT_TESTED | NOT_TESTED |
+
+L1 covers mapping machine code to a circuit, L2 covers internal state updates and L3 covers external behavior after initialization. The proofs assume a 25 MHz clock, the specified divider, synchronized inputs, GPIO sampling and publication at Quantum boundaries, and the specified restart sequence. Equivalence from power-on through program loading (L4) remains open. Cell area excludes I/O pads and physical power-on reset circuitry.
+
+Separate simulations exercised live GPIO reads as used by the Dabao loader. The PDM test also compared 256 ticks at each of 256 settings, or 65,536 output bits. Short-pulse capture, physical delays and jitter require bench measurements. [Test conditions](docs/practical/README.md) · [Revisions and hashes](docs/practical/verification.json) · [Results for 31 BIO images](docs/qualification/README.md)
+
+## Use your own BIO program
+
+**WSL Bash.** [Install the CLI](docs/SETUP_en.md#install-cli) to run `bio2rtl` from your own project directory. Standard Ubuntu on WSL is sufficient for `spec`, `check` and ordinary `deploy` runs. We recommend [ISHI-kai’s WSL image](docs/SETUP_en.md#ishi) for `bio2rtl build`.
+
+Give `spec` a `.dis` file containing the machine code for your linked program. For circuit generation, specify the pins, clock and required behavior in the [project configuration](docs/TOML.md). Open **Verification and limitations → Unresolved behavior** in the report for gaps in the analysis.
+
+[CLI reference](docs/CLI.md) · [Part selection](docs/BIO2SPEC_ALLOCATION.md) · [MCU examples](docs/BIO2SPEC_PRODUCTION.md) · [Timing checks](docs/io-timing/README.md) · [Archived divider and I²C bench guide](https://github.com/doraneko94/bio2rtl/blob/1af191ceb1ba5b86c3c860f7343980f22ae583bc/README.md#demo-fpga) · [Apache-2.0](LICENSE)

@@ -45,7 +45,7 @@ impl Product {
     }
 }
 
-pub(super) fn catalog(path: Option<&Path>) -> Result<(Value, String)> {
+pub(crate) fn catalog(path: Option<&Path>) -> Result<(Value, String)> {
     use sha2::{Digest, Sha256};
     let (devices, digest) = match path {
         Some(p) => crate::file_hash::read_json_hashed(p)?,
@@ -151,6 +151,9 @@ pub(super) fn select(
     let properties = behavior["properties"].as_object();
     let mut candidates = Vec::new();
     for device in list(catalog)? {
+        if device["allocation_only"] == true {
+            continue;
+        }
         let mut d = device.clone();
         let board = boards.iter().find(|b| b["target"] == d["part"]);
         let stage = match board {

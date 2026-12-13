@@ -1,0 +1,59 @@
+
+program.elf:     file format elf32-littleriscv
+
+
+Disassembly of section .text:
+
+00000000 <_start>:
+   0:	000022b7          	lui	x5,0x2
+   4:	80e28293          	addi	x5,x5,-2034 # 180e <__BSS_END__+0x766>
+   8:	00028d13          	addi	x26,x5,0
+   c:	00028c93          	addi	x25,x5,0
+  10:	000102b7          	lui	x5,0x10
+  14:	00028d13          	addi	x26,x5,0 # 10000 <__global_pointer$+0xe758>
+  18:	00000a93          	addi	x21,x0,0
+  1c:	00028c13          	addi	x24,x5,0
+  20:	00001337          	lui	x6,0x1
+  24:	80030313          	addi	x6,x6,-2048 # 800 <publish+0x768>
+  28:	00000413          	addi	x8,x0,0
+  2c:	00000493          	addi	x9,x0,0
+  30:	00000513          	addi	x10,x0,0
+
+00000034 <sample>:
+  34:	00000a13          	addi	x20,x0,0
+  38:	000a8293          	addi	x5,x21,0
+  3c:	fff34393          	xori	x7,x6,-1
+  40:	0053f3b3          	and	x7,x7,x5
+  44:	00028313          	addi	x6,x5,0
+  48:	00b2d593          	srli	x11,x5,0xb
+  4c:	0015f593          	andi	x11,x11,1
+  50:	00059663          	bne	x11,x0,5c <tx_edge>
+  54:	00048513          	addi	x10,x9,0
+  58:	0180006f          	jal	x0,70 <commit>
+
+0000005c <tx_edge>:
+  5c:	00c3d593          	srli	x11,x7,0xc
+  60:	0015f593          	andi	x11,x11,1
+  64:	00058663          	beq	x11,x0,70 <commit>
+  68:	00151513          	slli	x10,x10,0x1
+  6c:	0ff57513          	andi	x10,x10,255
+
+00000070 <commit>:
+  70:	0083f593          	andi	x11,x7,8
+  74:	00058463          	beq	x11,x0,7c <receive>
+  78:	00040493          	addi	x9,x8,0
+
+0000007c <receive>:
+  7c:	0043f593          	andi	x11,x7,4
+  80:	00058c63          	beq	x11,x0,98 <publish>
+  84:	00141413          	slli	x8,x8,0x1
+  88:	0012d593          	srli	x11,x5,0x1
+  8c:	0015f593          	andi	x11,x11,1
+  90:	00b46433          	or	x8,x8,x11
+  94:	0ff47413          	andi	x8,x8,255
+
+00000098 <publish>:
+  98:	00755593          	srli	x11,x10,0x7
+  9c:	01059593          	slli	x11,x11,0x10
+  a0:	00058a93          	addi	x21,x11,0
+  a4:	f91ff06f          	jal	x0,34 <sample>

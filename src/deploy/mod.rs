@@ -1,5 +1,5 @@
 //! Portable deployment uses the checked compiler products before technology mapping.
-mod behavior;
+pub(crate) mod behavior;
 mod board;
 mod hardware;
 pub(crate) use hardware::run as report_hardware;
@@ -7,7 +7,9 @@ mod proof;
 mod report;
 mod requirements;
 mod rtl;
-mod selection;
+mod sampled;
+pub(crate) mod selection;
+mod timed;
 use clap::Parser;
 use serde_json::{Value, json};
 use std::{
@@ -59,6 +61,9 @@ struct Args {
     /// Run installed synthesis, place-and-route and bitstream tools.
     #[arg(long, requires = "board")]
     run_tools: bool,
+    /// Official CPU and peripheral proof directories for strict snapped GPIO timing.
+    #[arg(long)]
+    timing_evidence: Option<PathBuf>,
     /// Optional independent rising-edge contract used only after RTL generation.
     #[arg(long)]
     verify_events: Option<PathBuf>,
@@ -90,7 +95,14 @@ fn deploy(a: Args) -> Result<String> {
     let dis = crate::project::disassembly(&a.dis)?;
     let config = crate::project::config_for(&dis, a.config.as_deref())?;
     let cfg = crate::project::validate_pair(&dis, &config)?;
-    cfg.mode.require_event_backend()?;
+    let sample_mode = cfg.mode == crate::timing::Mode::SampleEquivalent;
+    let timed = a.timing_evidence.is_some();
+    if timed && cfg.mode != crate::timing::Mode::TimingEquivalent {
+        return Err("--timing-evidence requires timing-equivalent mode".into());
+    }
+    if !sample_mode && !timed {
+        cfg.mode.require_event_backend()?;
+    }
     let image = crate::disassembly::image_from_listing(&dis)?.bytes;
     if let Some(bin) = &a.firmware
         && fs::read(bin)? != image
@@ -110,6 +122,12 @@ fn deploy(a: Args) -> Result<String> {
     }
     fs::create_dir_all(&a.out)?;
     let out = a.out.canonicalize()?;
+    if let Some(evidence) = &a.timing_evidence {
+        return timed::deploy(&a, &cfg, &dis, &config, evidence, &out);
+    }
+    if sample_mode {
+        return sampled::deploy(&a, &cfg, &dis, &out, &image);
+    }
     let build = out.join("tr1um");
     crate::build_cli::build(crate::build_cli::parse(&[
         dis.clone().into_os_string(),
@@ -140,7 +158,7 @@ fn deploy(a: Args) -> Result<String> {
     let mut reports = Vec::new();
     let mut errors = formal["status"] != "PASS" && formal["status"] != "NOT_TESTED";
     for b in a.board {
-        let mut report = board::project(b, &out, io, sampled, a.run_tools)?;
+        let mut report = board::project(b, &out, io, sampled, None, a.run_tools)?;
         if let Some(bench) = &a.testbench {
             let directory = out.join(text(&report["directory"])?);
             let sim = board::simulate(b, &directory, bench, &a.verilator)?;

@@ -1,0 +1,18 @@
+schema="bio2rtl-project-v1.1"
+name="counter_capture_8bit"
+program="program.dis"
+io=[
+ {name="COUNT",gpio=1},{name="CAPTURE",gpio=2},{name="FUNCTION_RESET",gpio=3},
+ {name="D0",gpio=16},{name="D1",gpio=17},{name="D2",gpio=18},{name="D3",gpio=19},
+ {name="D4",gpio=23},{name="D5",gpio=24},{name="D6",gpio=26},{name="D7",gpio=27}
+]
+[clock]
+mode="timing-equivalent"
+source="time_ref"
+[timing]
+quantum_sampled=true
+sampled_divider_restart=true
+bio_clock_hz=25000000
+quantum_divider_raw=81920000
+gpio_sync_bypass_mask=0
+tolerance_ps=0

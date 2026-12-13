@@ -66,6 +66,14 @@ mod semantic_frontend;
 mod semantic_json;
 mod semantic_literal;
 mod semantic_ssa;
+mod spec;
+/// Regenerate the offline HTML and SVG next to an existing bio2spec JSON report.
+pub fn redraw_spec_report(
+    path: &std::path::Path,
+    input_label: &str,
+) -> Result<(), Box<dyn std::error::Error>> {
+    spec::redraw(path, input_label)
+}
 pub mod ssa;
 pub mod ssa_opt;
 pub mod state_recovery;

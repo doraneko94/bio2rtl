@@ -1,8 +1,13 @@
 //! Compose the instruction transformers checked against the official CPU up to
 //! the next physical GPIO read, then compare with the production segment.
+mod input_cases;
+mod portable;
 mod reset;
 mod sampled;
 mod schedule;
+mod shared;
+mod transfer_cut;
+mod word_boundary;
 use bio2rtl::{disassembly::image_from_listing, file_hash::sha256};
 use clap::Parser;
 use serde::Deserialize;
@@ -28,7 +33,10 @@ struct Args {
     peripherals: PathBuf,
     /// Independent all-bit checker result for the physical netlist.
     #[arg(long)]
-    pin_proof: PathBuf,
+    pin_proof: Option<PathBuf>,
+    /// Prove the portable clocked RTL against decoded transfers and the pad schedule.
+    #[arg(long, conflicts_with = "pin_proof")]
+    portable_pins: bool,
     /// Final scalar TR-1um Verilog exported by the normal CLI.
     #[arg(long)]
     physical: PathBuf,
@@ -133,11 +141,19 @@ fn select(incoming: &[Incoming], f: impl Fn(&Incoming) -> &String) -> Result<Str
         format!("{} ? {} : {tail}", i.guard, f(i))
     }))
 }
+#[derive(Deserialize)]
+struct EpochRelation {
+    phase_word: u8,
+    live_by_entry: BTreeMap<u32, BTreeSet<u8>>,
+}
+
 fn segment(
     start: u32,
+    cuts: &[(u32, usize, usize)],
     reads: &BTreeSet<u32>,
     edges: &Edges,
     sites: &BTreeMap<u32, Site>,
+    controller: Option<(&EpochRelation, u32)>,
 ) -> Result<String> {
     let mut topo = Vec::new();
     visit(
@@ -149,8 +165,20 @@ fn segment(
         &mut BTreeSet::new(),
     )?;
     let mut v = format!(
-        "module segment_{start}(input [575:0] initial_words,input [31:0] sampled,output ok);\n"
+        "module segment_{start}(input [575:0] initial_words,unrelated_words,input [31:0] sampled,output ok);\n"
     );
+    let mut pending = cuts.iter().enumerate().peekable();
+    let width = cuts.len() * 32;
+    if width > 0 {
+        v = v.replace(
+            "output ok);",
+            &format!(
+                "input [{}:0] cut_inputs,output ok); wire [{}:0] compared;",
+                width - 1,
+                width - 1
+            ),
+        );
+    }
     let mut arrivals = BTreeMap::from([(
         start,
         vec![Incoming {
@@ -170,10 +198,37 @@ fn segment(
             .map(|i| i.guard.as_str())
             .collect::<Vec<_>>()
             .join(" | ");
+        let incoming_state = select(&incoming, |i| &i.state)?;
+        let state = if let Some(&(lane, &(at, r, _))) = pending.peek()
+            && at == pc
+        {
+            if !(1..=15).contains(&r) {
+                return Err("invalid word correspondence".into());
+            }
+            let lo = (r - 1) * 32;
+            let bit = lane * 32;
+            writeln!(v, "wire [575:0] before{pc}={incoming_state};")?;
+            // A bypassed instruction has no architectural input register at
+            // this PC. Instantiate each fresh cut with its uncut DAG value:
+            // reached PCs prove the same value, and all terminal states,
+            // guards and pad changes are still checked for arbitrary cuts.
+            checks.push(format!(
+                "(!use{pc} || before{pc}[{lo}+:32]==compared[{bit}+:32])"
+            ));
+            pending.next();
+            let low = if lo > 0 {
+                format!(",before{pc}[{}:0]", lo - 1)
+            } else {
+                String::new()
+            };
+            format!("{{before{pc}[575:{}],cut_inputs[{bit}+:32]{low}}}", lo + 32)
+        } else {
+            incoming_state
+        };
         writeln!(
             v,
             "wire use{pc}={enabled}; wire [575:0] {s}={},t{pc}; wire [31:0] old_count{pc}={};",
-            select(&incoming, |i| &i.state)?,
+            state,
             select(&incoming, |i| &i.changes)?
         )?;
         writeln!(
@@ -187,13 +242,26 @@ fn segment(
             operand(&s, at.source1)?,
             operand(&s, at.source2)?
         )?;
-        writeln!(
-            v,
-            "gpio_write_rules pad{pc}({}, {}, {},d{pc},rd{pc},1'b1,data{pc},oe{pc},mask{pc});",
-            slot(&s, 16),
-            slot(&s, 17),
-            slot(&s, 18)
-        )?;
+        // The separate pad_hold lemma proves the identity for every data word
+        // and every non-pad destination. The per-site rule still checks rd.
+        let pad_write = (21..=26).contains(&at.rd);
+        if pad_write {
+            writeln!(
+                v,
+                "gpio_write_rules pad{pc}({}, {}, {},d{pc},rd{pc},1'b1,data{pc},oe{pc},mask{pc});",
+                slot(&s, 16),
+                slot(&s, 17),
+                slot(&s, 18)
+            )?;
+        } else {
+            writeln!(
+                v,
+                "assign {{mask{pc},oe{pc},data{pc}}}={{{},{},{}}};",
+                slot(&s, 18),
+                slot(&s, 17),
+                slot(&s, 16)
+            )?;
+        }
         if !matches!(at.rd,0..=15|21..=26)
             && !(at.rd == 20 && bio2rtl::disassembly::is_quantum_write(at.word, 4))
         {
@@ -208,12 +276,16 @@ fn segment(
             });
         }
         writeln!(v, "assign t{pc}={{{}}};", next.join(","))?;
-        writeln!(
-            v,
-            "wire changed{pc}=(oe{pc}!={oe}) || (|( (data{pc}^{data}) & {oe} )); wire [31:0] count{pc}=old_count{pc}+changed{pc};",
-            oe = slot(&s, 17),
-            data = slot(&s, 16)
-        )?;
+        if pad_write {
+            writeln!(
+                v,
+                "wire changed{pc}=(oe{pc}!={oe}) || (|( (data{pc}^{data}) & {oe} )); wire [31:0] count{pc}=old_count{pc}+changed{pc};",
+                oe = slot(&s, 17),
+                data = slot(&s, 16)
+            )?;
+        } else {
+            writeln!(v, "wire [31:0] count{pc}=old_count{pc};")?;
+        }
         let mut covered = Vec::new();
         for to in &edges[&pc] {
             let guard = format!("via_{pc}_{to}");
@@ -223,7 +295,11 @@ fn segment(
             )?;
             covered.push(guard.clone());
             let next = Incoming {
-                guard,
+                guard: if edges[&pc].len() == 1 {
+                    format!("use{pc}")
+                } else {
+                    guard
+                },
                 state: format!("t{pc}"),
                 changes: format!("count{pc}"),
             };
@@ -247,21 +323,42 @@ fn segment(
     if terminals.is_empty() || !arrivals.is_empty() {
         return Err("no complete cutpoint path".into());
     }
+    if pending.next().is_some() {
+        return Err("non-topological retirement cut".into());
+    }
     let mut pins = vec![
         ".gpio_sample(sampled)".into(),
         ".changes(changes)".into(),
         ".covered(covered)".into(),
         ".next_pc(next_pc)".into(),
     ];
-    for i in 1..=18 {
+    if width > 0 {
         pins.extend([
-            format!(".{}({})", port(i), slot("initial_words", i)),
+            ".cut_inputs(cut_inputs)".into(),
+            ".cut_outputs(compared)".into(),
+        ]);
+    }
+    for i in 1..=18 {
+        let arg = match controller {
+            Some((relation, _)) if start != 0 && i == relation.phase_word => format!("32'd{start}"),
+            Some((relation, _))
+                if start != 0 && i < 16 && !relation.live_by_entry[&start].contains(&i) =>
+            {
+                slot("unrelated_words", i)
+            }
+            _ => slot("initial_words", i),
+        };
+        pins.extend([
+            format!(".{}({arg})", port(i)),
             format!(".next_{}({})", port(i), slot("observed", i)),
         ]);
     }
+    let module = controller
+        .filter(|_| start != 0)
+        .map_or(start, |(_, first)| first);
     writeln!(
         v,
-        "wire [575:0] observed; wire [31:0] changes,covered,next_pc; sample_{start:x} compiled({});",
+        "wire [575:0] observed; wire [31:0] changes,covered,next_pc; sample_{module:x} compiled({});",
         pins.join(",")
     )?;
     let guards = terminals
@@ -276,9 +373,27 @@ fn segment(
     )?;
     checks.push("(exits!=0 && (exits & (exits-1'b1))==0 && covered==32'd1)".into());
     for (to, i) in terminals {
+        if let Some((_, first)) = controller
+            && start == 0
+            && to != first
+        {
+            return Err("boot may enter a different epoch".into());
+        }
+        let state_match = if let Some((relation, _)) = controller {
+            let mut terms = vec![format!(
+                "{}==32'd{to}",
+                slot("observed", relation.phase_word)
+            )];
+            for r in relation.live_by_entry[&to].iter().copied().chain(16..=18) {
+                terms.push(format!("{}=={}", slot("observed", r), slot(&i.state, r)));
+            }
+            terms.join(" && ")
+        } else {
+            format!("observed=={}", i.state)
+        };
         checks.push(format!(
-            "(!{} || (next_pc==32'd{to} && observed=={} && changes=={}))",
-            i.guard, i.state, i.changes
+            "(!{} || (next_pc==32'd{to} && ({state_match}) && changes=={}))",
+            i.guard, i.changes
         ));
     }
     writeln!(v, "assign ok={}; endmodule", checks.join(" && "))?;
@@ -294,15 +409,83 @@ fn prove_segments(
     edges: &Edges,
     sites: &BTreeMap<u32, Site>,
 ) -> Result<(PathBuf, Vec<u32>)> {
-    let mut ys = String::new();
+    verilog.push_str("module pad_hold(input [31:0] d,oe,mask,value,input [5:0] rd,output ok); wire [31:0] nd,ne,nm; gpio_write_rules rule(d,oe,mask,value,rd,1'b1,nd,ne,nm); assign ok=(rd>=21 && rd<=26) || {d,oe,mask}=={nd,ne,nm}; endmodule\n");
+    let mut ys = String::from(
+        "read_verilog composed.v\nhierarchy -check -top pad_hold\nproc\nflatten\nopt\nsat -verify -prove ok 1\n",
+    );
     let stages = std::iter::once(0)
         .chain(reads.iter().copied())
         .collect::<Vec<_>>();
+    let mut word_queries = Vec::new();
+    let mut case_queries = Vec::new();
+    let split = input_cases::signals(sites);
+    let record = a.published.join("sampled_proof.json");
+    let record = if record.is_file() {
+        read(&record)?
+    } else {
+        Value::Null
+    };
+    let controller: Option<EpochRelation> = serde_json::from_value(record["epochs"].clone())?;
+    let first = record["sample_pc"].as_u64().unwrap_or(0) as u32;
+    if let Some(rel) = &controller
+        && (!(1..=15).contains(&rel.phase_word)
+            || rel.live_by_entry.keys().copied().collect::<BTreeSet<_>>() != *reads
+            || !reads.contains(&first)
+            || rel
+                .live_by_entry
+                .values()
+                .flatten()
+                .any(|r| *r == rel.phase_word || !(1..=15).contains(r)))
+    {
+        return Err("invalid epoch state relation".into());
+    }
+    let solver_z3 = word_boundary::solver(&a.yosys);
     for start in &stages {
-        verilog += &segment(*start, reads, edges, sites)?;
+        let mut cuts: Vec<(u32, usize, usize)> = Vec::new();
+        if record["sample_pc"] == *start
+            && let Some(hints) = record["shared"]["retirement_cuts"].as_array()
+            && hints.len() >= 4
+        {
+            cuts = serde_json::from_value(Value::Array(hints.clone()))?;
+            let signature = format!("module sample_{start:x}(");
+            let begin = verilog
+                .find(&signature)
+                .ok_or("missing transfer for retirement cuts")?;
+            let end = begin
+                + verilog[begin..]
+                    .find("endmodule")
+                    .ok_or("truncated word transfer")?
+                + 9;
+            let nodes: Vec<_> = cuts.iter().map(|&(_, _, n)| (n, n, u32::MAX)).collect();
+            let modified = word_boundary::instrument(&verilog[begin..end], &nodes, false)?;
+            verilog.replace_range(begin..end, &modified);
+        }
+        verilog += &segment(
+            *start,
+            &cuts,
+            reads,
+            edges,
+            sites,
+            controller.as_ref().map(|rel| (rel, first)),
+        )?;
+        let goal = if !cuts.is_empty()
+            && !split.is_empty()
+            && cuts
+                .iter()
+                .any(|&(pc, _, _)| input_cases::bypassed(*start, reads, edges, pc))
+        {
+            case_queries.push((format!("segment_{start}"), cuts.len() * 32));
+            String::new()
+        } else if !cuts.is_empty() && solver_z3.is_some() {
+            let name = format!("segment_{start}");
+            word_queries.push(name.clone());
+            format!("write_smt2 {name}.smt2")
+        } else {
+            "sat -prove ok 1 -verify".into()
+        };
         writeln!(
             ys,
-            "design -reset\nread_verilog composed.v\nhierarchy -check -top segment_{start}\nproc\nflatten\nopt\ncheck -assert\nsat -prove ok 1 -verify"
+            "design -reset\nread_verilog composed.v\nhierarchy -check -top segment_{start}\nproc\nflatten\nopt\ncheck -assert\n{goal}"
         )?;
     }
     fs::write(a.output.join("composed.v"), verilog)?;
@@ -322,6 +505,16 @@ fn prove_segments(
         .success()
     {
         return Err("segment refinement proof failed".into());
+    }
+    if let Some(z3) = solver_z3 {
+        for top in word_queries {
+            if word_boundary::query(&z3, &a.output, &top, &top)? != "unsat" {
+                return Err("unproved retirement instruction/word cut".into());
+            }
+        }
+    }
+    for (top, width) in case_queries {
+        input_cases::prove(&a.output, &solver, &top, &split, width)?;
     }
     Ok((solver, stages))
 }
@@ -394,12 +587,29 @@ fn main() -> Result<()> {
     }
     let gpio_rules = transfer_dir.join("gpio_write_rules.v");
     if summary.get("quantum_waits").is_some() {
-        prove_segments(&a, verilog, &reads, &edges, &rules.sites)?;
-        return sampled::finish(&a, &proof, &rules.sites, &reads, &edges, &gpio_rules, &load);
+        let budget = sampled::budget(&a, &proof, &rules.sites, &edges)?;
+        // One arbitrary synchronized word per epoch. The segment still executes
+        // every operand instruction, including reads on conditional paths.
+        let waits: BTreeSet<u32> = serde_json::from_value(summary["quantum_waits"].clone())?;
+        let entries = budget.entries();
+        if waits != budget.waits() || !reads.iter().all(|pc| budget.contains_read(*pc)) {
+            return Err("GPIO operand outside the proved frozen interval".into());
+        }
+        prove_segments(&a, verilog, &entries, &edges, &rules.sites)?;
+        return sampled::finish(
+            &a,
+            &proof,
+            &rules.sites,
+            &reads,
+            &edges,
+            &gpio_rules,
+            &load,
+            budget,
+        );
     }
     let inputs = read(&a.peripherals.join("gpio-sampling/result.json"))?;
     let outputs = read(&a.peripherals.join("gpio-writes/result.json"))?;
-    let pin = read(&a.pin_proof)?;
+    let pin = read(a.pin_proof.as_ref().ok_or("missing physical pin proof")?)?;
     let mapped_dir = transfer_dir.join("handshake");
     let control = read(&mapped_dir.join("result.json"))?;
     let mapped = &control["mapped_event_circuit"];
@@ -448,7 +658,7 @@ fn main() -> Result<()> {
             "peripheral_write":sha256(&a.peripherals.join("gpio-writes/result.json"))?,
             "decoded_control_and_gate_induction":sha256(&mapped_dir.join("result.json"))?,
             "published_netlist_proof":sha256(&a.published.join("SELECTED_PHYSICAL_MAP_PROOF.json"))?,
-            "independent_pin_proof":sha256(&a.pin_proof)?},
+            "independent_pin_proof":sha256(a.pin_proof.as_ref().ok_or("missing physical pin proof")?)?},
         "physical_verilog_sha256":physical_hash,"mapped_gpio_verilog_sha256":map_hash,
         "control_clock_bounds":proof.gpio_sampling,"whole_program":"NOT_PROVED","composition":"Retired official CPU instruction rules and checked GPIO writes to compiled polling segments, all 15 GPRs, data, OE, mask, observed pad changes and next PC for all 32-bit samples. Conditional on reaching the CPU proof's initial boundary and supplying the physical register/pad semantics.","starts":stages,"proved_sites":edges.len(),"cpu_proof_sha256":sha256(&a.cpu.join("result.json"))?,"transfers_sha256":sha256(&transfer_dir.join("transfers.v"))?,"gpio_rules_sha256":sha256(&transfer_dir.join("gpio_write_rules.v"))?,"firmware_sha256":sha256(&a.firmware)?,"load":load["layout"],"whole_startup":"NOT_PROVED"});
     fs::write(out, serde_json::to_string_pretty(&result)? + "\n")?;

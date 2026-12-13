@@ -76,15 +76,28 @@ pub(super) fn project(
     root: &Path,
     io: &[Value],
     sampled: bool,
+    sample_period: Option<u32>,
     run: bool,
 ) -> Result<Value> {
     let (id, part, sites, rst, osc) = b.profile();
     let ecp = matches!(b, Board::Ulx3s85);
+    // Unshared expansion header pairs on ULX3S v3.1.8; reserve A11 for reset.
+    let sites: &[&str] = if ecp && sample_period.is_some() {
+        &[
+            "B11", "C11", "A10", "A9", "B10", "B9", "C10", "A7", "A8", "C8", "B8", "C6", "C7",
+            "A6", "B6", "A4", "A5", "A2", "B1", "C4", "B4", "H18", "H17", "F17", "G18", "C18",
+            "D17",
+        ]
+    } else {
+        sites
+    };
     let dir = root.join(id);
     fs::create_dir_all(&dir)?;
     let mut pins = io.to_vec();
     pins.sort_by_key(|p| p["clock_source"] != true);
-    if pins.len() > sites.len() || pins.first().is_none_or(|p| p["clock_source"] != true) {
+    if pins.len() > sites.len()
+        || (sample_period.is_none() && pins.first().is_none_or(|p| p["clock_source"] != true))
+    {
         return Err("no compatible clock pin or insufficient header pins".into());
     }
     let mut ports = vec!["input wire reset".to_owned()];
@@ -143,7 +156,20 @@ pub(super) fn project(
         wires.join(", ")
     );
     if sampled {
-        top.push_str("(* ASYNC_REG=\"TRUE\" *) reg [31:0] meta, samples;\n(* ASYNC_REG=\"TRUE\" *) reg [1:0] reset_pipe;\nalways @(posedge clk or posedge reset) if(reset) reset_pipe <= 2'b11; else reset_pipe <= {reset_pipe[0],1'b0};\nalways @(posedge clk) begin meta <= raw; samples <= meta; end\nbio2rtl_generated core(.clk(clk),.reset(reset_pipe[1]),.gpio_in(samples),.gpio_out(d),.gpio_oe(oe));\n");
+        top.push_str("(* ASYNC_REG=\"TRUE\" *) reg [31:0] meta, samples;\n(* ASYNC_REG=\"TRUE\" *) reg [1:0] reset_pipe;\nalways @(posedge clk or posedge reset) if(reset) reset_pipe <= 2'b11; else reset_pipe <= {reset_pipe[0],1'b0};\nalways @(posedge clk) begin meta <= raw; samples <= meta; end\n");
+        if let Some(period) = sample_period {
+            let width = u32::BITS - (period - 1).leading_zeros();
+            writeln!(
+                top,
+                "reg [{}:0] phase; wire tick = phase == {}'d{};",
+                width - 1,
+                width,
+                period - 1
+            )?;
+            top.push_str("always @(posedge clk) if (reset_pipe[1] || tick) phase <= 0; else phase <= phase + 1'b1;\nbio_sampled core(clk,reset_pipe[1],tick,samples,d,oe);\n");
+        } else {
+            top.push_str("bio2rtl_generated core(.clk(clk),.reset(reset_pipe[1]),.gpio_in(samples),.gpio_out(d),.gpio_oe(oe));\n");
+        }
     } else {
         top.push_str(
             "bio2rtl_generated core(.reset(reset),.gpio_in(raw),.gpio_out(d),.gpio_oe(oe));\n",

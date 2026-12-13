@@ -1,0 +1,136 @@
+{
+  "case": "held-out/11",
+  "cells": [
+    {
+      "boundary_nets": [
+        32,
+        15,
+        22
+      ],
+      "kind": "min_hold",
+      "member_nets": [
+        23,
+        24,
+        25,
+        33
+      ],
+      "parameters": {
+        "bindings": {
+          "load": 32,
+          "q": 15,
+          "x": 22
+        },
+        "cell": "priority_min",
+        "equation": [
+          "select",
+          "load",
+          "x",
+          [
+            "select",
+            [
+              "ltu",
+              "q",
+              "x"
+            ],
+            "q",
+            "x"
+          ]
+        ],
+        "proof": "ROBDD equality on every retained root bit under the word-transfer invariant; fixed output bits are explicit at the root.",
+        "selected": true,
+        "state_word": 13,
+        "truth_ports_lsb_first": [],
+        "truth_table": null
+      },
+      "root": 33,
+      "width_bits": 6
+    },
+    {
+      "boundary_nets": [
+        32,
+        12,
+        22
+      ],
+      "kind": "max_hold",
+      "member_nets": [
+        26,
+        27,
+        28,
+        34
+      ],
+      "parameters": {
+        "bindings": {
+          "load": 32,
+          "q": 12,
+          "x": 22
+        },
+        "cell": "priority_max",
+        "equation": [
+          "select",
+          "load",
+          "x",
+          [
+            "select",
+            [
+              "ltu",
+              "x",
+              "q"
+            ],
+            "q",
+            "x"
+          ]
+        ],
+        "proof": "ROBDD equality on every retained root bit under the word-transfer invariant; fixed output bits are explicit at the root.",
+        "selected": true,
+        "state_word": 10,
+        "truth_ports_lsb_first": [],
+        "truth_table": null
+      },
+      "root": 34,
+      "width_bits": 6
+    }
+  ],
+  "placements": [],
+  "results": {
+    "after_numbered": 2,
+    "baseline_profile": {
+      "peak_rss_kib": 29840,
+      "wall_seconds": 0.0358
+    },
+    "before_numbered": 2,
+    "boot_fixture_fail": false,
+    "cell_candidates": 2,
+    "completed_proof_stages": null,
+    "executable_connections": 45,
+    "executable_nodes": 31,
+    "initialized_graph_check": "PASS",
+    "legacy_allocation_search_visits": 1,
+    "logic_nodes": 37,
+    "machine_sha256": "314252db338ce93e31d2e9795eecf16817fd512d90aaeae84858ad7b0f3f549a",
+    "profile": {
+      "peak_rss_kib": 29840,
+      "wall_seconds": 0.0406
+    },
+    "selected_cells": {
+      "priority_max": 1,
+      "priority_min": 1
+    },
+    "source_model": "Quantum sample transfer",
+    "timeout_stage": null
+  },
+  "source_residual": [
+    "GPIO16 data, initialization or output enable has no assigned model",
+    "GPIO17 data, initialization or output enable has no assigned model",
+    "GPIO18 data, initialization or output enable has no assigned model",
+    "GPIO19 data, initialization or output enable has no assigned model",
+    "GPIO20 data, initialization or output enable has no assigned model",
+    "GPIO21 data, initialization or output enable has no assigned model",
+    "GPIO22 data, initialization or output enable has no assigned model",
+    "GPIO23 data, initialization or output enable has no assigned model",
+    "GPIO24 data, initialization or output enable has no assigned model",
+    "GPIO25 data, initialization or output enable has no assigned model",
+    "GPIO26 data, initialization or output enable has no assigned model",
+    "GPIO27 data, initialization or output enable has no assigned model"
+  ],
+  "source_scope": "Quantum sample transfer"
+}

@@ -207,6 +207,41 @@ impl<'a> Harness<'a> {
         self.hold("ack_fall")?;
         Ok((low, high))
     }
+    /// Register-pointer write followed immediately by repeated START, read,
+    /// master NACK and STOP. Use the resolved ninth high phase for each ACK.
+    pub(crate) fn read_register(&mut self, address: u8, reg: u8) -> Result<Option<u8>> {
+        self.start()?;
+        for byte in [address << 1, reg] {
+            self.send(byte)?;
+            if !self.ack_levels()?.1 {
+                self.stop()?;
+                return Ok(None);
+            }
+        }
+        self.start()?;
+        self.send(address << 1 | 1)?;
+        if !self.ack_levels()?.1 {
+            self.stop()?;
+            return Ok(None);
+        }
+        let value = self.receive()?;
+        self.nack()?;
+        self.stop()?;
+        Ok(Some(value))
+    }
+    pub(crate) fn write_register(&mut self, address: u8, reg: u8, value: u8) -> Result<Vec<bool>> {
+        self.start()?;
+        let mut ack = Vec::new();
+        for byte in [address << 1, reg, value] {
+            self.send(byte)?;
+            ack.push(self.ack_levels()?.1);
+            if ack.last() == Some(&false) {
+                break;
+            }
+        }
+        self.stop()?;
+        Ok(ack)
+    }
     pub fn write(&mut self, selector: u8, value: u8) -> Result<[bool; 3]> {
         self.start()?;
         self.send(0x84)?;

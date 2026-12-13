@@ -1,0 +1,337 @@
+* bio2rtl v1 trusted semantic core — generated from Physical DHIR
+* TR-1um standard-cell core only; POR/pads are not included.
+.subckt serial_pdm_8bit_core RESET time_ref DATA SHIFT_CLK LATCH RESET_n TICK PDM_OUT_O PDM_OUT_OE VDD VSS
+Xgpio_cell_0 VDD gpio_net_69 gpio_net_70 gpio_net_71 VSS OR2
+Xgpio_cell_1 VDD gpio_net_72 gpio_net_73 gpio_net_74 VSS OR2
+Xgpio_cell_2 VDD gpio_net_75 gpio_net_76 gpio_net_77 VSS OR2
+Xgpio_cell_3 VDD gpio_net_78 gpio_net_79 gpio_net_80 VSS OR2
+Xgpio_cell_4 VDD gpio_net_71 gpio_net_74 gpio_net_81 VSS OR2
+Xgpio_cell_5 VDD gpio_net_77 gpio_net_80 gpio_net_82 VSS OR2
+Xgpio_cell_6 VDD gpio_net_81 gpio_net_82 gpio_net_83 VSS OR2
+Xgpio_cell_7 VDD gpio_net_83 gpio_net_84 gpio_net_85 VSS OR2
+Xgpio_cell_8 VDD gpio_net_86 gpio_net_70 gpio_net_87 VSS OR2
+Xgpio_cell_9 VDD gpio_net_88 gpio_net_89 gpio_net_90 VSS OR2
+Xgpio_cell_10 VDD gpio_net_91 gpio_net_92 gpio_net_93 VSS OR2
+Xgpio_cell_11 VDD gpio_net_94 gpio_net_95 gpio_net_96 VSS OR2
+Xgpio_cell_12 VDD gpio_net_87 gpio_net_90 gpio_net_97 VSS OR2
+Xgpio_cell_13 VDD gpio_net_93 gpio_net_96 gpio_net_98 VSS OR2
+Xgpio_cell_14 VDD gpio_net_97 gpio_net_98 gpio_net_99 VSS OR2
+Xgpio_cell_15 VDD gpio_net_99 gpio_net_100 gpio_net_101 VSS OR2
+Xgpio_cell_16 VDD gpio_net_102 gpio_net_103 VSS INV_X1
+Xgpio_cell_17 VDD gpio_net_104 gpio_net_105 VSS INV_X1
+Xgpio_cell_18 VDD gpio_net_85 gpio_net_106 VSS INV_X1
+Xgpio_cell_19 VDD gpio_net_101 gpio_net_107 VSS INV_X1
+Xgpio_cell_20 VDD gpio_net_108 gpio_net_109 VSS INV_X1
+Xgpio_cell_21 gpio_net_104 gpio_net_102 VDD gpio_net_110 VSS AND2_X1
+Xgpio_cell_22 VDD gpio_net_105 gpio_net_111 gpio_net_112 VSS OR2
+Xgpio_cell_23 gpio_net_104 gpio_net_103 VDD gpio_net_111 VSS AND2_X1
+Xgpio_cell_24 gpio_net_113 gpio_net_107 VDD gpio_net_114 VSS AND2_X1
+Xgpio_cell_25 gpio_net_115 gpio_net_116 VDD gpio_net_117 VSS AND2_X1
+Xgpio_cell_26 VDD gpio_net_118 gpio_net_119 gpio_net_115 VSS OR2
+Xgpio_cell_27 gpio_net_120 gpio_net_108 VDD gpio_net_119 VSS AND2_X1
+Xgpio_cell_28 gpio_net_120 gpio_net_109 VDD gpio_net_118 VSS AND2_X1
+Xgpio_cell_29 VDD gpio_net_112 gpio_net_110 gpio_net_120 VSS OR2
+Xgpio_cell_30 gpio_net_110 gpio_net_123 gpio_net_122 gpio_net_121 VDD VSS MUX2
+Xgpio_cell_31 gpio_net_110 gpio_net_126 gpio_net_125 gpio_net_124 VDD VSS MUX2
+Xgpio_cell_32 gpio_net_110 gpio_net_129 gpio_net_128 gpio_net_127 VDD VSS MUX2
+Xgpio_cell_33 gpio_net_110 gpio_net_132 gpio_net_131 gpio_net_130 VDD VSS MUX2
+Xgpio_cell_34 gpio_net_110 gpio_net_135 gpio_net_134 gpio_net_133 VDD VSS MUX2
+Xgpio_cell_35 gpio_net_110 gpio_net_138 gpio_net_137 gpio_net_136 VDD VSS MUX2
+Xgpio_cell_36 gpio_net_110 gpio_net_141 gpio_net_140 gpio_net_139 VDD VSS MUX2
+Xgpio_cell_37 gpio_net_110 gpio_net_144 gpio_net_143 gpio_net_142 VDD VSS MUX2
+Xgpio_cell_38 gpio_net_111 gpio_net_146 gpio_net_145 VSS VDD VSS MUX2
+Xgpio_cell_39 gpio_net_111 gpio_net_121 gpio_net_147 VSS VDD VSS MUX2
+Xgpio_cell_40 gpio_net_111 gpio_net_124 gpio_net_148 VSS VDD VSS MUX2
+Xgpio_cell_41 gpio_net_111 gpio_net_127 gpio_net_149 VSS VDD VSS MUX2
+Xgpio_cell_42 gpio_net_111 gpio_net_130 gpio_net_150 VSS VDD VSS MUX2
+Xgpio_cell_43 gpio_net_111 gpio_net_133 gpio_net_151 VSS VDD VSS MUX2
+Xgpio_cell_44 gpio_net_111 gpio_net_136 gpio_net_152 VSS VDD VSS MUX2
+Xgpio_cell_45 gpio_net_111 gpio_net_139 gpio_net_153 VSS VDD VSS MUX2
+Xgpio_cell_46 gpio_net_111 gpio_net_142 gpio_net_154 VSS VDD VSS MUX2
+Xgpio_cell_47 RESET gpio_net_35 VSS gpio_net_155 VDD VSS MUX2
+Xgpio_cell_48 RESET gpio_net_36 VSS gpio_net_156 VDD VSS MUX2
+Xgpio_cell_49 RESET gpio_net_37 VSS gpio_net_157 VDD VSS MUX2
+Xgpio_cell_50 RESET gpio_net_38 VSS gpio_net_158 VDD VSS MUX2
+Xgpio_cell_51 RESET gpio_net_39 VSS gpio_net_159 VDD VSS MUX2
+Xgpio_cell_52 RESET gpio_net_40 VSS gpio_net_160 VDD VSS MUX2
+Xgpio_cell_53 RESET gpio_net_41 VSS gpio_net_161 VDD VSS MUX2
+Xgpio_cell_54 RESET gpio_net_42 VSS gpio_net_162 VDD VSS MUX2
+Xgpio_cell_55 RESET gpio_net_43 VSS gpio_net_163 VDD VSS MUX2
+Xgpio_cell_56 RESET gpio_net_44 VSS gpio_net_164 VDD VSS MUX2
+Xgpio_cell_57 RESET gpio_net_45 VSS gpio_net_165 VDD VSS MUX2
+Xgpio_cell_58 RESET gpio_net_46 VSS gpio_net_166 VDD VSS MUX2
+Xgpio_cell_59 RESET gpio_net_47 VSS gpio_net_167 VDD VSS MUX2
+Xgpio_cell_60 RESET gpio_net_48 VSS gpio_net_168 VDD VSS MUX2
+Xgpio_cell_61 RESET gpio_net_49 VSS gpio_net_169 VDD VSS MUX2
+Xgpio_cell_62 RESET gpio_net_50 VSS gpio_net_170 VDD VSS MUX2
+Xgpio_cell_63 RESET PDM_OUT_OE VSS gpio_net_171 VDD VSS MUX2
+Xgpio_cell_64 RESET gpio_net_52 VSS gpio_net_172 VDD VSS MUX2
+Xgpio_cell_65 RESET gpio_net_53 VSS gpio_net_173 VDD VSS MUX2
+Xgpio_cell_66 RESET gpio_net_54 VSS gpio_net_174 VDD VSS MUX2
+Xgpio_cell_67 RESET gpio_net_55 VSS gpio_net_175 VDD VSS MUX2
+Xgpio_cell_68 RESET gpio_net_56 VSS gpio_net_176 VDD VSS MUX2
+Xgpio_cell_69 RESET gpio_net_57 VSS gpio_net_177 VDD VSS MUX2
+Xgpio_cell_70 RESET gpio_net_58 VSS gpio_net_178 VDD VSS MUX2
+Xgpio_cell_71 RESET gpio_net_59 VSS gpio_net_179 VDD VSS MUX2
+Xgpio_cell_72 RESET gpio_net_60 VSS gpio_net_180 VDD VSS MUX2
+Xgpio_cell_73 RESET gpio_net_61 VSS gpio_net_181 VDD VSS MUX2
+Xgpio_cell_74 RESET gpio_net_62 VSS gpio_net_182 VDD VSS MUX2
+Xgpio_cell_75 RESET gpio_net_63 VSS gpio_net_183 VDD VSS MUX2
+Xgpio_cell_76 RESET gpio_net_64 VSS gpio_net_184 VDD VSS MUX2
+Xgpio_cell_77 RESET gpio_net_65 VSS gpio_net_185 VDD VSS MUX2
+Xgpio_cell_78 RESET gpio_net_66 VSS gpio_net_186 VDD VSS MUX2
+Xgpio_cell_79 gpio_net_85 gpio_net_187 gpio_net_69 VSS VDD VSS MUX2
+Xgpio_cell_80 gpio_net_85 gpio_net_189 gpio_net_188 VSS VDD VSS MUX2
+Xgpio_cell_81 gpio_net_85 gpio_net_191 gpio_net_190 VSS VDD VSS MUX2
+Xgpio_cell_82 gpio_net_85 gpio_net_193 gpio_net_192 VSS VDD VSS MUX2
+Xgpio_cell_83 gpio_net_85 gpio_net_195 gpio_net_194 VSS VDD VSS MUX2
+Xgpio_cell_84 gpio_net_85 gpio_net_197 gpio_net_196 VSS VDD VSS MUX2
+Xgpio_cell_85 gpio_net_85 gpio_net_199 gpio_net_198 VSS VDD VSS MUX2
+Xgpio_cell_86 gpio_net_85 gpio_net_201 gpio_net_200 VSS VDD VSS MUX2
+Xgpio_cell_87 gpio_net_85 gpio_net_203 gpio_net_202 VSS VDD VSS MUX2
+Xgpio_cell_88 gpio_net_114 gpio_net_206 gpio_net_205 gpio_net_204 VDD VSS MUX2
+Xgpio_cell_89 gpio_net_114 gpio_net_209 gpio_net_208 gpio_net_207 VDD VSS MUX2
+Xgpio_cell_90 gpio_net_114 gpio_net_212 gpio_net_211 gpio_net_210 VDD VSS MUX2
+Xgpio_cell_91 gpio_net_114 gpio_net_215 gpio_net_214 gpio_net_213 VDD VSS MUX2
+Xgpio_cell_92 gpio_net_114 gpio_net_218 gpio_net_217 gpio_net_216 VDD VSS MUX2
+Xgpio_cell_93 gpio_net_114 gpio_net_221 gpio_net_220 gpio_net_219 VDD VSS MUX2
+Xgpio_cell_94 gpio_net_114 gpio_net_224 gpio_net_223 gpio_net_222 VDD VSS MUX2
+Xgpio_cell_95 gpio_net_114 gpio_net_227 gpio_net_226 gpio_net_225 VDD VSS MUX2
+Xgpio_cell_96 gpio_net_114 gpio_net_230 gpio_net_229 gpio_net_228 VDD VSS MUX2
+Xgpio_cell_97 gpio_net_114 gpio_net_231 gpio_net_205 gpio_net_145 VDD VSS MUX2
+Xgpio_cell_98 gpio_net_114 gpio_net_232 gpio_net_123 gpio_net_147 VDD VSS MUX2
+Xgpio_cell_99 gpio_net_114 gpio_net_233 gpio_net_126 gpio_net_148 VDD VSS MUX2
+Xgpio_cell_100 gpio_net_114 gpio_net_234 gpio_net_129 gpio_net_149 VDD VSS MUX2
+Xgpio_cell_101 gpio_net_114 gpio_net_235 gpio_net_132 gpio_net_150 VDD VSS MUX2
+Xgpio_cell_102 gpio_net_114 gpio_net_236 gpio_net_135 gpio_net_151 VDD VSS MUX2
+Xgpio_cell_103 gpio_net_114 gpio_net_237 gpio_net_138 gpio_net_152 VDD VSS MUX2
+Xgpio_cell_104 gpio_net_114 gpio_net_238 gpio_net_141 gpio_net_153 VDD VSS MUX2
+Xgpio_cell_105 gpio_net_114 gpio_net_239 gpio_net_144 gpio_net_154 VDD VSS MUX2
+Xgpio_cell_106 gpio_net_114 gpio_net_240 gpio_net_204 PDM_OUT_O VDD VSS MUX2
+Xgpio_cell_107 gpio_net_114 gpio_net_243 gpio_net_242 gpio_net_241 VDD VSS MUX2
+Xgpio_cell_108 gpio_net_114 gpio_net_246 gpio_net_245 gpio_net_244 VDD VSS MUX2
+Xgpio_cell_109 gpio_net_114 gpio_net_249 gpio_net_248 gpio_net_247 VDD VSS MUX2
+Xgpio_cell_110 gpio_net_114 gpio_net_252 gpio_net_251 gpio_net_250 VDD VSS MUX2
+Xgpio_cell_111 gpio_net_114 gpio_net_255 gpio_net_254 gpio_net_253 VDD VSS MUX2
+Xgpio_cell_112 gpio_net_114 gpio_net_258 gpio_net_257 gpio_net_256 VDD VSS MUX2
+Xgpio_cell_113 gpio_net_114 gpio_net_261 gpio_net_260 gpio_net_259 VDD VSS MUX2
+Xgpio_cell_114 gpio_net_114 gpio_net_264 gpio_net_263 gpio_net_262 VDD VSS MUX2
+Xgpio_cell_115 gpio_net_114 gpio_net_267 gpio_net_266 gpio_net_265 VDD VSS MUX2
+Xgpio_cell_116 gpio_net_114 gpio_net_270 gpio_net_269 gpio_net_268 VDD VSS MUX2
+Xgpio_cell_117 gpio_net_114 gpio_net_273 gpio_net_272 gpio_net_271 VDD VSS MUX2
+Xgpio_cell_118 gpio_net_114 gpio_net_274 VSS gpio_net_155 VDD VSS MUX2
+Xgpio_cell_119 gpio_net_114 gpio_net_275 VSS gpio_net_156 VDD VSS MUX2
+Xgpio_cell_120 gpio_net_114 gpio_net_276 VSS gpio_net_157 VDD VSS MUX2
+Xgpio_cell_121 gpio_net_114 gpio_net_277 VSS gpio_net_158 VDD VSS MUX2
+Xgpio_cell_122 gpio_net_114 gpio_net_278 VSS gpio_net_159 VDD VSS MUX2
+Xgpio_cell_123 gpio_net_114 gpio_net_279 VSS gpio_net_160 VDD VSS MUX2
+Xgpio_cell_124 gpio_net_114 gpio_net_280 VSS gpio_net_161 VDD VSS MUX2
+Xgpio_cell_125 gpio_net_114 gpio_net_281 VSS gpio_net_162 VDD VSS MUX2
+Xgpio_cell_126 gpio_net_114 gpio_net_282 VSS gpio_net_163 VDD VSS MUX2
+Xgpio_cell_127 gpio_net_114 gpio_net_283 VSS gpio_net_164 VDD VSS MUX2
+Xgpio_cell_128 gpio_net_114 gpio_net_284 VSS gpio_net_165 VDD VSS MUX2
+Xgpio_cell_129 gpio_net_114 gpio_net_285 VSS gpio_net_166 VDD VSS MUX2
+Xgpio_cell_130 gpio_net_114 gpio_net_286 VSS gpio_net_167 VDD VSS MUX2
+Xgpio_cell_131 gpio_net_114 gpio_net_287 VSS gpio_net_168 VDD VSS MUX2
+Xgpio_cell_132 gpio_net_114 gpio_net_288 VSS gpio_net_169 VDD VSS MUX2
+Xgpio_cell_133 gpio_net_114 gpio_net_289 VSS gpio_net_170 VDD VSS MUX2
+Xgpio_cell_134 gpio_net_114 gpio_net_290 VDD gpio_net_171 VDD VSS MUX2
+Xgpio_cell_135 gpio_net_114 gpio_net_291 VSS gpio_net_172 VDD VSS MUX2
+Xgpio_cell_136 gpio_net_114 gpio_net_292 VSS gpio_net_173 VDD VSS MUX2
+Xgpio_cell_137 gpio_net_114 gpio_net_293 VSS gpio_net_174 VDD VSS MUX2
+Xgpio_cell_138 gpio_net_114 gpio_net_294 VSS gpio_net_175 VDD VSS MUX2
+Xgpio_cell_139 gpio_net_114 gpio_net_295 VSS gpio_net_176 VDD VSS MUX2
+Xgpio_cell_140 gpio_net_114 gpio_net_296 VSS gpio_net_177 VDD VSS MUX2
+Xgpio_cell_141 gpio_net_114 gpio_net_297 VSS gpio_net_178 VDD VSS MUX2
+Xgpio_cell_142 gpio_net_114 gpio_net_298 VSS gpio_net_179 VDD VSS MUX2
+Xgpio_cell_143 gpio_net_114 gpio_net_299 VSS gpio_net_180 VDD VSS MUX2
+Xgpio_cell_144 gpio_net_114 gpio_net_300 VSS gpio_net_181 VDD VSS MUX2
+Xgpio_cell_145 gpio_net_114 gpio_net_301 VSS gpio_net_182 VDD VSS MUX2
+Xgpio_cell_146 gpio_net_114 gpio_net_302 VSS gpio_net_183 VDD VSS MUX2
+Xgpio_cell_147 gpio_net_114 gpio_net_303 VSS gpio_net_184 VDD VSS MUX2
+Xgpio_cell_148 gpio_net_114 gpio_net_304 VSS gpio_net_185 VDD VSS MUX2
+Xgpio_cell_149 gpio_net_114 gpio_net_305 VSS gpio_net_186 VDD VSS MUX2
+Xgpio_cell_150 gpio_net_117 gpio_net_242 gpio_net_306 gpio_net_241 VDD VSS MUX2
+Xgpio_cell_151 gpio_net_117 gpio_net_245 gpio_net_241 gpio_net_244 VDD VSS MUX2
+Xgpio_cell_152 gpio_net_117 gpio_net_248 gpio_net_244 gpio_net_247 VDD VSS MUX2
+Xgpio_cell_153 gpio_net_117 gpio_net_251 gpio_net_247 gpio_net_250 VDD VSS MUX2
+Xgpio_cell_154 gpio_net_117 gpio_net_254 gpio_net_250 gpio_net_253 VDD VSS MUX2
+Xgpio_cell_155 gpio_net_117 gpio_net_257 gpio_net_253 gpio_net_256 VDD VSS MUX2
+Xgpio_cell_156 gpio_net_117 gpio_net_260 gpio_net_256 gpio_net_259 VDD VSS MUX2
+Xgpio_cell_157 gpio_net_117 gpio_net_263 gpio_net_259 gpio_net_262 VDD VSS MUX2
+Xgpio_cell_158 gpio_net_119 gpio_net_208 gpio_net_241 gpio_net_207 VDD VSS MUX2
+Xgpio_cell_159 gpio_net_119 gpio_net_211 gpio_net_244 gpio_net_210 VDD VSS MUX2
+Xgpio_cell_160 gpio_net_119 gpio_net_214 gpio_net_247 gpio_net_213 VDD VSS MUX2
+Xgpio_cell_161 gpio_net_119 gpio_net_217 gpio_net_250 gpio_net_216 VDD VSS MUX2
+Xgpio_cell_162 gpio_net_119 gpio_net_220 gpio_net_253 gpio_net_219 VDD VSS MUX2
+Xgpio_cell_163 gpio_net_119 gpio_net_223 gpio_net_256 gpio_net_222 VDD VSS MUX2
+Xgpio_cell_164 gpio_net_119 gpio_net_226 gpio_net_259 gpio_net_225 VDD VSS MUX2
+Xgpio_cell_165 gpio_net_119 gpio_net_229 gpio_net_262 gpio_net_228 VDD VSS MUX2
+Xgpio_cell_166 gpio_net_110 gpio_net_205 gpio_net_307 gpio_net_146 VDD VSS MUX2
+Xgpio_cell_167 time_ref DATA RESET unused_167_QB gpio_net_308 VDD VSS DFFR
+Xgpio_cell_168 time_ref SHIFT_CLK RESET unused_168_QB gpio_net_309 VDD VSS DFFR
+Xgpio_cell_169 time_ref LATCH RESET unused_169_QB gpio_net_310 VDD VSS DFFR
+Xgpio_cell_170 time_ref RESET_n RESET unused_170_QB gpio_net_311 VDD VSS DFFR
+Xgpio_cell_171 time_ref TICK RESET unused_171_QB gpio_net_312 VDD VSS DFFR
+Xgpio_cell_172 time_ref gpio_net_308 RESET unused_172_QB gpio_net_306 VDD VSS DFFR
+Xgpio_cell_173 time_ref gpio_net_309 RESET unused_173_QB gpio_net_266 VDD VSS DFFR
+Xgpio_cell_174 time_ref gpio_net_310 RESET unused_174_QB gpio_net_269 VDD VSS DFFR
+Xgpio_cell_175 time_ref gpio_net_311 RESET unused_175_QB gpio_net_104 VDD VSS DFFR
+Xgpio_cell_176 time_ref gpio_net_312 RESET unused_176_QB gpio_net_272 VDD VSS DFFR
+Xgpio_cell_177 time_ref gpio_net_187 RESET unused_177_QB gpio_net_86 VDD VSS DFFR
+Xgpio_cell_178 time_ref gpio_net_189 RESET unused_178_QB gpio_net_313 VDD VSS DFFR
+Xgpio_cell_179 time_ref gpio_net_191 RESET unused_179_QB gpio_net_88 VDD VSS DFFR
+Xgpio_cell_180 time_ref gpio_net_193 RESET unused_180_QB gpio_net_89 VDD VSS DFFR
+Xgpio_cell_181 time_ref gpio_net_195 RESET unused_181_QB gpio_net_91 VDD VSS DFFR
+Xgpio_cell_182 time_ref gpio_net_197 RESET unused_182_QB gpio_net_92 VDD VSS DFFR
+Xgpio_cell_183 time_ref gpio_net_199 RESET unused_183_QB gpio_net_94 VDD VSS DFFR
+Xgpio_cell_184 time_ref gpio_net_201 RESET unused_184_QB gpio_net_95 VDD VSS DFFR
+Xgpio_cell_185 time_ref gpio_net_203 RESET unused_185_QB gpio_net_100 VDD VSS DFFR
+Xgpio_cell_186 time_ref gpio_net_240 RESET unused_186_QB PDM_OUT_O VDD VSS DFFR
+Xgpio_cell_187 time_ref gpio_net_267 RESET unused_187_QB gpio_net_265 VDD VSS DFFR
+Xgpio_cell_188 time_ref gpio_net_270 RESET unused_188_QB gpio_net_268 VDD VSS DFFR
+Xgpio_cell_189 time_ref gpio_net_273 RESET unused_189_QB gpio_net_271 VDD VSS DFFR
+Xgpio_cell_190 time_ref gpio_net_243 RESET unused_190_QB gpio_net_241 VDD VSS DFFR
+Xgpio_cell_191 time_ref gpio_net_246 RESET unused_191_QB gpio_net_244 VDD VSS DFFR
+Xgpio_cell_192 time_ref gpio_net_249 RESET unused_192_QB gpio_net_247 VDD VSS DFFR
+Xgpio_cell_193 time_ref gpio_net_252 RESET unused_193_QB gpio_net_250 VDD VSS DFFR
+Xgpio_cell_194 time_ref gpio_net_255 RESET unused_194_QB gpio_net_253 VDD VSS DFFR
+Xgpio_cell_195 time_ref gpio_net_258 RESET unused_195_QB gpio_net_256 VDD VSS DFFR
+Xgpio_cell_196 time_ref gpio_net_261 RESET unused_196_QB gpio_net_259 VDD VSS DFFR
+Xgpio_cell_197 time_ref gpio_net_264 RESET unused_197_QB gpio_net_262 VDD VSS DFFR
+Xgpio_cell_198 time_ref gpio_net_209 RESET unused_198_QB gpio_net_207 VDD VSS DFFR
+Xgpio_cell_199 time_ref gpio_net_212 RESET unused_199_QB gpio_net_210 VDD VSS DFFR
+Xgpio_cell_200 time_ref gpio_net_215 RESET unused_200_QB gpio_net_213 VDD VSS DFFR
+Xgpio_cell_201 time_ref gpio_net_218 RESET unused_201_QB gpio_net_216 VDD VSS DFFR
+Xgpio_cell_202 time_ref gpio_net_221 RESET unused_202_QB gpio_net_219 VDD VSS DFFR
+Xgpio_cell_203 time_ref gpio_net_224 RESET unused_203_QB gpio_net_222 VDD VSS DFFR
+Xgpio_cell_204 time_ref gpio_net_227 RESET unused_204_QB gpio_net_225 VDD VSS DFFR
+Xgpio_cell_205 time_ref gpio_net_230 RESET unused_205_QB gpio_net_228 VDD VSS DFFR
+Xgpio_cell_206 time_ref gpio_net_232 RESET unused_206_QB gpio_net_147 VDD VSS DFFR
+Xgpio_cell_207 time_ref gpio_net_233 RESET unused_207_QB gpio_net_148 VDD VSS DFFR
+Xgpio_cell_208 time_ref gpio_net_234 RESET unused_208_QB gpio_net_149 VDD VSS DFFR
+Xgpio_cell_209 time_ref gpio_net_235 RESET unused_209_QB gpio_net_150 VDD VSS DFFR
+Xgpio_cell_210 time_ref gpio_net_236 RESET unused_210_QB gpio_net_151 VDD VSS DFFR
+Xgpio_cell_211 time_ref gpio_net_237 RESET unused_211_QB gpio_net_152 VDD VSS DFFR
+Xgpio_cell_212 time_ref gpio_net_238 RESET unused_212_QB gpio_net_153 VDD VSS DFFR
+Xgpio_cell_213 time_ref gpio_net_239 RESET unused_213_QB gpio_net_154 VDD VSS DFFR
+Xgpio_cell_214 time_ref gpio_net_231 RESET unused_214_QB gpio_net_145 VDD VSS DFFR
+Xgpio_cell_215 time_ref gpio_net_206 RESET unused_215_QB gpio_net_204 VDD VSS DFFR
+Xgpio_cell_216 time_ref gpio_net_274 RESET unused_216_QB gpio_net_155 VDD VSS DFFR
+Xgpio_cell_217 time_ref gpio_net_275 RESET unused_217_QB gpio_net_156 VDD VSS DFFR
+Xgpio_cell_218 time_ref gpio_net_276 RESET unused_218_QB gpio_net_157 VDD VSS DFFR
+Xgpio_cell_219 time_ref gpio_net_277 RESET unused_219_QB gpio_net_158 VDD VSS DFFR
+Xgpio_cell_220 time_ref gpio_net_278 RESET unused_220_QB gpio_net_159 VDD VSS DFFR
+Xgpio_cell_221 time_ref gpio_net_279 RESET unused_221_QB gpio_net_160 VDD VSS DFFR
+Xgpio_cell_222 time_ref gpio_net_280 RESET unused_222_QB gpio_net_161 VDD VSS DFFR
+Xgpio_cell_223 time_ref gpio_net_281 RESET unused_223_QB gpio_net_162 VDD VSS DFFR
+Xgpio_cell_224 time_ref gpio_net_282 RESET unused_224_QB gpio_net_163 VDD VSS DFFR
+Xgpio_cell_225 time_ref gpio_net_283 RESET unused_225_QB gpio_net_164 VDD VSS DFFR
+Xgpio_cell_226 time_ref gpio_net_284 RESET unused_226_QB gpio_net_165 VDD VSS DFFR
+Xgpio_cell_227 time_ref gpio_net_285 RESET unused_227_QB gpio_net_166 VDD VSS DFFR
+Xgpio_cell_228 time_ref gpio_net_286 RESET unused_228_QB gpio_net_167 VDD VSS DFFR
+Xgpio_cell_229 time_ref gpio_net_287 RESET unused_229_QB gpio_net_168 VDD VSS DFFR
+Xgpio_cell_230 time_ref gpio_net_288 RESET unused_230_QB gpio_net_169 VDD VSS DFFR
+Xgpio_cell_231 time_ref gpio_net_289 RESET unused_231_QB gpio_net_170 VDD VSS DFFR
+Xgpio_cell_232 time_ref gpio_net_290 RESET unused_232_QB gpio_net_171 VDD VSS DFFR
+Xgpio_cell_233 time_ref gpio_net_291 RESET unused_233_QB gpio_net_172 VDD VSS DFFR
+Xgpio_cell_234 time_ref gpio_net_292 RESET unused_234_QB gpio_net_173 VDD VSS DFFR
+Xgpio_cell_235 time_ref gpio_net_293 RESET unused_235_QB gpio_net_174 VDD VSS DFFR
+Xgpio_cell_236 time_ref gpio_net_294 RESET unused_236_QB gpio_net_175 VDD VSS DFFR
+Xgpio_cell_237 time_ref gpio_net_295 RESET unused_237_QB gpio_net_176 VDD VSS DFFR
+Xgpio_cell_238 time_ref gpio_net_296 RESET unused_238_QB gpio_net_177 VDD VSS DFFR
+Xgpio_cell_239 time_ref gpio_net_297 RESET unused_239_QB gpio_net_178 VDD VSS DFFR
+Xgpio_cell_240 time_ref gpio_net_298 RESET unused_240_QB gpio_net_179 VDD VSS DFFR
+Xgpio_cell_241 time_ref gpio_net_299 RESET unused_241_QB gpio_net_180 VDD VSS DFFR
+Xgpio_cell_242 time_ref gpio_net_300 RESET unused_242_QB gpio_net_181 VDD VSS DFFR
+Xgpio_cell_243 time_ref gpio_net_301 RESET unused_243_QB gpio_net_182 VDD VSS DFFR
+Xgpio_cell_244 time_ref gpio_net_302 RESET unused_244_QB gpio_net_183 VDD VSS DFFR
+Xgpio_cell_245 time_ref gpio_net_303 RESET unused_245_QB gpio_net_184 VDD VSS DFFR
+Xgpio_cell_246 time_ref gpio_net_304 RESET unused_246_QB gpio_net_185 VDD VSS DFFR
+Xgpio_cell_247 time_ref gpio_net_305 RESET unused_247_QB gpio_net_186 VDD VSS DFFR
+Xgpio_cell_248 time_ref gpio_net_314 RESET unused_248_QB gpio_net_113 VDD VSS DFFR
+Xgpio_cell_249 gpio_net_315 gpio_net_266 VDD gpio_net_116 VSS AND2_X1
+Xgpio_cell_250 gpio_net_316 gpio_net_269 VDD gpio_net_108 VSS AND2_X1
+Xgpio_cell_251 gpio_net_317 gpio_net_272 VDD gpio_net_102 VSS AND2_X1
+Xgpio_cell_252 VDD gpio_net_315 gpio_net_265 VDD VSS XOR2
+Xgpio_cell_253 VDD gpio_net_316 gpio_net_268 VDD VSS XOR2
+Xgpio_cell_254 VDD gpio_net_317 gpio_net_271 VDD VSS XOR2
+Xgpio_cell_255 gpio_net_147 gpio_net_207 VDD gpio_net_318 VSS AND2_X1
+Xgpio_cell_256 gpio_net_148 gpio_net_210 VDD gpio_net_319 VSS AND2_X1
+Xgpio_cell_257 gpio_net_149 gpio_net_213 VDD gpio_net_320 VSS AND2_X1
+Xgpio_cell_258 gpio_net_150 gpio_net_216 VDD gpio_net_321 VSS AND2_X1
+Xgpio_cell_259 gpio_net_151 gpio_net_219 VDD gpio_net_322 VSS AND2_X1
+Xgpio_cell_260 gpio_net_152 gpio_net_222 VDD gpio_net_323 VSS AND2_X1
+Xgpio_cell_261 gpio_net_153 gpio_net_225 VDD gpio_net_324 VSS AND2_X1
+Xgpio_cell_262 gpio_net_154 gpio_net_228 VDD gpio_net_325 VSS AND2_X1
+Xgpio_cell_263 gpio_net_318 gpio_net_125 gpio_net_326 VDD VSS XOR2
+Xgpio_cell_264 gpio_net_328 gpio_net_128 gpio_net_327 VDD VSS XOR2
+Xgpio_cell_265 gpio_net_330 gpio_net_131 gpio_net_329 VDD VSS XOR2
+Xgpio_cell_266 gpio_net_332 gpio_net_134 gpio_net_331 VDD VSS XOR2
+Xgpio_cell_267 gpio_net_334 gpio_net_137 gpio_net_333 VDD VSS XOR2
+Xgpio_cell_268 gpio_net_336 gpio_net_140 gpio_net_335 VDD VSS XOR2
+Xgpio_cell_269 gpio_net_338 gpio_net_143 gpio_net_337 VDD VSS XOR2
+Xgpio_cell_270 gpio_net_207 gpio_net_122 gpio_net_147 VDD VSS XOR2
+Xgpio_cell_271 gpio_net_210 gpio_net_326 gpio_net_148 VDD VSS XOR2
+Xgpio_cell_272 gpio_net_213 gpio_net_327 gpio_net_149 VDD VSS XOR2
+Xgpio_cell_273 gpio_net_216 gpio_net_329 gpio_net_150 VDD VSS XOR2
+Xgpio_cell_274 gpio_net_219 gpio_net_331 gpio_net_151 VDD VSS XOR2
+Xgpio_cell_275 gpio_net_222 gpio_net_333 gpio_net_152 VDD VSS XOR2
+Xgpio_cell_276 gpio_net_225 gpio_net_335 gpio_net_153 VDD VSS XOR2
+Xgpio_cell_277 gpio_net_228 gpio_net_337 gpio_net_154 VDD VSS XOR2
+Xgpio_cell_278 gpio_net_86 gpio_net_188 gpio_net_313 VDD VSS XOR2
+Xgpio_cell_279 gpio_net_339 gpio_net_190 gpio_net_88 VDD VSS XOR2
+Xgpio_cell_280 gpio_net_340 gpio_net_192 gpio_net_89 VDD VSS XOR2
+Xgpio_cell_281 gpio_net_341 gpio_net_194 gpio_net_91 VDD VSS XOR2
+Xgpio_cell_282 gpio_net_342 gpio_net_196 gpio_net_92 VDD VSS XOR2
+Xgpio_cell_283 gpio_net_343 gpio_net_198 gpio_net_94 VDD VSS XOR2
+Xgpio_cell_284 gpio_net_344 gpio_net_200 gpio_net_95 VDD VSS XOR2
+Xgpio_cell_285 gpio_net_345 gpio_net_202 gpio_net_100 VDD VSS XOR2
+Xgpio_cell_286 gpio_net_86 gpio_net_69 VDD VDD VSS XOR2
+Xgpio_cell_287 gpio_net_326 gpio_net_318 VDD gpio_net_346 VSS AND2_X1
+Xgpio_cell_288 gpio_net_329 gpio_net_320 VDD gpio_net_347 VSS AND2_X1
+Xgpio_cell_289 gpio_net_333 gpio_net_322 VDD gpio_net_348 VSS AND2_X1
+Xgpio_cell_290 gpio_net_337 gpio_net_324 VDD gpio_net_349 VSS AND2_X1
+Xgpio_cell_291 gpio_net_350 gpio_net_328 VDD gpio_net_351 VSS AND2_X1
+Xgpio_cell_292 gpio_net_352 gpio_net_353 VDD gpio_net_354 VSS AND2_X1
+Xgpio_cell_293 gpio_net_355 gpio_net_332 VDD gpio_net_356 VSS AND2_X1
+Xgpio_cell_294 gpio_net_329 gpio_net_327 VDD gpio_net_350 VSS AND2_X1
+Xgpio_cell_295 gpio_net_333 gpio_net_331 VDD gpio_net_357 VSS AND2_X1
+Xgpio_cell_296 gpio_net_337 gpio_net_335 VDD gpio_net_352 VSS AND2_X1
+Xgpio_cell_297 gpio_net_352 gpio_net_357 VDD gpio_net_355 VSS AND2_X1
+Xgpio_cell_298 gpio_net_357 gpio_net_332 VDD gpio_net_358 VSS AND2_X1
+Xgpio_cell_299 gpio_net_327 gpio_net_328 VDD gpio_net_359 VSS AND2_X1
+Xgpio_cell_300 gpio_net_331 gpio_net_332 VDD gpio_net_360 VSS AND2_X1
+Xgpio_cell_301 gpio_net_335 gpio_net_336 VDD gpio_net_361 VSS AND2_X1
+Xgpio_cell_302 VDD gpio_net_319 gpio_net_346 gpio_net_328 VSS OR2
+Xgpio_cell_303 VDD gpio_net_321 gpio_net_347 gpio_net_362 VSS OR2
+Xgpio_cell_304 VDD gpio_net_323 gpio_net_348 gpio_net_353 VSS OR2
+Xgpio_cell_305 VDD gpio_net_325 gpio_net_349 gpio_net_363 VSS OR2
+Xgpio_cell_306 VDD gpio_net_362 gpio_net_351 gpio_net_332 VSS OR2
+Xgpio_cell_307 VDD gpio_net_363 gpio_net_354 gpio_net_364 VSS OR2
+Xgpio_cell_308 VDD gpio_net_364 gpio_net_356 gpio_net_307 VSS OR2
+Xgpio_cell_309 VDD gpio_net_353 gpio_net_358 gpio_net_336 VSS OR2
+Xgpio_cell_310 VDD gpio_net_320 gpio_net_359 gpio_net_330 VSS OR2
+Xgpio_cell_311 VDD gpio_net_322 gpio_net_360 gpio_net_334 VSS OR2
+Xgpio_cell_312 VDD gpio_net_324 gpio_net_361 gpio_net_338 VSS OR2
+Xgpio_cell_313 gpio_net_313 gpio_net_86 VDD gpio_net_339 VSS AND2_X1
+Xgpio_cell_314 gpio_net_365 gpio_net_339 VDD gpio_net_341 VSS AND2_X1
+Xgpio_cell_315 gpio_net_366 gpio_net_341 VDD gpio_net_345 VSS AND2_X1
+Xgpio_cell_316 gpio_net_89 gpio_net_88 VDD gpio_net_365 VSS AND2_X1
+Xgpio_cell_317 gpio_net_92 gpio_net_91 VDD gpio_net_367 VSS AND2_X1
+Xgpio_cell_318 gpio_net_95 gpio_net_94 VDD gpio_net_368 VSS AND2_X1
+Xgpio_cell_319 gpio_net_368 gpio_net_367 VDD gpio_net_366 VSS AND2_X1
+Xgpio_cell_320 gpio_net_367 gpio_net_341 VDD gpio_net_343 VSS AND2_X1
+Xgpio_cell_321 gpio_net_88 gpio_net_339 VDD gpio_net_340 VSS AND2_X1
+Xgpio_cell_322 gpio_net_91 gpio_net_341 VDD gpio_net_342 VSS AND2_X1
+Xgpio_cell_323 gpio_net_94 gpio_net_343 VDD gpio_net_344 VSS AND2_X1
+Xgpio_cell_324 VDD gpio_net_72 gpio_net_88 VDD VSS XOR2
+Xgpio_cell_325 VDD gpio_net_73 gpio_net_89 VDD VSS XOR2
+Xgpio_cell_326 VDD gpio_net_75 gpio_net_91 VDD VSS XOR2
+Xgpio_cell_327 VDD gpio_net_76 gpio_net_92 VDD VSS XOR2
+Xgpio_cell_328 VDD gpio_net_78 gpio_net_94 VDD VSS XOR2
+Xgpio_cell_329 VDD gpio_net_79 gpio_net_95 VDD VSS XOR2
+Xgpio_cell_330 VDD gpio_net_84 gpio_net_100 VDD VSS XOR2
+Xgpio_cell_331 VDD gpio_net_70 gpio_net_313 VDD VSS XOR2
+Xgpio_cell_332 VDD gpio_net_113 gpio_net_106 gpio_net_314 VSS OR2
+.ends serial_pdm_8bit_core

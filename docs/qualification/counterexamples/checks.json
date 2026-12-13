@@ -1,0 +1,1382 @@
+{
+  "program_and_electrical": {
+    "rare_high_bit": {
+      "status": "DETECTED",
+      "program": "rare_escape_counter",
+      "row": 518,
+      "pins": 3,
+      "actual_DATA": 0,
+      "actual_OE": 33488896,
+      "expected_DATA": 16777216,
+      "expected_OE": 33488896,
+      "prehistory": "Replay frozen default stimuli through this row, including reset."
+    },
+    "limit_as_invariant": {
+      "status": "DETECTED",
+      "program": "variable_limit_timer_10bit",
+      "row": 8,
+      "pins": 1048577,
+      "actual_DATA": 0,
+      "actual_OE": 4290772992,
+      "expected_DATA": 4194304,
+      "expected_OE": 4290772992,
+      "prehistory": "Replay frozen default stimuli through this row, including reset."
+    },
+    "switched_guard": {
+      "status": "DETECTED",
+      "program": "variable_limit_timer_10bit",
+      "row": 2,
+      "pins": 1048576,
+      "actual_DATA": 4194304,
+      "actual_OE": 4290772992,
+      "expected_DATA": 0,
+      "expected_OE": 4290772992,
+      "prehistory": "Replay frozen default stimuli through this row, including reset."
+    },
+    "oldest_not_removed": {
+      "status": "DETECTED",
+      "program": "rolling_population_9",
+      "row": 10772,
+      "pins": 2,
+      "actual_DATA": 65536,
+      "actual_OE": 2031616,
+      "expected_DATA": 0,
+      "expected_OE": 2031616,
+      "prehistory": "Replay frozen default stimuli through this row, including reset."
+    },
+    "narrow_population": {
+      "status": "DETECTED",
+      "program": "rolling_population_9",
+      "row": 5375,
+      "pins": 3,
+      "actual_DATA": 0,
+      "actual_OE": 2031616,
+      "expected_DATA": 1572864,
+      "expected_OE": 2031616,
+      "prehistory": "Replay frozen default stimuli through this row, including reset."
+    },
+    "drive_high": {
+      "status": "DETECTED",
+      "program": "dual_open_drain_exchange",
+      "row": 46,
+      "pins": 99,
+      "actual_DATA": 96,
+      "actual_OE": 196640,
+      "expected_DATA": 0,
+      "expected_OE": 196640,
+      "prehistory": "Replay frozen default stimuli through this row, including reset."
+    },
+    "shared_enables": {
+      "status": "DETECTED",
+      "program": "dual_open_drain_exchange",
+      "row": 46,
+      "pins": 99,
+      "actual_DATA": 0,
+      "actual_OE": 196704,
+      "expected_DATA": 0,
+      "expected_OE": 196640,
+      "prehistory": "Replay frozen default stimuli through this row, including reset."
+    },
+    "clear_fixed_enable": {
+      "status": "DETECTED",
+      "program": "dual_open_drain_exchange",
+      "row": 0,
+      "pins": 16,
+      "actual_DATA": 0,
+      "actual_OE": 0,
+      "expected_DATA": 0,
+      "expected_OE": 196608,
+      "prehistory": "Replay frozen default stimuli through this row, including reset."
+    },
+    "exchanged_lanes": {
+      "status": "DETECTED",
+      "program": "dual_rotate_filter",
+      "row": 2,
+      "pins": 1,
+      "actual_DATA": 1450967040,
+      "actual_OE": 4294901760,
+      "expected_DATA": 1585184768,
+      "expected_OE": 4294901760,
+      "prehistory": "Replay frozen default stimuli through this row, including reset."
+    },
+    "load_polarity": {
+      "status": "DETECTED",
+      "program": "reload_timer_6bit",
+      "witness": [
+        "FATAL: tb.sv:14: sample 8 DATA zzZ0zzzz expected 00010000",
+        "       Time: 90 Scope: tb"
+      ]
+    },
+    "carry_disconnected": {
+      "status": "DETECTED",
+      "program": "reload_timer_6bit",
+      "witness": [
+        "FATAL: tb.sv:14: sample 53 DATA zzZ0zzzz expected 00100000",
+        "       Time: 540 Scope: tb"
+      ]
+    },
+    "swapped_compare_inputs": {
+      "status": "DETECTED",
+      "program": "latched_compare_4bit",
+      "witness": [
+        "FATAL: tb.sv:11: sample 12 DATA zzzZzzzz expected 00040000",
+        "       Time: 130 Scope: tb"
+      ]
+    },
+    "wrong_compare_cascade": {
+      "status": "DETECTED",
+      "program": "serial_threshold_ge_8bit",
+      "witness": [
+        "FATAL: tb.sv:26: sample 66 DATA zzzZzzzz expected 00010000",
+        "       Time: 670 Scope: tb"
+      ]
+    },
+    "omitted_storage_clock": {
+      "status": "DETECTED",
+      "program": "serial_threshold_ge_8bit",
+      "witness": [
+        "FATAL: tb.sv:26: sample 859 DATA zzzZzzzz expected 00000000",
+        "       Time: 8600 Scope: tb"
+      ]
+    }
+  },
+  "existing_signed_and_state_faults": {
+    "unsigned_comparison": {
+      "status": "DETECTED",
+      "program": "signed_hysteresis",
+      "row": 1,
+      "pins": 384,
+      "actual_DATA": 65536,
+      "actual_OE": 65536,
+      "expected_DATA": 0,
+      "expected_OE": 65536,
+      "prehistory": "Replay frozen default stimuli through this row, including reset."
+    },
+    "narrow_range": {
+      "status": "DETECTED",
+      "program": "programmable_reload_timer",
+      "row": 383,
+      "pins": 383,
+      "actual_DATA": 0,
+      "actual_OE": 33488896,
+      "expected_DATA": 8388608,
+      "expected_OE": 33488896,
+      "prehistory": "Replay frozen default stimuli through this row, including reset."
+    },
+    "missing_carry_or_borrow": {
+      "status": "DETECTED",
+      "program": "wide_signed_accumulator",
+      "row": 32,
+      "pins": 4096,
+      "actual_DATA": 0,
+      "actual_OE": 33488896,
+      "expected_DATA": 65536,
+      "expected_OE": 33488896,
+      "prehistory": "Replay frozen default stimuli through this row, including reset."
+    },
+    "logical_for_arithmetic": {
+      "status": "DETECTED",
+      "program": "variable_shift_engine",
+      "row": 227,
+      "pins": 786432,
+      "actual_DATA": 1073741824,
+      "actual_OE": 4278190080,
+      "expected_DATA": 3221225472,
+      "expected_OE": 4278190080,
+      "prehistory": "Replay frozen default stimuli through this row, including reset."
+    },
+    "unmasked_shift": {
+      "status": "DETECTED",
+      "program": "variable_shift_engine",
+      "row": 108,
+      "pins": 1122304,
+      "actual_DATA": 0,
+      "actual_OE": 4278190080,
+      "expected_DATA": 1929379840,
+      "expected_OE": 4278190080,
+      "prehistory": "Replay frozen default stimuli through this row, including reset."
+    },
+    "crc_polynomial": {
+      "status": "DETECTED",
+      "program": "serial_crc16",
+      "row": 217,
+      "pins": 8,
+      "actual_DATA": 1312817152,
+      "actual_OE": 4294901760,
+      "expected_DATA": 699465728,
+      "expected_OE": 4294901760,
+      "prehistory": "Replay frozen default stimuli through this row, including reset."
+    },
+    "omit_current_input": {
+      "status": "DETECTED",
+      "program": "majority_history_5",
+      "row": 126,
+      "pins": 3,
+      "actual_DATA": 0,
+      "actual_OE": 65536,
+      "expected_DATA": 65536,
+      "expected_OE": 65536,
+      "prehistory": "Replay frozen default stimuli through this row, including reset."
+    },
+    "shared_lanes": {
+      "status": "DETECTED",
+      "program": "dual_lane_nonlinear_filter",
+      "row": 1,
+      "pins": 0,
+      "actual_DATA": 1325400064,
+      "actual_OE": 4294901760,
+      "expected_DATA": 16777216,
+      "expected_OE": 4294901760,
+      "prehistory": "Replay frozen default stimuli through this row, including reset."
+    },
+    "old_crc_capture": {
+      "status": "DETECTED",
+      "program": "serial_crc16",
+      "row": 1757,
+      "pins": 11,
+      "actual_DATA": 4294901760,
+      "actual_OE": 4294901760,
+      "expected_DATA": 4294836224,
+      "expected_OE": 4294901760,
+      "prehistory": "Replay frozen default stimuli through this row, including reset."
+    },
+    "missing_commit": {
+      "status": "DETECTED",
+      "program": "serial_limit_alarm",
+      "row": 567,
+      "pins": 40,
+      "actual_DATA": 65536,
+      "actual_OE": 65536,
+      "expected_DATA": 0,
+      "expected_OE": 65536,
+      "prehistory": "Replay frozen default stimuli through this row, including reset."
+    },
+    "active_high_bus": {
+      "status": "DETECTED",
+      "program": "open_drain_handshake",
+      "row": 54,
+      "pins": 3,
+      "actual_DATA": 16,
+      "actual_OE": 65552,
+      "expected_DATA": 0,
+      "expected_OE": 65552,
+      "prehistory": "Replay frozen default stimuli through this row, including reset."
+    }
+  },
+  "budget_and_dma": {
+    "wrong_dma_source": {
+      "status": "DETECTED",
+      "part": "RP2040",
+      "method": "PIO snapshot with request-paced DMA",
+      "original": "PIO0.RXF0",
+      "mutant": "PIO1.RXF0"
+    },
+    "missing_dma_channel": {
+      "status": "DETECTED",
+      "part": "RP2040",
+      "method": "PIO snapshot with request-paced DMA",
+      "original": 0,
+      "mutant": 12
+    },
+    "1203": {
+      "status": "FAIL",
+      "seconds": 0.05,
+      "peak_kib": 15540,
+      "reason": [
+        "bio2rtl: ERROR: UNSUPPORTED: shared word datapath needs 1204 clocks between samples; project allows 1203"
+      ]
+    },
+    "1204": {
+      "status": "PASS",
+      "seconds": 0.06,
+      "peak_kib": 17840
+    }
+  },
+  "direction_and_live_slot": {
+    "duplicated_gpio": {
+      "status": "DETECTED",
+      "original": 9,
+      "mutant": 11,
+      "shared": [
+        5,
+        6
+      ]
+    },
+    "premature_slot_write": {
+      "status": "DETECTED",
+      "producer": 0,
+      "consumer": 7,
+      "slot": 0,
+      "checks": [
+        "transition"
+      ],
+      "counterexample": {
+        "signal": [
+          {
+            "name": "sampled_gpio",
+            "wave": "4=.",
+            "data": [
+              "",
+              "00000000000000000000000000000000"
+            ]
+          },
+          {
+            "name": "sample_enable",
+            "wave": "410"
+          },
+          {
+            "name": "restart",
+            "wave": "401"
+          },
+          {
+            "name": "cut_xor",
+            "wave": "4==",
+            "data": [
+              "",
+              "01111111101110111111011110010110",
+              "00000000000000000000000000000000"
+            ]
+          },
+          {
+            "name": "cut_sub",
+            "wave": "4=.",
+            "data": [
+              "",
+              "00000000000000000000000000000000"
+            ]
+          },
+          {
+            "name": "cut_shr",
+            "wave": "4==",
+            "data": [
+              "",
+              "11101011000001001110010000111101",
+              "00000000000000000000000000000000"
+            ]
+          },
+          {
+            "name": "cut_shl",
+            "wave": "4==",
+            "data": [
+              "",
+              "01000110111010001100011111111111",
+              "00000000000000000000000000000000"
+            ]
+          },
+          {
+            "name": "cut_select",
+            "wave": "4==",
+            "data": [
+              "",
+              "01010011110000111000100001010001",
+              "00000000000000000000000000000000"
+            ]
+          },
+          {
+            "name": "cut_sar",
+            "wave": "4==",
+            "data": [
+              "",
+              "10000111100101100101100010011001",
+              "00000000000000000000000000000000"
+            ]
+          },
+          {
+            "name": "cut_or",
+            "wave": "4==",
+            "data": [
+              "",
+              "11110111110111111111111111111111",
+              "00000000000000000000000000000000"
+            ]
+          },
+          {
+            "name": "cut_ne",
+            "wave": "4=.",
+            "data": [
+              "",
+              "00000000000000000000000000000000"
+            ]
+          },
+          {
+            "name": "cut_eq",
+            "wave": "4==",
+            "data": [
+              "",
+              "11111111111111111111111111111111",
+              "00000000000000000000000000000000"
+            ]
+          },
+          {
+            "name": "cut_either",
+            "wave": "4==",
+            "data": [
+              "",
+              "11111111111111111111111111111111",
+              "00000000000000000000000000000000"
+            ]
+          },
+          {
+            "name": "cut_both",
+            "wave": "4==",
+            "data": [
+              "",
+              "11111111111111111111111111111111",
+              "00000000000000000000000000000000"
+            ]
+          },
+          {
+            "name": "cut_and",
+            "wave": "4==",
+            "data": [
+              "",
+              "11111101111010001100001010000000",
+              "01001000000000000100000100000100"
+            ]
+          },
+          {
+            "name": "cut_add",
+            "wave": "4=.",
+            "data": [
+              "",
+              "00000000000000000000000000000000"
+            ]
+          },
+          {
+            "name": "clk",
+            "wave": "40."
+          },
+          {
+            "name": "tmp5",
+            "wave": "=44",
+            "data": [
+              "10011111111100100000111110010110",
+              "",
+              ""
+            ]
+          },
+          {
+            "name": "tmp4",
+            "wave": "=44",
+            "data": [
+              "01111110110110110000000000000000",
+              "",
+              ""
+            ]
+          },
+          {
+            "name": "tmp3",
+            "wave": "=44",
+            "data": [
+              "11111011111111111111111110111111",
+              "",
+              ""
+            ]
+          },
+          {
+            "name": "tmp2",
+            "wave": "=44",
+            "data": [
+              "10000000001000001000110011111101",
+              "",
+              ""
+            ]
+          },
+          {
+            "name": "tmp1",
+            "wave": "=44",
+            "data": [
+              "01011011101001110111110111000111",
+              "",
+              ""
+            ]
+          },
+          {
+            "name": "tmp0",
+            "wave": "=44",
+            "data": [
+              "11111110101011011011111011101111",
+              "",
+              ""
+            ]
+          },
+          {
+            "name": "state9",
+            "wave": "=44",
+            "data": [
+              "00000000000000000000000000000000",
+              "",
+              ""
+            ]
+          },
+          {
+            "name": "state8",
+            "wave": "=44",
+            "data": [
+              "00000000000000000000000000000000",
+              "",
+              ""
+            ]
+          },
+          {
+            "name": "state17",
+            "wave": "=44",
+            "data": [
+              "11111111111111110000000000000000",
+              "",
+              ""
+            ]
+          },
+          {
+            "name": "state16",
+            "wave": "=44",
+            "data": [
+              "00000000000000000000000000000000",
+              "",
+              ""
+            ]
+          },
+          {
+            "name": "phase",
+            "wave": "=44",
+            "data": [
+              "00000001",
+              "",
+              ""
+            ]
+          },
+          {
+            "name": "pad_oe",
+            "wave": "=44",
+            "data": [
+              "10011110111110110010100000000000",
+              "",
+              ""
+            ]
+          },
+          {
+            "name": "pad_data",
+            "wave": "=44",
+            "data": [
+              "00001000111000001001000100000000",
+              "",
+              ""
+            ]
+          },
+          {
+            "name": "expected_tmp5",
+            "wave": "=44",
+            "data": [
+              "10001100011100000000101110010100",
+              "",
+              ""
+            ]
+          },
+          {
+            "name": "expected_tmp4",
+            "wave": "=44",
+            "data": [
+              "00101010110110010000000000000000",
+              "",
+              ""
+            ]
+          },
+          {
+            "name": "expected_tmp3",
+            "wave": "=44",
+            "data": [
+              "10010011100010100000100000111111",
+              "",
+              ""
+            ]
+          },
+          {
+            "name": "expected_tmp2",
+            "wave": "=44",
+            "data": [
+              "00000000011000000000010011101001",
+              "",
+              ""
+            ]
+          },
+          {
+            "name": "expected_tmp1",
+            "wave": "=44",
+            "data": [
+              "01001000101001110111110111001001",
+              "",
+              ""
+            ]
+          },
+          {
+            "name": "expected_tmp0",
+            "wave": "=44",
+            "data": [
+              "11111110101011011000000011101111",
+              "",
+              ""
+            ]
+          },
+          {
+            "name": "expected_state9",
+            "wave": "=44",
+            "data": [
+              "10110000100000000000000000000000",
+              "",
+              ""
+            ]
+          },
+          {
+            "name": "expected_state8",
+            "wave": "=44",
+            "data": [
+              "11000000000011001000010000000000",
+              "",
+              ""
+            ]
+          },
+          {
+            "name": "expected_state17",
+            "wave": "=44",
+            "data": [
+              "11111111111111110000000000000000",
+              "",
+              ""
+            ]
+          },
+          {
+            "name": "expected_state16",
+            "wave": "=44",
+            "data": [
+              "00000000000001000100000000010000",
+              "",
+              ""
+            ]
+          },
+          {
+            "name": "expected_phase",
+            "wave": "=44",
+            "data": [
+              "00000001",
+              "",
+              ""
+            ]
+          },
+          {
+            "name": "expected_active",
+            "wave": "044"
+          },
+          {
+            "name": "active",
+            "wave": "144"
+          }
+        ],
+        "config": {
+          "hscale": 8.0
+        }
+      }
+    }
+  },
+  "shared_schedule": {
+    "skip_round": [
+      "transition"
+    ],
+    "repeat_round": [
+      "transition"
+    ],
+    "shift_signedness": [
+      "unit-shr"
+    ],
+    "missing_final_stage": [
+      "transition"
+    ],
+    "extra_stage": [
+      "transition"
+    ],
+    "round_constant": [
+      "routing"
+    ],
+    "overwrite_temporary": [
+      "transition"
+    ],
+    "read_live_pins": [
+      "routing"
+    ],
+    "arithmetic_width": [
+      "unit-add"
+    ],
+    "early_data": [
+      "transition"
+    ],
+    "early_oe": [
+      "transition"
+    ],
+    "destroy_reset": [
+      "transition"
+    ],
+    "operation_order": [
+      "transition"
+    ]
+  },
+  "release_compiler": {
+    "programmable_reload_timer": {
+      "status": "PASS",
+      "machine": "9720e0de32ad5e4c1f511b22fe516b7512d32b5c5a617f5d5f5b8eeab6806e0f",
+      "sample_rtl": "3f0355e364a6baf38bfa62d57c27b8f7f946efbdfeb84f3a2e50d07c7c6c1af5"
+    },
+    "serial_limit_alarm": {
+      "status": "PASS",
+      "machine": "da847f429dcd40fc577c8fb8aed80d3e69c3efd85af01752a9b4e0f62e2af13c",
+      "sample_rtl": "e6dc254075061b5d8b78a400d34fa7aadc71f94f7d79c84ebd2f6d7fa26872b7"
+    },
+    "signed_hysteresis": {
+      "status": "PASS",
+      "machine": "972b193add2ad96da438c5f713dcb3cb1e629c8ec344908085540f48fdb47720",
+      "sample_rtl": "3a2e3aba0f2a6229a1b5778847e003c19474ce777c65bde645ebd0b71bb9ddd5"
+    },
+    "majority_history_5": {
+      "status": "PASS",
+      "machine": "b6b1a0251a64ec19a1ac4660cfe15301a8ccde3e5479fefd685e864864b7d6e9",
+      "sample_rtl": "f8715d59ce317929010cbc30e0219175b7a3337f60fdbc59e5082895cb826705"
+    },
+    "dual_pulse_timestamp": {
+      "status": "PASS",
+      "machine": "dcfd8e0ef4a4887d1ec169e5e8d5315f0e2e3b983b5aaafaa6dd4482985f7fb6",
+      "sample_rtl": "6656d5e8222b4ec6ce333e9c5bee096d7e13cf6587758a489e6d45cad325d63d"
+    },
+    "serial_crc16": {
+      "status": "PASS",
+      "machine": "d6e9bcb50363ad03049bc7fa77130d542913a41432379d875146c76ada4d2c9b",
+      "sample_rtl": "6ab72778a65fde46cd2fe1af3fe61fcd3bb3c52f0f37ff5105e0cd1672cd6b05"
+    },
+    "wide_signed_accumulator": {
+      "status": "PASS",
+      "machine": "5158885af1c9fe4db152848a23e9e2a92298fb3ddeed44d15dff008fcabb26a7",
+      "sample_rtl": "3bdf23ec4768d5fdc248ddc8f69e9b3c54caf542f7311eee2a866c614b92927b"
+    },
+    "variable_shift_engine": {
+      "status": "PASS",
+      "machine": "3fab4ee47050dc012cf47d14657c7e8ef3f8db1f2b334766f4bf4ae11775a583",
+      "sample_rtl": "55a946711198d5770f02bb1382cd8f3f175c4880e6db1c451d7f8e8ec699216b"
+    },
+    "open_drain_handshake": {
+      "status": "PASS",
+      "machine": "9f435ac515a96bcf63870be636b50264491d08dd5036e6a5b0252c3f6642e465",
+      "sample_rtl": "e3fedcbbea4fb4dd18d766f1226b8e49ec4c997a01d7a3e888d4e0d6ceb63c9d"
+    },
+    "dual_lane_nonlinear_filter": {
+      "status": "PASS",
+      "machine": "5d62c5b19f8d9352c58755ad82185ea019cb9e51c169cb580e921a06207f77b4",
+      "sample_rtl": "4a13c279878fa66093b756ab15e6b8f64987a18c658df6a9f47b0b297ae93581"
+    },
+    "dual_lane_nonlinear_filter_long": {
+      "status": "PASS",
+      "machine": "b9f16742ed74543b1becf33a51fb434ac8b9859d22375c9d45dbeead92effed3",
+      "sample_rtl": "d1e9bb2f0978625814912028cf53eddab28e0d6c318aeab6ee1db4e576bcc8cf"
+    },
+    "serial_limit_alarm_alt": {
+      "status": "PASS",
+      "machine": "27b3cb12aea9ae9580aa4376e19525b968e3c8712ddd3454ac47e5496d6b4738",
+      "sample_rtl": "557fcd7f76ba4e5dca7fd59d808f60508bef3196b52759b7e6e2f06fa22e68fc"
+    },
+    "wide_accumulator_alt": {
+      "status": "PASS",
+      "machine": "33eedfdd4b7484f627c30daa40d0d99e11b0860d0e29d3b971204ba0ac03ee65",
+      "sample_rtl": "36624ec27d08c65aa617171e7b5e0e225f6f40c137eb691b06c8319df20ff64a"
+    },
+    "open_drain_handshake_alt": {
+      "status": "PASS",
+      "machine": "443a6aabaff7b57cf2d223d59eb78bc1e7f7cd58dffa35571a72a5e69c93fa7b",
+      "sample_rtl": "fe4fcf983e63755295bf9eb2641ff4b80cc63c90bb14f5b818e2b350dd474ea7"
+    },
+    "reload_timer_12bit": {
+      "status": "PASS",
+      "machine": "b4f72096170c5b7053ec12689ddc36168c8e14d188d4d4e069b28b11cc121a5c",
+      "sample_rtl": "fd691acd2342e5db38dddb189132d5906be5f8c1a147fe671b5aa836e0690545"
+    },
+    "majority_history_7": {
+      "status": "PASS",
+      "machine": "6c80750d71ce4d13bb7fcadb531d4403f3ba5fe62663bdbff6cfc7e399c036e1",
+      "sample_rtl": "1c3071032d6e035de1d4a1917da85a36e53c142c1f12e2a50f50f13bcd2bef82"
+    },
+    "reload_timer_6bit": {
+      "status": "PASS",
+      "machine": "ae67918e3bda9f57509f4bbcb0f9aa854cc7eeeacd3ff0d12e40b8b2674db569",
+      "sample_rtl": "c50e4647911bd3ef0a5a89b8acf2d9ae3021e03cfb71d052798973136febc5a2"
+    },
+    "variable_limit_timer_10bit": {
+      "status": "PASS",
+      "machine": "d97a1f144700da16d42147876c4d0c02039d5c4c1e1e3d9464adc86ac7818f8a",
+      "sample_rtl": "f287dad72e8499e1c16d1ad1109a0b829e789d6e0cc081e0e4aaa86a406e6ebd"
+    },
+    "rolling_population_9": {
+      "status": "PASS",
+      "machine": "02388cf3e6d884efcd863c1b886e766ada3a4b42453df4b316cfc1aacb875828",
+      "sample_rtl": "27aadcde5e162dcbd321f44e9d02e2eab68726fde7ed7ce7698e89ab143b994a"
+    },
+    "rare_escape_counter": {
+      "status": "PASS",
+      "machine": "f46e8e5728ffaf8a225b3e91a587ff71b68942ac6bd48af9b695884f0fa56ab0",
+      "sample_rtl": "a0e0cf5dfe5b59ab1f550805dfca91c2db548e0b1d604b25cbb342b7496cc492"
+    },
+    "latched_compare_4bit": {
+      "status": "PASS",
+      "machine": "4d43551b76a90e90acd5da77a2ba126b0ceed5b437acf750c8dc7f50a8923c59",
+      "sample_rtl": "e45c0e23ea8dd211d36c8df89f47870d9bf7479a207cc26a413765e6b45c9522"
+    },
+    "serial_threshold_ge_8bit": {
+      "status": "PASS",
+      "machine": "2298143b7e4d12b08da9167a6b29b883e1a4f7ed79c3f34741bcfd1542fc26e5",
+      "sample_rtl": "a669a3400bcc50b6267b2a542ac0d559d12bb639fa34b9c534217eb5ddcc46ee"
+    },
+    "dual_open_drain_exchange": {
+      "status": "PASS",
+      "machine": "855bb271f1bf7051fabd2169edb636bddf7d37aa31ffdac5904f37a73bb5f62f",
+      "sample_rtl": "7037acde707e236b44c968b5806114526dd06c77cf1e40d653f0fd4d1c67fb29"
+    },
+    "push_pull_turnaround": {
+      "status": "PASS",
+      "machine": "c1454b52b53a8057cd14b07f198a1d8fb8ca91efac77968377cfe56929a64405",
+      "sample_rtl": "1ad439c535e82be63b5146cb64a9148cd33ee76d08917e38ec7524d381585ce0"
+    },
+    "dual_rotate_filter": {
+      "status": "PASS",
+      "machine": "d19bd3b549403a85a4570ffae478977fc1b54918027d110eb171fe8cb35e246f",
+      "sample_rtl": "0762fd323c4faecc7f4c5cb71e379c406308f181175bc9ef8a6ed94263bd6070"
+    },
+    "dual_rotate_filter_long": {
+      "status": "PASS",
+      "machine": "87a3890660e5e31aa55ed89480c97b90590825ae0b48ba8bb7a1b32fed291b4c",
+      "sample_rtl": "66e144cb78e8b69fe32eb1df5220d1ad7d627218a57df1284beefe8cee46cd1b"
+    },
+    "port_alias_fanout": {
+      "status": "PASS",
+      "machine": "ae66dac5ffcf6b70bd8d55abba9da3003ee2bd3400c1f0615473a43369ce1374",
+      "sample_rtl": "8d1413e7790d52701361fd813a6b73db024056021c098810641a8c3c205b8f4a"
+    },
+    "reload_timer_4bit_alt": {
+      "status": "PASS",
+      "machine": "4e807959ec8a05977a596e0dd684d0c3ec740ba2fc6494e2d7b8f0e4440ec842",
+      "sample_rtl": "b6bfe0f79717077d7b19e5c13f056e17bf103aebd20f554052dca71ff88b4647"
+    },
+    "rolling_population_6": {
+      "status": "PASS",
+      "machine": "a25720a71a9ab50fb1393845162d8292d00d98f593bda6496556f7ae77da1d9a",
+      "sample_rtl": "1c78dffe499e13826e0ebd0feb56e06b2b975c55d2967e75b370c560ed64252e"
+    },
+    "serial_compare_reverse": {
+      "status": "PASS",
+      "machine": "a785eb57569b4a2d992449ef8ede4be175a2778d75a015ea8e32ff280842effc",
+      "sample_rtl": "034764a6d64d93b05db267f6cef6ec15201e25262c0e848e0356b24cb2274fe4"
+    },
+    "dual_open_drain_exchange_alt": {
+      "status": "PASS",
+      "machine": "d5fbb828666671b66c9e0825e9a594e594761aa32b5ad46061c7acaba4e32e22",
+      "sample_rtl": "90bd99311b2bed108d90ba1a94b1af6a50e5560b8431d9a0791ce057c82c334e"
+    }
+  },
+  "unsettled_pin_trials": {
+    "serial_threshold_ge_8bit": {
+      "status": "FAIL",
+      "seconds": 0.88,
+      "peak_kib": 19328,
+      "reason": [
+        "FATAL: tb.sv:26: sample 135774 DATA zzzZzzzz expected 00000000",
+        "       Time: 1357750 Scope: tb"
+      ],
+      "observations": 135798,
+      "devices": {
+        "CD74HC85E": 2,
+        "SN74HC04N": 1,
+        "SN74HC175N": 1,
+        "SN74HC595N": 1
+      },
+      "assumed_three_volt_timing": "UNKNOWN"
+    },
+    "serial_limit_alarm": {
+      "status": "FAIL",
+      "seconds": 1.3,
+      "peak_kib": 19584,
+      "reason": [
+        "FATAL: tb.sv:26: sample 137824 DATA zzzZzzzz expected 00010000",
+        "       Time: 1378250 Scope: tb"
+      ],
+      "observations": 138007,
+      "devices": {
+        "CD74HC85E": 2,
+        "SN74HC04N": 1,
+        "SN74HC175N": 1,
+        "SN74HC595N": 1
+      },
+      "assumed_three_volt_timing": "UNKNOWN"
+    },
+    "reload_timer_6bit": {
+      "status": "FAIL",
+      "seconds": 0.09,
+      "peak_kib": 8320,
+      "reason": [
+        "FATAL: tb.sv:14: sample 8333 DATA zzZ0zzzz expected 00010000",
+        "       Time: 83340 Scope: tb"
+      ],
+      "observations": 8419,
+      "devices": {
+        "SN74HC04N": 1,
+        "SN74HC08N": 1,
+        "SN74HC161N": 2
+      },
+      "assumed_three_volt_timing": "UNKNOWN"
+    },
+    "latched_compare_4bit": {
+      "status": "FAIL",
+      "seconds": 0.02,
+      "peak_kib": 7680,
+      "reason": [
+        "FATAL: tb.sv:11: sample 776 DATA zzzZzzzz expected 00010000",
+        "       Time: 7770 Scope: tb"
+      ],
+      "observations": 867,
+      "devices": {
+        "CD74HC85E": 1,
+        "SN74HC175N": 1
+      },
+      "assumed_three_volt_timing": "UNKNOWN"
+    },
+    "serial_limit_alarm_alt": {
+      "status": "FAIL",
+      "seconds": 0.82,
+      "peak_kib": 19584,
+      "reason": [
+        "FATAL: tb.sv:26: sample 137824 DATA zzzZzzzz expected 00010000",
+        "       Time: 1378250 Scope: tb"
+      ],
+      "observations": 138007,
+      "devices": {
+        "CD74HC85E": 2,
+        "SN74HC04N": 1,
+        "SN74HC175N": 1,
+        "SN74HC595N": 1
+      },
+      "assumed_three_volt_timing": "UNKNOWN"
+    },
+    "reload_timer_12bit": {
+      "status": "FAIL",
+      "seconds": 0.28,
+      "peak_kib": 10496,
+      "reason": [
+        "FATAL: tb.sv:14: sample 32848 DATA Z000zzzz expected 00010000",
+        "       Time: 328490 Scope: tb"
+      ],
+      "observations": 33053,
+      "devices": {
+        "SN74HC04N": 1,
+        "SN74HC161N": 3
+      },
+      "assumed_three_volt_timing": "UNKNOWN"
+    },
+    "programmable_reload_timer": {
+      "status": "FAIL",
+      "seconds": 0.03,
+      "peak_kib": 7680,
+      "reason": [
+        "FATAL: tb.sv:12: sample 3152 DATA zZ00zzzz expected 00010000",
+        "       Time: 31530 Scope: tb"
+      ],
+      "observations": 3357,
+      "devices": {
+        "SN74HC04N": 1,
+        "SN74HC161N": 2
+      },
+      "assumed_three_volt_timing": "UNKNOWN"
+    }
+  },
+  "old_alarm_official": {
+    "serial_limit_alarm": [
+      {
+        "status": "PASS",
+        "seconds": 16.18,
+        "peak_kib": 18252,
+        "samples": 8626,
+        "period": 256,
+        "phase": 113,
+        "scope": "settled DATA/OE before each next release; write strobes and intermediate timing unobserved",
+        "first_threshold": 0,
+        "last_threshold": 15,
+        "pairs": 4096
+      },
+      {
+        "status": "PASS",
+        "seconds": 15.83,
+        "peak_kib": 18388,
+        "samples": 8626,
+        "period": 256,
+        "phase": 113,
+        "scope": "settled DATA/OE before each next release; write strobes and intermediate timing unobserved",
+        "first_threshold": 16,
+        "last_threshold": 31,
+        "pairs": 4096
+      },
+      {
+        "status": "PASS",
+        "seconds": 15.82,
+        "peak_kib": 18272,
+        "samples": 8626,
+        "period": 256,
+        "phase": 113,
+        "scope": "settled DATA/OE before each next release; write strobes and intermediate timing unobserved",
+        "first_threshold": 32,
+        "last_threshold": 47,
+        "pairs": 4096
+      },
+      {
+        "status": "PASS",
+        "seconds": 17.04,
+        "peak_kib": 18260,
+        "samples": 8626,
+        "period": 256,
+        "phase": 113,
+        "scope": "settled DATA/OE before each next release; write strobes and intermediate timing unobserved",
+        "first_threshold": 48,
+        "last_threshold": 63,
+        "pairs": 4096
+      },
+      {
+        "status": "PASS",
+        "seconds": 16.62,
+        "peak_kib": 18272,
+        "samples": 8626,
+        "period": 256,
+        "phase": 113,
+        "scope": "settled DATA/OE before each next release; write strobes and intermediate timing unobserved",
+        "first_threshold": 64,
+        "last_threshold": 79,
+        "pairs": 4096
+      },
+      {
+        "status": "PASS",
+        "seconds": 16.44,
+        "peak_kib": 18284,
+        "samples": 8626,
+        "period": 256,
+        "phase": 113,
+        "scope": "settled DATA/OE before each next release; write strobes and intermediate timing unobserved",
+        "first_threshold": 80,
+        "last_threshold": 95,
+        "pairs": 4096
+      },
+      {
+        "status": "PASS",
+        "seconds": 18.71,
+        "peak_kib": 18400,
+        "samples": 8626,
+        "period": 256,
+        "phase": 113,
+        "scope": "settled DATA/OE before each next release; write strobes and intermediate timing unobserved",
+        "first_threshold": 96,
+        "last_threshold": 111,
+        "pairs": 4096
+      },
+      {
+        "status": "PASS",
+        "seconds": 19.18,
+        "peak_kib": 18256,
+        "samples": 8626,
+        "period": 256,
+        "phase": 113,
+        "scope": "settled DATA/OE before each next release; write strobes and intermediate timing unobserved",
+        "first_threshold": 112,
+        "last_threshold": 127,
+        "pairs": 4096
+      },
+      {
+        "status": "PASS",
+        "seconds": 18.61,
+        "peak_kib": 18400,
+        "samples": 8626,
+        "period": 256,
+        "phase": 113,
+        "scope": "settled DATA/OE before each next release; write strobes and intermediate timing unobserved",
+        "first_threshold": 128,
+        "last_threshold": 143,
+        "pairs": 4096
+      },
+      {
+        "status": "PASS",
+        "seconds": 17.03,
+        "peak_kib": 18284,
+        "samples": 8626,
+        "period": 256,
+        "phase": 113,
+        "scope": "settled DATA/OE before each next release; write strobes and intermediate timing unobserved",
+        "first_threshold": 144,
+        "last_threshold": 159,
+        "pairs": 4096
+      },
+      {
+        "status": "PASS",
+        "seconds": 16.99,
+        "peak_kib": 18424,
+        "samples": 8626,
+        "period": 256,
+        "phase": 113,
+        "scope": "settled DATA/OE before each next release; write strobes and intermediate timing unobserved",
+        "first_threshold": 160,
+        "last_threshold": 175,
+        "pairs": 4096
+      },
+      {
+        "status": "PASS",
+        "seconds": 17.5,
+        "peak_kib": 18412,
+        "samples": 8626,
+        "period": 256,
+        "phase": 113,
+        "scope": "settled DATA/OE before each next release; write strobes and intermediate timing unobserved",
+        "first_threshold": 176,
+        "last_threshold": 191,
+        "pairs": 4096
+      },
+      {
+        "status": "PASS",
+        "seconds": 17.57,
+        "peak_kib": 18272,
+        "samples": 8626,
+        "period": 256,
+        "phase": 113,
+        "scope": "settled DATA/OE before each next release; write strobes and intermediate timing unobserved",
+        "first_threshold": 192,
+        "last_threshold": 207,
+        "pairs": 4096
+      },
+      {
+        "status": "PASS",
+        "seconds": 18.49,
+        "peak_kib": 18280,
+        "samples": 8626,
+        "period": 256,
+        "phase": 113,
+        "scope": "settled DATA/OE before each next release; write strobes and intermediate timing unobserved",
+        "first_threshold": 208,
+        "last_threshold": 223,
+        "pairs": 4096
+      },
+      {
+        "status": "PASS",
+        "seconds": 16.89,
+        "peak_kib": 18400,
+        "samples": 8626,
+        "period": 256,
+        "phase": 113,
+        "scope": "settled DATA/OE before each next release; write strobes and intermediate timing unobserved",
+        "first_threshold": 224,
+        "last_threshold": 239,
+        "pairs": 4096
+      },
+      {
+        "status": "PASS",
+        "seconds": 13.93,
+        "peak_kib": 18136,
+        "samples": 8626,
+        "period": 256,
+        "phase": 113,
+        "scope": "settled DATA/OE before each next release; write strobes and intermediate timing unobserved",
+        "first_threshold": 240,
+        "last_threshold": 255,
+        "pairs": 4096
+      }
+    ],
+    "serial_limit_alarm_alt": [
+      {
+        "status": "PASS",
+        "seconds": 17.13,
+        "peak_kib": 18124,
+        "samples": 8626,
+        "period": 256,
+        "phase": 113,
+        "scope": "settled DATA/OE before each next release; write strobes and intermediate timing unobserved",
+        "first_threshold": 0,
+        "last_threshold": 15,
+        "pairs": 4096
+      },
+      {
+        "status": "PASS",
+        "seconds": 17.7,
+        "peak_kib": 18260,
+        "samples": 8626,
+        "period": 256,
+        "phase": 113,
+        "scope": "settled DATA/OE before each next release; write strobes and intermediate timing unobserved",
+        "first_threshold": 16,
+        "last_threshold": 31,
+        "pairs": 4096
+      },
+      {
+        "status": "PASS",
+        "seconds": 17.05,
+        "peak_kib": 18272,
+        "samples": 8626,
+        "period": 256,
+        "phase": 113,
+        "scope": "settled DATA/OE before each next release; write strobes and intermediate timing unobserved",
+        "first_threshold": 32,
+        "last_threshold": 47,
+        "pairs": 4096
+      },
+      {
+        "status": "PASS",
+        "seconds": 15.81,
+        "peak_kib": 18340,
+        "samples": 8626,
+        "period": 256,
+        "phase": 113,
+        "scope": "settled DATA/OE before each next release; write strobes and intermediate timing unobserved",
+        "first_threshold": 48,
+        "last_threshold": 63,
+        "pairs": 4096
+      },
+      {
+        "status": "PASS",
+        "seconds": 15.94,
+        "peak_kib": 18400,
+        "samples": 8626,
+        "period": 256,
+        "phase": 113,
+        "scope": "settled DATA/OE before each next release; write strobes and intermediate timing unobserved",
+        "first_threshold": 64,
+        "last_threshold": 79,
+        "pairs": 4096
+      },
+      {
+        "status": "PASS",
+        "seconds": 15.87,
+        "peak_kib": 18408,
+        "samples": 8626,
+        "period": 256,
+        "phase": 113,
+        "scope": "settled DATA/OE before each next release; write strobes and intermediate timing unobserved",
+        "first_threshold": 80,
+        "last_threshold": 95,
+        "pairs": 4096
+      },
+      {
+        "status": "PASS",
+        "seconds": 15.2,
+        "peak_kib": 18272,
+        "samples": 8626,
+        "period": 256,
+        "phase": 113,
+        "scope": "settled DATA/OE before each next release; write strobes and intermediate timing unobserved",
+        "first_threshold": 96,
+        "last_threshold": 111,
+        "pairs": 4096
+      },
+      {
+        "status": "PASS",
+        "seconds": 14.89,
+        "peak_kib": 18260,
+        "samples": 8626,
+        "period": 256,
+        "phase": 113,
+        "scope": "settled DATA/OE before each next release; write strobes and intermediate timing unobserved",
+        "first_threshold": 112,
+        "last_threshold": 127,
+        "pairs": 4096
+      },
+      {
+        "status": "PASS",
+        "seconds": 14.66,
+        "peak_kib": 18272,
+        "samples": 8626,
+        "period": 256,
+        "phase": 113,
+        "scope": "settled DATA/OE before each next release; write strobes and intermediate timing unobserved",
+        "first_threshold": 128,
+        "last_threshold": 143,
+        "pairs": 4096
+      },
+      {
+        "status": "PASS",
+        "seconds": 14.51,
+        "peak_kib": 18288,
+        "samples": 8626,
+        "period": 256,
+        "phase": 113,
+        "scope": "settled DATA/OE before each next release; write strobes and intermediate timing unobserved",
+        "first_threshold": 144,
+        "last_threshold": 159,
+        "pairs": 4096
+      },
+      {
+        "status": "PASS",
+        "seconds": 14.54,
+        "peak_kib": 18424,
+        "samples": 8626,
+        "period": 256,
+        "phase": 113,
+        "scope": "settled DATA/OE before each next release; write strobes and intermediate timing unobserved",
+        "first_threshold": 160,
+        "last_threshold": 175,
+        "pairs": 4096
+      },
+      {
+        "status": "PASS",
+        "seconds": 14.2,
+        "peak_kib": 18284,
+        "samples": 8626,
+        "period": 256,
+        "phase": 113,
+        "scope": "settled DATA/OE before each next release; write strobes and intermediate timing unobserved",
+        "first_threshold": 176,
+        "last_threshold": 191,
+        "pairs": 4096
+      },
+      {
+        "status": "PASS",
+        "seconds": 12.91,
+        "peak_kib": 18400,
+        "samples": 8626,
+        "period": 256,
+        "phase": 113,
+        "scope": "settled DATA/OE before each next release; write strobes and intermediate timing unobserved",
+        "first_threshold": 192,
+        "last_threshold": 207,
+        "pairs": 4096
+      },
+      {
+        "status": "PASS",
+        "seconds": 12.81,
+        "peak_kib": 18412,
+        "samples": 8626,
+        "period": 256,
+        "phase": 113,
+        "scope": "settled DATA/OE before each next release; write strobes and intermediate timing unobserved",
+        "first_threshold": 208,
+        "last_threshold": 223,
+        "pairs": 4096
+      },
+      {
+        "status": "PASS",
+        "seconds": 12.81,
+        "peak_kib": 18400,
+        "samples": 8626,
+        "period": 256,
+        "phase": 113,
+        "scope": "settled DATA/OE before each next release; write strobes and intermediate timing unobserved",
+        "first_threshold": 224,
+        "last_threshold": 239,
+        "pairs": 4096
+      },
+      {
+        "status": "PASS",
+        "seconds": 9.88,
+        "peak_kib": 18388,
+        "samples": 8626,
+        "period": 256,
+        "phase": 113,
+        "scope": "settled DATA/OE before each next release; write strobes and intermediate timing unobserved",
+        "first_threshold": 240,
+        "last_threshold": 255,
+        "pairs": 4096
+      }
+    ]
+  }
+}

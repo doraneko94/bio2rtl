@@ -42,7 +42,7 @@ pub(super) fn analyze(ir: &Value, io: &[Value], sampled: bool) -> Value {
     run().unwrap_or_else(|e| unknown(&e.to_string()))
 }
 
-fn scan_bus(program: &Program<'_>, clock: u32, data: u32) -> Result<Value> {
+pub(crate) fn scan_bus(program: &Program<'_>, clock: u32, data: u32) -> Result<Value> {
     let mut acks = [Vec::new(), Vec::new()];
     for address in 0..128u8 {
         for (rw, hits) in acks.iter_mut().enumerate() {
@@ -65,7 +65,49 @@ fn scan_bus(program: &Program<'_>, clock: u32, data: u32) -> Result<Value> {
     Ok(result)
 }
 
-fn edge_sequence(program: &Program<'_>, clock: u32, output: u32) -> Result<Value> {
+/// Exhaust both input levels from every reachable active state. Reset and
+/// startup have separate observations; they need not obey the settled table.
+pub(crate) fn unary_table(program: &Program<'_>, pin: u32, out: u32) -> Result<Option<Value>> {
+    let reset = Simulator::new(program, None)?;
+    let mut pending = vec![reset];
+    let mut seen = std::collections::BTreeSet::new();
+    let mut table = [None; 2];
+    let mut startup = [0; 2];
+    while let Some(state) = pending.pop() {
+        if !seen.insert((state.regs.clone(), state.sched.clone(), state.active)) {
+            continue;
+        }
+        if seen.len() > EDGE_BUDGET {
+            return Ok(None);
+        }
+        for (level, row) in table.iter_mut().enumerate() {
+            let mut next = state.clone();
+            next.step((level as u32) << pin, false, false)?;
+            if !next.active || next.oe() != 1 << out {
+                return Ok(None);
+            }
+            let value = (next.output() >> out) & 1;
+            if state.active {
+                if row.is_some_and(|old| old != value) {
+                    return Ok(None);
+                }
+                *row = Some(value);
+            } else {
+                startup[level] = value;
+            }
+            pending.push(next);
+        }
+    }
+    if table[0] == table[1] {
+        return Ok(None);
+    }
+    Ok(Some(
+        json!({"truth_table":table,"startup_output_by_input":startup,
+        "reachable_states":seen.len(),"scope":"Every active event step, both input levels. The initial startup step is recorded separately. Physical polling latency is unknown."}),
+    ))
+}
+
+pub(crate) fn edge_sequence(program: &Program<'_>, clock: u32, output: u32) -> Result<Value> {
     let mut sim = Simulator::new(program, None)?;
     let input = 1 << clock;
     let out = 1 << output;
@@ -80,6 +122,7 @@ fn edge_sequence(program: &Program<'_>, clock: u32, output: u32) -> Result<Value
         ));
     }
     let startup = (sim.regs.clone(), sim.sched.clone());
+    let mut varying = BTreeMap::<String, u32>::new();
     sim.step(0, false, false)?;
     if startup != (sim.regs.clone(), sim.sched.clone()) || !sim.active {
         return Ok(unknown(
@@ -128,7 +171,7 @@ fn edge_sequence(program: &Program<'_>, clock: u32, output: u32) -> Result<Value
             return Ok(
                 json!({"family":"edge-sequence","method":"event IR state recurrence",
                 "scope":"Reset with clock low. One digital input, one continuously driven output. Full IR state repeats at the same clock phase; holding either input level is a fixed point.",
-                "clock_gpio":clock,"output_gpio":output,"visited_states":seen.len(),"period_edges":period,
+                "variable_masks":varying,"clock_gpio":clock,"output_gpio":output,"visited_states":seen.len(),"period_edges":period,
                 "high_edges_per_period":cycle.iter().filter(|&&v| v == 1).count(), "properties":props}),
             );
         }
@@ -140,6 +183,14 @@ fn edge_sequence(program: &Program<'_>, clock: u32, output: u32) -> Result<Value
         seen.insert(state, bits.len());
         for (level, rising) in [(input, true), (0, false)] {
             sim.step(level, false, false)?;
+            for (name, value) in sim.regs.iter().chain(&sim.sched) {
+                let initial = startup
+                    .0
+                    .get(name)
+                    .or_else(|| startup.1.get(name))
+                    .ok_or("missing initialized register")?;
+                *varying.entry(name.clone()).or_default() |= (value ^ initial) as u32;
+            }
             let next = u8::from(sim.output() & out != 0);
             if sim.oe() != out {
                 return Ok(unknown(

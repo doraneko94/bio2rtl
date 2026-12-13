@@ -1,0 +1,10 @@
+.program bio_up
+.wrap_target
+pull block
+mov y, osr
+pull block
+jmp x-- result
+result:
+mov isr, ~x
+push block
+.wrap

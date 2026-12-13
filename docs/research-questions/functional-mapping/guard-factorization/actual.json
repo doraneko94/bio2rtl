@@ -1,0 +1,140 @@
+{
+  "case": "held-out/5",
+  "cells": [
+    {
+      "boundary_nets": [
+        14,
+        25,
+        27
+      ],
+      "kind": "logic_table",
+      "member_nets": [
+        28,
+        29,
+        30
+      ],
+      "parameters": {
+        "bindings": {
+          "i0": 14,
+          "i1": 25,
+          "i2": 27
+        },
+        "cell": "truth_table",
+        "equation": [
+          "select",
+          "i2",
+          [
+            "select",
+            "i1",
+            0,
+            [
+              "select",
+              "i0",
+              1,
+              0
+            ]
+          ],
+          0
+        ],
+        "proof": "Enumerated every independent Boolean pin combination through the original cut, including output masks.",
+        "selected": true,
+        "truth_ports_lsb_first": [
+          "i0",
+          "i1",
+          "i2"
+        ],
+        "truth_table": 32
+      },
+      "root": 30,
+      "width_bits": 1
+    }
+  ],
+  "placements": [
+    {
+      "assignments": [
+        {
+          "TRUTH": 32,
+          "cell": "truth_table",
+          "inputs": [
+            {
+              "net": 14,
+              "pin": 22,
+              "port": "i0"
+            },
+            {
+              "net": 25,
+              "pin": 23,
+              "port": "i1"
+            },
+            {
+              "net": 27,
+              "pin": 24,
+              "port": "i2"
+            }
+          ],
+          "matched_truth_table": 32,
+          "member_nets": [
+            28,
+            29,
+            30
+          ],
+          "output_pin": 25,
+          "package": 1,
+          "package_type": "SOIC28",
+          "peripheral": "CCL LUT0",
+          "pins": {
+            "22": "n14",
+            "23": "n25",
+            "24": "n27",
+            "25": "n30"
+          },
+          "root": 30,
+          "setting": "Default PORTMUX CCL route. Select IO for used INSEL inputs and MASK for unused inputs. Disable filter, edge detector and sequencer; set TRUTH, OUTEN and enable LUT and CCL.",
+          "site": "CCL LUT0",
+          "source": "https://onlinedocs.microchip.com/oxy/GUID-16F5E27A-59F0-45F6-A80B-11D134E7327C-en-US-16/GUID-A7F733C9-DB47-4648-90B3-75618ED282E0.html",
+          "unit": "U1"
+        }
+      ],
+      "parts": {
+        "AVR32DA28": 1
+      },
+      "unassigned": [
+        "Implement the residual word nets and register bank; route cut pins and verify sample setup, hold and publication timing."
+      ]
+    }
+  ],
+  "results": {
+    "after_numbered": 0,
+    "baseline_profile": {
+      "peak_rss_kib": 54412,
+      "wall_seconds": 0.3128
+    },
+    "before_numbered": 0,
+    "boot_fixture_fail": false,
+    "cell_candidates": 3,
+    "completed_proof_stages": null,
+    "executable_connections": 45,
+    "executable_nodes": 32,
+    "initialized_graph_check": "PASS",
+    "legacy_allocation_search_visits": 1,
+    "logic_nodes": 34,
+    "machine_sha256": "8e9801eacca7621c26ab7d6291cf427177ce989878b8f6acd163a13754b6b67d",
+    "profile": {
+      "peak_rss_kib": 54536,
+      "wall_seconds": 0.3636
+    },
+    "selected_cells": {
+      "truth_table": 1
+    },
+    "source_model": "Quantum sample transfer",
+    "timeout_stage": null
+  },
+  "source_residual": [
+    "GPIO16 data, initialization or output enable has no assigned model",
+    "GPIO17 data, initialization or output enable has no assigned model",
+    "GPIO18 data, initialization or output enable has no assigned model",
+    "GPIO19 data, initialization or output enable has no assigned model",
+    "GPIO20 data, initialization or output enable has no assigned model"
+  ],
+  "source_scope": "Quantum sample transfer"
+}

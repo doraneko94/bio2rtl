@@ -50,13 +50,15 @@ jobs:
       - name: Install the native compiler and verify it outside the source checkout
         run: |
           mkdir -p "$RUNNER_TEMP/bio2rtl-src" "$RUNNER_TEMP/standalone"
-          git archive HEAD Cargo.toml Cargo.lock build.rs src tools technology examples README.md docs/baseline/bio-event-dwell.json | tar -x -C "$RUNNER_TEMP/bio2rtl-src"
+          git archive HEAD Cargo.toml Cargo.lock build.rs src tools technology examples README.md docs/baseline/bio-event-dwell.json docs/baseline/bio2spec-startup-observations.json | tar -x -C "$RUNNER_TEMP/bio2rtl-src"
           cargo install --locked --path "$RUNNER_TEMP/bio2rtl-src" --bin bio2rtl --root "$RUNNER_TEMP/bio2rtl-install" --target-dir "$PWD/target"
           mv "$RUNNER_TEMP/bio2rtl-src" "$RUNNER_TEMP/build-source-saved"
           cd "$RUNNER_TEMP/standalone"
           PATH=/nonexistent "$RUNNER_TEMP/bio2rtl-install/bin/bio2rtl" build "$GITHUB_WORKSPACE/examples/set_after_3_rises/set_after_3_rises.dis" --build-dir circuit
           PATH=/nonexistent "$RUNNER_TEMP/bio2rtl-install/bin/bio2rtl" deploy "$GITHUB_WORKSPACE/examples/clock_divider_by4/clock_divider_by4.dis" -o fpga --board arty-a7-100 --board ulx3s-85
           test -s fpga/core.sv && test -s fpga/report.html
+          PATH=/nonexistent "$RUNNER_TEMP/bio2rtl-install/bin/bio2rtl" spec "$GITHUB_WORKSPACE/tests/spec/parallel.dis"
+          test -s build/spec/report.json && test -s build/spec/report.html
       - name: Check portable RTL, independent event contracts and rejected inputs
         run: |
           sudo apt-get update && sudo apt-get install -y yosys

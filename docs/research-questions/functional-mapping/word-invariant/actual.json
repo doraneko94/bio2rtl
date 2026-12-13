@@ -1,0 +1,84 @@
+{
+  "case": "held-out/8",
+  "cells": [
+    {
+      "boundary_nets": [
+        1,
+        12,
+        24
+      ],
+      "kind": "weighted_sum",
+      "member_nets": [
+        21,
+        22,
+        25
+      ],
+      "parameters": {
+        "bindings": {
+          "shift": 1,
+          "x": 12,
+          "y": 24
+        },
+        "cell": "shift_add_sum",
+        "equation": [
+          "add",
+          [
+            "add",
+            "y",
+            "x"
+          ],
+          [
+            "shl",
+            "x",
+            "shift"
+          ]
+        ],
+        "proof": "ROBDD equality on every retained root bit under the word-transfer invariant; fixed output bits are explicit at the root.",
+        "selected": true,
+        "state_word": null,
+        "truth_ports_lsb_first": [],
+        "truth_table": null
+      },
+      "root": 25,
+      "width_bits": 32
+    }
+  ],
+  "placements": [],
+  "results": {
+    "after_numbered": 0,
+    "baseline_profile": {
+      "peak_rss_kib": 29712,
+      "wall_seconds": 0.0574
+    },
+    "before_numbered": 0,
+    "boot_fixture_fail": false,
+    "cell_candidates": 1,
+    "completed_proof_stages": null,
+    "executable_connections": 34,
+    "executable_nodes": 26,
+    "initialized_graph_check": "PASS",
+    "legacy_allocation_search_visits": 1,
+    "logic_nodes": 28,
+    "machine_sha256": "2cd27cb993cca8daf463981edbe2605c36fe3217f7c515dc92dd5579c06396d8",
+    "profile": {
+      "peak_rss_kib": 29712,
+      "wall_seconds": 0.0863
+    },
+    "selected_cells": {
+      "shift_add_sum": 1
+    },
+    "source_model": "Quantum sample transfer",
+    "timeout_stage": null
+  },
+  "source_residual": [
+    "GPIO16 data, initialization or output enable has no assigned model",
+    "GPIO17 data, initialization or output enable has no assigned model",
+    "GPIO18 data, initialization or output enable has no assigned model",
+    "GPIO19 data, initialization or output enable has no assigned model",
+    "GPIO20 data, initialization or output enable has no assigned model",
+    "GPIO21 data, initialization or output enable has no assigned model",
+    "GPIO22 data, initialization or output enable has no assigned model",
+    "GPIO23 data, initialization or output enable has no assigned model"
+  ],
+  "source_scope": "Quantum sample transfer"
+}

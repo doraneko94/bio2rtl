@@ -12,7 +12,10 @@ use std::{collections::BTreeMap, ffi::OsString, fs, path::PathBuf};
 pub(super) struct Outputs {
     /// BIO .dis file.
     disassembly: PathBuf,
-    /// Output SystemVerilog path.
+    /// Export digital initialization metadata and semantic reports without rendering RTL.
+    #[arg(long)]
+    pub(super) startup_only: bool,
+    /// Output SystemVerilog or initialization metadata path.
     #[arg(short, long)]
     pub(super) output: PathBuf,
     /// Write a generic physical-state semantic diagnostic report (and a JSON sidecar) without changing RTL generation.
@@ -226,7 +229,9 @@ fn compile(args: &[OsString], output: &mut String) -> Result<(), String> {
         semantic_verilog: true,
     };
     super::recover_with(input, Some((result.state_ssa, &files, output)))?;
-    if !verbose {
+    if files.startup_only {
+        *output = String::from("SEMANTIC REPORTS: PASS\n");
+    } else if !verbose {
         *output = format!(
             "file                  : {}\nSystemVerilog         : {}\nSYSTEMVERILOG       : PASS\n",
             files.disassembly.display(),

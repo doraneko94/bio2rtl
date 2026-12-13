@@ -1,0 +1,79 @@
+
+program.elf:     file format elf32-littleriscv
+
+
+Disassembly of section .text:
+
+00000000 <_start>:
+   0:	01ff07b7          	lui	x15,0x1ff0
+   4:	00078d13          	addi	x26,x15,0 # 1ff0000 <__global_pointer$+0x1fee720>
+   8:	00000a93          	addi	x21,x0,0
+   c:	00078c13          	addi	x24,x15,0
+  10:	00000413          	addi	x8,x0,0
+  14:	00000493          	addi	x9,x0,0
+  18:	00000313          	addi	x6,x0,0
+
+0000001c <sample>:
+  1c:	00000a13          	addi	x20,x0,0
+  20:	000a8293          	addi	x5,x21,0
+  24:	fff34393          	xori	x7,x6,-1
+  28:	0053f3b3          	and	x7,x7,x5
+  2c:	00028313          	addi	x6,x5,0
+  30:	00d2d613          	srli	x12,x5,0xd
+  34:	00167613          	andi	x12,x12,1
+  38:	06061063          	bne	x12,x0,98 <clear>
+  3c:	2003f613          	andi	x12,x7,512
+  40:	06060063          	beq	x12,x0,a0 <show>
+  44:	1002f613          	andi	x12,x5,256
+  48:	02060063          	beq	x12,x0,68 <accumulate>
+  4c:	01845613          	srli	x12,x8,0x18
+  50:	00849493          	slli	x9,x9,0x8
+  54:	00c4e4b3          	or	x9,x9,x12
+  58:	00841413          	slli	x8,x8,0x8
+  5c:	0ff2f613          	andi	x12,x5,255
+  60:	00c46433          	or	x8,x8,x12
+  64:	02000e63          	beq	x0,x0,a0 <show>
+
+00000068 <accumulate>:
+  68:	01829613          	slli	x12,x5,0x18
+  6c:	41865613          	srai	x12,x12,0x18
+  70:	00064a63          	blt	x12,x0,84 <negative>
+  74:	00c40433          	add	x8,x8,x12
+  78:	00c436b3          	sltu	x13,x8,x12
+  7c:	00d484b3          	add	x9,x9,x13
+  80:	02000063          	beq	x0,x0,a0 <show>
+
+00000084 <negative>:
+  84:	40c00633          	sub	x12,x0,x12
+  88:	00c436b3          	sltu	x13,x8,x12
+  8c:	40c40433          	sub	x8,x8,x12
+  90:	40d484b3          	sub	x9,x9,x13
+  94:	00000663          	beq	x0,x0,a0 <show>
+
+00000098 <clear>:
+  98:	00000413          	addi	x8,x0,0
+  9c:	00000493          	addi	x9,x0,0
+
+000000a0 <show>:
+  a0:	00a2d693          	srli	x13,x5,0xa
+  a4:	0076f693          	andi	x13,x13,7
+  a8:	0046b613          	sltiu	x12,x13,4
+  ac:	00060663          	beq	x12,x0,b8 <high>
+  b0:	00040613          	addi	x12,x8,0
+  b4:	00000463          	beq	x0,x0,bc <extract>
+
+000000b8 <high>:
+  b8:	00048613          	addi	x12,x9,0
+
+000000bc <extract>:
+  bc:	00369693          	slli	x13,x13,0x3
+  c0:	00d65633          	srl	x12,x12,x13
+  c4:	0ff67613          	andi	x12,x12,255
+  c8:	01f4d693          	srli	x13,x9,0x1f
+  cc:	00869693          	slli	x13,x13,0x8
+  d0:	00d66633          	or	x12,x12,x13
+
+000000d4 <publish>:
+  d4:	01061613          	slli	x12,x12,0x10
+  d8:	00060a93          	addi	x21,x12,0
+  dc:	f40000e3          	beq	x0,x0,1c <sample>

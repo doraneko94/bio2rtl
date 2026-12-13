@@ -1,0 +1,10 @@
+# Held-out evaluation contract
+
+The evaluation unit is one of the twelve applications in expected.json. Compile the listed optimization once. The C file also builds the reference step for the same initial state. Only the numeric RV32 listing enters the CLI. Absolute clock frequency, pin timing and price are absent from the input.
+
+* Recall counts each reference unit once, including image-specific primitive units represented inside a correctly parameterized larger feature. An unclassified word operation, or being able to execute the C kernel, earns no functional label. Report other valid decompositions and partial coverage separately.
+* Feature precision counts each emitted feature once. Check observable pins and parameterized recurrence against the application. Multiple driven bits may be taps of one machine. Missing features are misses for recall, and never false positives for precision.
+* Circuit count, width, edge/level, period where specified, and graph wiring are scored per application for complete identification. Explicitly distinguish a correct attribute of a partial feature. For timing, only the relative sample period is specified. All twelve programs use one core.
+* Logical implementation coverage requires a concrete mapping for every observed output and a separate behavioral check. Record CPU-only coverage separately. For complete hardware configuration coverage require all functionality, no unassigned work, and an implementation with a checked resource assignment. A conditional design still needs its listed environmental and timing conditions. An unqualified CPU deadline is open.
+* Physical performance coverage requires a verified service bound. A count of instructions in the update kernel does not qualify. Report false positive qualifications and any discovered behavioral counterexamples separately from unverified configurations. Absence of counterexamples is not a statistical bound on error.
+* Record time and peak RSS for the normal CLI with no external compiler. Run the optional machine-path analysis separately. Keep failed analyses, unsupported paths and timeouts in the denominators.

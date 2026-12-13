@@ -1,0 +1,3581 @@
+{
+  "baseline": "d813c96d74c37dbcdec71caaca00239533918356",
+  "bio_sim": "7e9c9615e1c900c7ddae1c4645a87078b217abc3",
+  "trace_scope": "Stock two-state simulator. External DATA and OE at every rising ACLK from the start APB transaction. During host reset/load, separately check released official pins; generated pads held in integration reset.",
+  "proof_scope": "Effective reset and registered-RAM handoff, bounded start of decoded prefix, correct snap/staging configuration, no other pad writer. Full arbitrary power-on and APB-to-premises reachability open.",
+  "per_program": {
+    "batch_meter": {
+      "16384": {
+        "program_sha256": "dd6630703d2b7cd7ecb005a5a44d417e1ccb751259c52a5f89eb47cd759809e1",
+        "load": "full-bank",
+        "initial_projection": {
+          "constant_after_prefix": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            4294901760,
+            4294901760
+          ],
+          "first_input": "arbitrary second synchronizer stage at the functional snap",
+          "live_slots": [
+            7,
+            8,
+            16,
+            17,
+            18
+          ],
+          "other_gprs": "unconstrained at prefix entry",
+          "published_before_first_functional_snap": [
+            0,
+            0
+          ],
+          "staged_data_oe": [
+            0,
+            4294901760
+          ]
+        },
+        "pc_zero_to_first_park_upper_bound": 30,
+        "latest_pc_zero_relative_to_R": 16356,
+        "cpu_reset_to_cutpoint_steps": 12,
+        "conditional_prefix": "PASS",
+        "any_host_boot": "NOT_PROVED",
+        "levels": {
+          "L1": "PASS",
+          "L2": "PASS",
+          "L3": "PASS",
+          "L4": "UNKNOWN"
+        },
+        "reset_sat": {
+          "max_variables": 1112453,
+          "max_clauses": 2960923,
+          "cpu_user_seconds": 132.01,
+          "peak_rss_MB": 751.74
+        },
+        "default_host": {
+          "finite_pin_comparison": "PASS",
+          "live_seed_at_first_wait": "PASS",
+          "last_divider_reset": 33196,
+          "first_pc_zero_operand": 33204,
+          "first_park": 33234,
+          "first_functional_snap": {
+            "aclk": 49583,
+            "live_actual_seed": [
+              [
+                7,
+                0,
+                0
+              ],
+              [
+                8,
+                0,
+                0
+              ]
+            ],
+            "mask": 4294901760,
+            "parked": true,
+            "pc": 28,
+            "published": [
+              0,
+              0
+            ],
+            "stage": [
+              0,
+              4294901760
+            ],
+            "sync1": 0,
+            "sync2": 0
+          },
+          "next_snap": {
+            "aclk": 65967,
+            "live_actual_seed": [
+              [
+                7,
+                0,
+                0
+              ],
+              [
+                8,
+                0,
+                0
+              ]
+            ],
+            "mask": 4294901760,
+            "parked": true,
+            "pc": 28,
+            "published": [
+              0,
+              4294901760
+            ],
+            "stage": [
+              0,
+              4294901760
+            ],
+            "sync1": 255,
+            "sync2": 255
+          },
+          "observed_aclk": 557088,
+          "samples": 32,
+          "imem0_words_checked": 1024,
+          "hardware": "NOT_TESTED"
+        },
+        "original_rtl_first_aligned_pin_difference": {
+          "aclk": 33197,
+          "old_generated": "00000000/ffff0000",
+          "official": "00000000/00000000",
+          "divider_reset": 33196
+        }
+      }
+    },
+    "bias_tick": {
+      "257": {
+        "program_sha256": "45fc24912bd2792f93bc1e763da22a127172977494a8b331c6c5475106f448ed",
+        "load": "full-bank",
+        "initial_projection": {
+          "constant_after_prefix": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            5,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            327680,
+            983040,
+            983040
+          ],
+          "first_input": "arbitrary second synchronizer stage at the functional snap",
+          "live_slots": [
+            8,
+            16,
+            17,
+            18
+          ],
+          "other_gprs": "unconstrained at prefix entry",
+          "published_before_first_functional_snap": [
+            0,
+            0
+          ],
+          "staged_data_oe": [
+            327680,
+            983040
+          ]
+        },
+        "pc_zero_to_first_park_upper_bound": 26,
+        "latest_pc_zero_relative_to_R": 233,
+        "cpu_reset_to_cutpoint_steps": 12,
+        "conditional_prefix": "PASS",
+        "any_host_boot": "NOT_PROVED",
+        "levels": {
+          "L1": "PASS",
+          "L2": "PASS",
+          "L3": "PASS",
+          "L4": "UNKNOWN"
+        },
+        "reset_sat": {
+          "max_variables": 1119278,
+          "max_clauses": 2974170,
+          "cpu_user_seconds": 109.66,
+          "peak_rss_MB": 809.88
+        },
+        "default_host": {
+          "finite_pin_comparison": "PASS",
+          "live_seed_at_first_wait": "PASS",
+          "last_divider_reset": 33196,
+          "first_pc_zero_operand": 33204,
+          "first_park": 33230,
+          "first_functional_snap": {
+            "aclk": 33456,
+            "live_actual_seed": [
+              [
+                8,
+                5,
+                5
+              ]
+            ],
+            "mask": 983040,
+            "parked": true,
+            "pc": 24,
+            "published": [
+              0,
+              0
+            ],
+            "stage": [
+              327680,
+              983040
+            ],
+            "sync1": 13,
+            "sync2": 13
+          },
+          "next_snap": {
+            "aclk": 33713,
+            "live_actual_seed": [
+              [
+                8,
+                9,
+                5
+              ]
+            ],
+            "mask": 983040,
+            "parked": true,
+            "pc": 24,
+            "published": [
+              327680,
+              983040
+            ],
+            "stage": [
+              589824,
+              983040
+            ],
+            "sync1": 327680,
+            "sync2": 327680
+          },
+          "observed_aclk": 8770,
+          "samples": 32,
+          "imem0_words_checked": 1024,
+          "hardware": "NOT_TESTED"
+        }
+      },
+      "512": {
+        "program_sha256": "45fc24912bd2792f93bc1e763da22a127172977494a8b331c6c5475106f448ed",
+        "load": "full-bank",
+        "initial_projection": {
+          "constant_after_prefix": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            5,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            327680,
+            983040,
+            983040
+          ],
+          "first_input": "arbitrary second synchronizer stage at the functional snap",
+          "live_slots": [
+            8,
+            16,
+            17,
+            18
+          ],
+          "other_gprs": "unconstrained at prefix entry",
+          "published_before_first_functional_snap": [
+            0,
+            0
+          ],
+          "staged_data_oe": [
+            327680,
+            983040
+          ]
+        },
+        "pc_zero_to_first_park_upper_bound": 26,
+        "latest_pc_zero_relative_to_R": 488,
+        "cpu_reset_to_cutpoint_steps": 12,
+        "conditional_prefix": "PASS",
+        "any_host_boot": "NOT_PROVED",
+        "levels": {
+          "L1": "PASS",
+          "L2": "PASS",
+          "L3": "PASS",
+          "L4": "UNKNOWN"
+        },
+        "reset_sat": {
+          "max_variables": 1119278,
+          "max_clauses": 2974170,
+          "cpu_user_seconds": 108.73,
+          "peak_rss_MB": 809.88
+        },
+        "default_host": {
+          "finite_pin_comparison": "PASS",
+          "live_seed_at_first_wait": "PASS",
+          "last_divider_reset": 33196,
+          "first_pc_zero_operand": 33204,
+          "first_park": 33230,
+          "first_functional_snap": {
+            "aclk": 33711,
+            "live_actual_seed": [
+              [
+                8,
+                5,
+                5
+              ]
+            ],
+            "mask": 983040,
+            "parked": true,
+            "pc": 24,
+            "published": [
+              0,
+              0
+            ],
+            "stage": [
+              327680,
+              983040
+            ],
+            "sync1": 13,
+            "sync2": 13
+          },
+          "next_snap": {
+            "aclk": 34223,
+            "live_actual_seed": [
+              [
+                8,
+                9,
+                5
+              ]
+            ],
+            "mask": 983040,
+            "parked": true,
+            "pc": 24,
+            "published": [
+              327680,
+              983040
+            ],
+            "stage": [
+              589824,
+              983040
+            ],
+            "sync1": 327680,
+            "sync2": 327680
+          },
+          "observed_aclk": 17440,
+          "samples": 32,
+          "imem0_words_checked": 1024,
+          "hardware": "NOT_TESTED"
+        }
+      }
+    },
+    "commission": {
+      "257": {
+        "program_sha256": "526deb1780c81f851b03eeae3a8733dd46eb8e52c6aa947e5f0855166c25c32a",
+        "load": "full-bank",
+        "initial_projection": {
+          "constant_after_prefix": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            2,
+            1,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            131072,
+            983040,
+            983040
+          ],
+          "first_input": "arbitrary second synchronizer stage at the functional snap",
+          "live_slots": [
+            8,
+            9,
+            16,
+            17,
+            18
+          ],
+          "other_gprs": "unconstrained at prefix entry",
+          "published_before_first_functional_snap": [
+            0,
+            0
+          ],
+          "staged_data_oe": [
+            131072,
+            983040
+          ]
+        },
+        "pc_zero_to_first_park_upper_bound": 30,
+        "latest_pc_zero_relative_to_R": 229,
+        "cpu_reset_to_cutpoint_steps": 12,
+        "conditional_prefix": "PASS",
+        "any_host_boot": "NOT_PROVED",
+        "levels": {
+          "L1": "PASS",
+          "L2": "PASS",
+          "L3": "PASS",
+          "L4": "UNKNOWN"
+        },
+        "reset_sat": {
+          "max_variables": 1119603,
+          "max_clauses": 2976939,
+          "cpu_user_seconds": 111.86,
+          "peak_rss_MB": 747.17
+        },
+        "default_host": {
+          "finite_pin_comparison": "PASS",
+          "live_seed_at_first_wait": "PASS",
+          "last_divider_reset": 33196,
+          "first_pc_zero_operand": 33204,
+          "first_park": 33234,
+          "first_functional_snap": {
+            "aclk": 33456,
+            "live_actual_seed": [
+              [
+                8,
+                2,
+                2
+              ],
+              [
+                9,
+                1,
+                1
+              ]
+            ],
+            "mask": 983040,
+            "parked": true,
+            "pc": 28,
+            "published": [
+              0,
+              0
+            ],
+            "stage": [
+              131072,
+              983040
+            ],
+            "sync1": 13,
+            "sync2": 13
+          },
+          "next_snap": {
+            "aclk": 33713,
+            "live_actual_seed": [
+              [
+                8,
+                13,
+                2
+              ],
+              [
+                9,
+                0,
+                1
+              ]
+            ],
+            "mask": 983040,
+            "parked": true,
+            "pc": 28,
+            "published": [
+              131072,
+              983040
+            ],
+            "stage": [
+              851968,
+              983040
+            ],
+            "sync1": 131072,
+            "sync2": 131072
+          },
+          "observed_aclk": 8770,
+          "samples": 32,
+          "imem0_words_checked": 1024,
+          "hardware": "NOT_TESTED"
+        }
+      },
+      "512": {
+        "program_sha256": "526deb1780c81f851b03eeae3a8733dd46eb8e52c6aa947e5f0855166c25c32a",
+        "load": "full-bank",
+        "initial_projection": {
+          "constant_after_prefix": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            2,
+            1,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            131072,
+            983040,
+            983040
+          ],
+          "first_input": "arbitrary second synchronizer stage at the functional snap",
+          "live_slots": [
+            8,
+            9,
+            16,
+            17,
+            18
+          ],
+          "other_gprs": "unconstrained at prefix entry",
+          "published_before_first_functional_snap": [
+            0,
+            0
+          ],
+          "staged_data_oe": [
+            131072,
+            983040
+          ]
+        },
+        "pc_zero_to_first_park_upper_bound": 30,
+        "latest_pc_zero_relative_to_R": 484,
+        "cpu_reset_to_cutpoint_steps": 12,
+        "conditional_prefix": "PASS",
+        "any_host_boot": "NOT_PROVED",
+        "levels": {
+          "L1": "PASS",
+          "L2": "PASS",
+          "L3": "PASS",
+          "L4": "UNKNOWN"
+        },
+        "reset_sat": {
+          "max_variables": 1119603,
+          "max_clauses": 2976939,
+          "cpu_user_seconds": 135.2,
+          "peak_rss_MB": 746.84
+        },
+        "default_host": {
+          "finite_pin_comparison": "PASS",
+          "live_seed_at_first_wait": "PASS",
+          "last_divider_reset": 33196,
+          "first_pc_zero_operand": 33204,
+          "first_park": 33234,
+          "first_functional_snap": {
+            "aclk": 33711,
+            "live_actual_seed": [
+              [
+                8,
+                2,
+                2
+              ],
+              [
+                9,
+                1,
+                1
+              ]
+            ],
+            "mask": 983040,
+            "parked": true,
+            "pc": 28,
+            "published": [
+              0,
+              0
+            ],
+            "stage": [
+              131072,
+              983040
+            ],
+            "sync1": 13,
+            "sync2": 13
+          },
+          "next_snap": {
+            "aclk": 34223,
+            "live_actual_seed": [
+              [
+                8,
+                13,
+                2
+              ],
+              [
+                9,
+                0,
+                1
+              ]
+            ],
+            "mask": 983040,
+            "parked": true,
+            "pc": 28,
+            "published": [
+              131072,
+              983040
+            ],
+            "stage": [
+              851968,
+              983040
+            ],
+            "sync1": 131072,
+            "sync2": 131072
+          },
+          "observed_aclk": 17440,
+          "samples": 32,
+          "imem0_words_checked": 1024,
+          "hardware": "NOT_TESTED"
+        }
+      }
+    },
+    "contacts": {
+      "16384": {
+        "program_sha256": "0c8bcf78fba0d37fe27b2ac56e55ee01fdf6c6c3eb1db9b38350151025ed3806",
+        "load": "full-bank",
+        "initial_projection": {
+          "constant_after_prefix": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            65536,
+            65536
+          ],
+          "first_input": "arbitrary second synchronizer stage at the functional snap",
+          "live_slots": [
+            8,
+            9,
+            16,
+            17,
+            18
+          ],
+          "other_gprs": "unconstrained at prefix entry",
+          "published_before_first_functional_snap": [
+            0,
+            0
+          ],
+          "staged_data_oe": [
+            0,
+            65536
+          ]
+        },
+        "pc_zero_to_first_park_upper_bound": 30,
+        "latest_pc_zero_relative_to_R": 16356,
+        "cpu_reset_to_cutpoint_steps": 12,
+        "conditional_prefix": "PASS",
+        "any_host_boot": "NOT_PROVED",
+        "levels": {
+          "L1": "PASS",
+          "L2": "PASS",
+          "L3": "PASS",
+          "L4": "UNKNOWN"
+        },
+        "reset_sat": {
+          "max_variables": 1120890,
+          "max_clauses": 2981476,
+          "cpu_user_seconds": 125.6,
+          "peak_rss_MB": 767.91
+        },
+        "default_host": {
+          "finite_pin_comparison": "PASS",
+          "live_seed_at_first_wait": "PASS",
+          "last_divider_reset": 33196,
+          "first_pc_zero_operand": 33204,
+          "first_park": 33234,
+          "first_functional_snap": {
+            "aclk": 49583,
+            "live_actual_seed": [
+              [
+                8,
+                0,
+                0
+              ],
+              [
+                9,
+                0,
+                0
+              ]
+            ],
+            "mask": 65536,
+            "parked": true,
+            "pc": 28,
+            "published": [
+              0,
+              0
+            ],
+            "stage": [
+              0,
+              65536
+            ],
+            "sync1": 0,
+            "sync2": 0
+          },
+          "next_snap": {
+            "aclk": 65967,
+            "live_actual_seed": [
+              [
+                8,
+                0,
+                0
+              ],
+              [
+                9,
+                0,
+                0
+              ]
+            ],
+            "mask": 65536,
+            "parked": true,
+            "pc": 28,
+            "published": [
+              0,
+              65536
+            ],
+            "stage": [
+              0,
+              65536
+            ],
+            "sync1": 255,
+            "sync2": 255
+          },
+          "observed_aclk": 557088,
+          "samples": 32,
+          "imem0_words_checked": 1024,
+          "hardware": "NOT_TESTED"
+        },
+        "original_rtl_first_aligned_pin_difference": {
+          "aclk": 33197,
+          "old_generated": "00000000/00010000",
+          "official": "00000000/00000000",
+          "divider_reset": 33196
+        }
+      }
+    },
+    "delimiter": {
+      "16384": {
+        "program_sha256": "b0fc1d1956b533f70737e3e09f82a7096197767300f23be5b8cf10196b8dad64",
+        "load": "full-bank",
+        "initial_projection": {
+          "constant_after_prefix": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            65536,
+            65536
+          ],
+          "first_input": "arbitrary second synchronizer stage at the functional snap",
+          "live_slots": [
+            8,
+            16,
+            17,
+            18
+          ],
+          "other_gprs": "unconstrained at prefix entry",
+          "published_before_first_functional_snap": [
+            0,
+            0
+          ],
+          "staged_data_oe": [
+            0,
+            65536
+          ]
+        },
+        "pc_zero_to_first_park_upper_bound": 30,
+        "latest_pc_zero_relative_to_R": 16356,
+        "cpu_reset_to_cutpoint_steps": 12,
+        "conditional_prefix": "PASS",
+        "any_host_boot": "NOT_PROVED",
+        "levels": {
+          "L1": "PASS",
+          "L2": "PASS",
+          "L3": "PASS",
+          "L4": "UNKNOWN"
+        },
+        "reset_sat": {
+          "max_variables": 1119070,
+          "max_clauses": 2975600,
+          "cpu_user_seconds": 126.88,
+          "peak_rss_MB": 697.47
+        },
+        "default_host": {
+          "finite_pin_comparison": "PASS",
+          "live_seed_at_first_wait": "PASS",
+          "last_divider_reset": 33196,
+          "first_pc_zero_operand": 33204,
+          "first_park": 33234,
+          "first_functional_snap": {
+            "aclk": 49583,
+            "live_actual_seed": [
+              [
+                8,
+                0,
+                0
+              ]
+            ],
+            "mask": 65536,
+            "parked": true,
+            "pc": 28,
+            "published": [
+              0,
+              0
+            ],
+            "stage": [
+              0,
+              65536
+            ],
+            "sync1": 0,
+            "sync2": 0
+          },
+          "next_snap": {
+            "aclk": 65967,
+            "live_actual_seed": [
+              [
+                8,
+                0,
+                0
+              ]
+            ],
+            "mask": 65536,
+            "parked": true,
+            "pc": 28,
+            "published": [
+              0,
+              65536
+            ],
+            "stage": [
+              0,
+              65536
+            ],
+            "sync1": 255,
+            "sync2": 255
+          },
+          "observed_aclk": 557088,
+          "samples": 32,
+          "imem0_words_checked": 1024,
+          "hardware": "NOT_TESTED"
+        },
+        "original_rtl_first_aligned_pin_difference": {
+          "aclk": 33197,
+          "old_generated": "00000000/00010000",
+          "official": "00000000/00000000",
+          "divider_reset": 33196
+        }
+      }
+    },
+    "dose_remaining": {
+      "16384": {
+        "program_sha256": "11216a29d0c067d0c1b7da68b2c0f107e73f6cb942c5f2ce5d1fb9987fada106",
+        "load": "full-bank",
+        "initial_projection": {
+          "constant_after_prefix": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            16711680,
+            16711680
+          ],
+          "first_input": "arbitrary second synchronizer stage at the functional snap",
+          "live_slots": [
+            7,
+            8,
+            16,
+            17,
+            18
+          ],
+          "other_gprs": "unconstrained at prefix entry",
+          "published_before_first_functional_snap": [
+            0,
+            0
+          ],
+          "staged_data_oe": [
+            0,
+            16711680
+          ]
+        },
+        "pc_zero_to_first_park_upper_bound": 30,
+        "latest_pc_zero_relative_to_R": 16356,
+        "cpu_reset_to_cutpoint_steps": 12,
+        "conditional_prefix": "PASS",
+        "any_host_boot": "NOT_PROVED",
+        "levels": {
+          "L1": "PASS",
+          "L2": "PASS",
+          "L3": "PASS",
+          "L4": "UNKNOWN"
+        },
+        "reset_sat": {
+          "max_variables": 1124257,
+          "max_clauses": 2991447,
+          "cpu_user_seconds": 117.06,
+          "peak_rss_MB": 690.79
+        },
+        "default_host": {
+          "finite_pin_comparison": "PASS",
+          "live_seed_at_first_wait": "PASS",
+          "last_divider_reset": 33196,
+          "first_pc_zero_operand": 33204,
+          "first_park": 33234,
+          "first_functional_snap": {
+            "aclk": 49583,
+            "live_actual_seed": [
+              [
+                7,
+                0,
+                0
+              ],
+              [
+                8,
+                0,
+                0
+              ]
+            ],
+            "mask": 16711680,
+            "parked": true,
+            "pc": 28,
+            "published": [
+              0,
+              0
+            ],
+            "stage": [
+              0,
+              16711680
+            ],
+            "sync1": 0,
+            "sync2": 0
+          },
+          "next_snap": {
+            "aclk": 65967,
+            "live_actual_seed": [
+              [
+                7,
+                0,
+                0
+              ],
+              [
+                8,
+                0,
+                0
+              ]
+            ],
+            "mask": 16711680,
+            "parked": true,
+            "pc": 28,
+            "published": [
+              0,
+              16711680
+            ],
+            "stage": [
+              0,
+              16711680
+            ],
+            "sync1": 255,
+            "sync2": 255
+          },
+          "observed_aclk": 557088,
+          "samples": 32,
+          "imem0_words_checked": 1024,
+          "hardware": "NOT_TESTED"
+        },
+        "original_rtl_first_aligned_pin_difference": {
+          "aclk": 33197,
+          "old_generated": "00000000/00ff0000",
+          "official": "00000000/00000000",
+          "divider_reset": 33196
+        }
+      }
+    },
+    "gray_delta": {
+      "512": {
+        "program_sha256": "6f2757244acdd6738b9427555c1560da93d48870638c79bfd8a9ebb01d9a9e4b",
+        "load": "full-bank",
+        "initial_projection": {
+          "constant_after_prefix": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            983040,
+            983040
+          ],
+          "first_input": "arbitrary second synchronizer stage at the functional snap",
+          "live_slots": [
+            8,
+            16,
+            17,
+            18
+          ],
+          "other_gprs": "unconstrained at prefix entry",
+          "published_before_first_functional_snap": [
+            0,
+            0
+          ],
+          "staged_data_oe": [
+            0,
+            983040
+          ]
+        },
+        "pc_zero_to_first_park_upper_bound": 26,
+        "latest_pc_zero_relative_to_R": 488,
+        "cpu_reset_to_cutpoint_steps": 12,
+        "conditional_prefix": "PASS",
+        "any_host_boot": "NOT_PROVED",
+        "levels": {
+          "L1": "PASS",
+          "L2": "PASS",
+          "L3": "PASS",
+          "L4": "UNKNOWN"
+        },
+        "reset_sat": {
+          "max_variables": 1104692,
+          "max_clauses": 2936470,
+          "cpu_user_seconds": 104.1,
+          "peak_rss_MB": 882.54
+        },
+        "default_host": {
+          "finite_pin_comparison": "PASS",
+          "live_seed_at_first_wait": "PASS",
+          "last_divider_reset": 33196,
+          "first_pc_zero_operand": 33204,
+          "first_park": 33230,
+          "first_functional_snap": {
+            "aclk": 33711,
+            "live_actual_seed": [
+              [
+                8,
+                0,
+                0
+              ]
+            ],
+            "mask": 983040,
+            "parked": true,
+            "pc": 24,
+            "published": [
+              0,
+              0
+            ],
+            "stage": [
+              0,
+              983040
+            ],
+            "sync1": 0,
+            "sync2": 0
+          },
+          "next_snap": {
+            "aclk": 34223,
+            "live_actual_seed": [
+              [
+                8,
+                0,
+                0
+              ]
+            ],
+            "mask": 983040,
+            "parked": true,
+            "pc": 24,
+            "published": [
+              0,
+              983040
+            ],
+            "stage": [
+              0,
+              983040
+            ],
+            "sync1": 255,
+            "sync2": 255
+          },
+          "observed_aclk": 138272,
+          "samples": 268,
+          "imem0_words_checked": 1024,
+          "hardware": "NOT_TESTED"
+        }
+      }
+    },
+    "interval_alarm": {
+      "16384": {
+        "program_sha256": "a2133aae53b90bd562ccbda8843113707425f406a79d8e24d40fb75d17eb2cfa",
+        "load": "full-bank",
+        "initial_projection": {
+          "constant_after_prefix": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            16711680,
+            16711680
+          ],
+          "first_input": "arbitrary second synchronizer stage at the functional snap",
+          "live_slots": [
+            7,
+            8,
+            9,
+            16,
+            17,
+            18
+          ],
+          "other_gprs": "unconstrained at prefix entry",
+          "published_before_first_functional_snap": [
+            0,
+            0
+          ],
+          "staged_data_oe": [
+            0,
+            16711680
+          ]
+        },
+        "pc_zero_to_first_park_upper_bound": 30,
+        "latest_pc_zero_relative_to_R": 16356,
+        "cpu_reset_to_cutpoint_steps": 12,
+        "conditional_prefix": "PASS",
+        "any_host_boot": "NOT_PROVED",
+        "levels": {
+          "L1": "PASS",
+          "L2": "PASS",
+          "L3": "PASS",
+          "L4": "UNKNOWN"
+        },
+        "reset_sat": {
+          "max_variables": 1121423,
+          "max_clauses": 2982867,
+          "cpu_user_seconds": 121.09,
+          "peak_rss_MB": 721.28
+        },
+        "default_host": {
+          "finite_pin_comparison": "PASS",
+          "live_seed_at_first_wait": "PASS",
+          "last_divider_reset": 33196,
+          "first_pc_zero_operand": 33204,
+          "first_park": 33234,
+          "first_functional_snap": {
+            "aclk": 49583,
+            "live_actual_seed": [
+              [
+                7,
+                0,
+                0
+              ],
+              [
+                8,
+                0,
+                0
+              ],
+              [
+                9,
+                0,
+                0
+              ]
+            ],
+            "mask": 16711680,
+            "parked": true,
+            "pc": 28,
+            "published": [
+              0,
+              0
+            ],
+            "stage": [
+              0,
+              16711680
+            ],
+            "sync1": 0,
+            "sync2": 0
+          },
+          "next_snap": {
+            "aclk": 65967,
+            "live_actual_seed": [
+              [
+                7,
+                0,
+                0
+              ],
+              [
+                8,
+                1,
+                0
+              ],
+              [
+                9,
+                0,
+                0
+              ]
+            ],
+            "mask": 16711680,
+            "parked": true,
+            "pc": 28,
+            "published": [
+              0,
+              16711680
+            ],
+            "stage": [
+              0,
+              16711680
+            ],
+            "sync1": 255,
+            "sync2": 255
+          },
+          "observed_aclk": 557088,
+          "samples": 32,
+          "imem0_words_checked": 1024,
+          "hardware": "NOT_TESTED"
+        },
+        "original_rtl_first_aligned_pin_difference": {
+          "aclk": 33197,
+          "old_generated": "00000000/00ff0000",
+          "official": "00000000/00000000",
+          "divider_reset": 33196
+        }
+      }
+    },
+    "lane_interlock": {
+      "16384": {
+        "program_sha256": "49c875107bfb6f58828102db0e42cb096b72b77afeb74fa038bdc821280b9ed8",
+        "load": "full-bank",
+        "initial_projection": {
+          "constant_after_prefix": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            196608,
+            196608
+          ],
+          "first_input": "arbitrary second synchronizer stage at the functional snap",
+          "live_slots": [
+            8,
+            16,
+            17,
+            18
+          ],
+          "other_gprs": "unconstrained at prefix entry",
+          "published_before_first_functional_snap": [
+            0,
+            0
+          ],
+          "staged_data_oe": [
+            0,
+            196608
+          ]
+        },
+        "pc_zero_to_first_park_upper_bound": 30,
+        "latest_pc_zero_relative_to_R": 16356,
+        "cpu_reset_to_cutpoint_steps": 12,
+        "conditional_prefix": "PASS",
+        "any_host_boot": "NOT_PROVED",
+        "levels": {
+          "L1": "PASS",
+          "L2": "PASS",
+          "L3": "PASS",
+          "L4": "UNKNOWN"
+        },
+        "reset_sat": {
+          "max_variables": 1119486,
+          "max_clauses": 2977056,
+          "cpu_user_seconds": 116.64,
+          "peak_rss_MB": 757.3
+        },
+        "default_host": {
+          "finite_pin_comparison": "PASS",
+          "live_seed_at_first_wait": "PASS",
+          "last_divider_reset": 33196,
+          "first_pc_zero_operand": 33204,
+          "first_park": 33234,
+          "first_functional_snap": {
+            "aclk": 49583,
+            "live_actual_seed": [
+              [
+                8,
+                0,
+                0
+              ]
+            ],
+            "mask": 196608,
+            "parked": true,
+            "pc": 28,
+            "published": [
+              0,
+              0
+            ],
+            "stage": [
+              0,
+              196608
+            ],
+            "sync1": 0,
+            "sync2": 0
+          },
+          "next_snap": {
+            "aclk": 65967,
+            "live_actual_seed": [
+              [
+                8,
+                0,
+                0
+              ]
+            ],
+            "mask": 196608,
+            "parked": true,
+            "pc": 28,
+            "published": [
+              0,
+              196608
+            ],
+            "stage": [
+              0,
+              196608
+            ],
+            "sync1": 255,
+            "sync2": 255
+          },
+          "observed_aclk": 557088,
+          "samples": 32,
+          "imem0_words_checked": 1024,
+          "hardware": "NOT_TESTED"
+        },
+        "original_rtl_first_aligned_pin_difference": {
+          "aclk": 33197,
+          "old_generated": "00000000/00030000",
+          "official": "00000000/00000000",
+          "divider_reset": 33196
+        }
+      }
+    },
+    "pair_balance": {
+      "512": {
+        "program_sha256": "0177f16a6d8cfa070ef29c216a960cfbc2342a27599fc97592efe1661e05b429",
+        "load": "full-bank",
+        "initial_projection": {
+          "constant_after_prefix": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            2031616,
+            2031616
+          ],
+          "first_input": "arbitrary second synchronizer stage at the functional snap",
+          "live_slots": [
+            8,
+            16,
+            17,
+            18
+          ],
+          "other_gprs": "unconstrained at prefix entry",
+          "published_before_first_functional_snap": [
+            0,
+            0
+          ],
+          "staged_data_oe": [
+            0,
+            2031616
+          ]
+        },
+        "pc_zero_to_first_park_upper_bound": 26,
+        "latest_pc_zero_relative_to_R": 488,
+        "cpu_reset_to_cutpoint_steps": 12,
+        "conditional_prefix": "PASS",
+        "any_host_boot": "NOT_PROVED",
+        "levels": {
+          "L1": "PASS",
+          "L2": "PASS",
+          "L3": "PASS",
+          "L4": "UNKNOWN"
+        },
+        "reset_sat": {
+          "max_variables": 1112947,
+          "max_clauses": 2959077,
+          "cpu_user_seconds": 155.58,
+          "peak_rss_MB": 714.91
+        },
+        "default_host": {
+          "finite_pin_comparison": "PASS",
+          "live_seed_at_first_wait": "PASS",
+          "last_divider_reset": 33196,
+          "first_pc_zero_operand": 33204,
+          "first_park": 33230,
+          "first_functional_snap": {
+            "aclk": 33711,
+            "live_actual_seed": [
+              [
+                8,
+                0,
+                0
+              ]
+            ],
+            "mask": 2031616,
+            "parked": true,
+            "pc": 24,
+            "published": [
+              0,
+              0
+            ],
+            "stage": [
+              0,
+              2031616
+            ],
+            "sync1": 0,
+            "sync2": 0
+          },
+          "next_snap": {
+            "aclk": 34223,
+            "live_actual_seed": [
+              [
+                8,
+                0,
+                0
+              ]
+            ],
+            "mask": 2031616,
+            "parked": true,
+            "pc": 24,
+            "published": [
+              0,
+              2031616
+            ],
+            "stage": [
+              0,
+              2031616
+            ],
+            "sync1": 255,
+            "sync2": 255
+          },
+          "observed_aclk": 138272,
+          "samples": 268,
+          "imem0_words_checked": 1024,
+          "hardware": "NOT_TESTED"
+        }
+      }
+    },
+    "position": {
+      "16384": {
+        "program_sha256": "aebda81a9299b7578cb64c0b9329b833a8eabf280724921426e4a457dc8b6735",
+        "load": "full-bank",
+        "initial_projection": {
+          "constant_after_prefix": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            268369920,
+            268369920
+          ],
+          "first_input": "arbitrary second synchronizer stage at the functional snap",
+          "live_slots": [
+            7,
+            8,
+            16,
+            17,
+            18
+          ],
+          "other_gprs": "unconstrained at prefix entry",
+          "published_before_first_functional_snap": [
+            0,
+            0
+          ],
+          "staged_data_oe": [
+            0,
+            268369920
+          ]
+        },
+        "pc_zero_to_first_park_upper_bound": 30,
+        "latest_pc_zero_relative_to_R": 16356,
+        "cpu_reset_to_cutpoint_steps": 12,
+        "conditional_prefix": "PASS",
+        "any_host_boot": "NOT_PROVED",
+        "levels": {
+          "L1": "PASS",
+          "L2": "PASS",
+          "L3": "PASS",
+          "L4": "UNKNOWN"
+        },
+        "reset_sat": {
+          "max_variables": 1123477,
+          "max_clauses": 2989367,
+          "cpu_user_seconds": 90.67,
+          "peak_rss_MB": 690.75
+        },
+        "default_host": {
+          "finite_pin_comparison": "PASS",
+          "live_seed_at_first_wait": "PASS",
+          "last_divider_reset": 33196,
+          "first_pc_zero_operand": 33204,
+          "first_park": 33234,
+          "first_functional_snap": {
+            "aclk": 49583,
+            "live_actual_seed": [
+              [
+                7,
+                0,
+                0
+              ],
+              [
+                8,
+                0,
+                0
+              ]
+            ],
+            "mask": 268369920,
+            "parked": true,
+            "pc": 28,
+            "published": [
+              0,
+              0
+            ],
+            "stage": [
+              0,
+              268369920
+            ],
+            "sync1": 0,
+            "sync2": 0
+          },
+          "next_snap": {
+            "aclk": 65967,
+            "live_actual_seed": [
+              [
+                7,
+                0,
+                0
+              ],
+              [
+                8,
+                0,
+                0
+              ]
+            ],
+            "mask": 268369920,
+            "parked": true,
+            "pc": 28,
+            "published": [
+              0,
+              268369920
+            ],
+            "stage": [
+              0,
+              268369920
+            ],
+            "sync1": 255,
+            "sync2": 255
+          },
+          "observed_aclk": 557088,
+          "samples": 32,
+          "imem0_words_checked": 1024,
+          "hardware": "NOT_TESTED"
+        },
+        "original_rtl_first_aligned_pin_difference": {
+          "aclk": 33197,
+          "old_generated": "00000000/0fff0000",
+          "official": "00000000/00000000",
+          "divider_reset": 33196
+        }
+      }
+    },
+    "pulse_peak": {
+      "16384": {
+        "program_sha256": "7c6051cfd0db340aef4b38d0484e4c18e45d92040b180a07e040f975593dbb8e",
+        "load": "full-bank",
+        "initial_projection": {
+          "constant_after_prefix": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            16711680,
+            16711680
+          ],
+          "first_input": "arbitrary second synchronizer stage at the functional snap",
+          "live_slots": [
+            8,
+            9,
+            16,
+            17,
+            18
+          ],
+          "other_gprs": "unconstrained at prefix entry",
+          "published_before_first_functional_snap": [
+            0,
+            0
+          ],
+          "staged_data_oe": [
+            0,
+            16711680
+          ]
+        },
+        "pc_zero_to_first_park_upper_bound": 30,
+        "latest_pc_zero_relative_to_R": 16356,
+        "cpu_reset_to_cutpoint_steps": 12,
+        "conditional_prefix": "PASS",
+        "any_host_boot": "NOT_PROVED",
+        "levels": {
+          "L1": "PASS",
+          "L2": "PASS",
+          "L3": "PASS",
+          "L4": "UNKNOWN"
+        },
+        "reset_sat": {
+          "max_variables": 1108865,
+          "max_clauses": 2949665,
+          "cpu_user_seconds": 89.76,
+          "peak_rss_MB": 706.35
+        },
+        "default_host": {
+          "finite_pin_comparison": "PASS",
+          "live_seed_at_first_wait": "PASS",
+          "last_divider_reset": 33196,
+          "first_pc_zero_operand": 33204,
+          "first_park": 33234,
+          "first_functional_snap": {
+            "aclk": 49583,
+            "live_actual_seed": [
+              [
+                8,
+                0,
+                0
+              ],
+              [
+                9,
+                0,
+                0
+              ]
+            ],
+            "mask": 16711680,
+            "parked": true,
+            "pc": 28,
+            "published": [
+              0,
+              0
+            ],
+            "stage": [
+              0,
+              16711680
+            ],
+            "sync1": 0,
+            "sync2": 0
+          },
+          "next_snap": {
+            "aclk": 65967,
+            "live_actual_seed": [
+              [
+                8,
+                0,
+                0
+              ],
+              [
+                9,
+                0,
+                0
+              ]
+            ],
+            "mask": 16711680,
+            "parked": true,
+            "pc": 28,
+            "published": [
+              0,
+              16711680
+            ],
+            "stage": [
+              0,
+              16711680
+            ],
+            "sync1": 255,
+            "sync2": 255
+          },
+          "observed_aclk": 557088,
+          "samples": 32,
+          "imem0_words_checked": 1024,
+          "hardware": "NOT_TESTED"
+        },
+        "original_rtl_first_aligned_pin_difference": {
+          "aclk": 33197,
+          "old_generated": "00000000/00ff0000",
+          "official": "00000000/00000000",
+          "divider_reset": 33196
+        }
+      }
+    },
+    "serializer": {
+      "16384": {
+        "program_sha256": "4cf99842d74766c9b5a9a10571ae2a8a6e77580ccafb6d63ef7046cab28c42cf",
+        "load": "full-bank",
+        "initial_projection": {
+          "constant_after_prefix": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            65536,
+            65536
+          ],
+          "first_input": "arbitrary second synchronizer stage at the functional snap",
+          "live_slots": [
+            7,
+            8,
+            16,
+            17,
+            18
+          ],
+          "other_gprs": "unconstrained at prefix entry",
+          "published_before_first_functional_snap": [
+            0,
+            0
+          ],
+          "staged_data_oe": [
+            0,
+            65536
+          ]
+        },
+        "pc_zero_to_first_park_upper_bound": 30,
+        "latest_pc_zero_relative_to_R": 16356,
+        "cpu_reset_to_cutpoint_steps": 12,
+        "conditional_prefix": "PASS",
+        "any_host_boot": "NOT_PROVED",
+        "levels": {
+          "L1": "PASS",
+          "L2": "PASS",
+          "L3": "PASS",
+          "L4": "UNKNOWN"
+        },
+        "reset_sat": {
+          "max_variables": 1124543,
+          "max_clauses": 2992929,
+          "cpu_user_seconds": 90.11,
+          "peak_rss_MB": 690.81
+        },
+        "default_host": {
+          "finite_pin_comparison": "PASS",
+          "live_seed_at_first_wait": "PASS",
+          "last_divider_reset": 33196,
+          "first_pc_zero_operand": 33204,
+          "first_park": 33234,
+          "first_functional_snap": {
+            "aclk": 49583,
+            "live_actual_seed": [
+              [
+                7,
+                0,
+                0
+              ],
+              [
+                8,
+                0,
+                0
+              ]
+            ],
+            "mask": 65536,
+            "parked": true,
+            "pc": 28,
+            "published": [
+              0,
+              0
+            ],
+            "stage": [
+              0,
+              65536
+            ],
+            "sync1": 0,
+            "sync2": 0
+          },
+          "next_snap": {
+            "aclk": 65967,
+            "live_actual_seed": [
+              [
+                7,
+                0,
+                0
+              ],
+              [
+                8,
+                0,
+                0
+              ]
+            ],
+            "mask": 65536,
+            "parked": true,
+            "pc": 28,
+            "published": [
+              0,
+              65536
+            ],
+            "stage": [
+              0,
+              65536
+            ],
+            "sync1": 255,
+            "sync2": 255
+          },
+          "observed_aclk": 557088,
+          "samples": 32,
+          "imem0_words_checked": 1024,
+          "hardware": "NOT_TESTED"
+        },
+        "original_rtl_first_aligned_pin_difference": {
+          "aclk": 33197,
+          "old_generated": "00000000/00010000",
+          "official": "00000000/00000000",
+          "divider_reset": 33196
+        }
+      }
+    },
+    "snapshot_sum": {
+      "512": {
+        "program_sha256": "171959e90dae9e7bbd2a3e70567ad619d6c01c0e6b5b9e8750e94f9672386697",
+        "load": "full-bank",
+        "initial_projection": {
+          "constant_after_prefix": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            4128768,
+            4128768
+          ],
+          "first_input": "arbitrary second synchronizer stage at the functional snap",
+          "live_slots": [
+            8,
+            9,
+            16,
+            17,
+            18
+          ],
+          "other_gprs": "unconstrained at prefix entry",
+          "published_before_first_functional_snap": [
+            0,
+            0
+          ],
+          "staged_data_oe": [
+            0,
+            4128768
+          ]
+        },
+        "pc_zero_to_first_park_upper_bound": 26,
+        "latest_pc_zero_relative_to_R": 488,
+        "cpu_reset_to_cutpoint_steps": 12,
+        "conditional_prefix": "PASS",
+        "any_host_boot": "NOT_PROVED",
+        "levels": {
+          "L1": "PASS",
+          "L2": "PASS",
+          "L3": "PASS",
+          "L4": "UNKNOWN"
+        },
+        "reset_sat": {
+          "max_variables": 1108930,
+          "max_clauses": 2949444,
+          "cpu_user_seconds": 149.66,
+          "peak_rss_MB": 722.69
+        },
+        "default_host": {
+          "finite_pin_comparison": "PASS",
+          "live_seed_at_first_wait": "PASS",
+          "last_divider_reset": 33196,
+          "first_pc_zero_operand": 33204,
+          "first_park": 33230,
+          "first_functional_snap": {
+            "aclk": 33711,
+            "live_actual_seed": [
+              [
+                8,
+                0,
+                0
+              ],
+              [
+                9,
+                0,
+                0
+              ]
+            ],
+            "mask": 4128768,
+            "parked": true,
+            "pc": 24,
+            "published": [
+              0,
+              0
+            ],
+            "stage": [
+              0,
+              4128768
+            ],
+            "sync1": 0,
+            "sync2": 0
+          },
+          "next_snap": {
+            "aclk": 34223,
+            "live_actual_seed": [
+              [
+                8,
+                0,
+                0
+              ],
+              [
+                9,
+                0,
+                0
+              ]
+            ],
+            "mask": 4128768,
+            "parked": true,
+            "pc": 24,
+            "published": [
+              0,
+              4128768
+            ],
+            "stage": [
+              0,
+              4128768
+            ],
+            "sync1": 255,
+            "sync2": 255
+          },
+          "observed_aclk": 138272,
+          "samples": 268,
+          "imem0_words_checked": 1024,
+          "hardware": "NOT_TESTED"
+        }
+      }
+    },
+    "sticky_difference": {
+      "512": {
+        "program_sha256": "cdb44a4130d12cb0db016ca964ce4c4b4ceacce26887f0bc7648e46181407601",
+        "load": "full-bank",
+        "initial_projection": {
+          "constant_after_prefix": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            983040,
+            983040
+          ],
+          "first_input": "arbitrary second synchronizer stage at the functional snap",
+          "live_slots": [
+            8,
+            9,
+            16,
+            17,
+            18
+          ],
+          "other_gprs": "unconstrained at prefix entry",
+          "published_before_first_functional_snap": [
+            0,
+            0
+          ],
+          "staged_data_oe": [
+            0,
+            983040
+          ]
+        },
+        "pc_zero_to_first_park_upper_bound": 26,
+        "latest_pc_zero_relative_to_R": 488,
+        "cpu_reset_to_cutpoint_steps": 12,
+        "conditional_prefix": "PASS",
+        "any_host_boot": "NOT_PROVED",
+        "levels": {
+          "L1": "PASS",
+          "L2": "PASS",
+          "L3": "PASS",
+          "L4": "UNKNOWN"
+        },
+        "reset_sat": {
+          "max_variables": 1108787,
+          "max_clauses": 2949067,
+          "cpu_user_seconds": 146.38,
+          "peak_rss_MB": 703.85
+        },
+        "default_host": {
+          "finite_pin_comparison": "PASS",
+          "live_seed_at_first_wait": "PASS",
+          "last_divider_reset": 33196,
+          "first_pc_zero_operand": 33204,
+          "first_park": 33230,
+          "first_functional_snap": {
+            "aclk": 33711,
+            "live_actual_seed": [
+              [
+                8,
+                0,
+                0
+              ],
+              [
+                9,
+                0,
+                0
+              ]
+            ],
+            "mask": 983040,
+            "parked": true,
+            "pc": 24,
+            "published": [
+              0,
+              0
+            ],
+            "stage": [
+              0,
+              983040
+            ],
+            "sync1": 0,
+            "sync2": 0
+          },
+          "next_snap": {
+            "aclk": 34223,
+            "live_actual_seed": [
+              [
+                8,
+                0,
+                0
+              ],
+              [
+                9,
+                0,
+                0
+              ]
+            ],
+            "mask": 983040,
+            "parked": true,
+            "pc": 24,
+            "published": [
+              0,
+              983040
+            ],
+            "stage": [
+              0,
+              983040
+            ],
+            "sync1": 255,
+            "sync2": 255
+          },
+          "observed_aclk": 138272,
+          "samples": 268,
+          "imem0_words_checked": 1024,
+          "hardware": "NOT_TESTED"
+        }
+      }
+    },
+    "turn_port": {
+      "257": {
+        "program_sha256": "368f0f30367cd520272415cebfb60faab9cbc5a2ba01470a2fda6084d46d3368",
+        "load": "full-bank",
+        "initial_projection": {
+          "constant_after_prefix": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            196608,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            196608
+          ],
+          "first_input": "arbitrary second synchronizer stage at the functional snap",
+          "live_slots": [
+            10,
+            16,
+            17,
+            18
+          ],
+          "other_gprs": "unconstrained at prefix entry",
+          "published_before_first_functional_snap": [
+            0,
+            0
+          ],
+          "staged_data_oe": [
+            0,
+            0
+          ]
+        },
+        "pc_zero_to_first_park_upper_bound": 18,
+        "latest_pc_zero_relative_to_R": 241,
+        "cpu_reset_to_cutpoint_steps": 12,
+        "conditional_prefix": "PASS",
+        "any_host_boot": "NOT_PROVED",
+        "levels": {
+          "L1": "PASS",
+          "L2": "PASS",
+          "L3": "PASS",
+          "L4": "UNKNOWN"
+        },
+        "reset_sat": {
+          "max_variables": 1152948,
+          "max_clauses": 3063870,
+          "cpu_user_seconds": 140.23,
+          "peak_rss_MB": 752.07
+        },
+        "default_host": {
+          "finite_pin_comparison": "PASS",
+          "live_seed_at_first_wait": "PASS",
+          "last_divider_reset": 33196,
+          "first_pc_zero_operand": 33204,
+          "first_park": 33222,
+          "first_functional_snap": {
+            "aclk": 33456,
+            "live_actual_seed": [
+              [
+                10,
+                196608,
+                196608
+              ]
+            ],
+            "mask": 196608,
+            "parked": true,
+            "pc": 16,
+            "published": [
+              0,
+              0
+            ],
+            "stage": [
+              0,
+              0
+            ],
+            "sync1": 13,
+            "sync2": 13
+          },
+          "next_snap": {
+            "aclk": 33713,
+            "live_actual_seed": [
+              [
+                10,
+                196608,
+                196608
+              ]
+            ],
+            "mask": 196608,
+            "parked": true,
+            "pc": 16,
+            "published": [
+              0,
+              0
+            ],
+            "stage": [
+              65536,
+              196608
+            ],
+            "sync1": 0,
+            "sync2": 0
+          },
+          "observed_aclk": 8770,
+          "samples": 32,
+          "imem0_words_checked": 1024,
+          "hardware": "NOT_TESTED"
+        }
+      },
+      "512": {
+        "program_sha256": "368f0f30367cd520272415cebfb60faab9cbc5a2ba01470a2fda6084d46d3368",
+        "load": "full-bank",
+        "initial_projection": {
+          "constant_after_prefix": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            196608,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            196608
+          ],
+          "first_input": "arbitrary second synchronizer stage at the functional snap",
+          "live_slots": [
+            10,
+            16,
+            17,
+            18
+          ],
+          "other_gprs": "unconstrained at prefix entry",
+          "published_before_first_functional_snap": [
+            0,
+            0
+          ],
+          "staged_data_oe": [
+            0,
+            0
+          ]
+        },
+        "pc_zero_to_first_park_upper_bound": 18,
+        "latest_pc_zero_relative_to_R": 496,
+        "cpu_reset_to_cutpoint_steps": 12,
+        "conditional_prefix": "PASS",
+        "any_host_boot": "NOT_PROVED",
+        "levels": {
+          "L1": "PASS",
+          "L2": "PASS",
+          "L3": "PASS",
+          "L4": "UNKNOWN"
+        },
+        "reset_sat": {
+          "max_variables": 1152948,
+          "max_clauses": 3063870,
+          "cpu_user_seconds": 150.51,
+          "peak_rss_MB": 752.05
+        },
+        "default_host": {
+          "finite_pin_comparison": "PASS",
+          "live_seed_at_first_wait": "PASS",
+          "last_divider_reset": 33196,
+          "first_pc_zero_operand": 33204,
+          "first_park": 33222,
+          "first_functional_snap": {
+            "aclk": 33711,
+            "live_actual_seed": [
+              [
+                10,
+                196608,
+                196608
+              ]
+            ],
+            "mask": 196608,
+            "parked": true,
+            "pc": 16,
+            "published": [
+              0,
+              0
+            ],
+            "stage": [
+              0,
+              0
+            ],
+            "sync1": 13,
+            "sync2": 13
+          },
+          "next_snap": {
+            "aclk": 34223,
+            "live_actual_seed": [
+              [
+                10,
+                196608,
+                196608
+              ]
+            ],
+            "mask": 196608,
+            "parked": true,
+            "pc": 16,
+            "published": [
+              0,
+              0
+            ],
+            "stage": [
+              65536,
+              196608
+            ],
+            "sync1": 0,
+            "sync2": 0
+          },
+          "observed_aclk": 17440,
+          "samples": 32,
+          "imem0_words_checked": 1024,
+          "hardware": "NOT_TESTED"
+        }
+      }
+    },
+    "watchdog": {
+      "16384": {
+        "program_sha256": "d44401159776c1acc6ba5f70d9bb821518ee5188efec350988176b50d7be0c21",
+        "load": "full-bank",
+        "initial_projection": {
+          "constant_after_prefix": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            65536,
+            65536
+          ],
+          "first_input": "arbitrary second synchronizer stage at the functional snap",
+          "live_slots": [
+            8,
+            16,
+            17,
+            18
+          ],
+          "other_gprs": "unconstrained at prefix entry",
+          "published_before_first_functional_snap": [
+            0,
+            0
+          ],
+          "staged_data_oe": [
+            0,
+            65536
+          ]
+        },
+        "pc_zero_to_first_park_upper_bound": 30,
+        "latest_pc_zero_relative_to_R": 16356,
+        "cpu_reset_to_cutpoint_steps": 12,
+        "conditional_prefix": "PASS",
+        "any_host_boot": "NOT_PROVED",
+        "levels": {
+          "L1": "PASS",
+          "L2": "PASS",
+          "L3": "PASS",
+          "L4": "UNKNOWN"
+        },
+        "reset_sat": {
+          "max_variables": 1108813,
+          "max_clauses": 2949535,
+          "cpu_user_seconds": 108.03,
+          "peak_rss_MB": 658.61
+        },
+        "default_host": {
+          "finite_pin_comparison": "PASS",
+          "live_seed_at_first_wait": "PASS",
+          "last_divider_reset": 33196,
+          "first_pc_zero_operand": 33204,
+          "first_park": 33234,
+          "first_functional_snap": {
+            "aclk": 49583,
+            "live_actual_seed": [
+              [
+                8,
+                0,
+                0
+              ]
+            ],
+            "mask": 65536,
+            "parked": true,
+            "pc": 28,
+            "published": [
+              0,
+              0
+            ],
+            "stage": [
+              0,
+              65536
+            ],
+            "sync1": 0,
+            "sync2": 0
+          },
+          "next_snap": {
+            "aclk": 65967,
+            "live_actual_seed": [
+              [
+                8,
+                1,
+                0
+              ]
+            ],
+            "mask": 65536,
+            "parked": true,
+            "pc": 28,
+            "published": [
+              0,
+              65536
+            ],
+            "stage": [
+              0,
+              65536
+            ],
+            "sync1": 255,
+            "sync2": 255
+          },
+          "observed_aclk": 557088,
+          "samples": 32,
+          "imem0_words_checked": 1024,
+          "hardware": "NOT_TESTED"
+        },
+        "original_rtl_first_aligned_pin_difference": {
+          "aclk": 33197,
+          "old_generated": "00000000/00010000",
+          "official": "00000000/00000000",
+          "divider_reset": 33196
+        }
+      }
+    },
+    "window_trip": {
+      "16384": {
+        "program_sha256": "9d72a30f8eef612f8b47bfc4af2b9a604ce09356fdfe460c9ae90417e5d7361f",
+        "load": "full-bank",
+        "initial_projection": {
+          "constant_after_prefix": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            65536,
+            65536
+          ],
+          "first_input": "arbitrary second synchronizer stage at the functional snap",
+          "live_slots": [
+            8,
+            16,
+            17,
+            18
+          ],
+          "other_gprs": "unconstrained at prefix entry",
+          "published_before_first_functional_snap": [
+            0,
+            0
+          ],
+          "staged_data_oe": [
+            0,
+            65536
+          ]
+        },
+        "pc_zero_to_first_park_upper_bound": 30,
+        "latest_pc_zero_relative_to_R": 16356,
+        "cpu_reset_to_cutpoint_steps": 12,
+        "conditional_prefix": "PASS",
+        "any_host_boot": "NOT_PROVED",
+        "levels": {
+          "L1": "PASS",
+          "L2": "PASS",
+          "L3": "PASS",
+          "L4": "UNKNOWN"
+        },
+        "reset_sat": {
+          "max_variables": 1109736,
+          "max_clauses": 2952720,
+          "cpu_user_seconds": 107.71,
+          "peak_rss_MB": 700.13
+        },
+        "default_host": {
+          "finite_pin_comparison": "PASS",
+          "live_seed_at_first_wait": "PASS",
+          "last_divider_reset": 33196,
+          "first_pc_zero_operand": 33204,
+          "first_park": 33234,
+          "first_functional_snap": {
+            "aclk": 49583,
+            "live_actual_seed": [
+              [
+                8,
+                0,
+                0
+              ]
+            ],
+            "mask": 65536,
+            "parked": true,
+            "pc": 28,
+            "published": [
+              0,
+              0
+            ],
+            "stage": [
+              0,
+              65536
+            ],
+            "sync1": 0,
+            "sync2": 0
+          },
+          "next_snap": {
+            "aclk": 65967,
+            "live_actual_seed": [
+              [
+                8,
+                1,
+                0
+              ]
+            ],
+            "mask": 65536,
+            "parked": true,
+            "pc": 28,
+            "published": [
+              0,
+              65536
+            ],
+            "stage": [
+              65536,
+              65536
+            ],
+            "sync1": 255,
+            "sync2": 255
+          },
+          "observed_aclk": 557088,
+          "samples": 32,
+          "imem0_words_checked": 1024,
+          "hardware": "NOT_TESTED"
+        },
+        "original_rtl_first_aligned_pin_difference": {
+          "aclk": 33197,
+          "old_generated": "00000000/00010000",
+          "official": "00000000/00000000",
+          "divider_reset": 33196
+        }
+      }
+    }
+  },
+  "host_variants": [
+    {
+      "case": "bias_tick",
+      "Q": 257,
+      "variant": 0,
+      "host": [
+        [
+          "reset_done",
+          252
+        ],
+        [
+          "load_done",
+          33020
+        ],
+        [
+          "qdiv_done",
+          33052
+        ],
+        [
+          "io_done",
+          33148
+        ],
+        [
+          "before_start_apb",
+          33148
+        ],
+        [
+          "start_done",
+          33180
+        ]
+      ],
+      "R": 33196,
+      "first_pc_zero": 33204,
+      "first_park": 33230,
+      "finite_pads": "PASS"
+    },
+    {
+      "case": "bias_tick",
+      "Q": 257,
+      "variant": 1,
+      "host": [
+        [
+          "reset_done",
+          252
+        ],
+        [
+          "load_done",
+          33020
+        ],
+        [
+          "qdiv_done",
+          33052
+        ],
+        [
+          "io_done",
+          33148
+        ],
+        [
+          "before_start_apb",
+          33167
+        ],
+        [
+          "start_done",
+          33196
+        ]
+      ],
+      "R": 33212,
+      "first_pc_zero": 33220,
+      "first_park": 33246,
+      "finite_pads": "PASS"
+    },
+    {
+      "case": "bias_tick",
+      "Q": 257,
+      "variant": 2,
+      "host": [
+        [
+          "reset_done",
+          252
+        ],
+        [
+          "load_done",
+          33020
+        ],
+        [
+          "qdiv_done",
+          33052
+        ],
+        [
+          "before_start_apb",
+          33052
+        ],
+        [
+          "start_done",
+          33084
+        ],
+        [
+          "io_done",
+          33180
+        ]
+      ],
+      "R": 33100,
+      "first_pc_zero": 33108,
+      "first_park": 33134,
+      "finite_pads": {
+        "first_aclk": 33128,
+        "generated": "00000000/00000000",
+        "official": "00050000/00000000"
+      }
+    },
+    {
+      "case": "bias_tick",
+      "Q": 257,
+      "variant": 3,
+      "host": [
+        [
+          "reset_done",
+          252
+        ],
+        [
+          "load_done",
+          33020
+        ],
+        [
+          "qdiv_done",
+          33052
+        ],
+        [
+          "io_done",
+          33148
+        ],
+        [
+          "before_start_apb",
+          33148
+        ],
+        [
+          "divider_restart_only_done",
+          33180
+        ],
+        [
+          "start_done",
+          33244
+        ]
+      ],
+      "R": 33196,
+      "first_pc_zero": 33268,
+      "first_park": 33294,
+      "finite_pads": "PASS"
+    },
+    {
+      "case": "bias_tick",
+      "Q": 512,
+      "variant": 0,
+      "host": [
+        [
+          "reset_done",
+          252
+        ],
+        [
+          "load_done",
+          33020
+        ],
+        [
+          "qdiv_done",
+          33052
+        ],
+        [
+          "io_done",
+          33148
+        ],
+        [
+          "before_start_apb",
+          33148
+        ],
+        [
+          "start_done",
+          33180
+        ]
+      ],
+      "R": 33196,
+      "first_pc_zero": 33204,
+      "first_park": 33230,
+      "finite_pads": "PASS"
+    },
+    {
+      "case": "bias_tick",
+      "Q": 512,
+      "variant": 1,
+      "host": [
+        [
+          "reset_done",
+          252
+        ],
+        [
+          "load_done",
+          33020
+        ],
+        [
+          "qdiv_done",
+          33052
+        ],
+        [
+          "io_done",
+          33148
+        ],
+        [
+          "before_start_apb",
+          33167
+        ],
+        [
+          "start_done",
+          33196
+        ]
+      ],
+      "R": 33212,
+      "first_pc_zero": 33220,
+      "first_park": 33246,
+      "finite_pads": "PASS"
+    },
+    {
+      "case": "bias_tick",
+      "Q": 512,
+      "variant": 2,
+      "host": [
+        [
+          "reset_done",
+          252
+        ],
+        [
+          "load_done",
+          33020
+        ],
+        [
+          "qdiv_done",
+          33052
+        ],
+        [
+          "before_start_apb",
+          33052
+        ],
+        [
+          "start_done",
+          33084
+        ],
+        [
+          "io_done",
+          33180
+        ]
+      ],
+      "R": 33100,
+      "first_pc_zero": 33108,
+      "first_park": 33134,
+      "finite_pads": {
+        "first_aclk": 33128,
+        "generated": "00000000/00000000",
+        "official": "00050000/00000000"
+      }
+    },
+    {
+      "case": "bias_tick",
+      "Q": 512,
+      "variant": 3,
+      "host": [
+        [
+          "reset_done",
+          252
+        ],
+        [
+          "load_done",
+          33020
+        ],
+        [
+          "qdiv_done",
+          33052
+        ],
+        [
+          "io_done",
+          33148
+        ],
+        [
+          "before_start_apb",
+          33148
+        ],
+        [
+          "divider_restart_only_done",
+          33180
+        ],
+        [
+          "start_done",
+          33244
+        ]
+      ],
+      "R": 33196,
+      "first_pc_zero": 33268,
+      "first_park": 33294,
+      "finite_pads": "PASS"
+    },
+    {
+      "case": "commission",
+      "Q": 257,
+      "variant": 0,
+      "host": [
+        [
+          "reset_done",
+          252
+        ],
+        [
+          "load_done",
+          33020
+        ],
+        [
+          "qdiv_done",
+          33052
+        ],
+        [
+          "io_done",
+          33148
+        ],
+        [
+          "before_start_apb",
+          33148
+        ],
+        [
+          "start_done",
+          33180
+        ]
+      ],
+      "R": 33196,
+      "first_pc_zero": 33204,
+      "first_park": 33234,
+      "finite_pads": "PASS"
+    },
+    {
+      "case": "commission",
+      "Q": 257,
+      "variant": 1,
+      "host": [
+        [
+          "reset_done",
+          252
+        ],
+        [
+          "load_done",
+          33020
+        ],
+        [
+          "qdiv_done",
+          33052
+        ],
+        [
+          "io_done",
+          33148
+        ],
+        [
+          "before_start_apb",
+          33167
+        ],
+        [
+          "start_done",
+          33196
+        ]
+      ],
+      "R": 33212,
+      "first_pc_zero": 33220,
+      "first_park": 33250,
+      "finite_pads": "PASS"
+    },
+    {
+      "case": "commission",
+      "Q": 257,
+      "variant": 2,
+      "host": [
+        [
+          "reset_done",
+          252
+        ],
+        [
+          "load_done",
+          33020
+        ],
+        [
+          "qdiv_done",
+          33052
+        ],
+        [
+          "before_start_apb",
+          33052
+        ],
+        [
+          "start_done",
+          33084
+        ],
+        [
+          "io_done",
+          33180
+        ]
+      ],
+      "R": 33100,
+      "first_pc_zero": 33108,
+      "first_park": 33138,
+      "finite_pads": {
+        "first_aclk": 33132,
+        "generated": "00000000/00000000",
+        "official": "00020000/00000000"
+      }
+    },
+    {
+      "case": "commission",
+      "Q": 257,
+      "variant": 3,
+      "host": [
+        [
+          "reset_done",
+          252
+        ],
+        [
+          "load_done",
+          33020
+        ],
+        [
+          "qdiv_done",
+          33052
+        ],
+        [
+          "io_done",
+          33148
+        ],
+        [
+          "before_start_apb",
+          33148
+        ],
+        [
+          "divider_restart_only_done",
+          33180
+        ],
+        [
+          "start_done",
+          33244
+        ]
+      ],
+      "R": 33196,
+      "first_pc_zero": 33268,
+      "first_park": 33298,
+      "finite_pads": "PASS"
+    },
+    {
+      "case": "commission",
+      "Q": 512,
+      "variant": 0,
+      "host": [
+        [
+          "reset_done",
+          252
+        ],
+        [
+          "load_done",
+          33020
+        ],
+        [
+          "qdiv_done",
+          33052
+        ],
+        [
+          "io_done",
+          33148
+        ],
+        [
+          "before_start_apb",
+          33148
+        ],
+        [
+          "start_done",
+          33180
+        ]
+      ],
+      "R": 33196,
+      "first_pc_zero": 33204,
+      "first_park": 33234,
+      "finite_pads": "PASS"
+    },
+    {
+      "case": "commission",
+      "Q": 512,
+      "variant": 1,
+      "host": [
+        [
+          "reset_done",
+          252
+        ],
+        [
+          "load_done",
+          33020
+        ],
+        [
+          "qdiv_done",
+          33052
+        ],
+        [
+          "io_done",
+          33148
+        ],
+        [
+          "before_start_apb",
+          33167
+        ],
+        [
+          "start_done",
+          33196
+        ]
+      ],
+      "R": 33212,
+      "first_pc_zero": 33220,
+      "first_park": 33250,
+      "finite_pads": "PASS"
+    },
+    {
+      "case": "commission",
+      "Q": 512,
+      "variant": 2,
+      "host": [
+        [
+          "reset_done",
+          252
+        ],
+        [
+          "load_done",
+          33020
+        ],
+        [
+          "qdiv_done",
+          33052
+        ],
+        [
+          "before_start_apb",
+          33052
+        ],
+        [
+          "start_done",
+          33084
+        ],
+        [
+          "io_done",
+          33180
+        ]
+      ],
+      "R": 33100,
+      "first_pc_zero": 33108,
+      "first_park": 33138,
+      "finite_pads": {
+        "first_aclk": 33132,
+        "generated": "00000000/00000000",
+        "official": "00020000/00000000"
+      }
+    },
+    {
+      "case": "commission",
+      "Q": 512,
+      "variant": 3,
+      "host": [
+        [
+          "reset_done",
+          252
+        ],
+        [
+          "load_done",
+          33020
+        ],
+        [
+          "qdiv_done",
+          33052
+        ],
+        [
+          "io_done",
+          33148
+        ],
+        [
+          "before_start_apb",
+          33148
+        ],
+        [
+          "divider_restart_only_done",
+          33180
+        ],
+        [
+          "start_done",
+          33244
+        ]
+      ],
+      "R": 33196,
+      "first_pc_zero": 33268,
+      "first_park": 33298,
+      "finite_pads": "PASS"
+    },
+    {
+      "case": "turn_port",
+      "Q": 257,
+      "variant": 0,
+      "host": [
+        [
+          "reset_done",
+          252
+        ],
+        [
+          "load_done",
+          33020
+        ],
+        [
+          "qdiv_done",
+          33052
+        ],
+        [
+          "io_done",
+          33148
+        ],
+        [
+          "before_start_apb",
+          33148
+        ],
+        [
+          "start_done",
+          33180
+        ]
+      ],
+      "R": 33196,
+      "first_pc_zero": 33204,
+      "first_park": 33222,
+      "finite_pads": "PASS"
+    },
+    {
+      "case": "turn_port",
+      "Q": 257,
+      "variant": 1,
+      "host": [
+        [
+          "reset_done",
+          252
+        ],
+        [
+          "load_done",
+          33020
+        ],
+        [
+          "qdiv_done",
+          33052
+        ],
+        [
+          "io_done",
+          33148
+        ],
+        [
+          "before_start_apb",
+          33167
+        ],
+        [
+          "start_done",
+          33196
+        ]
+      ],
+      "R": 33212,
+      "first_pc_zero": 33220,
+      "first_park": 33238,
+      "finite_pads": "PASS"
+    },
+    {
+      "case": "turn_port",
+      "Q": 257,
+      "variant": 2,
+      "host": [
+        [
+          "reset_done",
+          252
+        ],
+        [
+          "load_done",
+          33020
+        ],
+        [
+          "qdiv_done",
+          33052
+        ],
+        [
+          "before_start_apb",
+          33052
+        ],
+        [
+          "start_done",
+          33084
+        ],
+        [
+          "io_done",
+          33180
+        ]
+      ],
+      "R": 33100,
+      "first_pc_zero": 33108,
+      "first_park": 33126,
+      "finite_pads": "PASS"
+    },
+    {
+      "case": "turn_port",
+      "Q": 257,
+      "variant": 3,
+      "host": [
+        [
+          "reset_done",
+          252
+        ],
+        [
+          "load_done",
+          33020
+        ],
+        [
+          "qdiv_done",
+          33052
+        ],
+        [
+          "io_done",
+          33148
+        ],
+        [
+          "before_start_apb",
+          33148
+        ],
+        [
+          "divider_restart_only_done",
+          33180
+        ],
+        [
+          "start_done",
+          33244
+        ]
+      ],
+      "R": 33196,
+      "first_pc_zero": 33268,
+      "first_park": 33286,
+      "finite_pads": "PASS"
+    },
+    {
+      "case": "turn_port",
+      "Q": 512,
+      "variant": 0,
+      "host": [
+        [
+          "reset_done",
+          252
+        ],
+        [
+          "load_done",
+          33020
+        ],
+        [
+          "qdiv_done",
+          33052
+        ],
+        [
+          "io_done",
+          33148
+        ],
+        [
+          "before_start_apb",
+          33148
+        ],
+        [
+          "start_done",
+          33180
+        ]
+      ],
+      "R": 33196,
+      "first_pc_zero": 33204,
+      "first_park": 33222,
+      "finite_pads": "PASS"
+    },
+    {
+      "case": "turn_port",
+      "Q": 512,
+      "variant": 1,
+      "host": [
+        [
+          "reset_done",
+          252
+        ],
+        [
+          "load_done",
+          33020
+        ],
+        [
+          "qdiv_done",
+          33052
+        ],
+        [
+          "io_done",
+          33148
+        ],
+        [
+          "before_start_apb",
+          33167
+        ],
+        [
+          "start_done",
+          33196
+        ]
+      ],
+      "R": 33212,
+      "first_pc_zero": 33220,
+      "first_park": 33238,
+      "finite_pads": "PASS"
+    },
+    {
+      "case": "turn_port",
+      "Q": 512,
+      "variant": 2,
+      "host": [
+        [
+          "reset_done",
+          252
+        ],
+        [
+          "load_done",
+          33020
+        ],
+        [
+          "qdiv_done",
+          33052
+        ],
+        [
+          "before_start_apb",
+          33052
+        ],
+        [
+          "start_done",
+          33084
+        ],
+        [
+          "io_done",
+          33180
+        ]
+      ],
+      "R": 33100,
+      "first_pc_zero": 33108,
+      "first_park": 33126,
+      "finite_pads": "PASS"
+    },
+    {
+      "case": "turn_port",
+      "Q": 512,
+      "variant": 3,
+      "host": [
+        [
+          "reset_done",
+          252
+        ],
+        [
+          "load_done",
+          33020
+        ],
+        [
+          "qdiv_done",
+          33052
+        ],
+        [
+          "io_done",
+          33148
+        ],
+        [
+          "before_start_apb",
+          33148
+        ],
+        [
+          "divider_restart_only_done",
+          33180
+        ],
+        [
+          "start_done",
+          33244
+        ]
+      ],
+      "R": 33196,
+      "first_pc_zero": 33268,
+      "first_park": 33286,
+      "finite_pads": "PASS"
+    }
+  ]
+}

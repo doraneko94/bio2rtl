@@ -387,6 +387,7 @@ pub fn run(args: &[OsString]) -> Option<std::process::ExitCode> {
             })()
         }
         Some("report-hardware") => crate::deploy::report_hardware(args),
+        Some("spec") => crate::spec::run(args),
         Some("deploy") => crate::deploy::run(args),
         Some("analyze-retirement") => crate::word_updates::gpio::instruction_rules(args),
         Some("prepare-imem") => crate::host_image::run(args),

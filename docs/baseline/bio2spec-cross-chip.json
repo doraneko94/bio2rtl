@@ -1,0 +1,2274 @@
+{
+  "scope": "Initialized sample-throughput scenarios. One row counts one implementation variant on one input.",
+  "counts": {
+    "implementation_rows": 109,
+    "same_quantity_bom_rows": 96,
+    "numerical_sample_rate_rows": 45,
+    "source_absolute_rate_rows": 2,
+    "timed_dedicated_paths": 9,
+    "timed_mixed_paths": 6,
+    "unique_priced_part_lists": 12,
+    "absolute_source_programs": 1,
+    "reports": 9,
+    "board_measurements": 0,
+    "guaranteed_board_speeds": 0
+  },
+  "programs": {
+    "meter": {
+      "machine_sha256": "56f75294c1e8ff35f7748a379b87e3c1f025617e6a9f70c23a1a905239772384",
+      "clock": {
+        "bio_clock_hz": 1000000,
+        "equivalence": "timing-equivalent",
+        "gpio_sync_bypass_mask": 0,
+        "input_windows": {},
+        "output_max_delay_ps": null,
+        "quantum_divider_raw": 16777216,
+        "quantum_sampled": true,
+        "source": "associated bio2rtl project",
+        "tolerance_ps": 0
+      },
+      "models": [
+        {
+          "devices": {
+            "RP2040": 1
+          },
+          "implementation": "Exclusive CPU with SRAM service and SysTick",
+          "variant": null,
+          "samples_per_s": 1363636,
+          "selection": "Source sample throughput covered",
+          "price_scope": "ICs and passives",
+          "usd_micros_at_100": 4887900,
+          "source_margin": {
+            "denominator": 1000000,
+            "numerator": 349090816
+          }
+        },
+        {
+          "devices": {
+            "RP2350A": 1
+          },
+          "implementation": "Exclusive CPU with SRAM service and SysTick",
+          "variant": null,
+          "samples_per_s": 1153846,
+          "selection": "Source sample throughput covered",
+          "price_scope": "ICs and passives",
+          "usd_micros_at_100": 5461800,
+          "source_margin": {
+            "denominator": 1000000,
+            "numerator": 295384576
+          }
+        },
+        {
+          "devices": {
+            "RP2040": 1
+          },
+          "implementation": "CPU sampled transfer with PWM wrap polling",
+          "variant": null,
+          "samples_per_s": null,
+          "selection": "Service timing open",
+          "price_scope": "ICs and passives",
+          "usd_micros_at_100": 4887900
+        },
+        {
+          "devices": {
+            "RP2350A": 1
+          },
+          "implementation": "CPU sampled transfer with PWM wrap polling",
+          "variant": null,
+          "samples_per_s": null,
+          "selection": "Service timing open",
+          "price_scope": "ICs and passives",
+          "usd_micros_at_100": 5461800
+        },
+        {
+          "devices": {
+            "RP2040": 1
+          },
+          "implementation": "Sampled circuit partition",
+          "variant": "INTERP",
+          "samples_per_s": null,
+          "selection": "Service timing open",
+          "price_scope": "ICs and passives",
+          "usd_micros_at_100": 4887900
+        },
+        {
+          "devices": {
+            "RP2350A": 1
+          },
+          "implementation": "Sampled circuit partition",
+          "variant": "INTERP",
+          "samples_per_s": null,
+          "selection": "Service timing open",
+          "price_scope": "ICs and passives",
+          "usd_micros_at_100": 5461800
+        }
+      ],
+      "linked_images": [
+        {
+          "board": "pico",
+          "uf2_sha256": "4039a3d3c0f6bee8be0e56ed03e744e00e0d15e2ccb34015bb8d7926f4f8c7e6",
+          "elf_sha256": "e0436cdcb3660899bd2627fbe26460a600d11bc78ffa678592fa539568a36254",
+          "timing": {
+            "associated_source_clock_ceiling_hz": 349090816,
+            "bio_clock_hz_ceiling_per_clock_in_quantum": 1363636,
+            "conditions": "Zero-wait aligned SRAM, no competing masters, exceptions, debug halts or NMI, steady state. SIO load/store conservatively costed as two cycles. COUNTFLAG coalesces. Pin setup, synchronizers, board delays and source retirement are separate.",
+            "discrete_period_counts": [
+              88,
+              16777216
+            ],
+            "dispatch_cycles": 9,
+            "maximum_estimated_sampling_hz": 1363636,
+            "minimum_period_clocks": 88,
+            "poll_miss_cycles": 5,
+            "same_polarity_input_hz_upper": 681818,
+            "sample_rate_family": "clk_sys / integer period_counts",
+            "source": "https://datasheets.raspberrypi.com/rp2040/rp2040-datasheet.pdf#page=73",
+            "under_budget_at_configured_period": true,
+            "work_and_dispatch_ns_ceiling": 725,
+            "work_cycles_upper": 73
+          }
+        },
+        {
+          "board": "pico2",
+          "uf2_sha256": "c68c8674c5fc530bf0e68660b9f485b1e69bec59cb370ac1173bdf9a7a5e8150",
+          "elf_sha256": "f36039f5de97355635ddabde80ce5dfa8bee34fed8b8faea65029082d18bf58b",
+          "timing": {
+            "associated_source_clock_ceiling_hz": 295384576,
+            "bio_clock_hz_ceiling_per_clock_in_quantum": 1153846,
+            "conditions": "Conditional single-issue M33 scenario: ALU/IT 1 tick, multiply or 4-operand ALU 2, load/store 3, doubleword 5, multiple 1+2 per register, PC refill 2, taken branch/call/return 3. Predication receives no discount. Aligned zero-wait SRAM fetch, no contention, exceptions or debug. SIO and PPB transfers assumed to complete within the modeled load/store cost. Pad and synchronizer delays excluded.",
+            "discrete_period_counts": [
+              104,
+              16777216
+            ],
+            "dispatch_cycles": 11,
+            "maximum_estimated_sampling_hz": 1153846,
+            "minimum_period_clocks": 104,
+            "poll_miss_cycles": 7,
+            "same_polarity_input_hz_upper": 576923,
+            "sample_rate_family": "clk_sys / integer period_counts",
+            "source": "https://datasheets.raspberrypi.com/rp2350/rp2350-datasheet.pdf",
+            "under_budget_at_configured_period": true,
+            "work_and_dispatch_ns_ceiling": 859,
+            "work_cycles_upper": 85
+          }
+        }
+      ],
+      "linked_ports": []
+    },
+    "pwm": {
+      "machine_sha256": "6c1232547678e137c8ebfafb6dd5d5c0cecbdb6865af359a7aede288fb7852ab",
+      "clock": null,
+      "models": [
+        {
+          "devices": {
+            "RP2040": 1
+          },
+          "implementation": "Exclusive CPU with SRAM service and SysTick",
+          "variant": null,
+          "samples_per_s": 2000000,
+          "selection": "Quantified prototype",
+          "price_scope": "ICs and passives",
+          "usd_micros_at_100": 4887900
+        },
+        {
+          "devices": {
+            "RP2350A": 1
+          },
+          "implementation": "Exclusive CPU with SRAM service and SysTick",
+          "variant": null,
+          "samples_per_s": 1518987,
+          "selection": "Quantified prototype",
+          "price_scope": "ICs and passives",
+          "usd_micros_at_100": 5461800
+        },
+        {
+          "devices": {
+            "STM32G031K8": 1
+          },
+          "implementation": "Timer-paced CPU on a single GPIO port",
+          "variant": null,
+          "samples_per_s": 164948,
+          "selection": "Quantified prototype",
+          "price_scope": "ICs and passives",
+          "usd_micros_at_100": 1658900
+        },
+        {
+          "devices": {
+            "AVR32DA28": 1
+          },
+          "implementation": "Timer-paced CPU on a single GPIO port",
+          "variant": null,
+          "samples_per_s": 25806,
+          "selection": "Quantified prototype",
+          "price_scope": "ICs and passives",
+          "usd_micros_at_100": 1299400
+        },
+        {
+          "devices": {
+            "RP2040": 1
+          },
+          "implementation": "CPU sampled transfer with PWM wrap polling",
+          "variant": null,
+          "samples_per_s": null,
+          "selection": "Service timing open",
+          "price_scope": "ICs and passives",
+          "usd_micros_at_100": 4887900
+        },
+        {
+          "devices": {
+            "RP2350A": 1
+          },
+          "implementation": "CPU sampled transfer with PWM wrap polling",
+          "variant": null,
+          "samples_per_s": null,
+          "selection": "Service timing open",
+          "price_scope": "ICs and passives",
+          "usd_micros_at_100": 5461800
+        },
+        {
+          "devices": {
+            "RP2040": 1
+          },
+          "implementation": "Sampled circuit partition",
+          "variant": "PIO counter",
+          "samples_per_s": null,
+          "selection": "Service timing open",
+          "price_scope": "ICs and passives",
+          "usd_micros_at_100": 4887900
+        },
+        {
+          "devices": {
+            "RP2350A": 1
+          },
+          "implementation": "Sampled circuit partition",
+          "variant": "PIO counter",
+          "samples_per_s": null,
+          "selection": "Service timing open",
+          "price_scope": "ICs and passives",
+          "usd_micros_at_100": 5461800
+        },
+        {
+          "devices": {
+            "LTC6900": 1,
+            "MCP100T-300I/TT": 1,
+            "SN74LV157A": 11,
+            "SN74LV273A": 1,
+            "SN74LVC1G74": 1,
+            "SN74LVC574A": 1
+          },
+          "implementation": "Observable logic in shared-select packages",
+          "variant": null,
+          "samples_per_s": null,
+          "selection": "Hold closure requires a board change or measured delay",
+          "price_scope": "ICs and passives",
+          "usd_micros_at_100": 12324000,
+          "package_timing": {
+            "setup_period_ps_at_zero_skew": 135000,
+            "critical_path": "SN74LV273A#1.state10b3 -> mux778 -> mux844 -> mux845 -> mux847 -> mux848 -> mux850 -> mux851 -> SN74LV273A#1.D4",
+            "max_capture_minus_launch_skew_ps_for_hold": -500,
+            "limiting_hold_endpoint": "state16b8 -> SN74LVC574A#1.D0",
+            "input_setup_ps": 111500,
+            "input_hold_ps": 0,
+            "clock_to_published_pad_max_ps": 7000
+          }
+        }
+      ],
+      "linked_images": [
+        {
+          "board": "pico",
+          "uf2_sha256": "1fb4c4b3dfc8c1605247875dc3deb7673fff1f39b6e0ab3899f6b8dae4d2c063",
+          "elf_sha256": "d0aa72fc31c5a0e1da6e7fead0e1868070164377a4138eda7149554129058e69",
+          "timing": {
+            "associated_source_clock_ceiling_hz": null,
+            "bio_clock_hz_ceiling_per_clock_in_quantum": 2000000,
+            "conditions": "Zero-wait aligned SRAM, no competing masters, exceptions, debug halts or NMI, steady state. SIO load/store conservatively costed as two cycles. COUNTFLAG coalesces. Pin setup, synchronizers, board delays and source retirement are separate.",
+            "discrete_period_counts": [
+              60,
+              16777216
+            ],
+            "dispatch_cycles": 9,
+            "maximum_estimated_sampling_hz": 2000000,
+            "minimum_period_clocks": 60,
+            "poll_miss_cycles": 5,
+            "same_polarity_input_hz_upper": 1000000,
+            "sample_rate_family": "clk_sys / integer period_counts",
+            "source": "https://datasheets.raspberrypi.com/rp2040/rp2040-datasheet.pdf#page=73",
+            "under_budget_at_configured_period": true,
+            "work_and_dispatch_ns_ceiling": 492,
+            "work_cycles_upper": 45
+          }
+        },
+        {
+          "board": "pico2",
+          "uf2_sha256": "2cf1aa9e31343741a0bcc6c0dea8a0fd387192ee6f7c2a7346386874d26e3785",
+          "elf_sha256": "eb72796c26f58297cac7982a9a0ca1804a821d0cf9fa62040e441f53aa81976c",
+          "timing": {
+            "associated_source_clock_ceiling_hz": null,
+            "bio_clock_hz_ceiling_per_clock_in_quantum": 1518987,
+            "conditions": "Conditional single-issue M33 scenario: ALU/IT 1 tick, multiply or 4-operand ALU 2, load/store 3, doubleword 5, multiple 1+2 per register, PC refill 2, taken branch/call/return 3. Predication receives no discount. Aligned zero-wait SRAM fetch, no contention, exceptions or debug. SIO and PPB transfers assumed to complete within the modeled load/store cost. Pad and synchronizer delays excluded.",
+            "discrete_period_counts": [
+              79,
+              16777216
+            ],
+            "dispatch_cycles": 11,
+            "maximum_estimated_sampling_hz": 1518987,
+            "minimum_period_clocks": 79,
+            "poll_miss_cycles": 7,
+            "same_polarity_input_hz_upper": 759493,
+            "sample_rate_family": "clk_sys / integer period_counts",
+            "source": "https://datasheets.raspberrypi.com/rp2350/rp2350-datasheet.pdf",
+            "under_budget_at_configured_period": true,
+            "work_and_dispatch_ns_ceiling": 650,
+            "work_cycles_upper": 60
+          }
+        }
+      ],
+      "linked_ports": [
+        {
+          "device": {
+            "AVR32DA28": 1
+          },
+          "evidence": {
+            "conditional": {
+              "conditions": "AVRxt, 4 MHz reset clock, IRQ disabled. Single-cycle ALU/virtual port, direct and displaced data accesses budgeted at three cycles, push/pop at two, call/return at four. No NVM stalls or other bus activity.",
+              "discrete_period_counts": [
+                155,
+                65536
+              ],
+              "dispatch_cycles": 11,
+              "event_loss": "Timer flag coalesces. Pad delay and asynchronous input aperture remain open.",
+              "guaranteed_sample_hz": null,
+              "maximum_estimated_sampling_hz": 25806,
+              "measured_sample_hz": null,
+              "minimum_period_clocks": 155,
+              "model_class": "CONDITIONAL_ESTIMATE",
+              "poll_miss_cycles": 6,
+              "source": "https://ww1.microchip.com/downloads/en/DeviceDoc/AVR-InstructionSet-Manual-DS40002198.pdf",
+              "static_worker_instructions": 72,
+              "under_budget_at_configured_period": true,
+              "work_and_dispatch_ns_ceiling": 38500,
+              "work_cycles_lower": 135,
+              "work_cycles_upper": 137
+            },
+            "elf": "port-AVR32DA28/service.elf",
+            "elf_sha256": "71bbc02c63837def4e8e0c47e830fac31bc01cd5060794b5de1f7f59015bfc22"
+          }
+        },
+        {
+          "device": {
+            "STM32G031K8": 1
+          },
+          "evidence": {
+            "conditional": {
+              "conditions": "HSI16, AHB/APB DIV1, voltage range 1, flash 0 WS, IRQ disabled. M0+ core issue model with two extra cycles per single load/store including APB access, no DMA or flash stalls.",
+              "discrete_period_counts": [
+                97,
+                65536
+              ],
+              "dispatch_cycles": 13,
+              "event_loss": "Timer flag coalesces. Pad delay and asynchronous input aperture remain open.",
+              "guaranteed_sample_hz": null,
+              "maximum_estimated_sampling_hz": 164948,
+              "measured_sample_hz": null,
+              "minimum_period_clocks": 97,
+              "model_class": "CONDITIONAL_ESTIMATE",
+              "poll_miss_cycles": 7,
+              "source": "https://www.st.com/resource/en/reference_manual/rm0444-stm32g0x1-advanced-armbased-32bit-mcus-stmicroelectronics.pdf",
+              "static_worker_instructions": 34,
+              "under_budget_at_configured_period": true,
+              "work_and_dispatch_ns_ceiling": 6000,
+              "work_cycles_lower": 76,
+              "work_cycles_upper": 76
+            },
+            "elf": "port-STM32G031K8/service.elf",
+            "elf_sha256": "d3230fcbc1844b483465d4b434362a83830f4cc2d5866d0d662d6e07b268898b"
+          }
+        }
+      ]
+    },
+    "hold6": {
+      "machine_sha256": "8784d77dcf83d697ac0437e5d6ab903c4ddc7717d1fb27698653c758c5d9befc",
+      "clock": null,
+      "models": [
+        {
+          "devices": {
+            "RP2040": 1
+          },
+          "implementation": "PWM strobe and parallel capture register",
+          "variant": null,
+          "samples_per_s": 3750000,
+          "selection": "Quantified prototype",
+          "price_scope": "ICs and passives",
+          "usd_micros_at_100": 4887900
+        },
+        {
+          "devices": {
+            "RP2350A": 1
+          },
+          "implementation": "PWM strobe and parallel capture register",
+          "variant": null,
+          "samples_per_s": 3750000,
+          "selection": "Quantified prototype",
+          "price_scope": "ICs and passives",
+          "usd_micros_at_100": 5461800
+        },
+        {
+          "devices": {
+            "RP2040": 1
+          },
+          "implementation": "Exclusive CPU with SRAM service and SysTick",
+          "variant": null,
+          "samples_per_s": 1558441,
+          "selection": "Quantified prototype",
+          "price_scope": "ICs and passives",
+          "usd_micros_at_100": 4887900
+        },
+        {
+          "devices": {
+            "RP2350A": 1
+          },
+          "implementation": "Exclusive CPU with SRAM service and SysTick",
+          "variant": null,
+          "samples_per_s": 1276595,
+          "selection": "Quantified prototype",
+          "price_scope": "ICs and passives",
+          "usd_micros_at_100": 5461800
+        },
+        {
+          "devices": {
+            "RP2040": 1
+          },
+          "implementation": "CPU sampled transfer with PWM wrap polling",
+          "variant": null,
+          "samples_per_s": null,
+          "selection": "Service timing open",
+          "price_scope": "ICs and passives",
+          "usd_micros_at_100": 4887900
+        },
+        {
+          "devices": {
+            "RP2350A": 1
+          },
+          "implementation": "CPU sampled transfer with PWM wrap polling",
+          "variant": null,
+          "samples_per_s": null,
+          "selection": "Service timing open",
+          "price_scope": "ICs and passives",
+          "usd_micros_at_100": 5461800
+        },
+        {
+          "devices": {
+            "RP2040": 1
+          },
+          "implementation": "Sampled circuit partition",
+          "variant": "INTERP",
+          "samples_per_s": null,
+          "selection": "Service timing open",
+          "price_scope": "ICs and passives",
+          "usd_micros_at_100": 4887900
+        },
+        {
+          "devices": {
+            "RP2040": 1
+          },
+          "implementation": "Sampled circuit partition",
+          "variant": "PIO",
+          "samples_per_s": null,
+          "selection": "Service timing open",
+          "price_scope": "ICs and passives",
+          "usd_micros_at_100": 4887900
+        },
+        {
+          "devices": {
+            "RP2040": 1
+          },
+          "implementation": "Sampled circuit partition",
+          "variant": "INTERP + PIO",
+          "samples_per_s": null,
+          "selection": "Service timing open",
+          "price_scope": "ICs and passives",
+          "usd_micros_at_100": 4887900
+        },
+        {
+          "devices": {
+            "RP2040": 1
+          },
+          "implementation": "Sampled circuit partition",
+          "variant": "packed PIO",
+          "samples_per_s": null,
+          "selection": "Service timing open",
+          "price_scope": "ICs and passives",
+          "usd_micros_at_100": 4887900
+        },
+        {
+          "devices": {
+            "RP2350A": 1
+          },
+          "implementation": "Sampled circuit partition",
+          "variant": "INTERP",
+          "samples_per_s": null,
+          "selection": "Service timing open",
+          "price_scope": "ICs and passives",
+          "usd_micros_at_100": 5461800
+        },
+        {
+          "devices": {
+            "RP2350A": 1
+          },
+          "implementation": "Sampled circuit partition",
+          "variant": "PIO",
+          "samples_per_s": null,
+          "selection": "Service timing open",
+          "price_scope": "ICs and passives",
+          "usd_micros_at_100": 5461800
+        },
+        {
+          "devices": {
+            "RP2350A": 1
+          },
+          "implementation": "Sampled circuit partition",
+          "variant": "INTERP + PIO",
+          "samples_per_s": null,
+          "selection": "Service timing open",
+          "price_scope": "ICs and passives",
+          "usd_micros_at_100": 5461800
+        },
+        {
+          "devices": {
+            "RP2350A": 1
+          },
+          "implementation": "Sampled circuit partition",
+          "variant": "packed PIO",
+          "samples_per_s": null,
+          "selection": "Service timing open",
+          "price_scope": "ICs and passives",
+          "usd_micros_at_100": 5461800
+        },
+        {
+          "devices": {
+            "LTC6900": 1,
+            "MCP100T-300I/TT": 1,
+            "SN74LV157A": 3,
+            "SN74LV273A": 1,
+            "SN74LVC1G74": 1,
+            "SN74LVC574A": 1
+          },
+          "implementation": "Discrete sampled capture with registered publication",
+          "variant": null,
+          "samples_per_s": null,
+          "selection": "Hold closure requires a board change or measured delay",
+          "price_scope": "ICs and passives",
+          "usd_micros_at_100": 7760000,
+          "package_timing": {
+            "setup_period_ps_at_zero_skew": 60000,
+            "critical_path": "SN74LV273A#1.history -> capture -> next0 -> SN74LV273A#1.D0",
+            "max_capture_minus_launch_skew_ps_for_hold": -500,
+            "limiting_hold_endpoint": "hold0 -> SN74LVC574A#1.D0",
+            "input_setup_ps": 44500,
+            "input_hold_ps": 1000,
+            "clock_to_published_pad_max_ps": 7000
+          }
+        },
+        {
+          "devices": {
+            "LTC6900": 1,
+            "MCP100T-300I/TT": 1,
+            "SN74LV157A": 5,
+            "SN74LV273A": 2,
+            "SN74LVC1G74": 1,
+            "SN74LVC574A": 1
+          },
+          "implementation": "Observable logic in shared-select packages",
+          "variant": null,
+          "samples_per_s": null,
+          "selection": "Hold closure requires a board change or measured delay",
+          "price_scope": "ICs and passives",
+          "usd_micros_at_100": 9370100,
+          "package_timing": {
+            "setup_period_ps_at_zero_skew": 60000,
+            "critical_path": "SN74LV273A#1.state12b0 -> mux676 -> mux686 -> SN74LV273A#1.D0",
+            "max_capture_minus_launch_skew_ps_for_hold": -500,
+            "limiting_hold_endpoint": "state16b16 -> SN74LVC574A#1.D0",
+            "input_setup_ps": 55500,
+            "input_hold_ps": 1000,
+            "clock_to_published_pad_max_ps": 7000
+          }
+        }
+      ],
+      "linked_images": [
+        {
+          "board": "pico",
+          "uf2_sha256": "dd81c50eecbce15d18479277b4804f8908d5ef08cc28cab6b266f9d39c8ffce8",
+          "elf_sha256": "fd127c41364c00a6549334f5d0f02fe4390358e5b2495e2e7a7f5d7c406d5710",
+          "timing": {
+            "associated_source_clock_ceiling_hz": null,
+            "bio_clock_hz_ceiling_per_clock_in_quantum": 1558441,
+            "conditions": "Zero-wait aligned SRAM, no competing masters, exceptions, debug halts or NMI, steady state. SIO load/store conservatively costed as two cycles. COUNTFLAG coalesces. Pin setup, synchronizers, board delays and source retirement are separate.",
+            "discrete_period_counts": [
+              77,
+              16777216
+            ],
+            "dispatch_cycles": 9,
+            "maximum_estimated_sampling_hz": 1558441,
+            "minimum_period_clocks": 77,
+            "poll_miss_cycles": 5,
+            "same_polarity_input_hz_upper": 779220,
+            "sample_rate_family": "clk_sys / integer period_counts",
+            "source": "https://datasheets.raspberrypi.com/rp2040/rp2040-datasheet.pdf#page=73",
+            "under_budget_at_configured_period": true,
+            "work_and_dispatch_ns_ceiling": 634,
+            "work_cycles_upper": 62
+          }
+        },
+        {
+          "board": "pico2",
+          "uf2_sha256": "3a96871150a8629dd617128daf7fbf92b0598b2573f6b5bb80232d66e1763d0e",
+          "elf_sha256": "25cf7d5b3023f715991ec30c9c0e1939666d82b25b899a83aa43b58b26ff38c0",
+          "timing": {
+            "associated_source_clock_ceiling_hz": null,
+            "bio_clock_hz_ceiling_per_clock_in_quantum": 1276595,
+            "conditions": "Conditional single-issue M33 scenario: ALU/IT 1 tick, multiply or 4-operand ALU 2, load/store 3, doubleword 5, multiple 1+2 per register, PC refill 2, taken branch/call/return 3. Predication receives no discount. Aligned zero-wait SRAM fetch, no contention, exceptions or debug. SIO and PPB transfers assumed to complete within the modeled load/store cost. Pad and synchronizer delays excluded.",
+            "discrete_period_counts": [
+              94,
+              16777216
+            ],
+            "dispatch_cycles": 11,
+            "maximum_estimated_sampling_hz": 1276595,
+            "minimum_period_clocks": 94,
+            "poll_miss_cycles": 7,
+            "same_polarity_input_hz_upper": 638297,
+            "sample_rate_family": "clk_sys / integer period_counts",
+            "source": "https://datasheets.raspberrypi.com/rp2350/rp2350-datasheet.pdf",
+            "under_budget_at_configured_period": true,
+            "work_and_dispatch_ns_ceiling": 775,
+            "work_cycles_upper": 75
+          }
+        }
+      ],
+      "linked_ports": []
+    },
+    "parallel": {
+      "machine_sha256": "fdac179fbb58a9a3530439fa219858b0b04fe749c2c2956ea4807e1e8296b56b",
+      "clock": null,
+      "models": [
+        {
+          "devices": {
+            "RP2040": 1
+          },
+          "implementation": "PWM sample strobe and full-speed PIO",
+          "variant": null,
+          "samples_per_s": 3750000,
+          "selection": "Quantified prototype",
+          "price_scope": "ICs and passives",
+          "usd_micros_at_100": 4887900
+        },
+        {
+          "devices": {
+            "RP2040": 1
+          },
+          "implementation": "Synchronous PWM output and PWM-strobed PIO",
+          "variant": null,
+          "samples_per_s": 3750000,
+          "selection": "Quantified prototype",
+          "price_scope": "ICs and passives",
+          "usd_micros_at_100": 4887900
+        },
+        {
+          "devices": {
+            "RP2350A": 1
+          },
+          "implementation": "PWM sample strobe and full-speed PIO",
+          "variant": null,
+          "samples_per_s": 3750000,
+          "selection": "Quantified prototype",
+          "price_scope": "ICs and passives",
+          "usd_micros_at_100": 5461800
+        },
+        {
+          "devices": {
+            "RP2350A": 1
+          },
+          "implementation": "Synchronous PWM output and PWM-strobed PIO",
+          "variant": null,
+          "samples_per_s": 3750000,
+          "selection": "Quantified prototype",
+          "price_scope": "ICs and passives",
+          "usd_micros_at_100": 5461800
+        },
+        {
+          "devices": {
+            "RP2040": 1
+          },
+          "implementation": "Exclusive CPU with SRAM service and SysTick",
+          "variant": null,
+          "samples_per_s": 1034482,
+          "selection": "Quantified prototype",
+          "price_scope": "ICs and passives",
+          "usd_micros_at_100": 4887900
+        },
+        {
+          "devices": {
+            "RP2350A": 1
+          },
+          "implementation": "Exclusive CPU with SRAM service and SysTick",
+          "variant": null,
+          "samples_per_s": 983606,
+          "selection": "Quantified prototype",
+          "price_scope": "ICs and passives",
+          "usd_micros_at_100": 5461800
+        },
+        {
+          "devices": {
+            "RP2040": 1,
+            "SN74LVC1G74": 2
+          },
+          "implementation": "PWM strobe, PIO and external logic",
+          "variant": null,
+          "samples_per_s": 3750000,
+          "selection": "Quantified prototype",
+          "price_scope": "Listed parts excluding reset source",
+          "usd_micros_at_100": 5587900,
+          "package_timing": {
+            "setup_period_ps_at_zero_skew": 9500,
+            "critical_path": "SN74LVC1G74#1.SN74LVC1G74#1.Q -> SN74LVC1G74#1",
+            "max_capture_minus_launch_skew_ps_for_hold": 1000,
+            "limiting_hold_endpoint": "SN74LVC1G74#1.Q -> SN74LVC1G74#1",
+            "input_setup_ps": 0,
+            "input_hold_ps": 0,
+            "clock_to_published_pad_max_ps": 8200
+          }
+        },
+        {
+          "devices": {
+            "RP2350A": 1,
+            "SN74LVC1G74": 2
+          },
+          "implementation": "PWM strobe, PIO and external logic",
+          "variant": null,
+          "samples_per_s": 3750000,
+          "selection": "Quantified prototype",
+          "price_scope": "Listed parts excluding reset source",
+          "usd_micros_at_100": 6161800,
+          "package_timing": {
+            "setup_period_ps_at_zero_skew": 9500,
+            "critical_path": "SN74LVC1G74#1.SN74LVC1G74#1.Q -> SN74LVC1G74#1",
+            "max_capture_minus_launch_skew_ps_for_hold": 1000,
+            "limiting_hold_endpoint": "SN74LVC1G74#1.Q -> SN74LVC1G74#1",
+            "input_setup_ps": 0,
+            "input_hold_ps": 0,
+            "clock_to_published_pad_max_ps": 8200
+          }
+        },
+        {
+          "devices": {
+            "LTC6900": 1,
+            "SN74LV273A": 2,
+            "SN74LV393A": 1,
+            "SN74LVC1G74": 1
+          },
+          "implementation": "shared-clock register packages",
+          "variant": null,
+          "samples_per_s": 10000000,
+          "selection": "Quantified prototype",
+          "price_scope": "Listed parts excluding reset source",
+          "usd_micros_at_100": 6106400,
+          "package_timing": {
+            "setup_period_ps_at_zero_skew": 52500,
+            "critical_path": "SN74LV273A#1.SN74LVC1G74#3.Q -> SN74LV393A#1.channel1.Q[0] -> SN74LVC1G74#4",
+            "max_capture_minus_launch_skew_ps_for_hold": 1000,
+            "limiting_hold_endpoint": "SN74LVC1G74#1.Q -> SN74LVC1G74#1",
+            "input_setup_ps": 6500,
+            "input_hold_ps": 1000,
+            "clock_to_published_pad_max_ps": 19500
+          }
+        },
+        {
+          "devices": {
+            "RP2040": 1,
+            "SN74LV393A": 1,
+            "SN74LVC1G74": 5
+          },
+          "implementation": "PWM strobe, PIO and external logic",
+          "variant": null,
+          "samples_per_s": 3750000,
+          "selection": "Quantified prototype",
+          "price_scope": "Listed parts excluding reset source",
+          "usd_micros_at_100": 7065300,
+          "package_timing": {
+            "setup_period_ps_at_zero_skew": 36000,
+            "critical_path": "SN74LVC1G74#1.SN74LVC1G74#1.Q -> SN74LV393A#1.channel1.Q[0] -> SN74LVC1G74#2",
+            "max_capture_minus_launch_skew_ps_for_hold": 2000,
+            "limiting_hold_endpoint": "SN74LV393A#1.channel1.Q[0] -> SN74LVC1G74#2",
+            "input_setup_ps": 1300,
+            "input_hold_ps": 1200,
+            "clock_to_published_pad_max_ps": 8200
+          }
+        },
+        {
+          "devices": {
+            "RP2040": 1,
+            "SN74LV393A": 1,
+            "SN74LVC1G74": 5
+          },
+          "implementation": "PWM strobe, PIO and external logic",
+          "variant": null,
+          "samples_per_s": 3750000,
+          "selection": "Quantified prototype",
+          "price_scope": "Listed parts excluding reset source",
+          "usd_micros_at_100": 7065300,
+          "package_timing": {
+            "setup_period_ps_at_zero_skew": 36000,
+            "critical_path": "SN74LVC1G74#1.SN74LVC1G74#1.Q -> SN74LV393A#1.channel1.Q[0] -> SN74LVC1G74#2",
+            "max_capture_minus_launch_skew_ps_for_hold": 2000,
+            "limiting_hold_endpoint": "SN74LV393A#1.channel1.Q[0] -> SN74LVC1G74#2",
+            "input_setup_ps": 1300,
+            "input_hold_ps": 1200,
+            "clock_to_published_pad_max_ps": 8200
+          }
+        },
+        {
+          "devices": {
+            "RP2350A": 1,
+            "SN74LV393A": 1,
+            "SN74LVC1G74": 5
+          },
+          "implementation": "PWM strobe, PIO and external logic",
+          "variant": null,
+          "samples_per_s": 3750000,
+          "selection": "Quantified prototype",
+          "price_scope": "Listed parts excluding reset source",
+          "usd_micros_at_100": 7639200,
+          "package_timing": {
+            "setup_period_ps_at_zero_skew": 36000,
+            "critical_path": "SN74LVC1G74#1.SN74LVC1G74#1.Q -> SN74LV393A#1.channel1.Q[0] -> SN74LVC1G74#2",
+            "max_capture_minus_launch_skew_ps_for_hold": 2000,
+            "limiting_hold_endpoint": "SN74LV393A#1.channel1.Q[0] -> SN74LVC1G74#2",
+            "input_setup_ps": 1300,
+            "input_hold_ps": 1200,
+            "clock_to_published_pad_max_ps": 8200
+          }
+        },
+        {
+          "devices": {
+            "RP2350A": 1,
+            "SN74LV393A": 1,
+            "SN74LVC1G74": 5
+          },
+          "implementation": "PWM strobe, PIO and external logic",
+          "variant": null,
+          "samples_per_s": 3750000,
+          "selection": "Quantified prototype",
+          "price_scope": "Listed parts excluding reset source",
+          "usd_micros_at_100": 7639200,
+          "package_timing": {
+            "setup_period_ps_at_zero_skew": 36000,
+            "critical_path": "SN74LVC1G74#1.SN74LVC1G74#1.Q -> SN74LV393A#1.channel1.Q[0] -> SN74LVC1G74#2",
+            "max_capture_minus_launch_skew_ps_for_hold": 2000,
+            "limiting_hold_endpoint": "SN74LV393A#1.channel1.Q[0] -> SN74LVC1G74#2",
+            "input_setup_ps": 1300,
+            "input_hold_ps": 1200,
+            "clock_to_published_pad_max_ps": 8200
+          }
+        },
+        {
+          "devices": {
+            "RP2040": 1
+          },
+          "implementation": "CPU sampled transfer with PWM wrap polling",
+          "variant": null,
+          "samples_per_s": null,
+          "selection": "Service timing open",
+          "price_scope": "ICs and passives",
+          "usd_micros_at_100": 4887900
+        },
+        {
+          "devices": {
+            "RP2350A": 1
+          },
+          "implementation": "CPU sampled transfer with PWM wrap polling",
+          "variant": null,
+          "samples_per_s": null,
+          "selection": "Service timing open",
+          "price_scope": "ICs and passives",
+          "usd_micros_at_100": 5461800
+        },
+        {
+          "devices": {
+            "RP2040": 1
+          },
+          "implementation": "Sampled circuit partition",
+          "variant": "INTERP",
+          "samples_per_s": null,
+          "selection": "Service timing open",
+          "price_scope": "ICs and passives",
+          "usd_micros_at_100": 4887900
+        },
+        {
+          "devices": {
+            "RP2350A": 1
+          },
+          "implementation": "Sampled circuit partition",
+          "variant": "INTERP",
+          "samples_per_s": null,
+          "selection": "Service timing open",
+          "price_scope": "ICs and passives",
+          "usd_micros_at_100": 5461800
+        },
+        {
+          "devices": {
+            "LTC6900": 1,
+            "SN74LV161A": 1,
+            "SN74LV273A": 2,
+            "SN74LV393A": 1,
+            "SN74LVC1G74": 2
+          },
+          "implementation": "shared-clock register packages",
+          "variant": null,
+          "samples_per_s": null,
+          "selection": "Service timing open",
+          "price_scope": null,
+          "usd_micros_at_100": null,
+          "package_timing": {
+            "reason": "uncharacterized counter clock path"
+          }
+        },
+        {
+          "devices": {
+            "RP2040": 1,
+            "SN74LV161A": 1,
+            "SN74LVC1G74": 5
+          },
+          "implementation": "PWM strobe, PIO and external logic",
+          "variant": null,
+          "samples_per_s": null,
+          "selection": "Service timing open",
+          "price_scope": null,
+          "usd_micros_at_100": null,
+          "package_timing": {
+            "reason": "uncharacterized counter clock path"
+          }
+        },
+        {
+          "devices": {
+            "RP2040": 1,
+            "SN74LV161A": 1,
+            "SN74LVC1G74": 5
+          },
+          "implementation": "PWM strobe, PIO and external logic",
+          "variant": null,
+          "samples_per_s": null,
+          "selection": "Service timing open",
+          "price_scope": null,
+          "usd_micros_at_100": null,
+          "package_timing": {
+            "reason": "uncharacterized counter clock path"
+          }
+        },
+        {
+          "devices": {
+            "RP2350A": 1,
+            "SN74LV161A": 1,
+            "SN74LVC1G74": 5
+          },
+          "implementation": "PWM strobe, PIO and external logic",
+          "variant": null,
+          "samples_per_s": null,
+          "selection": "Service timing open",
+          "price_scope": null,
+          "usd_micros_at_100": null,
+          "package_timing": {
+            "reason": "uncharacterized counter clock path"
+          }
+        },
+        {
+          "devices": {
+            "RP2350A": 1,
+            "SN74LV161A": 1,
+            "SN74LVC1G74": 5
+          },
+          "implementation": "PWM strobe, PIO and external logic",
+          "variant": null,
+          "samples_per_s": null,
+          "selection": "Service timing open",
+          "price_scope": null,
+          "usd_micros_at_100": null,
+          "package_timing": {
+            "reason": "uncharacterized counter clock path"
+          }
+        },
+        {
+          "devices": {
+            "LTC6900": 1,
+            "SN74LV161A": 2,
+            "SN74LV273A": 1,
+            "SN74LVC1G74": 4
+          },
+          "implementation": "shared-clock register packages",
+          "variant": null,
+          "samples_per_s": null,
+          "selection": "Service timing open",
+          "price_scope": null,
+          "usd_micros_at_100": null,
+          "package_timing": {
+            "reason": "uncharacterized counter clock path"
+          }
+        },
+        {
+          "devices": {
+            "LTC6900": 1,
+            "MCP100T-300I/TT": 1,
+            "SN74LV157A": 14,
+            "SN74LV273A": 3,
+            "SN74LVC1G74": 1,
+            "SN74LVC574A": 2
+          },
+          "implementation": "Observable logic in shared-select packages",
+          "variant": null,
+          "samples_per_s": null,
+          "selection": "Hold closure requires a board change or measured delay",
+          "price_scope": "ICs and passives",
+          "usd_micros_at_100": 15472100,
+          "package_timing": {
+            "setup_period_ps_at_zero_skew": 120000,
+            "critical_path": "SN74LV273A#1.state4b3 -> mux727 -> mux748 -> mux749 -> mux750 -> mux751 -> mux752 -> SN74LV273A#1.D5",
+            "max_capture_minus_launch_skew_ps_for_hold": -500,
+            "limiting_hold_endpoint": "state16b8 -> SN74LVC574A#1.D0",
+            "input_setup_ps": 70500,
+            "input_hold_ps": 1000,
+            "clock_to_published_pad_max_ps": 7000
+          }
+        }
+      ],
+      "linked_images": [
+        {
+          "board": "pico",
+          "uf2_sha256": "d445ba324773f35079e56dd63c74eea967598a19be66d6e592b1d85b2bbe911e",
+          "elf_sha256": "7cf36fe86243861549cb8467677e72b7eeebb3c704a4863038a53bcc0ce462bc",
+          "timing": {
+            "associated_source_clock_ceiling_hz": null,
+            "bio_clock_hz_ceiling_per_clock_in_quantum": 1034482,
+            "conditions": "Zero-wait aligned SRAM, no competing masters, exceptions, debug halts or NMI, steady state. SIO load/store conservatively costed as two cycles. COUNTFLAG coalesces. Pin setup, synchronizers, board delays and source retirement are separate.",
+            "discrete_period_counts": [
+              116,
+              16777216
+            ],
+            "dispatch_cycles": 9,
+            "maximum_estimated_sampling_hz": 1034482,
+            "minimum_period_clocks": 116,
+            "poll_miss_cycles": 5,
+            "same_polarity_input_hz_upper": 517241,
+            "sample_rate_family": "clk_sys / integer period_counts",
+            "source": "https://datasheets.raspberrypi.com/rp2040/rp2040-datasheet.pdf#page=73",
+            "under_budget_at_configured_period": true,
+            "work_and_dispatch_ns_ceiling": 959,
+            "work_cycles_upper": 101
+          }
+        },
+        {
+          "board": "pico2",
+          "uf2_sha256": "3ec8b06c447f2e67a1542c59690a9c736017318b15cb3547b4c9297a4bff3a31",
+          "elf_sha256": "c6d30b7ff72bdb76a5fb97672715b3cd24323f994aabcf637cb877153f0947d4",
+          "timing": {
+            "associated_source_clock_ceiling_hz": null,
+            "bio_clock_hz_ceiling_per_clock_in_quantum": 983606,
+            "conditions": "Conditional single-issue M33 scenario: ALU/IT 1 tick, multiply or 4-operand ALU 2, load/store 3, doubleword 5, multiple 1+2 per register, PC refill 2, taken branch/call/return 3. Predication receives no discount. Aligned zero-wait SRAM fetch, no contention, exceptions or debug. SIO and PPB transfers assumed to complete within the modeled load/store cost. Pad and synchronizer delays excluded.",
+            "discrete_period_counts": [
+              122,
+              16777216
+            ],
+            "dispatch_cycles": 11,
+            "maximum_estimated_sampling_hz": 983606,
+            "minimum_period_clocks": 122,
+            "poll_miss_cycles": 7,
+            "same_polarity_input_hz_upper": 491803,
+            "sample_rate_family": "clk_sys / integer period_counts",
+            "source": "https://datasheets.raspberrypi.com/rp2350/rp2350-datasheet.pdf",
+            "under_budget_at_configured_period": true,
+            "work_and_dispatch_ns_ceiling": 1009,
+            "work_cycles_upper": 103
+          }
+        }
+      ],
+      "linked_ports": []
+    },
+    "serial": {
+      "machine_sha256": "9fd4daea9344365c0d96465c1548d2b23b16c873685391cbe61910a4f8975194",
+      "clock": null,
+      "models": [
+        {
+          "devices": {
+            "RP2040": 1
+          },
+          "implementation": "Exclusive CPU with SRAM service and SysTick",
+          "variant": null,
+          "samples_per_s": 916030,
+          "selection": "Quantified prototype",
+          "price_scope": "ICs and passives",
+          "usd_micros_at_100": 4887900
+        },
+        {
+          "devices": {
+            "RP2350A": 1
+          },
+          "implementation": "Exclusive CPU with SRAM service and SysTick",
+          "variant": null,
+          "samples_per_s": 902255,
+          "selection": "Quantified prototype",
+          "price_scope": "ICs and passives",
+          "usd_micros_at_100": 5461800
+        },
+        {
+          "devices": {
+            "STM32G031K8": 1
+          },
+          "implementation": "Timer-paced CPU on a single GPIO port",
+          "variant": null,
+          "samples_per_s": 79207,
+          "selection": "Quantified prototype",
+          "price_scope": "ICs and passives",
+          "usd_micros_at_100": 1658900
+        },
+        {
+          "devices": {
+            "AVR32DA28": 1
+          },
+          "implementation": "Timer-paced CPU on a single GPIO port",
+          "variant": null,
+          "samples_per_s": 6472,
+          "selection": "Quantified prototype",
+          "price_scope": "ICs and passives",
+          "usd_micros_at_100": 1299400
+        },
+        {
+          "devices": {
+            "RP2040": 1
+          },
+          "implementation": "CPU sampled transfer with PWM wrap polling",
+          "variant": null,
+          "samples_per_s": null,
+          "selection": "Service timing open",
+          "price_scope": "ICs and passives",
+          "usd_micros_at_100": 4887900
+        },
+        {
+          "devices": {
+            "RP2350A": 1
+          },
+          "implementation": "CPU sampled transfer with PWM wrap polling",
+          "variant": null,
+          "samples_per_s": null,
+          "selection": "Service timing open",
+          "price_scope": "ICs and passives",
+          "usd_micros_at_100": 5461800
+        },
+        {
+          "devices": {
+            "RP2040": 1
+          },
+          "implementation": "Sampled circuit partition",
+          "variant": "INTERP",
+          "samples_per_s": null,
+          "selection": "Service timing open",
+          "price_scope": "ICs and passives",
+          "usd_micros_at_100": 4887900
+        },
+        {
+          "devices": {
+            "RP2040": 1
+          },
+          "implementation": "Sampled circuit partition",
+          "variant": "PIO",
+          "samples_per_s": null,
+          "selection": "Service timing open",
+          "price_scope": "ICs and passives",
+          "usd_micros_at_100": 4887900
+        },
+        {
+          "devices": {
+            "RP2040": 1
+          },
+          "implementation": "Sampled circuit partition",
+          "variant": "INTERP + PIO",
+          "samples_per_s": null,
+          "selection": "Service timing open",
+          "price_scope": "ICs and passives",
+          "usd_micros_at_100": 4887900
+        },
+        {
+          "devices": {
+            "RP2040": 1
+          },
+          "implementation": "Sampled circuit partition",
+          "variant": "packed PIO",
+          "samples_per_s": null,
+          "selection": "Service timing open",
+          "price_scope": "ICs and passives",
+          "usd_micros_at_100": 4887900
+        },
+        {
+          "devices": {
+            "RP2350A": 1
+          },
+          "implementation": "Sampled circuit partition",
+          "variant": "INTERP",
+          "samples_per_s": null,
+          "selection": "Service timing open",
+          "price_scope": "ICs and passives",
+          "usd_micros_at_100": 5461800
+        },
+        {
+          "devices": {
+            "RP2350A": 1
+          },
+          "implementation": "Sampled circuit partition",
+          "variant": "PIO",
+          "samples_per_s": null,
+          "selection": "Service timing open",
+          "price_scope": "ICs and passives",
+          "usd_micros_at_100": 5461800
+        },
+        {
+          "devices": {
+            "RP2350A": 1
+          },
+          "implementation": "Sampled circuit partition",
+          "variant": "INTERP + PIO",
+          "samples_per_s": null,
+          "selection": "Service timing open",
+          "price_scope": "ICs and passives",
+          "usd_micros_at_100": 5461800
+        },
+        {
+          "devices": {
+            "RP2350A": 1
+          },
+          "implementation": "Sampled circuit partition",
+          "variant": "packed PIO",
+          "samples_per_s": null,
+          "selection": "Service timing open",
+          "price_scope": "ICs and passives",
+          "usd_micros_at_100": 5461800
+        },
+        {
+          "devices": {
+            "LTC6900": 1,
+            "MCP100T-300I/TT": 1,
+            "SN74LV157A": 14,
+            "SN74LV273A": 2,
+            "SN74LVC1G74": 1,
+            "SN74LVC574A": 1
+          },
+          "implementation": "Observable logic in shared-select packages",
+          "variant": null,
+          "samples_per_s": null,
+          "selection": "Hold closure requires a board change or measured delay",
+          "price_scope": "ICs and passives",
+          "usd_micros_at_100": 14504600,
+          "package_timing": {
+            "setup_period_ps_at_zero_skew": 105000,
+            "critical_path": "SN74LV273A#1.state10b1 -> mux669 -> mux5487 -> mux5488 -> mux5508 -> mux5509 -> SN74LV273A#1.D5",
+            "max_capture_minus_launch_skew_ps_for_hold": -500,
+            "limiting_hold_endpoint": "state16b12 -> SN74LVC574A#1.D0",
+            "input_setup_ps": 81500,
+            "input_hold_ps": 1000,
+            "clock_to_published_pad_max_ps": 7000
+          }
+        }
+      ],
+      "linked_images": [
+        {
+          "board": "pico",
+          "uf2_sha256": "baa4abacaf61d73666d40eb46a18d2eb3be5dabad28011836707e711c9b8f09a",
+          "elf_sha256": "02a59e18c4d43fdae76b4a0964fe5cb4740b2246c40271816dfba9488558013f",
+          "timing": {
+            "associated_source_clock_ceiling_hz": null,
+            "bio_clock_hz_ceiling_per_clock_in_quantum": 916030,
+            "conditions": "Zero-wait aligned SRAM, no competing masters, exceptions, debug halts or NMI, steady state. SIO load/store conservatively costed as two cycles. COUNTFLAG coalesces. Pin setup, synchronizers, board delays and source retirement are separate.",
+            "discrete_period_counts": [
+              131,
+              16777216
+            ],
+            "dispatch_cycles": 9,
+            "maximum_estimated_sampling_hz": 916030,
+            "minimum_period_clocks": 131,
+            "poll_miss_cycles": 5,
+            "same_polarity_input_hz_upper": 458015,
+            "sample_rate_family": "clk_sys / integer period_counts",
+            "source": "https://datasheets.raspberrypi.com/rp2040/rp2040-datasheet.pdf#page=73",
+            "under_budget_at_configured_period": true,
+            "work_and_dispatch_ns_ceiling": 1084,
+            "work_cycles_upper": 116
+          }
+        },
+        {
+          "board": "pico2",
+          "uf2_sha256": "516b55624c429f80c02f4bdf85bb8c80716236d8a30e9ce2ddd1f980fa58cbae",
+          "elf_sha256": "01ef2a636e5d76921f1cc89ff596cd421b6876a04749bd675d923dd26d20c488",
+          "timing": {
+            "associated_source_clock_ceiling_hz": null,
+            "bio_clock_hz_ceiling_per_clock_in_quantum": 902255,
+            "conditions": "Conditional single-issue M33 scenario: ALU/IT 1 tick, multiply or 4-operand ALU 2, load/store 3, doubleword 5, multiple 1+2 per register, PC refill 2, taken branch/call/return 3. Predication receives no discount. Aligned zero-wait SRAM fetch, no contention, exceptions or debug. SIO and PPB transfers assumed to complete within the modeled load/store cost. Pad and synchronizer delays excluded.",
+            "discrete_period_counts": [
+              133,
+              16777216
+            ],
+            "dispatch_cycles": 11,
+            "maximum_estimated_sampling_hz": 902255,
+            "minimum_period_clocks": 133,
+            "poll_miss_cycles": 7,
+            "same_polarity_input_hz_upper": 451127,
+            "sample_rate_family": "clk_sys / integer period_counts",
+            "source": "https://datasheets.raspberrypi.com/rp2350/rp2350-datasheet.pdf",
+            "under_budget_at_configured_period": true,
+            "work_and_dispatch_ns_ceiling": 1100,
+            "work_cycles_upper": 114
+          }
+        }
+      ],
+      "linked_ports": [
+        {
+          "device": {
+            "AVR32DA28": 1
+          },
+          "evidence": {
+            "conditional": {
+              "conditions": "AVRxt, 4 MHz reset clock, IRQ disabled. Single-cycle ALU/virtual port, direct and displaced data accesses budgeted at three cycles, push/pop at two, call/return at four. No NVM stalls or other bus activity.",
+              "discrete_period_counts": [
+                618,
+                65536
+              ],
+              "dispatch_cycles": 11,
+              "event_loss": "Timer flag coalesces. Pad delay and asynchronous input aperture remain open.",
+              "guaranteed_sample_hz": null,
+              "maximum_estimated_sampling_hz": 6472,
+              "measured_sample_hz": null,
+              "minimum_period_clocks": 618,
+              "model_class": "CONDITIONAL_ESTIMATE",
+              "poll_miss_cycles": 6,
+              "source": "https://ww1.microchip.com/downloads/en/DeviceDoc/AVR-InstructionSet-Manual-DS40002198.pdf",
+              "static_worker_instructions": 240,
+              "under_budget_at_configured_period": true,
+              "work_and_dispatch_ns_ceiling": 154250,
+              "work_cycles_lower": 570,
+              "work_cycles_upper": 600
+            },
+            "elf": "port-AVR32DA28/service.elf",
+            "elf_sha256": "8c4fa781f01bf6c421f6394297011970845fb44839d1699ccebc1c669bd60246"
+          }
+        },
+        {
+          "device": {
+            "STM32G031K8": 1
+          },
+          "evidence": {
+            "conditional": {
+              "conditions": "HSI16, AHB/APB DIV1, voltage range 1, flash 0 WS, IRQ disabled. M0+ core issue model with two extra cycles per single load/store including APB access, no DMA or flash stalls.",
+              "discrete_period_counts": [
+                202,
+                65536
+              ],
+              "dispatch_cycles": 13,
+              "event_loss": "Timer flag coalesces. Pad delay and asynchronous input aperture remain open.",
+              "guaranteed_sample_hz": null,
+              "maximum_estimated_sampling_hz": 79207,
+              "measured_sample_hz": null,
+              "minimum_period_clocks": 202,
+              "model_class": "CONDITIONAL_ESTIMATE",
+              "poll_miss_cycles": 7,
+              "source": "https://www.st.com/resource/en/reference_manual/rm0444-stm32g0x1-advanced-armbased-32bit-mcus-stmicroelectronics.pdf",
+              "static_worker_instructions": 84,
+              "under_budget_at_configured_period": true,
+              "work_and_dispatch_ns_ceiling": 12563,
+              "work_cycles_lower": 164,
+              "work_cycles_upper": 181
+            },
+            "elf": "port-STM32G031K8/service.elf",
+            "elf_sha256": "4514a1357513356e711d7ef2ec3fe2d275b808a92b64b27a1c832c982c636af3"
+          }
+        }
+      ]
+    },
+    "hold": {
+      "machine_sha256": "26cd9bc33e2fac345d328623b5444e833537fffdd0b06911fdc8da1c316db2a2",
+      "clock": null,
+      "models": [
+        {
+          "devices": {
+            "RP2040": 1
+          },
+          "implementation": "PWM strobe and parallel capture register",
+          "variant": null,
+          "samples_per_s": 3750000,
+          "selection": "Quantified prototype",
+          "price_scope": "ICs and passives",
+          "usd_micros_at_100": 4887900
+        },
+        {
+          "devices": {
+            "RP2350A": 1
+          },
+          "implementation": "PWM strobe and parallel capture register",
+          "variant": null,
+          "samples_per_s": 3750000,
+          "selection": "Quantified prototype",
+          "price_scope": "ICs and passives",
+          "usd_micros_at_100": 5461800
+        },
+        {
+          "devices": {
+            "RP2040": 1
+          },
+          "implementation": "Exclusive CPU with SRAM service and SysTick",
+          "variant": null,
+          "samples_per_s": 1538461,
+          "selection": "Quantified prototype",
+          "price_scope": "ICs and passives",
+          "usd_micros_at_100": 4887900
+        },
+        {
+          "devices": {
+            "RP2350A": 1
+          },
+          "implementation": "Exclusive CPU with SRAM service and SysTick",
+          "variant": null,
+          "samples_per_s": 1290322,
+          "selection": "Quantified prototype",
+          "price_scope": "ICs and passives",
+          "usd_micros_at_100": 5461800
+        },
+        {
+          "devices": {
+            "RP2040": 1
+          },
+          "implementation": "CPU sampled transfer with PWM wrap polling",
+          "variant": null,
+          "samples_per_s": null,
+          "selection": "Service timing open",
+          "price_scope": "ICs and passives",
+          "usd_micros_at_100": 4887900
+        },
+        {
+          "devices": {
+            "RP2350A": 1
+          },
+          "implementation": "CPU sampled transfer with PWM wrap polling",
+          "variant": null,
+          "samples_per_s": null,
+          "selection": "Service timing open",
+          "price_scope": "ICs and passives",
+          "usd_micros_at_100": 5461800
+        },
+        {
+          "devices": {
+            "RP2040": 1
+          },
+          "implementation": "Sampled circuit partition",
+          "variant": "INTERP",
+          "samples_per_s": null,
+          "selection": "Service timing open",
+          "price_scope": "ICs and passives",
+          "usd_micros_at_100": 4887900
+        },
+        {
+          "devices": {
+            "RP2040": 1
+          },
+          "implementation": "Sampled circuit partition",
+          "variant": "PIO",
+          "samples_per_s": null,
+          "selection": "Service timing open",
+          "price_scope": "ICs and passives",
+          "usd_micros_at_100": 4887900
+        },
+        {
+          "devices": {
+            "RP2040": 1
+          },
+          "implementation": "Sampled circuit partition",
+          "variant": "INTERP + PIO",
+          "samples_per_s": null,
+          "selection": "Service timing open",
+          "price_scope": "ICs and passives",
+          "usd_micros_at_100": 4887900
+        },
+        {
+          "devices": {
+            "RP2040": 1
+          },
+          "implementation": "Sampled circuit partition",
+          "variant": "packed PIO",
+          "samples_per_s": null,
+          "selection": "Service timing open",
+          "price_scope": "ICs and passives",
+          "usd_micros_at_100": 4887900
+        },
+        {
+          "devices": {
+            "RP2350A": 1
+          },
+          "implementation": "Sampled circuit partition",
+          "variant": "INTERP",
+          "samples_per_s": null,
+          "selection": "Service timing open",
+          "price_scope": "ICs and passives",
+          "usd_micros_at_100": 5461800
+        },
+        {
+          "devices": {
+            "RP2350A": 1
+          },
+          "implementation": "Sampled circuit partition",
+          "variant": "PIO",
+          "samples_per_s": null,
+          "selection": "Service timing open",
+          "price_scope": "ICs and passives",
+          "usd_micros_at_100": 5461800
+        },
+        {
+          "devices": {
+            "RP2350A": 1
+          },
+          "implementation": "Sampled circuit partition",
+          "variant": "INTERP + PIO",
+          "samples_per_s": null,
+          "selection": "Service timing open",
+          "price_scope": "ICs and passives",
+          "usd_micros_at_100": 5461800
+        },
+        {
+          "devices": {
+            "RP2350A": 1
+          },
+          "implementation": "Sampled circuit partition",
+          "variant": "packed PIO",
+          "samples_per_s": null,
+          "selection": "Service timing open",
+          "price_scope": "ICs and passives",
+          "usd_micros_at_100": 5461800
+        },
+        {
+          "devices": {
+            "LTC6900": 1,
+            "MCP100T-300I/TT": 1,
+            "SN74LV157A": 3,
+            "SN74LV273A": 2,
+            "SN74LVC1G74": 1,
+            "SN74LVC574A": 1
+          },
+          "implementation": "Discrete sampled capture with registered publication",
+          "variant": null,
+          "samples_per_s": null,
+          "selection": "Hold closure requires a board change or measured delay",
+          "price_scope": "ICs and passives",
+          "usd_micros_at_100": 8229100,
+          "package_timing": {
+            "setup_period_ps_at_zero_skew": 64000,
+            "critical_path": "SN74LV273A#2.history -> capture -> next0 -> SN74LV273A#1.D0",
+            "max_capture_minus_launch_skew_ps_for_hold": -500,
+            "limiting_hold_endpoint": "hold0 -> SN74LVC574A#1.D0",
+            "input_setup_ps": 40500,
+            "input_hold_ps": 1000,
+            "clock_to_published_pad_max_ps": 7000
+          }
+        },
+        {
+          "devices": {
+            "LTC6900": 1,
+            "MCP100T-300I/TT": 1,
+            "SN74LV157A": 7,
+            "SN74LV273A": 3,
+            "SN74LVC1G74": 1,
+            "SN74LVC574A": 1
+          },
+          "implementation": "Observable logic in shared-select packages",
+          "variant": null,
+          "samples_per_s": null,
+          "selection": "Hold closure requires a board change or measured delay",
+          "price_scope": "ICs and passives",
+          "usd_micros_at_100": 10980200,
+          "package_timing": {
+            "setup_period_ps_at_zero_skew": 60000,
+            "critical_path": "SN74LV273A#2.state12b0 -> mux678 -> mux688 -> SN74LV273A#1.D0",
+            "max_capture_minus_launch_skew_ps_for_hold": -500,
+            "limiting_hold_endpoint": "state16b12 -> SN74LVC574A#1.D0",
+            "input_setup_ps": 55500,
+            "input_hold_ps": 1000,
+            "clock_to_published_pad_max_ps": 7000
+          }
+        }
+      ],
+      "linked_images": [
+        {
+          "board": "pico",
+          "uf2_sha256": "7023e804a4f80ae919d359178c66042146d532b3d12fb6b1786538995ffefc46",
+          "elf_sha256": "736d3d347880cd85c1d0492ecffdbedd28278d7dcfa4104d9621abc50dbf796c",
+          "timing": {
+            "associated_source_clock_ceiling_hz": null,
+            "bio_clock_hz_ceiling_per_clock_in_quantum": 1538461,
+            "conditions": "Zero-wait aligned SRAM, no competing masters, exceptions, debug halts or NMI, steady state. SIO load/store conservatively costed as two cycles. COUNTFLAG coalesces. Pin setup, synchronizers, board delays and source retirement are separate.",
+            "discrete_period_counts": [
+              78,
+              16777216
+            ],
+            "dispatch_cycles": 9,
+            "maximum_estimated_sampling_hz": 1538461,
+            "minimum_period_clocks": 78,
+            "poll_miss_cycles": 5,
+            "same_polarity_input_hz_upper": 769230,
+            "sample_rate_family": "clk_sys / integer period_counts",
+            "source": "https://datasheets.raspberrypi.com/rp2040/rp2040-datasheet.pdf#page=73",
+            "under_budget_at_configured_period": true,
+            "work_and_dispatch_ns_ceiling": 642,
+            "work_cycles_upper": 63
+          }
+        },
+        {
+          "board": "pico2",
+          "uf2_sha256": "89191e05b950276c5aeee0f6d2e9fd66ec6618d89df36d29c959da4d20650ab6",
+          "elf_sha256": "e8614eed43f43bbcafd7cb11dc4e29b882165527a955b07bf0fd4ddb35324cf0",
+          "timing": {
+            "associated_source_clock_ceiling_hz": null,
+            "bio_clock_hz_ceiling_per_clock_in_quantum": 1290322,
+            "conditions": "Conditional single-issue M33 scenario: ALU/IT 1 tick, multiply or 4-operand ALU 2, load/store 3, doubleword 5, multiple 1+2 per register, PC refill 2, taken branch/call/return 3. Predication receives no discount. Aligned zero-wait SRAM fetch, no contention, exceptions or debug. SIO and PPB transfers assumed to complete within the modeled load/store cost. Pad and synchronizer delays excluded.",
+            "discrete_period_counts": [
+              93,
+              16777216
+            ],
+            "dispatch_cycles": 11,
+            "maximum_estimated_sampling_hz": 1290322,
+            "minimum_period_clocks": 93,
+            "poll_miss_cycles": 7,
+            "same_polarity_input_hz_upper": 645161,
+            "sample_rate_family": "clk_sys / integer period_counts",
+            "source": "https://datasheets.raspberrypi.com/rp2350/rp2350-datasheet.pdf",
+            "under_budget_at_configured_period": true,
+            "work_and_dispatch_ns_ceiling": 767,
+            "work_cycles_upper": 74
+          }
+        }
+      ],
+      "linked_ports": []
+    },
+    "pulse": {
+      "machine_sha256": "de63703e67e90ebd99515532a2384eb21ae0db6524066b559a9b43ff510aebc8",
+      "clock": null,
+      "models": [
+        {
+          "devices": {
+            "RP2040": 1
+          },
+          "implementation": "PWM sample strobe and full-speed PIO",
+          "variant": null,
+          "samples_per_s": 3750000,
+          "selection": "Quantified prototype",
+          "price_scope": "ICs and passives",
+          "usd_micros_at_100": 4887900
+        },
+        {
+          "devices": {
+            "RP2350A": 1
+          },
+          "implementation": "PWM sample strobe and full-speed PIO",
+          "variant": null,
+          "samples_per_s": 3750000,
+          "selection": "Quantified prototype",
+          "price_scope": "ICs and passives",
+          "usd_micros_at_100": 5461800
+        },
+        {
+          "devices": {
+            "RP2040": 1
+          },
+          "implementation": "Exclusive CPU with SRAM service and SysTick",
+          "variant": null,
+          "samples_per_s": 1643835,
+          "selection": "Quantified prototype",
+          "price_scope": "ICs and passives",
+          "usd_micros_at_100": 4887900
+        },
+        {
+          "devices": {
+            "RP2350A": 1
+          },
+          "implementation": "Exclusive CPU with SRAM service and SysTick",
+          "variant": null,
+          "samples_per_s": 1290322,
+          "selection": "Quantified prototype",
+          "price_scope": "ICs and passives",
+          "usd_micros_at_100": 5461800
+        },
+        {
+          "devices": {
+            "STM32G031K8": 1
+          },
+          "implementation": "Timer-paced CPU on a single GPIO port",
+          "variant": null,
+          "samples_per_s": 136752,
+          "selection": "Quantified prototype",
+          "price_scope": "ICs and passives",
+          "usd_micros_at_100": 1658900
+        },
+        {
+          "devices": {
+            "AVR32DA28": 1
+          },
+          "implementation": "Timer-paced CPU on a single GPIO port",
+          "variant": null,
+          "samples_per_s": 19047,
+          "selection": "Quantified prototype",
+          "price_scope": "ICs and passives",
+          "usd_micros_at_100": 1299400
+        },
+        {
+          "devices": {
+            "RP2040": 1
+          },
+          "implementation": "CPU sampled transfer with PWM wrap polling",
+          "variant": null,
+          "samples_per_s": null,
+          "selection": "Service timing open",
+          "price_scope": "ICs and passives",
+          "usd_micros_at_100": 4887900
+        },
+        {
+          "devices": {
+            "RP2350A": 1
+          },
+          "implementation": "CPU sampled transfer with PWM wrap polling",
+          "variant": null,
+          "samples_per_s": null,
+          "selection": "Service timing open",
+          "price_scope": "ICs and passives",
+          "usd_micros_at_100": 5461800
+        }
+      ],
+      "linked_images": [
+        {
+          "board": "pico",
+          "uf2_sha256": "41b6d2a0acd8cb8bea03abcd07315390e0b7a7d66177e2ff95c611b06f36d5cf",
+          "elf_sha256": "8a0f5ee0d2c7837977b65748f8f534b22372e46c3d5b5bc6b43a0f81970c2421",
+          "timing": {
+            "associated_source_clock_ceiling_hz": null,
+            "bio_clock_hz_ceiling_per_clock_in_quantum": 1643835,
+            "conditions": "Zero-wait aligned SRAM, no competing masters, exceptions, debug halts or NMI, steady state. SIO load/store conservatively costed as two cycles. COUNTFLAG coalesces. Pin setup, synchronizers, board delays and source retirement are separate.",
+            "discrete_period_counts": [
+              73,
+              16777216
+            ],
+            "dispatch_cycles": 9,
+            "maximum_estimated_sampling_hz": 1643835,
+            "minimum_period_clocks": 73,
+            "poll_miss_cycles": 5,
+            "same_polarity_input_hz_upper": 821917,
+            "sample_rate_family": "clk_sys / integer period_counts",
+            "source": "https://datasheets.raspberrypi.com/rp2040/rp2040-datasheet.pdf#page=73",
+            "under_budget_at_configured_period": true,
+            "work_and_dispatch_ns_ceiling": 600,
+            "work_cycles_upper": 58
+          }
+        },
+        {
+          "board": "pico2",
+          "uf2_sha256": "aa10fb7d29e2a5c9b435113ab191137be71c6855cc19d34f1489d148b75cfceb",
+          "elf_sha256": "f6a32a78ad385804754a9809e1835ee4637609c104eada1169bd82b012135197",
+          "timing": {
+            "associated_source_clock_ceiling_hz": null,
+            "bio_clock_hz_ceiling_per_clock_in_quantum": 1290322,
+            "conditions": "Conditional single-issue M33 scenario: ALU/IT 1 tick, multiply or 4-operand ALU 2, load/store 3, doubleword 5, multiple 1+2 per register, PC refill 2, taken branch/call/return 3. Predication receives no discount. Aligned zero-wait SRAM fetch, no contention, exceptions or debug. SIO and PPB transfers assumed to complete within the modeled load/store cost. Pad and synchronizer delays excluded.",
+            "discrete_period_counts": [
+              93,
+              16777216
+            ],
+            "dispatch_cycles": 11,
+            "maximum_estimated_sampling_hz": 1290322,
+            "minimum_period_clocks": 93,
+            "poll_miss_cycles": 7,
+            "same_polarity_input_hz_upper": 645161,
+            "sample_rate_family": "clk_sys / integer period_counts",
+            "source": "https://datasheets.raspberrypi.com/rp2350/rp2350-datasheet.pdf",
+            "under_budget_at_configured_period": true,
+            "work_and_dispatch_ns_ceiling": 767,
+            "work_cycles_upper": 74
+          }
+        }
+      ],
+      "linked_ports": [
+        {
+          "device": {
+            "AVR32DA28": 1
+          },
+          "evidence": {
+            "conditional": {
+              "conditions": "AVRxt, 4 MHz reset clock, IRQ disabled. Single-cycle ALU/virtual port, direct and displaced data accesses budgeted at three cycles, push/pop at two, call/return at four. No NVM stalls or other bus activity.",
+              "discrete_period_counts": [
+                210,
+                65536
+              ],
+              "dispatch_cycles": 11,
+              "event_loss": "Timer flag coalesces. Pad delay and asynchronous input aperture remain open.",
+              "guaranteed_sample_hz": null,
+              "maximum_estimated_sampling_hz": 19047,
+              "measured_sample_hz": null,
+              "minimum_period_clocks": 210,
+              "model_class": "CONDITIONAL_ESTIMATE",
+              "poll_miss_cycles": 6,
+              "source": "https://ww1.microchip.com/downloads/en/DeviceDoc/AVR-InstructionSet-Manual-DS40002198.pdf",
+              "static_worker_instructions": 92,
+              "under_budget_at_configured_period": true,
+              "work_and_dispatch_ns_ceiling": 52250,
+              "work_cycles_lower": 188,
+              "work_cycles_upper": 192
+            },
+            "elf": "port-AVR32DA28/service.elf",
+            "elf_sha256": "48a2bdba9fae0f78552acf1a4876b1943184b7b6870b4ccb0d1c7adb97565b66"
+          }
+        },
+        {
+          "device": {
+            "STM32G031K8": 1
+          },
+          "evidence": {
+            "conditional": {
+              "conditions": "HSI16, AHB/APB DIV1, voltage range 1, flash 0 WS, IRQ disabled. M0+ core issue model with two extra cycles per single load/store including APB access, no DMA or flash stalls.",
+              "discrete_period_counts": [
+                117,
+                65536
+              ],
+              "dispatch_cycles": 13,
+              "event_loss": "Timer flag coalesces. Pad delay and asynchronous input aperture remain open.",
+              "guaranteed_sample_hz": null,
+              "maximum_estimated_sampling_hz": 136752,
+              "measured_sample_hz": null,
+              "minimum_period_clocks": 117,
+              "model_class": "CONDITIONAL_ESTIMATE",
+              "poll_miss_cycles": 7,
+              "source": "https://www.st.com/resource/en/reference_manual/rm0444-stm32g0x1-advanced-armbased-32bit-mcus-stmicroelectronics.pdf",
+              "static_worker_instructions": 42,
+              "under_budget_at_configured_period": true,
+              "work_and_dispatch_ns_ceiling": 7250,
+              "work_cycles_lower": 93,
+              "work_cycles_upper": 96
+            },
+            "elf": "port-STM32G031K8/service.elf",
+            "elf_sha256": "b373a08e3da4f6b32357ddde0a986356586f1904d2a737d76c5e1b760b00231b"
+          }
+        }
+      ]
+    },
+    "tally": {
+      "machine_sha256": "8e9801eacca7621c26ab7d6291cf427177ce989878b8f6acd163a13754b6b67d",
+      "clock": null,
+      "models": [
+        {
+          "devices": {
+            "RP2040": 1
+          },
+          "implementation": "Exclusive CPU with SRAM service and SysTick",
+          "variant": null,
+          "samples_per_s": 1518987,
+          "selection": "Quantified prototype",
+          "price_scope": "ICs and passives",
+          "usd_micros_at_100": 4887900
+        },
+        {
+          "devices": {
+            "RP2350A": 1
+          },
+          "implementation": "Exclusive CPU with SRAM service and SysTick",
+          "variant": null,
+          "samples_per_s": 1263157,
+          "selection": "Quantified prototype",
+          "price_scope": "ICs and passives",
+          "usd_micros_at_100": 5461800
+        },
+        {
+          "devices": {
+            "STM32G031K8": 1
+          },
+          "implementation": "Timer-paced CPU on a single GPIO port",
+          "variant": null,
+          "samples_per_s": 135593,
+          "selection": "Quantified prototype",
+          "price_scope": "ICs and passives",
+          "usd_micros_at_100": 1658900
+        },
+        {
+          "devices": {
+            "AVR32DA28": 1
+          },
+          "implementation": "Timer-paced CPU on a single GPIO port",
+          "variant": null,
+          "samples_per_s": 7067,
+          "selection": "Quantified prototype",
+          "price_scope": "ICs and passives",
+          "usd_micros_at_100": 1299400
+        },
+        {
+          "devices": {
+            "RP2040": 1
+          },
+          "implementation": "CPU sampled transfer with PWM wrap polling",
+          "variant": null,
+          "samples_per_s": null,
+          "selection": "Service timing open",
+          "price_scope": "ICs and passives",
+          "usd_micros_at_100": 4887900
+        },
+        {
+          "devices": {
+            "RP2350A": 1
+          },
+          "implementation": "CPU sampled transfer with PWM wrap polling",
+          "variant": null,
+          "samples_per_s": null,
+          "selection": "Service timing open",
+          "price_scope": "ICs and passives",
+          "usd_micros_at_100": 5461800
+        }
+      ],
+      "linked_images": [
+        {
+          "board": "pico",
+          "uf2_sha256": "e38c81123737a5c3dc84ea333e4e19170313feeb965cd04a6a067e7c343a9285",
+          "elf_sha256": "20d8997bdfd06659872978167b9920236db02e94b331af8b677254a0d0d8f3e4",
+          "timing": {
+            "associated_source_clock_ceiling_hz": null,
+            "bio_clock_hz_ceiling_per_clock_in_quantum": 1518987,
+            "conditions": "Zero-wait aligned SRAM, no competing masters, exceptions, debug halts or NMI, steady state. SIO load/store conservatively costed as two cycles. COUNTFLAG coalesces. Pin setup, synchronizers, board delays and source retirement are separate.",
+            "discrete_period_counts": [
+              79,
+              16777216
+            ],
+            "dispatch_cycles": 9,
+            "maximum_estimated_sampling_hz": 1518987,
+            "minimum_period_clocks": 79,
+            "poll_miss_cycles": 5,
+            "same_polarity_input_hz_upper": 759493,
+            "sample_rate_family": "clk_sys / integer period_counts",
+            "source": "https://datasheets.raspberrypi.com/rp2040/rp2040-datasheet.pdf#page=73",
+            "under_budget_at_configured_period": true,
+            "work_and_dispatch_ns_ceiling": 650,
+            "work_cycles_upper": 64
+          }
+        },
+        {
+          "board": "pico2",
+          "uf2_sha256": "a4b0d50d368ebc0aaecae3b5ea3d15ff218ac0b8f53ba9362ea5c13e52aed9f8",
+          "elf_sha256": "19ac136d98937a28952cab61dce3c03b6bccad2ff6df10148685c1640cf4e4e6",
+          "timing": {
+            "associated_source_clock_ceiling_hz": null,
+            "bio_clock_hz_ceiling_per_clock_in_quantum": 1263157,
+            "conditions": "Conditional single-issue M33 scenario: ALU/IT 1 tick, multiply or 4-operand ALU 2, load/store 3, doubleword 5, multiple 1+2 per register, PC refill 2, taken branch/call/return 3. Predication receives no discount. Aligned zero-wait SRAM fetch, no contention, exceptions or debug. SIO and PPB transfers assumed to complete within the modeled load/store cost. Pad and synchronizer delays excluded.",
+            "discrete_period_counts": [
+              95,
+              16777216
+            ],
+            "dispatch_cycles": 11,
+            "maximum_estimated_sampling_hz": 1263157,
+            "minimum_period_clocks": 95,
+            "poll_miss_cycles": 7,
+            "same_polarity_input_hz_upper": 631578,
+            "sample_rate_family": "clk_sys / integer period_counts",
+            "source": "https://datasheets.raspberrypi.com/rp2350/rp2350-datasheet.pdf",
+            "under_budget_at_configured_period": true,
+            "work_and_dispatch_ns_ceiling": 784,
+            "work_cycles_upper": 76
+          }
+        }
+      ],
+      "linked_ports": [
+        {
+          "device": {
+            "AVR32DA28": 1
+          },
+          "evidence": {
+            "conditional": {
+              "conditions": "AVRxt, 4 MHz reset clock, IRQ disabled. Single-cycle ALU/virtual port, direct and displaced data accesses budgeted at three cycles, push/pop at two, call/return at four. No NVM stalls or other bus activity.",
+              "discrete_period_counts": [
+                566,
+                65536
+              ],
+              "dispatch_cycles": 11,
+              "event_loss": "Timer flag coalesces. Pad delay and asynchronous input aperture remain open.",
+              "guaranteed_sample_hz": null,
+              "maximum_estimated_sampling_hz": 7067,
+              "measured_sample_hz": null,
+              "minimum_period_clocks": 566,
+              "model_class": "CONDITIONAL_ESTIMATE",
+              "poll_miss_cycles": 6,
+              "source": "https://ww1.microchip.com/downloads/en/DeviceDoc/AVR-InstructionSet-Manual-DS40002198.pdf",
+              "static_worker_instructions": 136,
+              "under_budget_at_configured_period": true,
+              "work_and_dispatch_ns_ceiling": 141250,
+              "work_cycles_lower": 249,
+              "work_cycles_upper": 548
+            },
+            "elf": "port-AVR32DA28/service.elf",
+            "elf_sha256": "993d45882e3cce8019b3df1e26bbcb0a27689695515e0963e4b8ff27b87b110e"
+          }
+        },
+        {
+          "device": {
+            "STM32G031K8": 1
+          },
+          "evidence": {
+            "conditional": {
+              "conditions": "HSI16, AHB/APB DIV1, voltage range 1, flash 0 WS, IRQ disabled. M0+ core issue model with two extra cycles per single load/store including APB access, no DMA or flash stalls.",
+              "discrete_period_counts": [
+                118,
+                65536
+              ],
+              "dispatch_cycles": 13,
+              "event_loss": "Timer flag coalesces. Pad delay and asynchronous input aperture remain open.",
+              "guaranteed_sample_hz": null,
+              "maximum_estimated_sampling_hz": 135593,
+              "measured_sample_hz": null,
+              "minimum_period_clocks": 118,
+              "model_class": "CONDITIONAL_ESTIMATE",
+              "poll_miss_cycles": 7,
+              "source": "https://www.st.com/resource/en/reference_manual/rm0444-stm32g0x1-advanced-armbased-32bit-mcus-stmicroelectronics.pdf",
+              "static_worker_instructions": 44,
+              "under_budget_at_configured_period": true,
+              "work_and_dispatch_ns_ceiling": 7313,
+              "work_cycles_lower": 91,
+              "work_cycles_upper": 97
+            },
+            "elf": "port-STM32G031K8/service.elf",
+            "elf_sha256": "9a40a2cff5cbac09ee8ea5841e7bb31fa89a237e638ea4f7880f70f456400907"
+          }
+        }
+      ]
+    },
+    "vote": {
+      "machine_sha256": "cd74d47a1e3c56afcb4f622bc62d00af544dc398be3ead105b0aaf03a361aed3",
+      "clock": null,
+      "models": [
+        {
+          "devices": {
+            "RP2040": 1
+          },
+          "implementation": "Exclusive CPU with SRAM service and SysTick",
+          "variant": null,
+          "samples_per_s": 2000000,
+          "selection": "Quantified prototype",
+          "price_scope": "ICs and passives",
+          "usd_micros_at_100": 4887900
+        },
+        {
+          "devices": {
+            "RP2350A": 1
+          },
+          "implementation": "Exclusive CPU with SRAM service and SysTick",
+          "variant": null,
+          "samples_per_s": 1690140,
+          "selection": "Quantified prototype",
+          "price_scope": "ICs and passives",
+          "usd_micros_at_100": 5461800
+        },
+        {
+          "devices": {
+            "STM32G031K8": 1
+          },
+          "implementation": "Timer-paced CPU on a single GPIO port",
+          "variant": null,
+          "samples_per_s": 172043,
+          "selection": "Quantified prototype",
+          "price_scope": "ICs and passives",
+          "usd_micros_at_100": 1658900
+        },
+        {
+          "devices": {
+            "AVR32DA28": 1
+          },
+          "implementation": "Timer-paced CPU on a single GPIO port",
+          "variant": null,
+          "samples_per_s": 17621,
+          "selection": "Quantified prototype",
+          "price_scope": "ICs and passives",
+          "usd_micros_at_100": 1299400
+        },
+        {
+          "devices": {
+            "RP2040": 1
+          },
+          "implementation": "CPU sampled transfer with PWM wrap polling",
+          "variant": null,
+          "samples_per_s": null,
+          "selection": "Service timing open",
+          "price_scope": "ICs and passives",
+          "usd_micros_at_100": 4887900
+        },
+        {
+          "devices": {
+            "RP2350A": 1
+          },
+          "implementation": "CPU sampled transfer with PWM wrap polling",
+          "variant": null,
+          "samples_per_s": null,
+          "selection": "Service timing open",
+          "price_scope": "ICs and passives",
+          "usd_micros_at_100": 5461800
+        },
+        {
+          "devices": {
+            "RP2040": 1
+          },
+          "implementation": "Sampled circuit partition",
+          "variant": "INTERP",
+          "samples_per_s": null,
+          "selection": "Service timing open",
+          "price_scope": "ICs and passives",
+          "usd_micros_at_100": 4887900
+        },
+        {
+          "devices": {
+            "RP2350A": 1
+          },
+          "implementation": "Sampled circuit partition",
+          "variant": "INTERP",
+          "samples_per_s": null,
+          "selection": "Service timing open",
+          "price_scope": "ICs and passives",
+          "usd_micros_at_100": 5461800
+        },
+        {
+          "devices": {
+            "LTC6900": 1,
+            "MCP100T-300I/TT": 1,
+            "SN74LV157A": 2,
+            "SN74LV273A": 1,
+            "SN74LVC1G74": 1,
+            "SN74LVC574A": 1
+          },
+          "implementation": "Observable logic in shared-select packages",
+          "variant": null,
+          "samples_per_s": null,
+          "selection": "Hold closure requires a board change or measured delay",
+          "price_scope": "ICs and passives",
+          "usd_micros_at_100": 7189500,
+          "package_timing": {
+            "setup_period_ps_at_zero_skew": 22223,
+            "critical_path": "clock pulse width or package limit",
+            "max_capture_minus_launch_skew_ps_for_hold": -500,
+            "limiting_hold_endpoint": "state16b12 -> SN74LVC574A#1.D0",
+            "input_setup_ps": 40500,
+            "input_hold_ps": 0,
+            "clock_to_published_pad_max_ps": 7000
+          }
+        }
+      ],
+      "linked_images": [
+        {
+          "board": "pico",
+          "uf2_sha256": "07c64d702fc861a83094679530e964d20ceec1d840217e64700fd82c73b3380e",
+          "elf_sha256": "5d6818faf4128ad1aeef9e1311a37ac6f879f57cf446411de4203a520350535e",
+          "timing": {
+            "associated_source_clock_ceiling_hz": null,
+            "bio_clock_hz_ceiling_per_clock_in_quantum": 2000000,
+            "conditions": "Zero-wait aligned SRAM, no competing masters, exceptions, debug halts or NMI, steady state. SIO load/store conservatively costed as two cycles. COUNTFLAG coalesces. Pin setup, synchronizers, board delays and source retirement are separate.",
+            "discrete_period_counts": [
+              60,
+              16777216
+            ],
+            "dispatch_cycles": 9,
+            "maximum_estimated_sampling_hz": 2000000,
+            "minimum_period_clocks": 60,
+            "poll_miss_cycles": 5,
+            "same_polarity_input_hz_upper": 1000000,
+            "sample_rate_family": "clk_sys / integer period_counts",
+            "source": "https://datasheets.raspberrypi.com/rp2040/rp2040-datasheet.pdf#page=73",
+            "under_budget_at_configured_period": true,
+            "work_and_dispatch_ns_ceiling": 492,
+            "work_cycles_upper": 45
+          }
+        },
+        {
+          "board": "pico2",
+          "uf2_sha256": "43575246d5f8f110640892af0c8278132a44b4c5aefefb43bb916af8cc836969",
+          "elf_sha256": "331e1cb20750d5d2081d7a3b7ccc8e05cd4d459864d7d154bbcfe57b801724b8",
+          "timing": {
+            "associated_source_clock_ceiling_hz": null,
+            "bio_clock_hz_ceiling_per_clock_in_quantum": 1690140,
+            "conditions": "Conditional single-issue M33 scenario: ALU/IT 1 tick, multiply or 4-operand ALU 2, load/store 3, doubleword 5, multiple 1+2 per register, PC refill 2, taken branch/call/return 3. Predication receives no discount. Aligned zero-wait SRAM fetch, no contention, exceptions or debug. SIO and PPB transfers assumed to complete within the modeled load/store cost. Pad and synchronizer delays excluded.",
+            "discrete_period_counts": [
+              71,
+              16777216
+            ],
+            "dispatch_cycles": 11,
+            "maximum_estimated_sampling_hz": 1690140,
+            "minimum_period_clocks": 71,
+            "poll_miss_cycles": 7,
+            "same_polarity_input_hz_upper": 845070,
+            "sample_rate_family": "clk_sys / integer period_counts",
+            "source": "https://datasheets.raspberrypi.com/rp2350/rp2350-datasheet.pdf",
+            "under_budget_at_configured_period": true,
+            "work_and_dispatch_ns_ceiling": 584,
+            "work_cycles_upper": 52
+          }
+        }
+      ],
+      "linked_ports": [
+        {
+          "device": {
+            "AVR32DA28": 1
+          },
+          "evidence": {
+            "conditional": {
+              "conditions": "AVRxt, 4 MHz reset clock, IRQ disabled. Single-cycle ALU/virtual port, direct and displaced data accesses budgeted at three cycles, push/pop at two, call/return at four. No NVM stalls or other bus activity.",
+              "discrete_period_counts": [
+                227,
+                65536
+              ],
+              "dispatch_cycles": 11,
+              "event_loss": "Timer flag coalesces. Pad delay and asynchronous input aperture remain open.",
+              "guaranteed_sample_hz": null,
+              "maximum_estimated_sampling_hz": 17621,
+              "measured_sample_hz": null,
+              "minimum_period_clocks": 227,
+              "model_class": "CONDITIONAL_ESTIMATE",
+              "poll_miss_cycles": 6,
+              "source": "https://ww1.microchip.com/downloads/en/DeviceDoc/AVR-InstructionSet-Manual-DS40002198.pdf",
+              "static_worker_instructions": 55,
+              "under_budget_at_configured_period": true,
+              "work_and_dispatch_ns_ceiling": 56500,
+              "work_cycles_lower": 207,
+              "work_cycles_upper": 209
+            },
+            "elf": "port-AVR32DA28/service.elf",
+            "elf_sha256": "b933ba02cbc83e594ecb07fbb2008111daf8b1fd1be54120f79614b2087451bf"
+          }
+        },
+        {
+          "device": {
+            "STM32G031K8": 1
+          },
+          "evidence": {
+            "conditional": {
+              "conditions": "HSI16, AHB/APB DIV1, voltage range 1, flash 0 WS, IRQ disabled. M0+ core issue model with two extra cycles per single load/store including APB access, no DMA or flash stalls.",
+              "discrete_period_counts": [
+                93,
+                65536
+              ],
+              "dispatch_cycles": 13,
+              "event_loss": "Timer flag coalesces. Pad delay and asynchronous input aperture remain open.",
+              "guaranteed_sample_hz": null,
+              "maximum_estimated_sampling_hz": 172043,
+              "measured_sample_hz": null,
+              "minimum_period_clocks": 93,
+              "model_class": "CONDITIONAL_ESTIMATE",
+              "poll_miss_cycles": 7,
+              "source": "https://www.st.com/resource/en/reference_manual/rm0444-stm32g0x1-advanced-armbased-32bit-mcus-stmicroelectronics.pdf",
+              "static_worker_instructions": 38,
+              "under_budget_at_configured_period": true,
+              "work_and_dispatch_ns_ceiling": 5750,
+              "work_cycles_lower": 70,
+              "work_cycles_upper": 72
+            },
+            "elf": "port-STM32G031K8/service.elf",
+            "elf_sha256": "7c29d723afefc93005f3a557f9c54d647139b8e29d648003220b5abb0a39c291"
+          }
+        }
+      ]
+    }
+  }
+}
