@@ -628,6 +628,7 @@ pub(crate) fn compile(root: &Path, cfg: &Project) -> Result<()> {
     let top = &mut net["modules"]["sampled_loop"];
     let cells = top["cells"].as_object().ok_or("missing technology cells")?;
     let (counts, area) = mapping::inventory(cells)?;
+    let n_cells = cells.len();
     if counts.get("DFFR") != Some(&q.len()) {
         return Err("storage inventory changed during lowering".into());
     }
@@ -650,12 +651,29 @@ pub(crate) fn compile(root: &Path, cfg: &Project) -> Result<()> {
         q.len() + 63
     );
     fs::write(map.join("relation.v"), relation)?;
-    let proof = mapping::yosys(
-        &exe,
-        &map,
-        "induction",
-        "read_verilog golden.v cells.v observed.v relation.v\nhierarchy -check -top relation\nproc\nflatten\nasync2sync\nopt\ncheck -assert\nsat -seq 2 -set-at 1 reset 1 -prove-skip 1 -prove ok 1 -verify\nsat -seq 2 -set-at 1 ok 1 -prove-skip 1 -prove ok 1 -verify\n",
-    )?;
+    // Large networks can discharge the same reset/step obligations by
+    // exposing corresponding FF rails and comparing their unsliced D cones.
+    let factored_proof = if n_cells >= 4096 {
+        super::mapped_step::prove(
+            &exe,
+            &map,
+            pre,
+            serde_json::from_slice(&fs::read(map.join("technology.json"))?)?,
+        )?
+    } else {
+        None
+    };
+    let factored = factored_proof.is_some();
+    let proof = if let Some(proof) = factored_proof {
+        proof
+    } else {
+        mapping::yosys(
+            &exe,
+            &map,
+            "induction",
+            "read_verilog golden.v cells.v observed.v relation.v\nhierarchy -check -top relation\nproc\nflatten\nasync2sync\nopt\ncheck -assert\nsat -seq 2 -set-at 1 reset 1 -prove-skip 1 -prove ok 1 -verify\nsat -seq 2 -set-at 1 ok 1 -prove-skip 1 -prove ok 1 -verify\n",
+        )?
+    };
     let net: Value = serde_json::from_slice(&fs::read(map.join("mapped.json"))?)?;
     let (n, path) = build::publish(
         root,
@@ -666,7 +684,7 @@ pub(crate) fn compile(root: &Path, cfg: &Project) -> Result<()> {
         &exe,
         "quantum_sampled",
     )?;
-    let rec = json!({"source_sha256":crate::file_hash::sha256(&map.join("source.v"))?,"shared":shared_proof,"status":"PASS","mode":cfg.mode.name(),"firmware_sha256":crate::file_hash::sha256(&firmware)?,"primitive_sha256":crate::file_hash::sha256(&map.join("primitive.json"))?,"transfer_sha256":crate::file_hash::sha256(&transfers.join("transfers.v"))?,"scope":"All retained flip-flops and pad bits of the synthesized sampled model and mapped TR-1um circuit, reset base and arbitrary one-clock induction step. Independent official CPU timing remains open.","sampled_divider_restart":cold,"reset_interface":if cold {"Last active reset edge coincides with the official integer divider restart. Previously released/zero pads, sync enabled, core zero selected and zero staged pads at the empty early snap. First functional snap Q+3 rising edges later. Initial live words are the decoded boot projection. Host reachability is a separate obligation."} else {"Active-high external reset. On release divider phase, input synchronizers, pending output and live register values start at the specified initialized boundary."},"official_bio":"NOT_PROVED","wait_pc":wait,"quantum_wait_pcs":waits,"epochs":epochs.as_ref().map(|e|e.record()),"sample_pc":read,"retired_per_period":step.end.longest,"period_clocks":period,"reference_clock_hz":cfg.timing.bio_clock_hz,"seed":seed,"live":live,"sampled_output_enable":if variable_direction {None} else {Some(seed[OE])},"may_drive_mask":output_mask,"initial_drive_mask":seed[OE],"stored_bits":q.len(),"total_cells":n,"by_type":counts,"area_um2":area,"known_bit_proof_seconds":invariant_time,"synthesis_seconds":synth,"map_seconds":mapped,"mapped_proof_seconds":proof,"physical_verilog_sha256":crate::file_hash::sha256(&path)?,"mapped_verilog_sha256":crate::file_hash::sha256(&map.join("mapped.v"))?});
+    let rec = json!({"source_sha256":crate::file_hash::sha256(&map.join("source.v"))?,"shared":shared_proof,"status":"PASS","mode":cfg.mode.name(),"firmware_sha256":crate::file_hash::sha256(&firmware)?,"primitive_sha256":crate::file_hash::sha256(&map.join("primitive.json"))?,"transfer_sha256":crate::file_hash::sha256(&transfers.join("transfers.v"))?,"scope":"All retained flip-flops and pad bits of the synthesized sampled model and mapped TR-1um circuit, reset base and arbitrary one-clock induction step. Independent official CPU timing remains open.","sampled_divider_restart":cold,"reset_interface":if cold {"Last active reset edge coincides with the official integer divider restart. Previously released/zero pads, sync enabled, core zero selected and zero staged pads at the empty early snap. First functional snap Q+3 rising edges later. Initial live words are the decoded boot projection. Host reachability is a separate obligation."} else {"Active-high external reset. On release divider phase, input synchronizers, pending output and live register values start at the specified initialized boundary."},"official_bio":"NOT_PROVED","wait_pc":wait,"quantum_wait_pcs":waits,"epochs":epochs.as_ref().map(|e|e.record()),"sample_pc":read,"retired_per_period":step.end.longest,"period_clocks":period,"reference_clock_hz":cfg.timing.bio_clock_hz,"seed":seed,"live":live,"sampled_output_enable":if variable_direction {None} else {Some(seed[OE])},"may_drive_mask":output_mask,"initial_drive_mask":seed[OE],"stored_bits":q.len(),"total_cells":n,"by_type":counts,"area_um2":area,"known_bit_proof_seconds":invariant_time,"synthesis_seconds":synth,"map_seconds":mapped,"mapped_proof_seconds":proof,"mapped_induction":if factored {"all FF rails, verified async reset and positive clock, arbitrary-state D/enable and pad SAT"}else{"two-edge SAT"},"physical_verilog_sha256":crate::file_hash::sha256(&path)?,"mapped_verilog_sha256":crate::file_hash::sha256(&map.join("mapped.v"))?});
     for name in ["sampled_proof.json", "SELECTED_PHYSICAL_MAP_PROOF.json"] {
         fs::write(dir.join(name), serde_json::to_vec_pretty(&rec)?)?;
     }

@@ -132,6 +132,17 @@ pub(super) fn prove(
     } else {
         miter.clone()
     };
+    // The same sampled control split can discharge the original uncut
+    // word contract. Selectors are heuristics; every assignment is proved.
+    if a.output.join(format!("segment_{pc}_cases.json")).is_file() {
+        let rules: Rules =
+            serde_json::from_slice(&fs::read(a.cpu.join("rules/retirement_words.json"))?)?;
+        let bits = input_cases::signals(&rules.sites);
+        if !bits.is_empty() {
+            fs::write(a.output.join("word_contract.v"), &miter)?;
+            return input_cases::prove(&a.output, solver, "word_contract", &bits, 0);
+        }
+    }
     fs::write(a.output.join("word_contract.v"), &partitioned)?;
     // Keep the long arithmetic cones as bit-vector terms. An UNSAT result
     // discharges all boundary equalities and the transition in one query.

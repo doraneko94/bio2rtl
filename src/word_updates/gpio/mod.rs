@@ -6,6 +6,7 @@ mod cone;
 pub(crate) mod cuts;
 mod cuts_sv;
 mod epochs;
+mod mapped_step;
 pub(crate) mod profile;
 mod schedule;
 pub(crate) use cone::WordKernel;

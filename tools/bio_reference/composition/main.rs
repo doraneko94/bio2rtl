@@ -1,5 +1,6 @@
 //! Compose the instruction transformers checked against the official CPU up to
 //! the next physical GPIO read, then compare with the production segment.
+mod input_cases;
 mod portable;
 mod reset;
 mod sampled;
@@ -207,7 +208,13 @@ fn segment(
             let lo = (r - 1) * 32;
             let bit = lane * 32;
             writeln!(v, "wire [575:0] before{pc}={incoming_state};")?;
-            checks.push(format!("before{pc}[{lo}+:32]==compared[{bit}+:32]"));
+            // A bypassed instruction has no architectural input register at
+            // this PC. Instantiate each fresh cut with its uncut DAG value:
+            // reached PCs prove the same value, and all terminal states,
+            // guards and pad changes are still checked for arbitrary cuts.
+            checks.push(format!(
+                "(!use{pc} || before{pc}[{lo}+:32]==compared[{bit}+:32])"
+            ));
             pending.next();
             let low = if lo > 0 {
                 format!(",before{pc}[{}:0]", lo - 1)
@@ -410,6 +417,8 @@ fn prove_segments(
         .chain(reads.iter().copied())
         .collect::<Vec<_>>();
     let mut word_queries = Vec::new();
+    let mut case_queries = Vec::new();
+    let split = input_cases::signals(sites);
     let record = a.published.join("sampled_proof.json");
     let record = if record.is_file() {
         read(&record)?
@@ -459,7 +468,15 @@ fn prove_segments(
             sites,
             controller.as_ref().map(|rel| (rel, first)),
         )?;
-        let goal = if !cuts.is_empty() && solver_z3.is_some() {
+        let goal = if !cuts.is_empty()
+            && !split.is_empty()
+            && cuts
+                .iter()
+                .any(|&(pc, _, _)| input_cases::bypassed(*start, reads, edges, pc))
+        {
+            case_queries.push((format!("segment_{start}"), cuts.len() * 32));
+            String::new()
+        } else if !cuts.is_empty() && solver_z3.is_some() {
             let name = format!("segment_{start}");
             word_queries.push(name.clone());
             format!("write_smt2 {name}.smt2")
@@ -495,6 +512,9 @@ fn prove_segments(
                 return Err("unproved retirement instruction/word cut".into());
             }
         }
+    }
+    for (top, width) in case_queries {
+        input_cases::prove(&a.output, &solver, &top, &split, width)?;
     }
     Ok((solver, stages))
 }
