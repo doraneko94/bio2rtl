@@ -8,18 +8,19 @@ Dabaoのホストが8ビットの設定値とTICKを送ります。BIO、ULX3S�
 
 ## 入力の接続と初期化
 
-表のホスト出力をジャンパで各ターゲットの入力へ分岐します。電源を切って配線し、各基板の電源は分離、GNDはDabao 33・ULX3S J1-4・ICのGNDで共通化します。未給電ターゲットへ信号を印加せず、各出力は別々のLEDと抵抗につなぎます。ULX3Sは85K、J1の角パッドが1番です。GPIO番号はPBを0から、PCを16から数えます。[Dabao公式ピン表](https://baochip.github.io/dabao/pinout/) · [ULX3S制約](fpga/pins.lpf)
+電源を切ってから、表のCPU出力とBIO入力をジャンパ線でつなぎます。比較時は同じCPU出力をULX3Sまたは専用ICにも分岐します。各基板は個別に給電し、DabaoのGNDをULX3SのJ1-4またはICのGNDにつなぎます。未給電の基板には信号を送りません。[Dabao端子図](https://baochip.github.io/dabao/pinout/) · [ULX3S制約](fpga/pins.lpf)
 
-| 信号 | Dabaoホスト 物理/ポート | BIO 物理/ポート/番号 | ULX3S J1/FPGA | DIPの接続先 |
+| 信号 | DabaoのCPU出力 | DabaoのBIO入力 | ULX3S端子 / FPGA | 専用ICの入力 |
 |---|---|---|---|---|
-| DATA | 35 / PB5 | 29 / PB1 / 1 | 6 / B11 | U1.14 |
-| SHIFT_CLK | 2 / PC12 | 31 / PB2 / 2 | 8 / A10 | U1.11 |
-| LATCH | 34 / PB4 | 32 / PB3 / 3 | 7 / A11 | U1.12 |
-| RESET_n | 5 / PC10 | 27 / PB11 / 11 | 10 / A9 | U4.1、U5.1 |
-| TICK | 4 / PC11 | 26 / PB12 / 12 | 9 / B10 | U4.11、U5.9 |
-| PDM_OUT | — | 14 / PC0 / 16 | LED0 / B2 | U5.2 |
+| DATA | PB5 | PB1 | J1-6 / B11 | U1.14 |
+| SHIFT_CLK | PC12 | PB2 | J1-8 / A10 | U1.11 |
+| LATCH | PB4 | PB3 | J1-7 / A11 | U1.12 |
+| RESET_n | PC10 | PB11 | J1-10 / A9 | U4.1、U5.1 |
+| TICK | PC11 | PB12 | J1-9 / B10 | U4.11、U5.9 |
 
-PC11にはSDCLKとQSPIの経路があります。確認したピン表・Xous HALにはこの配線に使えるPWM出力、またはサブミリ秒周期でGPIOを駆動できるコールバックの裏付けがありません。ホスト5パッドを一括予約する独立ワーカースレッドでTICKを生成します。PC13のUSB制御は使いません。SD・QSPIや他のプログラムが使用中なら予約エラーを確認してください。[Xous置換ファイル、ビルド・復元](../dabao-console/README.md)
+PDM_OUTはDabaoの **PC0**、ULX3SのLED0（B2）、専用ICのU5.2で別々に観測します。[専用ICの配線表](wiring.md)と解析レポートでは、PB1、PB2、PB3、PB11、PB12は同じ番号のGPIO、PC0はGPIO16です。
+
+PC11をTICK出力に使うため、同じ端子を使うSDやQSPIを停止してください。[デモ用コンソール](../dabao-console/README.md)
 
 [PDMの操作](../../README_ja.md#pdm-test)では、電源が安定してからRESET_nをLowに保ち、上位ビットから順に8ビットを送ります。LATCHで値を確定し、リセットを解除してからTICKを開始します。HC595の確定段の電源投入値は未定です。設定変更・リセット時の要求はTICKがLowに戻ったところで処理し、動作中であれば次の周期から再開します。1 kHzを目標に半周期500 µsの待ちを校正します。スケジューリングやIOXアクセスが待ち時間を延ばすため、実際の周波数は要測定です。DabaoのBIOは50 kHz（周期20 µs）で入力を取得し、TICKのHigh・Low各500 µsはそれぞれ25周期に相当します。セットアップ・ホールド、クロック許容差を含む余裕が必要です。TICKの途中で受信することはできますが、DIPの保証範囲はLATCHとTICKの分離、およびTICK前の加算結果の整定を含みます。
 

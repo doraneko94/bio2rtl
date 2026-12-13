@@ -4,253 +4,159 @@
 
 **bio2rtl turns a Baochip BIO program into logic for an FPGA or ASIC.** BIO is a programmable I/O engine that runs independently of the main CPU. The built-in **bio2spec** analysis (`bio2rtl spec`) also uses the machine code to identify discrete IC combinations and microcontrollers that could meet the pin and processing requirements.
 
-**Start with the counter** to see each change on the LEDs. Follow one design through all four steps. Run it on Dabao, then use Dabao to drive the FPGA and the discrete circuit in turn. Compare each output with BIO. Finally, open the TR-1um standard-cell schematic in Xschem.
+Start with the counter. Run it on Dabao, then send the same signals to an FPGA and a discrete IC circuit to compare outputs. Finally, open the ASIC schematic in Xschem.
 
 | Demo | What to observe | For Dabao alone |
 |---|---|---|
 | [8-bit counter with capture](examples/counter_capture_8bit/) | The display updates only on capture. Capture six counts, then add three more. The display still reads six. | 3 jumpers, 8 LED/resistor pairs |
 | [Serial-input 8-bit PDM](examples/serial_pdm_8bit/) | Vary the fraction of high outputs with an 8-bit setting to dim an LED using pulse-density modulation (PDM). | 5 jumpers, 1 LED/resistor pair |
 
-> **Hardware status**  Both demos have simulation results and generated circuits. Tests on Dabao, ULX3S and discrete ICs are pending. The LED states and waveforms below are expected results. [Verification scope](#results)
+> **Hardware tests are pending.** The LED states and waveforms below are expected results. [Simulation and verification results](#results)
 
 <a id="environment"></a>
 
-## Tools and demo files
+## Setup
 
-- **Steps 1–3 use Windows PowerShell.** Build Xous with a console that drives the test signals on Dabao. The repository includes the BIO binaries, FPGA bitstreams and discrete IC wiring tables.
-- **For step 4 we recommend [ISHI-kai WSL](docs/SETUP_en.md#ishi)** with Xschem and the TR-1um process design kit (PDK). This environment also works well for generating circuits with `bio2rtl build`.
-- [Standard Ubuntu on WSL](docs/SETUP_en.md#ubuntu) is sufficient for analysis and portable RTL generation. The ISHI-kai distribution can run those commands too. You only need one distribution.
+- **Steps 1–3** use Windows PowerShell. Read the [setup and first-boot precautions](docs/SETUP_en.md#windows) first.
+- **Step 4 and `bio2rtl build`** work best in [ISHI-kai WSL](docs/SETUP_en.md#ishi) with Xschem and the TR-1um libraries.
+- **`bio2rtl spec` and `bio2rtl deploy`** also run in [standard Ubuntu on WSL](docs/SETUP_en.md#ubuntu).
 
 <a id="get-files"></a>
 
-[Set up the Windows tools](docs/SETUP_en.md#windows), then clone the submission branch in **PowerShell**. Run the remaining PowerShell commands from the `bio2rtl` repository root.
+Open PowerShell in your working directory and download the demos.
 
 ```sh
 git clone --single-branch --branch submission/hackathon-2026 https://github.com/doraneko94/bio2rtl.git
-cd bio2rtl
 ```
-
-For an existing checkout, check that `git branch --show-current` prints `submission/hackathon-2026`. Save local work before updating with `git pull --ff-only`. The [submission ZIP](https://github.com/doraneko94/bio2rtl/archive/refs/heads/submission/hackathon-2026.zip) also includes the binaries and schematics.
 
 <a id="dabao"></a>
 
-## 1. Run the BIO program on Dabao
+## 1. Test BIO on Dabao
 
-A single Dabao generates the test signals and runs the BIO program. Its main CPU and BIO run separate programs, so you load them in two stages.
-
-1. **Set up the main CPU to drive the signals.** Add both `test counter` and `test serialpdm` to the Xous console. Build Xous and copy three UF2 files to the `BAOCHIP` USB drive.
-2. **Load BIO to read the signals and drive the LEDs.** Boot Dabao normally and send the demo’s `program.bin` over USB serial using `bio-loader` on Windows.
-
-**Leave the board unwired until both stages are complete.** Power down and disconnect jumpers, LEDs and external circuits. Do this when switching demos too. Dabao pin 27 drives RESET for the counter and receives RESET_n for PDM.
+Install Xous once with both `test counter` and `test serialpdm` commands. [Switch demos](#recovery) without reinstalling Xous.
 
 <a id="xous-console"></a>
 
-### 1.1 Install both demo commands in the Xous console
+### 1.1 Copy the demo files into the official xous-core repository
 
-Start **Windows PowerShell** at the bio2rtl root. The [common console sources](examples/dabao-console/README.md) register both commands in the same `test` menu. `cmds.rs` keeps the host pin grant between commands, and `cmds/bio.rs` identifies the loaded BIO. The two stimulus drivers share the dispatcher.
+In the same working directory, clone the [official xous-core repository](https://github.com/betrusted-io/xous-core).
 
 ```powershell
-$Work = Join-Path $env:TEMP ("xous-" + [guid]::NewGuid())
-git clone https://github.com/doraneko94/xous-core.git $Work
-if ($LASTEXITCODE) { throw "Xous clone failed" }
-git -C $Work checkout --detach 3fb952f0f81d83ed8dd44f57a6a68ec42f298578
-if ($LASTEXITCODE) { throw "Xous checkout failed" }
-
-$Rel = 'apps-dabao/dabao-console/src'
-$Src = "examples/dabao-console/replacement/$Rel"
-$Files = 'cmds.rs','cmds/bio.rs','cmds/test.rs','cmds/counter.rs','cmds/serialpdm.rs'
-foreach ($File in $Files) {
-    Copy-Item -LiteralPath "$Src/$File" -Destination "$Work/$Rel/$File" -ErrorAction Stop
-}
-git -C $Work status --short -- $Rel
+git clone https://github.com/betrusted-io/xous-core.git
 ```
 
-Git should show three modified files and two new drivers, `cmds/counter.rs` and `cmds/serialpdm.rs`. Keep this PowerShell session open.
+In File Explorer, copy the **`apps-dabao` folder** from [`bio2rtl/examples/dabao-console/replacement/`](examples/dabao-console/replacement/) into the **root of `xous-core`**. Replace files with matching names when prompted.
 
 <a id="xous-build"></a>
 
-### 1.2 Build Xous and locate the three UF2 files
+### 1.2 Build Xous and install it on Dabao
 
-Run the next block in the same PowerShell window. It builds in `$Work` and returns to `bio2rtl`. On the first build, follow the [toolchain installation instructions](docs/SETUP_en.md#windows) if prompted.
-
-```powershell
-Push-Location -LiteralPath $Work -ErrorAction Stop
-try {
-    cargo xtask dabao dabao-console
-    if ($LASTEXITCODE) { throw "Xous build failed" }
-} finally {
-    Pop-Location
-}
-```
-
-After a successful build, look in `target/riscv32imac-unknown-xous-elf/release/` inside the Xous checkout. The following commands list the three file sizes and open the output directory in File Explorer.
+Open PowerShell in `xous-core` and run the following command.
 
 ```powershell
-$Release = Join-Path $Work 'target/riscv32imac-unknown-xous-elf/release'
-Get-Item -LiteralPath "$Release/loader.uf2", "$Release/xous.uf2", "$Release/apps.uf2" -ErrorAction Stop |
-    Select-Object Name, Length
-explorer.exe $Release
+cargo xtask dabao dabao-console
 ```
-
-| File | Destination in Dabao’s nonvolatile RRAM | Role |
-|---|---|---|
-| `loader.uf2` | Xous loader region | Starts the Xous kernel |
-| `xous.uf2` | Kernel region | Runs the Xous kernel and core services including USB |
-| `apps.uf2` | Application region | Runs the `dabao-console` modified in step 1.1 |
-
-[Build hashes and measured app capacity](examples/dabao-console/README.md#build-verification)
-
-[Each UF2 encodes its destination address](https://github.com/doraneko94/xous-core/blob/3fb952f0f81d83ed8dd44f57a6a68ec42f298578/tools/src/sign_image.rs#L554-L569). The Xous loader in `loader.uf2` is separate from `boot1`, which handles USB programming. This procedure leaves `boot1` in place.
 
 <a id="xous-flash"></a>
 
-### 1.3 Flash all three UF2 files to Dabao
-
-> **Before flashing**, use a board intended for development. [Xous documents](https://github.com/doraneko94/xous-core/blob/3fb952f0f81d83ed8dd44f57a6a68ec42f298578/README-baochip.md#L83-L93) that the first boot of a developer-signed image erases factory secrets and irreversibly marks the chip as a development device. Restoring the previous UF2 files cannot undo this change.
-
-To restore a previous setup later, keep its matching UF2 files, BIO binary, pin list and Quantum frequency on your PC. The `BAOCHIP` drive is a programming interface. It does not provide a backup of the installed firmware.
-
-1. With the signal wires disconnected, hold **PROG** while connecting Dabao to the PC with a USB data cable. Release the button when the **BAOCHIP** drive appears in File Explorer.
-2. Select **`loader.uf2`, `xous.uf2` and `apps.uf2`** in the folder opened in step 1.2. Copy all three to the root of `BAOCHIP`. Use files from this single build. Stop if any file is missing or the copy fails.
-3. Wait for copying to finish and safely eject the drive in Windows. Keep USB connected and press **PROG** again to start Xous. The next stage uses the USB serial COM port.
-
-The [Xous instructions](https://github.com/doraneko94/xous-core/blob/3fb952f0f81d83ed8dd44f57a6a68ec42f298578/README-baochip.md#L8-L14) allow an `apps.uf2`-only update on subsequent builds if you know the installed loader and kernel are unchanged. Use all three files for the initial installation or when in doubt.
+1. Remove all jumpers and LEDs. Hold **PROG** while connecting Dabao to your PC over USB.
+2. From `xous-core/target/riscv32imac-unknown-xous-elf/release/`, drag **`loader.uf2`, `xous.uf2` and `apps.uf2`** together onto the **`BAOCHIP`** drive.
+3. When the copy finishes, safely eject the drive. Leave USB connected and press **PROG**.
 
 <a id="bio-loader"></a>
 
-### 1.4 Check the console over USB serial
+### Load the BIO program
 
-Dabao should now be running Xous. Use [this version of bio-loader](https://github.com/doraneko94/bio-loader/tree/d8ab3c70cd82f07390c69fab6192cf5c5fc69a35) on Windows so that the console displays replies that arrive together. Use the first block for a new installation or the second to replace another version installed by pipx.
-
-**First installation**
+Open PowerShell in **`bio2rtl`** for the remaining Windows commands. Install the [patched bio-loader](https://github.com/doraneko94/bio-loader/tree/d8ab3c70cd82f07390c69fab6192cf5c5fc69a35) once. To update an older pipx installation, add `--force` after `install`.
 
 ```powershell
 pipx install "git+https://github.com/doraneko94/bio-loader.git@d8ab3c70cd82f07390c69fab6192cf5c5fc69a35"
-bio-loader --help
 ```
-
-**Replace an existing pipx installation of bio-loader**
-
-```powershell
-pipx install --force "git+https://github.com/doraneko94/bio-loader.git@d8ab3c70cd82f07390c69fab6192cf5c5fc69a35"
-bio-loader --help
-```
-
-Check that `bio-loader --help` lists both `--port` and `--console` before continuing.
-
-Close other serial terminals. Run this command in PowerShell and identify the Dabao port under **Ports (COM & LPT)** in Device Manager.
-
-```powershell
-[IO.Ports.SerialPort]::GetPortNames()
-```
-
-Replace `COM7` with the port you identified.
-
-```powershell
-$Port = 'COM7'
-bio-loader --port $Port --console
-```
-
-At `Console ready`, enter `test` at the **Dabao console** prompt. Check that the help lists both `test counter` and `test serialpdm`. If the command is missing, check the files selected in [step 1.1](#xous-console) and the `apps.uf2` you flashed. **Press Ctrl+C at the prompt to return to PowerShell** before continuing.
 
 <a id="bio-upload"></a>
 
-### 1.5 Load the BIO program, wire the board and test it
+Find Dabao under **Ports (COM & LPT)** in Device Manager. Replace `COM7` below with its port. **Leave the wires disconnected and load either the [counter](#demo-1-counter-with-capture-register) or [PDM](#demo-2-serial-input-pulse-density-modulator).**
 
-The `program.bin` supplied by `bio2rtl` contains **BIO machine code**. Keep it off the `BAOCHIP` drive. From PowerShell, use `bio-loader` to send it over the COM port. The [BIO loader on Dabao](https://github.com/doraneko94/xous-core/blob/3fb952f0f81d83ed8dd44f57a6a68ec42f298578/apps-dabao/dabao-console/src/cmds/bio.rs#L150-L248) loads the code into BIO instruction memory and starts the core. It reloads the saved program, pins and frequency on the next boot.
-
-**Upload with the signal wires disconnected, power down to wire the board, then reconnect USB to run the test.** The 50 kHz setting requests a 20 µs BIO sampling interval. PDM uses a separate target frequency for TICK.
-
-The selected `init` checks the loaded image CRC-32, mapped BIO pads and requested Quantum before reserving host GPIO. While a demo owns the pins, the other demo and BIO reconfiguration are blocked.
-
-The tables use **[physical pin numbers on Dabao](https://baochip.github.io/dabao/pinout/)**. View the front of the board with USB at the top. For each low-current LED, connect the output through a 2.2 kΩ resistor to the anode and connect the cathode to GND (pin 33). The aggregate current limit across pins is unverified. Use high-impedance probes to reduce the load.
-
-**Follow only your chosen demo.** [Counter](#demo-1-counter-with-capture-register) or [PDM](#demo-2-serial-input-pulse-density-modulator)
+Locate the pins on the [Dabao pinout](https://baochip.github.io/dabao/pinout/). When wiring the LEDs, connect each output to a low-current LED’s anode through its own 2.2 kΩ resistor. Connect the cathode to GND.
 
 <a id="demo-1-counter-with-capture-register"></a>
 
-#### A. Counter upload, wiring and test
+### A. Capture the counter value on the LEDs
 
-The [BIO program](examples/counter_capture_8bit/program.S) increments on each falling edge of COUNT and saves the current byte on a rising edge of CAPTURE. The LEDs display the saved byte. A high RESET clears both the count and the saved value.
-
-In **Windows PowerShell**, send the [160-byte counter binary](examples/counter_capture_8bit/program.bin), pin list and sampling frequency to Dabao.
+Upload the [counter binary](examples/counter_capture_8bit/program.bin) from **PowerShell**.
 
 ```powershell
-bio-loader --port $Port --code examples/counter_capture_8bit/program.bin --quantum 50KHz --pads 'PB1,PB2,PB3,PC0,PC1,PC2,PC3,PC7,PC8,PC10,PC11'
+bio-loader --port COM7 --code examples/counter_capture_8bit/program.bin --quantum 50KHz --pads 'PB1,PB2,PB3,PC0,PC1,PC2,PC3,PC7,PC8,PC10,PC11'
 ```
 
-Wait for `bio clk 50000`, `Clock config accepted` and `Reload complete`, then unplug USB.
+When `Reload complete` appears, unplug USB. Connect these three pairs on Dabao with jumpers.
 
-**Wire with power off.** Connect the two pins in each row on the same Dabao.
-
-| Host output | Signal | BIO input |
+| Signal | CPU output | BIO input |
 |---|---|---|
-| 35 (PB5) | COUNT | 29 (PB1) |
-| 2 (PC12) | CAPTURE | 31 (PB2) |
-| 27 (PB11) | RESET | 32 (PB3) |
+| COUNT | PB5 | PB1 |
+| CAPTURE | PC12 | PB2 |
+| RESET | PB11 | PB3 |
 
-| LED | D7 | D6 | D5 | D4 | D3 | D2 | D1 | D0 (LSB) |
-|---|---:|---:|---:|---:|---:|---:|---:|---:|
-| Output pin | 4 | 5 | 7 | 9 | 10 | 11 | 12 | 14 |
+Connect the LEDs as shown below. D0 is the least significant bit.
 
-**Windows PowerShell.** Reconnect USB and update `$Port` if it changed.
+| LED | D7 | D6 | D5 | D4 | D3 | D2 | D1 | D0 |
+|---|---|---|---|---|---|---|---|---|
+| BIO output | PC11 | PC10 | PC8 | PC7 | PC3 | PC2 | PC1 | PC0 |
+
+Reconnect USB and open the Dabao console from **PowerShell**.
 
 ```powershell
-bio-loader --port $Port --console
+bio-loader --port COM7 --console
 ```
 
 <a id="counter-test"></a>
 
-**Dabao console.** At `Console ready`, enter the commands below one at a time.
+At `Console ready`, enter each command in the **Dabao console** in order.
 
-| Command | Internal count | Display (hex) | LEDs on |
+| Command | Count | LED value (hex) | Lit LEDs |
 |---|---:|---|---|
-| `test counter init` | — | Set up pins | Ignore |
+| `test counter init` | — | — | — |
 | `test counter reset` | 0 | `00` | None |
 | `test counter count 6` | 6 | `00` | None |
 | `test counter capture` | 6 | `06` | D1, D2 |
 | `test counter count 3` | 9 | `06` | D1, D2 |
 | `test counter capture` | 9 | `09` | D0, D3 |
 | `test counter reset` | 0 | `00` | None |
-| `test counter close` | — | Release host pins | End of test |
+| `test counter close` | — | — | — |
 
-**Check the hold function.** The display must stay at `06` for the next three counts and change to `09` only on the second `capture`. The message `Counter signal sequence complete` confirms that the host sent the stimulus. Read the LEDs or probes to verify the result. After `Released`, press Ctrl+C at the prompt.
+**The LEDs still read `06` after three more pulses. The next `capture` updates them to `09`.** When `Released` appears, press Ctrl+C to return to PowerShell.
 
-[2. FPGA](#demo-fpga) · [3. Discrete ICs](#demo-ic) · [4. TR-1um](#demo-asic) · [Pin details](examples/counter_capture_8bit/README.md#pins) · [Troubleshooting and recovery](#recovery)
+[Compare with the FPGA](#demo-fpga) · [Switch to PDM](#recovery) · [Wiring details](examples/counter_capture_8bit/README.md#pins)
 
 <a id="demo-2-serial-input-pulse-density-modulator"></a>
 
-#### B. PDM upload, wiring and test
+### B. Dim an LED with serial-input PDM
 
-The [BIO program](examples/serial_pdm_8bit/program.S) shifts in a byte most significant bit first. A rising LATCH edge commits the new level. Each rising TICK adds that level to the previous eight-bit remainder. A sum of 256 or more sets the output high. The low eight bits become the next remainder.
-
-In **Windows PowerShell**, send the [172-byte PDM binary](examples/serial_pdm_8bit/program.bin), pin list and sampling frequency to Dabao. Keep all counter wiring disconnected.
+Upload the [serial PDM binary](examples/serial_pdm_8bit/program.bin) from **PowerShell**.
 
 ```powershell
-bio-loader --port $Port --code examples/serial_pdm_8bit/program.bin --quantum 50KHz --pads 'PB1,PB2,PB3,PB11,PB12,PC0'
+bio-loader --port COM7 --code examples/serial_pdm_8bit/program.bin --quantum 50KHz --pads 'PB1,PB2,PB3,PB11,PB12,PC0'
 ```
 
-Wait for `bio clk 50000`, `Clock config accepted` and `Reload complete`, then unplug USB.
+When `Reload complete` appears, unplug USB. Connect these five pairs with jumpers and the LED to **PC0 (PDM_OUT)**.
 
-**Wire with power off.** Make these five connections on one Dabao. Connect the LED and its resistor to pin 14 (PC0, PDM_OUT).
-
-| Host output | Signal | BIO input |
+| Signal | CPU output | BIO input |
 |---|---|---|
-| 35 (PB5) | DATA | 29 (PB1) |
-| 2 (PC12) | SHIFT_CLK | 31 (PB2) |
-| 34 (PB4) | LATCH | 32 (PB3) |
-| 5 (PC10) | RESET_n (active low) | 27 (PB11) |
-| 4 (PC11) | TICK | 26 (PB12) |
+| DATA | PB5 | PB1 |
+| SHIFT_CLK | PC12 | PB2 |
+| LATCH | PB4 | PB3 |
+| RESET_n | PC10 | PB11 |
+| TICK | PC11 | PB12 |
 
-**Windows PowerShell.** Reconnect USB and update `$Port` if it changed.
+Reconnect USB and open the Dabao console from **PowerShell**.
 
 ```powershell
-bio-loader --port $Port --console
+bio-loader --port COM7 --console
 ```
 
 <a id="pdm-test"></a>
 
-**Dabao console.** At `Console ready`, enter the following commands in order. The console enables `start` once you have set a level and reset the circuit.
+At `Console ready`, enter these commands in the **Dabao console**.
 
 ```text
 test serialpdm init
@@ -259,65 +165,53 @@ test serialpdm reset
 test serialpdm start
 ```
 
-After `TICK enabled (1 kHz target)`, enter one command at a time. Leave a few seconds between commands to observe the change in brightness.
+Wait a few seconds between commands to compare the LED brightness.
 
-| Command | High outputs per 256 ticks | On-time with uniform ticks |
-|---|---:|---:|
-| `test serialpdm level 64` | 64 | 25% |
-| `test serialpdm level 128` | 128 | 50% |
-| `test serialpdm level 192` | 192 | 75% |
-| `test serialpdm level 255` | 255 | 99.61% |
-| `test serialpdm level 0` | 0 | 0% |
+| Command | High outputs per 256 ticks |
+|---|---:|
+| `test serialpdm level 64` | 64 |
+| `test serialpdm level 128` | 128 |
+| `test serialpdm level 192` | 192 |
+| `test serialpdm level 255` | 255 |
+| `test serialpdm level 0` | 0 |
 
-**Measure the density.** Probe TICK on pin 4 and PDM_OUT on pin 14 together. Once TICK resumes after a level change, sample the settled output after each of 256 consecutive rising edges. At `128` the output alternates high and low. The host targets 1 kHz, pauses TICK while shifting a new level and can stretch a period when the OS schedules other work.
+To check the waveform, probe **PC11 (TICK)** and **PC0 (PDM_OUT)** together. At `level 128`, the output alternates between high and low on successive rising edges of TICK.
 
-**Stop the test in the Dabao console.** After setting level 0, wait for at least one tick before stopping. `stop` holds the last output. If the LED remains on, use `test serialpdm reset` before `close`. Reset clears the remainder and output while retaining the level.
+Wait a few seconds after `level 0`, then stop the test.
 
 ```text
 test serialpdm stop
 test serialpdm close
 ```
 
-After `Host pads released`, press Ctrl+C at the prompt.
+When `Host pads released` appears, press Ctrl+C to return to PowerShell.
 
-[2. FPGA](#demo-fpga) · [3. Discrete ICs](#demo-ic) · [4. TR-1um](#demo-asic) · [Pin details](examples/serial_pdm_8bit/README.md#pins)
+[Compare with the FPGA](#demo-fpga) · [Wiring details](examples/serial_pdm_8bit/README.md#pins)
 
 <a id="recovery"></a>
 
-<details>
-<summary>Console troubleshooting and recovery</summary>
-
-| Symptom | Action |
-|---|---|
-| No COM port | The `BAOCHIP` drive indicates programming mode. Reboot into run mode, check the port again and close competing terminals. |
-| Help lists only one demo | Install the common console from step 1.1. |
-| `Load the … BIO` or `close first` | Release the active demo. Upload the selected program with its listed pad mask and 50 kHz Quantum before running `init`. |
-| No response after a command | The command may have taken effect. Repeating `count` could add extra pulses. Check the signals, reset and repeat from a known state. |
-| `Host pads unavailable` | Check for SD, QSPI, I²C or other users of the same pins. Resolve the conflict before continuing. |
-| `Host pad release failed` | Retry the same demo’s `close` command until release succeeds, then exit the terminal. |
-
-**Switching demos.** For PDM, stop TICK first. Close the active demo and wait for pin release. Press Ctrl+C, power down and disconnect all signal wiring. Go directly to [BIO upload](#bio-upload) for the other program. Both demos use the installed Xous firmware.
-
-**Restoring the previous setup.** Power down, disconnect the test wiring and follow [step 1.3](#xous-flash) with your saved set of UF2 files. Reload the previous BIO program using its original transfer method, pins and frequency.
-
-</details>
+**Only when switching demos**  After `close` succeeds, unplug USB and remove all jumpers and LEDs. Reconnect USB and [load the next BIO program](#bio-upload). Both demos use the same UF2 files. [Troubleshooting and recovery](examples/dabao-console/README.md#restore)
 
 <a id="demo-fpga"></a>
 
 ## 2. Load the FPGA and compare its outputs with Dabao
 
-Use **Windows PowerShell** to load the selected demo’s `fpga/top.bit` onto an ULX3S 85K. The bitstream includes logic generated from BIO machine code and the board connections for the clock and LEDs. Keep the Xous installation and BIO program from step 1 on Dabao.
+Keep the BIO program from step 1 on Dabao. Load the circuit generated from that program onto an ULX3S 85K.
 
 ### Share the test signals
 
-1. Finish the `close` command in step 1 and power down both boards. Leave the jumpers from the Dabao host outputs to the BIO inputs and the Dabao LEDs in place.
-2. On ULX3S v3.0.8 or v3.1.8, the square pad marks J1 pin 1. Connect Dabao pin 33 to J1-4 (GND).
-3. Branch the host outputs as shown below. **Leave the signal branches to the FPGA open at jumpers or switches until programming is complete.** Power each board from its own USB port. Keep power rails and outputs separate. Never drive an unpowered board.
+1. After `close`, power off both boards. Keep the jumpers and LEDs on Dabao in place.
+2. Connect Dabao GND to ULX3S J1-4 (GND). On v3.0.8 and v3.1.8, the square pad marks J1 pin 1.
+3. Branch the signals for your demo as shown below. **Keep the FPGA signal branches disconnected until programming is complete.** Power each board from its own USB port. Keep power rails and outputs separate. Never drive an unpowered board.
 
-| Demo | Dabao host output → ULX3S input | Observe |
+| Dabao CPU output | Counter → ULX3S | PDM → ULX3S |
 |---|---|---|
-| Counter | COUNT 35 → J1-6, CAPTURE 2 → J1-8, RESET 27 → J1-7 | LEDs 0–7 correspond to D0–D7 |
-| PDM | DATA 35 → J1-6, SHIFT_CLK 2 → J1-8, LATCH 34 → J1-7, RESET_n 5 → J1-10, TICK 4 → J1-9 | LED0 shows PDM_OUT |
+| PB5 | COUNT → J1-6 | DATA → J1-6 |
+| PC12 | CAPTURE → J1-8 | SHIFT_CLK → J1-8 |
+| PB11 | RESET → J1-7 | — |
+| PB4 | — | LATCH → J1-7 |
+| PC10 | — | RESET_n → J1-10 |
+| PC11 | — | TICK → J1-9 |
 
 ### Program the ULX3S
 
@@ -341,10 +235,10 @@ The `-m` option writes volatile SRAM. **Keep the ULX3S powered** while starting 
 
 ### Repeat this comparison for the FPGA and the discrete circuit
 
-Check the Dabao COM port in Windows PowerShell. Update `$Port` if necessary and reconnect.
+In PowerShell, replace `COM7` with the port assigned to Dabao.
 
 ```powershell
-bio-loader --port $Port --console
+bio-loader --port COM7 --console
 ```
 
 At `Console ready`, repeat the linked sequence from `init` through `close`. Observe the Dabao and comparison outputs separately.
@@ -364,18 +258,16 @@ LED brightness gives a qualitative PDM check. To count highs, record TICK and th
 
 ### Check the parts selected by bio2spec
 
-In **Windows PowerShell**, run the first line for the counter or the second for PDM. If your default HTML application is an editor, open the listed `report.html` in a browser to view the precomputed `bio2rtl spec` report.
+Open the report for your demo in a browser.
 
-```powershell
-Start-Process .\examples\counter_capture_8bit\report\report.html
-Start-Process .\examples\serial_pdm_8bit\report\report.html
-```
+- Counter — `examples/counter_capture_8bit/report/report.html`
+- PDM — `examples/serial_pdm_8bit/report/report.html`
 
 Under **Discrete IC solutions**, open a whole-circuit candidate and expand **Physical wiring diagram** to see the pin numbers. The counter uses three ICs to count pulses (F1), capture the count (F2) and invert the reset signal.
 
 ![The counter increments on GPIO1 falling edges. A GPIO2 rising edge copies the count to the eight output pins.](examples/counter_capture_8bit/report/architecture.svg)
 
-**Reading the counter diagram**  The display stays unchanged until GPIO2 rises, even if more pulses arrive on GPIO1. A high level on GPIO3 clears both registers.
+GPIO1, GPIO2 and GPIO3 in the diagram correspond to Dabao PB1 (COUNT), PB2 (CAPTURE) and PB3 (RESET).
 
 ### Wire the circuit with the power off
 
@@ -386,26 +278,24 @@ Finish the console test, power off both boards and disconnect the ULX3S. Leave t
 | [Counter pinout](examples/counter_capture_8bit/wiring.md) | One each of SN74HC393N, SN74HC273N and SN74HC04N | Allow the count to propagate to the upper bits before CAPTURE. |
 | [PDM pinout](examples/serial_pdm_8bit/wiring.md) | One each of TC74HC595AP(F), SN74HC273N and TC74HC175AP(F), plus two CD74HC283E | Shift eight bits before LATCH. Let both adders settle before TICK. |
 
-1. Supply 3.3 V to each IC with 100 nF across its supply pins. Connect the circuit ground to Dabao pin 33. Keep separate 3.3 V supplies isolated from each other.
-2. Match host outputs to IC pins using the [counter](examples/counter_capture_8bit/README.md#pins) or [PDM](examples/serial_pdm_8bit/README.md#pins) table. For example, COUNT on Dabao pin 35 drives both BIO input pin 29 and U1 pin 1.
+1. Supply 3.3 V to each IC with 100 nF across its supply pins. Connect the circuit ground to Dabao GND. Keep separate 3.3 V supplies isolated from each other.
+2. Branch the CPU outputs as shown in the [counter](examples/counter_capture_8bit/README.md#pins) or [PDM](examples/serial_pdm_8bit/README.md#pins) table. For the counter, PB5 drives COUNT on both PB1 and U1 pin 1.
 3. Use one 10 kΩ resistor per input. Pull COUNT up to 3.3 V and CAPTURE and RESET down to GND. For PDM, pull all five inputs down to GND. Use separate LED/resistor pairs or probes on the IC outputs. Keep the IC outputs separate from the BIO outputs.
 4. **Leave NC pins open. PDM U5 (TC74HC175AP) pin 10 is an output. Do not ground it.**
 
 ### Repeat the test from step 2
 
-Power both circuits without driving any unpowered input. Repeat the [comparison sequence](#compare). The ICs require no programming. Finish with `close` to release the host pins, then power down before removing the wires. [Restore the original application and BIO](#recovery).
-
-BIO and the FPGA sample periodically. The discrete circuits react directly to pin edges. Separate counter events by at least 10 ms. BIO saves the incremented value if COUNT and CAPTURE occur in the same sample. The discrete circuit has no such guarantee for simultaneous edges.
+Power both circuits before driving any inputs. Repeat the [comparison sequence](#compare). After `close`, power down before removing the wires.
 
 <a id="demo-asic"></a>
 
 ## 4. View the TR-1um schematic in Xschem
 
-Switch to **Bash in [ISHI-kai WSL](docs/SETUP_en.md#ishi)**. Compare the discrete design from step 3 with the standard cells generated by `bio2rtl build` for a single chip. The repository includes the schematics (`.sch`), so viewing them requires neither Rust nor synthesis tools.
+Use **Bash in [ISHI-kai WSL](docs/SETUP_en.md#ishi)** to open the included schematic. Compare the separate ICs from step 3 with the standard cells on a single chip.
 
-1. If you do not have a WSL checkout, run `cd ~` and repeat the [clone commands](#get-files) in WSL. Check that `git rev-parse --short HEAD` matches the Windows checkout.
-2. From the WSL repository root, [locate Xschem and the TR-1um PDK](docs/SETUP_en.md#pdk). The guide includes a download command if the PDK is missing.
-3. The block below opens the counter. For PDM, change the first line to `NAME=serial_pdm_8bit`. It copies the drawing and its settings to a temporary directory, links the PDK libraries there and opens Xschem.
+1. [Clone the submission](#get-files) in WSL, then run `cd bio2rtl`.
+2. [Locate Xschem and the TR-1um libraries](docs/SETUP_en.md#pdk).
+3. Run the commands below for the counter. For PDM, change the first line to `NAME=serial_pdm_8bit`.
 
 ```bash
 NAME=counter_capture_8bit
@@ -422,7 +312,7 @@ bash examples/prepare_demo_xschem.sh "$VIEW" &&
 | [counter_capture_8bit_core.sch](examples/counter_capture_8bit/asic/xschem/counter_capture_8bit_core.sch) | `COUNT`, `CAPTURE`, `FUNCTION_RESET` | Captured value `D0_O`–`D7_O` and output enables `D0_OE`–`D7_OE` |
 | [serial_pdm_8bit_core.sch](examples/serial_pdm_8bit/asic/xschem/serial_pdm_8bit_core.sch) | `DATA`, `SHIFT_CLK`, `LATCH`, `RESET_n`, `TICK` | Output value `PDM_OUT_O` and enable `PDM_OUT_OE` |
 
-**Schematic and layout status.** The two demo sheets show standard cells and their connections. Physical layout is complete for two other TR-1um examples, the [divide-by-four clock divider](examples/clock_divider_by4/) and the [2-bit I²C GPIO expander](examples/i2c_gpio_2bit/). The links point to their BIO programs and design notes.
+TR-1um layouts are complete for the [divide-by-four clock divider](examples/clock_divider_by4/) and the [2-bit I²C GPIO expander](examples/i2c_gpio_2bit/).
 
 <a id="results"></a>
 
@@ -459,7 +349,7 @@ The [fixed set of 44 inputs](docs/semiconductor-selection/verification.json) is 
 
 </details>
 
-[apps.uf2 hashes and preflight tests](docs/practical/preflight.md) · [Demo RTL and reproduction steps](docs/practical/listing-cli.md) · [Report checks](docs/report-design/corrections/README.md) · [Results for 31 BIO images](docs/qualification/README.md)
+[UF2 build records](examples/dabao-console/README.md#build-verification) · [Preflight tests](docs/practical/preflight.md) · [Demo RTL and reproduction steps](docs/practical/listing-cli.md) · [Report checks](docs/report-design/corrections/README.md) · [Results for 31 BIO images](docs/qualification/README.md)
 
 <a id="rebuild"></a>
 <a id="demo-bio2spec"></a>

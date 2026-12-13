@@ -1,10 +1,10 @@
 # Dabao console for the counter and serial PDM
 
-Both demos run from one `apps.uf2`. The main CPU generates the test signals. Use bio-loader to load the BIO program for the selected demo. The root guides include the upload command, pad list, jumper wiring and LED checks for each demo. [English](../../README.md#dabao) · [日本語](../../README_ja.md#dabao)
+[日本語の手順](../../README_ja.md#xous-console) · [English instructions](../../README.md#xous-console)
 
-## Install the common console / 共通コンソールの導入
+Copy [`apps-dabao`](replacement/apps-dabao/) from `replacement` into the root of the [official xous-core checkout](https://github.com/betrusted-io/xous-core). Merge the folders and overwrite the three matching files. Both demos use the same Xous build.
 
-From the bio2rtl root in Windows PowerShell, follow steps 1.1–1.4 in the root guide to create a fresh checkout of Xous `3fb952f0f81d83ed8dd44f57a6a68ec42f298578`, install the sources and run `cargo xtask dabao dabao-console`. For the first installation, flash all three UF2s from the same build onto a development Dabao. Keep your previous firmware and BIO configuration for recovery. [English instructions and first-boot precautions](../../README.md#xous-console) · [日本語の手順と初回書き込み時の注意](../../README_ja.md#xous-console)
+[`replacement`](replacement/) 内の `apps-dabao` を公式の `xous-core` 直下にコピーし、既存のフォルダに統合します。次の5ファイルのうち、先頭の3ファイルは上書き、残りの2ファイルは新規追加です。
 
 | File under `apps-dabao/dabao-console/src/` | Purpose |
 |---|---|
@@ -16,29 +16,35 @@ From the bio2rtl root in Windows PowerShell, follow steps 1.1–1.4 in the root 
 
 ## Switch demos / 切り替え
 
-1. With jumpers and LEDs disconnected, upload the appropriate `program.bin` with the demo's documented pads and `--quantum 50KHz`. Disconnect power before wiring the demo. Reconnect and open `bio-loader --port $Port --console`. Enter `test` to see both commands.
-2. Run `test counter init` or `test serialpdm init`. The loader checks the CRC-32 of the padded program it applied, the actual mapped BIO pad mask and the requested Quantum frequency. An unrecognized image, mismatched routing or clock setting leaves stimulus initialization disabled. This catches accidental configuration changes. Physical wiring and the board clock still require inspection or measurement.
-3. To switch, use `test counter close` or, for PDM, `test serialpdm stop` followed by `test serialpdm close`. Wait for `Released` or `Host pads released`. On release failure, retry the same demo's `close`. Until cleanup succeeds, the owner keeps its grant and the console rejects another demo and BIO reconfiguration. A closed PC terminal can be reconnected to send `close`.
-4. Exit the terminal with Ctrl+C, power down and disconnect jumpers and LEDs. Repeat step 1 for the next BIO. Pin 27 changes direction, and pins 4 and 5 drive PDM stimuli after serving as counter outputs.
+Run `test` in the Dabao console to see both commands. The loaded program, BIO pins and requested 50 kHz Quantum must match the selected demo. End the counter with `test counter close`. For PDM, run `test serialpdm stop` and `test serialpdm close`.
 
-カウンタは `test counter close`、PDMは `test serialpdm stop` と `test serialpdm close` で終了します。解放エラー時は同じ `close` を再実行します。解放後に電源を切って配線を外し、次のBIOを指定の端子と50 kHzで転送します。再配線は電源を切って行ってください。変更したBIOや端子割り当てではデモ用の `init` は拒否されます。
+Dabaoで `test` を実行すると両デモのコマンドが表示されます。カウンタは `test counter close`、PDMは `test serialpdm stop` と `test serialpdm close` で終了します。
 
-## Restore / 復元
+After `Released` or `Host pads released`, disconnect USB and remove all jumpers and LEDs. PB11 changes direction between demos. Reconnect USB, then [load the next program](../../README.md#bio-upload).
 
-Power down and disconnect the test wiring. Restore the saved firmware and BIO using the [recovery instructions](../../README.md#recovery). To restore the three original source files and remove the two added drivers in your disposable Xous checkout, run this in the PowerShell session used for the build.
+`Released` または `Host pads released` が表示されたらUSBを抜き、ジャンパ線とLEDをすべて外します。PB11はデモによって入出力が逆になります。USBをつなぎ直し、[次のプログラムを転送](../../README_ja.md#bio-upload)します。
 
-復元時は電源を切って信号線を外し、[保存したUF2一式とBIOを復元](../../README_ja.md#recovery)します。作業コピーのソースを元に戻すには、ビルド時のPowerShellで以下を実行します。
+<a id="restore"></a>
 
-```powershell
-git -C $Work restore -- "$Rel/cmds.rs" "$Rel/cmds/bio.rs" "$Rel/cmds/test.rs"
-if ($LASTEXITCODE) { throw 'source restore failed' }
-Remove-Item "$Work/$Rel/cmds/counter.rs","$Work/$Rel/cmds/serialpdm.rs"
-git -C $Work status --short
-```
+## Troubleshooting and recovery / エラー時の対処と復元
+
+| Symptom / 症状 | Action | 対処 |
+|---|---|---|
+| No COM port / ポートがない | Eject `BAOCHIP` and press PROG. Close other terminals. | `BAOCHIP` を安全に取り外し、PROGを押します。他のシリアル端末は閉じます。 |
+| `Load the … BIO` | Upload the matching program with the listed pins and clock. | デモの転送コマンドで機械語、端子、周波数をまとめて設定します。 |
+| `close first` / `Host pad release failed` | Reopen the console if necessary and retry `close` for the active demo. | 必要ならコンソールに再接続し、使用中のデモの `close` を再実行します。 |
+| No response / 応答がない | Reset before repeating the test to avoid counting twice. | 二重計数を避けるため、リセットしてから試験をやり直します。 |
+| `Host pads unavailable` | Check for other users of the pins. | SDやQSPIなどが同じ端子を使用していないか確認します。 |
+
+To restore the original setup, remove the wiring with power off, [flash your saved UF2 files](../../README.md#xous-flash) and reload your original BIO program, pins and clock.
+
+元の構成に戻すときは、電源を切って配線を外し、[保存しておいたUF2一式を書き戻します](../../README_ja.md#xous-flash)。元のBIOプログラムを以前の端子と周波数で転送します。
 
 ## Build verification
 
-These values come from a clean Windows build of the pinned Xous checkout. UF2 container sizes include block headers and padding. The programmed column counts the actual addressed 256-byte payloads.
+These figures and [hashes](SHA256SUMS) describe the Windows build at Xous `3fb952f`. Builds from the official default branch may differ.
+
+以下の数値とハッシュはXous `3fb952f` でのビルド記録です。公式の最新版からビルドした場合は値が変わることがあります。
 
 | Image | File bytes | Blocks | Programmed bytes |
 |---|---:|---:|---:|
@@ -46,6 +52,6 @@ These values come from a clean Windows build of the pinned Xous checkout. UF2 co
 | xous.uf2 | 2,352,640 | 4,595 | 1,176,320 |
 | apps.uf2 | 714,240 | 1,395 | 357,120 |
 
-The signed application starts at `0x602FFD00` and its last UF2 block ends at `0x60357000` (exclusive). The partition ends at `0x603DA000`. **536,576 of 893,696 bytes remain free.** All blocks have the expected Baochip family, address, sequence, size and magic. Both demo help strings are present in the app payload. [Dabao partition definition](https://github.com/doraneko94/xous-core/blob/3fb952f0f81d83ed8dd44f57a6a68ec42f298578/libs/bao1x-api/src/offsets/dabao.rs) · [Build hashes](SHA256SUMS)
+The signed application starts at `0x602FFD00` and its last UF2 block ends at `0x60357000` (exclusive). The partition ends at `0x603DA000`. **536,576 of 893,696 bytes remain free.** All blocks have the expected Baochip family, address, sequence, size and magic. Both demo help strings are present in the app payload. [Dabao partition definition](https://github.com/betrusted-io/xous-core/blob/dev/libs/bao1x-api/src/offsets/dabao.rs)
 
-To check your generated files from the bio2rtl root in the same PowerShell session, run `py tests/practical/check_console_uf2.py "$Release"`. Record the hashes of the images you actually flash. USB upload, physical pad release, LED behavior and TICK frequency on the integrated firmware are **NOT_TESTED**.
+With the two checkouts side by side, the optional verification command from `bio2rtl` is `py tests/practical/check_console_uf2.py ../xous-core/target/riscv32imac-unknown-xous-elf/release`. USB upload, physical pad release, LED behavior and TICK frequency on the integrated firmware are **NOT_TESTED**.

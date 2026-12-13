@@ -8,30 +8,26 @@ Dabaoのホストが出すCOUNT、CAPTURE、RESETの3信号を、BIO、ULX3S、�
 
 ## 配線
 
-DabaoをUSBコネクタが上の表側から見て、公式ピンアウトの物理番号を使います。14本のGPIOとは別に、Dabao 33番を共通GNDにします。電源を切って配線します。DabaoとULX3SはそれぞれUSB給電し、両ボード間はGNDと3本の信号を接続します。専用ICには安定化3.3 Vを供給します。異なる電源の3.3 Vレール同士、または複数ターゲットのDATA出力同士を接続しないでください。[Dabao公式ピンアウト](https://baochip.github.io/dabao/pinout/) · [ULX3S回路図](https://github.com/emard/ulx3s)
+電源を切ってから、表のCPU出力とBIO入力をジャンパ線でつなぎます。比較時は同じCPU出力をULX3Sまたは専用ICにも分岐します。各基板は個別に給電し、GNDを共通にします。電源端子同士や出力同士はつなぎません。[Dabao端子図](https://baochip.github.io/dabao/pinout/) · [ULX3S回路図](https://github.com/emard/ulx3s)
 
-| 用途 | 信号 | Dabao物理ピン | ポート | BIO番号 | 接続先 |
-|---|---|---:|---|---:|---|
-| ホスト出力 | COUNT | 35 | PB5 | 5 | Dabao 29、ULX3S J1-6/B11、U1.1 |
-| ホスト出力 | CAPTURE | 2 | PC12 | 28 | Dabao 31、ULX3S J1-8/A10、U2.11 |
-| ホスト出力 | RESET | 27 | PB11 | 11 | Dabao 32、ULX3S J1-7/A11、U1.2・U1.12・U3.1 |
-| BIO入力 | COUNT | 29 | PB1 | 1 | Dabao 35からジャンパ |
-| BIO入力 | CAPTURE | 31 | PB2 | 2 | Dabao 2からジャンパ |
-| BIO入力 | RESET | 32 | PB3 | 3 | Dabao 27からジャンパ |
-| BIO出力 | DATA0 | 14 | PC0 | 16 | 表示D0 |
-| BIO出力 | DATA1 | 12 | PC1 | 17 | 表示D1 |
-| BIO出力 | DATA2 | 11 | PC2 | 18 | 表示D2 |
-| BIO出力 | DATA3 | 10 | PC3 | 19 | 表示D3 |
-| BIO出力 | DATA4 | 9 | PC7 | 23 | 表示D4 |
-| BIO出力 | DATA5 | 7 | PC8 | 24 | 表示D5 |
-| BIO出力 | DATA6 | 5 | PC10 | 26 | 表示D6 |
-| BIO出力 | DATA7 | 4 | PC11 | 27 | 表示D7 |
+| 信号 | DabaoのCPU出力 | DabaoのBIO入力 | ULX3S端子 / FPGA | 専用ICの入力 |
+|---|---|---|---|---|
+| COUNT | PB5 | PB1 | J1-6 / B11 | U1.1 |
+| CAPTURE | PC12 | PB2 | J1-8 / A10 | U2.11 |
+| RESET | PB11 | PB3 | J1-7 / A11 | U1.2、U1.12、U3.1 |
 
-ホスト出力3本はIOXのGPIOとして駆動します。表のBIO番号は同一パッドの資源予約に使います。BIOがAF1で所有するのは入力3本と出力8本です。USB制御のPC13、シリアルコンソールのPB13/14、既存のクロック試験のPB4を空けました。PB11はI²C0、PC7/8/10/11/12はSD・QSPI、PC0～3はSPI2/PWM、PB1～3はPWMと共用です。デモ中はこれらの端子の別用途・外部ドライバを停止してください。GPIO 25に相当するPC9は標準コンソールローダーの許可リスト外のため使用しません。GPIO所有権を確保できなければコマンドはエラーを返します。[XousのDabao予約ピン](https://github.com/doraneko94/xous-core/blob/3fb952f0f81d83ed8dd44f57a6a68ec42f298578/README-baochip.md) · [コンソールローダー](https://github.com/doraneko94/xous-core/blob/3fb952f0f81d83ed8dd44f57a6a68ec42f298578/apps-dabao/dabao-console/src/cmds/bio.rs)
+出力は実装ごとに別々のLEDで観測します。[専用ICの配線表](wiring.md)と解析レポートではBIOの信号名をGPIO番号で表します。入力のPB1、PB2、PB3はそれぞれGPIO1、GPIO2、GPIO3です。
+
+| LED | D7 | D6 | D5 | D4 | D3 | D2 | D1 | D0 |
+|---|---|---|---|---|---|---|---|---|
+| DabaoのBIO出力 | PC11 | PC10 | PC8 | PC7 | PC3 | PC2 | PC1 | PC0 |
+| レポートの信号名 | GPIO27 | GPIO26 | GPIO24 | GPIO23 | GPIO19 | GPIO18 | GPIO17 | GPIO16 |
+
+デモ中は同じ端子を使うSD、QSPI、I²Cなどを停止します。[Xousの予約端子](https://github.com/betrusted-io/xous-core/blob/dev/README-baochip.md#reserved-pins-board-designers-take-note) · [デモ用のBIOローダー](../dabao-console/replacement/apps-dabao/dabao-console/src/cmds/bio.rs)
 
 ### ULX3S
 
-対象はULX3S v3.0.8/v3.1.8のECP5-85K、CABGA381です。J1の1番は角パッドです。J1-4をDabao 33番と共通GNDにします。3入力は上表のJ1へ接続します。RESETは独立した外部入力です。D0～D7はオンボードLEDで、FPGA端子は順にB2、C2、C1、D2、D1、E2、E1、H3です。[ピン制約](fpga/pins.lpf)
+対象はULX3S v3.0.8/v3.1.8のECP5-85K、CABGA381です。J1の1番は角パッドです。J1-4をDabaoのGNDにつなぎます。3入力は上表のJ1へ接続します。RESETは独立した外部入力です。D0～D7はオンボードLEDで、FPGA端子は順にB2、C2、C1、D2、D1、E2、E1、H3です。[ピン制約](fpga/pins.lpf)
 
 [機能RTL](fpga/core.sv)はBIOの状態更新式から既存のRust生成器が出力したものです。[ボードラッパー](fpga/top.sv)は25 MHz入力、2段同期、1,250分周のサンプルイネーブル、起動時の初期化とLED端子を接続します。機能RTLは既存の公開段を持ち、前回サンプルの結果を次のイネーブルで端子に出します。ビットストリーム再生成時の合成ログ、配置配線ログ、詳細タイミングは出力先の `synthesis.log`、`route.log`、`route.json` に残ります。[公開した配置配線結果](fpga/route.json)
 

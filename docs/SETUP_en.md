@@ -13,7 +13,7 @@
 | Compare parts with `spec`, validate settings with `check` or generate RTL with `deploy` | Standard Ubuntu on WSL | [Install Ubuntu](#ubuntu) → [Set up Rust](#rust) |
 | Generate a circuit with `bio2rtl build` and open the `.sch` in Xschem | ISHI-kai OpenSUSI-TR10 on WSL recommended | [Import the image](#ishi) → [Set up Rust](#rust) → [Check the PDK](#pdk) |
 | Reproduce simulation or FPGA synthesis | Add tools to your chosen WSL distribution | [Tools by stage](#tools) |
-| Read the included HTML reports | Windows browser only | [Download the submission ZIP](../README.md#get-files) → [Open the reports](../README.md#reports) |
+| Read the included HTML reports | Windows browser only | [Download the submission ZIP](https://github.com/doraneko94/bio2rtl/archive/refs/heads/submission/hackathon-2026.zip) → [Open the reports](../README.md#reports) |
 
 These instructions use `submission/hackathon-2026`. If you work in both Windows and WSL, [check out the same revision in both environments](../README.md#get-files).
 
@@ -43,10 +43,9 @@ cargo --version
 pipx --version
 ```
 
-[Get the submission](../README.md#get-files) and follow [Dabao step 1.1](../README.md#xous-console) to create a single `xous-core` checkout for both demos (`$Work`). If prompted in step 1.2, follow the toolchain installation prompts. For a manual installation, run [`cargo xtask install-toolkit`](https://github.com/doraneko94/xous-core/blob/3fb952f0f81d83ed8dd44f57a6a68ec42f298578/xtask/src/main.rs#L242-L250) from `$Work`, return to `bio2rtl` and run step 1.2.
+> **Use a development Dabao.** The first boot of a developer-signed image erases the original device secrets and permanently records the transition to developer mode. Restoring the original UF2 files cannot undo this change. [Xous security model](https://github.com/betrusted-io/xous-core/blob/dev/README-baochip.md#security-model)
 
-- **Flash Xous.** Read the warning in [step 1.3](../README.md#xous-flash). For the first installation, copy `loader.uf2`, `xous.uf2` and `apps.uf2` from a single build to Dabao’s `BAOCHIP` drive.
-- **Load BIO.** Boot Dabao normally, [check its serial console](../README.md#bio-loader) and [send `program.bin`](../README.md#bio-upload). Enter `test` commands at the Dabao prompt after `Console ready`. Press Ctrl+C at the prompt to return to PowerShell.
+[Get the submission](../README.md#get-files) and [copy the demo files into the official xous-core checkout](../README.md#xous-console). If the [build](../README.md#xous-build) prompts you to install the Xous tools, follow the prompts. For manual installation, run `cargo xtask install-toolkit` in `xous-core`.
 
 <a id="programmer"></a>
 

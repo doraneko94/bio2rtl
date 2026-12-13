@@ -13,7 +13,7 @@
 | `spec` で部品を選ぶ、`check` で設定を調べる、`deploy` でRTLを生成する | 通常のUbuntu WSLで十分 | [Ubuntuの準備](#ubuntu) → [Rustの準備](#rust) |
 | `bio2rtl build` で専用回路を生成し、`.sch` をXschemで開く | ISHI会のOpenSUSI-TR10用WSLを推奨 | [ISHI会のイメージを登録](#ishi) → [Rustの準備](#rust) → [PDKの確認](#pdk) |
 | シミュレーションやFPGA合成を再現する | 選んだWSLに必要なツールを追加 | [工程別の追加ツール](#tools) |
-| 同梱のHTMLレポートを読む | Windowsのブラウザ。GitやWSLの導入は不要 | [提出版のZIPを取得](../README_ja.md#get-files) → [レポートを開く](../README_ja.md#reports) |
+| 同梱のHTMLレポートを読む | Windowsのブラウザ。GitやWSLの導入は不要 | [提出版のZIPを取得](https://github.com/doraneko94/bio2rtl/archive/refs/heads/submission/hackathon-2026.zip) → [レポートを開く](../README_ja.md#reports) |
 
 以下の手順は提出用ブランチ `submission/hackathon-2026` を対象とします。WindowsとWSLでそれぞれ作業する場合は、[同じ版を両方に取得](../README_ja.md#get-files)してください。
 
@@ -43,10 +43,9 @@ cargo --version
 pipx --version
 ```
 
-[提出版を取得](../README_ja.md#get-files)し、[Dabaoの手順1.1](../README_ja.md#xous-console)で `xous-core` の両デモ共通の作業コピー（`$Work`）を作ります。手順1.2でXous用ツールチェーンの導入を求められたら、画面の案内に従います。手動で導入するときは、`$Work` の直下で [`cargo xtask install-toolkit`](https://github.com/doraneko94/xous-core/blob/3fb952f0f81d83ed8dd44f57a6a68ec42f298578/xtask/src/main.rs#L242-L250) を実行し、`bio2rtl` に戻って手順1.2を実行します。
+> **初回は開発用のDabaoを使ってください。** 開発者鍵で署名したイメージを初めて起動すると、工場出荷時の秘密情報が消去され、開発用端末への移行が記録されます。元のUF2を書き戻しても復元できません。[Xousの公式説明](https://github.com/betrusted-io/xous-core/blob/dev/README-baochip.md#security-model)
 
-- **Xousの書き込み**　[手順1.3](../README_ja.md#xous-flash)の注意事項を読み、初回は同じビルドの `loader.uf2`、`xous.uf2`、`apps.uf2` をDabaoの `BAOCHIP` ドライブにコピーします。
-- **BIOの転送**　通常起動したDabaoを[USBシリアルで確認](../README_ja.md#bio-loader)し、[手順1.5](../README_ja.md#bio-upload)で `program.bin` を送ります。`Console ready` の後はDabaoに `test` コマンドを入力します。プロンプトでCtrl+Cを押すとPowerShellに戻ります。
+[提出版を取得](../README_ja.md#get-files)し、[公式のxous-coreにデモのファイルをコピー](../README_ja.md#xous-console)します。[ビルド](../README_ja.md#xous-build)中にXous用ツールのインストールを求められたら、画面の案内に従ってください。手動で導入する場合は `xous-core` 直下で `cargo xtask install-toolkit` を実行します。
 
 <a id="programmer"></a>
 
