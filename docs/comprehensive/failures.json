@@ -1,0 +1,486 @@
+{
+  "partial_clear": {
+    "input": "open_drain_handshake",
+    "row": 0,
+    "external_reset_gpio": 3,
+    "expected": {
+      "DATA": 0,
+      "OE": 65536
+    },
+    "observed": {
+      "DATA": 0,
+      "OE": 0
+    },
+    "baseline": {
+      "status": "FAIL",
+      "seconds": 0.0,
+      "peak_kib": 7808,
+      "reason": [
+        "FATAL: build/comprehensive/baseline/open_drain_handshake/rtl-tb.sv:14: row           0 data 00000000 oe 00000000 expected 0000000000010000",
+        "       Time: 12 Scope: tb"
+      ]
+    },
+    "holdout_first_transfer": {
+      "status": "FAIL",
+      "seconds": 1.78,
+      "peak_kib": 35324,
+      "reason": [
+        "  File \"tests/spec/circuits/prove_architecture.py\", line 194, in check",
+        "    assert result.returncode == 0 and (b\"SUCCESS!\" if positive else b\"model found: FAIL\") in result.stdout, label",
+        "AssertionError: architecture-proof"
+      ]
+    },
+    "regression": "word_updates::gpio::cuts::tests::clearing_one_direction_preserves_other_enabled_pads",
+    "source": "src/word_updates/gpio/cuts.rs",
+    "first_wrong_stage": "word DAG cut interpreted a clear of one varying OE bit as a clear of every bit",
+    "final": {
+      "status": "PASS",
+      "seconds": 7.1,
+      "peak_kib": 79508
+    }
+  },
+  "boundary_alias": {
+    "input": "programmable_reload_timer",
+    "net": "PAD24_OE",
+    "collapsed_to": "PAD16_OE",
+    "cell": "xgpio_cell_243",
+    "terminal": "Y",
+    "assessment": "independent exported schematic netlist lost distinct tied top-level ports",
+    "regression": "tests/practical/xschem.py",
+    "source": "src/routing/emit.rs",
+    "final": {
+      "route": {
+        "status": "PASS",
+        "seconds": 0.1,
+        "peak_kib": 31884
+      },
+      "symbols": {
+        "status": "PASS",
+        "seconds": 0.01,
+        "peak_kib": 3200
+      },
+      "emit": {
+        "status": "PASS",
+        "seconds": 0.32,
+        "peak_kib": 18296
+      },
+      "compare": {
+        "status": "PASS",
+        "seconds": 0.05,
+        "peak_kib": 12672
+      },
+      "cells": 486,
+      "checked_terminals": 2708,
+      "port_count": 32,
+      "hierarchy": [
+        "AND2_X1",
+        "DFFR",
+        "INV_X1",
+        "MUX2",
+        "OR2",
+        "XOR2"
+      ],
+      "status": "PASS"
+    }
+  },
+  "release": {
+    "affected": [
+      "counter_capture_8bit",
+      "serial_pdm_8bit"
+    ],
+    "first_wrong_operation": "close after mocked service release rejection",
+    "old": "success displayed; grant unavailable for retry",
+    "new": "release retry preserves the original host grant with drive disabled",
+    "worker": "closed reply channel or panic produces an error, joins worker and attempts release",
+    "regression": "tests/practical/stimulus.rs",
+    "observed": [
+      "",
+      "running 3 tests",
+      "test disconnected_worker_reports_failure_and_can_recover ... ok",
+      "test interactive_level_and_reset_leave_clock_quiet_then_resume ... ok",
+      "test release_failure_preserves_grant_for_retry ... ok",
+      "",
+      "test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.78s",
+      ""
+    ]
+  },
+  "baseline_observer": {
+    "input": "dual_lane_nonlinear_filter",
+    "stage": "score buffered external GPIO observation",
+    "original_ACLK": 1280,
+    "first_publication_ACLK": 1307,
+    "next_release_ACLK": 1536,
+    "explanation": "The next stimulus did not end the publication window for the preceding input.",
+    "original": {
+      "status": "FAIL",
+      "seconds": 10.25,
+      "peak_kib": 7040,
+      "sample": 1,
+      "expected": [
+        16777216,
+        4294901760
+      ],
+      "actual": {
+        "gpio_out": 0,
+        "gpio_dir": 4294901760
+      }
+    }
+  },
+  "stimulus_mutations": {
+    "unsigned_comparison": {
+      "status": "DETECTED",
+      "program": "signed_hysteresis",
+      "row": 1,
+      "pins": 384,
+      "actual_DATA": 65536,
+      "actual_OE": 65536,
+      "expected_DATA": 0,
+      "expected_OE": 65536,
+      "prehistory": "Replay frozen default stimuli through this row, including reset."
+    },
+    "narrow_range": {
+      "status": "DETECTED",
+      "program": "programmable_reload_timer",
+      "row": 383,
+      "pins": 383,
+      "actual_DATA": 0,
+      "actual_OE": 33488896,
+      "expected_DATA": 8388608,
+      "expected_OE": 33488896,
+      "prehistory": "Replay frozen default stimuli through this row, including reset."
+    },
+    "missing_carry_or_borrow": {
+      "status": "DETECTED",
+      "program": "wide_signed_accumulator",
+      "row": 32,
+      "pins": 4096,
+      "actual_DATA": 0,
+      "actual_OE": 33488896,
+      "expected_DATA": 65536,
+      "expected_OE": 33488896,
+      "prehistory": "Replay frozen default stimuli through this row, including reset."
+    },
+    "logical_for_arithmetic": {
+      "status": "DETECTED",
+      "program": "variable_shift_engine",
+      "row": 227,
+      "pins": 786432,
+      "actual_DATA": 1073741824,
+      "actual_OE": 4278190080,
+      "expected_DATA": 3221225472,
+      "expected_OE": 4278190080,
+      "prehistory": "Replay frozen default stimuli through this row, including reset."
+    },
+    "unmasked_shift": {
+      "status": "DETECTED",
+      "program": "variable_shift_engine",
+      "row": 108,
+      "pins": 1122304,
+      "actual_DATA": 0,
+      "actual_OE": 4278190080,
+      "expected_DATA": 1929379840,
+      "expected_OE": 4278190080,
+      "prehistory": "Replay frozen default stimuli through this row, including reset."
+    },
+    "crc_polynomial": {
+      "status": "DETECTED",
+      "program": "serial_crc16",
+      "row": 217,
+      "pins": 8,
+      "actual_DATA": 1312817152,
+      "actual_OE": 4294901760,
+      "expected_DATA": 699465728,
+      "expected_OE": 4294901760,
+      "prehistory": "Replay frozen default stimuli through this row, including reset."
+    },
+    "omit_current_input": {
+      "status": "DETECTED",
+      "program": "majority_history_5",
+      "row": 126,
+      "pins": 3,
+      "actual_DATA": 0,
+      "actual_OE": 65536,
+      "expected_DATA": 65536,
+      "expected_OE": 65536,
+      "prehistory": "Replay frozen default stimuli through this row, including reset."
+    },
+    "shared_lanes": {
+      "status": "DETECTED",
+      "program": "dual_lane_nonlinear_filter",
+      "row": 1,
+      "pins": 0,
+      "actual_DATA": 1325400064,
+      "actual_OE": 4294901760,
+      "expected_DATA": 16777216,
+      "expected_OE": 4294901760,
+      "prehistory": "Replay frozen default stimuli through this row, including reset."
+    },
+    "old_crc_capture": {
+      "status": "DETECTED",
+      "program": "serial_crc16",
+      "row": 1757,
+      "pins": 11,
+      "actual_DATA": 4294901760,
+      "actual_OE": 4294901760,
+      "expected_DATA": 4294836224,
+      "expected_OE": 4294901760,
+      "prehistory": "Replay frozen default stimuli through this row, including reset."
+    },
+    "missing_commit": {
+      "status": "DETECTED",
+      "program": "serial_limit_alarm",
+      "row": 567,
+      "pins": 40,
+      "actual_DATA": 65536,
+      "actual_OE": 65536,
+      "expected_DATA": 0,
+      "expected_OE": 65536,
+      "prehistory": "Replay frozen default stimuli through this row, including reset."
+    },
+    "active_high_bus": {
+      "status": "DETECTED",
+      "program": "open_drain_handshake",
+      "row": 54,
+      "pins": 3,
+      "actual_DATA": 16,
+      "actual_OE": 65552,
+      "expected_DATA": 0,
+      "expected_OE": 65552,
+      "prehistory": "Replay frozen default stimuli through this row, including reset."
+    }
+  },
+  "timing_mutations": {
+    "merged_acquisitions": {
+      "bio": "two_epochs",
+      "sat_counterexample": true,
+      "first_pin_difference_aclk": 34735,
+      "generated": "00000000/00010000",
+      "official": "00010000/00010000"
+    },
+    "second_read_omitted": {
+      "bio": "two_epochs",
+      "sat_counterexample": true,
+      "first_pin_difference_aclk": 34735,
+      "generated": "00000000/00010000",
+      "official": "00010000/00010000"
+    },
+    "acquisitions_swapped": {
+      "bio": "two_epochs",
+      "sat_counterexample": true,
+      "first_pin_difference_aclk": 36783,
+      "generated": "00000000/00010000",
+      "official": "00010000/00010000"
+    },
+    "early_data_edge": {
+      "bio": "paired_flags",
+      "sat_counterexample": true,
+      "first_pin_difference_aclk": 35246,
+      "generated": "00010000/00010000",
+      "official": "00000000/00010000"
+    },
+    "early_oe_edge": {
+      "bio": "open_reply",
+      "sat_counterexample": true,
+      "first_pin_difference_aclk": 34734,
+      "generated": "00000000/00010000",
+      "official": "00000000/00000000"
+    },
+    "released_pad_drives_high": {
+      "bio": "open_reply",
+      "sat_counterexample": true,
+      "first_pin_difference_aclk": 33197,
+      "generated": "00010000/00010000",
+      "official": "00000000/00000000"
+    },
+    "update_while_waiting": {
+      "bio": "open_reply",
+      "sat_counterexample": true,
+      "first_pin_difference_aclk": 36271,
+      "generated": "00000000/00000000",
+      "official": "00000000/00010000"
+    },
+    "ignore_branch": {
+      "bio": "serial_parity",
+      "sat_counterexample": true,
+      "first_pin_difference_aclk": 37807,
+      "generated": "00010000/00010000",
+      "official": "00000000/00010000"
+    },
+    "miss_release": {
+      "bio": "paired_flags",
+      "sat_counterexample": true,
+      "first_pin_difference_aclk": 35247,
+      "generated": "00000000/00010000",
+      "official": "00010000/00010000"
+    },
+    "drive_during_initialization": {
+      "bio": "paired_flags",
+      "sat_counterexample": true,
+      "first_pin_difference_aclk": 33197,
+      "generated": "00000000/00010000",
+      "official": "00000000/00000000"
+    },
+    "stuck_epoch_selector": {
+      "bio": "two_epochs",
+      "official_instruction_counterexample": true
+    },
+    "lost_inter_epoch_value": {
+      "bio": "two_epochs",
+      "official_instruction_counterexample": true
+    },
+    "false_release_in_wait": {
+      "bio": "open_reply",
+      "official_instruction_counterexample": true
+    }
+  },
+  "shared_mutations": {
+    "early_reuse": [
+      "transition"
+    ],
+    "resample_during_work": [
+      "routing"
+    ],
+    "inflight_reset": [
+      "transition"
+    ],
+    "early_data": [
+      "transition"
+    ],
+    "raw_hazard": {
+      "consumer": 10,
+      "producer_stage": 0,
+      "consumer_stage": 3,
+      "missing_operand": "3"
+    },
+    "empty_snap": "SAT counterexample",
+    "early_oe": "SAT counterexample",
+    "different_firmware": "Error: \"unverified or mismatched CPU/firmware/transfer evidence\"",
+    "different_quantum": "Error: \"snap evidence belongs to a different Quantum period\""
+  },
+  "resource_deadline_mutations": {
+    "wrong_dma_source": {
+      "status": "DETECTED",
+      "part": "RP2040",
+      "method": "PIO snapshot with request-paced DMA",
+      "original": "PIO0.RXF0",
+      "mutant": "PIO1.RXF0"
+    },
+    "missing_dma_channel": {
+      "status": "DETECTED",
+      "part": "RP2040",
+      "method": "PIO snapshot with request-paced DMA",
+      "original": 0,
+      "mutant": 12
+    },
+    "1203": {
+      "status": "FAIL",
+      "seconds": 0.01,
+      "peak_kib": 15276,
+      "reason": [
+        "bio2rtl: ERROR: UNSUPPORTED: shared word datapath needs 1204 clocks between samples; project allows 1203"
+      ]
+    },
+    "1204": {
+      "status": "PASS",
+      "seconds": 0.01,
+      "peak_kib": 18220
+    }
+  },
+  "invalid": {
+    "missing_evidence": {
+      "status": "FAIL",
+      "seconds": 0.03,
+      "peak_kib": 9088,
+      "reason": [
+        "bio2rtl: ERROR: UNSUPPORTED: timing-equivalent requires a clocked implementation and an independent timing proof"
+      ],
+      "diagnostics": [
+        "bio2rtl: ERROR: UNSUPPORTED: timing-equivalent requires a clocked implementation and an independent timing proof"
+      ],
+      "classification": "UNSUPPORTED",
+      "expected_rejection": true
+    },
+    "live_polling": {
+      "status": "FAIL",
+      "seconds": 0.03,
+      "peak_kib": 12376,
+      "reason": [
+        "BIO2RTL_STAGE {\"elapsed_s\":0.016673509,\"exit_code\":1,\"peak_rss_kib\":12376,\"stage\":\"compile-workspace\"}",
+        "",
+        "Full log: build/comprehensive/reg/invalid-final/live_polling/.bio2rtl-work-36-0/project/build/bio2rtl_cli.log"
+      ],
+      "diagnostics": [
+        "bio2rtl: ERROR: compiler stage failed (compile-workspace, exit status: 1)",
+        "bio2rtl-rs: UNSUPPORTED: call or indirect control at 0x3f4"
+      ],
+      "classification": "UNSUPPORTED",
+      "expected_rejection": true
+    },
+    "oversize": {
+      "status": "FAIL",
+      "seconds": 0.02,
+      "peak_kib": 7932,
+      "reason": [
+        "bio2rtl: ERROR: noncontiguous or invalid executable address 0x1000 at line 1032"
+      ],
+      "diagnostics": [
+        "bio2rtl: ERROR: noncontiguous or invalid executable address 0x1000 at line 1032"
+      ],
+      "classification": "ERROR",
+      "expected_rejection": true
+    },
+    "indirect": {
+      "status": "FAIL",
+      "seconds": 0.04,
+      "peak_kib": 11396,
+      "reason": [
+        "BIO2RTL_STAGE {\"elapsed_s\":0.010380131,\"exit_code\":1,\"peak_rss_kib\":11396,\"stage\":\"compile-workspace\"}",
+        "",
+        "Full log: build/comprehensive/reg/invalid-final/indirect/.bio2rtl-work-43-0/project/build/bio2rtl_cli.log"
+      ],
+      "diagnostics": [
+        "bio2rtl: ERROR: compiler stage failed (compile-workspace, exit status: 1)",
+        "bio2rtl-rs: UNSUPPORTED: call or indirect control at 0x4"
+      ],
+      "classification": "UNSUPPORTED",
+      "expected_rejection": true
+    },
+    "poll_without_wait": {
+      "status": "FAIL",
+      "seconds": 0.05,
+      "peak_kib": 11396,
+      "reason": [
+        "BIO2RTL_STAGE {\"elapsed_s\":0.021448151,\"exit_code\":1,\"peak_rss_kib\":11396,\"stage\":\"compile-workspace\"}",
+        "",
+        "Full log: build/comprehensive/reg/invalid-final/poll_without_wait/.bio2rtl-work-47-0/project/build/bio2rtl_cli.log"
+      ],
+      "diagnostics": [
+        "bio2rtl: ERROR: compiler stage failed (compile-workspace, exit status: 1)",
+        "bio2rtl-rs: UNSUPPORTED: expected a reachable Quantum wait and GPIO read"
+      ],
+      "classification": "UNSUPPORTED",
+      "expected_rejection": true
+    }
+  },
+  "package_faults": {
+    "source": "tests/practical/validate_wiring.py",
+    "observation": "4 electrical and 3 documentation mutations detected"
+  },
+  "host_order_counterexample": {
+    "input": "programmable_reload_timer",
+    "reset_variant": 2,
+    "aclk": 33124,
+    "generated": "00000000/00000000",
+    "official": "00000000/01ff0000",
+    "declared_standard_variant": 0
+  },
+  "unsupported_or_bounded": {
+    "sample_induction_and_strict_filters": "Short and long nonlinear lanes exceed monolithic SAT or strict mapping budgets. Scheduled sample partitions prove arithmetic and binding only.",
+    "wide_board": "variable_shift_engine needs 22 inputs and eight outputs. Generic header layout rejects; 22 inputs and eight board LEDs fit on distinct sites.",
+    "large_xschem": "Both shared schematics route and resolve symbols. Xschem SPICE emission exceeded the 90 s per-design budget before terminal comparison.",
+    "cycle": "These sixteen machines did not meet existing cycle-equivalent deploy requirements. Independent existing cycle fixtures were exercised.",
+    "sizing": "Conservative word bounds for reload count (32 instead of 8) and rolling population (32 instead of 3) inhibit package selection.",
+    "pin_model": "The package search reported partial implementations only; the full specialized-IC comparison is NOT_APPLICABLE on this corpus.",
+    "physical": "Dabao FCLK and every board, IC and firmware interaction NOT_TESTED on physical devices."
+  }
+}
