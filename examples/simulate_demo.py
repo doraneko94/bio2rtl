@@ -11,7 +11,8 @@ def fixture(path):
         outputs=[16,17,18,19,23,24,26,27]
         def scatter(word):
             return sum((word>>i & 1)<<p for i,p in enumerate(outputs))
-        rows=list(csv.DictReader(path.open()))
+        with path.open(newline='') as stream:
+            rows=list(csv.DictReader(stream))
         return ([sum(int(row[n])<<p for p,n in enumerate(['COUNT','CAPTURE','RESET'],1)) for row in rows],
                 [scatter(int(row['DATA'])) for row in rows],scatter(255))
     v=json.loads(path.read_text())
@@ -26,8 +27,10 @@ def main():
     a=p.parse_args()
     if min(a.divider, a.quantum_hz, a.hold_quanta) < 1:
         p.error('divider, quantum frequency and hold duration must be positive')
-    a.out.mkdir(parents=True,exist_ok=True)
     inputs,expected,oe=fixture(a.vectors)
+    if not inputs or len(inputs) != len(expected):
+        p.error(f'{a.vectors}: expected equal, nonzero counts; inputs={len(inputs)}, expected_data={len(expected)}')
+    a.out.mkdir(parents=True,exist_ok=True)
     q=a.divider; start=4*q; dwell=a.hold_quanta*q
     edges=[]; previous=0
     for i,word in enumerate(inputs):
@@ -60,7 +63,11 @@ def main():
     for i,v in enumerate(expected):
         while obs and int(obs[0])<start+(i+1)*dwell:
             pins[obs[1]]=int(obs[2],16);obs=next(observations,None)
-        if (pins['gpio_out'] & oe,pins['gpio_dir'])!=(v,oe):raise ValueError((i,pins,v,oe))
+        data = pins['gpio_out'] & oe
+        if (data, pins['gpio_dir']) != (v, oe):
+            p.exit(1, f"{a.vectors}: observation {i + 1}/{len(expected)}: "
+                      f"expected DATA/OE {v:#010x}/{oe:#010x}, "
+                      f"observed {data:#010x}/{pins['gpio_dir']:#010x}\n")
     print(f'{len(expected)} settled DATA/OE observations matched, Q={q}, {a.quantum_hz / 1000:g} kHz target')
 if __name__=='__main__':
     main()
