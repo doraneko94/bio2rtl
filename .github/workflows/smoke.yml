@@ -51,8 +51,7 @@ jobs:
         run: |
           rustc --edition 2021 --test tests/practical/console_dispatch.rs -o "$RUNNER_TEMP/console-test"
           "$RUNNER_TEMP/console-test"
-          rustc --edition 2021 --test tests/practical/console_reload.rs -o "$RUNNER_TEMP/reload-test"
-          "$RUNNER_TEMP/reload-test"
+          cargo test --locked --manifest-path tests/practical/Cargo.toml
       - name: Install the native compiler and verify it outside the source checkout
         run: |
           mkdir -p "$RUNNER_TEMP/bio2rtl-src" "$RUNNER_TEMP/standalone"

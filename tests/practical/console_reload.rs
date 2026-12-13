@@ -2,8 +2,6 @@
 #![allow(dead_code)]
 extern crate self as bao1x_api;
 extern crate self as bao1x_hal;
-extern crate self as base64;
-extern crate self as crc32fast;
 extern crate self as keystore;
 extern crate self as log;
 extern crate self as utralib;
@@ -49,8 +47,10 @@ impl Stimulus {
     }
 }
 
-#[derive(Debug, PartialEq, Eq)]
+#[derive(Clone, Debug, PartialEq, Eq)]
 enum Fault {
+    Write(usize),
+    Publish,
     Init,
     Deinit,
     Claim(u8),
@@ -65,6 +65,8 @@ struct Board {
     mapped: u32,
     running: bool,
     starts: usize,
+    core_image: Vec<u8>,
+    writes: usize,
     faults: VecDeque<Fault>,
 }
 thread_local! { static BOARD: RefCell<Board> = RefCell::new(Board::default()); }
@@ -80,9 +82,9 @@ fn fail(b: &mut Board, op: Fault) -> Result<(), Error> {
     }
 }
 pub mod dabao {
-    pub const APP_BIO_CODE_VALID: usize = 0;
+    pub const APP_BIO_CODE_VALID: usize = 2;
     pub const APP_BIO_PINS_INDEX: usize = 1;
-    pub const APP_BIO_CLK_INDEX: usize = 2;
+    pub const APP_BIO_CLK_INDEX: usize = 0;
     pub const APP_BIO_CODE_INDICES: std::ops::Range<usize> = 3..123;
 }
 pub struct XousNames;
@@ -100,8 +102,15 @@ impl Keystore {
         Ok(board(|b| *b.keys.get(&k).unwrap_or(&[0; 32])))
     }
     pub fn write_app_key(&self, k: usize, v: &[u8; 32]) -> Result<(), Error> {
-        board(|b| b.keys.insert(k, *v));
-        Ok(())
+        board(|b| {
+            b.writes += 1;
+            fail(b, Fault::Write(k))?;
+            if k == dabao::APP_BIO_CODE_VALID && v[0] == 1 {
+                fail(b, Fault::Publish)?;
+            }
+            b.keys.insert(k, *v);
+            Ok(())
+        })
     }
 }
 pub mod bio_resources {
@@ -208,10 +217,11 @@ pub mod bio {
         pub fn init_core(
             &self,
             _: usize,
-            _: (&[u8], Option<usize>),
+            code: (&[u8], Option<u32>),
             _: CoreConfig,
         ) -> Result<Option<u32>, Error> {
             board(|b| fail(b, Fault::Init))?;
+            board(|b| b.core_image = code.0.to_vec());
             Ok(Some(50_000))
         }
         pub fn de_init_core(&self, _: usize) -> Result<(), Error> {
@@ -266,24 +276,6 @@ pub mod utra {
         pub const SFR_TXF0: usize = 2;
     }
 }
-pub mod engine {
-    pub mod general_purpose {
-        pub const STANDARD: crate::Decoder = crate::Decoder;
-    }
-}
-pub struct Decoder;
-pub trait Engine {
-    fn decode(&self, _: &str) -> Result<Vec<u8>, Error>;
-}
-impl Engine for Decoder {
-    fn decode(&self, _: &str) -> Result<Vec<u8>, Error> {
-        unreachable!()
-    }
-}
-pub fn hash(_: &[u8]) -> u32 {
-    0
-} // Image fingerprinting is covered by console_dispatch.rs.
-
 const OTHER_ROUTE: u32 = 1 << 27;
 fn saved_board() {
     board(|b| {
@@ -295,8 +287,12 @@ fn saved_board() {
         freq[..4].copy_from_slice(&50_000u32.to_le_bytes());
         let mut valid = [0; 32];
         valid[0] = 1;
-        b.keys
-            .extend([(0, valid), (1, pins), (2, freq), (3, [42; 32])]);
+        b.keys.extend([
+            (dabao::APP_BIO_CODE_VALID, valid),
+            (dabao::APP_BIO_PINS_INDEX, pins),
+            (dabao::APP_BIO_CLK_INDEX, freq),
+            (3, [42; 32]),
+        ]);
     });
 }
 fn command(loader: &mut loader::BioLoader, cmd: &str) -> String {
@@ -428,3 +424,6 @@ fn disjoint_replacement_waits_for_old_pins_to_be_released() {
     });
     assert!(loader.loaded_demo.is_none()); // changed pads no longer identify the demo
 }
+
+#[path = "console_upload.rs"]
+mod upload;

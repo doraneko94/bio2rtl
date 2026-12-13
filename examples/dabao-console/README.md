@@ -35,6 +35,7 @@ After `Released` or `Host pads released`, disconnect USB and remove all jumpers 
 | `close first` / `Host pad release failed` | Reopen the console if necessary and retry `close` for the active demo. | 必要ならコンソールに再接続し、使用中のデモの `close` を再実行します。 |
 | `ERR run test … close before changing the BIO` | Open the console, run the indicated `close` command, then retry the upload. | コンソールで指定された `close` を実行してから再転送します。 |
 | `ERR cannot claim/release/map/unmap BIO pin…` | The core is stopped. Resolve the pin error, then enter `bio reload` to retry the saved configuration. Outstanding reservations are retained for cleanup. | コアは停止しています。原因を解消し、コンソールで `bio reload` を再実行します。残っている予約の解放から再開します。 |
+| `ERR cannot write BIO … (key …)` / `ERR incomplete saved BIO program` | Run the same bio-loader upload again, including pins and clock. A partial image cannot start after reboot. | 同じ端子・周波数を指定して機械語を先頭から再転送します。保存途中のイメージは再起動時に実行されません。 |
 | No response / 応答がない | Reset before repeating the test to avoid counting twice. | 二重計数を避けるため、リセットしてから試験をやり直します。 |
 | `Host pads unavailable` | Check for other users of the pins. | SDやQSPIなどが同じ端子を使用していないか確認します。 |
 
@@ -44,16 +45,16 @@ To restore the original setup, remove the wiring with power off, [flash your sav
 
 ## Build verification
 
-These figures and [hashes](SHA256SUMS) describe the clean Windows build with pin recovery at Xous `3fb952f`. Builds from the official default branch may differ.
+The [README build steps](../../README.md#xous-console) were run on Windows in a fresh clone of the official default branch, `dev`. The five copied Rust files matched the distributed replacement byte for byte. The table and [SHA-256 checksums](SHA256SUMS) identify the resulting firmware. [Verified Xous commit](https://github.com/betrusted-io/xous-core/commit/19bdc46729c7c8ebe8842d3573f9146632ad0a5a)
 
-以下の数値とハッシュはXous `3fb952f` に端子再設定の修正を適用したクリーンビルドの記録です。公式の最新版からビルドした場合は値が変わることがあります。
+Windowsで公式Xousを新規cloneし、[READMEの手順](../../README_ja.md#xous-console)で配布ファイルを上書きしてビルドしました。表とハッシュはこのビルドで得た値です。
 
 | Image | File bytes | Blocks | Programmed bytes |
 |---|---:|---:|---:|
-| loader.uf2 | 252,928 | 494 | 126,464 |
-| xous.uf2 | 2,352,640 | 4,595 | 1,176,320 |
-| apps.uf2 | 714,240 | 1,395 | 357,120 |
+| loader.uf2 | 242,176 | 473 | 121,088 |
+| xous.uf2 | 2,385,408 | 4,659 | 1,192,704 |
+| apps.uf2 | 730,624 | 1,427 | 365,312 |
 
-The signed application starts at `0x602FFD00` and its last UF2 block ends at `0x60357000` (exclusive). The partition ends at `0x603DA000`. **536,576 of 893,696 bytes remain free.** All blocks have the expected Baochip family, address, sequence, size and magic. Both demo help strings are present in the app payload. [Dabao partition definition](https://github.com/betrusted-io/xous-core/blob/dev/libs/bao1x-api/src/offsets/dabao.rs)
+The signed application starts at `0x602FFD00` and its last UF2 block ends at `0x60359000` (exclusive). The partition ends at `0x603DA000`. **528,384 of 893,696 bytes remain free.** All blocks have the expected Baochip family, address, sequence, size and magic. Both demo help strings are present in the app payload. [Dabao partition definition](https://github.com/betrusted-io/xous-core/blob/19bdc46729c7c8ebe8842d3573f9146632ad0a5a/libs/bao1x-api/src/offsets/dabao.rs)
 
 With the two checkouts side by side, the optional verification command from `bio2rtl` is `py tests/practical/check_console_uf2.py ../xous-core/target/riscv32imac-unknown-xous-elf/release`. USB upload, physical pad release, LED behavior and TICK frequency on the integrated firmware are **NOT_TESTED**.
