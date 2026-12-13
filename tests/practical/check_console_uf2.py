@@ -29,9 +29,12 @@ def check(path, start, limit):
     if free < 0:
         raise ValueError(f"{path}: image exceeds its address range by {-free} bytes")
     if path.stem == "apps":
-        for helptext in (b"test counter init | count", b"test serialpdm init | level"):
-            if helptext not in payload:
-                raise ValueError(f"{path}: missing {helptext!r}")
+        for message in (b"BIO load successful", b"incomplete saved BIO program"):
+            if message not in payload:
+                raise ValueError(f"{path}: missing BIO loader message {message!r}")
+        for command in (b"test counter", b"test serialpdm"):
+            if command in payload:
+                raise ValueError(f"{path}: unexpected demo dispatcher {command!r}")
     print(f"{path.name}: {blocks} blocks, {len(payload):,} programmed bytes, "
           f"0x{start:08x}..0x{start + len(payload):08x} (exclusive), SHA-256 {hashlib.sha256(raw).hexdigest()}")
     if path.stem == "apps":

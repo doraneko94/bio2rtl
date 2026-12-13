@@ -78,7 +78,7 @@ struct CommonEnv {
 trait ShellCmdApi<'a> {
     fn process(&mut self, args: String, env: &mut CommonEnv) -> Result<Option<String>, Error>;
 }
-#[path = "../../examples/dabao-console/replacement/apps-dabao/dabao-console/src/cmds/test.rs"]
+#[path = "fixtures/legacy-console/test.rs"]
 mod console;
 
 fn env() -> CommonEnv {

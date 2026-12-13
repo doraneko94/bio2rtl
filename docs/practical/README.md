@@ -4,7 +4,7 @@
 
 [Xousのビルドと初回書き込み](../../README_ja.md#xous-build)では、同じビルドの `loader.uf2`、`xous.uf2`、`apps.uf2` を使います。[共通コンソールと容量確認](../../examples/dabao-console/README.md) · [3点のSHA-256](../../examples/dabao-console/SHA256SUMS) · [統合前のハッシュ](preflight.md)。通常起動後に[修正版bio-loader](../../README_ja.md#bio-loader)でBIOを転送します。
 
-以下は開発時の試験記録です。[当時の版とハッシュ](verification.json)には、コンソール修正前のUF2と旧版のbio-loaderが含まれます。
+現行の汎用ツールは、[両PRの固定SHA・疑似端末での4通りの転送試験](upstream-tools.md)を参照してください。以下は開発時の試験記録です。[当時の版とハッシュ](verification.json)には、コンソール修正前のUF2と旧版のbio-loaderが含まれます。
 
 ## 修正と反例
 

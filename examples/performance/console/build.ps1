@@ -6,7 +6,7 @@ git clone --quiet --local --no-hardlinks $Xous $dst
 if ($LASTEXITCODE) {throw 'Cannot create isolated Xous checkout'}
 robocopy $Xous $dst /E /XD target .git /NFL /NDL /NJH /NJS /NP | Out-Null
 if ($LASTEXITCODE -ge 8) {throw 'Source overlay failed'}
-python (Join-Path $here '../../counter_capture_8bit/console/install.py') $dst
+python (Join-Path $here 'historical-counter/install.py') $dst
 if ($LASTEXITCODE) {throw 'Counter install failed'}
 python (Join-Path $here 'install.py') $dst
 if ($LASTEXITCODE) {throw 'Performance install failed'}

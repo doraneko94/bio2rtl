@@ -26,8 +26,8 @@ These instructions use `submission/hackathon-2026`. If you work in both Windows 
 Use **Windows PowerShell**. Install the Windows versions of Rust and Python even if you already use them in WSL.
 
 1. Install [Git for Windows](https://git-scm.com/downloads/win).
-2. Install stable [Rust](https://rustup.rs/) for Windows, including the Visual Studio C++ build tools if prompted. Rust and Cargo build the Xous loader, kernel and demo application for the main CPU on Dabao.
-3. Install [Python](https://www.python.org/downloads/windows/) and [pipx](https://pipx.pypa.io/stable/how-to/install-pipx.html). The patched bio-loader [passed packaging tests](https://github.com/doraneko94/bio-loader/actions/runs/49062455829) with Python 3.11 and 3.13. If you need pipx, run the commands below. If your Python command is `python`, substitute it for `py` on both lines.
+2. Install stable [Rust](https://rustup.rs/) for Windows, including the Visual Studio C++ build tools if prompted. Rust and Cargo build the Xous loader, kernel and general-purpose console for the main CPU on Dabao.
+3. Install [Python](https://www.python.org/downloads/windows/) and [pipx](https://pipx.pypa.io/stable/how-to/install-pipx.html). The patched bio-loader [passed packaging tests](https://github.com/doraneko94/bio-loader/actions/runs/49170080176) with Python 3.11 and 3.13. If you need pipx, run the commands below. If your Python command is `python`, substitute it for `py` on both lines.
 
 ```powershell
 py -m pip install --user pipx
@@ -45,7 +45,7 @@ pipx --version
 
 > **Use a development Dabao.** The first boot of a developer-signed image erases the original device secrets and permanently records the transition to developer mode. Restoring the original UF2 files cannot undo this change. [Xous security model](https://github.com/betrusted-io/xous-core/blob/dev/README-baochip.md#security-model)
 
-[Get the submission](../README.md#get-files) and [copy the demo files into the official xous-core checkout](../README.md#xous-console). If the [build](../README.md#xous-build) prompts you to install the Xous tools, follow the prompts. For manual installation, run `cargo xtask install-toolkit` in `xous-core`.
+[Get the submission](../README.md#get-files) and [check out the verified Xous PR commit](../README.md#xous-console). If the [build](../README.md#xous-build) prompts you to install the Xous tools, follow the prompts. For manual installation, run `cargo xtask install-toolkit` in `xous-core`.
 
 <a id="programmer"></a>
 

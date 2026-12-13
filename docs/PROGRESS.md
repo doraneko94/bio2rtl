@@ -1,5 +1,13 @@
 # bio2rtl 開発記録
 
+## 2026-12-14　公式PRの固定コミットでBIOを転送
+
+[Xous PR #1038](https://github.com/betrusted-io/xous-core/pull/1038)と[bio-loader PR #1](https://github.com/baochip/bio-loader/pull/1)の提出元を日英READMEのビルド・導入先に採用した。保存完了後の再送で3,840バイトをゼロにできた反例を含む[4組×11ケース](practical/upstream-tools.md)を、公式版と両PRの固定SHAから再構成した。修正後のXousは18試験、bio-loaderは11試験に合格した。Xousは旧版の保存済みイメージも読み込める。キーストアとGPIOサービスへの故障注入はホスト試験である。
+
+WindowsでXousフォークを新規取得したところ、タグがなく署名で停止した。公式のバージョンタグを取得し同じheadから[UF2を3点生成](../examples/dabao-console/README.md#build-verification)した。アプリの余裕は589,824バイト。実機への書込みはNOT_TESTED。Xous公式CIはツールキット取得時にHTTP 403で停止し、再試行に管理者権限を要する。[CIログ](https://github.com/betrusted-io/xous-core/actions/runs/49171371472/job/151262718051)
+
+bio2rtlのRust試験174件、旧コンソールのホスト試験6件と18件が合格。実行可能な逆アセンブルを使ったTR-1umの5回路・10比較でセル数と面積の差はゼロ。現在のデモに固有のXousファイルを配布する手順を廃止した。以前のコンソールを検査する入力は回帰試験に保持した。既存のBIO・RTL・FPGA・IC・ASICを変更せず、現在の汎用コンソールによる試験信号の生成可否を調査した。実機での比較には信号源を別途選定する必要がある。
+
 ## 2026-12-13　Dabaoの保存応答の再送と公式Xousでのビルド
 
 旧版 `f49aa6e` では、カウンタ（160 B）と直列PDM（172 B）のどちらも、保存後に再度 `bio pad` を送ると `SUCCESS` を返し、保存領域3,840 Bがすべてゼロになった。32 B単位の機械語書込みエラーではpanicし、最後の有効フラグ書込みが失敗しても `SUCCESS` を返した。

@@ -113,9 +113,9 @@ pub mod bio {
         }
     }
 }
-#[path = "../../examples/dabao-console/replacement/apps-dabao/dabao-console/src/cmds/counter.rs"]
+#[path = "fixtures/legacy-console/counter.rs"]
 mod counter;
-#[path = "../../examples/dabao-console/replacement/apps-dabao/dabao-console/src/cmds/serialpdm.rs"]
+#[path = "fixtures/legacy-console/serialpdm.rs"]
 mod fixture;
 static SERIAL: Mutex<()> = Mutex::new(());
 fn wait_tick() {

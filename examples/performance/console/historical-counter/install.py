@@ -9,7 +9,7 @@ data = Path(__file__).with_name('counter.rs').read_bytes()
 if module.exists() and module.read_bytes() != data:
     sys.exit('Another counter.rs already exists in this checkout')
 image = cmd.with_name('counter_capture.bin')
-binary = Path(__file__).resolve().parent.parent.joinpath('program.bin').read_bytes()
+binary = (Path(__file__).resolve().parents[3] / 'counter_capture_8bit' / 'program.bin').read_bytes()
 if image.exists() and image.read_bytes() != binary:
     sys.exit('Another counter_capture.bin already exists in this checkout')
 text = cmd.read_text()

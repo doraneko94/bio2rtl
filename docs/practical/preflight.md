@@ -49,7 +49,7 @@ build/preflight/console-test
 
 ### 統合前にクリーンビルドしたUF2
 
-以下はデモ別配布時の記録です。現在の[統合版のビルド・試験手順](../../examples/dabao-console/README.md)は両デモ共通です。
+以下はデモ別配布時の記録です。現行の[汎用コンソールのビルド・試験手順](../../examples/dabao-console/README.md)は両デモ共通です。
 
 Xous `3fb952f0f81d83ed8dd44f57a6a68ec42f298578` の独立した2コピーへ、それぞれの `replacement/` だけを導入し、`cargo xtask dabao dabao-console` でビルドした。配布ソースとのバイト一致、UF2の全ブロック番号・サイズ・マジック、ペイロード内の各デモ固有のヘルプを確認した。
 

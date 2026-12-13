@@ -4,14 +4,7 @@
 
 **bio2rtlは、BaochipのBIOで試作した機能をFPGAやASICの回路に変換します。** BIOはメインCPUとは独立に端子を読み書きするプログラマブルな入出力回路です。部品選定機能の **bio2spec**（`bio2rtl spec`）は、BIOの機械語を解析し、市販の専用ICの組み合わせや、端子数や処理速度から見たマイコンの候補を示します。
 
-最初はカウンタがおすすめです。Dabaoで動かした後、同じ信号をFPGAと市販ICにも送り、出力を比べます。最後に、専用チップにしたときの回路図をXschemで開きます。
-
-| デモ | 何を確かめるか | Dabao単体で使うもの |
-|---|---|---|
-| [8ビットカウンタ](examples/counter_capture_8bit/) | 指示があったときだけ表示を更新する。6回数えて表示し、さらに3回数えても表示は6のまま | ジャンパ線3本、LEDと抵抗を8組 |
-| [直列入力の8ビットPDM](examples/serial_pdm_8bit/) | 8ビットの設定値に応じて出力がHighになる割合を変え、パルス密度変調（PDM）でLEDを調光する | ジャンパ線5本、LEDと抵抗を1組 |
-
-> **実機では未確認です。** 以下のLED表示と波形は期待値です。[シミュレーションと検証結果](#results)
+[カウンタ](examples/counter_capture_8bit/)では立下り計数と保持が3個のICに、[直列PDM](examples/serial_pdm_8bit/)では直列設定の保持と帰還加算が5個のICに対応します。どちらの機械語も下記のツールで転送でき、入力波形はシミュレーションで試せます。実機でLEDを比較するには別途入力信号源が必要です。[検証結果](#results)
 
 <a id="environment"></a>
 
@@ -33,19 +26,21 @@ git clone --single-branch --branch submission/hackathon-2026 https://github.com/
 
 ## 1. DabaoでBIOの動作を確かめる
 
-初回は、`test counter` と `test serialpdm` の両方を組み込んだXousをDabaoに書き込みます。[デモの切り替え](#recovery)には同じXousを使います。
+両デモで共通の汎用Dabaoコンソールを使います。以下の固定版は検証に使用した[Xous PR #1038](https://github.com/betrusted-io/xous-core/pull/1038)と[bio-loader PR #1](https://github.com/baochip/bio-loader/pull/1)の提出コミットです。
 
 <a id="xous-console"></a>
 
-### 1.1 公式のxous-coreにデモ用のファイルをコピーする
+### 1.1 検証したXousを取得する
 
-`bio2rtl` と同じ階層に[公式のxous-core](https://github.com/betrusted-io/xous-core)をクローンします。
+PowerShellでbio2rtlと同じ親ディレクトリから実行します。イメージ署名には公式のバージョンタグが必要です。表示されたSHAを確認してビルドしてください。
 
 ```powershell
-git clone https://github.com/betrusted-io/xous-core.git
+git clone --branch fix/dabao-bio-upload --single-branch https://github.com/doraneko94/xous-core.git
+cd xous-core
+git fetch --tags https://github.com/betrusted-io/xous-core.git dev
+git checkout --detach 13140b2150d0ebbfe246316aa3c80c115b2e9425
+git rev-parse HEAD
 ```
-
-エクスプローラーで [`bio2rtl/examples/dabao-console/replacement/`](examples/dabao-console/replacement/) の中にある `apps-dabao` フォルダを `xous-core` 直下にコピーします。同名のファイルは上書きしてください。
 
 <a id="xous-build"></a>
 
@@ -67,10 +62,10 @@ cargo xtask dabao dabao-console
 
 ### BIOプログラムを転送する
 
-以降のPowerShellコマンドは `bio2rtl` フォルダで実行します。初回は[修正版のbio-loader](https://github.com/doraneko94/bio-loader/tree/3fe951763bb44ff22a38cf3ea63be534cf56e218)をインストールします。機器が転送を拒否すると、理由の全文を表示して終了します。pipxで旧版を導入済みなら `install` の後に `--force` を付けます。
+以降のPowerShellコマンドは `bio2rtl` フォルダで実行します。初回は[修正版のbio-loader](https://github.com/doraneko94/bio-loader/tree/65b53254c126c10c66263656139eb51b200167ed)をインストールします。機器が転送を拒否すると、理由の全文を表示して終了します。pipxで旧版を導入済みなら `install` の後に `--force` を付けます。
 
 ```powershell
-pipx install "git+https://github.com/doraneko94/bio-loader.git@3fe951763bb44ff22a38cf3ea63be534cf56e218"
+pipx install "git+https://github.com/doraneko94/bio-loader.git@65b53254c126c10c66263656139eb51b200167ed"
 ```
 
 <a id="bio-upload"></a>
@@ -89,44 +84,11 @@ pipx install "git+https://github.com/doraneko94/bio-loader.git@3fe951763bb44ff22
 bio-loader --port COM7 --code examples/counter_capture_8bit/program.bin --quantum 50KHz --pads 'PB1,PB2,PB3,PC0,PC1,PC2,PC3,PC7,PC8,PC10,PC11'
 ```
 
-`Reload complete` が表示されたらUSBを抜き、Dabao上の次の3組をジャンパ線でつなぎます。
-
-| 信号 | CPU出力 | BIO入力 |
-|---|---|---|
-| COUNT | PB5 | PB1 |
-| CAPTURE | PC12 | PB2 |
-| RESET | PB11 | PB3 |
-
-LEDを次の端子につなぎます。D0が最下位ビットです。
-
-| LED | D7 | D6 | D5 | D4 | D3 | D2 | D1 | D0 |
-|---|---|---|---|---|---|---|---|---|
-| BIO出力 | PC11 | PC10 | PC8 | PC7 | PC3 | PC2 | PC1 | PC0 |
-
-USBをつなぎ直し、**PowerShell** からDabaoのコンソールを開きます。
-
-```powershell
-bio-loader --port COM7 --console
-```
-
 <a id="counter-test"></a>
 
-`Console ready` が表示されたら、**Dabaoのコンソール**で上から1行ずつ実行します。
+BIO入力はPB1（COUNT）、PB2（CAPTURE）、PB3（High有効のRESET）です。転送後は `bio-loader --port COM7 --console` で接続し、`ver xous` でファームウェアの応答を確認できます。このコンソールには3信号を発生するコマンドがありません。
 
-| コマンド | 計数値 | LED表示（16進数） | 点灯するLED |
-|---|---:|---|---|
-| `test counter init` | — | — | — |
-| `test counter reset` | 0 | `00` | なし |
-| `test counter count 6` | 6 | `00` | なし |
-| `test counter capture` | 6 | `06` | D1、D2 |
-| `test counter count 3` | 9 | `06` | D1、D2 |
-| `test counter capture` | 9 | `09` | D0、D3 |
-| `test counter reset` | 0 | `00` | なし |
-| `test counter close` | — | — | — |
-
-**3回追加してもLEDは `06` のままです。次の `capture` で `09` に変わります。** `Released` が出たらCtrl+CでPowerShellに戻ります。
-
-[次はFPGAで比較する](#demo-fpga) · [PDMに切り替える](#recovery) · [配線の詳細](examples/counter_capture_8bit/README.md#pins)
+適切な信号源でRESET、6回の立下り、CAPTURE、さらに3回の立下り、CAPTURE、RESETの順に入力すると、整定後の期待表示は **00 → 00 → 06 → 06 → 09 → 00** です。D0～D7は順にPC0、PC1、PC2、PC3、PC7、PC8、PC10、PC11です。[端子対応](examples/counter_capture_8bit/README.md#pins)
 
 <a id="demo-2-serial-input-pulse-density-modulator"></a>
 
@@ -138,59 +100,13 @@ bio-loader --port COM7 --console
 bio-loader --port COM7 --code examples/serial_pdm_8bit/program.bin --quantum 50KHz --pads 'PB1,PB2,PB3,PB11,PB12,PC0'
 ```
 
-`Reload complete` が表示されたらUSBを抜き、次の5組をジャンパ線でつなぎます。LEDは **PC0（PDM_OUT）** につなぎます。
-
-| 信号 | CPU出力 | BIO入力 |
-|---|---|---|
-| DATA | PB5 | PB1 |
-| SHIFT_CLK | PC12 | PB2 |
-| LATCH | PB4 | PB3 |
-| RESET_n | PC10 | PB11 |
-| TICK | PC11 | PB12 |
-
-USBをつなぎ直し、**PowerShell** からDabaoのコンソールを開きます。
-
-```powershell
-bio-loader --port COM7 --console
-```
-
 <a id="pdm-test"></a>
 
-`Console ready` が表示されたら、**Dabaoのコンソール**で次の順に実行します。
-
-```text
-test serialpdm init
-test serialpdm level 0
-test serialpdm reset
-test serialpdm start
-```
-
-数秒おきに設定値を変え、LEDの明るさを比べます。
-
-| コマンド | 256回のTICKのうち出力がHighになる回数 |
-|---|---:|
-| `test serialpdm level 64` | 64 |
-| `test serialpdm level 128` | 128 |
-| `test serialpdm level 192` | 192 |
-| `test serialpdm level 255` | 255 |
-| `test serialpdm level 0` | 0 |
-
-測定器を使う場合は **PC11（TICK）** と **PC0（PDM_OUT）** を同時に観測します。`level 128` ではTICKの立ち上がりごとにHighとLowが交互に現れます。
-
-`level 0` にして数秒待ち、次の順に終了します。
-
-```text
-test serialpdm stop
-test serialpdm close
-```
-
-`Host pads released` が出たらCtrl+CでPowerShellに戻ります。
-
-[次はFPGAで比較する](#demo-fpga) · [配線の詳細](examples/serial_pdm_8bit/README.md#pins)
+DATA、SHIFT_CLK、LATCH、RESET_n、TICKは順にPB1、PB2、PB3、PB11、PB12、PDM_OUTはPC0です。RESET_nをLowに保ち、上位ビットから8ビットを受信してLATCHを入力し、リセットを解除してからTICKを与えます。LEVELが0、64、128、192、255のとき、256 TICK中の期待High数は順に0、64、128、192、255です。TICK停止時は最後の出力を保持し、RESETで消灯します。50 kHzのQuantumは入力の取得周期を決めます。TICKには別途信号源が必要です。[端子対応と時間条件](examples/serial_pdm_8bit/README.md#pins)
 
 <a id="recovery"></a>
 
-**デモを切り替える場合**　`close` が成功したらUSBを抜き、ジャンパ線とLEDをすべて外します。USBをつなぎ直して[次のBIOプログラムを転送](#bio-upload)します。UF2の再書き込みは不要です。[エラー時の対処と復元](examples/dabao-console/README.md#restore)
+切り替えるときは信号源を停止し、電源を切って配線を外してからUSBを再接続し、次の機械語と対応する端子設定を転送します。保存完了の応答を受信できなかった場合は転送全体をやり直してください。[転送エラーと復元](examples/dabao-console/README.md#restore)
 
 <a id="demo-fpga"></a>
 
@@ -198,20 +114,9 @@ test serialpdm close
 
 手順1と同じBIOプログラムをDabaoに残し、そこから生成した回路をULX3S 85Kに書き込みます。
 
-### 試験信号を分岐する
+### 入力の準備
 
-1. `close` の後に両基板の電源を切ります。Dabao上のジャンパ線とLEDは残します。
-2. DabaoのGNDをULX3SのJ1-4（GND）につなぎます。v3.0.8／v3.1.8ではJ1の角形パッドが1番です。
-3. 下表の信号を分岐し、**FPGAへの書き込みが終わるまで分岐先の信号線は切り離しておきます。** 両基板はそれぞれUSBから給電します。電源端子同士や出力同士をつないだり、未給電の基板に信号を送ったりしないでください。
-
-| DabaoのCPU出力 | カウンタ → ULX3S | PDM → ULX3S |
-|---|---|---|
-| PB5 | COUNT → J1-6 | DATA → J1-6 |
-| PC12 | CAPTURE → J1-8 | SHIFT_CLK → J1-8 |
-| PB11 | RESET → J1-7 | — |
-| PB4 | — | LATCH → J1-7 |
-| PC10 | — | RESET_n → J1-10 |
-| PC11 | — | TICK → J1-9 |
+共通の信号源があれば、[カウンタ](examples/counter_capture_8bit/README.md#pins)・[PDM](examples/serial_pdm_8bit/README.md#pins)の表に従い、BIOとFPGAの各入力に分岐できます。汎用コンソールでBIO端子やFIFOを設定できますが、必要な試験波形を生成する操作はありません。電源を切ってGND（ULX3SはJ1-4）を共通にし、別電源の電源端子と各出力は分離します。信号は両方の書き込みと給電を終えてから接続します。
 
 ### ULX3Sに書き込む
 
@@ -235,20 +140,7 @@ openFPGALoader -b ulx3s -m examples/serial_pdm_8bit/fpga/top.bit
 
 ### FPGAと専用ICで共通の比較手順
 
-PowerShellで `COM7` をDabaoのポートに置き換えて接続します。
-
-```powershell
-bio-loader --port COM7 --console
-```
-
-`Console ready` が表示されたら、下表のリンク先にある操作を `init` から `close` まで繰り返します。Dabaoと比較先の出力はそれぞれ別に観測します。
-
-| 操作 | FPGAの観測点 | 手順3の専用ICの観測点 | 期待する結果 |
-|---|---|---|---|
-| [カウンタの操作](#counter-test) | LED0～7 | U2の2・5・6・9・12・15・16・19番（D0順） | リセットから順に `00 → 00 → 06 → 06 → 09 → 00`。3回追加しても次のCAPTUREまで表示が変わらない |
-| [PDMの操作](#pdm-test) | LED0 | U5の2番 | `level 128` でHighとLowが交互に現れる。設定が一定なら256 TICK中のHighの回数は設定値と一致する |
-
-PDMのLEDは明るさの変化を確認する目安です。回数を測るときは、TICKと各出力の波形を同時に記録し、各立ち上がりの後で出力が安定した時点の値を比べます。
+[カウンタ](#counter-test)または[PDM](#pdm-test)の信号列を各実装に与え、整定後の出力を別々に観測します。FPGAはカウンタがLED0～7、PDMがLED0、専用ICはそれぞれU2の保持出力、U5の2番です。共通信号源の選択と実機比較は未実施です。[調査結果と代替案](examples/dabao-console/README.md)
 
 <a id="demo-ic"></a>
 
@@ -271,7 +163,7 @@ PDMのLEDは明るさの変化を確認する目安です。回数を測ると�
 
 ### 電源を切って配線する
 
-手順2の `close` を済ませ、両基板の電源を切ってULX3Sへの配線を外します。Dabao上のジャンパとLEDは残します。**実際に組むときは下表の全端子配線表を使います。** PDMではレポートのSN74HC595NとSN74HC175Nに対応する東芝製品を使います。
+両基板の電源を切ってULX3Sへの配線を外します。**実際に組むときは下表の全端子配線表を使います。** PDMではレポートのSN74HC595NとSN74HC175Nに対応する東芝製品を使います。
 
 | デモ | 配線表で使用する部品 | 信号の条件 |
 |---|---|---|
@@ -279,13 +171,13 @@ PDMのLEDは明るさの変化を確認する目安です。回数を測ると�
 | [PDMの全端子](examples/serial_pdm_8bit/wiring.md) | TC74HC595AP(F)、SN74HC273N、TC74HC175AP(F) 各1個、CD74HC283E 2個 | 8ビットを転送してからLATCHを入れ、加算結果が落ち着いてからTICKを入れる |
 
 1. ICごとに3.3 Vを供給し、電源端子とGNDの間に100 nFを1個ずつ置きます。DabaoのGNDとIC側のGNDをつなぎます。別電源の3.3 V端子同士はつなぎません。
-2. [カウンタ](examples/counter_capture_8bit/README.md#pins)または[PDM](examples/serial_pdm_8bit/README.md#pins)の表に従ってCPU出力を分岐します。例えばカウンタのCOUNTは、PB5からPB1とU1の1番に送ります。
+2. [カウンタ](examples/counter_capture_8bit/README.md#pins)または[PDM](examples/serial_pdm_8bit/README.md#pins)の表に従って信号源を分岐します。例えばCOUNTをPB1とU1の1番に送ります。
 3. 各入力に10 kΩの抵抗を1本ずつ付けます。抵抗の反対側は、カウンタのCOUNTだけを3.3 Vに、CAPTUREとRESET、およびPDMの5入力はGNDにつなぎます。IC出力にはDabaoとは別のLEDと抵抗、または測定器を使います。
 4. **NCは開放します。PDMのU5（TC74HC175AP）の10番は出力です。GNDにはつなぎません。**
 
 ### 手順2と同じ試験信号を送る
 
-DabaoとICの両方に給電し、[手順2の比較操作](#compare)を繰り返します。`close` の後に電源を切って配線を外します。
+DabaoとICの両方に給電し、[手順2の比較操作](#compare)を繰り返します。信号源を停止し、電源を切って配線を外します。
 
 <a id="demo-asic"></a>
 

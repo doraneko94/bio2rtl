@@ -19,7 +19,7 @@ macro_rules! info { ($($arg:tt)*) => {{ let _ = format_args!($($arg)*); }}; }
 #[macro_export]
 macro_rules! error { ($($arg:tt)*) => { info!($($arg)*) }; }
 
-#[path = "../../examples/dabao-console/replacement/apps-dabao/dabao-console/src/cmds/bio.rs"]
+#[path = "fixtures/legacy-console/bio.rs"]
 mod loader;
 mod test {
     pub struct Demo;

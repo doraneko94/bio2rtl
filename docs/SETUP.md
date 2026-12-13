@@ -26,8 +26,8 @@
 **WindowsのPowerShell** で作業します。WSLにインストールしたRustやPythonとは別に、Windows側のツールを使います。
 
 1. [Git for Windows](https://git-scm.com/downloads/win) をインストールします。
-2. [Rust](https://rustup.rs/) のWindows用インストーラーで安定版を導入します。案内が出たらVisual StudioのC++ビルドツールも入れます。RustとCargoで、DabaoのメインCPU用にXousローダー、カーネル、デモ用アプリをまとめてビルドします。
-3. [Python](https://www.python.org/downloads/windows/) と [pipx](https://pipx.pypa.io/stable/how-to/install-pipx.html) を用意します。修正版のbio-loaderはPython 3.11と3.13で[インストール試験](https://github.com/doraneko94/bio-loader/actions/runs/49062455829)に合格しています。pipxが未導入なら次を実行します。`py` が使えず `python` が使える環境では、両行の `py` を `python` に置き換えます。
+2. [Rust](https://rustup.rs/) のWindows用インストーラーで安定版を導入します。案内が出たらVisual StudioのC++ビルドツールも入れます。RustとCargoで、DabaoのメインCPU用にXousローダー、カーネル、汎用コンソールをまとめてビルドします。
+3. [Python](https://www.python.org/downloads/windows/) と [pipx](https://pipx.pypa.io/stable/how-to/install-pipx.html) を用意します。修正版のbio-loaderはPython 3.11と3.13で[インストール試験](https://github.com/doraneko94/bio-loader/actions/runs/49170080176)に合格しています。pipxが未導入なら次を実行します。`py` が使えず `python` が使える環境では、両行の `py` を `python` に置き換えます。
 
 ```powershell
 py -m pip install --user pipx
@@ -45,7 +45,7 @@ pipx --version
 
 > **初回は開発用のDabaoを使ってください。** 開発者鍵で署名したイメージを初めて起動すると、工場出荷時の秘密情報が消去され、開発用端末への移行が記録されます。元のUF2を書き戻しても復元できません。[Xousの公式説明](https://github.com/betrusted-io/xous-core/blob/dev/README-baochip.md#security-model)
 
-[提出版を取得](../README_ja.md#get-files)し、[公式のxous-coreにデモのファイルをコピー](../README_ja.md#xous-console)します。[ビルド](../README_ja.md#xous-build)中にXous用ツールのインストールを求められたら、画面の案内に従ってください。手動で導入する場合は `xous-core` 直下で `cargo xtask install-toolkit` を実行します。
+[提出版を取得](../README_ja.md#get-files)し、[検証済みのXous PRコミットを取得](../README_ja.md#xous-console)します。[ビルド](../README_ja.md#xous-build)中にXous用ツールのインストールを求められたら、画面の案内に従ってください。手動で導入する場合は `xous-core` 直下で `cargo xtask install-toolkit` を実行します。
 
 <a id="programmer"></a>
 

@@ -2,27 +2,27 @@
 
 [Dabaoの準備](../../README_ja.md#dabao) · [PDMの操作](../../README_ja.md#demo-2-serial-input-pulse-density-modulator) · [FPGA](../../README_ja.md#demo-fpga) · [専用IC](../../README_ja.md#demo-ic) · [TR-1um](../../README_ja.md#demo-asic) · [再生成](../../docs/REBUILD_ja.md#files)
 
-Dabaoのホストが8ビットの設定値とTICKを送ります。BIO、ULX3S、市販の専用ICの出力について、256 TICK中にHighとなる回数を比較します。
+比較には8ビットの設定を直列送信し、リセットとTICKを独立に制御できる信号源が必要です。期待値は256 TICK中のHigh数で確認します。
 
 <a id="pins"></a>
 
 ## 入力の接続と初期化
 
-電源を切ってから、表のCPU出力とBIO入力をジャンパ線でつなぎます。比較時は同じCPU出力をULX3Sまたは専用ICにも分岐します。各基板は個別に給電し、DabaoのGNDをULX3SのJ1-4またはICのGNDにつなぎます。未給電の基板には信号を送りません。[Dabao端子図](https://baochip.github.io/dabao/pinout/) · [ULX3S制約](fpga/pins.lpf)
+表は信号源から見た各ターゲットの入力端子です。汎用コンソールに波形生成コマンドはありません。分岐配線は電源を切ってから行います。各基板は個別に給電し、DabaoのGNDをULX3SのJ1-4またはICのGNDにつなぎます。未給電の基板には信号を送りません。[Dabao端子図](https://baochip.github.io/dabao/pinout/) · [ULX3S制約](fpga/pins.lpf)
 
-| 信号 | DabaoのCPU出力 | DabaoのBIO入力 | ULX3S端子 / FPGA | 専用ICの入力 |
-|---|---|---|---|---|
-| DATA | PB5 | PB1 | J1-6 / B11 | U1.14 |
-| SHIFT_CLK | PC12 | PB2 | J1-8 / A10 | U1.11 |
-| LATCH | PB4 | PB3 | J1-7 / A11 | U1.12 |
-| RESET_n | PC10 | PB11 | J1-10 / A9 | U4.1、U5.1 |
-| TICK | PC11 | PB12 | J1-9 / B10 | U4.11、U5.9 |
+| 信号 | DabaoのBIO入力 | ULX3S端子 / FPGA | 専用ICの入力 |
+|---|---|---|---|
+| DATA | PB1 | J1-6 / B11 | U1.14 |
+| SHIFT_CLK | PB2 | J1-8 / A10 | U1.11 |
+| LATCH | PB3 | J1-7 / A11 | U1.12 |
+| RESET_n | PB11 | J1-10 / A9 | U4.1、U5.1 |
+| TICK | PB12 | J1-9 / B10 | U4.11、U5.9 |
 
 PDM_OUTはDabaoの **PC0**、ULX3SのLED0（B2）、専用ICのU5.2で別々に観測します。[専用ICの配線表](wiring.md)と解析レポートでは、PB1、PB2、PB3、PB11、PB12は同じ番号のGPIO、PC0はGPIO16です。
 
-PC11をTICK出力に使うため、同じ端子を使うSDやQSPIを停止してください。[デモ用コンソール](../dabao-console/README.md)
+TICKはBIOのPB12に入力します。[デモ用コンソール](../dabao-console/README.md)
 
-[PDMの操作](../../README_ja.md#pdm-test)では、電源が安定してからRESET_nをLowに保ち、上位ビットから順に8ビットを送ります。LATCHで値を確定し、リセットを解除してからTICKを開始します。HC595の確定段の電源投入値は未定です。設定変更・リセット時の要求はTICKがLowに戻ったところで処理し、動作中であれば次の周期から再開します。1 kHzを目標に半周期500 µsの待ちを校正します。スケジューリングやIOXアクセスが待ち時間を延ばすため、実際の周波数は要測定です。DabaoのBIOは50 kHz（周期20 µs）で入力を取得し、TICKのHigh・Low各500 µsはそれぞれ25周期に相当します。セットアップ・ホールド、クロック許容差を含む余裕が必要です。TICKの途中で受信することはできますが、DIPの保証範囲はLATCHとTICKの分離、およびTICK前の加算結果の整定を含みます。
+[PDMの操作](../../README_ja.md#pdm-test)では、電源が安定してからRESET_nをLowに保ち、上位ビットから順に8ビットを送ります。LATCHで値を確定し、リセットを解除してからTICKを開始します。HC595の確定段の電源投入値は未定です。信号源は設定変更・リセット時にTICKをLowに保ちます。例えば1 kHzの対称クロックでは半周期は500 µsです。実際の信号源と周波数は未確定です。DabaoのBIOは50 kHz（周期20 µs）で入力を取得し、TICKのHigh・Low各500 µsはそれぞれ25周期に相当します。セットアップ・ホールド、クロック許容差を含む余裕が必要です。TICKの途中で受信することはできますが、DIPの保証範囲はLATCHとTICKの分離、およびTICK前の加算結果の整定を含みます。
 
 LEVELが0、64、128、192、255のとき、256 TICK中のHigh数はそれぞれ0、64、128、192、255です。実時間の平均点灯率は周期が均一な場合に0、25、50、75、99.61%になります。LEVEL=1、TICK=1 kHzでは1パルスの間隔は256 msです。知覚される明るさと周期のジッタは実機で確認してください。
 

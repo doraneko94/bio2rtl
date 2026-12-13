@@ -5,6 +5,21 @@ on:
   pull_request:
 
 jobs:
+  dabao-upload:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v7
+        with:
+          python-version: '3.11'
+      - run: python3 -m pip install pyserial==3.5
+      - run: bash tests/practical/check_upstream.sh "$RUNNER_TEMP/upstream"
+
   cli:
     runs-on: ubuntu-latest
     strategy:
@@ -47,7 +62,7 @@ jobs:
       - run: cargo fmt --check && cargo clippy --all-features --all-targets --locked -- -D warnings
       - run: cargo test --all-features --all-targets --locked && cargo build --release --locked
       - run: target/release/bio2rtl --version && target/release/bio2rtl check examples/i2c_gpio_2bit/i2c-gpio-hw.dis
-      - name: Test both Dabao demos in the common console
+      - name: Replay archived Dabao demo console regressions
         run: |
           rustc --edition 2021 --test tests/practical/console_dispatch.rs -o "$RUNNER_TEMP/console-test"
           "$RUNNER_TEMP/console-test"
