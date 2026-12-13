@@ -99,14 +99,13 @@ endmodule
     result=run(folder,name+'-compile',[*iv,'-g2012','-s','tb','-o',name+'.vvp',path,rtl],90)
     return run(folder,name+'-compare',[os.getenv('VVP','vvp'),name+'.vvp'],120) if result['status']=='PASS' else result
 
-def evaluate(name,args):
+def evaluate(name,args,model=None,listings=HERE/'listings'):
     folder=args.out/name
     folder.mkdir(parents=True)
-    model=oracle
-    if name not in oracle.PINS:
-        model=holdout
+    if model is None:
+        model=oracle if name in oracle.PINS else holdout
     rows=list(model.evaluate(name,model.samples(name,args.seed)))
-    listing=HERE/'listings'/(name+'.dis')
+    listing=listings/(name+'.dis')
     image=listing.with_suffix('.bin')
     bits,first,width=model.PINS[name]
     q=16384 if image.stat().st_size>2048 else 512
