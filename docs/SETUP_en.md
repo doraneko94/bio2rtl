@@ -26,7 +26,7 @@ These instructions use `submission/hackathon-2026`. If you work in both Windows 
 Use **Windows PowerShell**. Install the Windows versions of Rust and Python even if you already use them in WSL.
 
 1. Install [Git for Windows](https://git-scm.com/downloads/win).
-2. Install stable [Rust](https://rustup.rs/) for Windows, including the Visual Studio C++ build tools if prompted. Rust and Cargo build `apps.uf2` for the main CPU on Dabao.
+2. Install stable [Rust](https://rustup.rs/) for Windows, including the Visual Studio C++ build tools if prompted. Rust and Cargo build the Xous loader, kernel and demo application for the main CPU on Dabao.
 3. Install [Python](https://www.python.org/downloads/windows/) and [pipx](https://pipx.pypa.io/stable/how-to/install-pipx.html). The patched bio-loader [passed packaging tests](https://github.com/doraneko94/bio-loader/actions/runs/49062455829) with Python 3.11 and 3.13. If you need pipx, run the commands below. If your Python command is `python`, substitute it for `py` on both lines.
 
 ```powershell
@@ -43,10 +43,10 @@ cargo --version
 pipx --version
 ```
 
-[Get the files](../README.md#get-files) and follow [Test the program on Dabao](../README.md#dabao). Each demo guide downloads its own Xous checkout. Follow the compiler installation prompt on the first build. For manual setup, run [`cargo xtask install-toolkit`](https://github.com/doraneko94/xous-core/blob/3fb952f0f81d83ed8dd44f57a6a68ec42f298578/xtask/src/main.rs#L242) in the Xous directory created by that guide (`$Work`).
+[Get the submission](../README.md#get-files) and follow [Dabao step 1.1](../README.md#xous-console) to create a dedicated `xous-core` checkout (`$Work`). If prompted in step 1.2, follow the toolchain installation prompts. For a manual installation, run [`cargo xtask install-toolkit`](https://github.com/doraneko94/xous-core/blob/3fb952f0f81d83ed8dd44f57a6a68ec42f298578/xtask/src/main.rs#L242-L250) from `$Work`, return to `bio2rtl` and run step 1.2.
 
-- **Before flashing**, check the loader, kernel and application revisions against the [pinned Xous instructions](https://github.com/doraneko94/xous-core/blob/3fb952f0f81d83ed8dd44f57a6a68ec42f298578/README-baochip.md). The README updates only `apps.uf2` and assumes a compatible loader and kernel are already installed.
-- **For BIO uploads**, [install or update the patched bio-loader](../README.md#bio-loader) and identify the COM port in PowerShell. After `Console ready`, enter `test …` commands in the Dabao console. Press Ctrl+C at the prompt to return to PowerShell.
+- **Flash Xous.** Read the warning in [step 1.3](../README.md#xous-flash). For the first installation, copy `loader.uf2`, `xous.uf2` and `apps.uf2` from a single build to Dabao’s `BAOCHIP` drive.
+- **Load BIO.** Boot Dabao normally, [check its serial console](../README.md#bio-loader) and [send `program.bin`](../README.md#bio-upload). Enter `test` commands at the Dabao prompt after `Console ready`. Press Ctrl+C at the prompt to return to PowerShell.
 
 <a id="programmer"></a>
 

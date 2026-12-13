@@ -17,7 +17,7 @@
 
 ## Tools and demo files
 
-- **Steps 1–3 use Windows PowerShell.** Build only the Dabao console. The repository includes the BIO binaries, FPGA bitstreams and discrete IC wiring tables.
+- **Steps 1–3 use Windows PowerShell.** Build Xous with a console that drives the test signals on Dabao. The repository includes the BIO binaries, FPGA bitstreams and discrete IC wiring tables.
 - **For step 4 we recommend [ISHI-kai WSL](docs/SETUP_en.md#ishi)** with Xschem and the TR-1um process design kit (PDK). This environment also works well for generating circuits with `bio2rtl build`.
 - [Standard Ubuntu on WSL](docs/SETUP_en.md#ubuntu) is sufficient for analysis and portable RTL generation. The ISHI-kai distribution can run those commands too. You only need one distribution.
 
@@ -36,28 +36,110 @@ For an existing checkout, check that `git branch --show-current` prints `submiss
 
 ## 1. Run the BIO program on Dabao
 
-One Dabao serves both roles. Its main CPU drives the test signals and BIO reads them. Use a USB data cable and low-current LEDs with a 2.2 kΩ resistor per LED, or observe the outputs with high-impedance probes.
+A single Dabao generates the test signals and runs the BIO program. Its main CPU and BIO run separate programs, so you load them in two stages.
 
-| File | What runs on the board | How to load it |
+1. **Set up the main CPU to drive the signals.** Add `test counter` or `test serialpdm` to the Xous console. Build Xous and copy three UF2 files to the `BAOCHIP` USB drive.
+2. **Load BIO to read the signals and drive the LEDs.** Boot Dabao normally and send the demo’s `program.bin` over USB serial using `bio-loader` on Windows.
+
+**Leave the board unwired until both stages are complete.** Power down and disconnect jumpers, LEDs and external circuits. Do this when switching demos too. Dabao pin 27 drives RESET for the counter and receives RESET_n for PDM.
+
+<a id="xous-console"></a>
+
+### 1.1 Add the demo command to the dabao-console `test` menu
+
+The [original test.rs](https://github.com/doraneko94/xous-core/blob/3fb952f0f81d83ed8dd44f57a6a68ec42f298578/apps-dabao/dabao-console/src/cmds/test.rs) in `xous-core` has no command for either demo. Replace it with the version for your demo and add the Rust file that drives the GPIO pins. Both go in `xous-core/apps-dabao/dabao-console/src/cmds/`.
+
+| Demo | Replace | Add | New console command |
+|---|---|---|---|
+| Counter | [test.rs](examples/counter_capture_8bit/dabao-console/replacement/apps-dabao/dabao-console/src/cmds/test.rs) | [counter.rs](examples/counter_capture_8bit/dabao-console/replacement/apps-dabao/dabao-console/src/cmds/counter.rs) | `test counter` |
+| PDM | [test.rs](examples/serial_pdm_8bit/dabao-console/replacement/apps-dabao/dabao-console/src/cmds/test.rs) | [serialpdm.rs](examples/serial_pdm_8bit/dabao-console/replacement/apps-dabao/dabao-console/src/cmds/serialpdm.rs) | `test serialpdm` |
+
+Start **Windows PowerShell** at the root of `bio2rtl`. The current submission builds one demo per console. Run only the block for your chosen demo. Keep this PowerShell session open for the remaining steps.
+
+**Counter**
+
+```powershell
+$Demo = 'counter_capture_8bit'
+$Module = 'counter.rs'
+```
+
+**PDM**
+
+```powershell
+$Demo = 'serial_pdm_8bit'
+$Module = 'serialpdm.rs'
+```
+
+**Both demos use the commands below.** Clone a separate copy of `xous-core` into the Windows temporary directory and copy in the two files from the table. This leaves any existing Xous checkout untouched.
+
+```powershell
+$Work = Join-Path $env:TEMP ("xous-" + [guid]::NewGuid())
+git clone https://github.com/doraneko94/xous-core.git $Work
+if ($LASTEXITCODE) { throw "Xous clone failed" }
+git -C $Work checkout --detach 3fb952f0f81d83ed8dd44f57a6a68ec42f298578
+if ($LASTEXITCODE) { throw "Xous checkout failed" }
+
+$Rel = 'apps-dabao/dabao-console/src/cmds'
+$Src = "examples/$Demo/dabao-console/replacement/$Rel"
+$Dst = Join-Path $Work $Rel
+Copy-Item -LiteralPath "$Src/test.rs", "$Src/$Module" -Destination $Dst -ErrorAction Stop
+git -C $Work status --short -- $Rel
+```
+
+Check that Git marks `test.rs` with `M` and the selected `counter.rs` or `serialpdm.rs` with `??`.
+
+<a id="xous-build"></a>
+
+### 1.2 Build Xous and locate the three UF2 files
+
+Run the next block in the same PowerShell window. It builds in `$Work` and returns to `bio2rtl`. On the first build, follow the [toolchain installation instructions](docs/SETUP_en.md#windows) if prompted.
+
+```powershell
+Push-Location -LiteralPath $Work -ErrorAction Stop
+try {
+    cargo xtask dabao dabao-console
+    if ($LASTEXITCODE) { throw "Xous build failed" }
+} finally {
+    Pop-Location
+}
+```
+
+After a successful build, look in `target/riscv32imac-unknown-xous-elf/release/` inside the Xous checkout. The following commands list the three file sizes and open the output directory in File Explorer.
+
+```powershell
+$Release = Join-Path $Work 'target/riscv32imac-unknown-xous-elf/release'
+Get-Item -LiteralPath "$Release/loader.uf2", "$Release/xous.uf2", "$Release/apps.uf2" -ErrorAction Stop |
+    Select-Object Name, Length
+explorer.exe $Release
+```
+
+| File | Destination in Dabao’s nonvolatile RRAM | Role |
 |---|---|---|
-| `apps.uf2` | The main CPU accepts `test` commands and drives the stimulus pins. | Build the console for the selected demo and copy it to the `BAOCHIP` drive. |
-| `program.bin` | BIO reads those signals and drives the LED outputs. | Send the included binary over USB serial with `bio-loader`. |
+| `loader.uf2` | Xous loader region | Starts the Xous kernel |
+| `xous.uf2` | Kernel region | Runs the Xous kernel and core services including USB |
+| `apps.uf2` | Application region | Runs the `dabao-console` modified in step 1.1 |
 
-**When changing demos, power down and disconnect all signal wiring before replacing both files.** For example, pin 27 changes from an output in the counter to an input in PDM. The [loader](https://github.com/doraneko94/xous-core/blob/3fb952f0f81d83ed8dd44f57a6a68ec42f298578/apps-dabao/dabao-console/src/cmds/bio.rs) restores its saved BIO image on boot.
+[Each UF2 encodes its destination address](https://github.com/doraneko94/xous-core/blob/3fb952f0f81d83ed8dd44f57a6a68ec42f298578/tools/src/sign_image.rs#L554-L569). The Xous loader in `loader.uf2` is separate from `boot1`, which handles USB programming. This procedure leaves `boot1` in place.
 
-### 1.1 Build and flash the Dabao console
+<a id="xous-flash"></a>
 
-1. Save a copy of the original app UF2 for recovery. Record the loader and kernel versions, the original BIO binary, pad list and Quantum frequency. The source backup in the build instructions only covers the console source files.
-2. Check the [Xous instructions](https://github.com/doraneko94/xous-core/blob/3fb952f0f81d83ed8dd44f57a6a68ec42f298578/README-baochip.md) to confirm that the installed loader and kernel are compatible. Run the **first PowerShell block** in the [counter guide](examples/counter_capture_8bit/dabao-console/README.md) or the [PDM guide](examples/serial_pdm_8bit/dabao-console/README.md). It checks out Xous in a fresh directory, copies the two files for that demo and builds `apps.uf2` with `cargo xtask dabao dabao-console`.
-3. Hold PROG while connecting USB. When the `BAOCHIP` drive appears, run the **second PowerShell block** of that guide in the same session to copy the UF2. Wait for the transfer, safely eject the drive and reboot with PROG. Once USB serial appears, [set up bio-loader](#bio-loader).
+### 1.3 Flash all three UF2 files to Dabao
+
+> **Before flashing**, use a board intended for development. [Xous documents](https://github.com/doraneko94/xous-core/blob/3fb952f0f81d83ed8dd44f57a6a68ec42f298578/README-baochip.md#L83-L93) that the first boot of a developer-signed image erases factory secrets and irreversibly marks the chip as a development device. Restoring the previous UF2 files cannot undo this change.
+
+To restore a previous setup later, keep its matching UF2 files, BIO binary, pin list and Quantum frequency on your PC. The `BAOCHIP` drive is a programming interface. It does not provide a backup of the installed firmware.
+
+1. With the signal wires disconnected, hold **PROG** while connecting Dabao to the PC with a USB data cable. Release the button when the **BAOCHIP** drive appears in File Explorer.
+2. Select **`loader.uf2`, `xous.uf2` and `apps.uf2`** in the folder opened in step 1.2. Copy all three to the root of `BAOCHIP`. Use files from this single build. Stop if any file is missing or the copy fails.
+3. Wait for copying to finish and safely eject the drive in Windows. Keep USB connected and press **PROG** again to start Xous. The next stage uses the USB serial COM port.
+
+The [Xous instructions](https://github.com/doraneko94/xous-core/blob/3fb952f0f81d83ed8dd44f57a6a68ec42f298578/README-baochip.md#L8-L14) allow an `apps.uf2`-only update on subsequent builds if you know the installed loader and kernel are unchanged. Use all three files for the initial installation or when in doubt.
 
 <a id="bio-loader"></a>
 
-### 1.2 Install bio-loader and identify the COM port
+### 1.4 Check the console over USB serial
 
-For both demos, install [this patched version of bio-loader](https://github.com/doraneko94/bio-loader/tree/d8ab3c70cd82f07390c69fab6192cf5c5fc69a35). It fixes a startup error after pipx installation and keeps the console from dropping replies when multiple lines arrive in a single read.
-
-Use [Git, Python and pipx](docs/SETUP_en.md#windows) on the Windows PC where Dabao appears as a COM port. In PowerShell, **run only one of the following blocks.**
+Dabao should now be running Xous. Use [this version of bio-loader](https://github.com/doraneko94/bio-loader/tree/d8ab3c70cd82f07390c69fab6192cf5c5fc69a35) on Windows so that the console displays replies that arrive together. Use the first block for a new installation or the second to replace another version installed by pipx.
 
 **First installation**
 
@@ -75,26 +157,40 @@ bio-loader --help
 
 Check that `bio-loader --help` lists both `--port` and `--console` before continuing.
 
-**Windows PowerShell.** Close any other serial terminal. Compare the list with and without the board connected. Replace `COM7` with the actual port.
+Close other serial terminals. Run this command in PowerShell and identify the Dabao port under **Ports (COM & LPT)** in Device Manager.
 
 ```powershell
 [IO.Ports.SerialPort]::GetPortNames()
-$Port = 'COM7'
 ```
 
-The tables use **[physical pin numbers on Dabao](https://baochip.github.io/dabao/pinout/)**. View the front of the board with USB at the top. For each LED, connect the output through a 2.2 kΩ resistor to the anode and connect the cathode to GND (pin 33). The aggregate current limit across pins is unverified. Use high-impedance probes to reduce the load.
+Replace `COM7` with the port you identified.
+
+```powershell
+$Port = 'COM7'
+bio-loader --port $Port --console
+```
+
+At `Console ready`, enter `test` at the **Dabao console** prompt. Look for `test counter` or `test serialpdm`, according to the demo you built. If the command is missing, check the files selected in [step 1.1](#xous-console) and the `apps.uf2` you flashed. **Press Ctrl+C at the prompt to return to PowerShell** before continuing.
+
+<a id="bio-upload"></a>
+
+### 1.5 Load the BIO program, wire the board and test it
+
+The `program.bin` supplied by `bio2rtl` contains **BIO machine code**. Keep it off the `BAOCHIP` drive. From PowerShell, use `bio-loader` to send it over the COM port. The [BIO loader on Dabao](https://github.com/doraneko94/xous-core/blob/3fb952f0f81d83ed8dd44f57a6a68ec42f298578/apps-dabao/dabao-console/src/cmds/bio.rs#L150-L248) loads the code into BIO instruction memory and starts the core. It reloads the saved program, pins and frequency on the next boot.
 
 **Upload with the signal wires disconnected, power down to wire the board, then reconnect USB to run the test.** The 50 kHz setting requests a 20 µs BIO sampling interval. PDM uses a separate target frequency for TICK.
+
+The tables use **[physical pin numbers on Dabao](https://baochip.github.io/dabao/pinout/)**. View the front of the board with USB at the top. For each low-current LED, connect the output through a 2.2 kΩ resistor to the anode and connect the cathode to GND (pin 33). The aggregate current limit across pins is unverified. Use high-impedance probes to reduce the load.
 
 **Follow only your chosen demo.** [Counter](#demo-1-counter-with-capture-register) or [PDM](#demo-2-serial-input-pulse-density-modulator)
 
 <a id="demo-1-counter-with-capture-register"></a>
 
-### 1.3A Counter upload, wiring and test
+#### A. Counter upload, wiring and test
 
 The [BIO program](examples/counter_capture_8bit/program.S) increments on each falling edge of COUNT and saves the current byte on a rising edge of CAPTURE. The LEDs display the saved byte. A high RESET clears both the count and the saved value.
 
-**Upload in Windows PowerShell** after installing the [counter console](#dabao).
+In **Windows PowerShell**, send the [160-byte counter binary](examples/counter_capture_8bit/program.bin), pin list and sampling frequency to Dabao.
 
 ```powershell
 bio-loader --port $Port --code examples/counter_capture_8bit/program.bin --quantum 50KHz --pads 'PB1,PB2,PB3,PC0,PC1,PC2,PC3,PC7,PC8,PC10,PC11'
@@ -122,7 +218,7 @@ bio-loader --port $Port --console
 
 <a id="counter-test"></a>
 
-**Dabao console.** At `Console ready`, enter `test` in the same terminal. Check that the help includes `test counter`, then enter the commands in the table one at a time.
+**Dabao console.** At `Console ready`, enter the commands below one at a time.
 
 | Command | Internal count | Display (hex) | LEDs on |
 |---|---:|---|---|
@@ -141,11 +237,11 @@ bio-loader --port $Port --console
 
 <a id="demo-2-serial-input-pulse-density-modulator"></a>
 
-### 1.3B PDM upload, wiring and test
+#### B. PDM upload, wiring and test
 
 The [BIO program](examples/serial_pdm_8bit/program.S) shifts in a byte most significant bit first. A rising LATCH edge commits the new level. Each rising TICK adds that level to the previous eight-bit remainder. A sum of 256 or more sets the output high. The low eight bits become the next remainder.
 
-**Upload in Windows PowerShell** after installing the [PDM console](#dabao). Remove all jumpers and LEDs from the counter first.
+In **Windows PowerShell**, send the [172-byte PDM binary](examples/serial_pdm_8bit/program.bin), pin list and sampling frequency to Dabao. Keep all counter wiring disconnected.
 
 ```powershell
 bio-loader --port $Port --code examples/serial_pdm_8bit/program.bin --quantum 50KHz --pads 'PB1,PB2,PB3,PB11,PB12,PC0'
@@ -171,7 +267,7 @@ bio-loader --port $Port --console
 
 <a id="pdm-test"></a>
 
-**Dabao console.** At `Console ready`, enter `test` in the same terminal. Check that the help includes `test serialpdm`, then enter the following commands in order. The console accepts `start` after you have sent a level and reset the modulator.
+**Dabao console.** At `Console ready`, enter the following commands in order. The console enables `start` once you have set a level and reset the circuit.
 
 ```text
 test serialpdm init
@@ -216,7 +312,9 @@ After `Host pads released`, press Ctrl+C at the prompt.
 | `Host pads unavailable` | Check for SD, QSPI, I²C or other users of the same pins. Resolve the conflict before continuing. |
 | `Host pad release failed` | Retry the same demo’s `close` command until release succeeds, then exit the terminal. |
 
-For recovery, power down and disconnect the test wiring. Use the [counter](examples/counter_capture_8bit/dabao-console/README.md) or [PDM](examples/serial_pdm_8bit/dabao-console/README.md) guide to restore the saved app UF2. Reload the original BIO with its own pads and frequency.
+**Switching demos.** Finish with `close` and confirm that the host pins were released. Press Ctrl+C, power down and remove the wiring. The current demos have separate console builds. Choose the other demo in [step 1.1](#xous-console), update Xous and upload its BIO program.
+
+**Restoring the previous setup.** Power down, disconnect the test wiring and follow [step 1.3](#xous-flash) with your saved set of UF2 files. Reload the previous BIO program using its original transfer method, pins and frequency.
 
 </details>
 
@@ -224,7 +322,7 @@ For recovery, power down and disconnect the test wiring. Use the [counter](examp
 
 ## 2. Load the FPGA and compare its outputs with Dabao
 
-Use **Windows PowerShell** to load the selected demo’s `fpga/top.bit` onto an ULX3S 85K. The bitstream includes logic generated from BIO machine code and the board connections for the clock and LEDs. Keep the `apps.uf2` and `program.bin` from step 1 on Dabao.
+Use **Windows PowerShell** to load the selected demo’s `fpga/top.bit` onto an ULX3S 85K. The bitstream includes logic generated from BIO machine code and the board connections for the clock and LEDs. Keep the Xous installation and BIO program from step 1 on Dabao.
 
 ### Share the test signals
 
@@ -377,7 +475,7 @@ The [fixed set of 44 inputs](docs/semiconductor-selection/verification.json) is 
 
 </details>
 
-[Demo UF2 hashes and preflight tests](docs/practical/preflight.md) · [Demo RTL and reproduction steps](docs/practical/listing-cli.md) · [Report checks](docs/report-design/corrections/README.md) · [Results for 31 BIO images](docs/qualification/README.md)
+[apps.uf2 hashes and preflight tests](docs/practical/preflight.md) · [Demo RTL and reproduction steps](docs/practical/listing-cli.md) · [Report checks](docs/report-design/corrections/README.md) · [Results for 31 BIO images](docs/qualification/README.md)
 
 <a id="rebuild"></a>
 <a id="demo-bio2spec"></a>

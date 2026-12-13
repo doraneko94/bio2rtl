@@ -1,5 +1,12 @@
 # bio2rtl 開発記録
 
+## 2026-12-13　DabaoへのXous書き込みとBIO転送を分けて記載
+
+- [日本語](../README_ja.md#dabao)と[英語](../README.md#dabao)で、Xous用の `test.rs` の置き換え、デモごとのRustファイルの追加、ビルド、初回のUF2一式の書き込み、コンソールの動作確認、BIOへの機械語転送の順に記載した。デモ別の説明、環境構築、ファイルガイドの参照先をそろえた。
+- [固定版Xousの説明](https://github.com/doraneko94/xous-core/blob/3fb952f0f81d83ed8dd44f57a6a68ec42f298578/README-baochip.md#L8-L14)、ビルド処理、[UF2の書き込み先](https://github.com/doraneko94/xous-core/blob/3fb952f0f81d83ed8dd44f57a6a68ec42f298578/tools/src/sign_image.rs#L554-L569)を照合した。初回は同じビルドの `loader.uf2`、`xous.uf2`、`apps.uf2` を使用する。通常起動後に `program.bin` を送る。
+- この記録を除く変更文書でローカルリンク313件、日英のコードブロック37組の一致、PowerShell例46件の構文を確認した。直前の[自動試験](https://github.com/doraneko94/bio2rtl/actions/runs/49104840524)は合格。今回の変更は文書のみ。ローカルでのビルド、TR-1umの再計測、実機試験は行っていない。両デモはL4 UNKNOWN、実機 NOT_TESTED。
+- 現行版ではデモごとにコンソールをビルドする。今後、1つのコンソールで切り替える場合は、両コマンドの登録とヘルプ、GPIOの排他制御、終了処理、[ディスパッチ試験](../tests/practical/console_dispatch.rs)の更新が必要。現行の両デモは同じホスト端子を使うため、同時実行できない。
+
 ## 2026-12-13　実機での比較手順と回路の再生成を分離
 
 - [日本語](../README_ja.md)と[英語](../README.md)のデモを、Dabao、ULX3S、市販の専用IC、TR-1umの回路図の順に整理した。各デモの配線資料から重複した操作説明を削り、[再生成ガイド](REBUILD_ja.md)に入力、出力先、設定、試験手順をまとめた。

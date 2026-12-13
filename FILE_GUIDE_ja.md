@@ -10,7 +10,7 @@
 |---|---|
 | BIOの処理と機械語を確認する | `program.S`（ソース）、`program.dis`（解析用）、`program.bin`（実行用） |
 | 市販ICとマイコンの候補を調べる | `report/report.html`、`report/architecture.svg`、`report/report.json`、`wiring.md` |
-| Dabaoのデモ用コンソールを準備する | `dabao-console/README.md`、`dabao-console/apps.uf2.sha256` |
+| [Xousのコンソールにデモ用コマンドを追加する](README_ja.md#xous-console) | `dabao-console/replacement/` 内の `test.rs` とデモ用のRustファイル。`apps.uf2.sha256` はビルド記録の照合用 |
 | ULX3S用の回路と配線を確認する | `fpga/core.sv`、`fpga/top.sv`、`fpga/pins.lpf`、`fpga/top.bit` |
 | TR-1umの回路図と時間等価の証明を確認する | `asic/xschem/`、`asic/time-proof.json` |
 

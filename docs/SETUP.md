@@ -26,7 +26,7 @@
 **WindowsのPowerShell** で作業します。WSLにインストールしたRustやPythonとは別に、Windows側のツールを使います。
 
 1. [Git for Windows](https://git-scm.com/downloads/win) をインストールします。
-2. [Rust](https://rustup.rs/) のWindows用インストーラーで安定版を導入します。案内が出たらVisual StudioのC++ビルドツールも入れます。RustとCargoはDabaoのメインCPUで動く `apps.uf2` を作るために使います。
+2. [Rust](https://rustup.rs/) のWindows用インストーラーで安定版を導入します。案内が出たらVisual StudioのC++ビルドツールも入れます。RustとCargoで、DabaoのメインCPU用にXousローダー、カーネル、デモ用アプリをまとめてビルドします。
 3. [Python](https://www.python.org/downloads/windows/) と [pipx](https://pipx.pypa.io/stable/how-to/install-pipx.html) を用意します。修正版のbio-loaderはPython 3.11と3.13で[インストール試験](https://github.com/doraneko94/bio-loader/actions/runs/49062455829)に合格しています。pipxが未導入なら次を実行します。`py` が使えず `python` が使える環境では、両行の `py` を `python` に置き換えます。
 
 ```powershell
@@ -43,10 +43,10 @@ cargo --version
 pipx --version
 ```
 
-[ファイルを取得](../README_ja.md#get-files)して、[Dabaoの準備](../README_ja.md#dabao)へ進みます。デモ別の手順がXousを専用フォルダに取得します。初回ビルドでXous用のコンパイラの導入を求められたら、表示に従います。手動で導入する場合は、デモ手順で作成したXousの作業フォルダ（`$Work`）で [`cargo xtask install-toolkit`](https://github.com/doraneko94/xous-core/blob/3fb952f0f81d83ed8dd44f57a6a68ec42f298578/xtask/src/main.rs#L242) を実行します。
+[提出版を取得](../README_ja.md#get-files)し、[Dabaoの手順1.1](../README_ja.md#xous-console)で `xous-core` の専用コピー（`$Work`）を作ります。手順1.2でXous用ツールチェーンの導入を求められたら、画面の案内に従います。手動で導入するときは、`$Work` の直下で [`cargo xtask install-toolkit`](https://github.com/doraneko94/xous-core/blob/3fb952f0f81d83ed8dd44f57a6a68ec42f298578/xtask/src/main.rs#L242-L250) を実行し、`bio2rtl` に戻って手順1.2を実行します。
 
-- **書き込み前**　[固定したXousの説明](https://github.com/doraneko94/xous-core/blob/3fb952f0f81d83ed8dd44f57a6a68ec42f298578/README-baochip.md)で、loader・kernel・アプリの版を確認してください。READMEの `apps.uf2` だけを更新する手順は、対応するloaderとkernelが導入済みのボードを想定しています。
-- **BIOの転送**　[修正版bio-loaderの導入・更新](../README_ja.md#bio-loader)とCOMポートの確認はPowerShellで行います。`Console ready` が出てからの `test …` はDabaoへの入力です。Ctrl+CでPowerShellに戻ります。
+- **Xousの書き込み**　[手順1.3](../README_ja.md#xous-flash)の注意事項を読み、初回は同じビルドの `loader.uf2`、`xous.uf2`、`apps.uf2` をDabaoの `BAOCHIP` ドライブにコピーします。
+- **BIOの転送**　通常起動したDabaoを[USBシリアルで確認](../README_ja.md#bio-loader)し、[手順1.5](../README_ja.md#bio-upload)で `program.bin` を送ります。`Console ready` の後はDabaoに `test` コマンドを入力します。プロンプトでCtrl+Cを押すとPowerShellに戻ります。
 
 <a id="programmer"></a>
 

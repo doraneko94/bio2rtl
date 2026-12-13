@@ -17,7 +17,7 @@
 
 ## 準備する環境とファイル
 
-- **手順1～3はWindowsのPowerShell** で進めます。Dabao用のコンソールだけをビルドします。BIOの機械語、FPGAの書き込みファイル、専用ICの配線表は同梱しています。
+- **手順1～3はWindowsのPowerShell** で進めます。試験信号を出すコンソールを組み込んで、Dabao用のXousをビルドします。BIOの機械語、FPGAの書き込みファイル、専用ICの配線表は同梱しています。
 - **手順4は[ISHI会のWSL](docs/SETUP.md#ishi)** を推奨します。XschemとTR-1umの設計用ライブラリ（PDK）を使います。`bio2rtl build` で回路を作り直す場合もこの環境が便利です。
 - 解析や汎用RTLの生成には[通常のUbuntu WSL](docs/SETUP.md#ubuntu)でも十分です。ISHI会のWSLがあればUbuntuを別に用意する必要はありません。
 
@@ -36,28 +36,110 @@ cd bio2rtl
 
 ## 1. DabaoでBIOの動作を確かめる
 
-Dabao 1枚で、メインCPUが試験信号を出し、BIOがその信号を読み取ります。データ通信対応のUSBケーブルを使います。出力は低電流LEDと1個あたり2.2 kΩの抵抗、または入力インピーダンスの高い測定器で確認します。
+Dabao 1枚で試験信号を出し、BIOの応答を観測します。メインCPUとBIOで別々のプログラムが動くため、書き込みを2回に分けます。
 
-| 書き込むファイル | 役割 | 書き込み方法 |
+1. **メインCPUで試験信号を出す。** Xousのコンソールに `test counter` または `test serialpdm` を追加し、ビルドしたUF2ファイル3点をUSBドライブ `BAOCHIP` にコピーします。
+2. **BIOで信号を読み、LEDを制御する。** Dabaoを通常起動し、Windowsから `bio-loader` でデモの `program.bin` をUSBシリアル経由で送ります。
+
+**配線は両方の書き込みが終わってから行います。** 電源を切り、ジャンパ線、LED、外部回路を外しておきます。デモを切り替えるときも同様です。Dabaoの27番ピンはカウンタではRESET出力、PDMではRESET_n入力です。
+
+<a id="xous-console"></a>
+
+### 1.1 dabao-consoleの `test` にデモ用コマンドを追加する
+
+Xousのソース一式（`xous-core`）にある [標準のtest.rs](https://github.com/doraneko94/xous-core/blob/3fb952f0f81d83ed8dd44f57a6a68ec42f298578/apps-dabao/dabao-console/src/cmds/test.rs) には、今回のデモ用コマンドがありません。そこで、選んだデモの `test.rs` に置き換え、GPIOを操作するRustファイルを1つ追加します。コピー先は `xous-core/apps-dabao/dabao-console/src/cmds/` です。
+
+| デモ | 置き換えるファイル | 追加するファイル | Dabaoで使えるようになるコマンド |
+|---|---|---|---|
+| カウンタ | [test.rs](examples/counter_capture_8bit/dabao-console/replacement/apps-dabao/dabao-console/src/cmds/test.rs) | [counter.rs](examples/counter_capture_8bit/dabao-console/replacement/apps-dabao/dabao-console/src/cmds/counter.rs) | `test counter` |
+| PDM | [test.rs](examples/serial_pdm_8bit/dabao-console/replacement/apps-dabao/dabao-console/src/cmds/test.rs) | [serialpdm.rs](examples/serial_pdm_8bit/dabao-console/replacement/apps-dabao/dabao-console/src/cmds/serialpdm.rs) | `test serialpdm` |
+
+**WindowsのPowerShell** で `bio2rtl` の直下から始めます。現在の提出版では1つのコンソールに1種類のデモを組み込みます。次の2つのうち、選んだデモのブロックだけを実行します。以降も同じPowerShellを使います。
+
+**カウンタ**
+
+```powershell
+$Demo = 'counter_capture_8bit'
+$Module = 'counter.rs'
+```
+
+**PDM**
+
+```powershell
+$Demo = 'serial_pdm_8bit'
+$Module = 'serialpdm.rs'
+```
+
+**ここからは共通です。** 次のコマンドで、Windowsの一時フォルダにデモ専用の `xous-core` を取得し、上表の2ファイルをコピーします。既存の開発環境のソースは変更しません。
+
+```powershell
+$Work = Join-Path $env:TEMP ("xous-" + [guid]::NewGuid())
+git clone https://github.com/doraneko94/xous-core.git $Work
+if ($LASTEXITCODE) { throw "Xous clone failed" }
+git -C $Work checkout --detach 3fb952f0f81d83ed8dd44f57a6a68ec42f298578
+if ($LASTEXITCODE) { throw "Xous checkout failed" }
+
+$Rel = 'apps-dabao/dabao-console/src/cmds'
+$Src = "examples/$Demo/dabao-console/replacement/$Rel"
+$Dst = Join-Path $Work $Rel
+Copy-Item -LiteralPath "$Src/test.rs", "$Src/$Module" -Destination $Dst -ErrorAction Stop
+git -C $Work status --short -- $Rel
+```
+
+`test.rs` に `M`、`counter.rs` または `serialpdm.rs` に `??` が付いていれば、置き換えと追加ができています。
+
+<a id="xous-build"></a>
+
+### 1.2 XousをビルドしてUF2ファイルを3つ作る
+
+引き続きPowerShellで実行します。ビルド中だけ作業場所を `$Work` に移し、終了後に `bio2rtl` に戻ります。初回にXous用ツールチェーンのインストールを求められたら、[環境構築ガイド](docs/SETUP.md#windows)に従います。
+
+```powershell
+Push-Location -LiteralPath $Work -ErrorAction Stop
+try {
+    cargo xtask dabao dabao-console
+    if ($LASTEXITCODE) { throw "Xous build failed" }
+} finally {
+    Pop-Location
+}
+```
+
+ビルドが成功したら、次のコマンドで3ファイルの名前とサイズを確認します。エクスプローラーでXousの出力先（`$Release`）が開きます。
+
+```powershell
+$Release = Join-Path $Work 'target/riscv32imac-unknown-xous-elf/release'
+Get-Item -LiteralPath "$Release/loader.uf2", "$Release/xous.uf2", "$Release/apps.uf2" -ErrorAction Stop |
+    Select-Object Name, Length
+explorer.exe $Release
+```
+
+| ファイル | Dabao内の書き込み先 | 役割 |
 |---|---|---|
-| `apps.uf2` | DabaoのメインCPUが `test` コマンドを受け付け、試験信号を出す | デモ別にビルドして `BAOCHIP` ドライブへコピー |
-| `program.bin` | BIOで試験信号を読み、LEDを駆動する | 同梱のバイナリを `bio-loader` でUSBシリアル経由で転送 |
+| `loader.uf2` | RRAMのXousローダー領域 | Xousカーネルを起動する |
+| `xous.uf2` | RRAMのカーネル領域 | XousカーネルとUSBなどの基本サービスを動かす |
+| `apps.uf2` | RRAMのアプリ領域 | 手順1.1で変更した `dabao-console` を動かす |
 
-**デモを切り替えるときは、電源を切って信号線をすべて外してから、両方のファイルを切り替えてください。** Dabaoの27番ピンはカウンタでは出力、PDMでは入力です。起動時には[ローダー](https://github.com/doraneko94/xous-core/blob/3fb952f0f81d83ed8dd44f57a6a68ec42f298578/apps-dabao/dabao-console/src/cmds/bio.rs)が保存済みのBIOを復元します。
+RRAMは電源を切っても内容を保持するメモリです。[書き込み先は各UF2に記録されています](https://github.com/doraneko94/xous-core/blob/3fb952f0f81d83ed8dd44f57a6a68ec42f298578/tools/src/sign_image.rs#L554-L569)。`loader.uf2` はXous用で、USBから書き込みを受け付ける `boot1` は更新しません。
 
-### 1.1 デモ用コンソールをDabaoに書き込む
+<a id="xous-flash"></a>
 
-1. 元のアプリを復元するためのUF2をPCに保存し、loaderとkernelの版、元のBIOバイナリ、ピン割り当て、Quantum周波数を控えます。手順中のソースのバックアップとは別に用意してください。
-2. [Xousの説明](https://github.com/doraneko94/xous-core/blob/3fb952f0f81d83ed8dd44f57a6a68ec42f298578/README-baochip.md) で、現在のloaderとkernelが今回のアプリに対応していることを確認します。**[カウンタの手順](examples/counter_capture_8bit/dabao-console/README.md) または [PDMの手順](examples/serial_pdm_8bit/dabao-console/README.md)** の「Windowsでビルドする」をPowerShellで実行します。デモごとに異なる2ファイルをXousの作業コピーに入れ、`cargo xtask dabao dabao-console` で `apps.uf2` を作ります。
-3. 同じ手順の「書き込み、操作、復元」の1～2を実行します。PROGを押しながらUSB接続し、`BAOCHIP` にUF2をコピーします。転送後に安全に取り外し、PROGで再起動します。通常起動でUSBシリアルが現れたら、[bio-loaderの準備](#bio-loader)に進みます。
+### 1.3 3つのUF2をDabaoに書き込む
+
+> **書き込み前の注意**　開発用のDabaoを使ってください。[Xousの説明](https://github.com/doraneko94/xous-core/blob/3fb952f0f81d83ed8dd44f57a6a68ec42f298578/README-baochip.md#L83-L93)によると、開発者鍵で署名したイメージを初めて起動すると、工場出荷時の秘密情報が消去され、開発用端末への移行が記録されます。元のUF2を書き戻しても、この変更は取り消せません。
+
+元の構成に戻す予定があれば、以前使ったUF2一式、BIOの機械語、端子設定、Quantum周波数をPCに保存しておきます。`BAOCHIP` は書き込み用のドライブで、現在のファームウェアを取り出すことはできません。
+
+1. 信号線を外したDabaoの **PROG** ボタンを押しながら、データ通信対応のUSBケーブルでPCにつなぎます。エクスプローラーに **BAOCHIP** ドライブが現れたらボタンを離します。
+2. 手順1.2で開いたフォルダから **`loader.uf2`、`xous.uf2`、`apps.uf2` の3つ**を選び、`BAOCHIP` ドライブの直下にコピーします。3つとも今回のビルドで生成したものを使います。欠けている場合やコピーに失敗した場合は、次へ進まず原因を確認してください。
+3. コピー完了後、Windowsでドライブを安全に取り外します。USBケーブルをつないだまま **PROG** をもう一度押し、Xousを起動します。次に使うのはUSBシリアルのCOMポートです。
+
+[Xousの手順](https://github.com/doraneko94/xous-core/blob/3fb952f0f81d83ed8dd44f57a6a68ec42f298578/README-baochip.md#L8-L14)では、書き込み済みのローダーとカーネルに変更がないと確認できる場合に限り、2回目以降は `apps.uf2` だけを更新できます。初回や版が不明な場合は3点すべてを書き込みます。
 
 <a id="bio-loader"></a>
 
-### 1.2 bio-loaderを準備してCOMポートを調べる
+### 1.4 USBシリアルでコンソールの動作を確認する
 
-どちらのデモでも、[bio-loaderの修正版](https://github.com/doraneko94/bio-loader/tree/d8ab3c70cd82f07390c69fab6192cf5c5fc69a35)をPCにインストールします。pipxでのインストール後に起動できない不具合と、Dabaoから複数行の応答が一度に届くと一部が表示されない不具合を修正した版です。
-
-DabaoのCOMポートを認識しているWindowsで、[Git、Python、pipx](docs/SETUP.md#windows)を用意します。PowerShellで**次のどちらか一方**を実行してください。
+ここからは通常起動したDabaoと通信します。Windowsに[修正版のbio-loader](https://github.com/doraneko94/bio-loader/tree/d8ab3c70cd82f07390c69fab6192cf5c5fc69a35)を用意します。複数行の応答をまとめて受信しても表示が欠けない版です。新規か更新かに応じて、次のどちらか一方を実行します。
 
 **新規インストール**
 
@@ -75,26 +157,40 @@ bio-loader --help
 
 `bio-loader --help` で使い方が表示され、オプションに `--port` と `--console` があれば、起動確認は完了です。
 
-**WindowsのPowerShell**　他のシリアル端末を閉じます。接続前後の一覧を比べ、`COM7` をDabaoのポートに置き換えてください。
+他のシリアル端末を閉じます。PowerShellで次のコマンドを実行し、デバイスマネージャーの「ポート（COMとLPT）」と照合してDabaoのポート番号を確認します。
 
 ```powershell
 [IO.Ports.SerialPort]::GetPortNames()
-$Port = 'COM7'
 ```
 
-以下の表では **[Dabaoの物理ピン番号](https://baochip.github.io/dabao/pinout/)** を使います。USBコネクタを上にして基板の表を見ます。LEDごとに出力ピンから2.2 kΩの抵抗を介してアノードへつなぎ、カソードをGND（33番）につなぎます。複数端子の合計許容電流は未確認です。負荷を抑える場合は測定器を使ってください。
+`COM7` を実際のポート番号に置き換えて実行します。
+
+```powershell
+$Port = 'COM7'
+bio-loader --port $Port --console
+```
+
+`Console ready` が出たら、**Dabaoのコンソール** で `test` と入力します。ヘルプにカウンタなら `test counter`、PDMなら `test serialpdm` が表示されることを確認します。違う場合は[手順1.1](#xous-console)で選んだファイルと、書き込んだ `apps.uf2` を確認します。確認後、プロンプトで **Ctrl+C** を押し、PowerShellに戻ります。
+
+<a id="bio-upload"></a>
+
+### 1.5 BIOに機械語を転送し、配線して試す
+
+ここで使う `program.bin` は `bio2rtl` に同梱した **BIO用の機械語**です。`BAOCHIP` ドライブにはコピーしません。PowerShellから `bio-loader` を使ってCOMポートに送り、Dabaoの [BIOローダー](https://github.com/doraneko94/xous-core/blob/3fb952f0f81d83ed8dd44f57a6a68ec42f298578/apps-dabao/dabao-console/src/cmds/bio.rs#L150-L248) が機械語をBIOの命令メモリに読み込んで実行します。再起動すると、保存済みの機械語と端子・周波数の設定が再び読み込まれます。
 
 **信号線を外したまま転送 → 電源を切って配線 → 再接続して操作**の順に進めます。50 kHzはBIOの入力読み取り周期を20 µsにする指定です。PDMで使うTICKの目標周波数は別に設定されています。
+
+以下の表では **[Dabaoの物理ピン番号](https://baochip.github.io/dabao/pinout/)** を使います。USBコネクタを上にして基板の表を見ます。低電流LEDのアノードを2.2 kΩの抵抗を介して出力ピンに、カソードをGND（33番）につなぎます。抵抗はLEDごとに1本使います。複数端子の合計許容電流は未確認です。負荷を抑える場合は入力インピーダンスの高い測定器を使ってください。
 
 **選んだデモの手順だけを実行します。** [カウンタ](#demo-1-counter-with-capture-register) ｜ [PDM](#demo-2-serial-input-pulse-density-modulator)
 
 <a id="demo-1-counter-with-capture-register"></a>
 
-### 1.3A カウンタの転送・配線・操作
+#### A. カウンタの転送・配線・操作
 
 [プログラム](examples/counter_capture_8bit/program.S)はCOUNTの立ち下がりで1を加え、CAPTUREの立ち上がりでその時点の値を保存します。LEDが示すのは保存した値です。RESETがHighになると計数値と保存値の両方が0になります。
 
-**転送（WindowsのPowerShell）**　[準備手順](#dabao)に沿ってカウンタ用のコンソールを書き込んでから実行します。
+**WindowsのPowerShell** で、[カウンタ用の機械語](examples/counter_capture_8bit/program.bin)（160バイト）と端子・周波数の設定をDabaoへ送ります。
 
 ```powershell
 bio-loader --port $Port --code examples/counter_capture_8bit/program.bin --quantum 50KHz --pads 'PB1,PB2,PB3,PC0,PC1,PC2,PC3,PC7,PC8,PC10,PC11'
@@ -122,7 +218,7 @@ bio-loader --port $Port --console
 
 <a id="counter-test"></a>
 
-**Dabaoのコンソール**　`Console ready` が表示されたら、同じ画面に `test` と入力します。使い方に `test counter` が含まれていることを確認し、下表のコマンドを1行ずつ入力します。
+**Dabaoのコンソール**　`Console ready` が表示されたら、下表のコマンドを1行ずつ入力します。
 
 | コマンド | 内部の計数値 | LED表示（16進数） | 点灯するLED |
 |---|---:|---|---|
@@ -141,11 +237,11 @@ bio-loader --port $Port --console
 
 <a id="demo-2-serial-input-pulse-density-modulator"></a>
 
-### 1.3B PDMの転送・配線・操作
+#### B. PDMの転送・配線・操作
 
 [プログラム](examples/serial_pdm_8bit/program.S)は8ビットの設定値を上位ビットから順に受け取り、LATCHの立ち上がりで確定します。TICKが立ち上がるたびに、前回の計算で残った下位8ビットに設定値を加えます。和が256以上なら出力をHighにし、下位8ビットを次回に引き継ぎます。
 
-**転送（WindowsのPowerShell）**　[準備手順](#dabao)に沿ってシリアルPDM用のコンソールを書き込んでから実行します。カウンタのジャンパとLEDはすべて外してください。
+**WindowsのPowerShell** で、[PDM用の機械語](examples/serial_pdm_8bit/program.bin)（172バイト）と端子・周波数の設定をDabaoへ送ります。カウンタの配線はすべて外しておきます。
 
 ```powershell
 bio-loader --port $Port --code examples/serial_pdm_8bit/program.bin --quantum 50KHz --pads 'PB1,PB2,PB3,PB11,PB12,PC0'
@@ -171,7 +267,7 @@ bio-loader --port $Port --console
 
 <a id="pdm-test"></a>
 
-**Dabaoのコンソール**　`Console ready` が表示されたら、同じ画面に `test` と入力します。使い方に `test serialpdm` が含まれていることを確認し、次のコマンドを順に入力します。設定値の転送とリセットを両方済ませると `start` が使えます。
+**Dabaoのコンソール**　`Console ready` が表示されたら、次のコマンドを順に入力します。設定値の転送とリセットの両方が済むと `start` が使えます。
 
 ```text
 test serialpdm init
@@ -216,7 +312,9 @@ test serialpdm close
 | `Host pads unavailable` | SD、QSPI、I²Cなどと共有する端子があります。ほかの利用者を確認し、競合が解消するまで試験を中断します。 |
 | `Host pad release failed` | 同じデモの `close` を再実行します。解放に成功してから端末を終了します。 |
 
-復元時は電源を切って試験配線を外します。[カウンタ](examples/counter_capture_8bit/dabao-console/README.md)／[PDM](examples/serial_pdm_8bit/dabao-console/README.md) の復元手順に従い、保存したUF2を書き戻し、元のBIOプログラムを元の端子設定・周波数で読み込みます。
+**デモを切り替える場合**　現在のデモを `close` で終了し、端子が解放されたことを確認します。Ctrl+CでPowerShellに戻り、電源を切って配線を外します。現在はデモごとにコンソールが異なるため、[手順1.1](#xous-console)で別のデモを選び、Xousの更新とBIOの転送を行います。
+
+**元の構成を復元する場合**　電源を切って試験配線を外し、[手順1.3](#xous-flash)と同じ方法で保存しておいた元のUF2一式を書き戻します。元のBIOは、以前使用した転送方法で元の端子と周波数を指定して読み込みます。
 
 </details>
 
@@ -224,7 +322,7 @@ test serialpdm close
 
 ## 2. FPGAに書き込み、Dabaoと出力を比べる
 
-**WindowsのPowerShell** で、選んだデモの `fpga/top.bit` をULX3S 85Kに書き込みます。これはBIOの機械語から生成した回路に、基板のクロックやLEDへの接続を加えて合成したファイルです。Dabaoの `apps.uf2` と `program.bin` は手順1のまま使います。
+**WindowsのPowerShell** で、選んだデモの `fpga/top.bit` をULX3S 85Kに書き込みます。これはBIOの機械語から生成した回路に、基板のクロックやLEDへの接続を加えて合成したファイルです。Dabaoでは、手順1で準備したXousとBIOプログラムを引き続き使います。
 
 ### 試験信号を分岐する
 
@@ -377,7 +475,7 @@ PDMは256通りの設定で各256回、計65,536回の出力を[市販ICで組�
 
 </details>
 
-[デモ用UF2の照合値と転送前の試験](docs/practical/preflight.md) · [両デモのRTLと再現手順](docs/practical/listing-cli.md) · [レポートの検証記録](docs/report-design/corrections/README.md) · [31本のBIOプログラムの検証結果](docs/qualification/README.md)
+[apps.uf2の照合値と転送前の試験](docs/practical/preflight.md) · [両デモのRTLと再現手順](docs/practical/listing-cli.md) · [レポートの検証記録](docs/report-design/corrections/README.md) · [31本のBIOプログラムの検証結果](docs/qualification/README.md)
 
 <a id="rebuild"></a>
 <a id="demo-bio2spec"></a>
