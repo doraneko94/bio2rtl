@@ -215,6 +215,81 @@ fn peripherals(a: &Value, c: &Value) -> String {
         names.into_iter().collect::<Vec<_>>().join(", ")
     }
 }
+fn clock_rate(v: &Value) -> String {
+    let Some(hz) = v.as_u64() else {
+        return unit(v, "Hz");
+    };
+    let (scale, suffix, places) = match hz {
+        1_000_000.. => (1_000_000, "MHz", 6),
+        1_000.. => (1_000, "kHz", 3),
+        _ => return unit(v, "Hz"),
+    };
+    let fraction = format!("{:0places$}", hz % scale);
+    let fraction = fraction.trim_end_matches('0');
+    if fraction.is_empty() {
+        format!("{} {suffix}", hz / scale)
+    } else {
+        format!("{}.{fraction} {suffix}", hz / scale)
+    }
+}
+
+#[derive(Default)]
+struct PinBinding {
+    target: Option<String>,
+    board: Option<String>,
+    physical: Option<String>,
+}
+
+fn pin_map(h: &mut String, config: &Value) {
+    let mut pins = BTreeMap::<u64, PinBinding>::new();
+    for assignment in rows(&config["assignments"]) {
+        for pin in rows(&assignment["pin_bindings"]) {
+            if let Some(n) = pin["bio_gpio"].as_u64() {
+                let row = pins.entry(n).or_default();
+                row.target = pin["port"].as_str().map(str::to_owned);
+                row.physical = pin.get("physical_pin").filter(|v| !v.is_null()).map(label);
+            }
+        }
+        for key in ["gpio_bio_to_package", "gpio_bio_to_pico"] {
+            for (bio, mapped) in objects(&assignment[key]) {
+                if let (Ok(n), Some(gpio)) = (bio.parse(), mapped.as_u64()) {
+                    let row = pins.entry(n).or_default();
+                    if key == "gpio_bio_to_package" {
+                        row.target.get_or_insert_with(|| format!("GPIO{gpio}"));
+                    } else {
+                        row.board = Some(format!("GP{gpio}"));
+                    }
+                }
+            }
+        }
+    }
+    if pins.is_empty() {
+        return;
+    }
+    h.push_str("<div class='pin-map'><h4>GPIO assignment</h4>");
+    table(
+        h,
+        &[
+            "BIO GPIO",
+            "MCU GPIO / port",
+            "Pico board GPIO",
+            "Physical package pin",
+        ],
+    );
+    for (n, p) in pins {
+        row(
+            h,
+            &[
+                format!("GPIO{n}"),
+                p.target.unwrap_or("Unknown".into()),
+                p.board.unwrap_or("—".into()),
+                p.physical.unwrap_or("Unknown".into()),
+            ],
+        );
+    }
+    end_table(h);
+    h.push_str("</div>");
+}
 pub(super) fn mcus(h: &mut String, r: &Value) -> Result<()> {
     let s = &r["semiconductor_selection"];
     let allocation = &r["allocation"];
@@ -290,7 +365,7 @@ pub(super) fn mcus(h: &mut String, r: &Value) -> Result<()> {
         cells(
             h,
             &[
-                unit(&a["clock_hz"], "Hz"),
+                clock_rate(&a["clock_hz"]),
                 format!(
                     "{} / {}",
                     unit(&spec["sram_bytes"], "B"),
@@ -360,17 +435,7 @@ pub(super) fn mcus(h: &mut String, r: &Value) -> Result<()> {
                 row(h, &[k.into(), v]);
             }
             end_table(h);
-            for binding in rows(&c["assignments"]) {
-                for pin in rows(&binding["pin_bindings"]) {
-                    write!(
-                        h,
-                        "<code class='pin'>GPIO{} → {} · pin {}</code> ",
-                        esc(&label(&pin["bio_gpio"])),
-                        esc(&label(&pin["port"])),
-                        esc(&label(&pin["physical_pin"]))
-                    )?;
-                }
-            }
+            pin_map(h, c);
             h.push_str("</details>");
         }
         h.push_str(&datasheet(&m["source"]));
@@ -416,4 +481,35 @@ pub(super) fn mcus(h: &mut String, r: &Value) -> Result<()> {
         h.push_str("</details>");
     }
     Ok(())
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn displays_exact_clock_units_without_rounding() {
+        for (hz, text) in [
+            (999, "999 Hz"),
+            (1000, "1 kHz"),
+            (32768, "32.768 kHz"),
+            (120000000, "120 MHz"),
+            (120000001, "120.000001 MHz"),
+        ] {
+            assert_eq!(clock_rate(&json!(hz)), text);
+        }
+        assert_eq!(clock_rate(&Value::Null), "Unknown");
+    }
+
+    #[test]
+    fn keeps_board_gp_separate_from_chip_gpio_and_pin_number() {
+        let mut html = String::new();
+        pin_map(
+            &mut html,
+            &json!({"assignments":[{"gpio_bio_to_package":{"7":24,"9":25},"gpio_bio_to_pico":{"7":26,"10":27}}]}),
+        );
+        assert!(html.contains("<td>GPIO7</td><td>GPIO24</td><td>GP26</td><td>Unknown</td>"));
+        assert!(html.contains("<td>GPIO9</td><td>GPIO25</td><td>—</td><td>Unknown</td>"));
+        assert!(html.contains("<td>GPIO10</td><td>Unknown</td><td>GP27</td><td>Unknown</td>"));
+    }
 }

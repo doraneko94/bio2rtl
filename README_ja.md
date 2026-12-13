@@ -502,6 +502,6 @@ L1は機械語からの回路生成、L2は内部状態の更新、L3は初期�
 
 **WSLのBash**　[CLIをインストール](docs/SETUP.md#install-cli)しておくと、自分の作業フォルダから `bio2rtl` を呼び出せます。`spec`、`check`、通常の `deploy` はUbuntu WSLで実行できます。`bio2rtl build` を使う場合は、[ISHI会のWSL](docs/SETUP.md#ishi)を推奨します。
 
-自作のBIOプログラムを逆アセンブルし、機械語と命令が並ぶ `.dis` ファイルを `spec` に渡します。回路を生成する場合は [プロジェクト設定](docs/TOML.md) でGPIO、クロック、比較する動作の範囲を指定します。未解析の処理はレポートの **Unresolved behavior** で確認できます。
+自作のBIOプログラムを逆アセンブルし、機械語と命令が並ぶ `.dis` ファイルを `spec` に渡します。回路を生成する場合は [プロジェクト設定](docs/TOML.md) でGPIO、クロック、比較する動作の範囲を指定します。未解析の処理はレポートの **Verification and limitations → Unresolved behavior** で確認できます。
 
 [コマンド一覧](docs/CLI.md) · [部品選定の仕組み](docs/BIO2SPEC_ALLOCATION.md) · [マイコンへの割り当て例](docs/BIO2SPEC_PRODUCTION.md) · [時間条件の検証](docs/io-timing/README.md) · [4分周器とI²Cの実機手順（旧版）](https://github.com/doraneko94/bio2rtl/blob/1af191ceb1ba5b86c3c860f7343980f22ae583bc/README_ja.md#demo-fpga) · [Apache-2.0](LICENSE)

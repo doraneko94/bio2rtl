@@ -7,6 +7,8 @@ Open `report.html` in the generated directory. The summary identifies the input 
 | Counter with capture | [Report](../../examples/counter_capture_8bit/report/report.html) | [SVG](../../examples/counter_capture_8bit/report/architecture.svg) | [JSON](../../examples/counter_capture_8bit/report/report.json) |
 | Serial-input pulse-density modulator | [Report](../../examples/serial_pdm_8bit/report/report.html) | [SVG](../../examples/serial_pdm_8bit/report/architecture.svg) | [JSON](../../examples/serial_pdm_8bit/report/report.json) |
 
+The subsequent [deployment, GPIO and readability corrections](corrections/README.md) include the current browser views and an execution of the published commands for both demos.
+
 ## Browser comparison
 
 The baseline is [df69735](https://github.com/doraneko94/bio2rtl/commit/df6973594569bf11c6ff3514454b6fc97ec17924). Both presentations were opened as local files in Chromium. Each directory contains nine captures per demo at 1920×1080, 1366×768, 1280×720 and 390×844. The baseline rate view shows the original frequency bands. The new rate view uses a 50,000 samples/s user assumption. The source rate in these two images is unknown. [Before](views/before) · [After](views/after)

@@ -114,7 +114,10 @@ pub(super) fn summary(h: &mut String, r: &Value, name: &str) -> Result<()> {
     write!(
         h,
         "<header id='summary'><div class='eyebrow'>BIO2SPEC &nbsp;/&nbsp; SEMICONDUCTOR SELECTION</div><h1>{}</h1><p class='lead'>{}</p>",
-        esc(name),
+        name.split('/')
+            .map(|part| format!("<span class='file-token'>{}</span>", esc(part)))
+            .collect::<Vec<_>>()
+            .join("/<wbr>"),
         if names.is_empty() {
             "No classified function".into()
         } else {
@@ -177,31 +180,13 @@ pub(super) fn functions(h: &mut String, r: &Value) -> Result<()> {
             "Function",
             "Width",
             "Input",
-            "Trigger",
+            "Trigger / conditions",
             "Output",
             "Description",
         ],
     );
     for (id, f) in objects(&g["features"]) {
-        let mut inputs = rows(&g["connections"])
-            .filter(|e| e["to"] == *id && e["role"] != "sample_clock")
-            .filter_map(|e| e["from"].as_str())
-            .collect::<BTreeSet<_>>();
-        if let Some(stages) = r["functions"]["evidence"]["connected_stages"]["nodes"].as_object() {
-            for (key, n) in stages {
-                if !rows(&r["functions"]["evidence"]["connected_stages"]["connections"])
-                    .any(|e| e["from"] == *key)
-                    && !n["spec"]
-                        .as_str()
-                        .is_some_and(|s| s.contains(" rising") || s.contains(" falling"))
-                {
-                    continue;
-                }
-                if let Some(p) = n["spec"].as_str().filter(|s| s.starts_with("GPIO")) {
-                    inputs.insert(p);
-                }
-            }
-        }
+        let (inputs, conditions) = feature_inputs::describe(g, id, f);
         let outputs = rows(&g["connections"])
             .filter(|e| e["from"] == *id)
             .filter_map(|e| e["to"].as_str())
@@ -220,13 +205,8 @@ pub(super) fn functions(h: &mut String, r: &Value) -> Result<()> {
             &[
                 function_name(f).into(),
                 bits(&f["width"]),
-                inputs.into_iter().collect::<Vec<_>>().join(", "),
-                match (f["input"].as_u64(), f["edge"].as_str()) {
-                    (Some(pin), Some(edge @ ("rising" | "falling"))) => {
-                        format!("GPIO{pin} {edge} edge")
-                    }
-                    _ => label(&f["edge"]),
-                },
+                inputs,
+                conditions,
                 outputs,
                 description(f),
             ],

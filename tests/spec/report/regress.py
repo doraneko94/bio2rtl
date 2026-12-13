@@ -36,6 +36,8 @@ def main():
     ap.add_argument('cli',type=Path)
     ap.add_argument('fixed',type=Path)
     ap.add_argument('out',type=Path)
+    ap.add_argument("--identical", action="store_true",
+                    help="Require byte-identical report.json and architecture.svg across a presentation-only change")
     args=ap.parse_args()
     listings={str(p.parent.relative_to(args.fixed/'input')):p for p in (args.fixed/'input').glob('*/*/program.dis')}
     listings.update({
@@ -55,6 +57,9 @@ def main():
                                stdout=subprocess.DEVNULL,check=True)
             before=json.loads((Path(td)/'report.json').read_bytes())
             after=check(args.fixed/case)
+            if args.identical:
+                for artifact in ("report.json", "architecture.svg"):
+                    assert (Path(td)/artifact).read_bytes() == (args.fixed/case/artifact).read_bytes(), (case,artifact)
             check_result(before,after)
             products=after['semiconductor_selection']['microcontrollers']
             results[case]=dict(features=len(after['functions']['features']),

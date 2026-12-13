@@ -502,6 +502,6 @@ Separate simulations exercised live GPIO reads as used by the Dabao loader. The 
 
 **WSL Bash.** [Install the CLI](docs/SETUP_en.md#install-cli) to run `bio2rtl` from your own project directory. Standard Ubuntu on WSL is sufficient for `spec`, `check` and ordinary `deploy` runs. We recommend [ISHI-kai’s WSL image](docs/SETUP_en.md#ishi) for `bio2rtl build`.
 
-Give `spec` a `.dis` file containing the machine code for your linked program. For circuit generation, specify the pins, clock and required behavior in the [project configuration](docs/TOML.md). Check **Unresolved behavior** in the report for gaps in the analysis.
+Give `spec` a `.dis` file containing the machine code for your linked program. For circuit generation, specify the pins, clock and required behavior in the [project configuration](docs/TOML.md). Open **Verification and limitations → Unresolved behavior** in the report for gaps in the analysis.
 
 [CLI reference](docs/CLI.md) · [Part selection](docs/BIO2SPEC_ALLOCATION.md) · [MCU examples](docs/BIO2SPEC_PRODUCTION.md) · [Timing checks](docs/io-timing/README.md) · [Archived divider and I²C bench guide](https://github.com/doraneko94/bio2rtl/blob/1af191ceb1ba5b86c3c860f7343980f22ae583bc/README.md#demo-fpga) · [Apache-2.0](LICENSE)

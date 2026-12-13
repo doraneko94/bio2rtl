@@ -1,3 +1,5 @@
+mod feature_inputs;
+mod implementation;
 mod layout;
 mod sections;
 mod solutions;
@@ -524,7 +526,7 @@ fn source_name(input: &Path) -> String {
     )
 }
 
-fn render(dir: &Path, name: &str, r: &Value) -> Result<()> {
+fn render(dir: &Path, name: &str, r: &Value, input: Option<&Path>) -> Result<()> {
     let arch = &r["architecture"];
     let f = &r["functions"];
     let sel = &r["semiconductor_selection"];
@@ -568,7 +570,7 @@ fn render(dir: &Path, name: &str, r: &Value) -> Result<()> {
     solutions::mcus(&mut h, r)?;
     h.push_str("</section>");
     section(&mut h, 5);
-    h.push_str("<p>Run from the project directory with the disassembly and a matching project configuration. Timing-equivalent deployments also require timing evidence.</p><pre>bio2rtl deploy program.dis -c project.toml -o build/deployment\nbio2rtl build program.dis -c project.toml --build-dir build/mapped</pre><p>Inspect the generated RTL before FPGA synthesis, place-and-route and bitstream generation. The ASIC build maps the design to TR-1um cells. This analysis does not execute these stages or test a board. See <code>docs/CLI.md</code> and <code>docs/SETUP_en.md</code> in the distribution.</p>");
+    implementation::guide(&mut h, input)?;
     if !sel["fpga_asic"]["recorded_result"].is_null() {
         write!(
             h,
@@ -625,8 +627,20 @@ fn render(dir: &Path, name: &str, r: &Value) -> Result<()> {
         row(&mut h, &[k.into(), v]);
     }
     end_table(&mut h);
-    for issue in list(&f["residual"]) {
-        write!(h, "<p>{}</p>", esc(&issue))?;
+    h.push_str("<h3 id='unresolved-behavior'>Unresolved behavior</h3>");
+    let residual = list(&f["residual"]);
+    if residual.is_empty() {
+        h.push_str(if source["all_outputs_recognized"] == true {
+            "<p>No unresolved behavior reported for the modeled outputs.</p>"
+        } else {
+            "<p>No individual residual listed. Complete output coverage has not been established.</p>"
+        });
+    } else {
+        h.push_str("<ul>");
+        for issue in residual {
+            write!(h, "<li>{}</li>", esc(&issue))?;
+        }
+        h.push_str("</ul>");
     }
     h.push_str("<details><summary>Assessment codes and definitions</summary>");
     table(&mut h, &["Code", "Meaning"]);
@@ -761,7 +775,7 @@ pub(crate) fn redraw(path: &Path, name: &str) -> Result<()> {
     if r["schema"] != "bio2spec-allocation-v2" || !r["architecture"].is_object() {
         return Err("Expected an analyzed bio2spec report".into());
     }
-    render(path.parent().unwrap_or(Path::new(".")), name, &r)
+    render(path.parent().unwrap_or(Path::new(".")), name, &r, None)
 }
 
 pub(super) fn write(
@@ -824,7 +838,7 @@ pub(super) fn write(
         r["implementation_models"] = json!({"output":"sidecars"});
     }
     fs::write(dir.join("report.json"), serde_json::to_string_pretty(&r)?)?;
-    render(dir, &source_name(input), &r)?;
+    render(dir, &source_name(input), &r, Some(input))?;
     let selection = &r["semiconductor_selection"];
     let ic = &selection["specialist_ics"];
     let mcus = &selection["microcontrollers"];
