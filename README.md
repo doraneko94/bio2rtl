@@ -404,4 +404,4 @@ For both demos a `.dis` file is sufficient for analysis and portable RTL. For yo
 
 [Demo inputs and outputs](docs/REBUILD.md#files) · [Read the report](docs/REBUILD.md#report) · [Project settings](docs/REBUILD.md#project-settings) · [Reproduce simulation, FPGA and TR-1um results](docs/REBUILD.md#rebuild)
 
-[CLI reference](docs/CLI.md) · [Part selection](docs/BIO2SPEC_ALLOCATION.md) · [MCU examples](docs/BIO2SPEC_PRODUCTION.md) · [Timing checks](docs/io-timing/README.md) · [Previous submission’s divider and I²C bench guide](https://github.com/doraneko94/bio2rtl/blob/66b0773ad3ef8dcc3a874a64419a3c85931bdb34/README.md#demo-fpga) · [Apache-2.0](LICENSE)
+[CLI reference](docs/CLI.md) · [Part selection](docs/BIO2SPEC_ALLOCATION.md) · [MCU examples](docs/BIO2SPEC_PRODUCTION.md) · [CPU service estimates and linked checks](docs/BIO2SPEC_OFFLINE_CPU.md) · [Timing checks](docs/io-timing/README.md) · [Previous submission’s divider and I²C bench guide](https://github.com/doraneko94/bio2rtl/blob/66b0773ad3ef8dcc3a874a64419a3c85931bdb34/README.md#demo-fpga) · [Apache-2.0](LICENSE)

@@ -404,4 +404,4 @@ bio2rtl deploy counter.dis
 
 [両デモの入力と出力ファイル](docs/REBUILD_ja.md#files) · [レポートの読み方](docs/REBUILD_ja.md#report) · [設定ファイル](docs/REBUILD_ja.md#project-settings) · [シミュレーションからFPGA・TR-1umの再生成まで](docs/REBUILD_ja.md#rebuild)
 
-[コマンド一覧](docs/CLI.md) · [部品選定の仕組み](docs/BIO2SPEC_ALLOCATION.md) · [マイコンへの割り当て例](docs/BIO2SPEC_PRODUCTION.md) · [時間条件の検証](docs/io-timing/README.md) · [旧提出版の4分周器とI²Cの手順](https://github.com/doraneko94/bio2rtl/blob/66b0773ad3ef8dcc3a874a64419a3c85931bdb34/README_ja.md#demo-fpga) · [Apache-2.0](LICENSE)
+[コマンド一覧](docs/CLI.md) · [部品選定の仕組み](docs/BIO2SPEC_ALLOCATION.md) · [マイコンへの割り当て例](docs/BIO2SPEC_PRODUCTION.md) · [CPU処理速度の推定条件とコンパイル後の比較](docs/BIO2SPEC_OFFLINE_CPU.md) · [時間条件の検証](docs/io-timing/README.md) · [旧提出版の4分周器とI²Cの手順](https://github.com/doraneko94/bio2rtl/blob/66b0773ad3ef8dcc3a874a64419a3c85931bdb34/README_ja.md#demo-fpga) · [Apache-2.0](LICENSE)

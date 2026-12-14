@@ -3,7 +3,7 @@
 This developer guide reproduces model validation using tools installed separately. The standard `bio2rtl spec program.dis` command uses the embedded parts catalog and emits selection reports. Board images, external toolchains and SDK files stay in the local build directory. For source-only examples with the measured inputs and linked-performance evidence, see the [selection reports](chip-selection/README.md).
 
 
-The current report starts with the functional architecture and its port connections. The tables below record the linked-image validation scenarios. [Current architecture reports](chip-selection/README.md) · [Archived test evidence](baseline/bio2spec-cross-chip-evidence.tar.xz)
+The current report starts with the functional architecture and its port connections. The tables below preserve the original linked-image validation scenarios. The current service model and its comparison against rebuilt images are documented in the [MCU qualification](mcu-speed/README.md). [Current architecture reports](chip-selection/README.md) · [Archived test evidence](baseline/bio2spec-cross-chip-evidence.tar.xz)
 
 ## Compare production components
 

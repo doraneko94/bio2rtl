@@ -30,6 +30,19 @@ def check_result(before,after):
     assert old==after, [k for k in old if old[k]!=after.get(k)]
 
 
+def check_non_mcu(before, after):
+    for key in before.keys() | after.keys():
+        if key not in ('allocation', 'implementation_models', 'placements', 'semiconductor_selection'):
+            assert before.get(key) == after.get(key), key
+    for key in before['semiconductor_selection'].keys() | after['semiconductor_selection'].keys():
+        if key != 'microcontrollers':
+            assert before['semiconductor_selection'].get(key) == after['semiconductor_selection'].get(key), key
+    assert before['placements']['discrete'] == after['placements']['discrete']
+    for placement in before['placements']['discrete']:
+        index = placement['configuration']
+        assert before['allocation']['configurations'][index] == after['allocation']['configurations'][index]
+
+
 def main():
     ap=argparse.ArgumentParser(description=__doc__)
     ap.add_argument('baseline',type=Path)
@@ -38,6 +51,8 @@ def main():
     ap.add_argument('out',type=Path)
     ap.add_argument("--identical", action="store_true",
                     help="Require byte-identical report.json and architecture.svg across a presentation-only change")
+    ap.add_argument("--mcu-revision", action="store_true",
+                    help="Check circuit semantics, all discrete placements and every non-MCU selection field across a speed-model revision")
     args=ap.parse_args()
     listings={str(p.parent.relative_to(args.fixed/'input')):p for p in (args.fixed/'input').glob('*/*/program.dis')}
     listings.update({
@@ -61,7 +76,11 @@ def main():
             if args.identical:
                 for artifact in ("report.json", "architecture.svg"):
                     assert (old/artifact).read_bytes() == (new/artifact).read_bytes(), (case,artifact)
-            check_result(before,after)
+            if args.mcu_revision:
+                check_non_mcu(before,after)
+                assert (old/'architecture.svg').read_bytes() == (new/'architecture.svg').read_bytes()
+            else:
+                check_result(before,after)
             products=after['semiconductor_selection']['microcontrollers']
             results[case]=dict(features=len(after['functions']['features']),
                                conditional_mcus=sum(m['status']=='CONDITIONAL' for m in products))

@@ -2,22 +2,41 @@
 
 Run `bio2rtl spec program.dis` and open `build/program/spec/report.html`. The circuit diagram, pin mapping, operating-frequency choices and implementation assignments use the same graph as the JSON report. For a known source period, the selector checks whether the target timer can represent that rational period. For an unknown clock, each frequency band is a throughput screen subject to the published divider and count limits.
 
-## What the CPU estimate measures
+## Reading a service budget
 
-The scheduler consumes the initialized fixed-direction GPIO kernel derived from the existing BIO decoder and word transfer analysis. It follows the dependencies of each state update. It budgets each shared operator or Boolean decision once, preserves old state for simultaneous updates, and accounts for publication of the preceding sample. The timing breakdown separates arithmetic and masks, temporary and state accesses, pin rearrangement, GPIO and timer polling. The scheduler derives workspace from the live state and intermediate slots and reserves up to four bytes per modeled processing cycle for worker instructions. On the RP targets the worker executes from SRAM, so code and workspace share that budget. The AVR and STM32 schedules check internal program storage separately. Each budget uses the actual product capacity, with additional startup and stack space still to be established. Unsupported operations and oversized schedules have no rate under this model.
+The unit is one **sample**. It includes acquiring the input pads, mapping them to BIO bits, computing the new state, publishing DATA and OE in the specified order, servicing the timer and returning to polling. Same-polarity edges normally need two distinct observations. Pulse width, phase and jitter still matter. A service fraction of 25% means the modeled work consumes one quarter of the period. An implementation that busy-polls can occupy its core for the remaining three quarters too.
 
-| Target | Period and I/O resources | Execution scenario |
+| Evidence in the report | How the cycles are obtained | Conditions to check |
 |---|---|---|
-| RP2040 | PWM wrap polling, SIO, 120 MHz | Cortex-M0+, aligned SRAM, no competing bus master |
-| RP2350A | PWM wrap polling, SIO, 120 MHz | Cortex-M33 single-issue model with branch and memory costs |
-| STM32G031K8 | TIM3, one GPIOA snapshot and publication, HSI16 at 16 MHz | Cortex-M0+ with the existing bus-access allowance |
-| AVR32DA28 | TCA0 overflow, VPORTA, reset clock at 4 MHz | AVRxt byte lanes, carry chains, shifts, explicit loads and stores |
+| Register schedule, ordinary offline report | Price operations in the recovered transfer. For word DAGs, keep values in four word-sized register slots until last use, charge spilled values and preserve old state through simultaneous commit. For Boolean DAGs, price decision evaluation and its allocated slots. | The four slots are an explicit example allocation. A compiler can eliminate operations, choose different instructions, spill more values or select a different path. |
+| SRAM-slot schedule | Price the same transfer with intermediates in memory. On Thumb this also materializes an address per access. | A deliberately expensive implementation under the same clock and bus assumptions. It is **not** a worst-case hardware bound. |
+| Linked conditional estimate | Compile and link the actual worker and polling loop. Inspect its instructions, taken and untaken branches, fall-through, return, dispatch and one missed poll. Allow one further clock before the next wrap. | RP service runs in SRAM and uses SysTick. Offline RP scheduling uses PWM wrap. Compiler flags, sample publication and timer therefore matter even at the same clock. |
+| Board measurement | No samples were measured on any MCU in this comparison. | **NOT_TESTED**. Guarantee and measured-frequency fields are null. |
 
-The package map covers RP user GPIOs GP0–GP29. The optional Pico service applies its own exposed-header limit. The STM32 and AVR templates require all signals on the modeled port. An exhausted port leaves the multiport implementation open. Competing pad functions, sampling aperture, pad load and clock accuracy require separate checks. [Device catalog](../technology/deployment/devices.json)
+The service model keeps operations, state/temporary accesses, pin mapping, GPIO publication, timer and accelerator service in separate cycle accounts. The register schedule can exceed the conservative rate without excluding the device. A modeled rate overrun calls for a different implementation or timing evidence. An unassigned pin bank, an unsupported operation, insufficient package pins and an out-of-range supply each have their own reason. The timer must also realize the requested period exactly. Expand the product row to inspect the underlying attempts, including peripheral-only and mixed CPU/peripheral designs. For I²C the interrupt estimate is per **byte**; the service deadline for ACK and bus electrical timing remain open.
 
-`OPERATION_ESTIMATE` describes the hypothetical schedule. `LINKED_CONDITIONAL_ESTIMATE` describes paths through an actual linked image under its stated instruction-fetch and bus assumptions. Hardware templates have their own evidence type. No guaranteed chip-to-chip response time follows from any of these values. In particular, the internal model does not predict compiler register allocation. The RP comparison also changes the pacing resource from PWM to SysTick. Without an image-specific flash footprint, the normal CPU candidate lists the reference flash component.
+## Instruction costs and clocks
 
-The normal report embeds text models. The optional `--emit-models` saves them separately. `--cpu-paths`, `--pico-service` and `--port-packs DIR` request detailed developer evaluation and retain their sidecars. No runtime network service or manufacturer SDK is involved in the default selection.
+| CPU and memory | Instruction timing used for a service |
+|---|---|
+| RP2040 Cortex-M0+ | Aligned zero-wait SRAM. Common integer ALU 1 clock, ordinary LDR/STR 2, ordinary conditional branch 1 untaken or 2 taken. Price stack transfers and returns separately. SIO has a dedicated path. [RP2040 datasheet](https://datasheets.raspberrypi.com/rp2040/rp2040-datasheet.pdf) · [Arm instruction summary](https://developer.arm.com/documentation/ddi0484/latest/) |
+| RP2350A Cortex-M33 | ALU and LDR/STR can issue in one clock per register. Charge an adjacent consumer for a load or multiply result, including an address dependency. The data being stored can arrive a cycle later. Complex shifted operands and flag writes have separate rules. Account for branch direction and destination alignment. Folded branches receive no credit. The model prices the Arm core. [RP2350 §3.7.4.9](https://datasheets.raspberrypi.com/rp2350/rp2350-datasheet.pdf#page=127) · [Arm Cortex-M33 TRM](https://developer.arm.com/documentation/100230/latest/) |
+| STM32G031K8 Cortex-M0+ | HSI16, zero-wait flash and SRAM, separate GPIO and TIM3 APB transactions. At 64 MHz flash needs a different wait-state scenario. [STM32 reference manual RM0444](https://www.st.com/resource/en/reference_manual/rm0444-stm32g0x1-advanced-armbased-32bit-mcus-stmicroelectronics.pdf) |
+| AVR32DA28 AVRxt | Native byte lanes, explicit carries, shifts, VPORT and TCA. Internal SRAM LDS/LDD and STS/STD are priced separately (3 and 2 clocks). One-cycle VPORT operations have a different cost. [Instruction timing by core](https://onlinedocs.microchip.com/oxy/GUID-0B644D8F-67E7-49E6-82C9-1B2B9ABE6A0D-en-US-23/GUID-BA59618D-4850-490B-B176-0BCC3D9438A1.html) · [AVR32DA28](https://www.microchip.com/en-us/product/avr32da28) |
+| ATtiny402 AVRxt | The package has six GPIO, including the programming pin, and 256 B SRAM. The allocator has no qualified full CPU service for either demo. Its 20 MHz rating alone gives no sample rate. [ATtiny402](https://www.microchip.com/en-us/product/attiny402) |
+
+The tables assume a dedicated core without preemption, DMA contention or additional peripheral waits. For RP, code and state are in SRAM; simultaneous instruction fetch and data access to a busy bank can still stall. XIP cache misses have no fixed cost in this model. The report keeps an XIP alternative with an unknown ceiling. A watchdog interrupt, another bus master, a flash erase or an asynchronous pad transition requires a new assessment. The optional linked evaluator returns an explicit reason for instructions or control paths it cannot price.
+
+| Part | Equal-clock comparison | Standard analyzed service | Manufacturer operating point |
+|---|---:|---:|---|
+| RP2040 | 120 MHz | 125 MHz | 133 MHz across process, voltage and temperature at default core supply. A separate 200 MHz mode requires VSEL = 1.15 V. |
+| RP2350A | 120 MHz | 150 MHz | 150 MHz at the datasheet operating conditions. |
+| AVR32DA28 | — | 4 MHz reset clock | 24 MHz at 1.8–5.5 V with OSCHF configured. |
+| STM32G031K8 | — | 16 MHz HSI | 64 MHz in voltage range 1. The 16 MHz zero-wait estimate does not establish a rate at 64 MHz. |
+
+For a 12 MHz crystal and REFDIV=1, example **PLL_SYS** settings (FBDIV, POSTDIV1, POSTDIV2) are 120 MHz (100,5,2), 125 MHz (125,6,2), 133 MHz (133,6,2), 150 MHz (125,5,2) and 200 MHz (100,3,2). These yield VCO frequencies between 1,200 and 1,596 MHz. An actual board must meet its supply and peripheral conditions. The default RP service clocks follow the Pico SDK. [RP2040 §§2.15.3, 2.18](https://datasheets.raspberrypi.com/rp2040/rp2040-datasheet.pdf#page=180) · [RP2350 datasheet](https://datasheets.raspberrypi.com/rp2350/rp2350-datasheet.pdf) · [SDK 2.2.0 platform definitions](https://github.com/raspberrypi/pico-sdk/tree/2.2.0/src)
+
+Run the ordinary command without an SDK. For optional developer evaluation, add `--cpu-paths` to inspect the compiled update symbol, `--pico-service` for linked RP whole-service timing, or `--port-packs DIR` for supported linked AVR/STM services. A standalone update-symbol result does not include GPIO or polling. [Reproduction and current comparison](mcu-speed/README.md) · [Machine-readable results](mcu-speed/results.json)
 
 ## Historical validation against linked images
 
