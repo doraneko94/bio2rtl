@@ -62,6 +62,10 @@ def prove_outputs(cli, original, candidate, work, yosys, abc):
     for name, listing in (("reference", original), ("candidate", candidate)):
         run(cli, "deploy", listing, "-o", work / name)
 
+    prove_cores(work, yosys, abc)
+
+
+def prove_cores(work, yosys, abc):
     # Flatten each core separately: the old and new internal register numbers may differ.
     script = []
     for name in ("reference", "candidate"):
@@ -83,7 +87,7 @@ def prove_outputs(cli, original, candidate, work, yosys, abc):
         [abc, "-c", "read_aiger compare.aig; strash; dc2; scorr; dc2; pdr -T 60"],
         cwd=work, text=True, timeout=120)
     if "Property proved." not in result:
-        raise ValueError(f"{candidate} vs {original}: sampled DATA/OE equivalence was not proved\n{result}")
+        raise ValueError(f"{work}: sampled DATA/OE equivalence was not proved\n{result}")
 
 
 def check(args, circuit, sw, work):

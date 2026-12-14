@@ -1,0 +1,11 @@
+# Discrete IC selection from alternative C implementations
+
+This cohort tests the path from editable C through the official BIO compiler and the normal offline `bio2rtl spec` command. The baseline is `2b78b0a2f4a4c25d26adb522b6ac0accf2c7a42e`. The first development input reproduces the previously reported counterexample verbatim, including its relocated pins.
+
+## Contracts and scoring
+
+Each row in `cases.tsv` defines a separate executable. Parallel or independently latched serial operands feed a modulo accumulator with a held carry (PDM) or a saturating total. The mailbox has independent receive, commit and transmit banks. Serial reception is MSB first. A rising tick consumes the old setting. Latching samples the old receive bank. Active-low clear affects the accumulator and output only. The mailbox instead uses level-sensitive active-low parallel load before a transmit shift. Logical comparisons start at the initialized Quantum loop. Physical tests separate clock edges, guarantee data setup, reset arithmetic storage, and train the serial banks before observing the pins. The physical 3.3 V deadline and hardware are unqualified.
+
+The matrix crosses five function/source combinations with data widths, three GPIO layouts, wide addition, wrapped-result comparisons in both operand orders, a headroom test, split-limb addition and a Boolean carry-prefix implementation. It includes non-nibble widths. Negative cases change a reachable output through false carry on equality, a sticky flag, a lowered ceiling, a transparent serial setting or transmit overwrite. Two capacity controls require retention of the recognized function but no complete design from the current binder (more than one receive package, or more than nine packages).
+
+Freeze this matrix before changing recognition. Evaluate development programs on the baseline first. Run holdout programs for the first time only after freezing the analyzer, comparing both CLIs on identical machine images. Count every row, including compiler failures and timeouts. Report complete candidate recall, false whole designs, boundary refusals and proof results separately by cohort. No chip names, C macros, fixture schemas or oracle descriptions enter the analyzer. The separate evidence for this population applies to these transfer families and build settings.
