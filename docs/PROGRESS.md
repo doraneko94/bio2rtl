@@ -1,5 +1,9 @@
 # bio2rtl 開発記録
 
+## 2026-12-14　Dabaoの電源再投入後の手順
+
+日英READMEで、カウンタ、直列PDM、FPGA・専用ICとの比較の各手順に `bio reload` を記載した。`BIO load successful` を確認してから `init` に進み、再設定や切断の前に `close` で端子を解放する。両言語のコマンド順、比較表からのリンク、Xousとbio-loaderの固定SHAを照合した。実機判定は **NOT_TESTED**。次は電源再投入後の応答とLED表示を実機で確認する。
+
 ## 2026-12-14　固定版Xousに追加するデモ用試験信号
 
 Windowsで公式PRのheadと照合したXous `13140b2150d0ebbfe246316aa3c80c115b2e9425` を新規取得。Explorerのフォルダコピー後の差分は `test.rs` の上書きと `counter.rs`、`serialpdm.rs` の追加だけだった。`bio.rs` はPR版とバイト一致。bio-loaderは `65b53254c126c10c66263656139eb51b200167ed`。両ツールのフォーク・PRには追加変更なし。

@@ -83,8 +83,6 @@ Find Dabao under **Ports (COM & LPT)** in Device Manager. Replace `COM7` below w
 
 Locate the pins on the [Dabao pinout](https://baochip.github.io/dabao/pinout/). When wiring the LEDs, connect each output to a low-current LED’s anode through its own 2.2 kΩ resistor. Connect the cathode to GND.
 
-After a power cycle, enter `bio reload` in the Dabao console **before** initializing either test. Wait for `BIO load successful` so the saved program and pads have been applied to the core.
-
 <a id="demo-1-counter-with-capture-register"></a>
 
 ### A. Capture the counter value on the LEDs
@@ -117,7 +115,15 @@ bio-loader --port COM7 --console
 
 <a id="counter-test"></a>
 
-At `Console ready`, enter each command in the **Dabao console** in order.
+When you see `Console ready`, run this command in the **Dabao console** to reload the saved BIO program and pin settings.
+
+```text
+bio reload
+```
+
+Wait for **`BIO load successful`**, then enter the following commands one at a time.
+
+<a id="counter-commands"></a>
 
 | Command | Count | LED value (hex) | Lit LEDs |
 |---|---:|---|---|
@@ -162,7 +168,15 @@ bio-loader --port COM7 --console
 
 <a id="pdm-test"></a>
 
-At `Console ready`, enter these commands in the **Dabao console**.
+When you see `Console ready`, run this command in the **Dabao console** to reload the saved BIO program and pin settings.
+
+```text
+bio reload
+```
+
+Wait for **`BIO load successful`**, then enter the following commands one at a time.
+
+<a id="pdm-commands"></a>
 
 ```text
 test serialpdm init
@@ -198,7 +212,9 @@ Stopping TICK holds the last PDM output. To turn off the LED, reset the PDM or l
 
 <a id="recovery"></a>
 
-Wait for a successful `close` before disconnecting the console or changing BIO settings. The test checks the saved program at `init`. A subsequent upload or `bio reload` runs independently.
+If `BIO load successful` does not appear, follow the [recovery steps](examples/dabao-console/README.md#restore) before running `init`.
+
+`init` checks only the saved program and settings. Before you reload, change BIO settings, upload another program or disconnect, wait for the active demo’s `close` command to succeed. Ctrl+C alone leaves the pins reserved on Dabao.
 
 **Only when switching demos**  After `close` succeeds, unplug USB and remove all jumpers and LEDs. Reconnect USB and [load the next BIO program](#bio-upload). Both demos use the same UF2 files. [Troubleshooting and recovery](examples/dabao-console/README.md#restore)
 
@@ -251,12 +267,18 @@ In PowerShell, replace `COM7` with the port assigned to Dabao.
 bio-loader --port COM7 --console
 ```
 
-At `Console ready`, repeat the linked sequence from `init` through `close`. Observe the Dabao and comparison outputs separately.
+When you see `Console ready`, run this command in the **Dabao console** to reload the saved BIO program and pin settings.
+
+```text
+bio reload
+```
+
+Wait for **`BIO load successful`**, then follow the link for your demo in the table below. Repeat the commands from `init` through `close`. Observe the outputs on Dabao and the comparison circuit separately.
 
 | Commands | FPGA output | IC output in step 3 | Expected result |
 |---|---|---|---|
-| [Counter sequence](#counter-test) | LED0–7 | U2 pins 2, 5, 6, 9, 12, 15, 16, 19 (D0 first) | From reset, read `00 → 00 → 06 → 06 → 09 → 00`. The three additional pulses leave the display unchanged until CAPTURE. |
-| [PDM sequence](#pdm-test) | LED0 | U5 pin 2 | At `level 128` the output alternates high and low. At a fixed level, the high count over 256 ticks equals that level. |
+| [Counter sequence](#counter-commands) | LED0–7 | U2 pins 2, 5, 6, 9, 12, 15, 16, 19 (D0 first) | From reset, read `00 → 00 → 06 → 06 → 09 → 00`. The three additional pulses leave the display unchanged until CAPTURE. |
+| [PDM sequence](#pdm-commands) | LED0 | U5 pin 2 | At `level 128` the output alternates high and low. At a fixed level, the high count over 256 ticks equals that level. |
 
 LED brightness gives a qualitative PDM check. To count highs, record TICK and the output waveforms together. Compare settled values after each rising edge.
 
@@ -295,7 +317,7 @@ Finish the console test, power off both boards and disconnect the ULX3S. Leave t
 
 ### Repeat the test from step 2
 
-Power both circuits before driving any inputs. Repeat the [comparison sequence](#compare). After `close`, power down before removing the wires.
+Power both Dabao and the IC circuit and repeat the [comparison in step 2](#compare). As before, run `bio reload` and wait for `BIO load successful` before `init`. Once `close` succeeds, power down and remove the wires.
 
 <a id="demo-asic"></a>
 

@@ -83,8 +83,6 @@ pipx install "git+https://github.com/doraneko94/bio-loader.git@65b53254c126c10c6
 
 [Dabaoの端子図](https://baochip.github.io/dabao/pinout/)で端子名を確認できます。配線時は、各出力と低電流LEDのアノードの間に2.2 kΩの抵抗を1本ずつ入れ、カソードをGNDにつなぎます。
 
-電源を入れ直した場合は、どちらのデモも `init` の前にDabaoコンソールで `bio reload` を実行します。`BIO load successful` が表示され、保存済みのプログラムと端子設定がコアに適用されたことを確認してください。
-
 <a id="demo-1-counter-with-capture-register"></a>
 
 ### A. カウンタの値をLEDに表示する
@@ -117,7 +115,15 @@ bio-loader --port COM7 --console
 
 <a id="counter-test"></a>
 
-`Console ready` が表示されたら、**Dabaoのコンソール**で上から1行ずつ実行します。
+`Console ready` が表示されたら、**Dabaoのコンソール**で保存済みのBIOプログラムと端子設定を読み込みます。
+
+```text
+bio reload
+```
+
+**`BIO load successful`** が表示されたら、以下を上から1行ずつ実行します。
+
+<a id="counter-commands"></a>
 
 | コマンド | 計数値 | LED表示（16進数） | 点灯するLED |
 |---|---:|---|---|
@@ -162,7 +168,15 @@ bio-loader --port COM7 --console
 
 <a id="pdm-test"></a>
 
-`Console ready` が表示されたら、**Dabaoのコンソール**で次の順に実行します。
+`Console ready` が表示されたら、**Dabaoのコンソール**で保存済みのBIOプログラムと端子設定を読み込みます。
+
+```text
+bio reload
+```
+
+**`BIO load successful`** が表示されたら、以下を上から1行ずつ実行します。
+
+<a id="pdm-commands"></a>
 
 ```text
 test serialpdm init
@@ -198,7 +212,9 @@ test serialpdm close
 
 <a id="recovery"></a>
 
-コンソールの切断やBIO設定の変更前に `close` の成功を確認してください。`init` が照合するのは保存済みの機械語と設定です。その後の転送や `bio reload` は独立して実行されます。
+`BIO load successful` が表示されない場合は、`init` に進まず、[エラー時の対処](examples/dabao-console/README.md#restore)を確認してください。
+
+`init` が確認するのは保存済みのプログラムと設定だけです。デモの実行中にBIOを再設定する場合や、コンソールを閉じる場合は、先に `close` で端子を解放してください。Ctrl+Cだけでは端子は解放されません。
 
 **デモを切り替える場合**　`close` が成功したらUSBを抜き、ジャンパ線とLEDをすべて外します。USBをつなぎ直して[次のBIOプログラムを転送](#bio-upload)します。UF2の再書き込みは不要です。[エラー時の対処と復元](examples/dabao-console/README.md#restore)
 
@@ -251,12 +267,18 @@ PowerShellで `COM7` をDabaoのポートに置き換えて接続します。
 bio-loader --port COM7 --console
 ```
 
-`Console ready` が表示されたら、下表のリンク先にある操作を `init` から `close` まで繰り返します。Dabaoと比較先の出力はそれぞれ別に観測します。
+`Console ready` が表示されたら、**Dabaoのコンソール**で保存済みのBIOプログラムと端子設定を読み込みます。
+
+```text
+bio reload
+```
+
+**`BIO load successful`** が表示されたら、下表のリンクから使用中のデモを選び、`init` から `close` までの操作を繰り返します。Dabaoと比較先の出力は別々に観測します。
 
 | 操作 | FPGAの観測点 | 手順3の専用ICの観測点 | 期待する結果 |
 |---|---|---|---|
-| [カウンタの操作](#counter-test) | LED0～7 | U2の2・5・6・9・12・15・16・19番（D0順） | リセットから順に `00 → 00 → 06 → 06 → 09 → 00`。3回追加しても次のCAPTUREまで表示が変わらない |
-| [PDMの操作](#pdm-test) | LED0 | U5の2番 | `level 128` でHighとLowが交互に現れる。設定が一定なら256 TICK中のHighの回数は設定値と一致する |
+| [カウンタの操作](#counter-commands) | LED0～7 | U2の2・5・6・9・12・15・16・19番（D0順） | リセットから順に `00 → 00 → 06 → 06 → 09 → 00`。3回追加しても次のCAPTUREまで表示が変わらない |
+| [PDMの操作](#pdm-commands) | LED0 | U5の2番 | `level 128` でHighとLowが交互に現れる。設定が一定なら256 TICK中のHighの回数は設定値と一致する |
 
 PDMのLEDは明るさの変化を確認する目安です。回数を測るときは、TICKと各出力の波形を同時に記録し、各立ち上がりの後で出力が安定した時点の値を比べます。
 
@@ -295,7 +317,7 @@ PDMのLEDは明るさの変化を確認する目安です。回数を測ると�
 
 ### 手順2と同じ試験信号を送る
 
-DabaoとICの両方に給電し、[手順2の比較操作](#compare)を繰り返します。`close` の後に電源を切って配線を外します。
+Dabaoと専用ICの両方に給電し、[手順2と同じ方法で出力を比較します](#compare)。このときも、`bio reload` を実行して `BIO load successful` が表示されてから `init` に進みます。`close` が成功したら電源を切り、配線を外します。
 
 <a id="demo-asic"></a>
 
