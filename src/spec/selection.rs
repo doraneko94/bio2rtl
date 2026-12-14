@@ -126,6 +126,39 @@ fn requirements(r: &Value) -> Value {
         "timebase":r["architecture"]["sample_contract"],"event_classes":r["architecture"]["fsmd"]["classes"].as_object().map(|o|o.len())})
 }
 
+/// Evaluate the service schedule separately from routing and integer timer membership.
+fn budget_screen(model: &Value, period: &Value) -> Value {
+    let cycles = model["estimated_period_cycles"].as_u64();
+    let hz = model["clock_hz"].as_u64().filter(|v| *v > 0);
+    let timing = period["denominator"]
+        .as_u64()
+        .filter(|v| *v > 0)
+        .zip(period["numerator"].as_u64().filter(|v| *v > 0));
+    let budget = cycles.zip(hz).zip(timing);
+    let fits = |cycles: u64, hz: u64, (rate, duration): (u64, u64)| {
+        u128::from(cycles) * u128::from(rate) <= u128::from(hz) * u128::from(duration)
+    };
+    let status = match budget {
+        Some(((_, hz), rate)) if !fits(1, hz, rate) => "INSUFFICIENT_FOR_THIS_CPU_SERVICE",
+        Some(((cost, hz), rate)) if !fits(cost, hz, rate) => "EXCEEDS_ESTIMATED_BUDGET",
+        Some(((_, hz), rate))
+            if model["conservative"]["estimated_period_cycles"]
+                .as_u64()
+                .is_some_and(|v| !fits(v, hz, rate)) =>
+        {
+            "VERIFY_OPTIMIZED_SCHEDULE"
+        }
+        Some(_) => "MEETS_ESTIMATE",
+        None => "UNDETERMINED",
+    };
+    let fraction = budget
+        .map(|((c, hz), (rate, duration))| c as f64 * rate as f64 / (hz as f64 * duration as f64));
+    json!({"status":status,"service_fraction":fraction,"spare_fraction":fraction.map(|v|1.-v),
+        "memory_reservation_fits":model["worker_memory_fits"],"conservative_cycles":model["conservative"]["estimated_period_cycles"],
+        "conservative_sample_hz":model["conservative"]["maximum_estimated_sampling_hz"],
+        "electrical_timing":"UNVERIFIED","hardware":"NOT_TESTED"})
+}
+
 fn product(r: &Value, req: &Value, d: &Value) -> Value {
     let a = &r["allocation"];
     let part = d["part"].as_str().unwrap();
@@ -225,16 +258,60 @@ fn product(r: &Value, req: &Value, d: &Value) -> Value {
             && c["assessment"]["resources_assigned"] == true
             && c["assessment"]["initialized_output_coverage"] == true
             && c["status"] != "NO MATCH";
+        let budget = if priced["estimated_period_cycles"].is_number() {
+            priced
+        } else {
+            model
+        };
+        let linked = &c["linked_port"]["conditional"];
+        let linked_budget = json!({"estimated_period_cycles":linked["minimum_period_clocks"],"clock_hz":c["timing"]["clock_hz"],"worker_memory_fits":model["worker_memory_fits"]});
+        let budget = if linked["minimum_period_clocks"].is_number() {
+            &linked_budget
+        } else {
+            budget
+        };
+        let screen = budget_screen(budget, source_period);
+        let review = screen["status"] == "EXCEEDS_ESTIMATED_BUDGET"
+            && c["assessment"]["initialized_output_coverage"] == true
+            && c["assessment"]["resources_assigned"] == true
+            && budget["worker_ram_reservation_bytes"]
+                .as_u64()
+                .zip(ram)
+                .is_none_or(|(size, cap)| size < cap)
+            && budget["worker_memory_fits"] == true
+            && c["assessment"]["throughput_screen_eligible"] == true
+            && !acceptable;
         attempts.push(json!({"configuration_index":i,"execution":execution,"partition_budget":priced,"cpu_only_reference_cycles":reference.map(|m| &m["estimated_period_cycles"]),
             "cpu_role":match execution {"PERIPHERAL_ONLY"=>"Initialization only under the stated input contract","PERIPHERAL_AND_CPU"=>"Evaluate the residual state and GPIO publication; service each bound hardware call","CPU_DATAPATH"=>"Compute all state transitions and publish the staged GPIO word",_=>"See resource bindings and remaining functions"},
-            "offload":c["work"],"design_candidate":partition_feasible && exact_setting,
-            "cpu_service_fraction_per_hz":priced["estimated_period_cycles"].as_f64().zip(priced["clock_hz"].as_f64()).or_else(||model["estimated_period_cycles"].as_f64().zip(model["clock_hz"].as_f64())).and_then(|(c,h)|(h>0.0).then_some(c/h)),"method":method,"conditional":acceptable,
+            "offload":c["work"],"design_candidate":partition_feasible && exact_setting || review,
+            "service_screen":screen,
+            "cpu_service_fraction_per_hz":budget["estimated_period_cycles"].as_f64().zip(budget["clock_hz"].as_f64()).and_then(|(c,h)|(h>0.0).then_some(c/h)),"method":method,"conditional":acceptable,
             "reason":if partition_feasible && exact_setting {"The bound residual DAG fits the modeled memory and service budget. FIFO stalls, publication timing and startup remain open."}else{reason.unwrap_or(if acceptable {"Assigned channels or scheduled update equations under the listed operating conditions"}else{"Service rate or sampling boundary is unresolved"})},
-            "sample_ceiling_hz":rate,"cycles":model["estimated_period_cycles"],"clock_hz":model["clock_hz"],"workspace_bytes":model["workspace_bytes"],
+            "sample_ceiling_hz":rate,"cycles":choice.map(|p|&p["estimated_period_cycles"]).filter(|v|v.is_number()).unwrap_or(&budget["estimated_period_cycles"]),"clock_hz":choice.map(|p|&p["performance"]["sample_clock_hz"]).filter(|v|v.is_number()).unwrap_or(&budget["clock_hz"]),"workspace_bytes":model["workspace_bytes"],
             "word_schedule_peak_temp_bytes":model["live_word_temporary_bytes"],"word_bank_bytes":model["native_word_bank_bytes"],
             "memory_access_costs":model["memory_access_costs"],"external_flash_execution":model["external_flash_execution"],
             "stack_bytes":null,"worker_code_reservation_bytes":model["worker_code_reservation_bytes"],"ram_reservation_bytes":model["worker_ram_reservation_bytes"],
             "unassigned":c["unassigned"],"conditions":model.get("conditions").unwrap_or(&c["conditions"]),"performance_basis":choice.map(|p|&p["timing_basis"])}));
+    }
+    // The optional SDK pass evaluates a different pacing resource (SysTick).
+    // Keep its exact count grid and ELF identity with the implementation.
+    for choice in rows(&a["prototype_choices"]).filter(|p| {
+        p["configuration_index"].is_null()
+            && p["devices"].get(part).is_some()
+            && p["performance"]["evidence"] == "LINKED_CONDITIONAL_ESTIMATE"
+    }) {
+        let perf = &choice["performance"];
+        let period = &req["timebase"]["sample_period_seconds"];
+        let clock = &perf["sample_clock_hz"];
+        let cost = &choice["estimated_period_cycles"];
+        let eligible = choice["assessment"]["throughput_screen_eligible"] == true
+            && (period.is_null() || choice["configured_period_meets_conditional_budget"] != false);
+        attempts.push(json!({"method":choice["method"],"execution":"CPU_DATAPATH","conditional":eligible,
+            "design_candidate":!eligible,"performance_basis":choice["timing_basis"],"clock_hz":clock,"cycles":cost,
+            "sample_ceiling_hz":choice["modeled_sample_ceiling_hz"],"service_screen":budget_screen(&json!({"clock_hz":clock,"estimated_period_cycles":cost}),period),
+            "cpu_service_fraction_per_hz":cost.as_f64().zip(clock.as_f64()).map(|(n,hz)|n/hz),
+            "cpu_role":"Poll SysTick, acquire GPIO, publish DATA/OE and compute the next state.",
+            "conditions":choice["model_conditions"],"firmware":choice["firmware"]}));
     }
     if let (Some(port), Some(banks), Some(count)) = (
         d["modeled_gpio_port_pins"].as_array(),
@@ -353,6 +430,7 @@ fn product(r: &Value, req: &Value, d: &Value) -> Value {
     };
     json!({"part":part,"specifications":d["silicon"],"gpio_capacity":d["max_gpio"],"gpio_capacity_source":d.get("max_gpio_source").filter(|v|!v.is_null()).unwrap_or(&d["source"]),"input_only_gpio":d["input_only_gpio"],"modeled_port_pins":d["modeled_gpio_port_pins"],
         "peripheral_specifications":d["peripheral_profile"],"io_mv":limits,"source":d["source"],"ram_bytes":ram,"status":status,"reason":fail,
+        "compiled_services":rows(&a["linked_services"]).filter(|v|v["devices"].get(part).is_some()).map(|v|json!({"clock_hz":v["settings"]["clock_hz"],"elf":v["elf"],"board":v["board"],"analysis":v["path_analysis"],"hardware":v["hardware"]})).collect::<Vec<_>>(),
         "preferred":if fail.is_none(){best.or(design)}else{None},"attempts":attempts,
         "qualification":"Physical service timing, reset-to-first-operation behavior and electrical performance require separate checks."})
 }
@@ -435,6 +513,24 @@ pub(super) fn evaluate(r: &Value) -> Value {
 mod tests {
     use super::*;
 
+    #[test]
+    fn service_budget_preserves_uncertainty_and_exact_boundary() {
+        let model = json!({"estimated_period_cycles":25,"clock_hz":1000,"conservative":{"estimated_period_cycles":50}});
+        let screen = |hz| budget_screen(&model, &json!({"numerator":1,"denominator":hz}));
+        assert_eq!(screen(20)["status"], "MEETS_ESTIMATE");
+        assert_eq!(screen(21)["status"], "VERIFY_OPTIMIZED_SCHEDULE");
+        assert_eq!(screen(40)["service_fraction"], 1.);
+        assert_eq!(screen(1001)["status"], "INSUFFICIENT_FOR_THIS_CPU_SERVICE");
+        assert_eq!(screen(41)["status"], "EXCEEDS_ESTIMATED_BUDGET");
+        assert_eq!(
+            budget_screen(&Value::Null, &json!({"numerator":1,"denominator":1}))["status"],
+            "UNDETERMINED"
+        );
+        assert_eq!(
+            budget_screen(&model, &Value::Null)["hardware"],
+            "NOT_TESTED"
+        );
+    }
     #[test]
     fn chip_screen_requires_capacity_coverage_and_an_exact_known_period() {
         let d = json!({"part":"candidate","max_gpio":4,"io_mv":[1800,3300],"silicon":{"sram_bytes":1024}});

@@ -269,8 +269,9 @@ pub(super) fn build(
             use cpu_paths::Cost;
             let model = if m0 { Cost::M0 } else { Cost::M33 };
             let (_, cycles, _) = cpu_paths::cost_paths(&body, "bio_service_work", model)?;
-            let poll_test =
-                model.clocks("ldr", "", false, false)? + model.clocks("lsls", "", false, false)?;
+            let poll_test = model.clocks("ldr", "", false, false)?
+                + model.clocks("lsls", "", false, false)?
+                + usize::from(!m0); // immediate LDR consumer
             let miss = poll_test + model.clocks("bpl", "", true, true)?;
             let success = poll_test
                 + model.clocks("bpl", "", true, false)?
@@ -293,9 +294,8 @@ pub(super) fn build(
                 "source_clock_hz_upper_if_q_known":q.map(|v|json!({"numerator":v*hz,"denominator":min_counts})),
                 "theoretical_same_polarity_limit_basis":"At most one transition of each polarity per two observed samples; input pulse capture depends on phase."});
             if !m0 {
-                t["conditional"]["conditions"] = "Conditional single-issue M33 scenario: ALU/IT 1 tick, multiply or 4-operand ALU 2, load/store 3, doubleword 5, multiple 1+2 per register, PC refill 2, taken branch/call/return 3. Predication receives no discount. Aligned zero-wait SRAM fetch, no contention, exceptions or debug. SIO and PPB transfers assumed to complete within the modeled load/store cost. Pad and synchronizer delays excluded.".into();
-                t["conditional"]["source"] =
-                    "https://datasheets.raspberrypi.com/rp2350/rp2350-datasheet.pdf".into();
+                t["conditional"]["conditions"] = "RP2350 §3.7.4.9. One cycle per transferred register, plus adjacent load/result use. Count each predicated instruction; branch folding disabled and unknown return alignment charged. Aligned SRAM, one active core, no exceptions or contention. SIO and SysTick assumed ready; additional PPB waits and pin timing unmeasured.".into();
+                t["conditional"]["source"] = cpu_paths::M33_SOURCE.into();
             }
             t["model_class"] = "CONDITIONAL_ESTIMATE".into();
             t["image_audit"] = json!({"instruction_and_pc_literal_addresses":"SRAM","external_work_calls":0,"interrupts":"maskable IRQ disabled before polling","data_address_scope":"Linked retained symbols and literal pool inspected. Computed addresses and bus contention are runtime assumptions.","missed_wrap_detection":"COUNTFLAG coalesces multiple wraps; service cannot count missed events."});

@@ -51,7 +51,8 @@ fn target(i: &Ins, avr: bool) -> Result<u64> {
 pub(super) fn avr_weight(op: &str) -> Result<usize> {
     Ok(match op {
         "push" | "pop" | "adiw" | "sbiw" | "rjmp" => 2,
-        "lds" | "sts" | "ldd" | "std" => 3, // up to one extra data-space cycle in this scenario
+        "lds" | "ldd" => 3, // AVRxt direct/displaced loads from internal RAM
+        "sts" | "std" => 2,
         "bld" | "bst" => 1,
         "ldi" | "in" | "out" | "mov" | "movw" | "eor" | "and" | "andi" | "or" | "ori" | "add"
         | "adc" | "sub" | "subi" | "sbc" | "sbci" | "lsr" | "ror" | "lsl" | "rol" | "cp"
@@ -203,7 +204,7 @@ fn characterize(listing: &str, avr: bool, hz: u64, configured: u64) -> Result<Va
             3 + 1 + 2,
             3 + 2 + 4 + 2,
             "https://ww1.microchip.com/downloads/en/DeviceDoc/AVR-InstructionSet-Manual-DS40002198.pdf",
-            "AVRxt, 4 MHz reset clock, IRQ disabled. Single-cycle ALU/virtual port, direct and displaced data accesses budgeted at three cycles, push/pop at two, call/return at four. No NVM stalls or other bus activity.",
+            "AVRxt, 4 MHz reset clock, IRQ disabled. Single-cycle ALU/virtual port, direct/displaced SRAM loads three cycles and stores two, push/pop at two, call/return at four. No NVM stalls or other bus activity.",
         )
     } else {
         if !ops.starts_with(&["ldr", "tst", "beq"])
@@ -219,14 +220,14 @@ fn characterize(listing: &str, avr: bool, hz: u64, configured: u64) -> Result<Va
             }
             extra += 1;
         }
-        let (lo, hi, _) = cpu_paths::cost_paths(work, "bio_service_work", Cost::Stm32)?;
+        let (lo, hi, _) = cpu_paths::cost_paths(work, "bio_service_work", Cost::M0)?;
         (
-            lo as u64,
-            hi as u64,
+            lo as u64 + 2, // one APB write to TIM3_SR per service
+            hi as u64 + 2,
             4 + 1 + 2,
             4 + 1 + 1 + extra + 3 + 2,
             "https://www.st.com/resource/en/reference_manual/rm0444-stm32g0x1-advanced-armbased-32bit-mcus-stmicroelectronics.pdf",
-            "HSI16, AHB/APB DIV1, voltage range 1, flash 0 WS, IRQ disabled. M0+ core issue model with two extra cycles per single load/store including APB access, no DMA or flash stalls.",
+            "HSI16, AHB/APB DIV1, voltage range 1, flash 0 WS, IRQ disabled. M0+ zero-wait SRAM and AHB GPIO. Budget two further clocks for each TIM3 APB transfer, including both polls and the worker acknowledge. No DMA or flash stalls.",
         )
     };
     let n = high + miss + dispatch + 1;

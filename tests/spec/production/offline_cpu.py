@@ -84,9 +84,13 @@ def compare(report, ref, rates):
         assert c["assessment"]["throughput_screen_eligible"]
         chip, = c["devices"]
         b = baselines[chip]
+        # The archived Pico services explicitly configure a 120 MHz clock;
+        # current compiler-free choices can use a different clock.
+        linked_clock = 120_000_000 if chip in ("RP2040", "RP2350A") else {"STM32G031K8":16_000_000, "AVR32DA28":4_000_000}[chip]
+        assert linked_clock // b["minimum_period_clocks"] == b["maximum_estimated_sampling_hz"]
         p = c["performance"]
         rows[chip] = dict(clock_hz=p["sample_clock_hz"], estimate_cycles=c["estimated_period_cycles"],
-                          linked_cycles=b["minimum_period_clocks"], estimate_hz=c["modeled_sample_ceiling_hz"],
+                          linked_clock_hz=linked_clock, linked_cycles=b["minimum_period_clocks"], estimate_hz=c["modeled_sample_ceiling_hz"],
                           linked_hz=b["maximum_estimated_sampling_hz"],
                           estimated_counts=p["period_counts"], estimated_div=p["hardware_divider_range"][1],
                           linked_counts=b["discrete_period_counts"])
@@ -97,7 +101,7 @@ def compare(report, ref, rates):
         options = [[], []]
         for chip, r in rows.items():
             estimated = fit(r["clock_hz"], r["estimate_cycles"], r["estimated_counts"], r["estimated_div"], rate)
-            linked = fit(r["clock_hz"], r["linked_cycles"], r["linked_counts"], 1, rate)
+            linked = fit(r["linked_clock_hz"], r["linked_cycles"], r["linked_counts"], 1, rate)
             counters["tested_chip_rates"] += 1
             counters["optimistic"] += estimated and not linked
             counters["pessimistic"] += linked and not estimated
@@ -111,9 +115,9 @@ def compare(report, ref, rates):
     for r in rows.values():
         # Test the faster model's boundary as well as the predetermined product rates.
         # Both reference timers support DIV=1. Record a fractional-rate counterexample.
-        boundary = Fraction(r["clock_hz"], min(r["estimate_cycles"], r["linked_cycles"]))
+        boundary = max(Fraction(r["clock_hz"], r["estimate_cycles"]), Fraction(r["linked_clock_hz"], r["linked_cycles"]))
         e = fit(r["clock_hz"], r["estimate_cycles"], r["estimated_counts"], r["estimated_div"], boundary)
-        b = fit(r["clock_hz"], r["linked_cycles"], r["linked_counts"], 1, boundary)
+        b = fit(r["linked_clock_hz"], r["linked_cycles"], r["linked_counts"], 1, boundary)
         r["boundary_hz"] = str(boundary)
         r["at_boundary"] = [e, b]
         counters["optimistic_boundaries"] += e and not b
@@ -168,7 +172,7 @@ def main():
         original = (examples / "meter/bio2rtl.toml").read_text()
         for quantum, relation in [(256, "SAME_QUANTUM"), (257, "DIFFERENT_QUANTUM")]:
             (probe / "bio2rtl.toml").write_text(original.replace("16777216", str(quantum << 16)))
-            r = run(cli, probe/"meter.dis", probe/"out", empty, True)
+            r = run(cli, probe/"meter.dis", probe/f"out-{quantum}", empty, True)
             assert r["historical_source_startup"]["status"] == "FAIL"
             assert r["source_assessment"]["historical_quantum_relation"] == relation
             assert r["allocation"]["frequency_selection"]["source_startup_discrepancy"] == (quantum == 256)
@@ -207,7 +211,7 @@ def main():
             config = (fixture.replace("meter.dis", "program.dis").replace("1000000", "80000000")
                       .replace("16777216", str((80_000_000 // rate) << 16)))
             (control_dir / "bio2rtl.toml").write_text(config)
-            r = run(cli, control_dir/"program.dis", control_dir/"out", empty, True)
+            r = run(cli, control_dir/"program.dis", control_dir/f"out-{rate}", empty, True)
             assert r["machine_sha256"] == refs["pwm"]["machine_sha256"]
             allocation = r["allocation"]
             f = allocation["frequency_selection"]

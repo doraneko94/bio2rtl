@@ -147,7 +147,7 @@ impl Kernel {
             "cpu_core":d["resource"]["cpu_core"],"scope":"Every driven output and its transitive state, including unnamed logic","input_bits":self.inputs,"output_bits":self.outputs,
             "package_gpio_scope":d["package_gpio_scope"],"gpio_bio_to_package":pins,"gpio_bio_to_pico":self.board_mapping(),"boolean_decisions":self.decisions,"word_operations":self.word_operations,"cpu_calls_per_sample":1}],
             "logic":"Complete initialized sampled digital cone; software WCET and sampling phase unverified.",
-            "timing":{"clk_sys_hz":d["resource"]["pll_clock_hz"],"frequency_hz":"clk_sys / (DIV * counts), integer DIV 1..255, counts 2..65536",
+            "timing":{"clk_sys_hz":super::workload::clock_hz(d),"frequency_hz":"clk_sys / (DIV * counts), integer DIV 1..255, counts 2..65536",
             "service_condition":"Poll, sample, publish and compute once before the next wrap. Raw wrap flags coalesce. IRQ, flash and bus stalls affect latency.","wcet_sys_ticks":null,"verified_operating_range_hz":null},
             "qualification":"NOT_TESTED"}),
         )

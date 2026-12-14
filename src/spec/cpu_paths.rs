@@ -1,9 +1,14 @@
 //! Optional characterization of the actual Thumb object for a sampled update.
 //! Static instruction slots are separate from cycles, MMIO and bus arbitration.
+mod m33;
 use super::*;
 use sha2::{Digest, Sha256};
 use std::process::Command;
 
+pub(super) const M33_SOURCE: &str =
+    "https://datasheets.raspberrypi.com/rp2350/rp2350-datasheet.pdf#page=127";
+pub(super) const M0_SOURCE: &str =
+    "https://datasheets.raspberrypi.com/rp2040/rp2040-datasheet.pdf#page=73";
 fn output(cmd: &mut Command) -> Result<String> {
     let r = cmd.output()?;
     if !r.status.success() {
@@ -62,14 +67,17 @@ pub(super) fn characterize(dir: &Path, source: &str, core: &str) -> Result<Value
             result["reason"] = e.to_string().into();
         }
     }
-    if core == "cortex-m0plus" {
-        result["zero_wait_update_cycles"] = match weighted_paths(&dump, true) {
-            Ok((low, high, _)) => {
-                json!({"min":low,"max":high,"conditions":"RP2040, zero wait states, aligned AHB SRAM data and stack, no exceptions or contention. Update symbol only. Conditional branches cost 2 taken and 1 fallthrough.","source":"https://datasheets.raspberrypi.com/rp2040/rp2040-datasheet.pdf#page=73"})
-            }
-            Err(e) => json!({"status":"UNKNOWN","reason":e.to_string()}),
-        };
-    }
+    let (model, source) = if core == "cortex-m33" {
+        (Cost::M33, M33_SOURCE)
+    } else {
+        (Cost::M0, M0_SOURCE)
+    };
+    result["zero_wait_update_cycles"] = match cost_paths(&dump, "bio_step", model) {
+        Ok((low, high, _)) => {
+            json!({"min":low,"max":high,"conditions":"Update symbol only; aligned zero-wait SRAM, no interruptions or bus contention. Non-folded branches.","source":source})
+        }
+        Err(e) => json!({"status":"UNKNOWN","reason":e.to_string()}),
+    };
     Ok(result)
 }
 
@@ -121,7 +129,6 @@ pub(super) enum Cost {
     Slots,
     M0,
     M33,
-    Stm32,
 }
 impl Cost {
     pub(super) fn clocks(
@@ -135,20 +142,8 @@ impl Cost {
             Self::Slots => Ok(1),
             Self::M0 if op == "bl" => Ok(3),
             Self::M0 => m0_cost(op, args, conditional, taken),
-            Self::Stm32 => {
-                let base = Self::M0.clocks(op, args, conditional, taken)?;
-                // Range 1 reset clock and zero flash waits. Charge two
-                // additional bus clocks even on literal and SRAM accesses.
-                Ok(base
-                    + if op.starts_with("ldr") || op.starts_with("str") {
-                        2
-                    } else {
-                        0
-                    })
-            }
             Self::M33 => {
-                // Explicit single-issue scenario for a three-stage core. No
-                // dual issue, transfer overlap or branch speculation credit.
+                // Non-folded branches; use the extra alignment cycle until the target is known.
                 if conditional {
                     return Ok(if taken { 3 } else { 1 });
                 }
@@ -156,23 +151,12 @@ impl Cost {
                     return Ok(3);
                 }
                 if args.contains('{') {
-                    return Ok(1
-                        + 2 * register_count(args)?
-                        + if args.ends_with("pc}") { 2 } else { 0 });
+                    return Ok(register_count(args)? + if args.ends_with("pc}") { 4 } else { 0 });
                 }
                 if op.starts_with("ldrd") || op.starts_with("strd") {
-                    return Ok(5);
+                    return Ok(2);
                 }
-                if op.starts_with("ldr") || op.starts_with("str") {
-                    return Ok(3);
-                }
-                // Called after the CFG opcode whitelist. Predicated instructions
-                // are charged even when skipped. Count mul and shifted operands separately.
-                Ok(if op.starts_with("mul") || args.split(',').count() > 3 {
-                    2
-                } else {
-                    1
-                })
+                Ok(1 + usize::from(m33::flags_delay(op, args)))
             }
         }
     }
@@ -330,6 +314,7 @@ pub(super) fn cost_paths(dump: &str, symbol: &str, model: Cost) -> Result<(usize
                             | "sxth"
                             | "tst"
                             | "ubfx"
+                            | "sbfx"
                             | "uxtb"
                             | "uxth"
                             | "bfi"
@@ -361,7 +346,20 @@ pub(super) fn cost_paths(dump: &str, symbol: &str, model: Cost) -> Result<(usize
         }
         succ.into_iter()
             .enumerate()
-            .map(|(n, dest)| Ok((Some(dest), model.clocks(op, args, conditional, n == 0)?)))
+            .map(|(n, dest)| {
+                let mut clocks = model.clocks(op, args, conditional, n == 0)?;
+                if matches!(model, Cost::M33) {
+                    let &(next, operands) = code.get(&dest).ok_or("missing successor")?;
+                    clocks += m33::result_delay(op, args, next, operands);
+                    if (conditional || op == "b")
+                        && n == 0
+                        && (dest % 4 == 0 || code.contains_key(&(dest + 2)))
+                    {
+                        clocks -= 1; // U=0 (aligned destination or a 16-bit target instruction)
+                    }
+                }
+                Ok((Some(dest), clocks))
+            })
             .collect()
     })
 }
@@ -409,6 +407,29 @@ pub(super) fn weighted_cfg(
 #[cfg(test)]
 mod tests {
     use super::*;
+    #[test]
+    fn rp2350_manual_adjacent_pairs() {
+        // §3.7.4.9 examples, with three cycles added separately for the unknown return target.
+        for (first, next, pair) in [
+            ("ldr r0, [r1]", "add r1, r0, r2", 3),
+            ("ldr r0, [r1]", "add r1, r2, r3", 2),
+            ("ldr r0, [r1]", "str r0, [r2]", 2),
+            ("ldr r0, [r1]", "str r2, [r0]", 3),
+            ("ldr r0, [r1]", "ldr r0, [r2]", 2),
+            ("mul r0, r1, r2", "mov r3, r0", 3),
+            ("sbfx r0, r2, #7, #1", "mov r3, r0", 2),
+            ("and r0, r1, r2, lsl #4", "mov r3, r4", 2),
+            ("and r0, r1, r2, lsl #4", "mov r3, r0", 3),
+            ("ands r0, r1, r2, lsl #4", "mov r3, r4", 3),
+        ] {
+            let body = format!("0 <bio_step>:\n0: {first}\n4: {next}\n8: bx lr");
+            assert_eq!(
+                cost_paths(&body, "bio_step", Cost::M33).unwrap().1,
+                pair + 3,
+                "{body}"
+            );
+        }
+    }
     #[test]
     fn zero_wait_costs_keep_taken_edge_and_stack_accesses() {
         let dump = "00000000 <bio_step>:\n0: cmp r0, #0\n2: beq.n 6 <bio_step+6>\n4: ldr r1, [r0]\n6: pop {r4, r5, pc}";

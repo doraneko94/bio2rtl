@@ -52,7 +52,11 @@ def main():
     ap.add_argument('redraw',type=Path)
     ap.add_argument('fixed',type=Path,help="Output of tests/spec/circuits/architectures.py")
     ap.add_argument("--inventory", type=Path, help="Verify published pages and record the local link counts")
+    ap.add_argument("--refresh-mcu", action="store_true", help="Re-run current MCU selection for archived images while preserving their dedicated circuits and proof records")
     args=ap.parse_args()
+    if args.refresh_mcu:
+        import reassess
+        sources = reassess.listings(args.fixed)
     inventory = {}
     cli=args.cli.resolve()
     for filename in subprocess.check_output(['git','ls-files','*report.html'],text=True).splitlines():
@@ -68,6 +72,8 @@ def main():
                 for f in ("architecture.svg", "report.html", "report.json"):
                     copyfile(Path(tmp)/f, out/f)
         else:
+            if args.refresh_mcu:
+                reassess.attach(cli,archive,r,sources)
             listing=sorted(out.glob('*.dis'))
             name=str(out.name+'/'+listing[0].name) if listing else out.name+' (archived image)'
             subprocess.run([args.redraw,archive,name],check=True)

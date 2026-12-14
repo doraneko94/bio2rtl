@@ -1,8 +1,15 @@
 //! Compiler-free estimate of a deliberately simple scheduled implementation.
 //! Units are target instructions, narrowed byte lanes on AVR and 32-bit words
 //! on Thumb. SRAM temporaries preserve sharing and simultaneous state updates.
+mod registers;
 use super::*;
 use crate::word_updates::gpio::cuts::{Circuits, Net, Replacement};
+
+pub(super) fn clock_hz(d: &Value) -> Option<u64> {
+    d["cpu_service_clock"]["standard_hz"]
+        .as_u64()
+        .or_else(|| d["resource"]["pll_clock_hz"].as_u64())
+}
 
 struct Machine {
     bits: usize,
@@ -14,6 +21,8 @@ struct Machine {
     max_counts: usize,
     max_div: usize,
     backend: &'static str,
+    spill_all: bool,
+    load_use: usize,
 }
 impl Machine {
     fn for_device(d: &Value) -> Option<Self> {
@@ -25,13 +34,9 @@ impl Machine {
         };
         let (cost, hz, backend) =
             match (d["resource"]["cpu_core"].as_str(), port["backend"].as_str()) {
-                (Some("cortex-m0plus"), _) => {
-                    (Cost::M0, d["resource"]["pll_clock_hz"].as_u64()?, "rp_pwm")
-                }
-                (Some("cortex-m33"), _) => {
-                    (Cost::M33, d["resource"]["pll_clock_hz"].as_u64()?, "rp_pwm")
-                }
-                (_, Some("stm32_tim3")) => (Cost::Stm32, port["clock_hz"].as_u64()?, "stm32_tim3"),
+                (Some("cortex-m0plus"), _) => (Cost::M0, clock_hz(d)?, "rp_pwm"),
+                (Some("cortex-m33"), _) => (Cost::M33, clock_hz(d)?, "rp_pwm"),
+                (_, Some("stm32_tim3")) => (Cost::M0, port["clock_hz"].as_u64()?, "stm32_tim3"),
                 (_, Some("avr_tca" | "avr_porta")) => {
                     let cycles = super::port_service::avr_weight;
                     return Some(Self {
@@ -44,6 +49,8 @@ impl Machine {
                         max_counts: port["period_counts_max"].as_u64()? as usize,
                         max_div: 1,
                         backend: "avr_tca",
+                        spill_all: false,
+                        load_use: 0,
                     });
                 }
                 _ => return None,
@@ -67,17 +74,19 @@ impl Machine {
                 1
             },
             backend,
+            spill_all: false,
+            load_use: usize::from(matches!(cost, Cost::M33)),
         })
     }
     fn lanes(&self, width: u32) -> usize {
         (width as usize).max(1).div_ceil(self.bits)
     }
-    // Budget an address load for each Thumb access. AVR LDS/STS encode the address.
+    // Only the spilled Thumb schedule reloads the base address per access.
     fn memory(&self, loads: usize, stores: usize) -> usize {
-        loads * self.read
+        loads * (self.read + self.load_use)
             + stores * self.write
-            + if self.bits == 32 {
-                (loads + stores) * self.read
+            + if self.bits == 32 && self.spill_all {
+                (loads + stores) * (self.read + self.load_use)
             } else {
                 0
             }
@@ -171,7 +180,7 @@ pub(super) fn estimate(g: &FunctionGraph, d: &Value, pins: &BTreeMap<usize, usiz
 pub(super) fn dma_sample_budget(d: &Value, base: &Value) -> Option<Value> {
     let m = Machine::for_device(d)?;
     let total = base["estimated_period_cycles"].as_u64()?;
-    let removed = base["cycles"]["timer_poll_clear_and_rearm"].as_u64()? + m.memory(1, 0) as u64;
+    let removed = base["cycles"]["timer_poll_clear_and_rearm"].as_u64()? + (1 + m.load_use) as u64;
     // Two completion polls, a mailbox read, write-one acknowledge and retrigger
     // a one-word transfer to the same aligned, non-incrementing SRAM address.
     let added = (m.memory(3, 2) + 3 * m.branch + 3 * m.alu) as u64;
@@ -206,7 +215,43 @@ fn scheduled(
     cuts: &BTreeMap<usize, Replacement>,
     calls: &[Value],
 ) -> std::result::Result<Value, &'static str> {
-    let m = Machine::for_device(d).ok_or("Unknown execution or timer model")?;
+    let mut m = Machine::for_device(d).ok_or("Unknown execution or timer model")?;
+    let mut typical = schedule(g, d, pins, cuts, calls, &m)?;
+    m.spill_all = true;
+    let conservative = schedule(g, d, pins, cuts, calls, &m)?;
+    typical["conservative"] = json!({"estimated_period_cycles":conservative["estimated_period_cycles"],"maximum_estimated_sampling_hz":conservative["maximum_estimated_sampling_hz"],"cycles":conservative["cycles"],"conditions":"SRAM temporary for every node. Reload Thumb addresses for each access. Same uncontended clock and bus assumptions as the register schedule."});
+    let profile = &d["cpu_service_clock"];
+    if profile.is_object() {
+        let cycles = typical["estimated_period_cycles"]
+            .as_u64()
+            .ok_or("missing period")?;
+        let fits_memory = typical["worker_memory_fits"] == true;
+        let mut scenarios = Vec::new();
+        for basis in ["common_hz", "standard_hz", "rated_hz", "elevated_hz"] {
+            let Some(hz) = profile[basis].as_u64() else {
+                continue;
+            };
+            let conditions = if basis == "elevated_hz" {
+                &profile["elevated_conditions"]
+            } else {
+                &profile["conditions"]
+            };
+            let same_fetch = basis != "rated_hz" || profile["rated_fetch_reprice"] != true;
+            scenarios.push(json!({"basis":basis,"clock_hz":hz,"conditions":conditions,
+                "estimated_samples_per_second":(fits_memory && same_fetch).then_some(hz / cycles)}));
+        }
+        typical["clock_comparison"] = scenarios.into();
+    }
+    Ok(typical)
+}
+fn schedule(
+    g: &FunctionGraph,
+    d: &Value,
+    pins: &BTreeMap<usize, usize>,
+    cuts: &BTreeMap<usize, Replacement>,
+    calls: &[Value],
+    m: &Machine,
+) -> std::result::Result<Value, &'static str> {
     let k = g
         .kernel
         .as_ref()
@@ -289,6 +334,11 @@ fn scheduled(
             let lanes = m.lanes(32 - (n.variable_mask | n.fixed_ones).leading_zeros());
             memory += m.memory(lanes, lanes);
         }
+        if !m.spill_all {
+            let (reads, writes, moves) = registers::word_accesses(circuits, cuts, m);
+            memory = m.memory(reads, writes);
+            compute += moves * m.alu;
+        }
     }
     let wire_cost = |bits: &BTreeSet<usize>, output| {
         let groups = cpu::Kernel::wire_groups(pins, bits, output);
@@ -310,11 +360,14 @@ fn scheduled(
     let wiring = wire_cost(&k.inputs, false) + wire_cost(&k.outputs, true);
     // Failed poll + successful poll, flag acknowledge, loop return and a
     // one-cycle separation from the next flag. GPIO includes old-state reads.
-    let polling = m.memory(2, 1) + 3 * m.alu + 3 * m.branch + 1;
+    // Two flag reads and a write-one acknowledge via the peripheral bus.
+    // Two APB phases per transfer at DIV1; PREADY extensions remain unpriced.
+    let polling =
+        m.memory(2, 1) + if m.bits == 32 { 3 } else { 0 } + 3 * m.alu + 2 * m.branch + 1 + 1;
     let gpio = match m.backend {
         "avr_tca" => 3 * m.alu + m.memory(m.lanes(32), 1) + 4 * m.alu, // VPORT IN/OUT/OUT, DIRSET
         "stm32_tim3" => m.memory(1 + m.lanes(32), 2) + 5 * m.alu,      // IDR, BSRR, MODER
-        _ => m.memory(2 + m.lanes(32), 1) + 3 * m.alu, // SIO IN, OUT latch, masked XOR
+        _ => m.memory(m.lanes(32), 0) + 4 + 2 * m.load_use + 3 * m.alu, // SIO IN, OUT latch, masked XOR and OE; four single-cycle transfers
     };
     let total = compute + memory + wiring + polling + gpio + service;
     // Every modeled instruction takes at least one cycle and at most four
@@ -336,10 +389,10 @@ fn scheduled(
         ram_reservation < ram as usize && (flash == 0 || worker_bytes < flash as usize);
     let fetch = match m.backend {
         "avr_tca" => {
-            "AVRxt flash fetch without NVM stalls; byte-lane arithmetic, three cycles per SRAM data access."
+            "AVRxt flash fetch without NVM stalls; byte-lane arithmetic, LDS 3, STS 2 to internal SRAM."
         }
         "stm32_tim3" => {
-            "HSI16 and zero flash waits; Thumb M0+ instruction costs with two extra clocks per memory access."
+            "HSI16 and zero flash waits; zero-wait M0+ SRAM and separate peripheral polling."
         }
         _ => {
             "Aligned SRAM instruction fetch and data, no XIP or competing bus master; target-specific Thumb instruction costs."
@@ -351,13 +404,13 @@ fn scheduled(
         "scope":"Alternate CPU and timer clock with the same service schedule and memory wait assumptions. Recompute the integer timer reload for each requested rate; pad timing remains open."}));
     Ok(
         json!({"alternate_clock_scenario":alternate,"live_word_temporary_bytes":live_workspace(circuits, cuts),"native_word_bank_bytes":4*circuits.storage.len(),
-        "memory_access_costs":{"read":m.read,"write":m.write,"alu":m.alu,"branch":m.branch,"operand_state_temporary_cycles":memory},
+        "hardware":"NOT_TESTED","instruction_timing_source":match (m.backend,m.load_use) {("rp_pwm",1)=>cpu_paths::M33_SOURCE,("avr_tca",_)=>"https://onlinedocs.microchip.com/oxy/GUID-0B644D8F-67E7-49E6-82C9-1B2B9ABE6A0D-en-US-23/GUID-BA59618D-4850-490B-B176-0BCC3D9438A1.html",("stm32_tim3",_)=>"https://developer.arm.com/documentation/ddi0484/latest/",_=>cpu_paths::M0_SOURCE},"memory_access_costs":{"assumed_immediate_use_cycles_per_load":m.load_use,"read":m.read,"write":m.write,"alu":m.alu,"branch":m.branch,"operand_state_temporary_cycles":memory},
         "external_flash_execution":(m.backend=="rp_pwm").then(||json!({"code_reservation_in_external_flash_bytes":worker_bytes,
             "data_reservation_bytes":scratch,"sample_ceiling_hz":null,"scope":"Alternative XIP fetch. Requires compatible boot storage; cache misses and contention have not been costed."})),
         "evidence":"OPERATION_ESTIMATE","instruction_fetch_scenario":fetch,"source":d["source"],"lowering":lowering,"operations":operations,"native_bits":m.bits,"workspace_bytes":scratch,"worker_code_reservation_bytes":worker_bytes,"worker_ram_reservation_bytes":ram_reservation,"worker_memory_fits":memory_fit,"memory_scope":"Excludes startup, stack and interrupts. RP executes the worker in SRAM and requires external boot storage.","clock_hz":m.hz,
         "cycles":{"operators_and_masks":compute,"operand_state_and_temporary_access":memory,"pin_mapping":wiring,"gpio_and_publication":gpio,"timer_poll_clear_and_rearm":polling,"accelerator_service":service},
         "estimated_period_cycles":total,"maximum_estimated_sampling_hz":memory_fit.then_some(m.hz/(total as u64)),"counts_range":[2,m.max_counts],"divider_range":[1,m.max_div],
-        "conditions":"Straight-line SRAM-slot schedule. Each shared net is computed once; the prior sample is published first. Includes one missed poll, flag acknowledge and loop return. Dedicated core, interrupts disabled, no competing masters, modeled single-access waits only. Instruction scheduling, flag loss, clock phase, initial reachability and pad delays require separate checks.",
+        "conditions":"Word DAG: linear scan with four words of register capacity; literals may be rematerialized. Boolean lowering retains explicit decision slots. Each shared net is computed once; the prior sample is published first. Includes one missed poll, flag acknowledge and loop return. Dedicated core, interrupts disabled, no competing masters, modeled single-access waits only. Instruction scheduling, flag loss, clock phase, initial reachability and pad delays require separate checks.",
         "guaranteed_sample_hz":null,"measured_sample_hz":null}),
     )
 }

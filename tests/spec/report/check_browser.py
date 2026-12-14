@@ -18,12 +18,17 @@ def links(page, folder):
 
 
 def check_rates(page, report):
-    rates = {0, 50_000}
+    rates = {0, 10_000, 50_000, 80_000, 100_000, 100_003, 120_000, 150_000, 200_000, 500_000, 1_000_000, 1_000_000_000}
     select = report['allocation']['frequency_selection']
     for band in select['bands']:
         for bound in (band['sample_hz_min'], band['sample_hz_max']):
             if bound is not None:
                 rates.update([max(1,bound-1), bound, bound+1])
+    for device in report['semiconductor_selection']['microcontrollers']:
+        for attempt in device['attempts']:
+            floor = (attempt.get('service_screen') or {}).get('conservative_sample_hz')
+            if floor:
+                rates.update((floor - 1, floor, floor + 1))
     rows = page.locator('tr.mcu-row')
     input_box = page.locator('#rate-input')
     assert input_box.input_value() == ''
@@ -43,7 +48,8 @@ def check_rates(page, report):
             elif m['status']!='CONDITIONAL' or not limit:
                 assert result == 'Timing undetermined'
             elif hz>limit:
-                assert result == 'Insufficient throughput'
+                clock = row.get_attribute('data-service-clock')
+                assert result == ('Insufficient throughput for evaluated clock' if clock and hz>int(clock) else 'Additional verification · above modeled throughput')
             else:
                 exact = False
                 for slot in select['settings']:
@@ -58,7 +64,11 @@ def check_rates(page, report):
                         if not rem and lo<=count<=hi:
                             exact=True
                             break
-                assert result == ('Within throughput · exact timer setting' if exact else 'Within throughput · exact period unconfirmed'), (part,hz,result)
+                expected = 'Within throughput · exact timer setting' if exact else 'Within throughput · exact period unconfirmed'
+                floor = int(row.get_attribute('data-conservative') or 0)
+                if floor and floor < hz <= int(row.get_attribute('data-preferred-ceiling')):
+                    expected += ' · verify register schedule'
+                assert result == expected, (part,hz,result)
     page.select_option('#rate-unit','1000')
     input_box.fill('50')
     assert '50,000' in page.locator('#rate-note').inner_text()
@@ -91,8 +101,8 @@ def main():
         errors=[]
         page.on('pageerror',lambda e:errors.append(str(e)))
         for name, values, expected in [
-                ('counter_capture_8bit',(160,3,8,18,3),{'RP2040':116731,'RP2350A':81300}),
-                ('serial_pdm_8bit',(172,5,1,28,5),{'RP2040':102739,'RP2350A':71727,'AVR32DA28':3014,'STM32G031K8':7568})]:
+                ('counter_capture_8bit',(160,3,8,18,3),{'RP2040':400641,'RP2350A':476190}),
+                ('serial_pdm_8bit',(172,5,1,28,5),{'RP2040':294117,'RP2350A':353773,'AVR32DA28':5891,'STM32G031K8':37296})]:
             folder=args.root/name/'report'
             page.goto((folder/'architecture.svg').resolve().as_uri())
             metrics=audit(page)

@@ -118,9 +118,10 @@
       let result = '';
       if (valid) {
         const ceiling = Number(row.dataset.ceiling);
+        const conservative = Number(row.dataset.conservative);
         if (row.dataset.status === 'INSUFFICIENT') result = 'Insufficient device resources';
         else if (row.dataset.status !== 'CONDITIONAL' || !ceiling) result = 'Timing undetermined';
-        else if (hz > ceiling) result = 'Insufficient throughput';
+        else if (hz > ceiling) result = row.dataset.serviceClock && hz > Number(row.dataset.serviceClock) ? 'Insufficient throughput for evaluated clock' : 'Additional verification · above modeled throughput';
         else {
           const exact = sets.some(([clock, div, count, range, limit]) => {
             if (hz > limit || hz > range[1] || hz < clock / (div[1] * count[1])) return false;
@@ -134,8 +135,11 @@
             return false
           });
           result = exact ? 'Within throughput · exact timer setting' : 'Within throughput · exact period unconfirmed';
+          if (conservative && hz > conservative && hz <= Number(row.dataset.preferredCeiling)) result += ' · verify register schedule';
         }
       }
+      const fraction = Number(row.dataset.fraction) * hz;
+      one('.rate-load', row).textContent = valid && row.dataset.fraction ? (100*fraction).toFixed(1) + '% / ' + (100*(1-fraction)).toFixed(1) + '%' : '—';
       const hide = valid && one('#rate-only').checked && !result.startsWith('Within throughput');
       row.hidden = hide;
       one(one('a.product', row).hash).hidden = hide;

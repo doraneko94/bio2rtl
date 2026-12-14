@@ -106,11 +106,13 @@ pub(super) fn summary(h: &mut String, r: &Value, name: &str) -> Result<()> {
         .filter(|c| c["coverage"] == "CONDITIONAL_WHOLE")
         .filter_map(|c| c["packages"].as_u64())
         .min();
-    let mcus = rows(&s["microcontrollers"])
-        .filter(|m| m["status"] == "CONDITIONAL")
-        .map(|m| label(&m["part"]))
-        .collect::<Vec<_>>()
-        .join(", ");
+    let mcus = rows(
+        &r.get("mcu_reassessment").unwrap_or(r)["semiconductor_selection"]["microcontrollers"],
+    )
+    .filter(|m| m["status"] == "CONDITIONAL")
+    .map(|m| label(&m["part"]))
+    .collect::<Vec<_>>()
+    .join(", ");
     write!(
         h,
         "<header id='summary'><div class='eyebrow'>BIO2SPEC &nbsp;/&nbsp; SEMICONDUCTOR SELECTION</div><h1>{}</h1><p class='lead'>{}</p>",

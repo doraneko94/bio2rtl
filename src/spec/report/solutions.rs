@@ -291,6 +291,7 @@ fn pin_map(h: &mut String, config: &Value) {
     h.push_str("</div>");
 }
 pub(super) fn mcus(h: &mut String, r: &Value) -> Result<()> {
+    let r = r.get("mcu_reassessment").unwrap_or(r);
     let s = &r["semiconductor_selection"];
     let allocation = &r["allocation"];
     let rate = source_rate(&s["requirements"]);
@@ -304,7 +305,7 @@ pub(super) fn mcus(h: &mut String, r: &Value) -> Result<()> {
             "Source sampling rate unknown. Enter a design assumption to screen candidates."
         }
     )?;
-    h.push_str("<p>The ceiling column describes the preferred implementation. The rate check considers all conditional implementations for that device. Rates are samples per second. Timer settings, phase, service latency and pin timing require separate checks.</p>");
+    h.push_str("<p>Cycle counts and ceiling describe the preferred implementation. CPU service is the fraction of the requested period spent servicing a sample; a busy-polling implementation reserves its core. These are model estimates. Hardware measurement: NOT_TESTED. The rate check considers all conditional implementations for that device. Rates are samples per second. Timer settings, phase, service latency and pin timing require separate checks.</p>");
     table(
         h,
         &[
@@ -313,7 +314,9 @@ pub(super) fn mcus(h: &mut String, r: &Value) -> Result<()> {
             "RAM / internal flash",
             "GPIO needed / available",
             "Preferred resources",
-            "Preferred ceiling",
+            "Cycles / sample",
+            "Estimated samples/s",
+            "CPU service / spare time",
             "Assessment at requested rate",
         ],
     );
@@ -327,8 +330,10 @@ pub(super) fn mcus(h: &mut String, r: &Value) -> Result<()> {
         let spec = &m["specifications"];
         // Match timer domains to a qualified attempt of this product and configuration.
         let mut grids = Vec::new();
+        let mut clocks = Vec::new();
         let mut ceilings = BTreeSet::new();
         for attempt in rows(&m["attempts"]).filter(|a| a["conditional"] == true) {
+            clocks.push(attempt["clock_hz"].as_u64());
             if let Some(v) = attempt["sample_ceiling_hz"].as_u64() {
                 ceilings.insert(v);
             }
@@ -355,9 +360,27 @@ pub(super) fn mcus(h: &mut String, r: &Value) -> Result<()> {
         }
         write!(
             h,
-            "<tr class='mcu-row' data-status='{}' data-grids='{}' data-ceiling='{}'><td><a href='#mcu-{i}' class='product'><code>{}</code></a><small>{}</small></td>",
+            "<tr class='mcu-row' data-status='{}' data-service-clock='{}' data-grids='{}' data-fraction='{}' data-preferred-ceiling='{}' data-conservative='{}' data-ceiling='{}'><td><a href='#mcu-{i}' class='product'><code>{}</code></a><small>{}</small></td>",
             esc(&label(&m["status"])),
+            if clocks.iter().all(Option::is_some) {
+                clocks
+                    .into_iter()
+                    .flatten()
+                    .max()
+                    .map_or(String::new(), |v| v.to_string())
+            } else {
+                String::new()
+            },
             esc(&json!(grids).to_string()),
+            a["cpu_service_fraction_per_hz"]
+                .as_f64()
+                .map_or(String::new(), |v| v.to_string()),
+            a["sample_ceiling_hz"]
+                .as_u64()
+                .map_or(String::new(), |v| v.to_string()),
+            a["service_screen"]["conservative_sample_hz"]
+                .as_u64()
+                .map_or(String::new(), |v| v.to_string()),
             ceilings.last().map_or(String::new(), u64::to_string),
             esc(&part),
             esc(&label(&spec["architecture"]))
@@ -377,12 +400,17 @@ pub(super) fn mcus(h: &mut String, r: &Value) -> Result<()> {
                     label(&m["gpio_capacity"])
                 ),
                 peripherals(a, c),
-                unit(&a["sample_ceiling_hz"], "samples/s"),
+                label(&a["cycles"]),
+                format!(
+                    "{} · {}",
+                    unit(&a["sample_ceiling_hz"], "samples/s"),
+                    a["performance_basis"].as_str().unwrap_or("Timing open")
+                ),
             ],
         );
         write!(
             h,
-            "<td>{}<small class='rate-result' aria-live='polite'></small></td></tr>",
+            "<td class='rate-load'>—</td><td>{}<small class='rate-result' aria-live='polite'></small></td></tr>",
             badge(&m["status"])
         )?;
     }
@@ -429,14 +457,102 @@ pub(super) fn mcus(h: &mut String, r: &Value) -> Result<()> {
                     label(&a["cpu_service_fraction_per_hz"]),
                 ),
                 ("Performance basis", display(&a["performance_basis"])),
+                (
+                    "CPU budget at source rate",
+                    match a["service_screen"]["status"].as_str() {
+                        Some("MEETS_ESTIMATE") => "Within the estimated service budget",
+                        Some("VERIFY_OPTIMIZED_SCHEDULE") => {
+                            "Fits the register schedule. Verify the compiled implementation"
+                        }
+                        Some("EXCEEDS_ESTIMATED_BUDGET") => {
+                            "The evaluated schedule exceeds the available CPU cycles"
+                        }
+                        Some("INSUFFICIENT_FOR_THIS_CPU_SERVICE") => {
+                            "Less than one CPU clock per sample at this clock setting"
+                        }
+                        _ => "Unknown",
+                    }
+                    .into(),
+                ),
+                ("Selection reason", display(&a["reason"])),
                 ("Conditions", display(&a["conditions"])),
                 ("Remaining work", display(&a["unassigned"])),
             ] {
                 row(h, &[k.into(), v]);
             }
             end_table(h);
+            let model = if c["partition_estimate"]["cycles"].is_object() {
+                &c["partition_estimate"]
+            } else {
+                &c["internal_cpu_model"]
+            };
+            if model["cycles"].is_object() {
+                table(
+                    h,
+                    &[
+                        "Offline full service (cycles)",
+                        "Register schedule",
+                        "SRAM-slot schedule",
+                    ],
+                );
+                for (key, name) in [
+                    ("operators_and_masks", "Operations and masks"),
+                    (
+                        "operand_state_and_temporary_access",
+                        "State and temporaries",
+                    ),
+                    ("pin_mapping", "Pin mapping"),
+                    ("gpio_and_publication", "GPIO and publication"),
+                    ("timer_poll_clear_and_rearm", "Timer and rearm"),
+                    ("accelerator_service", "Accelerator service"),
+                ] {
+                    row(
+                        h,
+                        &[
+                            name.into(),
+                            label(&model["cycles"][key]),
+                            label(&model["conservative"]["cycles"][key]),
+                        ],
+                    );
+                }
+                end_table(h);
+                write!(
+                    h,
+                    "<p>{} {} {}</p>",
+                    esc(&label(&model["instruction_fetch_scenario"])),
+                    esc(&label(&model["conditions"])),
+                    datasheet(&model["instruction_timing_source"])
+                )?;
+                for scenario in rows(&model["clock_comparison"]) {
+                    write!(
+                        h,
+                        "<p>{} · {} · {}. {}</p>",
+                        match scenario["basis"].as_str() {
+                            Some("common_hz") => "Equal-clock comparison",
+                            Some("standard_hz") => "Standard service clock",
+                            Some("rated_hz") => "Rated clock at specified supply",
+                            Some("elevated_hz") => "Rated clock at elevated supply",
+                            _ => "Clock scenario",
+                        },
+                        clock_rate(&scenario["clock_hz"]),
+                        unit(&scenario["estimated_samples_per_second"], "samples/s"),
+                        esc(&label(&scenario["conditions"]))
+                    )?;
+                }
+            }
             pin_map(h, c);
             h.push_str("</details>");
+        }
+        for compiled in rows(&m["compiled_services"]) {
+            let estimate = &compiled["analysis"]["conditional"];
+            write!(
+                h,
+                "<p>Linked SRAM worker and SysTick dispatch · {} · {} · {}. {}</p>",
+                clock_rate(&compiled["clock_hz"]),
+                unit(&estimate["minimum_period_clocks"], "cycles/sample"),
+                unit(&estimate["maximum_estimated_sampling_hz"], "samples/s"),
+                esc(&label(&estimate["conditions"]))
+            )?;
         }
         h.push_str(&datasheet(&m["source"]));
         h.push_str("</div></details>");
