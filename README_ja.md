@@ -35,7 +35,7 @@ git clone --single-branch --branch submission/hackathon-2026 https://github.com/
 
 ## 1. DabaoでBIOの動作を確かめる
 
-両デモで同じコンソールを使います。DabaoのメインCPUが試験信号を出力します。`close` で端子を解放すれば、ファームウェアを書き換えずにデモを切り替えられます。
+両デモで同じコンソールを使います。DabaoのメインCPUが試験信号を出力します。`test close` で端子を解放すれば、ファームウェアを書き換えずにデモを切り替えられます。
 
 <a id="xous-console"></a>
 
@@ -81,7 +81,9 @@ pipx install "git+https://github.com/doraneko94/bio-loader.git@65b53254c126c10c6
 
 <a id="bio-upload"></a>
 
-以下の `COM7` は、デバイスマネージャーの「ポート（COMとLPT）」に表示されるDabaoのポート名に置き換えます。**配線を外した状態で、[カウンタ](#demo-1-counter-with-capture-register)か[PDM](#demo-2-serial-input-pulse-density-modulator)のどちらか一方を転送します。**
+以下の `COM7` は、デバイスマネージャーの「ポート（COMとLPT）」に表示されるDabaoのポート名に置き換えます。**初回とデモの切り替え時は、配線を外した状態で[カウンタ](#demo-1-counter-with-capture-register)か[PDM](#demo-2-serial-input-pulse-density-modulator)のどちらか一方を転送します。**
+
+同じ配線で再試験するときは、転送コマンドの末尾に `--console` を付けます。`Reload complete`、`Console ready` の順に表示されたら、そのまま[カウンタ](#counter-commands)または[PDM](#pdm-commands)の試験コマンドを入力できます。
 
 [Dabaoの端子図](https://baochip.github.io/dabao/pinout/)で端子名を確認できます。配線時は、各出力と低電流LEDのアノードの間に2.2 kΩの抵抗を1本ずつ入れ、カソードをGNDにつなぎます。
 
@@ -129,16 +131,15 @@ bio reload
 
 | コマンド | 計数値 | LED表示（16進数） | 点灯するLED |
 |---|---:|---|---|
-| `test counter init` | — | — | — |
 | `test counter reset` | 0 | `00` | なし |
 | `test counter count 6` | 6 | `00` | なし |
 | `test counter capture` | 6 | `06` | D1、D2 |
 | `test counter count 3` | 9 | `06` | D1、D2 |
 | `test counter capture` | 9 | `09` | D0、D3 |
 | `test counter reset` | 0 | `00` | なし |
-| `test counter close` | — | — | — |
+| `test close` | — | — | — |
 
-**3回追加してもLEDは `06` のままです。次の `capture` で `09` に変わります。** `Released` が出たらCtrl+CでPowerShellに戻ります。
+`test counter count` は1パルスを送ります。**3回追加してもLEDは `06` のままです。次の `capture` で `09` に変わります。** `Released` が出たらCtrl+CでPowerShellに戻ります。
 
 [次はFPGAで比較する](#demo-fpga) · [PDMに切り替える](#recovery) · [配線の詳細](examples/counter_capture_8bit/README.md#pins)
 
@@ -181,13 +182,10 @@ bio reload
 <a id="pdm-commands"></a>
 
 ```text
-test serialpdm init
 test serialpdm level 0
-test serialpdm reset
-test serialpdm start
 ```
 
-数秒おきに設定値を変え、LEDの明るさを比べます。
+最初の `level` が8ビットの設定値を送信して確定し、自動でTICKを開始します。数秒おきに設定値を変え、LEDの明るさを比べます。
 
 | コマンド | 256回のTICKのうち出力がHighになる回数 |
 |---|---:|
@@ -199,26 +197,25 @@ test serialpdm start
 
 測定器を使う場合は **PC11（TICK）** と **PC0（PDM_OUT）** を同時に観測します。`level 128` ではTICKの立ち上がりごとにHighとLowが交互に現れます。
 
-`level 0` にして数秒待ち、次の順に終了します。
+`level 0` で消灯したら、TICKを止めて端子を解放します。
 
 ```text
-test serialpdm stop
-test serialpdm close
+test close
 ```
 
-`Host pads released` が出たらCtrl+CでPowerShellに戻ります。
+`Released` が出たらCtrl+CでPowerShellに戻ります。
 
 [次はFPGAで比較する](#demo-fpga) · [配線の詳細](examples/serial_pdm_8bit/README.md#pins)
 
-`stop` は最後のPDM出力を保持します。確実に消灯するには `reset` を実行するか、LEVEL=0で少なくとも1回TICKを与えます。
+`test serialpdm reset` は累積誤差と出力をクリアします。TICKが動作中なら、現在の設定値で再開します。
 
 <a id="recovery"></a>
 
 BIO自体を試験する場合は、`BIO load successful` を確認してからLEDを観測します。ロードに失敗した場合は[エラー時の対処](examples/dabao-console/README.md#restore)を参照してください。
 
-`init` はホストCPUのGPIOを確保して初期レベルを設定します。デモの実行中にBIOを再設定する場合や、コンソールを閉じる場合は、先に `close` で端子を解放してください。Ctrl+Cだけでは端子は解放されません。
+最初の試験信号コマンドでホストCPUのGPIOを確保し、初期レベルを設定します。デモの実行中にBIOを再設定する場合や、コンソールを閉じる場合は、先に `test close` で端子を解放してください。Ctrl+Cだけでは端子は解放されません。
 
-**デモを切り替える場合**　`close` が成功したらUSBを抜き、ジャンパ線とLEDをすべて外します。USBをつなぎ直して[次のBIOプログラムを転送](#bio-upload)します。UF2の再書き込みは不要です。[エラー時の対処と復元](examples/dabao-console/README.md#restore)
+**デモを切り替える場合**　`test close` が成功したらUSBを抜き、ジャンパ線とLEDをすべて外します。USBをつなぎ直して[次のBIOプログラムを転送](#bio-upload)します。UF2の再書き込みは不要です。[エラー時の対処と復元](examples/dabao-console/README.md#restore)
 
 <a id="demo-fpga"></a>
 
@@ -228,7 +225,7 @@ BIO自体を試験する場合は、`BIO load successful` を確認してからL
 
 ### 試験信号を分岐する
 
-1. `close` の後に両基板の電源を切ります。Dabao上のジャンパ線とLEDは残します。
+1. `test close` の後に両基板の電源を切ります。Dabao上のジャンパ線とLEDは残します。
 2. DabaoのGNDをULX3SのJ1-4（GND）につなぎます。v3.0.8／v3.1.8ではJ1の角形パッドが1番です。
 3. 下表の信号を分岐し、**FPGAへの書き込みが終わるまで分岐先の信号線は切り離しておきます。** 両基板はそれぞれUSBから給電します。電源端子同士や出力同士をつないだり、未給電の基板に信号を送ったりしないでください。
 
@@ -263,7 +260,7 @@ openFPGALoader -b ulx3s -m examples/serial_pdm_8bit/fpga/top.bit
 
 ### FPGAと専用ICで共通の比較手順
 
-FPGAまたは専用ICだけを試す場合は、コンソールを開き、そのまま[カウンタ](#counter-commands)または[PDM](#pdm-commands)の `init` から操作できます。BIOが未ロードでもホストCPUが試験信号を出します。BIOの出力も比較する場合は、次の手順でBIOを再ロードします。
+FPGAまたは専用ICだけを試す場合は、コンソールを開き、そのまま[カウンタ](#counter-commands)または[PDM](#pdm-commands)のコマンドを実行できます。BIOが未ロードでもホストCPUが試験信号を出します。BIOの出力も比較する場合は、次の手順でBIOを再ロードします。
 
 PowerShellで `COM7` をDabaoのポートに置き換えて接続します。
 
@@ -277,7 +274,7 @@ bio-loader --port COM7 --console
 bio reload
 ```
 
-**`BIO load successful`** が表示されたら、下表のリンクから使用中のデモを選び、`init` から `close` までの操作を繰り返します。Dabaoと比較先の出力は別々に観測します。
+**`BIO load successful`** が表示されたら、下表のリンクから使用中のデモを選び、試験信号を送り、終わったら `test close` で端子を解放します。Dabaoと比較先の出力は別々に観測します。
 
 | 操作 | FPGAの観測点 | 手順3の専用ICの観測点 | 期待する結果 |
 |---|---|---|---|
@@ -307,7 +304,7 @@ PDMのLEDは明るさの変化を確認する目安です。回数を測ると�
 
 ### 電源を切って配線する
 
-手順2の `close` を済ませ、両基板の電源を切ってULX3Sへの配線を外します。Dabao上のジャンパとLEDは残します。**実際に組むときは下表の全端子配線表を使います。** PDMではレポートのSN74HC595NとSN74HC175Nに対応する東芝製品を使います。
+手順2の `test close` を済ませ、両基板の電源を切ってULX3Sへの配線を外します。Dabao上のジャンパとLEDは残します。**実際に組むときは下表の全端子配線表を使います。** PDMではレポートのSN74HC595NとSN74HC175Nに対応する東芝製品を使います。
 
 | デモ | 配線表で使用する部品 | 信号の条件 |
 |---|---|---|
@@ -321,7 +318,7 @@ PDMのLEDは明るさの変化を確認する目安です。回数を測ると�
 
 ### 手順2と同じ試験信号を送る
 
-Dabaoと専用ICの両方に給電し、[手順2と同じ方法で出力を比較します](#compare)。このときも、`bio reload` を実行して `BIO load successful` が表示されてから `init` に進みます。`close` が成功したら電源を切り、配線を外します。
+Dabaoと専用ICの両方に給電し、[手順2と同じ方法で出力を比較します](#compare)。このときも、`bio reload` を実行して `BIO load successful` が表示されてから試験信号を送ります。`test close` が成功したら電源を切り、配線を外します。
 
 <a id="demo-asic"></a>
 

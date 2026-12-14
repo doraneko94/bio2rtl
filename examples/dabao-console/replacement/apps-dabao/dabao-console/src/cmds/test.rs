@@ -9,11 +9,6 @@ use String;
 
 use crate::{CommonEnv, ShellCmdApi};
 
-enum Demo {
-    Counter,
-    SerialPdm,
-}
-
 // CmdEnv creates a fresh Test for each dispatch. The process owns the host
 // grants until close succeeds, including across USB console reconnects.
 struct Stimulus {
@@ -23,23 +18,20 @@ struct Stimulus {
 
 static STIMULUS: Mutex<Stimulus> = Mutex::new(Stimulus { counter: None, pdm: None });
 
-fn stimulus(demo: Demo, args: &[&str]) -> String {
-    if args.is_empty() {
-        return match demo {
-            Demo::Counter => counter::USAGE,
-            Demo::SerialPdm => serialpdm::USAGE,
-        }
-        .into();
-    }
+fn stimulus(demo: &str, args: &[&str]) -> String {
     let mut host = STIMULUS.lock().unwrap();
-    match demo {
-        Demo::Counter if host.pdm.is_some() => return "Run test serialpdm close first".into(),
-        Demo::SerialPdm if host.counter.is_some() => return "Run test counter close first".into(),
-        _ => (),
-    }
-    match demo {
-        Demo::Counter => counter::run(&mut host.counter, args),
-        Demo::SerialPdm => serialpdm::run(&mut host.pdm, args),
+    match (demo, args) {
+        ("close", []) => serialpdm::close(&mut host.pdm)
+            .and_then(|()| counter::close(&mut host.counter))
+            .map(|()| "Released".into())
+            .unwrap_or_else(|e| e),
+        ("counter", []) => counter::USAGE.into(),
+        ("serialpdm", []) => serialpdm::USAGE.into(),
+        ("counter", _) if host.pdm.is_some() => "Run test close to release the PDM pins first".into(),
+        ("serialpdm", _) if host.counter.is_some() => "Run test close to release the counter pins first".into(),
+        ("counter", _) => counter::run(&mut host.counter, args),
+        ("serialpdm", _) => serialpdm::run(&mut host.pdm, args),
+        _ => "test close".into(),
     }
 }
 
@@ -62,8 +54,9 @@ impl<'a> ShellCmdApi<'a> for Test {
 
         if let Some(sub_cmd) = tokens.next() {
             match sub_cmd {
-                "counter" => return Ok(Some(stimulus(Demo::Counter, &tokens.collect::<Vec<_>>()))),
-                "serialpdm" => return Ok(Some(stimulus(Demo::SerialPdm, &tokens.collect::<Vec<_>>()))),
+                "counter" | "serialpdm" | "close" => {
+                    return Ok(Some(stimulus(sub_cmd, &tokens.collect::<Vec<_>>())));
+                }
                 "timer" => {
                     let start = _env.ticktimer.elapsed_ms();
                     log::info!("Timer test - runs forever");
@@ -161,11 +154,11 @@ impl<'a> ShellCmdApi<'a> for Test {
                     log::info!("{:?}", std::env::vars());
                 }
                 _ => {
-                    write!(ret, "{}\n{}\n{}", helpstring, counter::USAGE, serialpdm::USAGE).unwrap();
+                    write!(ret, "{}\n{}\n{}\ntest close", helpstring, counter::USAGE, serialpdm::USAGE).unwrap();
                 }
             }
         } else {
-            write!(ret, "{}\n{}\n{}", helpstring, counter::USAGE, serialpdm::USAGE).unwrap();
+            write!(ret, "{}\n{}\n{}\ntest close", helpstring, counter::USAGE, serialpdm::USAGE).unwrap();
         }
         Ok(Some(ret))
     }

@@ -16,13 +16,10 @@ const PINS: [Pin; 5] = [DATA, SHIFT, LATCH, RESET_N, TICK];
 enum Command {
     Level(u8),
     Reset,
-    Start,
-    Stop,
-    Close,
 }
-type Request = (Command, mpsc::Sender<String>);
 struct Worker {
-    tx: mpsc::Sender<Request>,
+    tx: mpsc::Sender<Command>,
+    done: mpsc::Receiver<()>,
     thread: std::thread::JoinHandle<()>,
 }
 pub(super) struct Host {
@@ -64,7 +61,7 @@ fn calibrate() -> u32 {
     fastest
 }
 
-fn worker(rx: mpsc::Receiver<Request>, ready: mpsc::Sender<()>) {
+fn worker(rx: mpsc::Receiver<Command>, done: mpsc::Sender<()>) {
     let io = IoxHal::new();
     for pin in PINS {
         drive(&io, pin, false);
@@ -81,159 +78,108 @@ fn worker(rx: mpsc::Receiver<Request>, ready: mpsc::Sender<()>) {
     }
     let iterations = calibrate();
     let mut ticking = false;
-    let mut trained = false;
-    let mut cleared = false;
-    if ready.send(()).is_ok() {
-        loop {
-            let req = if ticking {
-                match rx.try_recv() {
-                    Ok(req) => req,
-                    Err(mpsc::TryRecvError::Disconnected) => break,
-                    Err(mpsc::TryRecvError::Empty) => {
-                        drive(&io, TICK, true);
-                        half_tick(iterations);
-                        drive(&io, TICK, false);
-                        half_tick(iterations);
-                        std::thread::yield_now();
-                        continue;
-                    }
+    loop {
+        let cmd = if ticking {
+            match rx.try_recv() {
+                Ok(cmd) => cmd,
+                Err(mpsc::TryRecvError::Disconnected) => break,
+                Err(mpsc::TryRecvError::Empty) => {
+                    drive(&io, TICK, true);
+                    half_tick(iterations);
+                    drive(&io, TICK, false);
+                    half_tick(iterations);
+                    std::thread::yield_now();
+                    continue;
                 }
-            } else {
-                match rx.recv() {
-                    Ok(req) => req,
-                    Err(_) => break,
-                }
-            };
-            let (cmd, done) = req;
-            let msg = match cmd {
-                Command::Level(n) => {
-                    for bit in (0..8).rev() {
-                        drive(&io, DATA, n & (1 << bit) != 0);
-                        dwell();
-                        pulse(&io, SHIFT);
-                    }
-                    pulse(&io, LATCH);
-                    trained = true;
-                    format!("Latched {}", n)
-                }
-                Command::Reset => {
-                    drive(&io, RESET_N, false);
+            }
+        } else {
+            match rx.recv() {
+                Ok(cmd) => cmd,
+                Err(_) => break,
+            }
+        };
+        match cmd {
+            Command::Level(n) => {
+                for bit in (0..8).rev() {
+                    drive(&io, DATA, n & (1 << bit) != 0);
                     dwell();
+                    pulse(&io, SHIFT);
+                }
+                pulse(&io, LATCH);
+                if !ticking {
                     drive(&io, RESET_N, true);
                     dwell();
-                    cleared = true;
-                    "Residue and output cleared".into()
-                }
-                Command::Start if trained && cleared => {
                     ticking = true;
-                    "TICK enabled (1 kHz target)".into()
                 }
-                Command::Start => "Set level and reset first".into(),
-                Command::Stop => {
-                    ticking = false;
-                    "TICK low".into()
-                }
-                Command::Close => {
-                    let _ = done.send("Stopped".into());
-                    break;
-                }
-            };
-            let _ = done.send(msg);
+            }
+            Command::Reset => {
+                drive(&io, RESET_N, false);
+                dwell();
+                drive(&io, RESET_N, true);
+                dwell();
+            }
+        }
+        if done.send(()).is_err() {
+            break;
         }
     }
 }
 
 pub(super) fn close(slot: &mut Option<Host>) -> Result<(), String> {
-    let Some(host) = slot.as_mut() else {
-        return Ok(());
-    };
-    let mut stopped_unexpectedly = false;
+    let Some(host) = slot.as_mut() else { return Ok(()) };
+    let mut crashed = false;
     if let Some(worker) = host.worker.take() {
-        let (done, reply) = mpsc::channel();
-        let acknowledged = worker.tx.send((Command::Close, done)).is_ok() && reply.recv().is_ok();
-        stopped_unexpectedly = worker.thread.join().is_err() || !acknowledged;
+        drop(worker.tx); // Finish the current TICK before returning the pins to input.
+        crashed = worker.thread.join().is_err();
     }
     let io = IoxHal::new();
     for (port, pin) in PINS {
-        io.setup_pin(
-            port,
-            pin,
-            Some(IoxDir::Input),
-            Some(IoxFunction::Gpio),
-            None,
-            None,
-            None,
-            None,
-        );
+        io.setup_pin(port, pin, Some(IoxDir::Input), Some(IoxFunction::Gpio), None, None, None, None);
     }
-    Bio::new()
-        .release_resources(host.grant.grant_id)
-        .map_err(|e| format!("Host pad release failed: {:?}; retry close", e))?;
+    Bio::new().release_resources(host.grant.grant_id)
+        .map_err(|e| format!("Host pad release failed: {:?}; retry test close", e))?;
     *slot = None;
-    if stopped_unexpectedly {
-        Err("Stimulus worker stopped unexpectedly; host pads released".into())
-    } else {
-        Ok(())
+    if crashed {
+        return Err("Stimulus worker stopped unexpectedly; host pads released".into());
     }
+    Ok(())
 }
 
-pub(super) const USAGE: &str = "test serialpdm init | level <0..255> | reset | start | stop | close";
+pub(super) const USAGE: &str = "test serialpdm level <0..255> | reset";
 
 pub(super) fn run(slot: &mut Option<Host>, args: &[&str]) -> String {
-    if args == ["close"] {
-        return close(slot)
-            .map(|()| "Host pads released".into())
-            .unwrap_or_else(|e| e);
-    }
-    if args == ["init"] {
-        if let Some(host) = slot.as_ref() {
-            return if host.worker.as_ref().is_some_and(|w| !w.thread.is_finished()) {
-                "Host pads already initialized".into()
-            } else {
-                "Retry test serialpdm close first".into()
-            };
-        }
-        let claim = ResourceSpec::new("serial modulator host stimulus")
-            .pins_from_mask((1 << 5) | (1 << 28) | (1 << 4) | (1 << 26) | (1 << 27));
-        let grant = match Bio::new().claim_resources(&claim) {
-            Ok(g) => g,
-            Err(e) => return format!("Host pads unavailable: {:?}", e),
-        };
-        let host = slot.insert(Host { grant, worker: None });
-        let (tx, rx) = mpsc::channel();
-        let (ready, reply) = mpsc::channel();
-        let error = match std::thread::Builder::new().spawn(move || worker(rx, ready)) {
-            Ok(thread) => {
-                host.worker = Some(Worker { tx, thread });
-                if reply.recv().is_ok() {
-                    return "Host pads ready, TICK low, reset asserted".into();
-                }
-                "Stimulus worker stopped"
-            }
-            Err(_) => "Worker unavailable",
-        };
-        return close(slot).err().unwrap_or_else(|| error.into());
-    }
     let cmd = match args {
         ["level", n] => match n.parse::<u8>() {
             Ok(v) => Command::Level(v),
             Err(_) => return "Expected 0..255".into(),
         },
         ["reset"] => Command::Reset,
-        ["start"] => Command::Start,
-        ["stop"] => Command::Stop,
         _ => return USAGE.into(),
     };
-    let Some(worker) = slot.as_ref().and_then(|h| h.worker.as_ref()) else {
-        return "Run test serialpdm init first (retry close if release failed)".into();
-    };
-    let (done, reply) = mpsc::channel();
-    if worker.tx.send((cmd, done)).is_ok() {
-        if let Ok(msg) = reply.recv() {
-            return msg;
+    if slot.is_none() {
+        let pins = ResourceSpec::new("serial modulator host stimulus")
+            .pins_from_mask((1 << 5) | (1 << 28) | (1 << 4) | (1 << 26) | (1 << 27));
+        let grant = match Bio::new().claim_resources(&pins) {
+            Ok(grant) => grant,
+            Err(e) => return format!("Host pads unavailable: {:?}", e),
+        };
+        let host = slot.insert(Host { grant, worker: None });
+        let (tx, rx) = mpsc::channel();
+        let (ack, done) = mpsc::channel();
+        match std::thread::Builder::new().spawn(move || worker(rx, ack)) {
+            Ok(thread) => host.worker = Some(Worker { tx, done, thread }),
+            Err(e) => return close(slot).err().unwrap_or_else(|| format!("Worker unavailable: {:?}", e)),
         }
     }
-    close(slot)
-        .err()
-        .unwrap_or_else(|| "Stimulus worker stopped".into())
+    let Some(worker) = slot.as_ref().and_then(|h| h.worker.as_ref()) else {
+        return "Retry test close to release host pads".into();
+    };
+    let msg = match cmd {
+        Command::Level(n) => format!("Latched {}", n),
+        Command::Reset => "Residue and output cleared".into(),
+    };
+    if worker.tx.send(cmd).is_ok() && worker.done.recv().is_ok() {
+        return msg;
+    }
+    close(slot).err().unwrap_or_else(|| "Stimulus worker stopped".into())
 }

@@ -25,24 +25,53 @@ fn run(env: &mut CommonEnv, args: &str) -> String {
     demo::Test {}.process(args.into(), env).unwrap().unwrap()
 }
 
+fn wait_for_tick(after: usize) {
+    let deadline = Instant::now() + Duration::from_secs(3);
+    while !LOG.lock().unwrap()[after..].contains(&(IoxPort::PC, 11, true)) {
+        assert!(Instant::now() < deadline, "TICK did not start");
+        std::thread::yield_now();
+    }
+}
+
 #[test]
 fn drives_test_signals_without_a_loaded_bio() {
-    use IoxPort::PB;
+    use IoxPort::{PB, PC};
     let _serial = SERIAL.lock().unwrap();
     let mut env = console();
-    assert!(run(&mut env, "counter init").contains("COUNT high"));
     LOG.lock().unwrap().clear();
-    assert!(run(&mut env, "counter count 1").contains("complete"));
-    assert_eq!(*LOG.lock().unwrap(), [(PB, 5, false), (PB, 5, true)]);
-    assert_eq!(run(&mut env, "counter close"), "Released");
-    assert!(run(&mut env, "serialpdm init").contains("ready"));
+    assert!(run(&mut env, "counter count").contains("complete"));
+    assert_eq!(
+        *LOG.lock().unwrap(),
+        [
+            (PB, 5, true),
+            (PC, 12, false),
+            (PB, 11, false),
+            (PB, 5, false),
+            (PB, 5, true)
+        ]
+    );
+    assert_eq!(run(&mut env, "close"), "Released");
     LOG.lock().unwrap().clear();
     assert_eq!(run(&mut env, "serialpdm level 165"), "Latched 165");
-    assert!(LOG
-        .lock()
-        .unwrap()
-        .ends_with(&[(PB, 4, true), (PB, 4, false)]));
-    assert!(run(&mut env, "serialpdm close").contains("released"));
+    wait_for_tick(0);
+    assert_eq!(run(&mut env, "close"), "Released");
+    let edges = LOG.lock().unwrap();
+    assert_eq!(
+        &edges[..5],
+        &[
+            (PB, 5, false),
+            (PC, 12, false),
+            (PB, 4, false),
+            (PC, 10, false),
+            (PC, 11, false)
+        ]
+    );
+    // First use latches all eight bits and releases reset before the first TICK.
+    assert_eq!(
+        &edges[29..32],
+        &[(PB, 4, true), (PB, 4, false), (PC, 10, true)]
+    );
+    assert!(!edges[..32].contains(&(PC, 11, true)));
 }
 
 #[test]
@@ -52,40 +81,60 @@ fn counter_edges_hold_capture_and_release() {
     let mut env = console();
     for args in ["", "unknown"] {
         let help = run(&mut env, args);
-        for text in ["freemem", "env", "test serialpdm init", "test counter init"] {
+        for text in [
+            "freemem",
+            "env",
+            "test serialpdm level",
+            "test counter count",
+            "test close",
+        ] {
             assert!(help.contains(text));
         }
     }
     run(&mut env, "echo");
     assert!(env.echo.load(Ordering::SeqCst));
-    assert!(run(&mut env, " counter   init ").contains("COUNT high"));
-    assert!(OWN.load(Ordering::SeqCst));
-    assert_eq!(
-        CLAIMS.lock().unwrap().last(),
-        Some(&((1 << 5) | (1 << 28) | (1 << 11)))
-    );
-    LOG.lock().unwrap().clear();
+    let claims = CLAIMS.lock().unwrap().len();
+    let writes = LOG.lock().unwrap().len();
     for args in [
-        "counter count",
         "counter count -1",
+        "counter count 2 extra",
         "counter reset extra",
-        "serialpdm init",
+        "counter init",
+        "serialpdm level",
+        "serialpdm level -1",
+        "serialpdm level 256",
+        "serialpdm level 4 extra",
+        "serialpdm start",
+        "serialpdm stop",
+        "close extra",
     ] {
         run(&mut env, args);
     }
-    assert!(LOG.lock().unwrap().is_empty());
+    assert_eq!(CLAIMS.lock().unwrap().len(), claims);
+    assert_eq!(LOG.lock().unwrap().len(), writes);
+    LOG.lock().unwrap().clear();
     let mut count = 0;
     let mut display = 0;
-    for (cmd, pin, active, pulses, expected) in [
+    for (index, (cmd, pin, active, pulses, expected)) in [
         ("counter reset", (PB, 11), true, 1, 0),
         (" counter   count 6 ", (PB, 5), false, 6, 0),
         ("counter capture", (PC, 12), true, 1, 6),
         ("counter count 3", (PB, 5), false, 3, 6),
         ("counter capture", (PC, 12), true, 1, 9),
         ("counter reset", (PB, 11), true, 1, 0),
-    ] {
+    ]
+    .into_iter()
+    .enumerate()
+    {
         assert!(run(&mut env, cmd).contains("complete"));
-        let edges = std::mem::take(&mut *LOG.lock().unwrap());
+        let mut edges = std::mem::take(&mut *LOG.lock().unwrap());
+        if index == 0 {
+            assert_eq!(
+                &edges[..3],
+                &[(PB, 5, true), (PC, 12, false), (PB, 11, false)]
+            );
+            edges.drain(..3);
+        }
         assert_eq!(
             edges,
             [(pin.0, pin.1, active), (pin.0, pin.1, !active)].repeat(pulses)
@@ -103,7 +152,11 @@ fn counter_edges_hold_capture_and_release() {
         }
         assert_eq!(display, expected);
     }
-    assert_eq!(run(&mut env, "counter close"), "Released");
+    assert_eq!(
+        &CLAIMS.lock().unwrap()[claims..],
+        &[(1 << 5) | (1 << 28) | (1 << 11)]
+    );
+    assert_eq!(run(&mut env, "close"), "Released");
     assert!(!OWN.load(Ordering::SeqCst));
 }
 
@@ -112,32 +165,28 @@ fn pdm_worker_commits_msb_first_at_idle_tick_and_stops() {
     use IoxPort::{PB, PC};
     let _serial = SERIAL.lock().unwrap();
     let mut env = console();
-    assert!(run(&mut env, "serialpdm init").contains("ready"));
+    assert!(run(&mut env, "serialpdm reset").contains("cleared"));
     assert_eq!(
         CLAIMS.lock().unwrap().last(),
         Some(&((1 << 5) | (1 << 28) | (1 << 4) | (1 << 26) | (1 << 27)))
     );
-    assert!(run(&mut env, "serialpdm start").contains("first"));
     LOG.lock().unwrap().clear();
     for bad in ["level", "level -1", "level 256", "level 4 extra", "start x"] {
         run(&mut env, &format!("serialpdm {bad}"));
     }
     assert!(LOG.lock().unwrap().is_empty());
     assert_eq!(run(&mut env, "serialpdm level 0"), "Latched 0");
+    wait_for_tick(0);
     assert!(run(&mut env, "serialpdm reset").contains("cleared"));
-    assert!(run(&mut env, "serialpdm start").contains("enabled"));
-    let deadline = Instant::now() + Duration::from_secs(3);
-    while !LOG.lock().unwrap().contains(&(PC, 11, true)) {
-        assert!(Instant::now() < deadline);
-        std::thread::yield_now();
-    }
+    let after_reset = LOG.lock().unwrap().len();
+    wait_for_tick(after_reset);
     for n in [64, 128, 192, 255, 0] {
         assert_eq!(
             run(&mut env, &format!("serialpdm level {n}")),
             format!("Latched {n}")
         );
     }
-    assert_eq!(run(&mut env, "serialpdm stop"), "TICK low");
+    assert_eq!(run(&mut env, "close"), "Released");
     let edges = LOG.lock().unwrap().clone();
     std::thread::sleep(Duration::from_millis(4));
     assert_eq!(edges, *LOG.lock().unwrap());
@@ -172,11 +221,11 @@ fn pdm_worker_commits_msb_first_at_idle_tick_and_stops() {
         }
         expected.extend([(PB, 4, true), (PB, 4, false)]);
         if i == 0 {
-            expected.extend([(PC, 10, false), (PC, 10, true)]);
+            expected.extend([(PC, 10, true), (PC, 10, false), (PC, 10, true)]);
         }
     }
     assert_eq!(control, expected);
-    assert!(run(&mut env, "serialpdm close").contains("released"));
+    assert_eq!(run(&mut env, "close"), "Released");
     assert!(!OWN.load(Ordering::SeqCst));
 }
 
@@ -195,20 +244,20 @@ fn failed_claim_release_and_worker_exit_allow_retry_then_switch() {
     ] {
         LOG.lock().unwrap().clear();
         OWN.store(true, Ordering::SeqCst); // a different grant owns these pins
-        assert!(run(&mut state, &format!("{name} init")).contains("unavailable"));
+        assert!(run(&mut state, &format!("{name} reset")).contains("unavailable"));
         assert!(LOG.lock().unwrap().is_empty());
         OWN.store(false, Ordering::SeqCst);
-        run(&mut state, &format!("{name} init"));
-        for op in ["init", "close", "reset"] {
-            assert!(run(&mut state, &format!("{other} {op}")).contains(&format!("{name} close")));
-        }
+        run(&mut state, &format!("{name} reset"));
+        LOG.lock().unwrap().clear();
+        assert!(run(&mut state, &format!("{other} reset")).contains("test close"));
+        assert!(LOG.lock().unwrap().is_empty());
         RELEASE_FAIL.store(true, Ordering::SeqCst);
         DIRECTIONS.lock().unwrap().clear();
         let reason = if name == "serialpdm" {
             CRASH.store(true, Ordering::SeqCst);
             run(&mut state, "serialpdm reset")
         } else {
-            run(&mut state, "counter close")
+            run(&mut state, "close")
         };
         assert!(reason.contains("release failed"), "{reason}");
         assert_eq!(
@@ -216,14 +265,15 @@ fn failed_claim_release_and_worker_exit_allow_retry_then_switch() {
             pins.iter().map(|&(p, b)| (p, b, false)).collect::<Vec<_>>()
         );
         assert!(OWN.load(Ordering::SeqCst));
-        assert!(run(&mut state, &format!("{other} init")).contains(&format!("{name} close")));
+        assert!(run(&mut state, &format!("{other} reset")).contains("test close"));
+        let writes = LOG.lock().unwrap().len();
+        assert!(run(&mut state, &format!("{name} reset")).contains("test close"));
+        assert_eq!(LOG.lock().unwrap().len(), writes);
         RELEASE_FAIL.store(false, Ordering::SeqCst);
-        assert!(run(&mut state, &format!("{name} close"))
-            .to_lowercase()
-            .contains("released"));
+        assert!(run(&mut state, "close").to_lowercase().contains("released"));
         assert!(!OWN.load(Ordering::SeqCst));
     }
-    run(&mut state, "counter init");
+    run(&mut state, "counter capture");
     assert!(OWN.load(Ordering::SeqCst));
-    run(&mut state, "counter close");
+    run(&mut state, "close");
 }

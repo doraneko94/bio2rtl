@@ -2,20 +2,25 @@
 
 Build one firmware for both demos. Follow the [English instructions](../../README.md#xous-console) or [日本語手順](../../README_ja.md#xous-console) to copy the [apps-dabao folder](replacement/apps-dabao/) with File Explorer, build Xous and load the three UF2 files. The host CPU drives the BIO, FPGA and IC inputs through the jumpers shown in the [counter](../counter_capture_8bit/README.md#pins) and [PDM](../serial_pdm_8bit/README.md#pins) tables.
 
-| Command | Host pins reserved from `init` until `close` | Operation |
+| Command | Host output | Signal |
 |---|---|---|
-| `test counter` | PB5, PC12, PB11 | COUNT falling pulses, CAPTURE rising pulses and active-high RESET. Each pulse has a 10 ms active dwell and a 10 ms idle dwell. |
-| `test serialpdm` | PB5, PC12, PB4, PC10, PC11 | Shift the level MSB first, latch it, reset the accumulator and start or stop TICK. The worker targets a 500 µs half-period and services commands while TICK is low. Actual frequency and jitter need a scope measurement. |
+| `test counter count [N]` | PB5 | Send N falling-edge pulses, or one if N is omitted. |
+| `test counter capture` | PC12 | Pulse CAPTURE high to publish the current count. |
+| `test counter reset` | PB11 | Pulse RESET high to clear the count and capture register. |
+| `test serialpdm level N` | PB5, PC12, PB4, PC10, PC11 | Shift N (0–255) MSB first and latch it. The first level starts TICK automatically. |
+| `test serialpdm reset` | PC10 | Pulse RESET_n low. A running TICK resumes at the latched level. |
 
-Type `test` for both command lists. Each command uses the same process-owned reservation. When a demo owns its pins, close it before starting the other demo. The PDM worker joins on close and both drivers return their pins to input before releasing the grant. `stop` leaves TICK low and holds the last PDM output. Set level 0 and allow a tick, or reset, to turn off the LED.
+Type `test` for help. The first valid signal command claims the demo's pins. Counter pulses have 10 ms active and idle periods. PDM commands run between TICK pulses, with a target half-period of 500 µs. Actual frequency and jitter need a scope measurement.
+
+Use `test close` when finished or before switching demos. It finishes the current TICK, stops the worker, returns the pins to input and releases the reservation. To finish with the PDM LED off, send `test serialpdm level 0` and allow at least one tick before closing.
 
 <a id="restore"></a>
 
 ## Transfer and recovery
 
-1. To use Dabao as a signal source for an FPGA or discrete circuit, open `bio-loader --port COM7 --console` (substitute your port), then run `test counter init` or `test serialpdm init`. Both commands work with an empty BIO store. To compare the BIO output as well, upload its program with the documented pads and 50 kHz Quantum. Wait for **Reload complete**. After reconnecting power, run `bio reload` with the test pins released and wait for `BIO load successful`.
+1. To use Dabao as a signal source for an FPGA or discrete circuit, open `bio-loader --port COM7 --console` (substitute your port), then send a signal such as `test counter reset` or `test serialpdm level 128`. Both commands work with an empty BIO store. To compare the BIO output as well, upload its program with the documented pads and 50 kHz Quantum. Wait for **Reload complete**. After reconnecting power, run `bio reload` with the test pins released and wait for `BIO load successful`.
 2. A saved image can differ from the running core after a failed reload. The standard BIO command operates independently of the test commands. Close the active demo before changing the image, pins or clock, reloading the core, or clearing its settings. Closing the PC terminal alone leaves the console process running. If disconnected, reconnect to the same console and close the active demo.
-3. If host pad release fails, the console keeps its grant. Retry the same demo's `close` and wait for the release acknowledgement before rewiring or switching. With power off, remove the old jumpers and LEDs before loading the other program.
+3. If host pad release fails, the console keeps its grant. Retry `test close` and wait for the release acknowledgement before rewiring or switching. With power off, remove the old jumpers and LEDs before loading the other program.
 4. If transfer completion is uncertain or a storage write failed, send the whole image again. For a BIO routing error, resolve the conflict and retry `bio reload` with the test pins released. [Protocol and recovery tests](../../docs/practical/upstream-tools.md)
 5. To remove the demo commands, use a clean checkout at the pinned Xous SHA and build without the folder copy, or restore a matching, previously saved set of three UF2 files. Restore the BIO program and settings separately. [First-boot precautions](../../docs/SETUP_en.md#windows)
 
@@ -32,9 +37,9 @@ A fresh Windows clone matched the Xous PR head before the copy. The Windows Shel
 |---|---:|---:|---:|---:|
 | loader.uf2 | 242,176 | 473 | 121,088 | 121,088 |
 | xous.uf2 | 2,385,408 | 4,659 | 1,192,704 | 1,192,704 |
-| apps.uf2 | 730,624 | 1,427 | 365,312 | 303,872 |
+| apps.uf2 | 706,048 | 1,379 | 353,024 | 303,872 |
 
-**[Demo SHA-256](SHA256SUMS.demo) · [Generic SHA-256](SHA256SUMS)**. Every block passed the address, sequence, magic, family and size checks. The application partition has 893,696 bytes. The demo leaves 528,384 bytes free and the generic firmware leaves 589,824 bytes free. Select the matching variant when checking a build. Reversing the two variants failed for both sets of images.
+**[Demo SHA-256](SHA256SUMS.demo) · [Generic SHA-256](SHA256SUMS)**. Every block passed the address, sequence, magic, family and size checks. The application partition has 893,696 bytes. The demo leaves 540,672 bytes free and the generic firmware leaves 589,824 bytes free. Select the matching variant when checking a build. Reversing the two variants failed for both sets of images.
 
 ```powershell
 py tests/practical/check_console_uf2.py --variant demo ../xous-core/target/riscv32imac-unknown-xous-elf/release

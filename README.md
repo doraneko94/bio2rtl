@@ -35,7 +35,7 @@ git clone --single-branch --branch submission/hackathon-2026 https://github.com/
 
 ## 1. Test BIO on Dabao
 
-Build one console for both demos. Its two test commands run on the Dabao main CPU. You can switch programs after releasing the pins with `close`.
+Build one console for both demos. Its two test commands run on the Dabao main CPU. You can switch programs after releasing the pins with `test close`.
 
 <a id="xous-console"></a>
 
@@ -81,7 +81,9 @@ pipx install "git+https://github.com/doraneko94/bio-loader.git@65b53254c126c10c6
 
 <a id="bio-upload"></a>
 
-Find Dabao under **Ports (COM & LPT)** in Device Manager. Replace `COM7` below with its port. **Leave the wires disconnected and load either the [counter](#demo-1-counter-with-capture-register) or [PDM](#demo-2-serial-input-pulse-density-modulator).**
+Find Dabao under **Ports (COM & LPT)** in Device Manager. Replace `COM7` below with its port. **For initial setup or a change of demo, leave the wires disconnected and load either the [counter](#demo-1-counter-with-capture-register) or [PDM](#demo-2-serial-input-pulse-density-modulator).**
+
+For another run with the same wiring, add `--console` to the upload command. After `Reload complete` and `Console ready`, enter the [counter](#counter-commands) or [PDM](#pdm-commands) commands directly.
 
 Locate the pins on the [Dabao pinout](https://baochip.github.io/dabao/pinout/). When wiring the LEDs, connect each output to a low-current LED’s anode through its own 2.2 kΩ resistor. Connect the cathode to GND.
 
@@ -129,16 +131,15 @@ Wait for **`BIO load successful`**, then enter the following commands one at a t
 
 | Command | Count | LED value (hex) | Lit LEDs |
 |---|---:|---|---|
-| `test counter init` | — | — | — |
 | `test counter reset` | 0 | `00` | None |
 | `test counter count 6` | 6 | `00` | None |
 | `test counter capture` | 6 | `06` | D1, D2 |
 | `test counter count 3` | 9 | `06` | D1, D2 |
 | `test counter capture` | 9 | `09` | D0, D3 |
 | `test counter reset` | 0 | `00` | None |
-| `test counter close` | — | — | — |
+| `test close` | — | — | — |
 
-**The LEDs still read `06` after three more pulses. The next `capture` updates them to `09`.** When `Released` appears, press Ctrl+C to return to PowerShell.
+`test counter count` sends one pulse. **The LEDs still read `06` after three more pulses. The next `capture` updates them to `09`.** When `Released` appears, press Ctrl+C to return to PowerShell.
 
 [Compare with the FPGA](#demo-fpga) · [Switch to PDM](#recovery) · [Wiring details](examples/counter_capture_8bit/README.md#pins)
 
@@ -181,13 +182,10 @@ Wait for **`BIO load successful`**, then enter the following commands one at a t
 <a id="pdm-commands"></a>
 
 ```text
-test serialpdm init
 test serialpdm level 0
-test serialpdm reset
-test serialpdm start
 ```
 
-Wait a few seconds between commands to compare the LED brightness.
+The first `level` shifts in all eight bits, latches the value and starts TICK automatically. Wait a few seconds between commands to compare the LED brightness.
 
 | Command | High outputs per 256 ticks |
 |---|---:|
@@ -199,26 +197,25 @@ Wait a few seconds between commands to compare the LED brightness.
 
 To check the waveform, probe **PC11 (TICK)** and **PC0 (PDM_OUT)** together. At `level 128`, the output alternates between high and low on successive rising edges of TICK.
 
-Wait a few seconds after `level 0`, then stop the test.
+After the LED goes dark at level 0, stop TICK and release the host pins.
 
 ```text
-test serialpdm stop
-test serialpdm close
+test close
 ```
 
-When `Host pads released` appears, press Ctrl+C to return to PowerShell.
+When `Released` appears, press Ctrl+C to return to PowerShell.
 
 [Compare with the FPGA](#demo-fpga) · [Wiring details](examples/serial_pdm_8bit/README.md#pins)
 
-Stopping TICK holds the last PDM output. To turn off the LED, reset the PDM or let at least one tick complete at level 0.
+`test serialpdm reset` clears the accumulated error and output. If TICK is running, it resumes at the current level.
 
 <a id="recovery"></a>
 
 When testing the BIO itself, confirm `BIO load successful` before interpreting the LEDs. See the [recovery steps](examples/dabao-console/README.md#restore) if reload fails.
 
-`init` reserves the host GPIOs and sets their idle levels. Before you reload, change BIO settings, upload another program or disconnect, wait for the active demo’s `close` command to succeed. Ctrl+C alone leaves the pins reserved on Dabao.
+The first signal command reserves the host GPIOs and sets their idle levels. Before you reload, change BIO settings, upload another program or disconnect, wait for `test close` to succeed. Ctrl+C alone leaves the pins reserved on Dabao.
 
-**Only when switching demos**  After `close` succeeds, unplug USB and remove all jumpers and LEDs. Reconnect USB and [load the next BIO program](#bio-upload). Both demos use the same UF2 files. [Troubleshooting and recovery](examples/dabao-console/README.md#restore)
+**Only when switching demos**  After `test close` succeeds, unplug USB and remove all jumpers and LEDs. Reconnect USB and [load the next BIO program](#bio-upload). Both demos use the same UF2 files. [Troubleshooting and recovery](examples/dabao-console/README.md#restore)
 
 <a id="demo-fpga"></a>
 
@@ -228,7 +225,7 @@ Keep the BIO program from step 1 on Dabao. Load the circuit generated from that 
 
 ### Share the test signals
 
-1. After `close`, power off both boards. Keep the jumpers and LEDs on Dabao in place.
+1. After `test close`, power off both boards. Keep the jumpers and LEDs on Dabao in place.
 2. Connect Dabao GND to ULX3S J1-4 (GND). On v3.0.8 and v3.1.8, the square pad marks J1 pin 1.
 3. Branch the signals for your demo as shown below. **Keep the FPGA signal branches disconnected until programming is complete.** Power each board from its own USB port. Keep power rails and outputs separate. Never drive an unpowered board.
 
@@ -277,7 +274,7 @@ When you see `Console ready`, run this command in the **Dabao console** to reloa
 bio reload
 ```
 
-Wait for **`BIO load successful`**, then follow the link for your demo in the table below. Repeat the commands from `init` through `close`. Observe the outputs on Dabao and the comparison circuit separately.
+Wait for **`BIO load successful`**, then follow the link for your demo in the table below. Repeat the signal commands, then release the pins with `test close`. Observe the outputs on Dabao and the comparison circuit separately.
 
 | Commands | FPGA output | IC output in step 3 | Expected result |
 |---|---|---|---|
@@ -321,7 +318,7 @@ Finish the console test, power off both boards and disconnect the ULX3S. Leave t
 
 ### Repeat the test from step 2
 
-Power both Dabao and the IC circuit and repeat the [comparison in step 2](#compare). As before, run `bio reload` and wait for `BIO load successful` before `init`. Once `close` succeeds, power down and remove the wires.
+Power both Dabao and the IC circuit and repeat the [comparison in step 2](#compare). As before, run `bio reload` and wait for `BIO load successful` before sending test signals. Once `test close` succeeds, power down and remove the wires.
 
 <a id="demo-asic"></a>
 

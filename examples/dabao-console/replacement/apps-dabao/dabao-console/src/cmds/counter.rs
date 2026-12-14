@@ -21,56 +21,41 @@ fn pulse(io: &IoxHal, pin: (IoxPort, u8), active: bool) {
     drive(io, pin, !active);
 }
 
-pub(super) const USAGE: &str = "test counter init | count <N> | capture | reset | close";
+pub(super) const USAGE: &str = "test counter count [N] | capture | reset";
 
 pub(super) fn run(host: &mut Option<Host>, args: &[&str]) -> String {
-    if args.is_empty() {
-        return USAGE.into();
-    }
-    if args == ["close"] {
-        return close(host).map(|()| "Released".into()).unwrap_or_else(|e| e);
-    }
+    let (pin, active, pulses) = match args {
+        ["count"] => (COUNT, false, 1),
+        ["count", n] => match n.parse::<u32>() {
+            Ok(n) => (COUNT, false, n),
+            Err(_) => return USAGE.into(),
+        },
+        ["capture"] => (CAPTURE, true, 1),
+        ["reset"] => (RESET, true, 1),
+        _ => return USAGE.into(),
+    };
+
     let io = IoxHal::new();
-    if args == ["init"] {
-        if host.as_ref().is_some_and(|h| !h.enabled) {
-            return "Retry test counter close first".into();
+    if let Some(h) = host {
+        if !h.enabled {
+            return "Retry test close to release host pads".into();
         }
-        if host.is_none() {
-            match Bio::new().claim_resources(&ResourceSpec::new("counter stimulus").pin(5).pin(28).pin(11)) {
-                Ok(grant) => *host = Some(Host { grant, enabled: true }),
-                Err(e) => return format!("Host pads unavailable: {:?}", e),
-            }
-        }
+    } else {
+        let pins = ResourceSpec::new("counter stimulus").pin(5).pin(28).pin(11);
+        let grant = match Bio::new().claim_resources(&pins) {
+            Ok(grant) => grant,
+            Err(e) => return format!("Host pads unavailable: {:?}", e),
+        };
+        *host = Some(Host { grant, enabled: true });
         for (pin, idle) in [(COUNT, true), (CAPTURE, false), (RESET, false)] {
             drive(&io, pin, idle);
-            io.setup_pin(
-                pin.0,
-                pin.1,
-                Some(IoxDir::Output),
-                Some(IoxFunction::Gpio),
-                None,
-                None,
-                None,
-                None,
-            );
+            io.setup_pin(pin.0, pin.1, Some(IoxDir::Output), Some(IoxFunction::Gpio), None, None, None, None);
         }
-        return "COUNT high, CAPTURE low, RESET low".into();
+        // Allow the newly enabled idle levels to be sampled before the first pulse.
+        std::thread::sleep(Duration::from_millis(10));
     }
-    if !host.as_ref().is_some_and(|h| h.enabled) {
-        return "Run test counter init first".into();
-    }
-    match args {
-        ["count", n] => match n.parse::<u32>() {
-            Ok(n) => {
-                for _ in 0..n {
-                    pulse(&io, COUNT, false);
-                }
-            }
-            _ => return USAGE.into(),
-        },
-        ["capture"] => pulse(&io, CAPTURE, true),
-        ["reset"] => pulse(&io, RESET, true),
-        _ => return USAGE.into(),
+    for _ in 0..pulses {
+        pulse(&io, pin, active);
     }
     "Counter signal sequence complete".into()
 }
@@ -93,7 +78,7 @@ pub(super) fn close(host: &mut Option<Host>) -> Result<(), String> {
         }
         Bio::new()
             .release_resources(h.grant.grant_id)
-            .map_err(|e| format!("Host pad release failed: {:?}", e))?;
+            .map_err(|e| format!("Host pad release failed: {:?}; retry test close", e))?;
         *host = None;
     }
     Ok(())
