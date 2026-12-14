@@ -11,7 +11,7 @@ APP_END = 0x603DA000
 FAMILY = 0xA7D76373
 
 
-def check(path, start, limit):
+def check(path, start, limit, variant):
     raw = path.read_bytes()
     blocks, remainder = divmod(len(raw), 512)
     if not blocks or remainder:
@@ -29,12 +29,13 @@ def check(path, start, limit):
     if free < 0:
         raise ValueError(f"{path}: image exceeds its address range by {-free} bytes")
     if path.stem == "apps":
-        for message in (b"BIO load successful", b"incomplete saved BIO program"):
+        for message in (b"BIO load successful", b"incomplete saved BIO program",
+                        b"test [proc] [freemem] [interrupts] [panic] [env]"):
             if message not in payload:
                 raise ValueError(f"{path}: missing BIO loader message {message!r}")
         for command in (b"test counter", b"test serialpdm"):
-            if command in payload:
-                raise ValueError(f"{path}: unexpected demo dispatcher {command!r}")
+            if (command in payload) != (variant == "demo"):
+                raise ValueError(f"{path}: {command!r} disagrees with the requested {variant} firmware")
     print(f"{path.name}: {blocks} blocks, {len(payload):,} programmed bytes, "
           f"0x{start:08x}..0x{start + len(payload):08x} (exclusive), SHA-256 {hashlib.sha256(raw).hexdigest()}")
     if path.stem == "apps":
@@ -44,6 +45,8 @@ def check(path, start, limit):
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("release_directory", type=Path)
+    parser.add_argument("--variant", choices=("generic", "demo"), default="generic",
+                        help="expected command set in apps.uf2 (default: generic)")
     args = parser.parse_args()
     for (name, start), end in zip(STARTS.items(), [STARTS["xous"], STARTS["apps"], APP_END]):
-        check(args.release_directory / f"{name}.uf2", start, end)
+        check(args.release_directory / f"{name}.uf2", start, end, args.variant)
