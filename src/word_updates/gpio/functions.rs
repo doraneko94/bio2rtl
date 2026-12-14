@@ -269,7 +269,7 @@ pub(crate) fn inspect_or_words<T>(
     full: impl FnOnce(Sample, super::cuts::Circuits) -> T,
     partial: impl FnOnce(String, serde_json::Value, super::cuts::Circuits) -> T,
 ) -> Result<T, String> {
-    let t = function_transfer(dis, single_tick, true)?;
+    let mut t = function_transfer(dis, single_tick, true)?;
     let mut timer = super::profile::Profile::start();
     let cone = Cone::new(&t);
     let cuts = super::cuts::Circuits::extract(&t);
@@ -280,7 +280,15 @@ pub(crate) fn inspect_or_words<T>(
         functions.as_ref().map_or(0, |s| s.bdd.len()),
     );
     let result = match functions {
-        Ok(sample) => full(sample, cuts),
+        Ok(mut sample) => {
+            if prove_feedback_widths(&mut sample, &mut t, &cuts) {
+                let narrowed = super::cuts::Circuits::extract(&t);
+                if let Ok(sample) = bit_functions(&t, &Cone::new(&t), &narrowed) {
+                    return Ok(full(sample, narrowed));
+                }
+            }
+            full(sample, cuts)
+        }
         Err(reason) => partial(
             reason,
             serde_json::json!({"word_resources":cone.inventory(&t),"word_transfer":serialized(&t),"live_words":t.live,"wait_pc":t.wait,"read_pc":t.read,"max_retired_instructions_per_iteration":t.step.end.longest,"initial_output_enable":t.seed[OE],"initial_output_data":t.seed[DATA]}),
@@ -289,6 +297,56 @@ pub(crate) fn inspect_or_words<T>(
     };
     timer.mark("functional_matching", 1);
     Ok(result)
+}
+
+/// A carry inferred by comparison can keep an unmasked software register
+/// inside a hardware word. Only consume a candidate width after proving the
+/// seed and the full 32-bit D function on the original, unnarrowed transfer.
+fn prove_feedback_widths(
+    sample: &mut Sample,
+    t: &mut sampled::SampledTransfer,
+    cuts: &super::cuts::Circuits,
+) -> bool {
+    if !cuts.nets.values().any(|n| n.op == "ltu") || !cuts.nets.values().any(|n| n.op == "add") {
+        return false;
+    }
+    let masks: std::collections::BTreeSet<_> = cuts
+        .nets
+        .values()
+        .filter_map(|n| n.value)
+        .flat_map(|v| [v, !v])
+        .filter(|&v| v != 0 && v != u32::MAX && v & v.wrapping_add(1) == 0)
+        .collect();
+    let mut changed = false;
+    for state in &cuts.storage {
+        let possible = t.bounds[state.word].possible;
+        if state.word >= DATA
+            || possible & possible.wrapping_add(1) != 0
+            || state.retained_mask & possible != possible
+        {
+            continue;
+        }
+        let narrower = masks.range(..possible).copied().collect();
+        if let Some(limit) = sample.inductive_ceiling(state.word, &narrower, &Default::default()) {
+            t.reductions.push(serde_json::json!({"word":state.word,"initial":state.initial,
+                "before_possible":t.bounds[state.word].possible,"maximum":limit,
+                "proof":"Initialized full-width D <= mask for every old Q <= mask and every sampled input (ROBDD); other old words have only their previously proved bounds."}));
+            t.bounds[state.word].possible &= limit;
+            changed = true;
+        }
+    }
+    if changed {
+        let (bounds, nodes) = crate::word_updates::interval::refine(
+            &t.step.graph,
+            &t.step.end.words,
+            &t.seed,
+            &t.live,
+            &t.bounds,
+        );
+        t.bounds.copy_from_slice(&bounds);
+        t.certified_nodes = Some(nodes);
+    }
+    changed
 }
 
 #[cfg(test)]
@@ -423,4 +481,36 @@ fn ordered_functions(
         wait_pc: t.wait,
         instructions: t.step.end.longest,
     })
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use std::collections::{BTreeMap, BTreeSet};
+
+    #[test]
+    fn full_word_feedback_certificate_checks_seed_and_a_reachable_escape() {
+        let dis = crate::disassembly::parse(include_str!(
+            "../../../examples/serial_pdm_8bit/program.dis"
+        ))
+        .unwrap();
+        let mut s = inspect(&dis).unwrap();
+        let word = 1;
+        s.current[word] = std::array::from_fn(|i| s.bdd.vars[&format!("{word}.{i}")]);
+        s.next[word] = s.current[word];
+        let hi = BTreeSet::from([15]);
+        let companions = BTreeMap::new();
+        s.initial[word] = 0;
+        assert_eq!(s.inductive_ceiling(word, &hi, &companions), Some(15));
+        s.initial[word] = 16;
+        assert_eq!(s.inductive_ceiling(word, &hi, &companions), None);
+        s.initial[word] = 0;
+        // Every 4-bit state is reachable through the operand. A separate input
+        // permits 15 -> 16 even if no short trace happens to exercise it.
+        s.next[word] = s.input;
+        s.next[word][4..].fill(0);
+        let terminal = binary(&mut s.bdd, "eq", s.current[word], bits(15), 1).unwrap()[0];
+        s.next[word][4] = s.bdd.and(terminal, s.input[7]);
+        assert_eq!(s.inductive_ceiling(word, &hi, &companions), None);
+    }
 }
