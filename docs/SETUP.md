@@ -49,7 +49,15 @@ Xousのビルド中にツールのインストールを求められたら、画�
 
 ### ULX3Sに書き込む場合だけ
 
-**WindowsのPowerShell** で [openFPGALoader](https://github.com/trabucayre/openFPGALoader) を使います。導入済みなら `openFPGALoader --version` で確認します。未導入の場合は、例えば [OSS CAD SuiteのWindows x64版](https://github.com/YosysHQ/oss-cad-suite-build/releases)に含まれる実行ファイルを使えます。`C:\Tools\oss-cad-suite` に展開した場合は、書き込みに使うPowerShellで次を実行します。
+Windowsで `openFPGALoader` が使えない場合は、OSS CAD Suiteの [Windows x64版](https://github.com/YosysHQ/oss-cad-suite-build/releases/download/2026-12-14/oss-cad-suite-windows-x64-20261214.tgz) を `C:\bio-demo` に保存し、PowerShellで展開します。
+
+```powershell
+cd C:\bio-demo
+New-Item -ItemType Directory -Path C:\Tools -Force
+tar.exe -xzf .\oss-cad-suite-windows-x64-20261214.tgz -C C:\Tools
+```
+
+書き込みに使うPowerShellで環境を読み込み、バージョンを確認します。
 
 ```powershell
 . C:\Tools\oss-cad-suite\environment.ps1
@@ -168,7 +176,15 @@ sudo apt install -y python3 verilator zlib1g-dev
 
 Cから `.dis` を生成するには `sudo apt install -y binutils-riscv64-linux-gnu` でobjdumpを導入します。
 
-手順2・3のツールは [OSS CAD Suite](https://github.com/YosysHQ/oss-cad-suite-build#installation) のLinux版に含まれます。CPUに合う版を取得し、WSLのホームに `oss-cad-suite` として展開した場合は、使用するBashで `source "$HOME/oss-cad-suite/environment"` を実行します。すでに必要なツールが使える場合は追加導入を省けます。
+手順2・3のツールはOSS CAD Suiteに含まれます。Windowsで [Linux x64版](https://github.com/YosysHQ/oss-cad-suite-build/releases/download/2026-12-14/oss-cad-suite-linux-x64-20261214.tgz) を `C:\bio-demo` に保存し、WSLのBashで実行します。
+
+```bash
+tar -xzf /mnt/c/bio-demo/oss-cad-suite-linux-x64-20261214.tgz -C "$HOME"
+source "$HOME/oss-cad-suite/environment"
+command -v yosys nextpnr-ecp5 ecppack
+```
+
+展開は初回だけです。Bashを開き直したときは `source` で環境を読み込みます。
 
 <a id="pdk"></a>
 

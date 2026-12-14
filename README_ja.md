@@ -209,7 +209,19 @@ bio reload
 
 ## 3. SystemVerilogを生成し、FPGAで動作を確かめる
 
-ULX3S（ECP5-85K、v3.0.8またはv3.1.8）を使います。[OSS CAD Suite](https://github.com/YosysHQ/oss-cad-suite-build/releases) のLinux x64版をWSLの `~/oss-cad-suite` に、Windows x64版を `C:\Tools\oss-cad-suite` に展開します。
+ULX3S（ECP5-85K、v3.0.8またはv3.1.8）を使います。WindowsのブラウザでOSS CAD Suiteの [Linux x64版](https://github.com/YosysHQ/oss-cad-suite-build/releases/download/2026-12-14/oss-cad-suite-linux-x64-20261214.tgz) と [Windows x64版](https://github.com/YosysHQ/oss-cad-suite-build/releases/download/2026-12-14/oss-cad-suite-windows-x64-20261214.tgz) をダウンロードし、2つの `.tgz` をそのまま `C:\bio-demo` に保存します。
+
+### WSLで合成ツールを準備する
+
+**WSLのBash** でLinux版をホームディレクトリに展開します。`~/oss-cad-suite` は展開時に作られます。
+
+```bash
+tar -xzf /mnt/c/bio-demo/oss-cad-suite-linux-x64-20261214.tgz -C "$HOME"
+source "$HOME/oss-cad-suite/environment"
+command -v yosys nextpnr-ecp5 ecppack
+```
+
+`yosys`、`nextpnr-ecp5`、`ecppack` の3つのパスが表示されたら、同じBashで続けます。展開は初回だけです。Bashを開き直したときは2行目の `source` を実行します。
 
 ### カウンタの回路を生成して合成する
 
@@ -228,7 +240,6 @@ mkdir -p build/counter/ulx3s
 cp build/counter/deploy/core.sv build/counter/ulx3s/
 cp ~/bio2rtl/examples/counter_capture_8bit/fpga/{top.sv,pins.lpf} build/counter/ulx3s/
 cd build/counter/ulx3s
-source ~/oss-cad-suite/environment
 yosys -p 'read_verilog -sv core.sv top.sv; synth_ecp5 -top top -json synth.json' &&
 nextpnr-ecp5 --85k --package CABGA381 --speed 6 --seed 1 --freq 25 \
   --json synth.json --lpf pins.lpf --textcfg top.config --report route.json &&
@@ -237,6 +248,14 @@ cp top.bit /mnt/c/bio-demo/counter.bit
 ```
 
 ### ULX3Sに書き込む
+
+初回は **WindowsのPowerShell** で、書き込みツールを含むWindows版を `C:\Tools` に展開します。
+
+```powershell
+cd C:\bio-demo
+New-Item -ItemType Directory -Path C:\Tools -Force
+tar.exe -xzf .\oss-cad-suite-windows-x64-20261214.tgz -C C:\Tools
+```
 
 Dabaoのジャンパ線とLEDは残します。両基板の電源を切った状態でDabaoのGNDをULX3SのJ1-4に接続します。J1の角形パッドが1番です。信号線はまだつなぎません。
 

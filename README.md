@@ -209,7 +209,19 @@ Wait for **`BIO load successful`**. Enter one command at a time in Tera Term. Th
 
 ## 3. Generate SystemVerilog and test it on an FPGA
 
-Use a ULX3S with an ECP5-85K (v3.0.8 or v3.1.8). Extract [OSS CAD Suite](https://github.com/YosysHQ/oss-cad-suite-build/releases) for Linux x64 to `~/oss-cad-suite` in WSL and the Windows x64 version to `C:\Tools\oss-cad-suite`.
+Use a ULX3S with an ECP5-85K (v3.0.8 or v3.1.8). In your Windows browser, download the [Linux x64](https://github.com/YosysHQ/oss-cad-suite-build/releases/download/2026-12-14/oss-cad-suite-linux-x64-20261214.tgz) and [Windows x64](https://github.com/YosysHQ/oss-cad-suite-build/releases/download/2026-12-14/oss-cad-suite-windows-x64-20261214.tgz) builds of OSS CAD Suite. Save both `.tgz` files in `C:\bio-demo` without unpacking them.
+
+### Set up the synthesis tools in WSL
+
+In **WSL Bash**, extract the Linux archive into your home directory. This creates `~/oss-cad-suite`.
+
+```bash
+tar -xzf /mnt/c/bio-demo/oss-cad-suite-linux-x64-20261214.tgz -C "$HOME"
+source "$HOME/oss-cad-suite/environment"
+command -v yosys nextpnr-ecp5 ecppack
+```
+
+Check that all three paths appear for `yosys`, `nextpnr-ecp5` and `ecppack`. Continue in the same shell. Extract the archive only once. In a new Bash session, repeat the `source` line.
 
 ### Generate and synthesize the counter
 
@@ -228,7 +240,6 @@ mkdir -p build/counter/ulx3s
 cp build/counter/deploy/core.sv build/counter/ulx3s/
 cp ~/bio2rtl/examples/counter_capture_8bit/fpga/{top.sv,pins.lpf} build/counter/ulx3s/
 cd build/counter/ulx3s
-source ~/oss-cad-suite/environment
 yosys -p 'read_verilog -sv core.sv top.sv; synth_ecp5 -top top -json synth.json' &&
 nextpnr-ecp5 --85k --package CABGA381 --speed 6 --seed 1 --freq 25 \
   --json synth.json --lpf pins.lpf --textcfg top.config --report route.json &&
@@ -237,6 +248,14 @@ cp top.bit /mnt/c/bio-demo/counter.bit
 ```
 
 ### Program the ULX3S
+
+The first time, use **Windows PowerShell** to extract the Windows archive containing the programming tool into `C:\Tools`.
+
+```powershell
+cd C:\bio-demo
+New-Item -ItemType Directory -Path C:\Tools -Force
+tar.exe -xzf .\oss-cad-suite-windows-x64-20261214.tgz -C C:\Tools
+```
 
 Leave Dabao's jumpers and LEDs in place. With both boards off, connect Dabao GND to J1-4 on the ULX3S. The square pad marks pin 1 on J1. Leave the signal wires disconnected for now.
 

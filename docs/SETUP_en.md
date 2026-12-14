@@ -49,7 +49,15 @@ Follow any prompts to install the Xous tools during the build. For manual instal
 
 ### Only for programming ULX3S
 
-Use [openFPGALoader](https://github.com/trabucayre/openFPGALoader) in **Windows PowerShell**. If installed, check it with `openFPGALoader --version`. Otherwise, one option is the executable in [OSS CAD Suite for Windows x64](https://github.com/YosysHQ/oss-cad-suite-build/releases). If you extracted it to `C:\Tools\oss-cad-suite`, run these commands in the PowerShell session you will use to program the board.
+If you need `openFPGALoader` on Windows, save the [Windows x64 archive](https://github.com/YosysHQ/oss-cad-suite-build/releases/download/2026-12-14/oss-cad-suite-windows-x64-20261214.tgz) of OSS CAD Suite in `C:\bio-demo` and extract it in PowerShell.
+
+```powershell
+cd C:\bio-demo
+New-Item -ItemType Directory -Path C:\Tools -Force
+tar.exe -xzf .\oss-cad-suite-windows-x64-20261214.tgz -C C:\Tools
+```
+
+Activate the tools in the PowerShell session you will use for programming and check the version.
 
 ```powershell
 . C:\Tools\oss-cad-suite\environment.ps1
@@ -168,7 +176,15 @@ sudo apt install -y python3 verilator zlib1g-dev
 
 To generate a `.dis` file from C, install objdump with `sudo apt install -y binutils-riscv64-linux-gnu`.
 
-The Linux build of [OSS CAD Suite](https://github.com/YosysHQ/oss-cad-suite-build#installation) includes the tools for stages 2 and 3. If needed, download the archive for your CPU and extract it as `oss-cad-suite` in your WSL home directory. Run `source "$HOME/oss-cad-suite/environment"` in the Bash session you will use.
+OSS CAD Suite includes the tools for stages 2 and 3. Save the [Linux x64 archive](https://github.com/YosysHQ/oss-cad-suite-build/releases/download/2026-12-14/oss-cad-suite-linux-x64-20261214.tgz) in `C:\bio-demo` from Windows, then run these commands in WSL Bash.
+
+```bash
+tar -xzf /mnt/c/bio-demo/oss-cad-suite-linux-x64-20261214.tgz -C "$HOME"
+source "$HOME/oss-cad-suite/environment"
+command -v yosys nextpnr-ecp5 ecppack
+```
+
+Extract the archive once. Repeat the `source` line in each new Bash session.
 
 <a id="pdk"></a>
 
