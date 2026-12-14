@@ -137,7 +137,7 @@ impl Catalog<'_> {
             design.assignments.push(json!({"function":id,"unit":unit,"A":format!("GPIO{pin}"),"Y":format!("GPIO{out}"),"logic":"Inversion after each active input observation","startup_output_by_input":f.evidence["startup_output_by_input"],"condition":"Use after BIO initialization and allow input to settle. The IC immediately follows the pin, while BIO only follows observations. Cold output, minimum dwell and pad latency require qualification.","part_timing":d["resource"]}));
             choices.push(design);
         }
-        if f.kind == Kind::Periodic
+        if f.quantum_periodic()
             && f.width == 1
             && f.initial == "0"
             && let Some(d) = self.dff

@@ -1,0 +1,24 @@
+
+zig-out/blink_bio.o:     file format elf32-littleriscv
+
+
+Disassembly of section .text:
+
+00000000 <BM_BLINK_BIO_START>:
+   0:	00001137          	lui	x2,0x1
+   4:	a009                	j	6 <BM_BLINK_BIO_START+0x6>
+   6:	4581                	li	x11,0
+   8:	00200537          	lui	x10,0x200
+   c:	8d2a                	mv	gpmask,x10
+   e:	8c2a                	mv	dirout,x10
+  10:	8bae                	mv	gpclrn,x11
+  12:	4629                	li	x12,10
+  14:	8b2a                	mv	gpset,x10
+  16:	0585                	addi	x11,x11,1
+  18:	fec59ee3          	bne	x11,x12,14 <BM_BLINK_BIO_START+0x14>
+  1c:	46a9                	li	x13,10
+  1e:	4581                	li	x11,0
+  20:	8bae                	mv	gpclrn,x11
+  22:	16fd                	addi	x13,x13,-1
+  24:	feed                	bnez	x13,1e <BM_BLINK_BIO_START+0x1e>
+  26:	b7fd                	j	14 <BM_BLINK_BIO_START+0x14>

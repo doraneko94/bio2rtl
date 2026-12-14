@@ -168,6 +168,11 @@ pub(super) fn compare(
     for (id, f) in &g.features {
         for d in db.iter().filter(|d| allocation::supply(d)) {
             let r = &d["resource"];
+            if f.evidence["period_retirements"].is_number() && r["model"] == "rc_timer" {
+                offers.push(json!({"function":id,"part":d["part"],"packages":1,"source":d["source"],
+                    "classification":"FUNCTIONAL_ALTERNATIVE","external_parts":r["external_parts"],
+                    "conditions":"An astable RC timer can supply a repeating pulse if the application accepts its duty range, frequency tolerance and startup behavior. Determine the required high and low times in seconds before choosing R and C. Instruction counts alone do not specify these times or reproduce the initial high-impedance interval."}));
+            }
             if r["model"] == "counter_with_capture"
                 && f.kind == Kind::DataHold
                 && let Some(source) = f.evidence["count_source"].as_str()

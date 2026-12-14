@@ -1,0 +1,134 @@
+
+zig-out/test-ws2812_bio.o:     file format elf32-littleriscv
+
+
+Disassembly of section .text:
+
+00000000 <BM_TEST_WS2812_BIO_START>:
+   0:	00001137          	lui	x2,0x1
+   4:	a0d9                	j	ca <BM_TEST_WS2812_BIO_START+0xca>
+   6:	46fd                	li	x13,31
+   8:	04a6ef63          	bltu	x13,x10,66 <BM_TEST_WS2812_BIO_START+0x66>
+   c:	4685                	li	x13,1
+   e:	00a69333          	sll	x6,x13,x10
+  12:	fff34693          	not	x13,x6
+  16:	8d1a                	mv	gpmask,x6
+  18:	8c1a                	mv	dirout,x6
+  1a:	8bb6                	mv	gpclrn,x13
+  1c:	4a01                	li	quant,0
+  1e:	c621                	beqz	x12,66 <BM_TEST_WS2812_BIO_START+0x66>
+  20:	4281                	li	x5,0
+  22:	00229713          	slli	x14,x5,0x2
+  26:	972e                	add	x14,x14,x11
+  28:	4308                	lw	x10,0(x14)
+  2a:	4761                	li	x14,24
+  2c:	8b1a                	mv	gpset,x6
+  2e:	4a01                	li	quant,0
+  30:	4a01                	li	quant,0
+  32:	00851793          	slli	x15,x10,0x8
+  36:	0007c963          	bltz	x15,48 <BM_TEST_WS2812_BIO_START+0x48>
+  3a:	8bb6                	mv	gpclrn,x13
+  3c:	4a01                	li	quant,0
+  3e:	4a01                	li	quant,0
+  40:	4a01                	li	quant,0
+  42:	4a01                	li	quant,0
+  44:	4a01                	li	quant,0
+  46:	a811                	j	5a <BM_TEST_WS2812_BIO_START+0x5a>
+  48:	4a01                	li	quant,0
+  4a:	4a01                	li	quant,0
+  4c:	4a01                	li	quant,0
+  4e:	8bb6                	mv	gpclrn,x13
+  50:	4a01                	li	quant,0
+  52:	4a01                	li	quant,0
+  54:	4a01                	li	quant,0
+  56:	4a01                	li	quant,0
+  58:	4a01                	li	quant,0
+  5a:	177d                	addi	x14,x14,-1
+  5c:	0506                	slli	x10,x10,0x1
+  5e:	f779                	bnez	x14,2c <BM_TEST_WS2812_BIO_START+0x2c>
+  60:	0285                	addi	x5,x5,1
+  62:	fcc290e3          	bne	x5,x12,22 <BM_TEST_WS2812_BIO_START+0x22>
+  66:	8082                	ret
+  68:	46fd                	li	x13,31
+  6a:	04a6ef63          	bltu	x13,x10,c8 <BM_TEST_WS2812_BIO_START+0xc8>
+  6e:	4685                	li	x13,1
+  70:	00a69333          	sll	x6,x13,x10
+  74:	fff34693          	not	x13,x6
+  78:	8d1a                	mv	gpmask,x6
+  7a:	8c1a                	mv	dirout,x6
+  7c:	8bb6                	mv	gpclrn,x13
+  7e:	4a01                	li	quant,0
+  80:	c621                	beqz	x12,c8 <BM_TEST_WS2812_BIO_START+0xc8>
+  82:	4281                	li	x5,0
+  84:	00229713          	slli	x14,x5,0x2
+  88:	972e                	add	x14,x14,x11
+  8a:	4308                	lw	x10,0(x14)
+  8c:	4761                	li	x14,24
+  8e:	8b1a                	mv	gpset,x6
+  90:	00851793          	slli	x15,x10,0x8
+  94:	0007c963          	bltz	x15,fifo0 <BM_TEST_WS2812_BIO_START+0xa6>
+  98:	8bb6                	mv	gpclrn,x13
+  9a:	0001                	nop
+  9c:	0001                	nop
+  9e:	0001                	nop
+  a0:	0001                	nop
+  a2:	0001                	nop
+  a4:	a821                	j	bc <BM_TEST_WS2812_BIO_START+0xbc>
+  a6:	0001                	nop
+  a8:	0001                	nop
+  aa:	0001                	nop
+  ac:	0001                	nop
+  ae:	0001                	nop
+  b0:	8bb6                	mv	gpclrn,x13
+  b2:	0001                	nop
+  b4:	0001                	nop
+  b6:	0001                	nop
+  b8:	0001                	nop
+  ba:	0001                	nop
+  bc:	177d                	addi	x14,x14,-1
+  be:	0506                	slli	x10,x10,0x1
+  c0:	f779                	bnez	x14,8e <BM_TEST_WS2812_BIO_START+0x8e>
+  c2:	0285                	addi	x5,x5,1
+  c4:	fcc290e3          	bne	x5,x12,84 <BM_TEST_WS2812_BIO_START+0x84>
+  c8:	8082                	ret
+  ca:	1141                	addi	x2,x2,-16 # ff0 <__bio_postlink_code_end+0xecc>
+  cc:	c606                	sw	x1,12(x2)
+  ce:	c422                	sw	x8,8(x2)
+  d0:	c226                	sw	x9,4(x2)
+  d2:	4501                	li	x10,0
+  d4:	8daa                	mv	evmask,x10
+  d6:	8546                	mv	x10,fifo1
+  d8:	c02a                	sw	x10,0(x2)
+  da:	84c6                	mv	x9,fifo1
+  dc:	00000437          	lui	x8,0x0
+  e0:	00040413          	mv	x8,x8
+  e4:	857a                	mv	x10,evwait
+  e6:	0516                	slli	x10,x10,0x5
+  e8:	02055563          	bgez	x10,112 <BM_TEST_WS2812_BIO_START+0x112>
+  ec:	8546                	mv	x10,fifo1
+  ee:	02055063          	bgez	x10,10e <BM_TEST_WS2812_BIO_START+0x10e>
+  f2:	00151593          	slli	x11,x10,0x1
+  f6:	0522                	slli	x10,x10,0x8
+  f8:	81e5                	srli	x11,x11,0x19
+  fa:	0645b613          	sltiu	x12,x11,100
+  fe:	167d                	addi	x12,x12,-1
+ 100:	f9c67613          	andi	x12,x12,-100
+ 104:	95b2                	add	x11,x11,x12
+ 106:	8121                	srli	x10,x10,0x8
+ 108:	058a                	slli	x11,x11,0x2
+ 10a:	95a2                	add	x11,x11,x8
+ 10c:	c188                	sw	x10,0(x11)
+ 10e:	857a                	mv	x10,evwait
+ 110:	bfd9                	j	e6 <BM_TEST_WS2812_BIO_START+0xe6>
+ 112:	4502                	lw	x10,0(x2)
+ 114:	85a2                	mv	x11,x8
+ 116:	8626                	mv	x12,x9
+ 118:	35fd                	jal	6 <BM_TEST_WS2812_BIO_START+0x6>
+ 11a:	4551                	li	x10,20
+ 11c:	4a01                	li	quant,0
+ 11e:	157d                	addi	x10,x10,-1
+ 120:	fd75                	bnez	x10,11c <BM_TEST_WS2812_BIO_START+0x11c>
+ 122:	b7c9                	j	e4 <BM_TEST_WS2812_BIO_START+0xe4>
+
+00000124 <__bio_postlink_code_end>:
+	...

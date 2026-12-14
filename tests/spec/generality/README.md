@@ -78,6 +78,8 @@ The recognizer was frozen at `2b3b06a` before the five held-out programs were bu
 | Upstream invert | 64 / 16 | Unresolved GPIO relation | No |
 | Upstream blink | 68 / 17 | Observable SSA cycle | No |
 
+On replay after the autonomous GPIO recognition change, the same 68-byte blink image yields a periodic function with 32 High and 40 Low instruction retirements. The official compressed 40-byte build also yields this function. The table preserves the original holdout scores. [Current validation](../../../docs/compiled-ic/README.md#公式bio-simの付属プログラム)
+
 One of five intended functions received its correct name, with zero incorrect names. Three of five produced concrete, sample-level CPU implementations and passed 9,073 native checks apiece. Zero of five had a qualified physical implementation or guaranteed external timing. The independently compiled seventh-edge indicator illustrates the remaining sensitivity to equivalent control flow, despite successful third- and fifth-edge examples. [Held-out evaluation](holdout.py)
 
 The scale test uses one 4,096-byte instruction bank. Each filter stage conditionally changes an observable nonlinear accumulator, and each calibration branch handles another reachable ADC code. No padding or unreachable blocks contribute to the reported sizes.

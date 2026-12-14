@@ -1,4 +1,5 @@
 pub(crate) mod machine;
+pub(crate) mod report_image;
 mod spelling;
 use regex::Regex;
 use serde::Serialize;

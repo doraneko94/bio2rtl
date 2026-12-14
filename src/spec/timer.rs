@@ -69,7 +69,7 @@ pub(super) fn model(
                 .as_array()
                 .and_then(|w| w.iter().map(Value::as_u64).collect::<Option<Vec<_>>>())
                 .zip(f.initial.parse::<u64>().ok()),
-            Kind::Periodic if f.width <= 8 && f.outputs.len() == 1 => {
+            Kind::Periodic if f.quantum_periodic() && f.width <= 8 && f.outputs.len() == 1 => {
                 usize::from_str_radix(&f.initial, 2).ok().and_then(|seed| {
                     let tap = *f.outputs.values().next()?;
                     if tap >= f.width {

@@ -34,7 +34,7 @@ fn program(f: &Feature) -> Option<Program> {
                 format!("set pins, {}", c.checked_sub(b'0')?),
             ]);
         }
-    } else if matches!(f.kind, Kind::Periodic | Kind::Pwm) && f.outputs.len() == 1 {
+    } else if (f.quantum_periodic() || f.kind == Kind::Pwm) && f.outputs.len() == 1 {
         name = "sample_wave";
         entry = "start";
         sample = true;

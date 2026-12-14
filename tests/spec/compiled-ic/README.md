@@ -42,6 +42,15 @@ python tests/spec/compiled-ic/evaluate.py "$BIO_SIM" /path/to/baseline/bio2rtl b
 
 The [evaluation report](../../../docs/compiled-ic/README.md) includes the limitations and the results of the first runs. The [machine-readable scores](../../../docs/compiled-ic/results.json) include exact BOMs, image hashes, counts and counterexamples.
 
+To repeat the official GPIO waveform check with digital state recurrence, build the pinned bridge and pass it to the stock example runner. It compares every observed DATA/OE transition with the measured widths through a repeated projected state after APB start.
+
+```sh
+bash tools/bio_reference/build_state_bridge.sh "$BIO_SIM" build/ic-bridge
+python tests/spec/compiled-ic/upstream.py "$BIO_SIM" target/release/bio2rtl build/ic-stock-checked --state-bridge build/ic-bridge/bio-state-bridge
+```
+
+The two formerly missed reports can also be generated offline from the [compiler-produced fixtures](../../fixtures/stock-bio/).
+
 For the existing C circuits and alternate optimization levels, set `ZIG` to your Zig executable and run:
 ```sh
 python tests/spec/generality/evaluate.py target/release/bio2rtl build/ic-optimization/practical

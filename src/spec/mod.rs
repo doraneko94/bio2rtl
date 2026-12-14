@@ -96,6 +96,30 @@ struct Feature {
     outputs: BTreeMap<u8, usize>,
     evidence: Value,
 }
+impl Feature {
+    fn quantum_periodic(&self) -> bool {
+        self.kind == Kind::Periodic && self.evidence["quantum_period_ticks"].is_string()
+    }
+}
+
+fn retired_pulse_graph(pulse: crate::word_updates::gpio::periodic::PulseTrain) -> FunctionGraph {
+    let mut g = FunctionGraph::new("Autonomous instruction-retirement waveform");
+    let low = pulse.period - pulse.high;
+    g.add(Feature {
+        kind: Kind::Periodic, width: 1, input: None, edge: "instruction retirement".into(),
+        initial: "output disabled at reset".into(), history: None,
+        outputs: BTreeMap::from([(pulse.pin,0)]),
+        evidence: json!({"period_retirements":pulse.period,"high_retirements":pulse.high,
+            "low_retirements":low,"orbit_entry_pc":pulse.entry_pc,"prefix_retirements":pulse.prefix,
+            "first_drive_after_retirements":pulse.first_drive,"first_high_after_retirements":pulse.first_high,
+            "transitions_retirements_data_oe":pulse.transitions,
+            "update":format!("One repeating pulse. High for {} retired instructions and low for {low}. Clock cycles per instruction vary.",pulse.high)}),
+    });
+    g.evidence = json!({"proof":"The same PC, register expressions, GPIO mask, DATA and OE recur with deterministic successors. No external reads or waits.",
+        "scope":"Single running core after peripheral reset, immediate GPIO publication, no other pad writers or host reconfiguration. Register values on entry may be arbitrary. Wall-clock pulse widths and startup latency require separate evidence."});
+    g
+}
+
 fn known_width<S: serde::Serializer>(width: &usize, s: S) -> std::result::Result<S::Ok, S::Error> {
     (*width > 0).then_some(*width).serialize(s)
 }
@@ -387,17 +411,23 @@ fn associated(a: &Args) -> Result<Associated> {
 fn analyze(a: Args, out: &Path, cfg: Associated) -> Result<(String, FunctionGraph)> {
     let mut timer = crate::word_updates::gpio::profile::Profile::start();
     let path = fs::canonicalize(&a.dis)?;
-    let dis = disassembly::parse(&fs::read_to_string(&path)?)?;
+    let (dis, linked) = disassembly::report_image::read(&path)?;
     timer.mark("decode", dis.instructions.len());
     fs::create_dir_all(out)?;
     let scratch = a.model_scratch()?;
     let models = scratch.as_ref().map_or(out, |d| d.path.as_path());
-    let timing = crate::timing::analyze_path(&path)?;
+    let timing = crate::timing::inspect(&dis);
     let quantum = dis.instructions.iter().any(|i| {
         u32::from_str_radix(&i.raw_bytes, 16)
             .is_ok_and(|w| disassembly::is_quantum_write(w, i.raw_bytes.len() / 2))
     });
-    let result = if quantum {
+    let result = if let Some(image) = &linked {
+        let mut inventory = FunctionGraph::new("Linked instruction and data inventory");
+        inventory.residual.push(format!("{} bytes of instructions and {} bytes of linked data. Behavior across memory accesses and control flow has not been proved; no complete implementation is qualified.", image.code_end,image.bytes.len()-image.code_end));
+        inventory.evidence = json!({"instruction_sites":timing.sites.len(),"instruction_dependencies":timing.time_or_resource_dependencies});
+        inventory.residual.push(format!("Decoded instruction dependencies: {}. Reachability, runtime addresses and peripheral responses require further analysis.", timing.time_or_resource_dependencies.iter().copied().collect::<Vec<_>>().join(", ")));
+        Ok(inventory)
+    } else if quantum {
         crate::word_updates::gpio::functions::inspect_or_words(
             &dis,
             true,
@@ -417,6 +447,9 @@ fn analyze(a: Args, out: &Path, cfg: Associated) -> Result<(String, FunctionGrap
         events(&path, models).map_err(|e| e.to_string())
     };
     let mut graph = result.unwrap_or_else(|e| {
+        if !quantum && let Some(pulse) = crate::word_updates::gpio::periodic::pulse_train(&dis) {
+            return retired_pulse_graph(pulse);
+        }
         let mut g = FunctionGraph::new("Unresolved machine behavior");
         g.residual.push(e);
         if quantum && let Some(profile) = crate::word_updates::gpio::sampled::wait_profile(&dis) {
@@ -449,7 +482,13 @@ fn analyze(a: Args, out: &Path, cfg: Associated) -> Result<(String, FunctionGrap
         graph.evidence["io_sequence"] =
             json!(crate::word_updates::gpio::sampled::io_sequence(&dis));
     }
-    let image = disassembly::firmware_image(dis)?;
+    let image_layout = linked.as_ref().map(|i| json!({"code_bytes":i.code_end,"data_bytes":i.bytes.len()-i.code_end,
+        "source":"Linked sibling .bin; executable prefix checked against the listing and its bio-sim post-link code boundary",
+        "relocated_instruction_pcs":i.changed_words}));
+    let bytes = match linked {
+        Some(i) => i.bytes,
+        None => disassembly::firmware_image(dis)?.bytes,
+    };
     let mut clock = Value::Null;
     if let Some(ReportProject::Contract(p, _)) = &cfg {
         clock = json!({"source":"associated bio2rtl project","equivalence":p.mode,"quantum_sampled":p.timing.quantum_sampled,"bio_clock_hz":p.timing.bio_clock_hz,"quantum_divider_raw":p.timing.quantum_divider_raw,"gpio_sync_bypass_mask":p.timing.gpio_sync_bypass_mask,"tolerance_ps":p.timing.tolerance_ps,"output_max_delay_ps":p.timing.output_max_delay_ps,"input_windows":p.timing.inputs});
@@ -464,7 +503,7 @@ fn analyze(a: Args, out: &Path, cfg: Associated) -> Result<(String, FunctionGrap
         }
     }
     if clock.is_null()
-        && let Some(host) = host_clock::discover(&path, &image.bytes)
+        && let Some(host) = host_clock::discover(&path, &bytes)
     {
         clock = host;
     }
@@ -581,7 +620,7 @@ fn analyze(a: Args, out: &Path, cfg: Associated) -> Result<(String, FunctionGrap
         }
         solutions["linked_services"] = json!(services);
     }
-    let machine = format!("{:x}", Sha256::digest(&image.bytes));
+    let machine = format!("{:x}", Sha256::digest(&bytes));
     let bench = a
         .bench_result
         .as_deref()
@@ -635,10 +674,13 @@ fn analyze(a: Args, out: &Path, cfg: Associated) -> Result<(String, FunctionGrap
         &graph.evidence["sample_contract"],
         startup.is_some() && quantum_relation != Some("DIFFERENT_QUANTUM"),
     );
-    let mut report = json!({"schema":"bio2spec-allocation-v2","bio_image_bytes":image.bytes.len(),"sampled_gpio":graph.kernel.as_ref().map(|k|json!({"inputs":k.inputs,"outputs":k.outputs})),"machine_sha256":machine,"instrumented_bench":bench,
+    let mut report = json!({"schema":"bio2spec-allocation-v2","bio_image_bytes":bytes.len(),"sampled_gpio":graph.kernel.as_ref().map(|k|json!({"inputs":k.inputs,"outputs":k.outputs})),"machine_sha256":machine,"instrumented_bench":bench,
         "historical_source_startup":startup,"source_assessment":source_assessment,
         "io_supply_mv":3300,"clock":clock,"functions":graph,"allocation":solutions,"instruction_timing":timing,
         "product_qualification":"NOT_TESTED","physical_test":"NOT_TESTED"});
+    if let Some(layout) = image_layout {
+        report["linked_image"] = layout;
+    }
     if let Some(ReportProject::Contract(p, raw)) = &cfg
         && (a.config.is_some() || crate::project::compact(raw))
     {

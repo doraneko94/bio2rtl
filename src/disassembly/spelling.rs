@@ -100,7 +100,7 @@ pub(super) fn mapped_target(operands: &str, dis: &super::Disassembly) -> Option<
     (address == target).then(|| format!("{}{hex}", &args[..split]))
 }
 
-fn render(arg: &Operand) -> String {
+pub(super) fn render(arg: &Operand) -> String {
     match *arg {
         Reg(r) => register_name(r),
         Imm(i) => i.to_string(),

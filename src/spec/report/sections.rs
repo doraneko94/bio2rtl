@@ -135,10 +135,21 @@ pub(super) fn summary(h: &mut String, r: &Value, name: &str) -> Result<()> {
             .values()
             .try_fold(0u64, |sum, c| sum.checked_add(c["bytes"].as_u64()?))
     });
+    let layout = &r["linked_image"];
+    let pins = |field: &str| {
+        if layout.is_object() && rows(&req[field]).next().is_none() {
+            "Unknown".to_owned()
+        } else {
+            count(&req[field])
+        }
+    };
     for (k, v) in [
-        ("Machine code", unit(&json!(bytes), "bytes")),
-        ("Input GPIOs", count(&req["input_pins"])),
-        ("Output GPIOs", count(&req["output_pins"])),
+        (
+            "Machine code",
+            unit(&json!(layout["code_bytes"].as_u64().or(bytes)), "bytes"),
+        ),
+        ("Input GPIOs", pins("input_pins")),
+        ("Output GPIOs", pins("output_pins")),
         ("Internal state", unit(&req["internal_state_bits"], "bits")),
         (
             "Discrete ICs",
@@ -146,6 +157,13 @@ pub(super) fn summary(h: &mut String, r: &Value, name: &str) -> Result<()> {
         ),
     ] {
         write!(h, "<div><dt>{k}</dt><dd>{}</dd></div>", esc(&v))?;
+    }
+    if layout.is_object() {
+        write!(
+            h,
+            "<div><dt>Linked data</dt><dd>{}</dd></div>",
+            esc(&unit(&layout["data_bytes"], "bytes"))
+        )?;
     }
     write!(
         h,

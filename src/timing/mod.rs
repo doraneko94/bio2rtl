@@ -1,8 +1,8 @@
 //! Timing intent, kept separate from proof results and physical timing characterization.
 mod analysis;
 pub(crate) use analysis::{
-    pad_update, reset_event_mask_preserved, sampled_implicit_wait, validate_event_instruction,
-    validate_event_timing, writes_pad,
+    inspect, pad_update, reset_event_mask_preserved, sampled_implicit_wait,
+    validate_event_instruction, validate_event_timing, writes_pad,
 };
 pub(crate) mod cycle;
 mod gates;

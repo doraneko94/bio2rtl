@@ -36,7 +36,7 @@ if args.bio_sim:
         case(name,repo/'sw'/name/'main.c',['-I'+str(repo/'sw/include')],name+' (upstream C)',False)
 
 expected = {"fan": "configured_pwm", "alarm": "hysteresis_counter",
-            "index": "count_triggered_pulse", "invert": "logic_gate"}
+            "index": "count_triggered_pulse", "invert": "logic_gate", "blink": "periodic"}
 for name, row in rows.items():
     assert row["features"] == ([expected[name]] if name in expected else [])
 assert {n for n, row in rows.items() if row["sampled_cpu"]} == {"fan", "alarm", "index"}
@@ -45,4 +45,7 @@ assert {"RP2040": 1} in rows["index"]["conditional"]
 if "invert" in rows:
     assert {"SN74HC04N": 1} in rows["invert"]["conditional"]
 if "blink" in rows:
-    assert rows["blink"]["residual"] and not rows["blink"]["conditional"]
+    assert not rows["blink"]["residual"] and not rows["blink"]["conditional"]
+    report = json.loads((args.out/"blink/analysis/report.json").read_bytes())
+    ev = report["functions"]["features"]["F1"]["evidence"]
+    assert (ev["period_retirements"], ev["high_retirements"], ev["low_retirements"]) == (72, 32, 40)

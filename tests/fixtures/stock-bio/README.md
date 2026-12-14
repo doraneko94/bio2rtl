@@ -1,0 +1,3 @@
+# Official bio-sim compiler output
+
+These listings and the linked data image come from the unedited [blink](https://github.com/baochip/bio-sim/blob/7e9c9615e1c900c7ddae1c4645a87078b217abc3/sw/blink/main.c) and [test-ws2812](https://github.com/baochip/bio-sim/blob/7e9c9615e1c900c7ddae1c4645a87078b217abc3/sw/test-ws2812/main.c) examples. The [stock example regression](../../spec/compiled-ic/upstream.py) rebuilds both with bio-sim's Zig build and post-link errata check. The LED driver's listing omits its trailing data and precedes address relocation, so the fixture includes its matching linked binary.
