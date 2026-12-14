@@ -19,12 +19,20 @@ def run(args, **kw):
 def build(case, sw):
     module = sw / case.name
     module.mkdir()
-    source = ('reproducer.c' if case.form == 'original' else
+    source = ('distance.c' if case.form == 'distance' else
+              'reproducer.c' if case.form == 'original' else
               'mailbox.c' if case.family == 'mailbox' else 'arithmetic.c')
     shutil.copyfile(HERE / source, module / 'main.c')
     (module / 'case.h').write_text(case.header())
     run([sys.executable, '-m', 'ziglang', 'build', f'-Dmodule={case.name}'], cwd=sw)
     return module / (case.name + '.dis')
+
+
+def listing_image(listing):
+    # bio-sim uses GNU word/halfword listings. Check that selection and APB
+    # actually consume the same bytes, including the final halfword.
+    rows = re.findall(r'^\s*[0-9a-f]+:\s+([0-9a-f]{4,8})\s+',listing.read_text(),re.MULTILINE)
+    return b''.join(bytes.fromhex(word)[::-1] for word in rows)
 
 
 def measure(cli, listing, out):
@@ -73,7 +81,7 @@ def main():
     p.add_argument('sim', type=Path, help='built stock bio-sim checkout')
     p.add_argument('cli', type=Path)
     p.add_argument('out', type=Path, help='new output directory')
-    p.add_argument('--group', choices=['development','holdout','boundary','all'], default='all')
+    p.add_argument('--group', choices=['development','holdout','boundary','confirmation','all'], default='all')
     p.add_argument('--images', type=Path, help='reuse the exact sw/ directory from an earlier run')
     p.add_argument('--observe', action='store_true', help='record baseline without enforcing improved recall')
     p.add_argument('--yosys',default='yosys')
@@ -95,7 +103,10 @@ def main():
                                     form=case.form, layout=case.layout, fault=case.fault)
         try:
             listing=(args.images.resolve()/case.name/(case.name+'.dis') if args.images else build(case,out/'sw'))
-            row['image_sha256']=hashlib.sha256(listing.with_suffix('.bin').read_bytes()).hexdigest()
+            image=listing.with_suffix('.bin').read_bytes()
+            if listing_image(listing) != image:
+                raise ValueError('Stock disassembly and linked image differ')
+            row['image_sha256']=hashlib.sha256(image).hexdigest()
             transfer, designs=measure(args.cli.resolve(), listing, folder/'spec')
             row['whole']=len(designs)
             row['matched']=assess(case,transfer,designs)

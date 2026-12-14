@@ -72,7 +72,8 @@ class Case:
 
 
 def cases():
-    lines = (HERE / 'cases.tsv').read_text().splitlines()
+    lines = [line for name in ('cases.tsv', 'confirmation.tsv')
+             for line in (HERE / name).read_text().splitlines()]
     for i, line in enumerate(line for line in lines if line and not line.startswith('#')):
         group, family, width, form, layout, fault = line.split()
         yield Case(f'image_{i:03}', group, family, int(width), form, int(layout), fault)
