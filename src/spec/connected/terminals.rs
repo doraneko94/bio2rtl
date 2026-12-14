@@ -1,7 +1,7 @@
 //! Bind external buses and old-state operands to exact decision functions.
 use super::*;
 
-fn operand(
+pub(super) fn operand(
     s: &mut Sample,
     t: &[Trigger<'_>],
     words: &[(usize, usize)],
@@ -20,7 +20,7 @@ fn operand(
     }
     let &(hold, _) = words
         .iter()
-        .find(|&&(r, w)| w == width && s.current[r] == *bus)?;
+        .find(|&&(r, w)| w == width && s.current[r][..width] == bus[..width])?;
     serial_source(s, t, words, hold, width).map(Operand::Stored)
 }
 

@@ -111,37 +111,40 @@ fn pads(s: &Sample, values: &[usize]) -> Option<Vec<usize>> {
 }
 
 fn arithmetic(s: &mut Sample, c: &Circuits, triggers: &[Trigger<'_>]) -> Option<Transfer> {
-    let states = state_words(s);
+    let states: Vec<_> = c.low_state_words().collect();
     for (&id, add) in c.nets.iter().filter(|(_, n)| n.op == "add") {
-        let [a, b] = add.inputs[..] else { continue };
-        for (q, op) in [(a, b), (b, a)] {
-            let Some(&(r, w)) = states
-                .iter()
-                .find(|&&(r, w)| w < 32 && s.net_bits[q] == s.current[r])
-            else {
+        for &(r, w) in &states {
+            if w >= 32 || add.variable_mask.trailing_ones() < w as u32 {
+                continue;
+            }
+            // Zero the accumulator only to discover the other operand. LLVM may
+            // add disjoint fields of a sampled GPIO bus in separate operations.
+            let Some((var, _, _)) = s.bdd.decision(s.current[r][0]) else {
                 continue;
             };
-            let bus = s.net_bits[op];
-            let operand = if let Some(pins) = bus[..w]
-                .iter()
-                .map(|&v| s.input.iter().position(|&x| x == v && v > 1))
-                .collect::<Option<Vec<_>>>()
-            {
-                Operand::Parallel(pins)
-            } else if let Some(source) = states
-                .iter()
-                .find(|&&(r, width)| width == w && s.current[r] == bus)
-                .and_then(|&(hold, _)| serial_source(s, triggers, &states, hold, w))
-            {
-                Operand::Stored(source)
-            } else {
+            if !s.bdd.support(s.net_bits[id][0]).contains(&var) {
+                continue;
+            }
+            let bus = s.bdd.restrict_word(s.net_bits[id], &|v| {
+                (crate::word_updates::gpio::functions::sample_variable(v).0 == r).then_some(false)
+            });
+            let Some(operand) = terminals::operand(s, triggers, &states, &bus, w) else {
                 continue;
             };
             let pins = operand.input_pins();
-            if bus[w..].iter().any(|&v| v != 0) {
-                continue;
-            }
-            let old = s.current[r];
+            // Verify a zero-extended physical addition for arbitrary original
+            // states and inputs. The cofactor above only proposed its operand.
+            let mut old = s.current[r];
+            old[w..].fill(0);
+            let sum = crate::word_updates::gpio::functions::binary(
+                &mut s.bdd,
+                "add",
+                old,
+                bus,
+                u32::MAX >> (31 - w),
+            )
+            .ok()?;
+            let carry = sum[w];
             let controls = super::capture::input_support(s, s.next[r][0]);
             for (edge, tick) in rising(triggers).filter(|(_, p)| controls.contains(&(*p as u8))) {
                 for &reset in &controls {
@@ -161,23 +164,6 @@ fn arithmetic(s: &mut Sample, c: &Circuits, triggers: &[Trigger<'_>]) -> Option<
                         continue;
                     }
                     let run = s.input[clear_n];
-                    // Reuse the exact sum and carry functions built by the machine
-                    // transfer. A pruned bit cannot stand for the physical carry.
-                    let sum = s.net_bits[id];
-                    if add.variable_mask & ((1u32 << w) - 1) != (1u32 << w) - 1 {
-                        continue;
-                    }
-                    let carry = if add.variable_mask & (1 << w) != 0 {
-                        sum[w]
-                    } else {
-                        // The program may use a wrap comparison in place of a high sum bit.
-                        let mut carry = 0;
-                        for i in 0..w {
-                            let propagate = s.bdd.xor(old[i], bus[i]);
-                            carry = s.bdd.mux(propagate, carry, old[i]);
-                        }
-                        carry
-                    };
                     let mut matches = |clamp| {
                         (0..w).all(|i| {
                             let value = if clamp {
@@ -199,13 +185,17 @@ fn arithmetic(s: &mut Sample, c: &Circuits, triggers: &[Trigger<'_>]) -> Option<
                             });
                         }
                     } else if matches(false) {
-                        for &(flag, fw) in &states {
-                            if fw != 1 {
+                        for flag in &c.storage {
+                            if flag.word >= crate::word_updates::gpio::DATA
+                                || flag.initial != 0
+                                || flag.variable_mask.count_ones() != 1
+                            {
                                 continue;
                             }
-                            let update = s.bdd.mux(edge, carry, s.current[flag][0]);
-                            if s.bdd.and(run, update) == s.next[flag][0]
-                                && let Some(p) = pads(s, &[s.next[flag][0]])
+                            let bit = flag.variable_mask.trailing_zeros() as usize;
+                            let update = s.bdd.mux(edge, carry, s.current[flag.word][bit]);
+                            if s.bdd.and(run, update) == s.next[flag.word][bit]
+                                && let Some(p) = pads(s, &[s.next[flag.word][bit]])
                             {
                                 return Some(Transfer::Carry {
                                     operand,
@@ -270,19 +260,21 @@ fn serial_source(
     None
 }
 
-fn serial(s: &mut Sample, triggers: &[Trigger<'_>]) -> Option<Transfer> {
-    let states = state_words(s);
-    for &(tx, w) in &states {
+fn serial(s: &mut Sample, c: &Circuits, triggers: &[Trigger<'_>]) -> Option<Transfer> {
+    let states: Vec<_> = c.low_state_words().collect();
+    for &(hold, w) in &states {
         if w < 2 {
             continue;
         }
-        let Some(p) = pads(s, &[s.next[tx][w - 1]]) else {
-            continue;
-        };
-        for &(hold, hw) in &states {
-            if hw != w || hold == tx {
+        for &(tx, tw) in &states {
+            // Sign extension can retain extra bits in the transmit register.
+            // Prove every shifted bit, the serial pad and its initial value.
+            if tw < w || hold == tx {
                 continue;
             }
+            let Some(p) = pads(s, &[s.next[tx][w - 1]]) else {
+                continue;
+            };
             if let Some(SerialSource {
                 shift,
                 store,
@@ -330,7 +322,7 @@ pub(super) fn recognize(s: &mut Sample, c: &Circuits, t: &[Trigger<'_>]) -> Opti
         return None;
     }
     arithmetic(s, c, t)
-        .or_else(|| serial(s, t))
+        .or_else(|| serial(s, c, t))
         .or_else(|| terminals::reload(s, c, t))
         .or_else(|| terminals::compare(s, c, t))
 }
@@ -703,5 +695,30 @@ mod tests {
                 mutation == 0
             );
         }
+    }
+
+    #[test]
+    fn clamp_must_match_beyond_the_zero_state_used_to_discover_its_operand() {
+        let dis = disassembly::parse(include_str!(
+            "../../examples/performance/saturating_integrator_8bit/program.dis"
+        ))
+        .unwrap();
+        let graph = inspect_or_words(
+            &dis,
+            true,
+            |mut s, cuts| {
+                // From a reachable total of 1, a rising tick with delta=0 must
+                // still publish 1. Toggle result bit 1 only when old bit 0 is set.
+                let old = s.current[8][0];
+                let changed = s.bdd.xor(old, s.next[8][1]);
+                assert_ne!(changed, s.next[8][1]);
+                s.data[4] = changed;
+                s.next[8][1] = changed;
+                recognition::sampled(s, cuts)
+            },
+            |reason, _, _| panic!("{reason}"),
+        )
+        .unwrap();
+        assert!(graph.evidence["connected_word_transfer"].is_null());
     }
 }

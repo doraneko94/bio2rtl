@@ -24,7 +24,7 @@ Each named listing is byte-identical to its demo’s `program.dis`. The differen
 
 > **Repeat runs** Both `spec` and `deploy` protect existing files. If the destination contains files, append `-o build/counter/spec-2` or another new or empty directory to the command.
 
-For editable C versions of the counter and serial PDM, see the [bio-sim source index and C build instructions](../examples/BIO_SIM_SOURCES.md). The hardware reproduction steps below use the published assembly images.
+To start from C, build your `main.c` with bio-sim and pass its generated `.dis` to `bio2rtl spec`. The counter reproduces the 3-IC design and the serial PDM reproduces the 5-IC design, including their numbered pin connections. The hardware reproduction steps below use the published assembly images. [C sources and commands](../examples/BIO_SIM_SOURCES.md)
 
 <a id="build-cli"></a>
 

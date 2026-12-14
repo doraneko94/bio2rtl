@@ -65,6 +65,16 @@ pub(crate) struct Replacement {
     pub expression: String,
 }
 impl Circuits {
+    /// Zero-initialized low words retained by the fixed point of DATA/OE demand.
+    /// Bits above this projection can still vary in the BIO register file.
+    pub(crate) fn low_state_words(&self) -> impl Iterator<Item = (usize, usize)> + '_ {
+        self.storage.iter().filter_map(|s| {
+            let width = s.variable_mask.trailing_ones();
+            (s.word < DATA && s.initial == 0 && width > 0 && width == s.variable_mask.count_ones())
+                .then_some((s.word, width as usize))
+        })
+    }
+
     pub(crate) fn sample_mask(&self) -> u32 {
         self.nets
             .values()

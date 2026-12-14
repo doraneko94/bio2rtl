@@ -25,17 +25,35 @@ cp "$EXAMPLE/bio_sim/main.c" "$BIO_SIM/sw/$NAME/main.c"
 ls "$BIO_SIM/sw/$NAME"/"$NAME".{rs,bin,dis}
 ```
 
-The `.rs` contains the Xous assembly macro, the `.bin` is the linked BIO program, and the `.dis` is its annotated disassembly. To simulate the new binary and generate a portable core from the same build:
+The `.rs` contains the Xous assembly macro, the `.bin` is the linked BIO program, and the `.dis` is its annotated disassembly. To select commercial ICs directly from the C build, run the following from the bio2rtl root. Use a new output directory for each run.
+
+```bash
+cargo build --release --locked
+target/release/bio2rtl spec "$BIO_SIM/sw/$NAME/$NAME.dis" -o "build/from-c/$NAME/spec"
+python examples/performance/wiring.py "build/from-c/$NAME/spec/report.json" "build/from-c/$NAME/wiring.md"
+```
+
+Open `build/from-c/$NAME/spec/report.html` and select **Discrete IC solutions**. The whole design includes the bill of materials, numbered package pins and operating conditions. The optional last command exports the wiring table.
+
+| C program | Complete design selected by `spec` | Packages |
+|---|---|---:|
+| Counter with capture | SN74HC393N, SN74HC273N, SN74HC04N | 3 |
+| Serial-input PDM | SN74HC595N, 2 × CD74HC283E, SN74HC273N, SN74HC175N | 5 |
+| Parallel-input PDM | 2 × CD74HC283E, SN74HC273N, SN74HC175N | 4 |
+| Saturating integrator (both GPIO mappings) | 2 × CD74HC283E, 2 × SN74HC157N, SN74HC273N | 5 |
+| Serial mailbox | SN74HC595N, SN74HC165N | 2 |
+
+To simulate the new binary and generate a portable core from the same build:
 
 ```bash
 VECTORS="$EXAMPLE/vectors.json"
 if [ -f "$EXAMPLE/sequence.csv" ]; then VECTORS="$EXAMPLE/sequence.csv"; fi
 python examples/simulate_demo.py "$BIO_SIM/sw/$NAME/$NAME.bin" "$VECTORS" \
   "$BIO_SIM/build/bio_sim" "build/from-c/$NAME/apb" --divider 500 --quantum-hz 50000
-bio2rtl deploy "$BIO_SIM/sw/$NAME/$NAME.dis" -o "build/from-c/$NAME/rtl"
+target/release/bio2rtl deploy "$BIO_SIM/sw/$NAME/$NAME.dis" -o "build/from-c/$NAME/rtl"
 ```
 
-For all six circuits, the C build and the published assembly produce equal sampled DATA and OE after restart, including simultaneous control inputs. The regression reassembles the Rust macro, checks the listing against the binary, runs the official simulator on the C and assembly images, then compares the two generated RTL cores for arbitrary sequences of sampled inputs. The compiler chooses different instructions and register allocations. The published IC selection reports, FPGA images and timing proofs use the assembly listings. The high-level recognizer currently recovers no complete discrete IC solution from these six C builds. Instruction-cycle timing and hardware operation of the C images are unverified.
+For all six inputs the regression compares the complete selected IC configuration with the published assembly result, including numbered wiring, external components and operating conditions. It also reassembles the Rust macro, checks the listing against the binary, runs the official BIO simulator on both images and proves equal sampled DATA and OE after restart for arbitrary sequences of sampled inputs. The physical IC match depends on the initialization and signal spacing in each report. The instruction-cycle timing proofs and FPGA images cover the published assembly builds. Hardware validation of the C builds is NOT_TESTED.
 
 To repeat the comparison with `yosys` and `berkeley-abc` installed:
 

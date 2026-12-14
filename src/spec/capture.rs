@@ -19,20 +19,12 @@ pub(super) fn edge_register(
     s: &mut Sample,
     g: &mut FunctionGraph,
     covered: &mut BTreeSet<u8>,
+    cuts: &crate::word_updates::gpio::cuts::Circuits,
     triggers: &[super::recognition::Trigger<'static>],
 ) {
-    let words: Vec<_> = s
-        .live
-        .iter()
-        .copied()
-        .filter(|r| (1..16).contains(r))
-        .collect();
-    for &count in &words {
+    let words: Vec<_> = cuts.low_state_words().collect();
+    for &(count, width) in &words {
         let word = s.current[count];
-        let width = word.iter().take_while(|&&v| v > 1).count();
-        if width == 0 || word[width..].iter().any(|&v| v != 0) || s.initial[count] != 0 {
-            continue;
-        }
         let control = input_support(s, s.next[count][0]);
         if control.len() != 2 {
             continue;
@@ -54,16 +46,13 @@ pub(super) fn edge_register(
                         let sum = s.bdd.xor(word[i], carry);
                         carry = s.bdd.and(word[i], carry);
                         s.bdd.and(run, sum) == s.next[count][i]
-                    }) && s.next[count][width..].iter().all(|&v| v == 0)
+                    })
                 })
             else {
                 continue;
             };
-            for &hold in &words {
-                if count == hold
-                    || s.initial[hold] != 0
-                    || s.next[hold][width..].iter().any(|&v| v != 0)
-                {
+            for &(hold, hold_width) in &words {
+                if count == hold || hold_width != width {
                     continue;
                 }
                 for &(gate, pin, capture_sense) in triggers {

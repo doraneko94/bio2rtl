@@ -1,5 +1,6 @@
-"""Build the sampled C examples, replay their pin vectors, and prove their sampled RTL outputs."""
+"""Build the sampled C examples and check their IC wiring, BIO pin traces and sampled RTL."""
 import argparse
+import json
 from pathlib import Path
 import re
 from shutil import copyfile
@@ -10,6 +11,28 @@ from tempfile import TemporaryDirectory
 
 def run(*args, cwd=None):
     subprocess.run(args, cwd=cwd, check=True)
+
+
+def check_ic_solution(cli, listing, circuit, out):
+    run(cli, "spec", listing, "-o", out)
+    published = circuit / "report/report.json"
+    if not published.is_file():
+        published = EXAMPLES.parent / "docs/performance/reports" / circuit.name / "report.json"
+
+    def whole_design(path):
+        report = json.loads(path.read_bytes())
+        whole = [row for row in report["semiconductor_selection"]["specialist_ics"]
+                 if row["coverage"] == "CONDITIONAL_WHOLE"]
+        if len(whole) != 1:
+            raise ValueError(f"{path}: expected one complete discrete design, found {len(whole)}")
+        return report["allocation"]["configurations"][whole[0]["configuration_index"]]
+
+    actual, expected = whole_design(out / "report.json"), whole_design(published)
+    if actual != expected:
+        fields = sorted(k for k in actual.keys() | expected.keys()
+                        if k not in actual or k not in expected or actual[k] != expected[k])
+        raise ValueError(f"{listing}: {fields} differ from {published}")
+    return actual["chip_count"]
 
 
 def rust_image(source, output):
@@ -71,6 +94,7 @@ def check(args, circuit, sw, work):
     run(sys.executable, "-m", "ziglang", "build", f"-Dmodule={name}", cwd=sw)
     binary = module / f"{name}.bin"
     listing = module / f"{name}.dis"
+    chip_count = check_ic_solution(args.cli, listing, circuit, work / "spec")
     if rust_image(module / f"{name}.rs", module) != binary.read_bytes():
         raise ValueError(f"{name}: the Rust macro and linked binary differ")
 
@@ -84,7 +108,8 @@ def check(args, circuit, sw, work):
             work / image.stem, "--divider", "500", "--quantum-hz", "50000")
     prove_outputs(args.cli, originals[0].with_suffix(".dis"), listing, work, args.yosys, args.abc)
     print(f"{name}: {originals[0].stat().st_size} B assembly, {binary.stat().st_size} B C; "
-          "DATA/OE matched in bio-sim and sampled RTL equivalence proved", flush=True)
+          f"{chip_count}-IC configuration matched, DATA/OE matched in bio-sim "
+          "and sampled RTL equivalence proved", flush=True)
 
 
 EXAMPLES = Path(__file__).resolve().parents[2] / "examples"
