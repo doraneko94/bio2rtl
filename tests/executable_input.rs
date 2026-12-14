@@ -129,3 +129,26 @@ fn gpio_word_write_and_read_are_distinct_observable_operations() {
         assert_eq!(ops[1].dst.as_deref(), Some("x8"));
     }
 }
+
+#[test]
+fn substitution_of_an_address_requires_encoding_and_unique_symbol_agreement() {
+    // A branch to PC 166. GNU prints a6; bio-sim spells the ABI token fifo0.
+    let mut listing = String::from("0000 <entry>:\n0: 0a000363 beq x0,x0,fifo0 <entry+0xa6>\n");
+    for pc in (4..=166).step_by(2) {
+        listing.push_str(&format!("{pc:x}: 0001 nop\n"));
+    }
+    let parsed = bio2rtl::disassembly::parse(&listing).unwrap();
+    assert_eq!(parsed.instructions[0].target(), Some(166));
+    for wrong in [
+        listing.replace("fifo0", "x15"),
+        listing.replace("+0xa6", "+0xa4"),
+        listing.replace("<entry+0xa6>", "<missing+0xa6>"),
+        listing.replace("fifo0 <entry+0xa6>", "fifo0"),
+        listing.replace("0a000363", "0a000263"),
+        listing.replace("beq x0,x0", "beq x1,x0"),
+        listing.replacen("\n4: 0001", "\n0004 <entry>:\n4: 0001", 1),
+        listing.replacen("\n4: 0001", "\n0004 <fifo0>:\n4: 0001", 1),
+    ] {
+        assert!(bio2rtl::disassembly::parse(&wrong).is_err());
+    }
+}

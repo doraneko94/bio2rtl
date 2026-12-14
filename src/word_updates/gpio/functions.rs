@@ -303,7 +303,29 @@ fn bit_functions(
     cone: &Cone,
     cuts: &super::cuts::Circuits,
 ) -> Result<Sample, String> {
-    let mut bdd = Bdd::new((0..32).flat_map(|i| (0..=SAMPLE).map(move |r| format!("{r}.{i}"))));
+    let mut lanes = Vec::new();
+    match ordered_functions(t, cone, cuts, &[], &mut lanes) {
+        Err(first) if !lanes.is_empty() => {
+            let mut s = ordered_functions(t, cone, cuts, &lanes, &mut Vec::new())?;
+            s.transfer["bdd_order_retry"] = serde_json::json!({"first_attempt":first,
+                "operand_variable_ids_in_bit_order":lanes,"node_budget_per_order":160_000});
+            Ok(s)
+        }
+        result => result,
+    }
+}
+
+fn ordered_functions(
+    t: &sampled::SampledTransfer,
+    cone: &Cone,
+    cuts: &super::cuts::Circuits,
+    order: &[usize],
+    alternative: &mut Vec<usize>,
+) -> Result<Sample, String> {
+    let mut bdd = Bdd::with_operand_order(
+        (0..32).flat_map(|i| (0..=SAMPLE).map(move |r| format!("{r}.{i}"))),
+        order,
+    );
     let current: Vec<Word> = t
         .bounds
         .iter()
@@ -336,7 +358,28 @@ fn bit_functions(
             Expr::Constant(x) => bits(x),
             Expr::Register(r) => current[r as usize],
             Expr::Binary(op, l, r) => {
-                binary_with_limit(&mut bdd, op, nodes[l], nodes[r], mask, 160_000)?
+                binary_with_limit(&mut bdd, op, nodes[l], nodes[r], mask, 160_000).inspect_err(
+                    |_| {
+                        // GPIO and state may use unrelated physical bit offsets.
+                        // When a carry or comparison exhausts its budget, try one
+                        // fresh order pairing its actual single-variable operands.
+                        if order.is_empty()
+                            && matches!(op, "add" | "sub" | "ltu" | "lts" | "eq" | "ne")
+                        {
+                            for (left, right) in nodes[l].into_iter().zip(nodes[r]) {
+                                if let (Some((a, 0, 1)), Some((b, 0, 1))) =
+                                    (bdd.decision(left), bdd.decision(right))
+                                {
+                                    for v in [a, b] {
+                                        if !alternative.contains(&v) {
+                                            alternative.push(v);
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    },
+                )?
             }
             Expr::Select(c, t, f) => {
                 let cond = nodes[c].into_iter().fold(0, |a, x| bdd.or(a, x));

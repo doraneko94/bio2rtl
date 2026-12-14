@@ -6,6 +6,7 @@ pub type Id = usize;
 pub struct Bdd {
     pub vars: Map<String, Id>,
     nodes: Vec<(usize, Id, Id)>,
+    rank: Vec<usize>,
     unique: HashMap<(usize, Id, Id), Id>,
     negations: HashMap<Id, Id>,
     conjunctions: HashMap<(Id, Id), Id>,
@@ -13,9 +14,18 @@ pub struct Bdd {
 }
 impl Bdd {
     pub fn new(names: impl IntoIterator<Item = String>) -> Self {
+        Self::with_operand_order(names, &[])
+    }
+    /// Stable variable IDs identify the source bits. The optional order places
+    /// related operand bits consecutively, after the remaining variables.
+    pub(crate) fn with_operand_order(
+        names: impl IntoIterator<Item = String>,
+        operands: &[usize],
+    ) -> Self {
         let mut b = Self {
             vars: Map::new(),
             nodes: vec![(usize::MAX, 0, 0), (usize::MAX, 1, 1)],
+            rank: Vec::new(),
             unique: HashMap::new(),
             negations: HashMap::new(),
             conjunctions: HashMap::new(),
@@ -24,6 +34,18 @@ impl Bdd {
         for (i, name) in names.into_iter().enumerate() {
             let v = b.mk(i, 0, 1);
             b.vars.insert(name, v);
+        }
+        if !operands.is_empty() {
+            let count = b.nodes.len() - 2;
+            b.rank = vec![usize::MAX; count];
+            for (i, &v) in operands.iter().enumerate() {
+                b.rank[v] = count + i;
+            }
+            for (v, rank) in b.rank.iter_mut().enumerate() {
+                if *rank == usize::MAX {
+                    *rank = v;
+                }
+            }
         }
         b
     }
@@ -95,7 +117,13 @@ impl Bdd {
         }
         let (va, la, ha) = self.nodes[a];
         let (vb, lb, hb) = self.nodes[b];
-        let var = va.min(vb);
+        let var = if self.rank.is_empty() {
+            va.min(vb)
+        } else if self.rank[va] <= self.rank[vb] {
+            va
+        } else {
+            vb
+        };
         let recur = if xor { Self::shannon_xor } else { Self::and };
         let lo = recur(
             self,
@@ -318,6 +346,28 @@ impl word::Logic for Bdd {
 #[cfg(test)]
 mod abstraction_tests {
     use super::Bdd;
+
+    #[test]
+    fn reordered_decisions_keep_semantic_variable_ids_and_cofactors() {
+        let mut b = Bdd::with_operand_order(["a", "b", "c", "d"].map(str::to_owned), &[2, 0, 3, 1]);
+        let [a, bv, c, d] = ["a", "b", "c", "d"].map(|name| b.vars[name]);
+        let sum = b.xor(a, bv);
+        let unequal = b.xor(c, d);
+        let cmp = b.and(sum, unequal);
+        assert_eq!(b.decision(cmp).unwrap().0, 2);
+        assert_eq!(
+            b.support(cmp).into_iter().collect::<Vec<_>>(),
+            vec![0, 1, 2, 3]
+        );
+        for row in 0u32..16 {
+            let bit = |v| row & (1u32 << v) != 0u32;
+            let observed = b.restrict_word([cmp; 32], &|v| Some(bit(v)))[0];
+            assert_eq!(
+                observed,
+                usize::from((bit(0) != bit(1)) && (bit(2) != bit(3)))
+            );
+        }
+    }
 
     #[test]
     fn projecting_state_preserves_only_separable_events() {

@@ -138,6 +138,7 @@ fn parse_impl(source: &str, executable: bool) -> Result<Disassembly, String> {
         ..Default::default()
     };
     let mut label = None;
+    let mut pending = Vec::new();
     for (index, line) in source.lines().enumerate() {
         let number = index + 1;
         let hex = |token: &str| {
@@ -254,14 +255,16 @@ fn parse_impl(source: &str, executable: bool) -> Result<Disassembly, String> {
             if instruction.next_address().is_none_or(|end| end > 4096) {
                 return Err("exceeds BIO core instruction memory".into());
             }
-            if !instruction
-                .validate_encoding(m.get(4).map_or("", |v| v.as_str()))
-                .map_err(|e| format!("at {address:#x} (line {number}): {e}"))?
-            {
-                return Err(format!(
-                    "unsupported BIO encoding {} at {address:#x} (line {number})",
-                    instruction.raw_bytes
-                ));
+            let text = m.get(4).map_or("", |v| v.as_str());
+            match instruction.validate_encoding(text) {
+                Ok(true) => (),
+                Ok(false) => {
+                    return Err(format!(
+                        "unsupported BIO encoding {} at {address:#x} (line {number})",
+                        instruction.raw_bytes
+                    ));
+                }
+                Err(e) => pending.push((dis.instructions.len(), text, e)),
             }
         }
         dis.instructions.push(instruction);
@@ -270,6 +273,18 @@ fn parse_impl(source: &str, executable: bool) -> Result<Disassembly, String> {
         return Err("no instructions in disassembly".into());
     }
     if executable {
+        for (index, text, error) in pending {
+            let corrected = spelling::mapped_target(text, &dis);
+            let ins = &mut dis.instructions[index];
+            if !corrected.is_some_and(|args| {
+                ins.validate_encoding(&args) == Ok(true) && ins.target().is_some()
+            }) {
+                return Err(format!(
+                    "at {:#x} (line {}): {error}",
+                    ins.address, ins.source_line
+                ));
+            }
+        }
         for ins in &dis.instructions {
             if let Some(pc) = ins.target()
                 && dis

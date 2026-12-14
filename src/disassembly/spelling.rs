@@ -68,6 +68,38 @@ fn register_name(r: u32) -> String {
         SPECIAL[(r - 16) as usize].into()
     }
 }
+/// bio-sim's ABI-to-BIO token substitution can also rewrite a bare
+/// hexadecimal objdump destination (e.g. a6). Reverse it only when a
+/// separately declared symbol and its offset corroborate the address.
+/// The caller then validates the complete instruction against its encoding.
+pub(super) fn mapped_target(operands: &str, dis: &super::Disassembly) -> Option<String> {
+    let args = operands.split('#').next()?.trim();
+    let split = args.rfind(',').map_or(0, |i| i + 1);
+    let (mapped, label) = args[split..].trim().split_once(char::is_whitespace)?;
+    let r = reg(mapped)?;
+    if mapped != register_name(r)
+        || dis.labels.contains_key(mapped)
+        || dis.ambiguous_symbols.contains(mapped)
+    {
+        return None;
+    }
+    let hex = ABI[r as usize];
+    let target = u64::from_str_radix(hex, 16).ok()?;
+    let label = label.trim().strip_prefix('<')?.strip_suffix('>')?;
+    if dis.ambiguous_symbols.contains(label) {
+        return None;
+    }
+    let address = if let Some(&address) = dis.labels.get(label) {
+        address
+    } else {
+        let (name, offset) = label.rsplit_once("+0x")?;
+        dis.labels
+            .get(name)?
+            .checked_add(u64::from_str_radix(offset, 16).ok()?)?
+    };
+    (address == target).then(|| format!("{}{hex}", &args[..split]))
+}
+
 fn render(arg: &Operand) -> String {
     match *arg {
         Reg(r) => register_name(r),
