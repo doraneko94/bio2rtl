@@ -4,7 +4,14 @@
 
 **bio2rtl turns a Baochip BIO program into logic for an FPGA or ASIC.** BIO is a programmable I/O engine that runs independently of the main CPU. The built-in **bio2spec** analysis (`bio2rtl spec`) also uses the machine code to identify discrete IC combinations and microcontrollers that could meet the pin and processing requirements.
 
-Start with the [counter](examples/counter_capture_8bit/) to see how a falling edge and a capture register become a three-IC circuit. The [serial PDM](examples/serial_pdm_8bit/) combines an independently latched setting with a feedback accumulator. Both binaries can be uploaded using the tools below. Their GPIO waveforms can be exercised in simulation. Physical LED comparisons require a separate source of input signals. [Verification results](#results)
+Start with the counter. Run it on Dabao, then send the same signals to an FPGA and a discrete IC circuit to compare outputs. Finally, open the ASIC schematic in Xschem.
+
+| Demo | What to observe | For Dabao alone |
+|---|---|---|
+| [8-bit counter with capture](examples/counter_capture_8bit/) | The display updates only on capture. Capture six counts, then add three more. The display still reads six. | 3 jumpers, 8 LED/resistor pairs |
+| [Serial-input 8-bit PDM](examples/serial_pdm_8bit/) | Vary the fraction of high outputs with an 8-bit setting to dim an LED using pulse-density modulation (PDM). | 5 jumpers, 1 LED/resistor pair |
+
+> **Hardware tests are pending.** The LED states and waveforms below are expected results. [Simulation and verification results](#results)
 
 <a id="environment"></a>
 
@@ -26,7 +33,7 @@ git clone --single-branch --branch submission/hackathon-2026 https://github.com/
 
 ## 1. Test BIO on Dabao
 
-Both demos use the same general-purpose Dabao console. The verified sources are the heads submitted in [Xous PR #1038](https://github.com/betrusted-io/xous-core/pull/1038) and [bio-loader PR #1](https://github.com/baochip/bio-loader/pull/1).
+Build one console for both demos. Its two test commands run on the Dabao main CPU. You can switch programs after releasing the pins with `close`.
 
 <a id="xous-console"></a>
 
@@ -41,6 +48,8 @@ git fetch --tags https://github.com/betrusted-io/xous-core.git dev
 git checkout --detach 13140b2150d0ebbfe246316aa3c80c115b2e9425
 git rev-parse HEAD
 ```
+
+In **File Explorer**, open [`bio2rtl/examples/dabao-console/replacement/`](examples/dabao-console/replacement/). Copy its **`apps-dabao` folder** into the **root of `xous-core`**, merge the folders and replace the matching file. This adds the CPU-driven signal sequences to the standard `test` command.
 
 <a id="xous-build"></a>
 
@@ -74,6 +83,8 @@ Find Dabao under **Ports (COM & LPT)** in Device Manager. Replace `COM7` below w
 
 Locate the pins on the [Dabao pinout](https://baochip.github.io/dabao/pinout/). When wiring the LEDs, connect each output to a low-current LED’s anode through its own 2.2 kΩ resistor. Connect the cathode to GND.
 
+After a power cycle, enter `bio reload` in the Dabao console **before** initializing either test. Wait for `BIO load successful` so the saved program and pads have been applied to the core.
+
 <a id="demo-1-counter-with-capture-register"></a>
 
 ### A. Capture the counter value on the LEDs
@@ -84,11 +95,44 @@ Upload the [counter binary](examples/counter_capture_8bit/program.bin) from **Po
 bio-loader --port COM7 --code examples/counter_capture_8bit/program.bin --quantum 50KHz --pads 'PB1,PB2,PB3,PC0,PC1,PC2,PC3,PC7,PC8,PC10,PC11'
 ```
 
+When `Reload complete` appears, unplug USB. Connect these three pairs on Dabao with jumpers.
+
+| Signal | CPU output | BIO input |
+|---|---|---|
+| COUNT | PB5 | PB1 |
+| CAPTURE | PC12 | PB2 |
+| RESET | PB11 | PB3 |
+
+Connect the LEDs as shown below. D0 is the least significant bit.
+
+| LED | D7 | D6 | D5 | D4 | D3 | D2 | D1 | D0 |
+|---|---|---|---|---|---|---|---|---|
+| BIO output | PC11 | PC10 | PC8 | PC7 | PC3 | PC2 | PC1 | PC0 |
+
+Reconnect USB and open the Dabao console from **PowerShell**.
+
+```powershell
+bio-loader --port COM7 --console
+```
+
 <a id="counter-test"></a>
 
-The three BIO inputs are PB1 (COUNT), PB2 (CAPTURE) and PB3 (active-high RESET). After upload, open the console with `bio-loader --port COM7 --console` and enter `ver xous` to query the firmware. The console has no command that produces the three input waveforms.
+At `Console ready`, enter each command in the **Dabao console** in order.
 
-With a suitable source, reset, count six falling edges, capture, count three more, capture again and reset. After settling, D7…D0 should read **00 → 00 → 06 → 06 → 09 → 00**. D0…D7 are PC0, PC1, PC2, PC3, PC7, PC8, PC10 and PC11. [Pin assignments](examples/counter_capture_8bit/README.md#pins)
+| Command | Count | LED value (hex) | Lit LEDs |
+|---|---:|---|---|
+| `test counter init` | — | — | — |
+| `test counter reset` | 0 | `00` | None |
+| `test counter count 6` | 6 | `00` | None |
+| `test counter capture` | 6 | `06` | D1, D2 |
+| `test counter count 3` | 9 | `06` | D1, D2 |
+| `test counter capture` | 9 | `09` | D0, D3 |
+| `test counter reset` | 0 | `00` | None |
+| `test counter close` | — | — | — |
+
+**The LEDs still read `06` after three more pulses. The next `capture` updates them to `09`.** When `Released` appears, press Ctrl+C to return to PowerShell.
+
+[Compare with the FPGA](#demo-fpga) · [Switch to PDM](#recovery) · [Wiring details](examples/counter_capture_8bit/README.md#pins)
 
 <a id="demo-2-serial-input-pulse-density-modulator"></a>
 
@@ -100,13 +144,63 @@ Upload the [serial PDM binary](examples/serial_pdm_8bit/program.bin) from **Powe
 bio-loader --port COM7 --code examples/serial_pdm_8bit/program.bin --quantum 50KHz --pads 'PB1,PB2,PB3,PB11,PB12,PC0'
 ```
 
+When `Reload complete` appears, unplug USB. Connect these five pairs with jumpers and the LED to **PC0 (PDM_OUT)**.
+
+| Signal | CPU output | BIO input |
+|---|---|---|
+| DATA | PB5 | PB1 |
+| SHIFT_CLK | PC12 | PB2 |
+| LATCH | PB4 | PB3 |
+| RESET_n | PC10 | PB11 |
+| TICK | PC11 | PB12 |
+
+Reconnect USB and open the Dabao console from **PowerShell**.
+
+```powershell
+bio-loader --port COM7 --console
+```
+
 <a id="pdm-test"></a>
 
-DATA, SHIFT_CLK, LATCH, RESET_n and TICK are PB1, PB2, PB3, PB11 and PB12 respectively. Observe PDM_OUT on PC0. Hold reset low, shift eight bits MSB first, latch the setting, release reset and then supply rising TICK edges. At levels 0, 64, 128, 192 and 255, the expected high counts per 256 ticks are 0, 64, 128, 192 and 255. Stopping TICK holds the last output. Reset clears it. The 50 kHz Quantum controls input sampling; a separate signal must drive TICK. [Pin assignments and timing](examples/serial_pdm_8bit/README.md#pins)
+At `Console ready`, enter these commands in the **Dabao console**.
+
+```text
+test serialpdm init
+test serialpdm level 0
+test serialpdm reset
+test serialpdm start
+```
+
+Wait a few seconds between commands to compare the LED brightness.
+
+| Command | High outputs per 256 ticks |
+|---|---:|
+| `test serialpdm level 64` | 64 |
+| `test serialpdm level 128` | 128 |
+| `test serialpdm level 192` | 192 |
+| `test serialpdm level 255` | 255 |
+| `test serialpdm level 0` | 0 |
+
+To check the waveform, probe **PC11 (TICK)** and **PC0 (PDM_OUT)** together. At `level 128`, the output alternates between high and low on successive rising edges of TICK.
+
+Wait a few seconds after `level 0`, then stop the test.
+
+```text
+test serialpdm stop
+test serialpdm close
+```
+
+When `Host pads released` appears, press Ctrl+C to return to PowerShell.
+
+[Compare with the FPGA](#demo-fpga) · [Wiring details](examples/serial_pdm_8bit/README.md#pins)
+
+Stopping TICK holds the last PDM output. To turn off the LED, reset the PDM or let at least one tick complete at level 0.
 
 <a id="recovery"></a>
 
-To switch programs, stop the signal source, disconnect the wiring with power off, reconnect USB and upload the next image with its matching pin list. An uncertain completion reply requires repeating the whole upload. [Loader recovery and verified build](examples/dabao-console/README.md#restore)
+Wait for a successful `close` before disconnecting the console or changing BIO settings. The test checks the saved program at `init`. A subsequent upload or `bio reload` runs independently.
+
+**Only when switching demos**  After `close` succeeds, unplug USB and remove all jumpers and LEDs. Reconnect USB and [load the next BIO program](#bio-upload). Both demos use the same UF2 files. [Troubleshooting and recovery](examples/dabao-console/README.md#restore)
 
 <a id="demo-fpga"></a>
 
@@ -114,9 +208,20 @@ To switch programs, stop the signal source, disconnect the wiring with power off
 
 Keep the BIO program from step 1 on Dabao. Load the circuit generated from that program onto an ULX3S 85K.
 
-### Prepare the inputs
+### Share the test signals
 
-A common external source can feed the BIO and FPGA input pins in the [counter](examples/counter_capture_8bit/README.md#pins) and [PDM](examples/serial_pdm_8bit/README.md#pins) tables. The console configures BIO pads and FIFOs. It supplies none of these test waveforms. With power off, connect grounds (ULX3S J1-4). Keep separate supply rails and all outputs isolated. Connect the signal branches only after both targets are programmed and powered.
+1. After `close`, power off both boards. Keep the jumpers and LEDs on Dabao in place.
+2. Connect Dabao GND to ULX3S J1-4 (GND). On v3.0.8 and v3.1.8, the square pad marks J1 pin 1.
+3. Branch the signals for your demo as shown below. **Keep the FPGA signal branches disconnected until programming is complete.** Power each board from its own USB port. Keep power rails and outputs separate. Never drive an unpowered board.
+
+| Dabao CPU output | Counter → ULX3S | PDM → ULX3S |
+|---|---|---|
+| PB5 | COUNT → J1-6 | DATA → J1-6 |
+| PC12 | CAPTURE → J1-8 | SHIFT_CLK → J1-8 |
+| PB11 | RESET → J1-7 | — |
+| PB4 | — | LATCH → J1-7 |
+| PC10 | — | RESET_n → J1-10 |
+| PC11 | — | TICK → J1-9 |
 
 ### Program the ULX3S
 
@@ -140,7 +245,20 @@ The `-m` option writes volatile SRAM. **Keep the ULX3S powered** while starting 
 
 ### Repeat this comparison for the FPGA and the discrete circuit
 
-Apply the [counter](#counter-test) or [PDM](#pdm-test) sequence to each target and observe the settled outputs independently. The counter drives FPGA LED0–7; the PDM drives LED0. On the IC circuits, observe the register outputs on U2 for the counter and U5 pin 2 for PDM. A suitable source and physical comparison are pending. [Assessment and alternatives](examples/dabao-console/README.md)
+In PowerShell, replace `COM7` with the port assigned to Dabao.
+
+```powershell
+bio-loader --port COM7 --console
+```
+
+At `Console ready`, repeat the linked sequence from `init` through `close`. Observe the Dabao and comparison outputs separately.
+
+| Commands | FPGA output | IC output in step 3 | Expected result |
+|---|---|---|---|
+| [Counter sequence](#counter-test) | LED0–7 | U2 pins 2, 5, 6, 9, 12, 15, 16, 19 (D0 first) | From reset, read `00 → 00 → 06 → 06 → 09 → 00`. The three additional pulses leave the display unchanged until CAPTURE. |
+| [PDM sequence](#pdm-test) | LED0 | U5 pin 2 | At `level 128` the output alternates high and low. At a fixed level, the high count over 256 ticks equals that level. |
+
+LED brightness gives a qualitative PDM check. To count highs, record TICK and the output waveforms together. Compare settled values after each rising edge.
 
 <a id="demo-ic"></a>
 
@@ -163,7 +281,7 @@ GPIO1, GPIO2 and GPIO3 in the diagram correspond to Dabao PB1 (COUNT), PB2 (CAPT
 
 ### Wire the circuit with the power off
 
-Power off both boards and disconnect the ULX3S. **Use the pinout links in the table for assembly.** The PDM wiring uses Toshiba parts in place of the SN74HC595N and SN74HC175N in the report.
+Finish the console test, power off both boards and disconnect the ULX3S. Leave the Dabao jumpers and LEDs in place. **Use the pinout links in the table for assembly.** The PDM wiring uses Toshiba parts in place of the SN74HC595N and SN74HC175N in the report.
 
 | Demo | Parts used in the wiring table | Timing condition |
 |---|---|---|
@@ -171,13 +289,13 @@ Power off both boards and disconnect the ULX3S. **Use the pinout links in the ta
 | [PDM pinout](examples/serial_pdm_8bit/wiring.md) | One each of TC74HC595AP(F), SN74HC273N and TC74HC175AP(F), plus two CD74HC283E | Shift eight bits before LATCH. Let both adders settle before TICK. |
 
 1. Supply 3.3 V to each IC with 100 nF across its supply pins. Connect the circuit ground to Dabao GND. Keep separate 3.3 V supplies isolated from each other.
-2. Branch the external source as shown in the [counter](examples/counter_capture_8bit/README.md#pins) or [PDM](examples/serial_pdm_8bit/README.md#pins) table. For the counter, the COUNT signal goes to both PB1 and U1 pin 1.
+2. Branch the CPU outputs as shown in the [counter](examples/counter_capture_8bit/README.md#pins) or [PDM](examples/serial_pdm_8bit/README.md#pins) table. For the counter, PB5 drives COUNT on both PB1 and U1 pin 1.
 3. Use one 10 kΩ resistor per input. Pull COUNT up to 3.3 V and CAPTURE and RESET down to GND. For PDM, pull all five inputs down to GND. Use separate LED/resistor pairs or probes on the IC outputs. Keep the IC outputs separate from the BIO outputs.
 4. **Leave NC pins open. PDM U5 (TC74HC175AP) pin 10 is an output. Do not ground it.**
 
 ### Repeat the test from step 2
 
-Power both circuits before driving any inputs. Repeat the [comparison sequence](#compare). Stop the signal source and power down before removing the wires.
+Power both circuits before driving any inputs. Repeat the [comparison sequence](#compare). After `close`, power down before removing the wires.
 
 <a id="demo-asic"></a>
 

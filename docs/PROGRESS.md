@@ -1,5 +1,14 @@
 # bio2rtl 開発記録
 
+## 2026-12-14　固定版Xousに追加するデモ用試験信号
+
+Windowsで公式PRのheadと照合したXous `13140b2150d0ebbfe246316aa3c80c115b2e9425` を新規取得。Explorerのフォルダコピー後の差分は `test.rs` の上書きと `counter.rs`、`serialpdm.rs` の追加だけだった。`bio.rs` はPR版とバイト一致。bio-loaderは `65b53254c126c10c66263656139eb51b200167ed`。両ツールのフォーク・PRには追加変更なし。
+
+- `cargo xtask dabao dabao-console` でUF2を3点生成し、汎用版・デモ版の全ブロックと取り違え時の拒否を確認した。デモ版アプリの書込み量369,408 B、空き524,288 B。[デモ版のハッシュ](../examples/dabao-console/SHA256SUMS.demo)・[汎用版のハッシュ](../examples/dabao-console/SHA256SUMS)・[ビルド記録](../examples/dabao-console/README.md#build-verification)
+- 配布コードのホスト試験4件、旧コンソールの6件・18件、固定Xousの転送・保存・GPIO試験18件、bio-loaderの11件が合格。4組×11件の疑似端末試験は既存記録と一致した。配布版ではコマンドを作り直しても予約を保持し、解放失敗とワーカー異常終了後の回復、GPIO信号の順序、無効な引数での書込み0件を検査した。
+- Rust全ターゲット174件、リリース回帰、TR-1umの5回路・10比較が合格。50 kHz設定の公式APBでカウンタ574点、直列PDM286点のDATA/OEが一致した。デモの機械語、生成RTL、ビットストリーム、IC構成、ASIC回路は前版と同一。
+- `init` では保存済み機械語のCRC、端子、周波数、有効フラグを照合する。稼働中のコアは確認できず、独立したBIOコマンドによる再設定も可能なため、転送成功の確認と、再設定前・接続終了前の `close` を日英READMEに記載した。次は実機で電源再投入後の起動、TICKの周期とジッタ、各回路のLEDを確認する。実機判定は **NOT_TESTED**。
+
 ## 2026-12-14　公式PRの固定コミットでBIOを転送
 
 [Xous PR #1038](https://github.com/betrusted-io/xous-core/pull/1038)と[bio-loader PR #1](https://github.com/baochip/bio-loader/pull/1)の提出元を日英READMEのビルド・導入先に採用した。保存完了後の再送で3,840バイトをゼロにできた反例を含む[4組×11ケース](practical/upstream-tools.md)を、公式版と両PRの固定SHAから再構成した。修正後のXousは18試験、bio-loaderは11試験に合格した。Xousは旧版の保存済みイメージも読み込める。キーストアとGPIOサービスへの故障注入はホスト試験である。

@@ -10,7 +10,7 @@ Start with [the counter](examples/counter_capture_8bit/) or [serial PDM](example
 |---|---|
 | Inspect the code and the exact BIO image | `program.S`, `program.dis`, `program.bin` |
 | Compare discrete IC and MCU options | `report/report.html`, `report/architecture.svg`, `report/report.json`, `wiring.md` |
-| [Build the verified Dabao console](README.md#xous-console) | [Build record and input requirements](examples/dabao-console/README.md), [three UF2 hashes](examples/dabao-console/SHA256SUMS) |
+| [Build the verified Dabao console](README.md#xous-console) | [Build record and input requirements](examples/dabao-console/README.md), [three UF2 hashes](examples/dabao-console/SHA256SUMS.demo) |
 | Inspect the ULX3S design | `fpga/core.sv`, `fpga/top.sv`, `fpga/pins.lpf`, `fpga/top.bit` |
 | Inspect the TR-1um circuit and timing proof | `asic/xschem/`, `asic/time-proof.json` |
 

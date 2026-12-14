@@ -2,19 +2,19 @@
 
 [共通コンソール](../dabao-console/README.md) · [Dabaoの準備](../../README_ja.md#dabao) · [カウンタの操作](../../README_ja.md#demo-1-counter-with-capture-register) · [FPGA](../../README_ja.md#demo-fpga) · [専用IC](../../README_ja.md#demo-ic) · [TR-1um](../../README_ja.md#demo-asic) · [再生成](../../docs/REBUILD_ja.md#files)
 
-BIO、ULX3S、市販ICへCOUNT、CAPTURE、RESETを与えたときの期待値と端子を示します。比較には3信号を生成できる信号源が必要です。
+Dabaoのホストが出すCOUNT、CAPTURE、RESETの3信号を、BIO、ULX3S、市販の専用ICに入力します。各出力で表示の変化を比較します。
 
 <a id="pins"></a>
 
 ## 配線
 
-表は信号源から見た各ターゲットの入力端子です。汎用コンソールに波形生成コマンドはありません。分岐配線は電源を切ってから行います。各基板は個別に給電し、GNDを共通にします。電源端子同士や出力同士はつなぎません。[Dabao端子図](https://baochip.github.io/dabao/pinout/) · [ULX3S回路図](https://github.com/emard/ulx3s)
+電源を切ってから、表のCPU出力とBIO入力をジャンパ線でつなぎます。比較時は同じCPU出力をULX3Sまたは専用ICにも分岐します。各基板は個別に給電し、GNDを共通にします。電源端子同士や出力同士はつなぎません。[Dabao端子図](https://baochip.github.io/dabao/pinout/) · [ULX3S回路図](https://github.com/emard/ulx3s)
 
-| 信号 | DabaoのBIO入力 | ULX3S端子 / FPGA | 専用ICの入力 |
-|---|---|---|---|
-| COUNT | PB1 | J1-6 / B11 | U1.1 |
-| CAPTURE | PB2 | J1-8 / A10 | U2.11 |
-| RESET | PB3 | J1-7 / A11 | U1.2、U1.12、U3.1 |
+| 信号 | DabaoのCPU出力 | DabaoのBIO入力 | ULX3S端子 / FPGA | 専用ICの入力 |
+|---|---|---|---|---|
+| COUNT | PB5 | PB1 | J1-6 / B11 | U1.1 |
+| CAPTURE | PC12 | PB2 | J1-8 / A10 | U2.11 |
+| RESET | PB11 | PB3 | J1-7 / A11 | U1.2、U1.12、U3.1 |
 
 出力は実装ごとに別々のLEDで観測します。[専用ICの配線表](wiring.md)と解析レポートではBIOの信号名をGPIO番号で表します。入力のPB1、PB2、PB3はそれぞれGPIO1、GPIO2、GPIO3です。
 
@@ -23,7 +23,7 @@ BIO、ULX3S、市販ICへCOUNT、CAPTURE、RESETを与えたときの期待値�
 | DabaoのBIO出力 | PC11 | PC10 | PC8 | PC7 | PC3 | PC2 | PC1 | PC0 |
 | レポートの信号名 | GPIO27 | GPIO26 | GPIO24 | GPIO23 | GPIO19 | GPIO18 | GPIO17 | GPIO16 |
 
-デモ中は同じ端子を使うSD、QSPI、I²Cなどを停止します。[Xousの予約端子](https://github.com/betrusted-io/xous-core/blob/dev/README-baochip.md#reserved-pins-board-designers-take-note) · [デモ用のBIOローダー](https://github.com/doraneko94/xous-core/blob/13140b2150d0ebbfe246316aa3c80c115b2e9425/apps-dabao/dabao-console/src/cmds/bio.rs)
+デモ中は同じ端子を使うSD、QSPI、I²Cなどを停止します。[Xousの予約端子](https://github.com/betrusted-io/xous-core/blob/dev/README-baochip.md#reserved-pins-board-designers-take-note) · [固定版のBIOローダー](https://github.com/doraneko94/xous-core/blob/13140b2150d0ebbfe246316aa3c80c115b2e9425/apps-dabao/dabao-console/src/cmds/bio.rs)
 
 ### ULX3S
 
@@ -52,9 +52,9 @@ BIO、ULX3S、市販ICへCOUNT、CAPTURE、RESETを与えたときの期待値�
 | 6 | 9 → 17 | 16 → D6 |
 | 7 | 8 → 18 | 19 → D7 |
 
-各ICのVCC–GND直近に100 nFを1個ずつ置きます。入力の既定レベル用に10 kΩを3本用い、COUNTは3.3 V、CAPTUREとRESETはGNDに接続します。表示には低電流LED 8個と各2.2 kΩを用い、各Qから抵抗・LEDを経てGNDへ接続します。BIO出力にも表示する場合は別の抵抗・LED組を使用します。電源安定後に信号源からRESETを印加します。[U1 データシート](https://www.ti.com/lit/ds/symlink/sn74hc393.pdf) · [U2 データシート](https://www.ti.com/lit/ds/symlink/sn74hc273.pdf) · [U3 データシート](https://www.ti.com/lit/ds/symlink/sn74hc04.pdf)
+各ICのVCC–GND直近に100 nFを1個ずつ置きます。入力の既定レベル用に10 kΩを3本用い、COUNTは3.3 V、CAPTUREとRESETはGNDに接続します。表示には低電流LED 8個と各2.2 kΩを用い、各Qから抵抗・LEDを経てGNDへ接続します。BIO出力にも表示する場合は別の抵抗・LED組を使用します。電源安定後にホストからRESETを印加します。[U1 データシート](https://www.ti.com/lit/ds/symlink/sn74hc393.pdf) · [U2 データシート](https://www.ti.com/lit/ds/symlink/sn74hc273.pdf) · [U3 データシート](https://www.ti.com/lit/ds/symlink/sn74hc04.pdf)
 
-[カウンタの操作](../../README_ja.md#counter-test)で、最初のRESETから最後のRESETまでの期待値は `00 → 00 → 06 → 06 → 09 → 00` です。入力変化が整定してから各ターゲットのLEDを別々に観測します。2.2 kΩでは3.3 V/2.2 kΩから1灯最大1.5 mA、8灯の合計上限は12 mAです。実際の電流はLEDの順方向電圧に依存します。I/Oの駆動設定とボード全体の同時出力許容電流は区別し、後者は未確認です。[Baochip電気仕様](https://github.com/baochip/baochip-1x/blob/main/docs/src/ch01-00-electrical-specifications.md) · [全端子照合済み配線表](wiring.md)
+[カウンタの操作](../../README_ja.md#counter-test)で、最初のRESETから最後のRESETまでの期待値は `00 → 00 → 06 → 06 → 09 → 00` です。コマンドの応答後に各ターゲットのLEDを別々に観測します。2.2 kΩでは3.3 V/2.2 kΩから1灯最大1.5 mA、8灯の合計上限は12 mAです。実際の電流はLEDの順方向電圧に依存します。I/Oの駆動設定とボード全体の同時出力許容電流は区別し、後者は未確認です。[Baochip電気仕様](https://github.com/baochip/baochip-1x/blob/main/docs/src/ch01-00-electrical-specifications.md) · [全端子照合済み配線表](wiring.md)
 
 ## BIOの動作
 

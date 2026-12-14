@@ -1,50 +1,43 @@
-# Dabao console used for the two BIO programs
+# Dabao test signals for the counter and serial PDM
 
-The [English](../../README.md#xous-console) and [Japanese](../../README_ja.md#xous-console) instructions build the Xous PR head and install the bio-loader PR head directly from the contributors’ forks. Both BIO programs use these same revisions.
+Build one firmware for both demos. Follow the [English instructions](../../README.md#xous-console) or [日本語手順](../../README_ja.md#xous-console) to copy the [apps-dabao folder](replacement/apps-dabao/) with File Explorer, build Xous and load the three UF2 files. The host CPU drives the BIO, FPGA and IC inputs through the jumpers shown in the [counter](../counter_capture_8bit/README.md#pins) and [PDM](../serial_pdm_8bit/README.md#pins) tables.
 
-| Tool | Submitted change | Tested commit |
+| Command | Host pins reserved from `init` until `close` | Operation |
 |---|---|---|
-| Xous | [PR #1038](https://github.com/betrusted-io/xous-core/pull/1038) | [13140b2150d0ebbfe246316aa3c80c115b2e9425](https://github.com/doraneko94/xous-core/commit/13140b2150d0ebbfe246316aa3c80c115b2e9425) |
-| bio-loader | [PR #1](https://github.com/baochip/bio-loader/pull/1) | [65b53254c126c10c66263656139eb51b200167ed](https://github.com/doraneko94/bio-loader/commit/65b53254c126c10c66263656139eb51b200167ed) |
+| `test counter` | PB5, PC12, PB11 | COUNT falling pulses, CAPTURE rising pulses and active-high RESET. Each pulse has a 10 ms active dwell and a 10 ms idle dwell. |
+| `test serialpdm` | PB5, PC12, PB4, PC10, PC11 | Shift the level MSB first, latch it, reset the accumulator and start or stop TICK. The worker targets a 500 µs half-period and services commands while TICK is low. Actual frequency and jitter need a scope measurement. |
 
-## What the console can drive
-
-The loader sends a program, a BIO pad list and a Quantum frequency, then reloads the core. The standard console can read and write FIFO0 with `bio rx` and `bio tx`. Both demo programs read GPIO. Sending a FIFO word does not change those input pins. `test timer` logs elapsed seconds and supplies no pad waveform. The touch and WS2812 commands use their own device protocols. [Command registration](https://github.com/doraneko94/xous-core/blob/13140b2150d0ebbfe246316aa3c80c115b2e9425/apps-dabao/dabao-console/src/cmds.rs) · [BIO command](https://github.com/doraneko94/xous-core/blob/13140b2150d0ebbfe246316aa3c80c115b2e9425/apps-dabao/dabao-console/src/cmds/bio.rs) · [Standard tests](https://github.com/doraneko94/xous-core/blob/13140b2150d0ebbfe246316aa3c80c115b2e9425/apps-dabao/dabao-console/src/cmds/test.rs)
-
-| Operation | Result with the submitted tools |
-|---|---|
-| Upload either unchanged program, configure its pads at 50 kHz, reload | Passed with the actual host CLI and device command on a pseudo-terminal. On-board transfer is **NOT_TESTED**. |
-| Generate COUNT, CAPTURE and RESET on Dabao | No standard console operation supplies these three independent signals. The expected sequence and the BIO, FPGA and IC input pins are in the [counter guide](../counter_capture_8bit/README.md#pins). |
-| Shift eight data bits, latch the setting, clear the PDM and supply continuous TICK | No standard console operation supplies this sequence. Quantum schedules the BIO input reads. PB12 needs a separate TICK source. [PDM input timing](../serial_pdm_8bit/README.md#pins) |
-| Drive the same stimulus into several implementations | Electrically possible with one compatible source, a common ground and adequate settling time. No such source is supplied by this firmware. Physical fan-out, loading and LED observations are **NOT_TESTED**. |
-
-The independent simulated stimuli remain available. For a physical comparison, an existing 3.3 V-compatible pattern generator could replay these sequences. A second BIO core on the same board would require a separate program, independent pad and core ownership, and timing verification. Neither option was implemented or attached for this evaluation. [Counter stimulus](../counter_capture_8bit/sequence.csv) · [PDM stimulus](../serial_pdm_8bit/vectors.json)
+Type `test` for both command lists. Each command uses the same process-owned reservation. When a demo owns its pins, close it before starting the other demo. The PDM worker joins on close and both drivers return their pins to input before releasing the grant. `stop` leaves TICK low and holds the last PDM output. Set level 0 and allow a tick, or reset, to turn off the LED.
 
 <a id="restore"></a>
 
 ## Transfer and recovery
 
-- Use the pin list for the binary you are loading. The general-purpose loader accepts arbitrary images; it does not identify a demo from its contents.
-- If the final acknowledgement is missing, repeat the whole upload, including the pad and clock settings. A standalone `ERR` on a packet requests a retry. An `ERR` followed by a reason terminates the upload and shows the device error.
-- For a routing error, resolve the resource conflict and use `bio reload` to retry the saved configuration. If a program or validity write failed, send the complete image again. Images marked as being written are blocked on restart. Retrying an acknowledged terminal packet on the fixed console preserves the saved bytes.
-- To restore previous firmware, remove the wiring with power off and use your saved matching set of three UF2 files. Restore your original BIO program and settings separately. [First-boot precautions](../../docs/SETUP_en.md#windows)
+1. Upload the matching binary with the documented pads and 50 kHz Quantum. Wait for **Reload complete**. After reconnecting power, run `bio reload` with the test pins released and wait for `BIO load successful`. At `init` the test reads the saved valid flag, the CRC-32 over the padded machine image, the BIO pads and Quantum setting. A mismatch or read error prevents the new GPIO claim.
+2. A saved image can differ from the running core after a failed reload. The standard BIO command operates independently of the test commands. Close the active demo before changing the image, pins or clock, reloading the core, or clearing its settings. Closing the PC terminal alone leaves the console process running. If disconnected, reconnect to the same console and close the active demo.
+3. If host pad release fails, the console keeps its grant. Retry the same demo's `close` and wait for the release acknowledgement before rewiring or switching. With power off, remove the old jumpers and LEDs before loading the other program.
+4. If transfer completion is uncertain or a storage write failed, send the whole image again. For a BIO routing error, resolve the conflict and retry `bio reload` with the test pins released. [Protocol and recovery tests](../../docs/practical/upstream-tools.md)
+5. To remove the demo commands, use a clean checkout at the pinned Xous SHA and build without the folder copy, or restore a matching, previously saved set of three UF2 files. Restore the BIO program and settings separately. [First-boot precautions](../../docs/SETUP_en.md#windows)
 
 ## Build verification
 
-A fresh Windows checkout at the Xous SHA above was built with `cargo xtask dabao dabao-console`. The fork had no release tags. Without them the signer stopped at `SemVer::from_git: no major version`. Fetching the official tags furnished the version metadata for the same source commit. The build also reported its existing local `utralib/build.rs` difference against the crates.io release.
+| Component | Source used for both demos |
+|---|---|
+| Xous | [13140b2150d0ebbfe246316aa3c80c115b2e9425](https://github.com/doraneko94/xous-core/commit/13140b2150d0ebbfe246316aa3c80c115b2e9425), the head of [PR #1038](https://github.com/betrusted-io/xous-core/pull/1038). The demo copy replaces [test.rs](replacement/apps-dabao/dabao-console/src/cmds/test.rs) and adds [counter.rs](replacement/apps-dabao/dabao-console/src/cmds/counter.rs) and [serialpdm.rs](replacement/apps-dabao/dabao-console/src/cmds/serialpdm.rs). |
+| Host CLI | [65b53254c126c10c66263656139eb51b200167ed](https://github.com/doraneko94/bio-loader/commit/65b53254c126c10c66263656139eb51b200167ed), the head of [PR #1](https://github.com/baochip/bio-loader/pull/1). |
 
-| Image | File bytes | 512-byte UF2 blocks | Programmed bytes |
-|---|---:|---:|---:|
-| loader.uf2 | 242,176 | 473 | 121,088 |
-| xous.uf2 | 2,385,408 | 4,659 | 1,192,704 |
-| apps.uf2 | 607,744 | 1,187 | 303,872 |
+A fresh Windows clone matched the Xous PR head before the copy. The Windows Shell folder merge produced exactly the three source changes above. The working copy of [bio.rs](https://github.com/doraneko94/xous-core/blob/13140b2150d0ebbfe246316aa3c80c115b2e9425/apps-dabao/dabao-console/src/cmds/bio.rs) matched the PR blob byte for byte. With no target directory, `cargo xtask dabao dabao-console` exited successfully. The build used the official Git tags for signing and reported the existing difference between the pinned checkout and the published `utralib/build.rs`.
 
-Every UF2 block passed the address, sequence, magic, family and size checks. The application occupies `0x602FFD00..0x6034A000` (end exclusive), leaving 589,824 bytes in its 893,696-byte partition. The app payload contains the BIO loader's messages and neither retired demo dispatcher string. The checksums identify this particular build. [SHA-256](SHA256SUMS) · [Partition definitions](https://github.com/doraneko94/xous-core/blob/13140b2150d0ebbfe246316aa3c80c115b2e9425/libs/bao1x-api/src/offsets/dabao.rs)
+| Image | Demo file bytes | Demo UF2 blocks | Demo programmed bytes | Generic programmed bytes |
+|---|---:|---:|---:|---:|
+| loader.uf2 | 242,176 | 473 | 121,088 | 121,088 |
+| xous.uf2 | 2,385,408 | 4,659 | 1,192,704 | 1,192,704 |
+| apps.uf2 | 738,816 | 1,443 | 369,408 | 303,872 |
 
-From the bio2rtl checkout in PowerShell, verify your images with the following command. Physical USB, power interruption, pin routing and waveforms on Dabao remain **NOT_TESTED**.
+**[Demo SHA-256](SHA256SUMS.demo) · [Generic SHA-256](SHA256SUMS)**. Every block passed the address, sequence, magic, family and size checks. The application partition has 893,696 bytes. The demo leaves 524,288 bytes free and the generic firmware leaves 589,824 bytes free. Select the matching variant when checking a build. Reversing the two variants failed for both sets of images.
 
 ```powershell
-py tests/practical/check_console_uf2.py ../xous-core/target/riscv32imac-unknown-xous-elf/release
+py tests/practical/check_console_uf2.py --variant demo ../xous-core/target/riscv32imac-unknown-xous-elf/release
 ```
 
-[Protocol tests and compatibility matrix](../../docs/practical/upstream-tools.md)
+For a build without the folder copy use `--variant generic`. The [host tests](../../tests/practical/console_demo.rs) execute the distributed files, dispatch a fresh command for each line and record the GPIO operations. They cover invalid settings and arguments, the counter display sequence, the serial bit order and latching, TICK, switching, failed release and worker failure. Physical USB, power-up, electrical fan-out, TICK frequency and LED observations are **NOT_TESTED**.
