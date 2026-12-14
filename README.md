@@ -209,19 +209,26 @@ Wait for **`BIO load successful`**. Enter one command at a time in Tera Term. Th
 
 ## 3. Generate SystemVerilog and test it on an FPGA
 
-Use a ULX3S with an ECP5-85K (v3.0.8 or v3.1.8). In your Windows browser, download the [Linux x64](https://github.com/YosysHQ/oss-cad-suite-build/releases/download/2026-12-14/oss-cad-suite-linux-x64-20261214.tgz) and [Windows x64](https://github.com/YosysHQ/oss-cad-suite-build/releases/download/2026-12-14/oss-cad-suite-windows-x64-20261214.tgz) builds of OSS CAD Suite. Save both `.tgz` files in `C:\bio-demo` without unpacking them.
+Use a ULX3S with an ECP5-85K (v3.0.8 or v3.1.8). Synthesize, place and route the design in WSL, then program the FPGA from Windows.
 
 ### Set up the synthesis tools in WSL
 
-In **WSL Bash**, extract the Linux archive into your home directory. This creates `~/oss-cad-suite`.
+For the first run, use **WSL Bash** to download the Linux x64 build of OSS CAD Suite to your home directory and extract it into `~/oss-cad-suite`.
 
 ```bash
-tar -xzf /mnt/c/bio-demo/oss-cad-suite-linux-x64-20261214.tgz -C "$HOME"
+cd "$HOME"
+curl -fL --retry 3 -O https://github.com/YosysHQ/oss-cad-suite-build/releases/download/2026-12-14/oss-cad-suite-linux-x64-20261214.tgz &&
+tar -xzf oss-cad-suite-linux-x64-20261214.tgz
+```
+
+Activate the tools and check their paths. Repeat these two lines in each new Bash session.
+
+```bash
 source "$HOME/oss-cad-suite/environment"
 command -v yosys nextpnr-ecp5 ecppack
 ```
 
-Check that all three paths appear for `yosys`, `nextpnr-ecp5` and `ecppack`. Continue in the same shell. Extract the archive only once. In a new Bash session, repeat the `source` line.
+Once you see paths for `yosys`, `nextpnr-ecp5` and `ecppack`, continue in the same shell.
 
 ### Generate and synthesize the counter
 
@@ -249,7 +256,7 @@ cp top.bit /mnt/c/bio-demo/counter.bit
 
 ### Program the ULX3S
 
-The first time, use **Windows PowerShell** to extract the Windows archive containing the programming tool into `C:\Tools`.
+The first time, save the [Windows x64 archive](https://github.com/YosysHQ/oss-cad-suite-build/releases/download/2026-12-14/oss-cad-suite-windows-x64-20261214.tgz) of OSS CAD Suite in `C:\bio-demo`. Extract it to `C:\Tools` in **Windows PowerShell**.
 
 ```powershell
 cd C:\bio-demo

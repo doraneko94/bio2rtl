@@ -176,15 +176,20 @@ sudo apt install -y python3 verilator zlib1g-dev
 
 To generate a `.dis` file from C, install objdump with `sudo apt install -y binutils-riscv64-linux-gnu`.
 
-OSS CAD Suite includes the tools for stages 2 and 3. Save the [Linux x64 archive](https://github.com/YosysHQ/oss-cad-suite-build/releases/download/2026-12-14/oss-cad-suite-linux-x64-20261214.tgz) in `C:\bio-demo` from Windows, then run these commands in WSL Bash.
+OSS CAD Suite includes the tools for stages 2 and 3. In WSL Bash, download the Linux x64 archive to your home directory and extract it once.
 
 ```bash
-tar -xzf /mnt/c/bio-demo/oss-cad-suite-linux-x64-20261214.tgz -C "$HOME"
+cd "$HOME"
+curl -fL --retry 3 -O https://github.com/YosysHQ/oss-cad-suite-build/releases/download/2026-12-14/oss-cad-suite-linux-x64-20261214.tgz &&
+tar -xzf oss-cad-suite-linux-x64-20261214.tgz
+```
+
+In each Bash session, activate the tools and check their paths.
+
+```bash
 source "$HOME/oss-cad-suite/environment"
 command -v yosys nextpnr-ecp5 ecppack
 ```
-
-Extract the archive once. Repeat the `source` line in each new Bash session.
 
 <a id="pdk"></a>
 

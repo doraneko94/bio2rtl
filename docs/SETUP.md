@@ -176,15 +176,20 @@ sudo apt install -y python3 verilator zlib1g-dev
 
 Cから `.dis` を生成するには `sudo apt install -y binutils-riscv64-linux-gnu` でobjdumpを導入します。
 
-手順2・3のツールはOSS CAD Suiteに含まれます。Windowsで [Linux x64版](https://github.com/YosysHQ/oss-cad-suite-build/releases/download/2026-12-14/oss-cad-suite-linux-x64-20261214.tgz) を `C:\bio-demo` に保存し、WSLのBashで実行します。
+手順2・3のツールはOSS CAD Suiteに含まれます。初回はWSLのBashでLinux x64版をホームディレクトリにダウンロードして展開します。
 
 ```bash
-tar -xzf /mnt/c/bio-demo/oss-cad-suite-linux-x64-20261214.tgz -C "$HOME"
+cd "$HOME"
+curl -fL --retry 3 -O https://github.com/YosysHQ/oss-cad-suite-build/releases/download/2026-12-14/oss-cad-suite-linux-x64-20261214.tgz &&
+tar -xzf oss-cad-suite-linux-x64-20261214.tgz
+```
+
+次の2行で合成ツールを有効にし、パスを確認します。Bashを開き直した場合も実行します。
+
+```bash
 source "$HOME/oss-cad-suite/environment"
 command -v yosys nextpnr-ecp5 ecppack
 ```
-
-展開は初回だけです。Bashを開き直したときは `source` で環境を読み込みます。
 
 <a id="pdk"></a>
 

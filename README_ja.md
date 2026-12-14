@@ -209,19 +209,26 @@ bio reload
 
 ## 3. SystemVerilogを生成し、FPGAで動作を確かめる
 
-ULX3S（ECP5-85K、v3.0.8またはv3.1.8）を使います。WindowsのブラウザでOSS CAD Suiteの [Linux x64版](https://github.com/YosysHQ/oss-cad-suite-build/releases/download/2026-12-14/oss-cad-suite-linux-x64-20261214.tgz) と [Windows x64版](https://github.com/YosysHQ/oss-cad-suite-build/releases/download/2026-12-14/oss-cad-suite-windows-x64-20261214.tgz) をダウンロードし、2つの `.tgz` をそのまま `C:\bio-demo` に保存します。
+ULX3S（ECP5-85K、v3.0.8またはv3.1.8）を使います。合成と配置配線はWSLで行い、FPGAへの書き込みはWindowsで行います。
 
 ### WSLで合成ツールを準備する
 
-**WSLのBash** でLinux版をホームディレクトリに展開します。`~/oss-cad-suite` は展開時に作られます。
+初回は **WSLのBash** で、OSS CAD SuiteのLinux x64版をホームディレクトリにダウンロードし、`~/oss-cad-suite` に展開します。
 
 ```bash
-tar -xzf /mnt/c/bio-demo/oss-cad-suite-linux-x64-20261214.tgz -C "$HOME"
+cd "$HOME"
+curl -fL --retry 3 -O https://github.com/YosysHQ/oss-cad-suite-build/releases/download/2026-12-14/oss-cad-suite-linux-x64-20261214.tgz &&
+tar -xzf oss-cad-suite-linux-x64-20261214.tgz
+```
+
+合成ツールを有効にします。Bashを開き直した場合も、次の2行を実行します。
+
+```bash
 source "$HOME/oss-cad-suite/environment"
 command -v yosys nextpnr-ecp5 ecppack
 ```
 
-`yosys`、`nextpnr-ecp5`、`ecppack` の3つのパスが表示されたら、同じBashで続けます。展開は初回だけです。Bashを開き直したときは2行目の `source` を実行します。
+`yosys`、`nextpnr-ecp5`、`ecppack` の3つのパスが表示されたら、同じBashで続けます。
 
 ### カウンタの回路を生成して合成する
 
@@ -249,7 +256,7 @@ cp top.bit /mnt/c/bio-demo/counter.bit
 
 ### ULX3Sに書き込む
 
-初回は **WindowsのPowerShell** で、書き込みツールを含むWindows版を `C:\Tools` に展開します。
+初回はOSS CAD Suiteの [Windows x64版](https://github.com/YosysHQ/oss-cad-suite-build/releases/download/2026-12-14/oss-cad-suite-windows-x64-20261214.tgz) を `C:\bio-demo` に保存し、**WindowsのPowerShell** で `C:\Tools` に展開します。
 
 ```powershell
 cd C:\bio-demo
