@@ -1,6 +1,6 @@
 # 8ビットカウンタと表示の保持
 
-[共通コンソール](../dabao-console/README.md) · [Dabaoの準備](../../README_ja.md#dabao) · [カウンタの操作](../../README_ja.md#demo-1-counter-with-capture-register) · [FPGA](../../README_ja.md#demo-fpga) · [専用IC](../../README_ja.md#demo-ic) · [TR-1um](../../README_ja.md#demo-asic) · [再生成](../../docs/REBUILD_ja.md#files)
+[Cソース](bio_sim/main.c) からビルドして実機で試す手順は[日本語README](../../README_ja.md)にあります。このページは端子と部品の参照用です。
 
 Dabaoのホストが出すCOUNT、CAPTURE、RESETの3信号を、BIO、ULX3S、市販の専用ICに入力します。各出力で表示の変化を比較します。
 
@@ -29,7 +29,7 @@ Dabaoのホストが出すCOUNT、CAPTURE、RESETの3信号を、BIO、ULX3S、�
 
 対象はULX3S v3.0.8/v3.1.8のECP5-85K、CABGA381です。J1の1番は角パッドです。J1-4をDabaoのGNDにつなぎます。3入力は上表のJ1へ接続します。RESETは独立した外部入力です。D0～D7はオンボードLEDで、FPGA端子は順にB2、C2、C1、D2、D1、E2、E1、H3です。[ピン制約](fpga/pins.lpf)
 
-[機能RTL](fpga/core.sv)はBIOの状態更新式から既存のRust生成器が出力したものです。[ボードラッパー](fpga/top.sv)は25 MHz入力、2段同期、1,250分周のサンプルイネーブル、起動時の初期化とLED端子を接続します。機能RTLは既存の公開段を持ち、前回サンプルの結果を次のイネーブルで端子に出します。ビットストリーム再生成時の合成ログ、配置配線ログ、詳細タイミングは出力先の `synthesis.log`、`route.log`、`route.json` に残ります。[公開した配置配線結果](fpga/route.json)
+同梱の[機能RTL](fpga/core.sv)とビットストリームはアセンブリ版から生成したものです。[ボードラッパー](fpga/top.sv)は25 MHz入力、2段同期、1,250分周のサンプルイネーブル、起動時の初期化とLED端子を接続します。機能RTLは既存の公開段を持ち、前回サンプルの結果を次のイネーブルで端子に出します。[アセンブリ版の再現手順](../../docs/REBUILD_ja.md#bitstream)で生成する合成ログ、配置配線ログ、詳細タイミングは出力先の `synthesis.log`、`route.log`、`route.json` に残ります。[公開した配置配線結果](fpga/route.json)
 
 ### 専用IC
 
@@ -58,7 +58,7 @@ Dabaoのホストが出すCOUNT、CAPTURE、RESETの3信号を、BIO、ULX3S、�
 
 ## BIOの動作
 
-[プログラム](program.S)はQuantum待機の後に3入力を一度に読みます。RESETがHighのサンプルでは計数値と保存値をともに0にし、COUNTとCAPTUREの履歴をその時の入力レベルに更新します。RESETがLowなら、COUNTの立下りで8ビット加算し、CAPTUREの立上りで計数値を保存します。両方が同じサンプルに入った場合は加算後の値を保存します。出力は保存値の8ビットです。初期履歴はCOUNT=1、CAPTURE=0、初期計数値・保存値は0です。ハードウェアの電源投入後には必ずRESETを1回入れてください。
+[C版](bio_sim/main.c)と[アセンブリ版](program.S)はQuantum待機の後に3入力を一度に読みます。RESETがHighのサンプルでは計数値と保存値をともに0にし、COUNTとCAPTUREの履歴をその時の入力レベルに更新します。RESETがLowなら、COUNTの立下りで8ビット加算し、CAPTUREの立上りで計数値を保存します。両方が同じサンプルに入った場合は加算後の値を保存します。出力は保存値の8ビットです。初期履歴はCOUNT=1、CAPTURE=0、初期計数値・保存値は0です。ハードウェアの電源投入後には必ずRESETを1回入れてください。
 
 ## 比較試験と適用範囲
 

@@ -1,23 +1,19 @@
-# Set up Windows and WSL
+# Windows and WSL setup
 
-[Back to the README](../README.md#environment) · [日本語](SETUP.md)
+[日本語](SETUP.md)
 
-**Run the Dabao, FPGA and discrete IC comparisons in Windows.** Switch to WSL to view the schematics in Xschem.
+The [README](../README.md) walks through the counter from C to hardware. Use this page to install or check individual tools.
 
-| Goal | Environment | Start here |
+| Task | Environment | Tools |
 |---|---|---|
-| Run the counter or PDM on Dabao | Windows PowerShell | [Windows setup](#windows) |
-| Load the included `top.bit` onto ULX3S | Windows PowerShell | [openFPGALoader](#programmer) |
-| Wire and compare the discrete ICs | Windows browser and PowerShell | [Parts and wiring](../README.md#demo-ic) |
-| Open the bundled schematic | ISHI-kai WSL and Xschem | [Import WSL](#ishi) → [Check the PDK](#pdk) → [Open the schematic](../README.md#demo-asic) |
-| Compare parts with `spec`, validate settings with `check` or generate RTL with `deploy` | Standard Ubuntu on WSL | [Install Ubuntu](#ubuntu) → [Set up Rust](#rust) |
-| Generate a circuit with `bio2rtl build` and open the `.sch` in Xschem | ISHI-kai OpenSUSI-TR10 on WSL recommended | [Import the image](#ishi) → [Set up Rust](#rust) → [Check the PDK](#pdk) |
-| Reproduce simulation or FPGA synthesis | Add tools to your chosen WSL distribution | [Tools by stage](#tools) |
-| Read the included HTML reports | Windows browser only | [Download the submission ZIP](https://github.com/doraneko94/bio2rtl/archive/refs/heads/submission/hackathon-2026.zip) → [Open the reports](../README.md#reports) |
+| Compile C for the BIO | WSL | bio-sim, Zig, Python, RISC-V objdump |
+| Analyze functions and generate SystemVerilog | WSL | Rust, Cargo, bio2rtl |
+| Synthesize, place and route for the FPGA | WSL | Yosys, nextpnr-ecp5, ecppack |
+| Build, program and control Dabao | Windows | Git, Rust, Python, pipx, bio-loader |
+| Program the ULX3S | Windows | openFPGALoader |
+| Generate and view TR-1um circuits | ISHI-kai WSL recommended | bio2rtl, Xschem, TR-1um PDK |
 
-These instructions use `submission/hackathon-2026`. If you work in both Windows and WSL, [check out the same revision in both environments](../README.md#get-files).
-
-`cargo build` compiles **the bio2rtl tool** from Rust. `bio2rtl build` generates **a dedicated circuit** from a BIO program. Circuit generation alone works without an external process design kit (PDK). We recommend the ISHI-kai image so Xschem can use the TR-1um cells and check the generated schematic in the same environment.
+Keep the bio2rtl checkout in WSL. The paths `/mnt/c/bio-demo` and `C:\bio-demo` refer to the same folder. Copy only the files needed by Windows into it.
 
 <a id="windows"></a>
 
@@ -45,7 +41,7 @@ pipx --version
 
 > **Use a development Dabao.** The first boot of a developer-signed image erases the original device secrets and permanently records the transition to developer mode. Restoring the original UF2 files cannot undo this change. [Xous security model](https://github.com/betrusted-io/xous-core/blob/dev/README-baochip.md#security-model)
 
-[Get the submission](../README.md#get-files) and [check out the pinned Xous source and copy the demo folder with File Explorer](../README.md#xous-console). If the [build](../README.md#xous-build) prompts you to install the Xous tools, follow the prompts. For manual installation, run `cargo xtask install-toolkit` in `xous-core`.
+Follow any prompts to install the Xous tools during the build. For manual installation, run `cargo xtask install-toolkit` in `xous-core`.
 
 <a id="programmer"></a>
 
@@ -57,8 +53,6 @@ Use [openFPGALoader](https://github.com/trabucayre/openFPGALoader) in **Windows 
 . C:\Tools\oss-cad-suite\environment.ps1
 openFPGALoader --version
 ```
-
-When [programming ULX3S](../README.md#demo-fpga) with the included `top.bit`, you can skip synthesis and WSL setup.
 
 <a id="wsl"></a>
 
@@ -96,8 +90,6 @@ wsl -d ISHI-TR10 -u ishi-kai
 
 On subsequent launches, run only the last line. Use the username listed on the download page. Xschem requires [Linux GUI support in WSL 2](https://learn.microsoft.com/en-us/windows/wsl/tutorials/gui-apps) to display its window.
 
-To open a bundled schematic, [check the PDK](#pdk). To regenerate a circuit, continue with Rust setup.
-
 <a id="rust"></a>
 
 ## Set up Rust in your chosen distribution
@@ -125,15 +117,19 @@ cargo --version
 cc --version
 ```
 
-[Clone the repository under your Linux home directory](../README.md#get-files). Run subsequent commands from the repository root. For ordinary `spec` reports and RTL generation, continue to the [build instructions](REBUILD.md#build-cli). You can skip Python, an external PDK and FPGA synthesis tools for these steps.
+Clone the submission branch under your Linux home directory. Schematic generation uses Linux symbolic links.
 
-A Windows checkout at `C:\Python\bio2rtl` is visible in WSL as `/mnt/c/Python/bio2rtl`. We recommend a checkout in the Linux home directory for the symbolic links used by the schematic tools. If you have two checkouts, run `git rev-parse --short HEAD` in each to check that they use the same revision.
+```bash
+cd ~
+git clone --single-branch --branch submission/hackathon-2026 https://github.com/doraneko94/bio2rtl.git
+cd ~/bio2rtl
+```
 
 <a id="install-cli"></a>
 
-### Install the CLI for your own projects
+### Install the CLI
 
-Run these commands from the bio2rtl repository root in **WSL Bash**. The README demos call the local executable directly, so this installation is optional.
+Run these commands from the bio2rtl repository root in **WSL Bash**. Skip installation if you completed step 1 of the README.
 
 ```bash
 cargo install --locked --path . --bin bio2rtl
@@ -157,7 +153,7 @@ Use **WSL Bash**. The [reproduction steps](REBUILD.md#rebuild) share files and s
 | Stage | Additional tools | Check |
 |---|---|---|
 | 1. Official bio-sim | Python 3.10 or newer, Verilator, GNU Make, C++ compiler, curl | `python3 --version`, `verilator --version`, `make --version`, `g++ --version` |
-| 1. Reassembly only | `binutils-riscv64-linux-gnu` | `riscv64-linux-gnu-objdump --version` |
+| C disassembly and reassembly | `binutils-riscv64-linux-gnu` | `riscv64-linux-gnu-objdump --version` |
 | 2. Timing checks | Yosys with SAT and ABC | `yosys -V`, `yosys -p "help sat; help abc"` |
 | 3. ULX3S synthesis and place and route | Yosys, nextpnr-ecp5, Project Trellis ecppack | `command -v yosys nextpnr-ecp5 ecppack` |
 | 4. View and check a schematic | Xschem and the TR-1um PDK | [Check the PDK](#pdk) |
@@ -168,7 +164,7 @@ On Ubuntu, install any missing stage 1 tools below. [Rust setup](#rust) already 
 sudo apt install -y python3 verilator zlib1g-dev
 ```
 
-Run `sudo apt install -y binutils-riscv64-linux-gnu` only if you need to reassemble the program or see `no RISC-V objdump found`.
+To generate a `.dis` file from C, install objdump with `sudo apt install -y binutils-riscv64-linux-gnu`.
 
 The Linux build of [OSS CAD Suite](https://github.com/YosysHQ/oss-cad-suite-build#installation) includes the tools for stages 2 and 3. If needed, download the archive for your CPU and extract it as `oss-cad-suite` in your WSL home directory. Run `source "$HOME/oss-cad-suite/environment"` in the Bash session you will use.
 
@@ -199,9 +195,9 @@ git -C build/practical-pdk checkout --detach 44dc1c55c6d68d167c505721643c7a3a7e4
 export PDK_ROOT="$PWD/build/practical-pdk"
 ```
 
-You can now [open the bundled schematic](../README.md#demo-asic). If cells are missing, check the PDK paths and messages from `prepare_demo_xschem.sh`.
+If cells are missing, check the PDK paths and messages from `prepare_demo_xschem.sh`.
 
-### Generate and open the counter schematic
+### Generate a schematic from the bundled assembly version
 
 In **Bash in the ISHI-kai distribution**, [install the CLI](#install-cli) and check the PDK above. Run the following commands at the repository root. You can skip simulation and FPGA synthesis to view the schematic.
 
@@ -218,14 +214,8 @@ Xschem opens `counter_core.sch`. The bundled sheet is called `counter_capture_8b
 
 <a id="c-tools"></a>
 
-## Only for compiling C sources into BIO programs
+## Compiling C for the BIO
 
-Run these commands from the repository root in **WSL Bash**. Skip this step for the bundled demos and for analyzing existing `.dis` files. The [setup script](../tools/setup_bio2rtl_env.sh) deletes and recreates an incompatible `.venv`. Use a separate checkout if that directory is in use by another project.
+Install `python3-venv` and `binutils-riscv64-linux-gnu` in WSL. Step 1 in the README uses the official bio-sim revision `7e9c961` and Zig 0.16.0. Each module gets its own directory under `~/bio-sim/sw/` containing `main.c`. If the build skips the `.dis` file, check `riscv64-linux-gnu-objdump --version` and rebuild.
 
-```bash
-bash tools/setup_bio2rtl_env.sh
-source .venv/bin/activate
-bio2rtl run-bio-sim-example ../bio-sim set_after_3_rises
-```
-
-The script installs bio2rtl and Zig in the virtual environment and uses the adjacent `../bio-sim` by default. In later sessions, run `source .venv/bin/activate` from this checkout.
+[Six C sources and build examples](../examples/BIO_SIM_SOURCES.md)

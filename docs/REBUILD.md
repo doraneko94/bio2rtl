@@ -2,7 +2,7 @@
 
 [Hardware walkthrough](../README.md) · [日本語](REBUILD_ja.md) · [Files](#files) · [Portable RTL](#portable-rtl) · [Timing settings](#project-settings) · [Reproduction tests](#rebuild)
 
-The [hardware walkthrough](../README.md#dabao) uses the included files for Dabao, the ULX3S, the discrete circuit and Xschem. Follow this guide to regenerate the files or reproduce the checks.
+This guide reproduces the checks for the bundled assembly programs. Their machine code differs from the C builds in the README. Keep the inputs, validation data and output directories for each build separate.
 
 <a id="files"></a>
 
@@ -75,7 +75,7 @@ Both commands generate a `sample-equivalent` core with an external sample enable
 - **Counter.** The generated `build/counter/deploy/core.sv` matches the [included core](../examples/counter_capture_8bit/fpga/core.sv). [top.sv](../examples/counter_capture_8bit/fpga/top.sv) synchronizes the inputs and divides 25 MHz by 1,250.
 - **PDM.** [top.sv](../examples/serial_pdm_8bit/fpga/top.sv) expects a core with internal synchronization and clock division. Use the [included core](../examples/serial_pdm_8bit/fpga/core.sv) or the [timing-checked core from stage 2](#timed). The portable RTL above does not match this interface.
 
-The `deploy` command produces a hardware description ready for synthesis. To program the ULX3S, load the [included bitstream](../README.md#demo-fpga) or [synthesize, place and route](#bitstream) to create `top.bit`.
+After `deploy`, [synthesize, place and route](#bitstream) the design to produce `top.bit` for the ULX3S.
 
 <a id="project-settings"></a>
 
@@ -178,7 +178,7 @@ python3 examples/simulate_demo.py "$INPUT/program.bin" "$D/$VECTORS" \
   "$BIO_SIM/build/bio_sim" "$OUT/apb-reassembled" --divider 500 --quantum-hz 50000
 ```
 
-**To test the reassembled program on Dabao**, first confirm that `cmp` found no differences. In WSL Bash, run `(cd "$INPUT" && explorer.exe .)`. Copy `program.bin` to the Windows repository root as `demo-program.bin`. In **Windows PowerShell**, change only the argument to `--code` to `.\demo-program.bin` in the upload command for [the counter](../README.md#demo-1-counter-with-capture-register) or [PDM](../README.md#demo-2-serial-input-pulse-density-modulator).
+**To test the reassembled program on Dabao**, first confirm that `cmp` found no differences. In WSL, run `cp "$INPUT/program.bin" /mnt/c/bio-demo/demo-program.bin`. In Windows PowerShell, switch to `C:\bio-demo`. In the upload command for [the counter](../README.md#bio-upload) or [PDM](../examples/serial_pdm_8bit/README.md#pdm-test), change only the `--code` argument to `.\demo-program.bin`.
 
 <a id="timed"></a>
 
@@ -205,7 +205,7 @@ bash tests/timing/prepare_snapped.sh "$INPUT/$LISTING" "$OUT/mapped" "$Q" \
   --timing-evidence "$OUT/evidence" --formal-yosys "$BIO2RTL_PROOF_YOSYS" -o "$OUT/timed"
 ```
 
-Inspect `$OUT/timed/core.sv` and the `levels` field in `$OUT/timed/report.json`. Compare with the [recorded results](../README.md#results). Structural Verilog, SPICE and Xschem files are under `$OUT/mapped`.
+Inspect `$OUT/timed/core.sv` and the `levels` field in `$OUT/timed/report.json`. Both assembly demos should report PASS for L1–L3 and UNKNOWN for L4. Structural Verilog, SPICE and Xschem files are under `$OUT/mapped`.
 
 <a id="bitstream"></a>
 
@@ -238,7 +238,7 @@ sha256sum "$OUT/fpga/top.bit" "$D/fpga/top.bit"
 
 Read resource use and the post-route clock estimate in `route.json`. Record the tool versions and hashes.
 
-**To test the new bitstream**, run `(cd "$OUT/fpga" && explorer.exe .)` in WSL Bash. Copy `top.bit` from that folder to your Windows repository root as `demo-top.bit`. After [connecting and detecting ULX3S](../README.md#demo-fpga), run this command in **Windows PowerShell** in place of the command for the included image.
+**To test the new bitstream**, run `cp "$OUT/fpga/top.bit" /mnt/c/bio-demo/demo-top.bit` in WSL. Connect the FTDI USB port on the ULX3S. In Windows PowerShell, switch to `C:\bio-demo` and program the board.
 
 ```powershell
 openFPGALoader -b ulx3s -m .\demo-top.bit

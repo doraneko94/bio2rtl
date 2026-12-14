@@ -1,23 +1,19 @@
 # WindowsとWSLの環境構築
 
-[READMEに戻る](../README_ja.md#environment) · [English](SETUP_en.md)
+[English](SETUP_en.md)
 
-**Dabao、FPGA、市販の専用ICの比較はWindowsで進めます。** Xschemで図面を開く段階でWSLを使います。
+カウンタをCから作って実機で試す手順は[日本語README](../README_ja.md)にまとまっています。このページはツールを個別に導入するときの補足です。
 
-| 目的 | 用意する環境 | 最初に読む手順 |
+| 作業 | 環境 | 必要なもの |
 |---|---|---|
-| DabaoでカウンタやPDMを動かす | WindowsのPowerShell | [Windowsの準備](#windows) |
-| 同梱の `top.bit` をULX3Sに書き込む | WindowsのPowerShell | [openFPGALoader](#programmer) |
-| 専用ICを配線して比較する | WindowsのブラウザとPowerShell | [部品と配線表](../README_ja.md#demo-ic) |
-| 同梱の回路図を開く | ISHI会のWSLとXschem | [WSLの登録](#ishi) → [PDKの確認](#pdk) → [回路図を開く](../README_ja.md#demo-asic) |
-| `spec` で部品を選ぶ、`check` で設定を調べる、`deploy` でRTLを生成する | 通常のUbuntu WSLで十分 | [Ubuntuの準備](#ubuntu) → [Rustの準備](#rust) |
-| `bio2rtl build` で専用回路を生成し、`.sch` をXschemで開く | ISHI会のOpenSUSI-TR10用WSLを推奨 | [ISHI会のイメージを登録](#ishi) → [Rustの準備](#rust) → [PDKの確認](#pdk) |
-| シミュレーションやFPGA合成を再現する | 選んだWSLに必要なツールを追加 | [工程別の追加ツール](#tools) |
-| 同梱のHTMLレポートを読む | Windowsのブラウザ。GitやWSLの導入は不要 | [提出版のZIPを取得](https://github.com/doraneko94/bio2rtl/archive/refs/heads/submission/hackathon-2026.zip) → [レポートを開く](../README_ja.md#reports) |
+| CからBIOの機械語を作る | WSL | bio-sim、Zig、Python、RISC-Vのobjdump |
+| 機能解析とSystemVerilog生成 | WSL | Rust、Cargo、bio2rtl |
+| FPGAの合成と配置配線 | WSL | Yosys、nextpnr-ecp5、ecppack |
+| Dabaoへの書き込みと操作 | Windows | Git、Rust、Python、pipx、bio-loader |
+| ULX3Sへの書き込み | Windows | openFPGALoader |
+| TR-1um回路生成と図面の表示 | ISHI会のWSLを推奨 | bio2rtl、Xschem、TR-1umのPDK |
 
-以下の手順は提出用ブランチ `submission/hackathon-2026` を対象とします。WindowsとWSLでそれぞれ作業する場合は、[同じ版を両方に取得](../README_ja.md#get-files)してください。
-
-`cargo build` はRustで書かれた**ツール本体**を作ります。`bio2rtl build` はBIOプログラムから**専用回路**を作ります。後者も回路の生成だけなら外部PDKは不要です。ISHI会の環境を推奨する理由は、生成した回路図を同じ環境で開き、TR-1umのセルを参照して配線を確認できるためです。
+bio2rtlはWSL側だけに取得します。`/mnt/c/bio-demo` と `C:\bio-demo` は同じフォルダです。Windows側で使うファイルだけをここにコピーします。
 
 <a id="windows"></a>
 
@@ -45,7 +41,7 @@ pipx --version
 
 > **初回は開発用のDabaoを使ってください。** 開発者鍵で署名したイメージを初めて起動すると、工場出荷時の秘密情報が消去され、開発用端末への移行が記録されます。元のUF2を書き戻しても復元できません。[Xousの公式説明](https://github.com/betrusted-io/xous-core/blob/dev/README-baochip.md#security-model)
 
-[提出版を取得](../README_ja.md#get-files)し、[固定版のXousを取得し、エクスプローラーでデモ用フォルダをコピー](../README_ja.md#xous-console)します。[ビルド](../README_ja.md#xous-build)中にXous用ツールのインストールを求められたら、画面の案内に従ってください。手動で導入する場合は `xous-core` 直下で `cargo xtask install-toolkit` を実行します。
+Xousのビルド中にツールのインストールを求められたら、画面の案内に従います。手動で導入する場合は `xous-core` 直下で `cargo xtask install-toolkit` を実行します。
 
 <a id="programmer"></a>
 
@@ -57,8 +53,6 @@ pipx --version
 . C:\Tools\oss-cad-suite\environment.ps1
 openFPGALoader --version
 ```
-
-[ULX3Sの書き込み手順](../README_ja.md#demo-fpga)で同梱の `top.bit` を使う場合、合成ツールの実行やWSLの準備は不要です。
 
 <a id="wsl"></a>
 
@@ -96,8 +90,6 @@ wsl -d ISHI-TR10 -u ishi-kai
 
 次回からは最後の1行だけで起動します。ユーザー名は配布ページの記載に合わせてください。Xschemのウィンドウ表示には[WSL 2のGUIアプリ対応環境](https://learn.microsoft.com/ja-jp/windows/wsl/tutorials/gui-apps)が必要です。
 
-同梱の回路図を開く場合は、[PDKの確認](#pdk)に進みます。回路を作り直すときは続けてRustを準備します。
-
 <a id="rust"></a>
 
 ## 選んだWSLでRustを準備する
@@ -125,15 +117,19 @@ cargo --version
 cc --version
 ```
 
-[WSLのホームディレクトリにリポジトリを取得](../README_ja.md#get-files)し、以降はその直下から実行します。通常の `spec` とRTL生成だけなら、[再生成ガイドのビルド手順](REBUILD_ja.md#build-cli)へ進みます。Python、外部PDK、FPGA合成ツールはこの段階では不要です。
+WSL側のホームディレクトリに提出ブランチを取得します。回路図の生成にはLinuxのシンボリックリンクを使います。
 
-Windowsの `C:\Python\bio2rtl` はWSLから `/mnt/c/Python/bio2rtl` として参照できます。回路図の生成ではLinuxのシンボリックリンクを使うため、作業にはWSLのホームに取得したコピーを推奨します。WindowsとWSLの両方に取得した場合は、それぞれで `git rev-parse --short HEAD` を実行すると、同じ版か確認できます。
+```bash
+cd ~
+git clone --single-branch --branch submission/hackathon-2026 https://github.com/doraneko94/bio2rtl.git
+cd ~/bio2rtl
+```
 
 <a id="install-cli"></a>
 
-### 自分のプロジェクトからbio2rtlを呼び出す場合
+### CLIをインストールする
 
-**WSLのBash** で、取得したbio2rtlのルートから実行します。READMEのデモではビルド先を直接指定するため、このインストールは省略できます。
+**WSLのBash** で、取得したbio2rtlのルートから実行します。READMEの手順1を実行済みなら再インストールは不要です。
 
 ```bash
 cargo install --locked --path . --bin bio2rtl
@@ -157,7 +153,7 @@ bio2rtl check examples/counter_capture_8bit/counter.dis -c examples/counter_capt
 | 工程 | 追加するもの | 確認方法 |
 |---|---|---|
 | 1．公式bio-simで検証 | Python 3.10以上、Verilator、GNU Make、C++コンパイラ、curl | `python3 --version`、`verilator --version`、`make --version`、`g++ --version` |
-| 1．アセンブリから再生成する場合だけ | `binutils-riscv64-linux-gnu` | `riscv64-linux-gnu-objdump --version` |
+| Cの逆アセンブル、アセンブリからの再生成 | `binutils-riscv64-linux-gnu` | `riscv64-linux-gnu-objdump --version` |
 | 2．時間条件を含む回路の検証 | SAT・ABCが使えるYosys | `yosys -V`、`yosys -p "help sat; help abc"` |
 | 3．ULX3Sの合成・配置配線 | Yosys、nextpnr-ecp5、Project Trellisのecppack | `command -v yosys nextpnr-ecp5 ecppack` |
 | 4．回路図の表示と照合 | Xschem、TR-1um PDK | [PDKの確認](#pdk) |
@@ -168,7 +164,7 @@ bio2rtl check examples/counter_capture_8bit/counter.dis -c examples/counter_capt
 sudo apt install -y python3 verilator zlib1g-dev
 ```
 
-アセンブリから作るとき、または `no RISC-V objdump found` と表示されたときだけ `sudo apt install -y binutils-riscv64-linux-gnu` を実行します。
+Cから `.dis` を生成するには `sudo apt install -y binutils-riscv64-linux-gnu` でobjdumpを導入します。
 
 手順2・3のツールは [OSS CAD Suite](https://github.com/YosysHQ/oss-cad-suite-build#installation) のLinux版に含まれます。CPUに合う版を取得し、WSLのホームに `oss-cad-suite` として展開した場合は、使用するBashで `source "$HOME/oss-cad-suite/environment"` を実行します。すでに必要なツールが使える場合は追加導入を省けます。
 
@@ -199,9 +195,9 @@ git -C build/practical-pdk checkout --detach 44dc1c55c6d68d167c505721643c7a3a7e4
 export PDK_ROOT="$PWD/build/practical-pdk"
 ```
 
-[同梱の回路図を開く](../README_ja.md#demo-asic)場合、ここまでで準備は完了です。セルが表示されなければ、PDKのパスと `prepare_demo_xschem.sh` の出力を確認してください。
+セルが表示されなければ、PDKのパスと `prepare_demo_xschem.sh` の出力を確認してください。
 
-### カウンタの回路図を生成して開く
+### 同梱のアセンブリ版から回路図を作る場合
 
 **ISHI会のWSLのBash** で、[CLIのインストール](#install-cli)と上記のPDKの確認を済ませ、リポジトリ直下で実行します。回路図を見るだけならシミュレーションやFPGA合成は省略できます。
 
@@ -218,14 +214,8 @@ Xschemに `counter_core.sch` が表示されます。同梱の `counter_capture_
 
 <a id="c-tools"></a>
 
-## CソースからBIOプログラムを作る場合だけ
+## CソースからBIOプログラムを作る
 
-**WSLのBash** で、リポジトリ直下から実行します。同梱の2つのデモや `.dis` の解析には不要です。[セットアップスクリプト](../tools/setup_bio2rtl_env.sh)はLinux用の `.venv` を使い、互換性のない既存の `.venv` があると削除して作り直します。別の用途で使っている場合は専用の作業コピーを用意してください。
+WSLに `python3-venv` と `binutils-riscv64-linux-gnu` を用意します。READMEの手順1は公式bio-simの `7e9c961` とZig 0.16.0を使います。`~/bio-sim/sw/` に各モジュールのディレクトリを作り、`main.c` を置きます。`.dis` が生成されない場合は `riscv64-linux-gnu-objdump --version` を確認してからビルドし直します。
 
-```bash
-bash tools/setup_bio2rtl_env.sh
-source .venv/bin/activate
-bio2rtl run-bio-sim-example ../bio-sim set_after_3_rises
-```
-
-スクリプトは仮想環境にbio2rtlとZigを導入し、既定では隣の `../bio-sim` を使います。次回は同じ作業コピーで `source .venv/bin/activate` を実行します。
+[6種類のCソースとビルド例](../examples/BIO_SIM_SOURCES.md)

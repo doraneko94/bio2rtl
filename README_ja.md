@@ -1,63 +1,130 @@
 # bio2rtl — Baochip Hackathon 2026
 
-[English](README.md) · [準備](#environment) · [1. Dabao](#dabao) · [2. FPGA](#demo-fpga) · [3. 専用IC](#demo-ic) · [4. TR-1um](#demo-asic) · [検証結果](#results) · [回路の再生成](#rebuild)
+[English](README.md)
 
-**bio2rtlは、BaochipのBIOで試作した機能をFPGAやASICの回路に変換します。** BIOはメインCPUとは独立に端子を読み書きするプログラマブルな入出力回路です。部品選定機能の **bio2spec**（`bio2rtl spec`）は、BIOの機械語を解析し、市販の専用ICの組み合わせや、端子数や処理速度から見たマイコンの候補を示します。
+**bio2rtlは、BaochipのBIOで動かしたプログラムを、FPGA用のSystemVerilogやTR-1umの標準セル回路に変換します。** BIOはメインCPUとは独立して端子を読み書きするプログラマブルな入出力回路です。部品選定機能の **bio2spec**（`bio2rtl spec`）は、同じ機械語から回路の機能と必要な端子を調べ、市販ICの組み合わせやマイコンの候補を示します。
 
-最初はカウンタがおすすめです。Dabaoで動かした後、同じ信号をFPGAと市販ICにも送り、出力を比べます。最後に、専用チップにしたときの回路図をXschemで開きます。
+## デモ　8ビットカウンタの値をLEDに表示する
 
-| デモ | 何を確かめるか | Dabao単体で使うもの |
-|---|---|---|
-| [8ビットカウンタ](examples/counter_capture_8bit/) | 指示があったときだけ表示を更新する。6回数えて表示し、さらに3回数えても表示は6のまま | ジャンパ線3本、LEDと抵抗を8組 |
-| [直列入力の8ビットPDM](examples/serial_pdm_8bit/) | 8ビットの設定値に応じて出力がHighになる割合を変え、パルス密度変調（PDM）でLEDを調光する | ジャンパ線5本、LEDと抵抗を1組 |
+パルスを数え、**CAPTUREを受けたときだけ**表示を更新する回路を作ります。6回数えて表示し、さらに3回数えても表示は6のままです。次のCAPTUREで9に変わります。DabaoのBIO、FPGA、市販ICの順に、この動作を確かめます。後半に直列入力型PDMのファイルも示します。
 
-> **実機では未確認です。** 以下のLED表示と波形は期待値です。[シミュレーションと検証結果](#results)
-
-[各回路のbio-sim用Cソースとビルド手順](examples/BIO_SIM_SOURCES.md)
+> 実機での比較は未検証です。以下のLED表示は期待値です。
 
 <a id="environment"></a>
 
-## 準備
+### WindowsでWSL 2を準備する
 
-- **手順1～3**　[Windowsの準備と初回書き込みの注意点](docs/SETUP.md#windows)を確認し、PowerShellを使います。
-- **手順4と `bio2rtl build`**　XschemとTR-1umのライブラリを使える[ISHI会のWSL](docs/SETUP.md#ishi)を推奨します。
-- **`bio2rtl spec` と `bio2rtl deploy`**　[通常のUbuntu WSL](docs/SETUP.md#ubuntu)でも使えます。
+コンパイルと回路生成には **WSLのBash**、USB経由の書き込みと操作には **WindowsのPowerShell** を使います。作業には同じWSLを使い続けてください。
+
+**手順4の市販ICまでなら、通常のUbuntuで進められます。** 管理者のPowerShellで `wsl --install -d Ubuntu` を実行し、必要に応じて再起動します。Ubuntuを開いてユーザー名とパスワードを設定したら、手順1に進みます。導入済みなら `wsl -d Ubuntu` で起動します。
+
+**手順5でTR-1umの回路図も作る場合は、Xschemが入ったISHI会のWSLイメージを推奨します。**
+
+1. WSLが未導入なら、管理者のPowerShellで `wsl --install --no-distribution` を実行し、必要に応じて再起動します。
+2. [ISHI会の配布ページ](https://github.com/ishi-kai/OpenEDA-PDK_SetupScript#wsl-image)で **OpenSUSI-TR10 (Tokai Rika)** のWSL版を選び、保存先に展開します。
+3. `ext4.vhdx` のあるフォルダで通常のPowerShellを開き、次の2行を実行します。登録後もこのファイルは移動せず、次回からは2行目だけで起動します。
+
+```powershell
+wsl --import-in-place ISHI-TR10 .\ext4.vhdx
+wsl -d ISHI-TR10 -u ishi-kai
+```
 
 <a id="get-files"></a>
 
-作業用フォルダでPowerShellを開き、デモ一式を取得します。
+## 1. bio-simでmain.cからBIOプログラムを生成する
 
-```sh
+**WSLのBash** で必要なツールを入れます。
+
+```bash
+sudo apt update
+sudo apt install -y git curl build-essential python3-venv binutils-riscv64-linux-gnu
+```
+
+このWSLにRustが入っていなければ、次を実行して標準設定でインストールします。
+
+```bash
+curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs | sh
+source "$HOME/.cargo/env"
+```
+
+提出ブランチを取得し、どのディレクトリからでも `bio2rtl` を実行できるようにします。
+
+```bash
+cd ~
 git clone --single-branch --branch submission/hackathon-2026 https://github.com/doraneko94/bio2rtl.git
+cd ~/bio2rtl
+cargo install --locked --path . --bin bio2rtl
+```
+
+公式のbio-simと、Cのビルドに使うZigを用意します。
+
+```bash
+cd ~
+git clone https://github.com/baochip/bio-sim.git
+cd ~/bio-sim
+git checkout --detach 7e9c9615e1c900c7ddae1c4645a87078b217abc3
+python3 -m venv .venv
+.venv/bin/python -m pip install ziglang==0.16.0
+```
+
+カウンタの `main.c` をbio-simの `sw/counter/` に置き、ビルドします。
+
+```bash
+cd ~/bio-sim/sw
+mkdir counter
+cp ~/bio2rtl/examples/counter_capture_8bit/bio_sim/main.c counter/
+../.venv/bin/python -m ziglang build -Dmodule=counter
+ls counter/counter.{rs,bin,dis}
+```
+
+| 生成ファイル | 用途 |
+|---|---|
+| `counter.rs` | Xousに組み込むためのアセンブリマクロ。今回は使用しません。 |
+| `counter.bin` | DabaoのBIOに転送する機械語 |
+| `counter.dis` | 同じ機械語と逆アセンブル結果。手順3～5でbio2rtlに渡します。 |
+
+以降は `~/bio-sim/sw/counter/` に生成したファイルを使います。Windows側の作業用に新しい `C:\bio-demo` を作り、機械語とメインCPU用の試験コマンドをコピーします。
+
+```bash
+mkdir -p /mnt/c/bio-demo
+cp ~/bio-sim/sw/counter/counter.bin /mnt/c/bio-demo/
+cp -R ~/bio2rtl/examples/dabao-console/replacement/apps-dabao /mnt/c/bio-demo/
 ```
 
 <a id="dabao"></a>
 
-## 1. DabaoでBIOの動作を確かめる
+## 2. DabaoでBIOの動作を確かめる
 
-両デモで同じコンソールを使います。DabaoのメインCPUが試験信号を出力します。`test close` で端子を解放すれば、ファームウェアを書き換えずにデモを切り替えられます。
+DabaoのメインCPUで動く `dabao-console` から試験信号を出し、ジャンパ線でBIOに入力します。メインCPU用のファームウェアと、BIOで動くカウンタを順に書き込みます。
+
+> **開発用のDabaoを使ってください。** 開発者鍵で署名したファームウェアを初めて起動すると、工場出荷時の秘密情報が消去されます。元のファームウェアを書き戻しても復元できません。
 
 <a id="xous-console"></a>
 
-### 1.1 検証したXousを取得する
+### 試験コマンドを追加したXousをDabaoに書き込む
 
-PowerShellでbio2rtlと同じ親ディレクトリから実行します。イメージ署名には公式のバージョンタグが必要です。表示されたSHAを確認してビルドしてください。
+Windowsに [Git](https://git-scm.com/downloads/win)、[Rust安定版](https://rustup.rs/)（MSVCとC++ビルドツール）、[Python 3.11以降](https://www.python.org/downloads/windows/) を入れます。**PowerShell** でpipxを導入します。
 
 ```powershell
+py -m pip install --user pipx
+py -m pipx ensurepath
+```
+
+PowerShellを開き直し、Xousのフォークと署名に使う公式タグを取得します。
+
+```powershell
+cd C:\bio-demo
 git clone --branch fix/dabao-bio-upload --single-branch https://github.com/doraneko94/xous-core.git
 cd xous-core
 git fetch --tags https://github.com/betrusted-io/xous-core.git dev
 git checkout --detach 13140b2150d0ebbfe246316aa3c80c115b2e9425
-git rev-parse HEAD
 ```
 
-**エクスプローラー**で [`bio2rtl/examples/dabao-console/replacement/`](examples/dabao-console/replacement/) を開き、中の **`apps-dabao` フォルダ**を **`xous-core` 直下**にコピーします。同名ファイルは上書きしてください。標準の `test` に、メインCPUのGPIOから試験信号を出す操作が加わります。
+**エクスプローラー**で `C:\bio-demo\apps-dabao` フォルダを `C:\bio-demo\xous-core` 直下にコピーします。既存の `apps-dabao` に統合し、同名の `test.rs` を上書きします。ここで追加される `counter.rs` と `serialpdm.rs` はメインCPUの試験用です。手順1で生成した `counter.rs` はコピーしません。
 
 <a id="xous-build"></a>
 
-### 1.2 XousをビルドしてDabaoに書き込む
-
-`xous-core` 直下で実行します。
+同じPowerShellの `C:\bio-demo\xous-core` でビルドします。Xous用ツールの導入を求められたら画面の案内に従います。
 
 ```powershell
 cargo xtask dabao dabao-console
@@ -65,53 +132,48 @@ cargo xtask dabao dabao-console
 
 <a id="xous-flash"></a>
 
-1. ジャンパ線とLEDを外し、**PROG** を押しながらDabaoをUSBでPCにつなぎます。
-2. `xous-core/target/riscv32imac-unknown-xous-elf/release/` にある **`loader.uf2`、`xous.uf2`、`apps.uf2`** をまとめて **`BAOCHIP`** ドライブにドラッグ＆ドロップします。
-3. コピーが終わったらドライブを安全に取り外し、USBをつないだまま **PROG** を押します。
+1. Dabaoから配線を外し、**PROG** を押しながらUSBでPCにつなぎます。
+2. `C:\bio-demo\xous-core\target\riscv32imac-unknown-xous-elf\release` の **`loader.uf2`、`xous.uf2`、`apps.uf2`** をまとめて **BAOCHIP** ドライブにドラッグ＆ドロップします。
+3. コピー完了後にドライブを安全に取り外し、USBをつないだまま **PROG** を押します。
 
 <a id="bio-loader"></a>
 
-### BIOプログラムを転送する
+### カウンタをBIOに転送する
 
-以降のPowerShellコマンドは `bio2rtl` フォルダで実行します。初回は[修正版のbio-loader](https://github.com/doraneko94/bio-loader/tree/65b53254c126c10c66263656139eb51b200167ed)をインストールします。機器が転送を拒否すると、理由の全文を表示して終了します。pipxで旧版を導入済みなら `install` の後に `--force` を付けます。
+**PowerShell** でbio-loaderを入れます。pipxで導入済みなら `install` の直後に `--force` を加えます。
 
 ```powershell
+cd C:\bio-demo
 pipx install "git+https://github.com/doraneko94/bio-loader.git@65b53254c126c10c66263656139eb51b200167ed"
 ```
 
 <a id="bio-upload"></a>
 
-以下の `COM7` は、デバイスマネージャーの「ポート（COMとLPT）」に表示されるDabaoのポート名に置き換えます。**初回とデモの切り替え時は、配線を外した状態で[カウンタ](#demo-1-counter-with-capture-register)か[PDM](#demo-2-serial-input-pulse-density-modulator)のどちらか一方を転送します。**
+デバイスマネージャーの「ポート（COMとLPT）」でDabaoのポート名を調べます。以降の `COM7` はすべてその名前に置き換えます。配線を外したまま、手順1で作った `counter.bin` を転送します。
 
-同じ配線で再試験するときは、転送コマンドの末尾に `--console` を付けます。`Reload complete`、`Console ready` の順に表示されたら、そのまま[カウンタ](#counter-commands)または[PDM](#pdm-commands)の試験コマンドを入力できます。
-
-[Dabaoの端子図](https://baochip.github.io/dabao/pinout/)で端子名を確認できます。配線時は、各出力と低電流LEDのアノードの間に2.2 kΩの抵抗を1本ずつ入れ、カソードをGNDにつなぎます。
+```powershell
+bio-loader --port COM7 --code .\counter.bin --quantum 50KHz --pads 'PB1,PB2,PB3,PC0,PC1,PC2,PC3,PC7,PC8,PC10,PC11'
+```
 
 <a id="demo-1-counter-with-capture-register"></a>
 
-### A. カウンタの値をLEDに表示する
+### 配線して表示を確かめる
 
-**PowerShell** で[カウンタの機械語](examples/counter_capture_8bit/program.bin)を転送します。
+`Reload complete` が表示されたらUSBを抜き、Dabao上で次の3組をジャンパ線でつなぎます。デモ中は同じ端子を使うSD、QSPI、I²Cを停止します。
 
-```powershell
-bio-loader --port COM7 --code examples/counter_capture_8bit/program.bin --quantum 50KHz --pads 'PB1,PB2,PB3,PC0,PC1,PC2,PC3,PC7,PC8,PC10,PC11'
-```
-
-`Reload complete` が表示されたらUSBを抜き、Dabao上の次の3組をジャンパ線でつなぎます。
-
-| 信号 | CPU出力 | BIO入力 |
+| 信号 | メインCPU出力 | BIO入力 |
 |---|---|---|
-| COUNT | PB5 | PB1 |
-| CAPTURE | PC12 | PB2 |
-| RESET | PB11 | PB3 |
+| COUNT（数える） | PB5 | PB1 |
+| CAPTURE（表示を更新） | PC12 | PB2 |
+| RESET（計数値と表示をクリア） | PB11 | PB3 |
 
-LEDを次の端子につなぎます。D0が最下位ビットです。
+低電流LEDを8個使います。各出力から **2.2 kΩの抵抗を1本ずつ** 経由してLEDのアノードにつなぎ、カソードをGNDにつなぎます。D0が最下位ビットです。
 
 | LED | D7 | D6 | D5 | D4 | D3 | D2 | D1 | D0 |
 |---|---|---|---|---|---|---|---|---|
 | BIO出力 | PC11 | PC10 | PC8 | PC7 | PC3 | PC2 | PC1 | PC0 |
 
-USBをつなぎ直し、**PowerShell** からDabaoのコンソールを開きます。
+USBをつなぎ直してDabaoを起動し、**PowerShell** でコンソールを開きます。
 
 ```powershell
 bio-loader --port COM7 --console
@@ -119,15 +181,15 @@ bio-loader --port COM7 --console
 
 <a id="counter-test"></a>
 
-`Console ready` が表示されたら、**Dabaoのコンソール**で保存済みのBIOプログラムと端子設定を読み込みます。
+`Console ready` が表示されたら、**Dabaoのコンソール** で保存済みのBIOプログラムを読み込みます。
 
 ```text
 bio reload
 ```
 
-**`BIO load successful`** が表示されたら、以下を上から1行ずつ実行します。
-
 <a id="counter-commands"></a>
+
+`BIO load successful` が表示されたら、上から1行ずつ実行します。最初の `reset` でメインCPUが試験用の端子を確保します。
 
 | コマンド | 計数値 | LED表示（16進数） | 点灯するLED |
 |---|---:|---|---|
@@ -137,272 +199,253 @@ bio reload
 | `test counter count 3` | 9 | `06` | D1、D2 |
 | `test counter capture` | 9 | `09` | D0、D3 |
 | `test counter reset` | 0 | `00` | なし |
-| `test close` | — | — | — |
-
-`test counter count` は1パルスを送ります。**3回追加してもLEDは `06` のままです。次の `capture` で `09` に変わります。** `Released` が出たらCtrl+CでPowerShellに戻ります。
-
-[次はFPGAで比較する](#demo-fpga) · [PDMに切り替える](#recovery) · [配線の詳細](examples/counter_capture_8bit/README.md#pins)
-
-<a id="demo-2-serial-input-pulse-density-modulator"></a>
-
-### B. 直列入力のPDMでLEDの明るさを変える
-
-**PowerShell** で[直列PDMの機械語](examples/serial_pdm_8bit/program.bin)を転送します。
-
-```powershell
-bio-loader --port COM7 --code examples/serial_pdm_8bit/program.bin --quantum 50KHz --pads 'PB1,PB2,PB3,PB11,PB12,PC0'
-```
-
-`Reload complete` が表示されたらUSBを抜き、次の5組をジャンパ線でつなぎます。LEDは **PC0（PDM_OUT）** につなぎます。
-
-| 信号 | CPU出力 | BIO入力 |
-|---|---|---|
-| DATA | PB5 | PB1 |
-| SHIFT_CLK | PC12 | PB2 |
-| LATCH | PB4 | PB3 |
-| RESET_n | PC10 | PB11 |
-| TICK | PC11 | PB12 |
-
-USBをつなぎ直し、**PowerShell** からDabaoのコンソールを開きます。
-
-```powershell
-bio-loader --port COM7 --console
-```
-
-<a id="pdm-test"></a>
-
-`Console ready` が表示されたら、**Dabaoのコンソール**で保存済みのBIOプログラムと端子設定を読み込みます。
-
-```text
-bio reload
-```
-
-**`BIO load successful`** が表示されたら、以下を上から1行ずつ実行します。
-
-<a id="pdm-commands"></a>
-
-```text
-test serialpdm level 0
-```
-
-最初の `level` が8ビットの設定値を送信して確定し、自動でTICKを開始します。数秒おきに設定値を変え、LEDの明るさを比べます。
-
-| コマンド | 256回のTICKのうち出力がHighになる回数 |
-|---|---:|
-| `test serialpdm level 64` | 64 |
-| `test serialpdm level 128` | 128 |
-| `test serialpdm level 192` | 192 |
-| `test serialpdm level 255` | 255 |
-| `test serialpdm level 0` | 0 |
-
-測定器を使う場合は **PC11（TICK）** と **PC0（PDM_OUT）** を同時に観測します。`level 128` ではTICKの立ち上がりごとにHighとLowが交互に現れます。
-
-`level 0` で消灯したら、TICKを止めて端子を解放します。
-
-```text
-test close
-```
-
-`Released` が出たらCtrl+CでPowerShellに戻ります。
-
-[次はFPGAで比較する](#demo-fpga) · [配線の詳細](examples/serial_pdm_8bit/README.md#pins)
-
-`test serialpdm reset` は累積誤差と出力をクリアします。TICKが動作中なら、現在の設定値で再開します。
+| `test close` | — | 端子を解放 | — |
 
 <a id="recovery"></a>
 
-BIO自体を試験する場合は、`BIO load successful` を確認してからLEDを観測します。ロードに失敗した場合は[エラー時の対処](examples/dabao-console/README.md#restore)を参照してください。
-
-最初の試験信号コマンドでホストCPUのGPIOを確保し、初期レベルを設定します。デモの実行中にBIOを再設定する場合や、コンソールを閉じる場合は、先に `test close` で端子を解放してください。Ctrl+Cだけでは端子は解放されません。
-
-**デモを切り替える場合**　`test close` が成功したらUSBを抜き、ジャンパ線とLEDをすべて外します。USBをつなぎ直して[次のBIOプログラムを転送](#bio-upload)します。UF2の再書き込みは不要です。[エラー時の対処と復元](examples/dabao-console/README.md#restore)
+**`Released` を確認してから** Ctrl+Cでコンソールを閉じ、USBを抜きます。端子の解放に失敗したら `test close` を再実行します。以降も再転送、配線変更、切断の前に端子を解放してください。
 
 <a id="demo-fpga"></a>
 
-## 2. FPGAに書き込み、Dabaoと出力を比べる
+## 3. SystemVerilogを生成し、FPGAで動作を確かめる
 
-手順1と同じBIOプログラムをDabaoに残し、そこから生成した回路をULX3S 85Kに書き込みます。
+ULX3S（ECP5-85K、v3.0.8またはv3.1.8）を使います。[OSS CAD Suite](https://github.com/YosysHQ/oss-cad-suite-build/releases) のLinux x64版をWSLの `~/oss-cad-suite` に、Windows x64版を `C:\Tools\oss-cad-suite` に展開します。
 
-### 試験信号を分岐する
+### カウンタの回路を生成して合成する
 
-1. `test close` の後に両基板の電源を切ります。Dabao上のジャンパ線とLEDは残します。
-2. DabaoのGNDをULX3SのJ1-4（GND）につなぎます。v3.0.8／v3.1.8ではJ1の角形パッドが1番です。
-3. 下表の信号を分岐し、**FPGAへの書き込みが終わるまで分岐先の信号線は切り離しておきます。** 両基板はそれぞれUSBから給電します。電源端子同士や出力同士をつないだり、未給電の基板に信号を送ったりしないでください。
+**WSLのBash** で、Dabaoに転送した機械語と `counter.dis` を照合し、`build/counter/deploy/core.sv` を生成します。
 
-| DabaoのCPU出力 | カウンタ → ULX3S | PDM → ULX3S |
-|---|---|---|
-| PB5 | COUNT → J1-6 | DATA → J1-6 |
-| PC12 | CAPTURE → J1-8 | SHIFT_CLK → J1-8 |
-| PB11 | RESET → J1-7 | — |
-| PB4 | — | LATCH → J1-7 |
-| PC10 | — | RESET_n → J1-10 |
-| PC11 | — | TICK → J1-9 |
+```bash
+cd ~/bio-sim/sw/counter
+bio2rtl deploy counter.dis --firmware counter.bin
+```
+
+生成した `core.sv` に、ULX3SのクロックやLEDを接続する `top.sv` と、端子を指定する `pins.lpf` を加えます。合成と配置配線を行い、書き込み用の `counter.bit` をWindowsに渡します。
+
+```bash
+cd ~/bio-sim/sw/counter
+mkdir -p build/counter/ulx3s
+cp build/counter/deploy/core.sv build/counter/ulx3s/
+cp ~/bio2rtl/examples/counter_capture_8bit/fpga/{top.sv,pins.lpf} build/counter/ulx3s/
+cd build/counter/ulx3s
+source ~/oss-cad-suite/environment
+yosys -p 'read_verilog -sv core.sv top.sv; synth_ecp5 -top top -json synth.json' &&
+nextpnr-ecp5 --85k --package CABGA381 --speed 6 --seed 1 --freq 25 \
+  --json synth.json --lpf pins.lpf --textcfg top.config --report route.json &&
+ecppack --compress top.config top.bit &&
+cp top.bit /mnt/c/bio-demo/counter.bit
+```
 
 ### ULX3Sに書き込む
 
-[Windows版openFPGALoader](docs/SETUP.md#programmer)を用意します。ULX3SのFTDI側USBをつなぎ、`openFPGALoader -b ulx3s --detect` で対象を確認します。次のうち、**手順1のデモに対応するコマンドだけ**を実行します。
+Dabaoのジャンパ線とLEDは残します。両基板の電源を切った状態でDabaoのGNDをULX3SのJ1-4に接続します。J1の角形パッドが1番です。信号線はまだつなぎません。
 
-**カウンタ**
-
-```powershell
-openFPGALoader -b ulx3s -m examples/counter_capture_8bit/fpga/top.bit
-```
-
-**PDM**
+ULX3SのFTDI側USBをPCにつなぎ、**WindowsのPowerShell** でFPGAを検出します。
 
 ```powershell
-openFPGALoader -b ulx3s -m examples/serial_pdm_8bit/fpga/top.bit
+cd C:\bio-demo
+. C:\Tools\oss-cad-suite\environment.ps1
+openFPGALoader -b ulx3s --detect
 ```
 
-`-m` は揮発性のSRAMに書き込みます。電源を切ると内容が消えるため、**ULX3Sの電源は入れたまま**Dabaoを起動します。両基板に給電した状態で、試験を始める前に分岐した信号線を接続します。
+ECP5-85Kを確認したら、今作ったファイルをSRAMに書き込みます。
+
+```powershell
+openFPGALoader -b ulx3s -m .\counter.bit
+```
+
+**ULX3Sの電源を切ると書き込み内容が消えます。** 給電したままDabaoもUSBで起動し、次の3本を分岐します。基板間では電源のプラス側や出力同士をつながず、未給電の基板には信号を送らないでください。
+
+| 信号 | CPU出力 | 接続済みのBIO入力 | 追加するULX3S入力 |
+|---|---|---|---|
+| COUNT | PB5 | PB1 | J1-6 |
+| CAPTURE | PC12 | PB2 | J1-8 |
+| RESET | PB11 | PB3 | J1-7 |
 
 <a id="compare"></a>
 
-### FPGAと専用ICで共通の比較手順
+### 2組のLEDを見比べる
 
-FPGAまたは専用ICだけを試す場合は、コンソールを開き、そのまま[カウンタ](#counter-commands)または[PDM](#pdm-commands)のコマンドを実行できます。BIOが未ロードでもホストCPUが試験信号を出します。BIOの出力も比較する場合は、次の手順でBIOを再ロードします。
-
-PowerShellで `COM7` をDabaoのポートに置き換えて接続します。
+**PowerShell** でDabaoに接続します。
 
 ```powershell
 bio-loader --port COM7 --console
 ```
 
-`Console ready` が表示されたら、**Dabaoのコンソール**で保存済みのBIOプログラムと端子設定を読み込みます。
+**Dabaoのコンソール** で `bio reload` を実行し、`BIO load successful` を確認してから、次を1行ずつ実行します。
 
 ```text
-bio reload
+test counter reset
+test counter count 6
+test counter capture
+test counter count 3
+test counter capture
+test counter reset
+test close
 ```
 
-**`BIO load successful`** が表示されたら、下表のリンクから使用中のデモを選び、試験信号を送り、終わったら `test close` で端子を解放します。Dabaoと比較先の出力は別々に観測します。
+DabaoのLEDとULX3Sの内蔵LEDがどちらも **`00 → 00 → 06 → 06 → 09 → 00`** と変化すれば、各操作後の表示は一致しています。BIOは50 kHz、FPGAは25 MHzを1,250分周した20 kHzで入力を読むため、ここでは表示が落ち着いた時点で比べます。
 
-| 操作 | FPGAの観測点 | 手順3の専用ICの観測点 | 期待する結果 |
-|---|---|---|---|
-| [カウンタの操作](#counter-commands) | LED0～7 | U2の2・5・6・9・12・15・16・19番（D0順） | リセットから順に `00 → 00 → 06 → 06 → 09 → 00`。3回追加しても次のCAPTUREまで表示が変わらない |
-| [PDMの操作](#pdm-commands) | LED0 | U5の2番 | `level 128` でHighとLowが交互に現れる。設定が一定なら256 TICK中のHighの回数は設定値と一致する |
-
-PDMのLEDは明るさの変化を確認する目安です。回数を測るときは、TICKと各出力の波形を同時に記録し、各立ち上がりの後で出力が安定した時点の値を比べます。
+`Released` を確認し、Ctrl+Cで終了します。基板間の信号線を外して両基板の電源を切り、GND線を外します。Dabao上のジャンパ線とLEDは残します。
 
 <a id="demo-ic"></a>
-
-## 3. 市販の専用ICで回路を組み、Dabaoと出力を比べる
-
 <a id="reports"></a>
 
-### bio2specが選んだ部品を確認する
+## 4. bio2specのレポートから市販ICを選び、実際に組んで確かめる
 
-エクスプローラーでデモの `report.html` を選び、ブラウザで開きます。
+**WSLのBash** でカウンタを解析し、生成先をエクスプローラーで開きます。
 
-- カウンタ　`examples/counter_capture_8bit/report/report.html`
-- PDM　`examples/serial_pdm_8bit/report/report.html`
+```bash
+cd ~/bio-sim/sw/counter
+bio2rtl spec counter.dis
+(cd build/counter/spec && explorer.exe .)
+```
 
-**Discrete IC solutions** で回路全体を実現する候補を開き、**Physical wiring diagram** で端子番号を見ます。カウンタでは、数える回路（F1）、値を保持する回路（F2）、リセット信号を反転する回路を3個のICで実現します。
+`report.html` をブラウザで開きます。機能図の **F1** はCOUNTの立ち下がりを数える8ビットカウンタ、**F2** はCAPTUREの立ち上がりで値を取り込む8ビットレジスタです。**Discrete IC solutions** で回路全体を実現する3個の構成を選び、**Physical wiring diagram** を開くと接続先をピン番号で確認できます。
 
-![カウンタの解析結果。GPIO1の立ち下がりで数え、GPIO2の立ち上がりでその値を保持し、8本の端子に出力する](examples/counter_capture_8bit/report/architecture.svg)
+### 電源と制御信号を配線する
 
-図のGPIO1、GPIO2、GPIO3は、DabaoのPB1（COUNT）、PB2（CAPTURE）、PB3（RESET）に対応します。
+電源を切り、ブレッドボードに次のDIP品を置きます。ICには3.3 Vを供給し、GNDをDabaoと共通にします。**各ICの電源ピンとGNDピンの間に、100 nFのセラミックコンデンサを1個ずつ**、ICのすぐ近くに置きます。
 
-### 電源を切って配線する
+| 部品 | 役割 | 3.3 V | GND |
+|---|---|---:|---:|
+| U1 SN74HC393N | 4ビットカウンタ2段で8ビットを数える | 14 | 7 |
+| U2 SN74HC273N | 表示する値を保持する | 20 | 10 |
+| U3 SN74HC04N | RESETの極性を反転する | 14 | 7 |
 
-手順2の `test close` を済ませ、両基板の電源を切ってULX3Sへの配線を外します。Dabao上のジャンパとLEDは残します。**実際に組むときは下表の全端子配線表を使います。** PDMではレポートのSN74HC595NとSN74HC175Nに対応する東芝製品を使います。
+Dabaoのジャンパ線はそのままで、CPU出力を次の各入力にもつなぎます。`U1.1` はU1の1番ピンです。各信号線から表の電源またはGNDに10 kΩの抵抗を1本ずつつなぎます。
 
-| デモ | 配線表で使用する部品 | 信号の条件 |
-|---|---|---|
-| [カウンタの全端子](examples/counter_capture_8bit/wiring.md) | SN74HC393N、SN74HC273N、SN74HC04N 各1個 | COUNTの変化が上位桁まで伝わってからCAPTUREを入れる |
-| [PDMの全端子](examples/serial_pdm_8bit/wiring.md) | TC74HC595AP(F)、SN74HC273N、TC74HC175AP(F) 各1個、CD74HC283E 2個 | 8ビットを転送してからLATCHを入れ、加算結果が落ち着いてからTICKを入れる |
+| 信号 | CPU出力 | ICの入力 | 10 kΩの接続先 |
+|---|---|---|---|
+| COUNT | PB5 | U1.1 | 3.3 V |
+| CAPTURE | PC12 | U2.11 | GND |
+| RESET | PB11 | U1.2、U1.12、U3.1 | GND |
 
-1. ICごとに3.3 Vを供給し、電源端子とGNDの間に100 nFを1個ずつ置きます。DabaoのGNDとIC側のGNDをつなぎます。別電源の3.3 V端子同士はつなぎません。
-2. [カウンタ](examples/counter_capture_8bit/README.md#pins)または[PDM](examples/serial_pdm_8bit/README.md#pins)の表に従ってCPU出力を分岐します。例えばカウンタのCOUNTは、PB5からPB1とU1の1番に送ります。
-3. 各入力に10 kΩの抵抗を1本ずつ付けます。抵抗の反対側は、カウンタのCOUNTだけを3.3 Vに、CAPTUREとRESET、およびPDMの5入力はGNDにつなぎます。IC出力にはDabaoとは別のLEDと抵抗、または測定器を使います。
-4. **NCは開放します。PDMのU5（TC74HC175AP）の10番は出力です。GNDにはつなぎません。**
+- U1.6をU1.13にもつなぎ、下位4ビットの桁上がりを上位段に伝えます。
+- U3.2をU2.1につなぎます。U3の未使用入力（3、5、9、11、13）はGNDにつなぎ、未使用出力（4、6、8、10、12）は開放します。
 
-### 手順2と同じ試験信号を送る
+### カウンタと表示用レジスタをつなぐ
 
-Dabaoと専用ICの両方に給電し、[手順2と同じ方法で出力を比較します](#compare)。このときも、`bio reload` を実行して `BIO load successful` が表示されてから試験信号を送ります。`test close` が成功したら電源を切り、配線を外します。
+各行のU1出力とU2入力を直結します。U2出力にはDabaoとは別の低電流LEDを8個使います。各出力から2.2 kΩの抵抗を1本ずつ経由してLEDのアノードにつなぎ、カソードをGNDにつなぎます。
+
+| LED | U1出力 | U2入力 | LEDにつなぐU2出力 |
+|---|---:|---:|---:|
+| D0 | 3 | 3 | 2 |
+| D1 | 4 | 4 | 5 |
+| D2 | 5 | 7 | 6 |
+| D3 | 6 | 8 | 9 |
+| D4 | 11 | 13 | 12 |
+| D5 | 10 | 14 | 15 |
+| D6 | 9 | 17 | 16 |
+| D7 | 8 | 18 | 19 |
+
+### BIOと市販ICの表示を比べる
+
+3.3 V電源とDabaoの両方に給電し、**PowerShell** で接続します。
+
+```powershell
+bio-loader --port COM7 --console
+```
+
+**Dabaoのコンソール** で `bio reload` を実行します。`BIO load successful` が表示されたら、最初のRESETで両回路を初期化し、各操作の間を空けて表示を比べます。
+
+```text
+test counter reset
+test counter count 6
+test counter capture
+test counter count 3
+test counter capture
+test counter reset
+test close
+```
+
+両方の表示が **`00 → 00 → 06 → 06 → 09 → 00`** になれば、計数・保持・リセットの動作が一致しています。`Released` を確認してCtrl+Cで終了し、電源を切ります。
 
 <a id="demo-asic"></a>
 
-## 4. TR-1umの回路図をXschemで開く
+## 5. TR-1umの回路図を生成してXschemで開く（任意）
 
-**[ISHI会のWSL](docs/SETUP.md#ishi)のBash** で、同梱の回路図を開きます。手順3で複数のICに分けた機能を、1チップの中でどう実現するかを確認できます。
-
-1. WSLで[提出版を取得](#get-files)し、`cd bio2rtl` で移動します。
-2. [XschemとTR-1umのライブラリを確認](docs/SETUP.md#pdk)します。
-3. カウンタは次のとおり実行します。PDMは先頭行を `NAME=serial_pdm_8bit` に変更します。
+**ISHI会のWSLのBash** で、同じ `counter.dis` から標準セル回路を作ります。25 MHzを500分周し、Dabaoと同じ50 kHzで入力を読む条件を指定します。`sample-equivalent` は、同じ入力列を与えたときの動作を比較するモードです。
 
 ```bash
-NAME=counter_capture_8bit
-SRC="examples/$NAME/asic/xschem"
-SHEET="${NAME}_core.sch"
-VIEW="$(mktemp -d)" &&
-cp "$SRC/$SHEET" "$SRC/xschemrc.bio2rtl" "$VIEW/" &&
-bash examples/prepare_demo_xschem.sh "$VIEW" &&
-(cd "$VIEW" && xschem --rcfile xschemrc.bio2rtl "$SHEET")
+cd ~/bio-sim/sw/counter
+cat > sample.toml <<'EOF'
+mode = "sample-equivalent"
+clock_hz = 25000000
+divider = 500
+EOF
+bio2rtl build counter.dis -c sample.toml --build-dir build/counter/tr1um
 ```
 
-| 開く回路図 | 入力側で探す信号 | 出力側で探す信号 |
-|---|---|---|
-| [counter_capture_8bit_core.sch](examples/counter_capture_8bit/asic/xschem/counter_capture_8bit_core.sch) | `COUNT`、`CAPTURE`、`FUNCTION_RESET` | 表示する値 `D0_O`～`D7_O` と各端子の出力許可 `D0_OE`～`D7_OE` |
-| [serial_pdm_8bit_core.sch](examples/serial_pdm_8bit/asic/xschem/serial_pdm_8bit_core.sch) | `DATA`、`SHIFT_CLK`、`LATCH`、`RESET_n`、`TICK` | 出力値 `PDM_OUT_O` と出力許可 `PDM_OUT_OE` |
+XschemでTR-1umのセルを参照するには、`$PDK_ROOT/libs.tech/xschem` または `$PDK_ROOT/$PDK/libs.tech/xschem` が必要です。**PDKが未導入の場合だけ**、次の3行を実行します。
 
-[4分周器（Clock Divider）](examples/clock_divider_by4/)と[2ビットI²C GPIOエキスパンダ](examples/i2c_gpio_2bit/)は、TR-1umでレイアウトまで完了しています。
+```bash
+git clone https://github.com/OpenSUSI/TR-1um.git ~/bio-demo-pdk
+git -C ~/bio-demo-pdk checkout --detach 44dc1c55c6d68d167c505721643c7a3a7e49e9c2
+export PDK_ROOT="$HOME/bio-demo-pdk"
+```
 
-<a id="results"></a>
+次のコマンドで今回生成した `counter_core.sch` を開きます。カウンタと表示用レジスタが、どの標準セルで構成されているかを確認できます。
 
-## 検証結果と適用範囲
+```bash
+cd ~/bio-sim/sw/counter/build/counter/tr1um/xschem
+bash ~/bio2rtl/examples/prepare_demo_xschem.sh .
+xschem --rcfile xschemrc.bio2rtl counter_core.sch
+```
 
-| 項目 | カウンタ | シリアル入力PDM |
-|---|---:|---:|
-| 機械語 / 入力数 → 出力数 | 160バイト / 3 → 8 | 172バイト / 5 → 1 |
-| 公式シミュレータでDATA・OEが一致した観測点 | 574 / 574 | 286 / 286 |
-| Dabaoで指定する入力の読み取り周期（50 kHz） | 20 µs | 20 µs |
-| ULX3Sの入力サンプル間隔（25 MHzの分周数） | 50 µs（1,250） | 20.48 µs（512） |
-| ULX3Sの組み合わせ論理 / フリップフロップ | 61 / 44 | 56 / 51 |
-| TR-1umコアのセル数 / セル面積の合計 | 318 / 1,309,548.18 µm² | 333 / 1,318,280.88 µm² |
-| 時間条件を指定した回路の証明 | [L1～L3 PASS、L4 UNKNOWN](examples/counter_capture_8bit/asic/time-proof.json) | [L1～L3 PASS、L4 UNKNOWN](examples/serial_pdm_8bit/asic/time-proof.json) |
-| Dabao・ULX3S・市販ICの実機試験 | NOT_TESTED | NOT_TESTED |
+<a id="demo-2-serial-input-pulse-density-modulator"></a>
+<a id="pdm-test"></a>
+<a id="pdm-commands"></a>
 
-**試験ごとに入力の読み取り周期が異なります。** [公式シミュレータの試験](docs/practical/preflight.md)では、Dabaoに指定する50 kHzでGPIOを直接読みます。表の時間等価性の証明では、25 MHzをデモごとに分周し、入力の同期、Quantum境界での入出力の確定、規定の再起動手順を前提にしています。
+## 直列入力型8ビットPDMのデモ
 
-- **証明済み**　機械語からの回路生成（L1）、内部状態の更新（L2）、初期化後の外部動作（L3）。[設定なしで生成するコア](docs/REBUILD_ja.md#portable-rtl)には、この時間条件の証明は含まれません。
-- **未証明・未測定**　電源投入とプログラムのロードを含めた動作の一致（L4）は未証明です。短いパルスの取りこぼし、遅延、ジッタは実機で測定する必要があります。
+設定値に応じてパルスの密度を変え、LEDを調光する回路も同様に試せます。ファイルは [examples/serial_pdm_8bit/](examples/serial_pdm_8bit/) にあります。
 
-PDMは256通りの設定で各256回、計65,536回の出力を[市販ICで組んだ回路のモデルと比較](docs/practical/listing-cli.md)しました。表のTR-1umの面積はコアのセルの合計で、入出力パッドと電源投入時のリセット回路は含みません。
-
-<details>
-<summary>ソフトウェアの自動試験と、回帰試験の「38/44」の内訳</summary>
-
-[提出版の自動試験（d1f23ed）](https://github.com/doraneko94/bio2rtl/actions/runs/49100158754)は4ジョブすべてに合格しました。インストールしたCLIで両デモの `.dis` から設定なしでレポートとRTLを生成できることを確認しました。既存の5回路では、コア単体と周辺回路を含めた構成の計10条件で、TR-1umのセル数と面積が基準値と一致しました。
-
-今回の2デモとは別に、[回帰試験用の44本のBIOプログラム](docs/semiconductor-selection/verification.json)すべてでレポートを生成しました。そのうち **38本** で、初期化後に同じ入力サンプル列を与えたとき、機械語から求めた状態の更新と端子出力が、再構成した回路と一致することを証明しました。
-
-- 37件は回路全体を一括で証明しました。大規模フィルタ1件は一括では時間切れとなり、[分割して証明](docs/research-questions/functional-mapping/reconstruction/README.md)しました。
-- 4分周器とI²C GPIOエキスパンダの2件は、所定のイベントが成立したときの状態遷移を別に証明しました。
-- 4件は元の機械語に意図しないQuantum待機があり、一定周期での更新を証明できませんでした。[修正後の機械語](docs/semiconductor-selection/repaired/README.md)は各512サンプルの照合に合格しました。この結果は38件に含めていません。
-
-</details>
-
-[UF2のビルド記録](examples/dabao-console/README.md#build-verification) · [転送前の試験](docs/practical/preflight.md) · [両デモのRTLと再現手順](docs/practical/listing-cli.md) · [レポートの検証記録](docs/report-design/corrections/README.md) · [31本のBIOプログラムの検証結果](docs/qualification/README.md)
+| 用途 | ファイル |
+|---|---|
+| bio-sim用のCソース | `bio_sim/main.c` |
+| Dabaoの配線と操作 | `README.md` |
+| ULX3S用の接続と端子指定（時間等価版） | `fpga/top.sv`、`fpga/pins.lpf` |
+| 市販ICの配線と試験データ | `wiring.md`、`vectors.json` |
+| 同梱の `serial_pdm.dis` 用の時間設定 | `project.toml` |
 
 <a id="rebuild"></a>
 <a id="demo-bio2spec"></a>
 <a id="portable-rtl"></a>
 <a id="project-settings"></a>
 
-## 自分のBIOプログラムからレポートや回路を生成する
+## 自分のBIOプログラムを使う
 
-**WSLのBash** で[CLIをインストール](docs/SETUP.md#install-cli)します。例として [counter.dis](examples/counter_capture_8bit/counter.dis) を空の作業フォルダにコピーし、そこで必要なコマンドを実行します。どちらも単独で使えます。
+**WSLのBash** で、例えば `~/bio-sim/sw/my_bio/main.c` を用意します。リンク後の機械語を含む `.dis` がある場合は、そのディレクトリで必要な `bio2rtl` コマンドから始められます。
 
 ```bash
-bio2rtl spec counter.dis
-bio2rtl deploy counter.dis
+cd ~/bio-sim/sw
+../.venv/bin/python -m ziglang build -Dmodule=my_bio
+cd my_bio
+bio2rtl spec my_bio.dis
+bio2rtl deploy my_bio.dis
 ```
 
-- `spec` は `build/counter/spec/report.html` に機能図と部品候補を出力します。
-- `deploy` は `build/counter/deploy/core.sv` に汎用RTLを出力します。FPGAへの書き込みには、基板のクロックや端子を接続して合成・配置配線した `top.bit` が必要です。
+- `spec` は `build/my_bio/spec/` にHTML、JSON、SVGを出力します。
+- `deploy` は `build/my_bio/deploy/core.sv` を生成します。`--firmware my_bio.bin` を加えると、逆アセンブル結果と転送用の機械語が一致するかも確認します。データが省略された逆アセンブルでは、同名の `.bin` も隣に置きます。
+- 出力先に以前の結果が残っている場合は、`spec` または `deploy` に `-o NEW_DIRECTORY` を付けます。
 
-両デモの解析と汎用RTLの生成は `.dis` だけで実行できます。自分のプログラムでは、リンク後の機械語と命令を含む `.dis` を使います。汎用RTLを生成できるのは、一定周期でGPIOを読み、その周期ごとの状態変化を解析できるプログラムです。入力の読み取り時刻も検証する場合は、クロックと分周数の指定、検証データが必要です。
+クロックや分周数を指定する場合は、手順5の例を基に `project.toml` を作ります。設定の検査とTR-1um回路の生成は次のとおりです。
 
-[両デモの入力と出力ファイル](docs/REBUILD_ja.md#files) · [レポートの読み方](docs/REBUILD_ja.md#report) · [設定ファイル](docs/REBUILD_ja.md#project-settings) · [シミュレーションからFPGA・TR-1umの再生成まで](docs/REBUILD_ja.md#rebuild)
+```bash
+bio2rtl check my_bio.dis -c project.toml
+bio2rtl build my_bio.dis -c project.toml --build-dir build/my_bio/tr1um
+```
 
-[コマンド一覧](docs/CLI.md) · [部品選定の仕組み](docs/BIO2SPEC_ALLOCATION.md) · [マイコンへの割り当て例](docs/BIO2SPEC_PRODUCTION.md) · [CPU処理速度の推定条件とコンパイル後の比較](docs/BIO2SPEC_OFFLINE_CPU.md) · [時間条件の検証](docs/io-timing/README.md) · [旧提出版の4分周器とI²Cの手順](https://github.com/doraneko94/bio2rtl/blob/66b0773ad3ef8dcc3a874a64419a3c85931bdb34/README_ja.md#demo-fpga) · [Apache-2.0](LICENSE)
+`-c` を省いたときに自動で探す設定ファイル名は `bio2rtl.toml` です。
+
+<a id="results"></a>
+
+## 対応範囲と今後の開発
+
+| 項目 | 現在できること | 制約・今後の課題 |
+|---|---|---|
+| bio2rtl | 一定周期でGPIOを読むカウンタ、PDM、PWM、シフトレジスタなどをSystemVerilogやTR-1umの回路に変換します。 | FIFO待ちや外部メモリに依存する処理など、変換できないプログラムがあります。今後の課題は、解析できる命令列と入出力方式を増やすことです。 |
+| bio2spec | 機能、端子、内部状態を抽出し、市販ICの構成と配線、マイコンの候補と処理速度の推定値を示します。 | 全体を置き換える構成が見つからない場合があります。候補部品の拡充と速度推定の実測検証が課題です。 |
+
+公開したCの例6件では、ECP5向けの合成とTR-1umへの変換を確認済みです。回路の生成だけでは電源投入時の動作や実機のタイミングまで保証できません。次の検証対象はDabao、FPGA、市販ICの端子波形と遅延です。

@@ -2,7 +2,7 @@
 
 [English setup](SETUP_en.md) · [日本語の環境構築ガイド](SETUP.md)
 
-Run the CLI examples in **Bash in WSL** or on native Linux. [Install the CLI](SETUP_en.md#install-cli) to use the bare `bio2rtl` command outside the checkout. The README uses `"$BIO2RTL"` to call a locally built copy.
+Run the CLI examples in **Bash in WSL** or on native Linux. [Install the CLI](SETUP_en.md#install-cli) to use the bare `bio2rtl` command outside the checkout. The README installs the CLI in WSL and works in the bio-sim module directory.
 
 | Task | Recommended environment |
 |---|---|
@@ -11,9 +11,9 @@ Run the CLI examples in **Bash in WSL** or on native Linux. [Install the CLI](SE
 | Synthesize or route an FPGA design | [WSL with the FPGA tools](SETUP_en.md#tools) |
 | Program a board or start a serial session | [Windows PowerShell](SETUP_en.md#windows) with `bio-loader` for Dabao or `openFPGALoader` for ULX3S |
 
-## Choose the output for the hackathon demos
+## Commands for the bundled assembly listings
 
-Run the following commands in WSL Bash from the [submission checkout](../README.md#get-files). These examples assume an [installed CLI](SETUP_en.md#install-cli). To use a local build, follow the [two-demo guide](REBUILD.md#build-cli).
+Run these examples from the root of the bio2rtl checkout in WSL Bash. The listings under `examples/` come from assembly and have different bytes from the C builds in the README. These examples assume an [installed CLI](SETUP_en.md#install-cli). To use a local build, follow the [two-demo guide](REBUILD.md#build-cli).
 
 | Goal | Command or procedure | What to inspect |
 |---|---|---|
@@ -95,7 +95,7 @@ Ver.1 currently provides the directed benchmark fixture for the bundled `i2c_gpi
 
 ## Standalone component allocation
 
-**WSL Bash (standard Ubuntu is sufficient).** Run `bio2rtl spec counter.dis` from the directory containing the linked listing. Open `build/counter/spec/report.html` in your Windows browser or read `build/counter/spec/report.json`. [How to read the demo reports](../README.md#reports) · [Implementation and validation](BIO2SPEC_ALLOCATION.md)
+**WSL Bash (standard Ubuntu is sufficient).** Run `bio2rtl spec counter.dis` from the directory containing the linked listing. Open `build/counter/spec/report.html` in your Windows browser or read `build/counter/spec/report.json`. [How to read the demo reports](REBUILD.md#report) · [Implementation and validation](BIO2SPEC_ALLOCATION.md)
 
 For a bio-sim listing ending in `__bio_postlink_code_end` and an omitted zero-data run (`...`), keep the matching linked `.bin` next to the `.dis`, with the same stem. For example, run `bio2rtl spec test-ws2812.dis` with `test-ws2812.bin` present. The report inventories the validated instructions, linked data size and unresolved behavior. For autonomous sources such as `blink.dis`, pulse durations reported in retired instructions require a separate clock-level evaluation to obtain seconds.
 

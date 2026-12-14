@@ -2,7 +2,7 @@
 
 [実機デモに戻る](../README_ja.md) · [English](REBUILD.md) · [ファイル一覧](#files) · [汎用RTL](#portable-rtl) · [時間設定](#project-settings) · [再現試験](#rebuild)
 
-Dabaoへの転送、ULX3Sへの書き込み、専用ICの配線、Xschemでの閲覧には、[README](../README_ja.md#dabao)の同梱ファイルを使えます。ここではソースから作り直す場合の入力と出力を説明します。
+このページでは同梱のアセンブリ版を使って検証結果を再現します。READMEで `main.c` から生成した機械語とはバイト列が異なります。両者の入力、検証用データ、出力先は分けてください。
 
 <a id="files"></a>
 
@@ -75,7 +75,7 @@ WSLのBashで `(cd build && explorer.exe .)` を実行し、カウンタなら `
 - **カウンタ**　生成した `build/counter/deploy/core.sv` は[同梱のコア](../examples/counter_capture_8bit/fpga/core.sv)と同じです。[top.sv](../examples/counter_capture_8bit/fpga/top.sv) が入力を同期し、25 MHzを1,250分周します。
 - **PDM**　[top.sv](../examples/serial_pdm_8bit/fpga/top.sv) は同期と分周を内蔵したコアを使います。[同梱のコア](../examples/serial_pdm_8bit/fpga/core.sv)か、[再現手順2で時間条件を検証したコア](#timed)を指定します。上の汎用RTLをそのまま接続することはできません。
 
-`deploy` の出力は合成前の回路記述です。ULX3Sに書き込むには、[同梱のビットストリーム](../README_ja.md#demo-fpga)を使うか、[合成と配置配線](#bitstream)で `top.bit` を作ります。
+`deploy` の出力を[合成・配置配線](#bitstream)して、ULX3Sに書き込む `top.bit` を作ります。
 
 <a id="project-settings"></a>
 
@@ -178,7 +178,7 @@ python3 examples/simulate_demo.py "$INPUT/program.bin" "$D/$VECTORS" \
   "$BIO_SIM/build/bio_sim" "$OUT/apb-reassembled" --divider 500 --quantum-hz 50000
 ```
 
-**再生成した機械語をDabaoで試す場合**　`cmp` で同梱版との一致を確認してから、WSLのBashで `(cd "$INPUT" && explorer.exe .)` を実行します。`program.bin` をWindows側のリポジトリ直下に `demo-program.bin` としてコピーします。**WindowsのPowerShell** で[カウンタ](../README_ja.md#demo-1-counter-with-capture-register)または[PDM](../README_ja.md#demo-2-serial-input-pulse-density-modulator)の転送コマンドの `--code` の引数だけを `.\demo-program.bin` に差し替えます。
+**再アセンブルした機械語をDabaoで試す場合**　`cmp` で同梱版との一致を確認してから、WSLで `cp "$INPUT/program.bin" /mnt/c/bio-demo/demo-program.bin` を実行します。WindowsのPowerShellで `C:\bio-demo` に移動し、[カウンタ](../README_ja.md#bio-upload)または[PDM](../examples/serial_pdm_8bit/README.md#pdm-test)の転送コマンドの `--code` の引数だけを `.\demo-program.bin` に差し替えます。
 
 <a id="timed"></a>
 
@@ -205,7 +205,7 @@ bash tests/timing/prepare_snapped.sh "$INPUT/$LISTING" "$OUT/mapped" "$Q" \
   --timing-evidence "$OUT/evidence" --formal-yosys "$BIO2RTL_PROOF_YOSYS" -o "$OUT/timed"
 ```
 
-`$OUT/timed/core.sv` と `$OUT/timed/report.json` を確認します。`levels` の期待値は [検証結果](../README_ja.md#results) にあります。`$OUT/mapped` には構造化Verilog、SPICE、Xschemの回路図が入ります。
+`$OUT/timed/core.sv` と `$OUT/timed/report.json` を確認します。両デモのアセンブリ版の `levels` の期待値はL1～L3がPASS、L4がUNKNOWNです。`$OUT/mapped` には構造化Verilog、SPICE、Xschemの回路図が入ります。
 
 <a id="bitstream"></a>
 
@@ -238,7 +238,7 @@ sha256sum "$OUT/fpga/top.bit" "$D/fpga/top.bit"
 
 `route.json` に使用資源と配置配線後の推定最高周波数が記録されます。使用したツールの版とハッシュを記録してください。
 
-**生成したファイルを実機で試す場合**　WSLのBashで `(cd "$OUT/fpga" && explorer.exe .)` を実行します。開いたフォルダの `top.bit` をWindows側のリポジトリ直下に `demo-top.bit` という名前でコピーします。[ULX3Sの接続と検出](../README_ja.md#demo-fpga)を済ませ、**WindowsのPowerShell** で同梱版の書き込みコマンドの代わりに次を実行します。
+**生成したビットストリームを試す場合**　WSLで `cp "$OUT/fpga/top.bit" /mnt/c/bio-demo/demo-top.bit` を実行します。ULX3SをFTDI側USBで接続し、WindowsのPowerShellで `C:\bio-demo` に移動して書き込みます。
 
 ```powershell
 openFPGALoader -b ulx3s -m .\demo-top.bit

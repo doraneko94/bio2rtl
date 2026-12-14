@@ -1,8 +1,33 @@
 # 直列入力型8ビットPDM
 
-[Dabaoの準備](../../README_ja.md#dabao) · [PDMの操作](../../README_ja.md#demo-2-serial-input-pulse-density-modulator) · [FPGA](../../README_ja.md#demo-fpga) · [専用IC](../../README_ja.md#demo-ic) · [TR-1um](../../README_ja.md#demo-asic) · [再生成](../../docs/REBUILD_ja.md#files)
+[カウンタと共通の環境構築・Dabaoへの書き込み](../../README_ja.md#environment)は初回だけ行います。両デモに同じファームウェアを使います。
 
 Dabaoのホストが8ビットの設定値とTICKを送ります。BIO、ULX3S、市販の専用ICの出力について、256 TICK中にHighとなる回数を比較します。
+
+<a id="pdm-test"></a>
+
+## PDMのBIOを転送する
+
+カウンタの操作中なら `test close` で `Released` を確認し、Ctrl+Cでコンソールを閉じます。USBを抜き、カウンタの配線をすべて外します。PB11とPC11はデモ間で役割が変わります。
+
+**WSLのBash** で [main.c](bio_sim/main.c) からPDMを作ります。
+
+```bash
+cd ~/bio-sim/sw
+mkdir serial_pdm
+cp ~/bio2rtl/examples/serial_pdm_8bit/bio_sim/main.c serial_pdm/
+../.venv/bin/python -m ziglang build -Dmodule=serial_pdm
+cp serial_pdm/serial_pdm.bin /mnt/c/bio-demo/
+```
+
+USBでDabaoを起動し、**WindowsのPowerShell** で転送します。`COM7` はDabaoのポート名に置き換えます。
+
+```powershell
+cd C:\bio-demo
+bio-loader --port COM7 --code .\serial_pdm.bin --quantum 50KHz --pads 'PB1,PB2,PB3,PB11,PB12,PC0'
+```
+
+`Reload complete` を確認してUSBを抜きます。
 
 <a id="pins"></a>
 
@@ -22,9 +47,37 @@ PDM_OUTはDabaoの **PC0**、ULX3SのLED0（B2）、専用ICのU5.2で別々に�
 
 PC11をTICK出力に使うため、同じ端子を使うSDやQSPIを停止してください。[デモ用コンソール](../dabao-console/README.md)
 
-[PDMの操作](../../README_ja.md#pdm-test)では、電源が安定してからRESET_nをLowに保ち、上位ビットから順に8ビットを送ります。LATCHで値を確定し、リセットを解除してからTICKを開始します。HC595の確定段の電源投入値は未定です。設定変更・リセット時の要求はTICKがLowに戻ったところで処理し、動作中であれば次の周期から再開します。1 kHzを目標に半周期500 µsの待ちを校正します。スケジューリングやIOXアクセスが待ち時間を延ばすため、実際の周波数は要測定です。DabaoのBIOは50 kHz（周期20 µs）で入力を取得し、TICKのHigh・Low各500 µsはそれぞれ25周期に相当します。セットアップ・ホールド、クロック許容差を含む余裕が必要です。TICKの途中で受信することはできますが、DIPの保証範囲はLATCHとTICKの分離、およびTICK前の加算結果の整定を含みます。
+PC0から2.2 kΩの抵抗を経由して低電流LEDのアノードにつなぎ、カソードをGNDにつなぎます。USBをつなぎ直し、PowerShellでコンソールを開きます。
+
+```powershell
+bio-loader --port COM7 --console
+```
+
+<a id="pdm-commands"></a>
+
+**Dabaoのコンソール** で `bio reload` を実行し、`BIO load successful` が表示されたら数秒おきに1行ずつ実行します。
+
+```text
+test serialpdm level 0
+test serialpdm level 64
+test serialpdm level 128
+test serialpdm level 192
+test serialpdm level 255
+test serialpdm level 0
+test close
+```
+
+`Released` を確認してからCtrl+Cで終了します。試験中に `test serialpdm reset` を実行すると、累積誤差と出力をクリアし、動作中のTICKを現在の設定値で再開します。
+
+### 波形を確認する
+
+最初の `test serialpdm level` では、電源が安定してからRESET_nをLowに保ち、上位ビットから順に8ビットを送ります。LATCHで値を確定し、リセットを解除してからTICKを開始します。HC595の確定段の電源投入値は未定です。設定変更・リセット時の要求はTICKがLowに戻ったところで処理し、動作中であれば次の周期から再開します。1 kHzを目標に半周期500 µsの待ちを校正します。スケジューリングやIOXアクセスが待ち時間を延ばすため、実際の周波数は要測定です。DabaoのBIOは50 kHz（周期20 µs）で入力を取得し、TICKのHigh・Low各500 µsはそれぞれ25周期に相当します。セットアップ・ホールド、クロック許容差を含む余裕が必要です。TICKの途中で受信することはできますが、DIPの保証範囲はLATCHとTICKの分離、およびTICK前の加算結果の整定を含みます。
 
 LEVELが0、64、128、192、255のとき、256 TICK中のHigh数はそれぞれ0、64、128、192、255です。実時間の平均点灯率は周期が均一な場合に0、25、50、75、99.61%になります。LEVEL=1、TICK=1 kHzでは1パルスの間隔は256 msです。知覚される明るさと周期のジッタは実機で確認してください。
+
+## FPGAと市販ICで比較する場合
+
+[ULX3S用のtop.sv](fpga/top.sv) は同期回路と分周器を含む `sampled_loop` を接続します。カウンタの手順で `deploy` が生成する `bio_sampled` とは端子が異なります。ボード用の回路を再現する場合は、[同梱アセンブリ版の時間検証と合成](../../docs/REBUILD_ja.md#rebuild)を使います。C版の時間等価性は未検証です。
 
 ## 実機部品と比較範囲
 
