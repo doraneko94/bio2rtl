@@ -78,6 +78,7 @@ def check_cpu_pins(folder, cpu, flags):
     (folder/"pins.h").write_text("static const uint routes[][2] = {"+pairs+"};\n")
     generated=folder/"analysis"/cpu["pico_sdk_startup_c"]
     run(["cc","-std=c11","-O2","-I",folder,"-I",sdk_headers(folder),*flags,
+         f'-DMODELED_CLK_SYS={cpu["timing"]["clk_sys_hz"]}u',
          f'-DGENERATED_C="{generated}"',HERE/"cpu_startup.c","-o","check-cpu-pins"],folder)
     run(["./check-cpu-pins"],folder)
 
@@ -116,7 +117,10 @@ def main():
             # Compile the emitted SDK startup against a register recorder and
             # check the complete digital PWM wave, including times between samples.
             generated=folder/"analysis"/hardware["pico_sdk_startup_c"]
+            clock=hardware["timing"]["clk_sys_hz"]
+            assert clock == hardware["timing"]["pwm_divider"] * 1_000_000
             run(["cc","-std=c11","-Wall","-Werror","-O2","-I",sdk_headers(folder),
+                 f'-DMODELED_CLK_SYS={clock}u',
                  f'-DGENERATED_C="{generated}"',HERE/"pwm_startup.c","-o","check-pwm"],folder)
             for k in [1,3,hardware["timing"]["ticks_per_sample_range"][1]]:
                 run(["./check-pwm",str(k)],folder)

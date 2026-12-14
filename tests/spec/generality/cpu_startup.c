@@ -25,7 +25,8 @@ static uint board_bits(uint bio) {
     }
     return pins;
 }
-static uint clock_get_hz(uint clk) { assert(clk == clk_sys); return 120000000; }
+static uint system_clock = MODELED_CLK_SYS;
+static uint clock_get_hz(uint clk) { assert(clk == clk_sys); return system_clock; }
 static pwm_config pwm_get_default_config(void) { return (pwm_config){1, 65535}; }
 static void pwm_config_set_clkdiv_int(pwm_config *cfg, uint div) { cfg->div = div; }
 static void pwm_config_set_wrap(pwm_config *cfg, uint top) { cfg->top = top; }
@@ -78,6 +79,9 @@ int main(void) {
     drive = 1u << 31;
     outputs = board_bits(MASK);
     assert(outputs && !start_bio_sampled(0, 256) && !start_bio_sampled(3, 1));
+    --system_clock;
+    assert(!start_bio_sampled(3, 256) && !initialized && !enabled);
+    ++system_clock;
     if (!setjmp(finished)) {
         start_bio_sampled(3, 256);
         assert(0);
