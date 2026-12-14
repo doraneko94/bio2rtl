@@ -8,7 +8,7 @@ Dabaoのホストが8ビットの設定値とTICKを送ります。BIO、ULX3S�
 
 ## PDMのBIOを転送する
 
-カウンタの操作中なら `test close` で `Released` を確認し、Ctrl+Cでコンソールを閉じます。USBを抜き、カウンタの配線をすべて外します。PB11とPC11はデモ間で役割が変わります。
+カウンタの操作中なら `test close` で `Released` を確認し、Tera Termで接続を切ります。USBを抜き、カウンタの配線をすべて外します。PB11とPC11はデモ間で役割が変わります。
 
 **WSLのBash** で [main.c](bio_sim/main.c) からPDMを作ります。
 
@@ -20,11 +20,11 @@ cp ~/bio2rtl/examples/serial_pdm_8bit/bio_sim/main.c serial_pdm/
 cp serial_pdm/serial_pdm.bin /mnt/c/bio-demo/
 ```
 
-USBでDabaoを起動し、**WindowsのPowerShell** で転送します。`COM7` はDabaoのポート名に置き換えます。
+USBでDabaoを起動します。Tera Termを切断した状態で **WindowsのPowerShell** から転送します。`COM7` はDabaoのポート名に置き換えます。
 
 ```powershell
 cd C:\bio-demo
-bio-loader --port COM7 --code .\serial_pdm.bin --quantum 50KHz --pads 'PB1,PB2,PB3,PB11,PB12,PC0'
+bio-loader --port COM7 --code .\serial_pdm.bin --quantum 50KHz --pads PB1,PB2,PB3,PB11,PB12,PC0
 ```
 
 `Reload complete` を確認してUSBを抜きます。
@@ -47,15 +47,11 @@ PDM_OUTはDabaoの **PC0**、ULX3SのLED0（B2）、専用ICのU5.2で別々に�
 
 PC11をTICK出力に使うため、同じ端子を使うSDやQSPIを停止してください。[デモ用コンソール](../dabao-console/README.md)
 
-PC0から2.2 kΩの抵抗を経由して低電流LEDのアノードにつなぎ、カソードをGNDにつなぎます。USBをつなぎ直し、PowerShellでコンソールを開きます。
-
-```powershell
-bio-loader --port COM7 --console
-```
+PC0から2.2 kΩの抵抗を経由して低電流LEDのアノードにつなぎ、カソードをGNDにつなぎます。USBをつなぎ直し、**Tera Term** の「新しい接続」で「シリアル」を選んでDabaoのCOMポートに接続します。通信設定は `1000000` bps、8ビット、パリティなし、ストップビット1、フロー制御なしです。改行は受信 `AUTO`、送信 `LF` にします。
 
 <a id="pdm-commands"></a>
 
-**Dabaoのコンソール** で `bio reload` を実行し、`BIO load successful` が表示されたら数秒おきに1行ずつ実行します。
+Tera Termで `bio reload` を実行し、`BIO load successful` が表示されたら数秒おきに1行ずつ実行します。
 
 ```text
 test serialpdm level 0
@@ -67,7 +63,7 @@ test serialpdm level 0
 test close
 ```
 
-`Released` を確認してからCtrl+Cで終了します。試験中に `test serialpdm reset` を実行すると、累積誤差と出力をクリアし、動作中のTICKを現在の設定値で再開します。
+`Released` を確認してからTera Termで接続を切ります。試験中に `test serialpdm reset` を実行すると、累積誤差と出力をクリアし、動作中のTICKを現在の設定値で再開します。
 
 ### 波形を確認する
 

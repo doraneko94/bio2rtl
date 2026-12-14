@@ -18,11 +18,15 @@ Use `test close` when finished or before switching demos. It finishes the curren
 
 ## Transfer and recovery
 
-1. To use Dabao as a signal source for an FPGA or discrete circuit, open `bio-loader --port COM7 --console` (substitute your port), then send a signal such as `test counter reset` or `test serialpdm level 128`. Both commands work with an empty BIO store. To compare the BIO output as well, upload its program with the documented pads and 50 kHz Quantum. Wait for **Reload complete**. After reconnecting power, run `bio reload` with the test pins released and wait for `BIO load successful`.
+1. Use bio-loader in PowerShell for uploads and Tera Term for interactive commands. Disconnect Tera Term before uploading. To compare the BIO output, upload the program with the documented pads and 50 kHz Quantum. Wait for **Reload complete** and let bio-loader exit. After reconnecting power, select Dabao's serial port in Tera Term. With the test pins released, enter `bio reload` and wait for `BIO load successful`. If only the main CPU is driving test signals, `test counter reset` and `test serialpdm level 128` work even with an empty BIO store.
 2. A saved image can differ from the running core after a failed reload. The standard BIO command operates independently of the test commands. Close the active demo before changing the image, pins or clock, reloading the core, or clearing its settings. Closing the PC terminal alone leaves the console process running. If disconnected, reconnect to the same console and close the active demo.
 3. If host pad release fails, the console keeps its grant. Retry `test close` and wait for the release acknowledgement before rewiring or switching. With power off, remove the old jumpers and LEDs before loading the other program.
 4. If transfer completion is uncertain or a storage write failed, send the whole image again. For a BIO routing error, resolve the conflict and retry `bio reload` with the test pins released. [Protocol and recovery tests](../../docs/practical/upstream-tools.md)
 5. To remove the demo commands, use a clean checkout at the pinned Xous SHA and build without the folder copy, or restore a matching, previously saved set of three UF2 files. Restore the BIO program and settings separately. [First-boot precautions](../../docs/SETUP_en.md#windows)
+
+### Only the first character appears
+
+The interactive console in the pinned bio-loader can return to its prompt after 200 ms without new bytes. A lone `b` after `bio reload` does not establish whether the command ran. Exit the loader console with Ctrl+C, then open the same COM port in Tera Term. With the test pins released, type `bio reload` and wait for `BIO load successful` before comparing outputs. Do not repeat a count command solely because its reply was missing.
 
 ## Build verification
 

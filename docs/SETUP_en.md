@@ -9,7 +9,7 @@ The [README](../README.md) walks through the counter from C to hardware. Use thi
 | Compile C for the BIO | WSL | bio-sim, Zig, Python, RISC-V objdump |
 | Analyze functions and generate SystemVerilog | WSL | Rust, Cargo, bio2rtl |
 | Synthesize, place and route for the FPGA | WSL | Yosys, nextpnr-ecp5, ecppack |
-| Build, program and control Dabao | Windows | Git, Rust, Python, pipx, bio-loader |
+| Build, program and control Dabao | Windows | Git, Rust, Python, pipx, bio-loader, Tera Term |
 | Program the ULX3S | Windows | openFPGALoader |
 | Generate and view TR-1um circuits | ISHI-kai WSL recommended | bio2rtl, Xschem, TR-1um PDK |
 
@@ -19,7 +19,7 @@ Keep the bio2rtl checkout in WSL. The paths `/mnt/c/bio-demo` and `C:\bio-demo` 
 
 ## Set up Windows for Dabao
 
-Use **Windows PowerShell**. Install the Windows versions of Rust and Python even if you already use them in WSL.
+Use bio-loader from **Windows PowerShell** to upload machine code and [Tera Term](https://github.com/TeraTermProject/teraterm/releases) to control Dabao. Disconnect Tera Term from Dabao's COM port before each upload.
 
 1. Install [Git for Windows](https://git-scm.com/downloads/win).
 2. Install stable [Rust](https://rustup.rs/) for Windows, including the Visual Studio C++ build tools if prompted. Rust and Cargo build the Xous loader, kernel and demo console for the main CPU on Dabao.
@@ -38,6 +38,8 @@ rustc --version
 cargo --version
 pipx --version
 ```
+
+In Tera Term, choose **New connection → Serial** and select Dabao's port. To match bio-loader, use `1000000` bps, 8 data bits, no parity, 1 stop bit and no flow control. Set the receive newline to `AUTO` and the transmit newline to `LF`. If characters go missing, type commands by hand one line at a time.
 
 > **Use a development Dabao.** The first boot of a developer-signed image erases the original device secrets and permanently records the transition to developer mode. Restoring the original UF2 files cannot undo this change. [Xous security model](https://github.com/betrusted-io/xous-core/blob/dev/README-baochip.md#security-model)
 

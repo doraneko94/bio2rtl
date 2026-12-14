@@ -14,7 +14,7 @@
 
 ### WindowsでWSL 2を準備する
 
-コンパイルと回路生成には **WSLのBash**、USB経由の書き込みと操作には **WindowsのPowerShell** を使います。作業には同じWSLを使い続けてください。
+コンパイルと回路生成には **WSLのBash**、基板への書き込みには **WindowsのPowerShell**、Dabaoの操作には **Tera Term** を使います。Linuxでの作業は同じWSLで進めてください。
 
 **手順4の市販ICまでなら、通常のUbuntuで進められます。** 管理者のPowerShellで `wsl --install -d Ubuntu` を実行し、必要に応じて再起動します。Ubuntuを開いてユーザー名とパスワードを設定したら、手順1に進みます。導入済みなら `wsl -d Ubuntu` で起動します。
 
@@ -149,10 +149,10 @@ pipx install "git+https://github.com/doraneko94/bio-loader.git@65b53254c126c10c6
 
 <a id="bio-upload"></a>
 
-デバイスマネージャーの「ポート（COMとLPT）」でDabaoのポート名を調べます。以降の `COM7` はすべてその名前に置き換えます。配線を外したまま、手順1で作った `counter.bin` を転送します。
+デバイスマネージャーの「ポート（COMとLPT）」でDabaoのポート名を調べます。以降の `COM7` はすべてその名前に置き換えます。配線を外し、Tera Termなどでこのポートを開いていれば切断します。次のコマンドで手順1の `counter.bin` を転送します。
 
 ```powershell
-bio-loader --port COM7 --code .\counter.bin --quantum 50KHz --pads 'PB1,PB2,PB3,PC0,PC1,PC2,PC3,PC7,PC8,PC10,PC11'
+bio-loader --port COM7 --code .\counter.bin --quantum 50KHz --pads PB1,PB2,PB3,PC0,PC1,PC2,PC3,PC7,PC8,PC10,PC11
 ```
 
 <a id="demo-1-counter-with-capture-register"></a>
@@ -173,15 +173,15 @@ bio-loader --port COM7 --code .\counter.bin --quantum 50KHz --pads 'PB1,PB2,PB3,
 |---|---|---|---|---|---|---|---|---|
 | BIO出力 | PC11 | PC10 | PC8 | PC7 | PC3 | PC2 | PC1 | PC0 |
 
-USBをつなぎ直してDabaoを起動し、**PowerShell** でコンソールを開きます。
-
-```powershell
-bio-loader --port COM7 --console
-```
-
 <a id="counter-test"></a>
 
-`Console ready` が表示されたら、**Dabaoのコンソール** で保存済みのBIOプログラムを読み込みます。
+### Tera Termでカウンタを操作する
+
+1. Windowsに [Tera Term](https://github.com/TeraTermProject/teraterm/releases) をインストールします。USBをつなぎ直し、Dabaoが起動したらTera Termを開きます。
+2. 「新しい接続」で「シリアル」を選び、Dabaoのポート（例 `COM7`）に接続します。
+3. 「設定」→「シリアルポート」で、bio-loaderと同じ `1000000` bps、8ビット、パリティなし、ストップビット1、フロー制御なしに設定します。「設定」→「端末」で改行の受信を `AUTO`、送信を `LF` にします。
+
+**Tera Term** で次のコマンドを入力してEnterを押します。Dabaoに保存したプログラムがBIOに再ロードされます。
 
 ```text
 bio reload
@@ -189,7 +189,7 @@ bio reload
 
 <a id="counter-commands"></a>
 
-`BIO load successful` が表示されたら、上から1行ずつ実行します。最初の `reset` でメインCPUが試験用の端子を確保します。
+**`BIO load successful`** が表示されたら、Tera Termで次のコマンドを1行ずつ入力します。最初の `reset` でメインCPUが試験用の端子を確保します。
 
 | コマンド | 計数値 | LED表示（16進数） | 点灯するLED |
 |---|---:|---|---|
@@ -203,7 +203,7 @@ bio reload
 
 <a id="recovery"></a>
 
-**`Released` を確認してから** Ctrl+Cでコンソールを閉じ、USBを抜きます。端子の解放に失敗したら `test close` を再実行します。以降も再転送、配線変更、切断の前に端子を解放してください。
+**`Released` を確認してから** Tera Termで接続を切り、USBを抜きます。端子の解放に失敗したら `test close` を再実行します。以降も再転送、配線変更、切断の前に端子を解放してください。
 
 <a id="demo-fpga"></a>
 
@@ -266,13 +266,7 @@ openFPGALoader -b ulx3s -m .\counter.bit
 
 ### 2組のLEDを見比べる
 
-**PowerShell** でDabaoに接続します。
-
-```powershell
-bio-loader --port COM7 --console
-```
-
-**Dabaoのコンソール** で `bio reload` を実行し、`BIO load successful` を確認してから、次を1行ずつ実行します。
+**Tera Term** でDabaoのCOMポートに再接続し、`bio reload` を実行します。`BIO load successful` を確認してから、次を1行ずつ実行します。
 
 ```text
 test counter reset
@@ -286,7 +280,7 @@ test close
 
 DabaoのLEDとULX3Sの内蔵LEDがどちらも **`00 → 00 → 06 → 06 → 09 → 00`** と変化すれば、各操作後の表示は一致しています。BIOは50 kHz、FPGAは25 MHzを1,250分周した20 kHzで入力を読むため、ここでは表示が落ち着いた時点で比べます。
 
-`Released` を確認し、Ctrl+Cで終了します。基板間の信号線を外して両基板の電源を切り、GND線を外します。Dabao上のジャンパ線とLEDは残します。
+`Released` を確認し、Tera Termで接続を切ります。基板間の信号線を外して両基板の電源を切り、GND線を外します。Dabao上のジャンパ線とLEDは残します。
 
 <a id="demo-ic"></a>
 <a id="reports"></a>
@@ -341,13 +335,7 @@ Dabaoのジャンパ線はそのままで、CPU出力を次の各入力にもつ
 
 ### BIOと市販ICの表示を比べる
 
-3.3 V電源とDabaoの両方に給電し、**PowerShell** で接続します。
-
-```powershell
-bio-loader --port COM7 --console
-```
-
-**Dabaoのコンソール** で `bio reload` を実行します。`BIO load successful` が表示されたら、最初のRESETで両回路を初期化し、各操作の間を空けて表示を比べます。
+3.3 V電源とDabaoの両方に給電し、**Tera Term** でDabaoのCOMポートに再接続します。`bio reload` を実行し、`BIO load successful` が表示されたら、最初のRESETで両回路を初期化し、各操作の間を空けて表示を比べます。
 
 ```text
 test counter reset
@@ -359,7 +347,7 @@ test counter reset
 test close
 ```
 
-両方の表示が **`00 → 00 → 06 → 06 → 09 → 00`** になれば、計数・保持・リセットの動作が一致しています。`Released` を確認してCtrl+Cで終了し、電源を切ります。
+両方の表示が **`00 → 00 → 06 → 06 → 09 → 00`** になれば、計数・保持・リセットの動作が一致しています。`Released` を確認してTera Termで接続を切り、電源を切ります。
 
 <a id="demo-asic"></a>
 

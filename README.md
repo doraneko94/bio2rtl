@@ -14,7 +14,7 @@ Build a circuit that counts pulses and updates its display **only on CAPTURE**. 
 
 ### Set up WSL 2 on Windows
 
-Use **Bash in WSL** to compile the program and generate circuits. Use **Windows PowerShell** for USB programming and console access. Keep all Linux work in the same WSL distribution.
+Use **Bash in WSL** to compile the program and generate circuits, **Windows PowerShell** to program the boards and **Tera Term** to control Dabao. Keep all Linux work in the same WSL distribution.
 
 **Standard Ubuntu is sufficient through step 4.** Run `wsl --install -d Ubuntu` in an administrator PowerShell window and restart if prompted. Launch Ubuntu, create your Linux username and password, and go to step 1. If Ubuntu is already installed, run `wsl -d Ubuntu`.
 
@@ -149,10 +149,10 @@ pipx install "git+https://github.com/doraneko94/bio-loader.git@65b53254c126c10c6
 
 <a id="bio-upload"></a>
 
-Look up Dabao under **Ports (COM & LPT)** in Device Manager. Replace `COM7` throughout this guide with that port. With the external wiring still disconnected, upload the `counter.bin` you built in step 1.
+Look up Dabao under **Ports (COM & LPT)** in Device Manager. Replace `COM7` throughout this guide with that port. Keep the external wiring disconnected. If Tera Term or another application has the port open, disconnect it before uploading the `counter.bin` you built in step 1.
 
 ```powershell
-bio-loader --port COM7 --code .\counter.bin --quantum 50KHz --pads 'PB1,PB2,PB3,PC0,PC1,PC2,PC3,PC7,PC8,PC10,PC11'
+bio-loader --port COM7 --code .\counter.bin --quantum 50KHz --pads PB1,PB2,PB3,PC0,PC1,PC2,PC3,PC7,PC8,PC10,PC11
 ```
 
 <a id="demo-1-counter-with-capture-register"></a>
@@ -173,15 +173,15 @@ Use eight low-current LEDs. Connect each output through **its own 2.2 kΩ resist
 |---|---|---|---|---|---|---|---|---|
 | BIO output | PC11 | PC10 | PC8 | PC7 | PC3 | PC2 | PC1 | PC0 |
 
-Reconnect USB, let Dabao boot and open the console from **PowerShell**.
-
-```powershell
-bio-loader --port COM7 --console
-```
-
 <a id="counter-test"></a>
 
-At `Console ready`, reload the saved BIO program in the **Dabao console**.
+### Control the counter in Tera Term
+
+1. Install [Tera Term](https://github.com/TeraTermProject/teraterm/releases) on Windows. Reconnect USB, wait for Dabao to boot and open Tera Term.
+2. In **New connection**, choose **Serial** and select Dabao's port (for example, `COM7`).
+3. Under **Setup → Serial port**, match bio-loader's settings of `1000000` bps, 8 data bits, no parity, 1 stop bit and no flow control. Under **Setup → Terminal**, set the receive newline to `AUTO` and the transmit newline to `LF`.
+
+After the power cycle, type the following command in **Tera Term** and press Enter to reload the saved BIO program.
 
 ```text
 bio reload
@@ -189,7 +189,7 @@ bio reload
 
 <a id="counter-commands"></a>
 
-Wait for `BIO load successful`. Enter one command at a time. The first `reset` reserves the main CPU's test pins.
+Wait for **`BIO load successful`**. Enter one command at a time in Tera Term. The first `reset` reserves the main CPU's test pins.
 
 | Command | Count | Display (hex) | LEDs on |
 |---|---:|---|---|
@@ -203,7 +203,7 @@ Wait for `BIO load successful`. Enter one command at a time. The first `reset` r
 
 <a id="recovery"></a>
 
-**Wait for `Released`** before pressing Ctrl+C and unplugging USB. If the release fails, retry `test close`. Release the pins before each new upload, wiring change or disconnect.
+**Wait for `Released`** before disconnecting in Tera Term and unplugging USB. If the release fails, retry `test close`. Release the pins before each new upload, wiring change or disconnect.
 
 <a id="demo-fpga"></a>
 
@@ -266,13 +266,7 @@ openFPGALoader -b ulx3s -m .\counter.bit
 
 ### Compare the two displays
 
-Connect to Dabao in **PowerShell**.
-
-```powershell
-bio-loader --port COM7 --console
-```
-
-In the **Dabao console**, enter `bio reload` and wait for `BIO load successful`. Run these commands one at a time.
+Reconnect to Dabao's COM port in **Tera Term**, enter `bio reload` and wait for `BIO load successful`. Run these commands one at a time.
 
 ```text
 test counter reset
@@ -286,7 +280,7 @@ test close
 
 Both the Dabao LEDs and the onboard ULX3S LEDs should show **`00 → 00 → 06 → 06 → 09 → 00`**. The BIO samples at 50 kHz. The FPGA divides 25 MHz by 1,250 to sample at 20 kHz. Compare the settled displays after each command.
 
-Wait for `Released` and press Ctrl+C. Disconnect the inter-board signal wires, power down both boards, then remove the ground wire. Keep the local jumpers and LEDs on Dabao.
+Wait for `Released` and disconnect in Tera Term. Disconnect the inter-board signal wires, power down both boards, then remove the ground wire. Keep the local jumpers and LEDs on Dabao.
 
 <a id="demo-ic"></a>
 <a id="reports"></a>
@@ -341,13 +335,7 @@ Wire each U1 output directly to the U2 input on the same row. Use a separate set
 
 ### Compare the BIO and the breadboard
 
-Power the 3.3 V circuit and Dabao. Connect in **PowerShell**.
-
-```powershell
-bio-loader --port COM7 --console
-```
-
-In the **Dabao console**, enter `bio reload` and wait for `BIO load successful`. The first RESET initializes both circuits. Pause after each command to compare the displays.
+Power the 3.3 V circuit and Dabao. Reconnect to Dabao's COM port in **Tera Term**, enter `bio reload` and wait for `BIO load successful`. The first RESET initializes both circuits. Pause after each command to compare the displays.
 
 ```text
 test counter reset
@@ -359,7 +347,7 @@ test counter reset
 test close
 ```
 
-Both displays should show **`00 → 00 → 06 → 06 → 09 → 00`**. After `Released`, press Ctrl+C and turn off the power.
+Both displays should show **`00 → 00 → 06 → 06 → 09 → 00`**. After `Released`, disconnect in Tera Term and turn off the power.
 
 <a id="demo-asic"></a>
 

@@ -9,7 +9,7 @@
 | CからBIOの機械語を作る | WSL | bio-sim、Zig、Python、RISC-Vのobjdump |
 | 機能解析とSystemVerilog生成 | WSL | Rust、Cargo、bio2rtl |
 | FPGAの合成と配置配線 | WSL | Yosys、nextpnr-ecp5、ecppack |
-| Dabaoへの書き込みと操作 | Windows | Git、Rust、Python、pipx、bio-loader |
+| Dabaoへの書き込みと操作 | Windows | Git、Rust、Python、pipx、bio-loader、Tera Term |
 | ULX3Sへの書き込み | Windows | openFPGALoader |
 | TR-1um回路生成と図面の表示 | ISHI会のWSLを推奨 | bio2rtl、Xschem、TR-1umのPDK |
 
@@ -19,7 +19,7 @@ bio2rtlはWSL側だけに取得します。`/mnt/c/bio-demo` と `C:\bio-demo` �
 
 ## WindowsでDabaoを使う
 
-**WindowsのPowerShell** で作業します。WSLにインストールしたRustやPythonとは別に、Windows側のツールを使います。
+WindowsのPowerShellからbio-loaderで機械語を転送します。Dabaoの操作には [Tera Term](https://github.com/TeraTermProject/teraterm/releases) を使います。転送前にTera TermでDabaoのCOMポートを閉じてください。
 
 1. [Git for Windows](https://git-scm.com/downloads/win) をインストールします。
 2. [Rust](https://rustup.rs/) のWindows用インストーラーで安定版を導入します。案内が出たらVisual StudioのC++ビルドツールも入れます。RustとCargoで、DabaoのメインCPU用にXousローダー、カーネル、デモ用コンソールをまとめてビルドします。
@@ -38,6 +38,8 @@ rustc --version
 cargo --version
 pipx --version
 ```
+
+Tera Termでは「新しい接続」→「シリアル」でDabaoのポートを選びます。bio-loaderに合わせる場合は `1000000` bps、データ8ビット、パリティなし、ストップビット1、フロー制御なしにします。改行は受信 `AUTO`、送信 `LF` です。入力が欠けるときは、まず貼り付けを避けて1行ずつ手で入力します。
 
 > **初回は開発用のDabaoを使ってください。** 開発者鍵で署名したイメージを初めて起動すると、工場出荷時の秘密情報が消去され、開発用端末への移行が記録されます。元のUF2を書き戻しても復元できません。[Xousの公式説明](https://github.com/betrusted-io/xous-core/blob/dev/README-baochip.md#security-model)
 
