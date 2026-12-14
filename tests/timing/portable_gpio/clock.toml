@@ -1,0 +1,15 @@
+schema = "bio2rtl-project-v1.1"
+name = "pulse_source"
+io = [{name="PULSE",gpio=21}]
+[clock]
+mode = "timing-equivalent"
+source = "time_ref"
+[timing]
+bio_clock_hz = 25000000
+gpio_sync_bypass_mask = 0
+tolerance_ps = 0
+[timing.autonomous_pwm]
+preserve_start_phase = true
+period_cycles = 311
+high_cycles = 144
+first_rise_by_cycles = 100

@@ -58,3 +58,31 @@ python tests/spec/generality/optimization.py target/release/bio2rtl build/ic-opt
 ```
 
 To regenerate the historical scorecard, use `evaluate.py --group GROUP` with separate output directories for each analyzer. `evidence.py ROOT OUTPUT` reads `base-GROUP`, `complete-GROUP`, the first results in `first-development`, `first-holdout`, `first-boundary`, `confirmation` and `independent`, as well as `external-before`, `qualified-external`, `pin-negatives-verified` and `architecture-cross`. Save first-run console output as `ROOT/first-holdout.log` for rejected input diagnostics. The scorecard checks image identity across runs and requires the successful ABC proof log for every final positive.
+
+### FPGA and TR-1um qualification
+
+With the tools above on PATH, the following independent check needs only the
+archived C listings and the installed compiler. It emits synthesizable
+`core.sv`, runs actual ECP5 family synthesis and checks the generated physical
+TR-1um netlist against the mapping proof. For each functional mutation the
+unchanged independent oracle must produce a reachable counterexample.
+
+```sh
+python tests/spec/compiled-ic/backends.py target/release/bio2rtl build/ic-backends --compiled-only --jobs 4
+```
+
+To include the fixed 44 reports, the stock compiler examples and the six C
+demos, pass the fixed corpus directory (containing `input/` and `summary.json`),
+the previously built stock `sw/` tree and the directory of C demo compiler
+outputs, in that order. `--optimization-dir` takes the directory containing
+the `practical/` and `optimizations/` suites produced by the generality tests.
+Use `--observe` when testing an older CLI to record its refusals. The explicit
+clocked contracts and startup proofs for blink and invert are a separate run.
+
+```sh
+python tests/spec/compiled-ic/backends.py target/release/bio2rtl build/backend-all "$FIXED_44" "$STOCK_SW" "$C_DEMOS" --optimization-dir "$C_OPT" --jobs 4
+python tests/timing/portable_gpio/check.py target/release/bio2rtl build/clocked-gpio --invert "$STOCK_SW/invert/invert.dis"
+```
+
+See the [backend results](../../../docs/compiled-ic/backends.md) for the clock
+assumptions, cross-checks and remaining unsupported cases.

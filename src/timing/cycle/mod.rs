@@ -17,6 +17,7 @@ use std::{
     fs,
     path::{Path, PathBuf},
 };
+pub(crate) use verify::replay;
 type Result<T> = std::result::Result<T, Box<dyn std::error::Error>>;
 struct Pins {
     module: String,

@@ -39,13 +39,7 @@ pub(super) fn deploy(
         }
     }
     let build = out.join("tr1um");
-    crate::build_cli::build(crate::build_cli::parse(&[
-        dis.as_os_str().into(),
-        "-c".into(),
-        config.as_os_str().into(),
-        "--build-dir".into(),
-        build.as_os_str().into(),
-    ]))?;
+    build_clocked(dis, config, &build)?;
     let joined = out.join("timing");
     let firmware = build.join("bio_program.bin");
     let status = std::process::Command::new(checker)
@@ -82,4 +76,15 @@ pub(super) fn deploy(
     report["hardware"] = json!("NOT_TESTED");
     write_json(&out.join("report.json"), &report)?;
     Ok(format!("{}\n", out.join("report.json").display()))
+}
+
+pub(super) fn build_clocked(dis: &Path, config: &Path, build: &Path) -> Result<()> {
+    crate::build_cli::build(crate::build_cli::parse(&[
+        dis.as_os_str().into(),
+        "-c".into(),
+        config.as_os_str().into(),
+        "--build-dir".into(),
+        build.as_os_str().into(),
+    ]))?;
+    Ok(())
 }

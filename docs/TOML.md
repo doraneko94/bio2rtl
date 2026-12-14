@@ -89,3 +89,20 @@ For `[timing.sample_filter]`, bind `input` and `output` to the GPIOs, set `conse
 In an initialized `sample-equivalent` project, `[timing].word_implementation` accepts `"combinational"` (default), `"simplified"` (combinational live-word cone) and `"shared"` (word operators reused over several reference clock edges). The shared implementation requires at least `operator_clocks + 2` clocks between input strobes. The emitted `schedule.json` records the exact bound for the listing. [Measured examples and interface](word-scheduling/README.md)
 
 The integer-divider, snapped `timing-equivalent` profile also accepts `word_implementation = "shared"`. It uses the same reference clock, divider and two input synchronizer stages as the combinational timing profile. A strict deploy checks the CPU return deadline and the shared binding independently. Set `sampled_divider_restart = true` for the standard conditional startup relation. The report records the first accepted snap, bank commit, publication and evidence hashes. Large word partitions can use Z3 beside the proof Yosys executable or on PATH. [Reproduction and scope](shared-timing/README.md)
+
+### Autonomous and polling GPIO
+
+For a single autonomously driven output, the detailed
+[`clock.toml`](../tests/timing/portable_gpio/clock.toml) declares the pad,
+reference clock, exact width/period and first-rise deadline. Without a
+Quantum divider this selects immediate publication. A reachable closed
+instruction orbit, stable pad direction in its periodic suffix and a repeated
+official digital state are required. `period_cycles` and `high_cycles`
+are independently checked requirements. The design is derived from the
+official pad sequence. A supplied integer Quantum selects the snapped
+autonomous profile with its existing 1 MHz reference-clock restriction.
+
+For one live input and one polled output, [invert.toml](../tests/timing/portable_gpio/invert.toml)
+specifies an explicit cold-boot and idle-host environment with a 1 MHz FCLK.
+The external input and runtime chip reset can change on each modeled half-clock.
+These are opt-in contracts for `build` and `deploy`.

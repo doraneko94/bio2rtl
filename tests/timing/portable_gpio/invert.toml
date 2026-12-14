@@ -1,0 +1,14 @@
+schema = "bio2rtl-project-v1.1"
+name = "polled_gate"
+io = [{name="INPUT_LEVEL", gpio=0}, {name="OUTPUT_LEVEL", gpio=1}]
+[clock]
+mode = "cycle-equivalent"
+source = "fclk"
+[timing]
+bio_clock_hz = 1000000
+gpio_sync_bypass_mask = 0
+tolerance_ps = 0
+[timing.cycle_gpio]
+input = "INPUT_LEVEL"
+output = "OUTPUT_LEVEL"
+host = "core0_apb_boot_then_idle"

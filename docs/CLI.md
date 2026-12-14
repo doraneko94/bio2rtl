@@ -19,7 +19,7 @@ Run the following commands in WSL Bash from the [submission checkout](../README.
 |---|---|---|
 | Compare ICs and MCUs | `bio2rtl spec examples/counter_capture_8bit/counter.dis` | Open `build/counter/spec/report.html`. The same directory contains `architecture.svg` and `report.json`. |
 | Generate the counter core for ULX3S | `bio2rtl deploy examples/counter_capture_8bit/counter.dis` | `build/counter/deploy/core.sv` consumes input samples. The board wrapper synchronizes inputs and supplies the sample enable. |
-| Generate a TR-1um design or prove timing | [Rebuild steps 1 and 2](REBUILD.md#rebuild) | `bio2rtl build` produces the mapped design. The timed `deploy` step uses `--timing-evidence` and `--formal-yosys`. |
+| Generate a TR-1um design or prove timing | [Rebuild steps 1 and 2](REBUILD.md#rebuild) | `bio2rtl build` produces the mapped design. Snapped timing uses `--timing-evidence`. The [clocked GPIO profiles](#portable-fpga-cores-with-an-explicit-official-gpio-timing-contract) build their official reference during deployment. |
 | Build the ULX3S bitstream | [Rebuild step 3](REBUILD.md#bitstream) | Use the sample core for the counter and the timed core for serial PDM. |
 
 Choose a new or empty deployment directory. Both demos use a **timing-equivalent** `project.toml` at the top of the example directory. Pass `-c project.toml` to select that contract. Without an explicit project, both commands discover `bio2rtl.toml` beside the listing, then in the working directory. With neither file, supported Quantum transfers use an externally enabled sample core. Outputs default to `build/<listing-stem>/spec` and `build/<listing-stem>/deploy`. Use `-o NEW_DIRECTORY` to keep another run. For PDM, follow the timed procedure before synthesizing the board design.
@@ -100,3 +100,36 @@ Ver.1 currently provides the directed benchmark fixture for the bundled `i2c_gpi
 For a bio-sim listing ending in `__bio_postlink_code_end` and an omitted zero-data run (`...`), keep the matching linked `.bin` next to the `.dis`, with the same stem. For example, run `bio2rtl spec test-ws2812.dis` with `test-ws2812.bin` present. The report inventories the validated instructions, linked data size and unresolved behavior. For autonomous sources such as `blink.dis`, pulse durations reported in retired instructions require a separate clock-level evaluation to obtain seconds.
 
 The standard selection command runs offline even when SDK environment variables are set. Cross-compilation is opt-in: use `--cpu-paths` for object instruction paths, `--pico-service` for a linked Pico/Pico 2 service, or `--port-packs DIR` for the supported STM32/AVR service. These developer checks share the same BIO semantics, model templates, allocator and pricing as the standard command. Use `--bench-result FILE` to import an identified finite measurement. [Selection examples and reproduction](chip-selection/README.md)
+
+### Portable FPGA cores with an explicit official GPIO timing contract
+
+A polling inverter and a free-running GPIO source have no external sample-enable
+boundary. The `deploy` command accepts their detailed clock contracts and
+checks the emitted portable SV against the pinned official BIO half-clock
+model. The examples below use the compiled stock bio-sim listings. From the
+bio2rtl root, point `BIO_SIM` at the pinned checkout used in the
+[compiler qualification instructions](../tests/spec/compiled-ic/README.md).
+Use a new output directory per deployment.
+
+```sh
+bash tools/bio_reference/build_state_bridge.sh "$BIO_SIM" build/official-state
+export BIO2RTL_STATE_BRIDGE="$PWD/build/official-state/bio-state-bridge"
+bio2rtl deploy tests/fixtures/stock-bio/blink.dis -c tests/timing/portable_gpio/clock.toml -o build/clocked-blink
+bio2rtl deploy "$BIO_SIM/sw/invert/invert.dis" -c tests/timing/portable_gpio/invert.toml -o build/clocked-invert
+```
+
+Compile the stock invert C example in bio-sim first (`cd sw`, then
+`python -m ziglang build -Dmodule=invert`). These two deployments use Yosys
+(`--formal-yosys PATH`) and Verilator (`VERILATOR=/absolute/path`).
+Each produces `core.sv`, `program.bin`, `report.json` and the proved TR-1um
+netlist and Xschem schematic under `tr1um/`. Run `bio2rtl build INPUT.dis
+-c CONFIG --build-dir OUT` for the ASIC alone. The ordinary sampled deployment
+continues to accept a listing with no project file.
+
+The pulse example specifies immediate GPIO publication, a 25 MHz reference
+clock and the required high/low widths. Omitting `quantum_divider_raw` in
+this autonomous profile requires a machine-proved closed instruction loop.
+The inverter example specifies a 1 MHz clock, a fixed cold-boot host sequence,
+GPIO synchronization and later idle host. It preserves the polling and startup
+delay visible at the pads. These reference clocks are external assumptions.
+See the [measured coverage and limitations](compiled-ic/backends.md).

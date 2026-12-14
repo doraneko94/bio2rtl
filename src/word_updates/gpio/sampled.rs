@@ -268,9 +268,6 @@ pub(crate) fn wait_profile(dis: &crate::disassembly::Disassembly) -> Option<Valu
     )
 }
 
-pub(super) fn transfer(dis: &crate::disassembly::Disassembly) -> Result<SampledTransfer> {
-    transfer_at_reads(dis, true, false)
-}
 /// A retired-read summary preserves value semantics when a second wait occurs.
 /// Only the strict path supplies the one-Quantum clock contract to synthesis.
 pub(super) fn transfer_at_reads(
@@ -398,6 +395,8 @@ pub(crate) fn compile(root: &Path, cfg: &Project) -> Result<()> {
     profile(cfg)?;
     let path = project::workspace_dis(root)?;
     let dis = crate::disassembly::parse(&fs::read_to_string(&path)?)?;
+    // Sample equivalence admits the same bounded ALU loops as portable RTL.
+    // Timing evidence is indexed by physical retirement PCs, not unrolled nodes.
     let SampledTransfer {
         boot_wait_sites,
         boot,
@@ -411,7 +410,7 @@ pub(crate) fn compile(root: &Path, cfg: &Project) -> Result<()> {
         epochs,
         waits,
         ..
-    } = transfer(&dis)?;
+    } = transfer_at_reads(&dis, true, cfg.mode == Mode::SampleEquivalent)?;
     if !boot_wait_sites.is_empty() {
         return Err("UNSUPPORTED: initial Quantum stalls require a startup timing proof".into());
     }

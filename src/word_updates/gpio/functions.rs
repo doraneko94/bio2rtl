@@ -235,8 +235,10 @@ fn function_transfer(
 pub(crate) type DeploymentCuts = (super::cuts::Circuits, u32, u32);
 
 pub(crate) fn listing_cuts(path: &std::path::Path) -> Result<DeploymentCuts, String> {
-    let source = std::fs::read_to_string(path).map_err(|e| e.to_string())?;
-    let dis = crate::disassembly::parse(&source)?;
+    let (dis, linked) = crate::disassembly::report_image::read(path)?;
+    if linked.is_some() {
+        return Err("UNSUPPORTED: the linked code and data can be inventoried by spec; synthesis requires a verified data-memory transfer model".into());
+    }
     deployment_cuts(&dis, false)
 }
 

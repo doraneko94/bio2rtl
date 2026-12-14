@@ -1,6 +1,7 @@
 //! Portable deployment uses the checked compiler products before technology mapping.
 pub(crate) mod behavior;
 mod board;
+mod clocked;
 mod hardware;
 pub(crate) use hardware::run as report_hardware;
 mod proof;
@@ -111,14 +112,22 @@ fn deploy(a: Args) -> Result<String> {
     })?;
     let provenance = crate::project::setting_sources(&cfg, &raw);
     let sample_mode = cfg.mode == crate::timing::Mode::SampleEquivalent;
+    let checkpoint = !cfg.timing.quantum_sampled
+        && match cfg.mode {
+            crate::timing::Mode::TimingEquivalent => {
+                cfg.timing.autonomous_pwm.is_some() || cfg.timing.sample_filter.is_some()
+            }
+            crate::timing::Mode::CycleEquivalent => cfg.timing.cycle_gpio.is_some(),
+            _ => false,
+        };
     let timed = a.timing_evidence.is_some();
     if timed && cfg.mode != crate::timing::Mode::TimingEquivalent {
         return Err("--timing-evidence requires timing-equivalent mode".into());
     }
-    if cfg.mode == crate::timing::Mode::TimingEquivalent && !timed {
+    if cfg.mode == crate::timing::Mode::TimingEquivalent && !timed && !checkpoint {
         return Err("UNSUPPORTED: timing-equivalent deploy requires independent --timing-evidence DIR (CPU retirement and snapped peripherals); see tests/timing/prepare_snapped.sh and the report proof recipe".into());
     }
-    if !sample_mode && !timed {
+    if !sample_mode && !timed && !checkpoint {
         cfg.mode.require_event_backend()?;
     }
     let image = crate::disassembly::image_from_listing(&dis)?.bytes;
@@ -141,6 +150,9 @@ fn deploy(a: Args) -> Result<String> {
         .unwrap_or_else(|| crate::project::default_output(&cfg.name, "deploy"));
     let _lock = crate::project::reserve_output(&out)?;
     let out = out.canonicalize()?;
+    if checkpoint {
+        return clocked::deploy(&a, &cfg, &dis, &config, &out, &provenance);
+    }
     if let Some(evidence) = &a.timing_evidence {
         return timed::deploy(&a, &cfg, &dis, &config, evidence, &out, &provenance);
     }

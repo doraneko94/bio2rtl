@@ -139,6 +139,11 @@ pub(super) fn explore(bridge: &Path, firmware: &Path, cfg: &Project) -> Result<O
         if let Some(&repeat) = ids.get(&s.id) {
             return Ok(Orbit { values, repeat });
         }
+        if cfg.timing.quantum_divider_raw.is_none() && ids.len() == 16_384 {
+            return Err(
+                "UNSUPPORTED: official immediate-output orbit exceeds 16384 clock cycles".into(),
+            );
+        }
         ids.insert(s.id, values.len());
         values.push(sample(s.oe, s.data)?);
         let rise = oracle.step(s.id, 0)?;

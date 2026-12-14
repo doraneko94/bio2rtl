@@ -13,7 +13,7 @@ from numbered import instances
 from wiring import package_table
 
 
-def formal(case, cli, listing, work, tools):
+def write_reference(case, work):
     controls, inputs, outputs = case.pins()
     data, shift, store, run, tick = controls
     pack = [f'published[{outputs.index(p)}]' if p in outputs else "1'b0" for p in reversed(range(32))]
@@ -30,6 +30,10 @@ def formal(case, cli, listing, work, tools):
         verilog = verilog.replace('@'+key+'@', str(value))
     (work/'reference').mkdir()
     (work/'reference/core.sv').write_text(verilog)
+
+
+def formal(case, cli, listing, work, tools):
+    write_reference(case, work)
     subprocess.run([cli,'deploy',listing,'-o',work/'candidate'],check=True,timeout=120)
     prove_cores(work,*tools)
 

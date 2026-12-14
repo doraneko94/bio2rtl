@@ -50,9 +50,23 @@ pub(super) fn verify(
         qs.join(",")
     );
     fs::write(work.join("cycle_check.sv"), top)?;
+    replay(
+        &work,
+        &dir.join(format!("{}.structural.v", p.module)),
+        runtime_reset,
+        table.len(),
+    )
+}
+
+pub(crate) fn replay(
+    work: &Path,
+    design: &Path,
+    runtime_reset: bool,
+    expected_classes: usize,
+) -> Result<(usize, usize)> {
     let mut cmd = Command::new(std::env::var_os("VERILATOR").unwrap_or_else(|| "verilator".into()));
     let result = cmd
-        .current_dir(&work)
+        .current_dir(work)
         .args([
             "--cc",
             "--exe",
@@ -67,7 +81,7 @@ pub(super) fn verify(
             "-Wno-TIMESCALEMOD",
             "cells.sv",
         ])
-        .arg(dir.join(format!("{}.structural.v", p.module)))
+        .arg(design)
         .args(["cycle_check.sv", "cycle_netlist.cpp"])
         .output()?;
     fs::write(
@@ -83,7 +97,7 @@ pub(super) fn verify(
     }
     let result = Command::new(work.join("obj_dir/Vcycle_check"))
         .arg(if runtime_reset { "4" } else { "2" })
-        .current_dir(&work)
+        .current_dir(work)
         .output()?;
     let log = String::from_utf8([result.stdout, result.stderr].concat())?;
     fs::write(work.join("result.txt"), &log)?;
@@ -91,7 +105,7 @@ pub(super) fn verify(
         return Err(format!("cycle verification: {log}").into());
     }
     let fields: Vec<_> = log.split_whitespace().collect();
-    if fields.len() != 4 || fields[0] != "PASS" || fields[3].parse::<usize>()? != table.len() {
+    if fields.len() != 4 || fields[0] != "PASS" || fields[3].parse::<usize>()? != expected_classes {
         return Err("incomplete structural proof".into());
     }
     let metrics = (fields[1].parse()?, fields[2].parse()?);

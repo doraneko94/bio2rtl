@@ -45,6 +45,7 @@ jobs:
         run: |
           python tests/spec/compiled-ic/evaluate.py build/official-bio-sim target/release/bio2rtl build/compiled-ic-regression --yosys "$BIO2RTL_PROOF_YOSYS"
           python tests/spec/compiled-ic/pin_mutations.py build/compiled-ic-regression build/compiled-ic-pin-mutations
+          python tests/spec/compiled-ic/backends.py target/release/bio2rtl build/compiled-backends --compiled-only --yosys "$BIO2RTL_PROOF_YOSYS"
       - name: Prove counter noninterference on the pinned core and BIO register file
         run: cargo run --locked --example prove-counter-projection -- build/official-bio-sim build/counter-projection --yosys "$BIO2RTL_PROOF_YOSYS"
       - name: Verify raw GPIO fanout on the complete elaborated official design
@@ -199,6 +200,11 @@ jobs:
           export BIO2RTL_STATE_BRIDGE="$PWD/build/bio-state-oracle/bio-state-bridge"
           bash tests/timing/implicit_operands/check.sh target/release/bio2rtl "$BIO2RTL_STATE_BRIDGE" build/implicit-operands
           bash tests/timing/fixed_pwm/check.sh "$PWD/target/release/bio2rtl" build/quantum-pwm
+          git -C build/official-bio-sim archive --output="$PWD/build/portable-gpio-sw.tar" HEAD sw
+          mkdir build/portable-gpio-source
+          tar -xf build/portable-gpio-sw.tar -C build/portable-gpio-source
+          (cd build/portable-gpio-source/sw && python -m ziglang build -Dmodule=invert)
+          python tests/timing/portable_gpio/check.py target/release/bio2rtl build/portable-gpio --invert build/portable-gpio-source/sw/invert/invert.dis --yosys "$BIO2RTL_PROOF_YOSYS"
           cargo run --locked --example compare-mapped -- build/quantum-pwm --timing-baseline docs/baseline/quantum-pwm.json
           bash tools/bio_reference/check_event_suite.sh build/bio-state-oracle/bio-state-bridge build/official-bio-sim/sw build/bio_sim_demo
       - name: Prove consecutive-sample GPIO filters against the official RTL

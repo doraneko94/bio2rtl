@@ -43,6 +43,20 @@ def check_non_mcu(before, after):
         assert before['allocation']['configurations'][index] == after['allocation']['configurations'][index]
 
 
+def fixed_listings(fixed):
+    listings={str(p.parent.relative_to(fixed/'input')):p for p in (fixed/'input').glob('*/*/program.dis')}
+    listings.update({
+        'filter':fixed/'input/scale/filter/4096/program.dis',
+        'window':fixed/'input/variants/window_falling.dis',
+        'complementary':fixed/'input/practical/complementary/program.dis',
+        'divider4':Path('examples/clock_divider_by4/clock_divider_by4.dis'),
+        'i2c':Path('examples/i2c_gpio_2bit/i2c-gpio-hw.dis'),
+        'parallel':Path('docs/chip-selection/parallel/parallel.dis'),
+        'meter':Path('docs/chip-selection/meter/meter.dis'),
+        'pwm':Path('docs/chip-selection/pwm/program.dis')})
+    return {name:listings[name] for name in json.loads((fixed/'summary.json').read_bytes())}
+
+
 def main():
     ap=argparse.ArgumentParser(description=__doc__)
     ap.add_argument('baseline',type=Path)
@@ -54,18 +68,9 @@ def main():
     ap.add_argument("--mcu-revision", action="store_true",
                     help="Check circuit semantics, all discrete placements and every non-MCU selection field across a speed-model revision")
     args=ap.parse_args()
-    listings={str(p.parent.relative_to(args.fixed/'input')):p for p in (args.fixed/'input').glob('*/*/program.dis')}
-    listings.update({
-        'filter':args.fixed/'input/scale/filter/4096/program.dis',
-        'window':args.fixed/'input/variants/window_falling.dis',
-        'complementary':args.fixed/'input/practical/complementary/program.dis',
-        'divider4':Path('examples/clock_divider_by4/clock_divider_by4.dis'),
-        'i2c':Path('examples/i2c_gpio_2bit/i2c-gpio-hw.dis'),
-        'parallel':Path('docs/chip-selection/parallel/parallel.dis'),
-        'meter':Path('docs/chip-selection/meter/meter.dis'),
-        'pwm':Path('docs/chip-selection/pwm/program.dis')})
+    listings=fixed_listings(args.fixed)
     results={}
-    for case in json.loads((args.fixed/'summary.json').read_bytes()):
+    for case in listings:
         with tempfile.TemporaryDirectory(dir=args.out.parent) as td:
             old, new = Path(td)/"before", Path(td)/"after"
             for binary,dest in ((args.baseline,old),(args.cli,new)):

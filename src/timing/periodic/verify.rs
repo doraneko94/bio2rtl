@@ -62,8 +62,12 @@ endmodule
             .map(|i| format!("{:x}\n", golden.at(i)))
             .collect::<String>(),
     )?;
+    replay(&model, &dir.join(format!("{}.structural.v", cfg.name)))
+}
+
+pub(crate) fn replay(model: &Path, design: &Path) -> Result<()> {
     let output = Command::new(std::env::var_os("VERILATOR").unwrap_or_else(|| "verilator".into()))
-        .current_dir(&model)
+        .current_dir(model)
         .args([
             "--binary",
             "--timing",
@@ -74,7 +78,7 @@ endmodule
             "-Wno-PINMISSING",
             "tr1um.sv",
         ])
-        .arg(dir.join(format!("{}.structural.v", cfg.name)))
+        .arg(design)
         .arg("timed_check.sv")
         .output()?;
     fs::write(
@@ -85,7 +89,7 @@ endmodule
         return Err(format!("clocked verifier compilation failed in {}", model.display()).into());
     }
     let output = Command::new(model.join("obj_dir/Vtimed_check"))
-        .current_dir(&model)
+        .current_dir(model)
         .output()?;
     let log = String::from_utf8([output.stdout, output.stderr].concat())?;
     fs::write(model.join("proof.log"), &log)?;

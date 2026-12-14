@@ -314,7 +314,7 @@ fn timed_spec(
         .as_ref()
         .ok_or("missing PWM contract")?;
     let md = format!(
-        "# {}\n\n{} · projected digital pad model **PASS**.\n\n{}\n\n{}\n\nGPIO{} data `{}`, drive enable `{}_oe`. The dedicated counter uses external `{}` at 1 MHz. Reset establishes the post-start state. Drive begins on cycle {}, first High on cycle {}. PWM period {} cycles, High {} cycles; zero cycle width error.\n\nTR-1um core: {} cells, {} µm². Cell counts {}. Timing counter and output logic (count, µm²): {}. Silicon frequency, pulse width, propagation, setup and hold limits are uncharacterized.\n\nCompilation including proof {} s; mapped proof {} s; artifact verification {} s; peak stage RSS {} KiB.\n",
+        "# {}\n\n{} · projected digital pad model **PASS**.\n\n{}\n\n{}\n\nGPIO{} data `{}`, drive enable `{}_oe`. The dedicated counter uses external `{}` at {} Hz. Reset establishes the post-start state. Drive begins on cycle {}, first High on cycle {}. PWM period {} cycles, High {} cycles; zero cycle width error.\n\nTR-1um core: {} cells, {} µm². Cell counts {}. Timing counter and output logic (count, µm²): {}. Silicon frequency, pulse width, propagation, setup and hold limits are uncharacterized.\n\nCompilation including proof {} s; mapped proof {} s; artifact verification {} s; peak stage RSS {} KiB.\n",
         cfg.name,
         cfg.mode.name(),
         format_args!(
@@ -327,6 +327,7 @@ fn timed_spec(
         cfg.io[0].name,
         cfg.io[0].name,
         cfg.clock_source,
+        cfg.timing.bio_clock_hz.unwrap(),
         proof["first_drive_cycle"],
         proof["first_high_cycle"],
         p.period_cycles,
