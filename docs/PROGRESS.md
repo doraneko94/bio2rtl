@@ -2250,3 +2250,13 @@ Browser review exposed two presentation details. Dense port sheets now open at a
 ### Deployment commands and pin tables in bio2spec reports
 
 Fresh replay of both demo report command sequences reproduced the board RTL and the timed L1–L3 proofs at Q=1250 and Q=512. The report now keeps each function's input roles and conditions together and distinguishes the MCU GPIO, board GP and physical terminal. Chromium verified 50 public pages, 850 local links and the two demo pin maps. The 44 fixed JSON reports and SVGs matched the baseline byte for byte, and all ten TR-1um cell and area comparisons matched. Hardware remains NOT_TESTED. [Before/after views, commands and verification results](report-design/corrections/README.md)
+
+### 2026-12-14　6回路のbio-sim用Cソース
+
+主力デモ2回路、性能デモ3回路、USB端子割り当ての積算器に、公式の `bio.h` を使う `main.c` を追加した。固定したbio-sim・Zigで6本ともリンク後エラッタ検査に合格し、Rustマクロの再アセンブルおよび逆アセンブルから復元したバイト列が各C版のバイナリと一致した。[ソース・ビルド手順・サイズの比較](../examples/BIO_SIM_SOURCES.md)
+
+元の変換器は、公式コンパイラがQuantum待機に使う `c.li x20,0` を検出できず、6本ともサンプルRTLの生成を拒否した。公式PicoRV32の圧縮命令デコードではC.LIの両読出しポートがx0となる。既存の命令デコーダを介してこの書込みを認識し、全64即値と、x20を読み戻すC.ADDI、別の宛先へのC.LIを単体試験に加えた。
+
+公式APB（25 MHz、Q=500）で、C版6本と既存のアセンブリ版10本をそれぞれ同じ回路の期待列と照合した。C版の整定後DATA・OEは計1,421点で一致。直列PDMは独立参照との全256設定×256 TICKも一致した。6対の生成RTLでは、最初のrestart後、任意のGPIO入力・sample_enable・再restart列について32ビットのDATAとOEの一致をYosys・ABCで証明した。検証回路のカウンタのOE比較を1ビット反転すると最初のrestart直後に反例が出る。Rust全177件、Clippy、TR-1um 5回路・10比較が合格した。固定44入力のreport.jsonとarchitecture.svgは変更前のCLIの出力にバイト単位で一致した。
+
+C版は命令数とレジスタ割り当てが変わるため、公開機械語の命令単位の時間証明は引き継がない。現行の高水準認識器ではC版6本の完全な専用IC構成は得られず、公開BOMの再生成には同梱のアセンブリ版を使う。C版の実機はNOT_TESTED。今後IC認識を拡張するときはこの6本をサンプル動作の等価性が確認済みの比較対象に使える。

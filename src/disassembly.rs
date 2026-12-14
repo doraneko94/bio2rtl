@@ -20,6 +20,13 @@ static TARGET: LazyLock<Regex> =
 /// A pure RV32 ALU write to the Quantum port. Its result is discarded by
 /// the register file. An encoded x20 on either read port can stall earlier.
 pub fn is_quantum_write(word: u32, bytes: usize) -> bool {
+    if bytes == 2 {
+        // C.LI sets both BIO read ports to x0. C.ADDI to the same
+        // destination reads x20 first and is not a pure Quantum write.
+        use machine::Operand::Reg;
+        return machine::decode(word, bytes, 0)
+            .is_some_and(|op| op.0 == "addi" && matches!(op.1.as_slice(), [Reg(20), Reg(0), _]));
+    }
     bytes == 4
         && matches!(word & 127, 0x13 | 0x33)
         && (word >> 7) & 31 == 20
@@ -317,4 +324,19 @@ pub fn firmware_image(program: Disassembly) -> Result<FirmwareImage, Box<dyn std
         bytes,
         zero_filled_ranges: gaps,
     })
+}
+
+#[cfg(test)]
+mod quantum_tests {
+    use super::is_quantum_write;
+
+    #[test]
+    fn compressed_immediate_write_to_quantum_has_no_source_port_wait() {
+        for imm in 0..64 {
+            let encoded = ((imm & 32) << 7) | ((imm & 31) << 2);
+            assert!(is_quantum_write(0x4a01 | encoded, 2)); // c.li x20, imm
+            assert!(!is_quantum_write(0x0a01 | encoded, 2)); // c.addi x20, imm
+            assert!(!is_quantum_write(0x4a81 | encoded, 2)); // c.li x21, imm
+        }
+    }
 }

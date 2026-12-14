@@ -13,6 +13,8 @@
 
 > **実機では未確認です。** 以下のLED表示と波形は期待値です。[シミュレーションと検証結果](#results)
 
+[各回路のbio-sim用Cソースとビルド手順](examples/BIO_SIM_SOURCES.md)
+
 <a id="environment"></a>
 
 ## 準備

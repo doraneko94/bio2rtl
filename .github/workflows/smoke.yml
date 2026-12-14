@@ -152,8 +152,8 @@ jobs:
           python -m pip install ziglang==0.16.0
           "$BIO2RTL_RUST_FRONTEND" run-bio-sim-example build/official-bio-sim --all
           cargo run --locked --example compare-lowering -- target/release/examples/historical-text-regression tests/fixtures/python-listings/*/*.dis build/official-bio-sim/sw/*/*.dis
-          for src in examples/*/bio_sim/main.c; do
-            for dis in "${src%/bio_sim/main.c}"/*.dis; do
+          for config in examples/*/bio2rtl.toml; do
+            for dis in "${config%/*}"/*.dis; do
               stem=$(basename "$dis" .dis)
               cmp "$dis" "build/official-bio-sim/sw/$stem/$stem.dis"
             done

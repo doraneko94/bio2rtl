@@ -37,6 +37,10 @@ jobs:
           echo '9bea4c8066ef4a1c206b2be5a36302f8926f7fdc6087af5d20b417d0cf103ea6  build/official-bio-sim/sim/json.hpp' | sha256sum -c
           bash tools/bio_reference/build_reference.sh build/official-bio-sim build/bio-oracle
           "$BIO2RTL_RUST_FRONTEND" run-bio-sim-example build/official-bio-sim --all
+      - name: Compare the sampled examples built from C and assembly
+        run: |
+          make -C build/official-bio-sim build
+          python tests/practical/check_bio_c_sources.py build/official-bio-sim target/release/bio2rtl --yosys "$BIO2RTL_PROOF_YOSYS"
       - name: Prove counter noninterference on the pinned core and BIO register file
         run: cargo run --locked --example prove-counter-projection -- build/official-bio-sim build/counter-projection --yosys "$BIO2RTL_PROOF_YOSYS"
       - name: Verify raw GPIO fanout on the complete elaborated official design

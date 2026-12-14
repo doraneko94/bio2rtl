@@ -13,6 +13,8 @@ Start with the counter. Run it on Dabao, then send the same signals to an FPGA a
 
 > **Hardware tests are pending.** The LED states and waveforms below are expected results. [Simulation and verification results](#results)
 
+[Editable bio-sim C sources and build commands for the examples](examples/BIO_SIM_SOURCES.md)
+
 <a id="environment"></a>
 
 ## Setup

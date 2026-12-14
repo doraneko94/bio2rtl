@@ -24,6 +24,8 @@ Dabaoへの転送、ULX3Sへの書き込み、専用ICの配線、Xschemでの�
 
 > **再実行するとき**　`spec` と `deploy` は既存のファイルを上書きしません。出力先にファイルがある場合は、コマンドの末尾に `-o build/counter/spec-2` などを付け、新規または空のフォルダを指定します。
 
+カウンタと直列PDMをCで編集するには、[bio-sim用のmain.c一覧とビルド手順](../examples/BIO_SIM_SOURCES.md)を参照してください。以下の実機デモの再現には、公開したアセンブリ版の機械語を使います。
+
 <a id="build-cli"></a>
 
 ## WSLでbio2rtlをビルドする
