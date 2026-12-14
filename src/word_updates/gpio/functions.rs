@@ -307,12 +307,24 @@ fn prove_feedback_widths(
     t: &mut sampled::SampledTransfer,
     cuts: &super::cuts::Circuits,
 ) -> bool {
-    if !cuts.nets.values().any(|n| n.op == "ltu") || !cuts.nets.values().any(|n| n.op == "add") {
+    if !cuts.nets.values().any(|n| n.op == "ltu") {
         return false;
     }
+    // This second bit-function pass serves variable-step feedback. Ordinary
+    // constant-step counters already have a range and terminal proof path.
+    let feedback: std::collections::BTreeSet<_> = cuts
+        .nets
+        .values()
+        .filter(|n| n.op == "add" && n.inputs.iter().all(|id| cuts.nets[id].variable_mask != 0))
+        .flat_map(|n| &n.inputs)
+        .map(|id| &cuts.nets[id])
+        .filter(|n| n.op == "previous")
+        .filter_map(|n| n.value)
+        .collect();
     let masks: std::collections::BTreeSet<_> = cuts
         .nets
         .values()
+        .filter(|n| n.op == "literal")
         .filter_map(|n| n.value)
         .flat_map(|v| [v, !v])
         .filter(|&v| v != 0 && v != u32::MAX && v & v.wrapping_add(1) == 0)
@@ -321,6 +333,7 @@ fn prove_feedback_widths(
     for state in &cuts.storage {
         let possible = t.bounds[state.word].possible;
         if state.word >= DATA
+            || !feedback.contains(&(state.word as u32))
             || possible & possible.wrapping_add(1) != 0
             || state.retained_mask & possible != possible
         {
