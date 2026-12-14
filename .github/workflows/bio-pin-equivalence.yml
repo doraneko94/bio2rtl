@@ -27,7 +27,7 @@ jobs:
         env:
           BIO2RTL_RUST_FRONTEND: ${{ github.workspace }}/target/release/bio2rtl-rs
         run: |
-          sudo apt-get update && sudo apt-get install -y verilator binutils-riscv64-linux-gnu ripgrep yosys z3 gtkwave
+          sudo apt-get update && sudo apt-get install -y verilator iverilog binutils-riscv64-linux-gnu ripgrep yosys z3 gtkwave
           curl -fL --retry 3 -o build/yosys.deb https://archive.ubuntu.com/ubuntu/pool/universe/y/yosys/yosys_0.9-2_amd64.deb
           echo 'b9f27c0a999753ecc12efa31ebdf97de5a0ca4f970780ddf580b8668a47e8a20  build/yosys.deb' | sha256sum -c
           dpkg-deb -x build/yosys.deb build/formal
@@ -41,6 +41,10 @@ jobs:
         run: |
           make -C build/official-bio-sim build
           python tests/practical/check_bio_c_sources.py build/official-bio-sim target/release/bio2rtl --yosys "$BIO2RTL_PROOF_YOSYS"
+      - name: Verify compiled-C IC selection, sample equivalence and numbered package wiring
+        run: |
+          python tests/spec/compiled-ic/evaluate.py build/official-bio-sim target/release/bio2rtl build/compiled-ic-regression --yosys "$BIO2RTL_PROOF_YOSYS"
+          python tests/spec/compiled-ic/pin_mutations.py build/compiled-ic-regression build/compiled-ic-pin-mutations
       - name: Prove counter noninterference on the pinned core and BIO register file
         run: cargo run --locked --example prove-counter-projection -- build/official-bio-sim build/counter-projection --yosys "$BIO2RTL_PROOF_YOSYS"
       - name: Verify raw GPIO fanout on the complete elaborated official design
@@ -226,6 +230,9 @@ jobs:
           name: bio-pin-comparisons
           path: |
             build/cpu-words/result.json
+            build/compiled-ic-regression/results.json
+            build/compiled-ic-regression/*/proof.log
+            build/compiled-ic-pin-mutations/results.json
             build/cpu-words/fault/witness.json
             build/cpu-local/**/result.json
             build/cpu-local/suite.json

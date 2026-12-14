@@ -4,6 +4,10 @@ For the submission demos, see the [counter and serial PDM reports](../README.md#
 
 These results use the standalone Rust `spec` command on executable BIO listings. Catalogued capacity, allocated resources and product qualification are separate results. The instructions for regenerating the English HTML, JSON, PIO assembly and proof logs are in the [allocation guide](BIO2SPEC_ALLOCATION.md).
 
+## Discrete IC selection from compiled C
+
+On 39 positive source configurations covering five transfer families, the original selector returned the expected whole design for 5 and the revised selector for 39. Thirteen behavior mutations, four wiring changes and two package-capacity controls have separate scores. The [evaluation report](compiled-ic/README.md) records first-run holdout results, comparisons with the official BIO simulator, sampled equivalence proofs and limits observed on unmodified upstream C programs.
+
 ## Generality evaluation from da7f54d
 
 See the [per-program results, independent cohort, memory scaling and hardware checks](../tests/spec/generality/README.md). The eight-counter plus toggle BIO now fits on one RP2040. A terminal-count pulse uses one PIO SM. Relative PWM phases can use synchronously enabled hardware counters. The historical results below retain the earlier search limits and proof scopes.

@@ -86,6 +86,7 @@ def prove_cores(work, yosys, abc):
     result = subprocess.check_output(
         [abc, "-c", "read_aiger compare.aig; strash; dc2; scorr; dc2; pdr -T 60"],
         cwd=work, text=True, timeout=120)
+    (work / "proof.log").write_text(result)
     if "Property proved." not in result:
         raise ValueError(f"{work}: sampled DATA/OE equivalence was not proved\n{result}")
 

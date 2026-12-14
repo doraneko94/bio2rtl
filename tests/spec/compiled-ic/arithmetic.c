@@ -16,6 +16,13 @@ static unsigned add(unsigned old, unsigned level, unsigned *overflow)
     }
     *overflow = (generate >> (WIDTH - 1)) & 1;
     return (old ^ level ^ (generate << 1)) & MASK;
+#elif defined(FORM_MSB)
+    unsigned low = (old + level) & MASK;
+    /* The high input bits either generate the carry or propagate the
+     * carry into the high position, which is observable in the sum bit. */
+    unsigned carries = (old & level) | ((old | level) & ~low);
+    *overflow = (carries >> (WIDTH - 1)) & 1;
+    return low;
 #elif defined(FORM_SPLIT)
     const unsigned half = WIDTH / 2, low_mask = (1u << half) - 1;
     unsigned low = (old & low_mask) + (level & low_mask);

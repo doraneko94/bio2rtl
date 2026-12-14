@@ -62,6 +62,8 @@ jobs:
       - run: cargo fmt --check && cargo clippy --all-features --all-targets --locked -- -D warnings
       - run: cargo test --all-features --all-targets --locked && cargo build --release --locked
       - run: target/release/bio2rtl --version && target/release/bio2rtl check examples/i2c_gpio_2bit/i2c-gpio-hw.dis
+      - name: Replay compiled C listings and compare IC configurations
+        run: python tests/spec/compiled-ic/replay.py target/release/bio2rtl "$RUNNER_TEMP/compiled-ic"
       - name: Replay archived Dabao demo console regressions
         run: |
           rustc --edition 2021 --test tests/practical/console_dispatch.rs -o "$RUNNER_TEMP/console-test"

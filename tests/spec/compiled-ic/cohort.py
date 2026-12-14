@@ -4,6 +4,7 @@ from pathlib import Path
 from random import Random
 
 HERE = Path(__file__).resolve().parent
+BIO_SIM_REVISION = '7e9c9615e1c900c7ddae1c4645a87078b217abc3'
 
 
 @dataclass(frozen=True)
@@ -31,15 +32,16 @@ class Case:
     def pins(self):
         if self.serial:
             # DATA, SHIFT, STORE, RUN (or LOAD_n), TICK (or TX clock)
-            controls = [(7, 4, 9, 15, 6), (1, 2, 3, 11, 12), (20, 26, 8, 30, 14)][self.layout]
-            output = [24, 16, 4][self.layout]
+            controls = [(7, 4, 9, 15, 6), (1, 2, 3, 11, 12), (20, 26, 8, 30, 14),
+                        (28, 17, 10, 0, 29)][self.layout]
+            output = [24, 16, 4, 22][self.layout]
             free = [p for p in range(32) if p not in controls and p != output]
             return controls, [], ([output, *free[:self.width-1]] if self.clamp else [output])
         # Disjoint buses with three different bit-to-pad relationships.
         data = list(range(self.width))
         result = list(range(self.width, self.width * 2 if self.clamp else self.width + 1))
         def relocate(p):
-            return [(p + 2) % 32, (p + 11) % 32, (p ^ 3)][self.layout]
+            return [(p + 2) % 32, (p + 11) % 32, (p ^ 3), (5 * p + 3) % 32][self.layout]
         return (None, None, None, relocate(30), relocate(31)), list(map(relocate, data)), list(map(relocate, result))
 
     def header(self):
@@ -70,9 +72,19 @@ class Case:
         parts["SN74HC157N" if self.clamp else "SN74HC175N"] = digits if self.clamp else 1
         return parts
 
+    def transfer(self):
+        (data, shift, store, run, tick), inputs, outputs = self.pins()
+        source = dict(serial=data, shift=shift, store=store, width=self.width)
+        if self.family == 'mailbox':
+            return {'Serial': dict(source, load_n=run, read=tick, output=outputs[0])}
+        update = dict(clear_n=run, tick=tick, operand=source if self.serial else inputs)
+        if self.clamp:
+            return {'Clamp': dict(update, outputs=outputs)}
+        return {'Carry': dict(update, output=outputs[0])}
+
 
 def cases():
-    lines = [line for name in ('cases.tsv', 'confirmation.tsv')
+    lines = [line for name in ('cases.tsv', 'confirmation.tsv', 'independent.tsv')
              for line in (HERE / name).read_text().splitlines()]
     for i, line in enumerate(line for line in lines if line and not line.startswith('#')):
         group, family, width, form, layout, fault = line.split()

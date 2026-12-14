@@ -1,4 +1,5 @@
 """Check a sampled core and an independently rewired physical package simulation."""
+import json
 import os
 import subprocess
 import sys
@@ -10,7 +11,6 @@ sys.path.insert(0, str(ROOT/'examples/performance'))
 from check_bio_c_sources import prove_cores
 from numbered import instances
 from wiring import package_table
-import json
 
 
 def formal(case, cli, listing, work, tools):
@@ -50,14 +50,14 @@ def sweep(case):
     return bench
 
 
-def package_trace(case, design, out, inputs, expected, oe, trained):
+def package_trace(case, design, out, inputs, expected, oe, trained, mutation=None):
     catalog = json.loads((ROOT/'technology/deployment/devices.json').read_bytes())
     package_table(design, {p['part']:p for p in catalog})   # power, unused pins and drivers
     (out/'trace.hex').write_text(''.join(f'{pins:08x}{value:08x}\n' for pins,value in zip(inputs,expected)))
     bench = f'''module fixture;
 reg [31:0] drive;
 wire [31:0] sensed;
-{instances(design, oe)}
+{instances(design, oe, mutation)}
 reg [63:0] words[0:{len(inputs)-1}];
 integer i;
 {sweep(case)}
@@ -66,7 +66,7 @@ initial begin
     for(i=0;i<{len(inputs)};i=i+1) begin
         drive=words[i][63:32]; #5;
         if (i>={trained} && (sensed & 32'h{oe:x}) !== words[i][31:0])
-            $fatal(1,"sample %d got %h expected %h",i,sensed,words[i][31:0]);
+            $fatal(1,"sample %d got %h expected %h",i,sensed & 32'h{oe:x},words[i][31:0]);
     end
     sweep;
     $finish;
@@ -79,4 +79,7 @@ endmodule
         iv.extend(['-B',os.environ['IVERILOG_BASE']])
     subprocess.run([*iv,'-g2012','-s','fixture','-o','fixture.vvp',ROOT/'examples/performance/parts.v',
                     'fixture.sv'],cwd=out,check=True,timeout=60)
-    subprocess.run([os.environ.get('VVP','vvp'),'fixture.vvp'],cwd=out,check=True,timeout=60)
+    result = subprocess.run([os.environ.get('VVP','vvp'),'fixture.vvp'],cwd=out,
+                            capture_output=True, text=True, timeout=60)
+    if result.returncode:
+        raise ValueError(result.stdout + result.stderr)

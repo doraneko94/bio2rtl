@@ -7,7 +7,7 @@ import shutil
 import subprocess
 import sys
 from pathlib import Path
-from cohort import HERE, cases, observations
+from cohort import BIO_SIM_REVISION, HERE, cases, observations
 
 ROOT = HERE.parents[2]
 
@@ -37,18 +37,21 @@ def listing_image(listing):
 
 def measure(cli, listing, out):
     run([cli, 'spec', listing, '-o', out])
-    r = json.loads((out / 'report.json').read_bytes())
-    configs = r['allocation']['configurations']
-    return ((r['functions']['evidence'] or {}).get('connected_word_transfer', {}),
-            [configs[s['configuration_index']] for s in r['semiconductor_selection']['specialist_ics']
+    return selection(json.loads((out / 'report.json').read_bytes()))
+
+
+def selection(report):
+    configs = report['allocation']['configurations']
+    return ((report['functions']['evidence'] or {}).get('connected_word_transfer', {}),
+            [configs[s['configuration_index']] for s in report['semiconductor_selection']['specialist_ics']
              if s['coverage'] == 'CONDITIONAL_WHOLE'])
 
 
 def assess(case, transfer, designs):
-    kind = 'Serial' if case.family == 'mailbox' else 'Clamp' if case.clamp else 'Carry'
+    same_transfer = transfer == case.transfer()
     if case.fault != '-':
-        return not designs
-    if kind not in transfer:
+        return not designs and not same_transfer
+    if not same_transfer:
         return False
     if case.group == 'boundary':
         return not designs
@@ -81,7 +84,7 @@ def main():
     p.add_argument('sim', type=Path, help='built stock bio-sim checkout')
     p.add_argument('cli', type=Path)
     p.add_argument('out', type=Path, help='new output directory')
-    p.add_argument('--group', choices=['development','holdout','boundary','confirmation','all'], default='all')
+    p.add_argument('--group', choices=['development','holdout','boundary','confirmation','independent','all'], default='all')
     p.add_argument('--images', type=Path, help='reuse the exact sw/ directory from an earlier run')
     p.add_argument('--observe', action='store_true', help='record baseline without enforcing improved recall')
     p.add_argument('--yosys',default='yosys')
@@ -90,6 +93,8 @@ def main():
     out=args.out.resolve()
     out.mkdir(parents=True, exist_ok=False)
     sim=args.sim.resolve()
+    if subprocess.check_output(['git','-C',sim,'rev-parse','HEAD'],text=True).strip() != BIO_SIM_REVISION:
+        p.error(f'This benchmark uses bio-sim {BIO_SIM_REVISION}')
     if not args.images:
         run(['git','-C',sim,'archive','-o',out/'sources.tar','HEAD','sw'])
         run(['tar','-xf',out/'sources.tar','-C',out])

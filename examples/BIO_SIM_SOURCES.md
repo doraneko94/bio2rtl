@@ -61,6 +61,8 @@ To repeat the comparison with `yosys` and `berkeley-abc` installed:
 python tests/practical/check_bio_c_sources.py "$BIO_SIM" target/release/bio2rtl
 ```
 
+The [compiled-C circuit suite](../tests/spec/compiled-ic/README.md) varies source expressions, bus widths and pin assignments. It records both successful selections and counterexamples, including results on previously unused programs.
+
 ## Five original C-to-Xschem examples
 
 The existing [I²C GPIO expander](i2c_gpio_2bit/bio_sim/main.c), [divide-by-four](clock_divider_by4/bio_sim/main.c), [75% duty divider](clock_divider_by4_75pct/bio_sim/main.c), [three-edge detector](set_after_3_rises/bio_sim/main.c) and [serial pattern detector](serial_pattern_1101/bio_sim/main.c) are the sources of their checked-in listings. The four small regression examples use inline assembly to preserve instruction encodings. Their end-to-end rebuild runs in [OpenSUSI-TR10 WSL](https://github.com/ishi-kai/OpenEDA-PDK_SetupScript):
