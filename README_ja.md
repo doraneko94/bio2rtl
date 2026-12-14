@@ -214,9 +214,9 @@ test serialpdm close
 
 <a id="recovery"></a>
 
-`BIO load successful` が表示されない場合は、`init` に進まず、[エラー時の対処](examples/dabao-console/README.md#restore)を確認してください。
+BIO自体を試験する場合は、`BIO load successful` を確認してからLEDを観測します。ロードに失敗した場合は[エラー時の対処](examples/dabao-console/README.md#restore)を参照してください。
 
-`init` が確認するのは保存済みのプログラムと設定だけです。デモの実行中にBIOを再設定する場合や、コンソールを閉じる場合は、先に `close` で端子を解放してください。Ctrl+Cだけでは端子は解放されません。
+`init` はホストCPUのGPIOを確保して初期レベルを設定します。デモの実行中にBIOを再設定する場合や、コンソールを閉じる場合は、先に `close` で端子を解放してください。Ctrl+Cだけでは端子は解放されません。
 
 **デモを切り替える場合**　`close` が成功したらUSBを抜き、ジャンパ線とLEDをすべて外します。USBをつなぎ直して[次のBIOプログラムを転送](#bio-upload)します。UF2の再書き込みは不要です。[エラー時の対処と復元](examples/dabao-console/README.md#restore)
 
@@ -262,6 +262,8 @@ openFPGALoader -b ulx3s -m examples/serial_pdm_8bit/fpga/top.bit
 <a id="compare"></a>
 
 ### FPGAと専用ICで共通の比較手順
+
+FPGAまたは専用ICだけを試す場合は、コンソールを開き、そのまま[カウンタ](#counter-commands)または[PDM](#pdm-commands)の `init` から操作できます。BIOが未ロードでもホストCPUが試験信号を出します。BIOの出力も比較する場合は、次の手順でBIOを再ロードします。
 
 PowerShellで `COM7` をDabaoのポートに置き換えて接続します。
 

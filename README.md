@@ -214,9 +214,9 @@ Stopping TICK holds the last PDM output. To turn off the LED, reset the PDM or l
 
 <a id="recovery"></a>
 
-If `BIO load successful` does not appear, follow the [recovery steps](examples/dabao-console/README.md#restore) before running `init`.
+When testing the BIO itself, confirm `BIO load successful` before interpreting the LEDs. See the [recovery steps](examples/dabao-console/README.md#restore) if reload fails.
 
-`init` checks only the saved program and settings. Before you reload, change BIO settings, upload another program or disconnect, wait for the active demo’s `close` command to succeed. Ctrl+C alone leaves the pins reserved on Dabao.
+`init` reserves the host GPIOs and sets their idle levels. Before you reload, change BIO settings, upload another program or disconnect, wait for the active demo’s `close` command to succeed. Ctrl+C alone leaves the pins reserved on Dabao.
 
 **Only when switching demos**  After `close` succeeds, unplug USB and remove all jumpers and LEDs. Reconnect USB and [load the next BIO program](#bio-upload). Both demos use the same UF2 files. [Troubleshooting and recovery](examples/dabao-console/README.md#restore)
 
@@ -262,6 +262,8 @@ The `-m` option writes volatile SRAM. **Keep the ULX3S powered** while starting 
 <a id="compare"></a>
 
 ### Repeat this comparison for the FPGA and the discrete circuit
+
+For FPGA or discrete IC testing alone, open the console and go straight to the [counter](#counter-commands) or [PDM](#pdm-commands) commands. The host generates the signals even with no BIO program loaded. To compare against the BIO as well, reload it as shown below.
 
 In PowerShell, replace `COM7` with the port assigned to Dabao.
 

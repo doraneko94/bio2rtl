@@ -1,74 +1,24 @@
 // Compile the three files copied onto the pinned Xous checkout. Only the shell,
-// keystore and GPIO services are host doubles. Each call creates a new Test.
+// timer and GPIO services are host doubles. Each call creates a new Test.
 #![allow(dead_code, unexpected_cfgs, unused_imports)]
 include!("console_gpio_mock.rs");
 include!("console_shell_mock.rs");
-extern crate self as keystore;
 use std::time::{Duration, Instant};
 
 #[path = "../../examples/dabao-console/replacement/apps-dabao/dabao-console/src/cmds/test.rs"]
 mod demo;
 
-pub mod dabao {
-    pub const APP_BIO_CLK_INDEX: usize = 0;
-    pub const APP_BIO_PINS_INDEX: usize = 1;
-    pub const APP_BIO_CODE_VALID: usize = 2;
-    pub const APP_BIO_CODE_INDICES: std::ops::Range<usize> = 3..123;
-}
-
+// This host environment deliberately has no BIO firmware or configuration store.
 struct CommonEnv {
     ticktimer: Ticktimer,
     echo: AtomicBool,
-    xns: Saved,
 }
 
-struct Saved {
-    keys: [[u8; 32]; 123],
-    fault: Option<usize>,
-}
-
-struct Keystore<'a>(&'a Saved);
-impl<'a> Keystore<'a> {
-    fn new(saved: &'a Saved) -> Self {
-        Self(saved)
-    }
-
-    fn read_app_key(&self, key: usize) -> Result<[u8; 32], Error> {
-        if self.0.fault == Some(key) {
-            Err(Error)
-        } else {
-            Ok(self.0.keys[key])
-        }
-    }
-}
-
-fn saved(image: &[u8], pins: &[u8]) -> CommonEnv {
-    let mut keys = [[0; 32]; 123];
-    keys[0][..4].copy_from_slice(&50_000u32.to_le_bytes());
-    keys[1][..pins.len()].copy_from_slice(pins);
-    keys[2][0] = 1;
-    for (slot, bytes) in keys[3..].iter_mut().zip(image.chunks(32)) {
-        slot[..bytes.len()].copy_from_slice(bytes);
-    }
+fn console() -> CommonEnv {
     CommonEnv {
-        echo: AtomicBool::new(false),
         ticktimer: Ticktimer,
-        xns: Saved { keys, fault: None },
+        echo: AtomicBool::new(false),
     }
-}
-
-fn counter() -> CommonEnv {
-    saved(
-        include_bytes!("../../examples/counter_capture_8bit/program.bin"),
-        &[1, 2, 3, 16, 17, 18, 19, 23, 24, 26, 27],
-    )
-}
-
-fn pdm() -> CommonEnv {
-    saved(
-        include_bytes!("../../examples/serial_pdm_8bit/program.bin"),
-        &[1, 2, 3, 11, 12, 16],
-    )
 }
 
 fn run(env: &mut CommonEnv, args: &str) -> String {
@@ -76,29 +26,30 @@ fn run(env: &mut CommonEnv, args: &str) -> String {
 }
 
 #[test]
-fn validates_saved_image_pads_clock_and_marker_before_claiming() {
+fn drives_test_signals_without_a_loaded_bio() {
+    use IoxPort::PB;
     let _serial = SERIAL.lock().unwrap();
-    let claims = CLAIMS.lock().unwrap().len();
-    let writes = LOG.lock().unwrap().len();
-    for key in [0, 1, 2, 3, 122] {
-        let mut env = counter();
-        env.xns.keys[key][0] ^= 1;
-        assert!(!run(&mut env, "counter init").contains("COUNT high"));
-        let mut env = pdm();
-        env.xns.fault = Some(key);
-        assert!(run(&mut env, "serialpdm init").contains(&format!("key {key}")));
-    }
-    assert!(!run(&mut counter(), "serialpdm init").contains("Host pads ready"));
-    assert!(!run(&mut pdm(), "counter init").contains("COUNT high"));
-    assert_eq!(CLAIMS.lock().unwrap().len(), claims);
-    assert_eq!(LOG.lock().unwrap().len(), writes);
+    let mut env = console();
+    assert!(run(&mut env, "counter init").contains("COUNT high"));
+    LOG.lock().unwrap().clear();
+    assert!(run(&mut env, "counter count 1").contains("complete"));
+    assert_eq!(*LOG.lock().unwrap(), [(PB, 5, false), (PB, 5, true)]);
+    assert_eq!(run(&mut env, "counter close"), "Released");
+    assert!(run(&mut env, "serialpdm init").contains("ready"));
+    LOG.lock().unwrap().clear();
+    assert_eq!(run(&mut env, "serialpdm level 165"), "Latched 165");
+    assert!(LOG
+        .lock()
+        .unwrap()
+        .ends_with(&[(PB, 4, true), (PB, 4, false)]));
+    assert!(run(&mut env, "serialpdm close").contains("released"));
 }
 
 #[test]
 fn counter_edges_hold_capture_and_release() {
     use IoxPort::{PB, PC};
     let _serial = SERIAL.lock().unwrap();
-    let mut env = counter();
+    let mut env = console();
     for args in ["", "unknown"] {
         let help = run(&mut env, args);
         for text in ["freemem", "env", "test serialpdm init", "test counter init"] {
@@ -160,7 +111,7 @@ fn counter_edges_hold_capture_and_release() {
 fn pdm_worker_commits_msb_first_at_idle_tick_and_stops() {
     use IoxPort::{PB, PC};
     let _serial = SERIAL.lock().unwrap();
-    let mut env = pdm();
+    let mut env = console();
     assert!(run(&mut env, "serialpdm init").contains("ready"));
     assert_eq!(
         CLAIMS.lock().unwrap().last(),
@@ -233,8 +184,7 @@ fn pdm_worker_commits_msb_first_at_idle_tick_and_stops() {
 fn failed_claim_release_and_worker_exit_allow_retry_then_switch() {
     use IoxPort::{PB, PC};
     let _serial = SERIAL.lock().unwrap();
-    let mut state = counter();
-    let mut serial = pdm();
+    let mut state = console();
     for (name, other, pins) in [
         ("counter", "serialpdm", &[(PB, 5), (PC, 12), (PB, 11)][..]),
         (
@@ -243,27 +193,22 @@ fn failed_claim_release_and_worker_exit_allow_retry_then_switch() {
             &[(PB, 5), (PC, 12), (PB, 4), (PC, 10), (PC, 11)][..],
         ),
     ] {
-        let (env, other_env) = if name == "counter" {
-            (&mut state, &mut serial)
-        } else {
-            (&mut serial, &mut state)
-        };
         LOG.lock().unwrap().clear();
         OWN.store(true, Ordering::SeqCst); // a different grant owns these pins
-        assert!(run(env, &format!("{name} init")).contains("unavailable"));
+        assert!(run(&mut state, &format!("{name} init")).contains("unavailable"));
         assert!(LOG.lock().unwrap().is_empty());
         OWN.store(false, Ordering::SeqCst);
-        run(env, &format!("{name} init"));
+        run(&mut state, &format!("{name} init"));
         for op in ["init", "close", "reset"] {
-            assert!(run(other_env, &format!("{other} {op}")).contains(&format!("{name} close")));
+            assert!(run(&mut state, &format!("{other} {op}")).contains(&format!("{name} close")));
         }
         RELEASE_FAIL.store(true, Ordering::SeqCst);
         DIRECTIONS.lock().unwrap().clear();
         let reason = if name == "serialpdm" {
             CRASH.store(true, Ordering::SeqCst);
-            run(env, "serialpdm reset")
+            run(&mut state, "serialpdm reset")
         } else {
-            run(env, "counter close")
+            run(&mut state, "counter close")
         };
         assert!(reason.contains("release failed"), "{reason}");
         assert_eq!(
@@ -271,9 +216,9 @@ fn failed_claim_release_and_worker_exit_allow_retry_then_switch() {
             pins.iter().map(|&(p, b)| (p, b, false)).collect::<Vec<_>>()
         );
         assert!(OWN.load(Ordering::SeqCst));
-        assert!(run(other_env, &format!("{other} init")).contains(&format!("{name} close")));
+        assert!(run(&mut state, &format!("{other} init")).contains(&format!("{name} close")));
         RELEASE_FAIL.store(false, Ordering::SeqCst);
-        assert!(run(env, &format!("{name} close"))
+        assert!(run(&mut state, &format!("{name} close"))
             .to_lowercase()
             .contains("released"));
         assert!(!OWN.load(Ordering::SeqCst));

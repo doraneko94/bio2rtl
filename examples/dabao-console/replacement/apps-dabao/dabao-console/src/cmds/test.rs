@@ -3,51 +3,15 @@ mod counter;
 #[path = "serialpdm.rs"]
 mod serialpdm;
 
-use bao1x_api::dabao::{APP_BIO_CLK_INDEX, APP_BIO_CODE_INDICES, APP_BIO_CODE_VALID, APP_BIO_PINS_INDEX};
-use keystore::Keystore;
 use std::sync::Mutex;
 
 use String;
 
 use crate::{CommonEnv, ShellCmdApi};
 
-#[derive(Clone, Copy)]
 enum Demo {
     Counter,
     SerialPdm,
-}
-
-impl Demo {
-    // Check the loader's persisted configuration before touching host pins. A
-    // successful reload must still be confirmed by the operator.
-    fn check_saved(self, env: &CommonEnv) -> Result<(), String> {
-        let (crc, pins): (u32, &[u8]) = match self {
-            Self::Counter => (0xb357_93c8, &[1, 2, 3, 16, 17, 18, 19, 23, 24, 26, 27]),
-            Self::SerialPdm => (0x6ba8_00b6, &[1, 2, 3, 11, 12, 16]),
-        };
-        let store = Keystore::new(&env.xns);
-        let read = |key| store.read_app_key(key).map_err(|e| format!("Cannot read BIO key {}: {:?}", key, e));
-        let mut valid = [0; 32];
-        valid[0] = 1;
-        if read(APP_BIO_CODE_VALID)? != valid {
-            return Err("Upload the complete BIO program first".into());
-        }
-        let mut expected_pins = [0; 32];
-        expected_pins[..pins.len()].copy_from_slice(pins);
-        if read(APP_BIO_PINS_INDEX)? != expected_pins
-            || read(APP_BIO_CLK_INDEX)?[..4] != 50_000u32.to_le_bytes()
-        {
-            return Err("Upload with this demo's pads and 50 kHz Quantum first".into());
-        }
-        let mut digest = crc32fast::Hasher::new();
-        for key in APP_BIO_CODE_INDICES {
-            digest.update(&read(key)?);
-        }
-        if digest.finalize() != crc {
-            return Err("Saved BIO program does not match this demo".into());
-        }
-        Ok(())
-    }
 }
 
 // CmdEnv creates a fresh Test for each dispatch. The process owns the host
@@ -59,7 +23,7 @@ struct Stimulus {
 
 static STIMULUS: Mutex<Stimulus> = Mutex::new(Stimulus { counter: None, pdm: None });
 
-fn stimulus(demo: Demo, args: &[&str], env: &CommonEnv) -> String {
+fn stimulus(demo: Demo, args: &[&str]) -> String {
     if args.is_empty() {
         return match demo {
             Demo::Counter => counter::USAGE,
@@ -72,11 +36,6 @@ fn stimulus(demo: Demo, args: &[&str], env: &CommonEnv) -> String {
         Demo::Counter if host.pdm.is_some() => return "Run test serialpdm close first".into(),
         Demo::SerialPdm if host.counter.is_some() => return "Run test counter close first".into(),
         _ => (),
-    }
-    if args == ["init"] {
-        if let Err(reason) = demo.check_saved(env) {
-            return reason;
-        }
     }
     match demo {
         Demo::Counter => counter::run(&mut host.counter, args),
@@ -103,8 +62,8 @@ impl<'a> ShellCmdApi<'a> for Test {
 
         if let Some(sub_cmd) = tokens.next() {
             match sub_cmd {
-                "counter" => return Ok(Some(stimulus(Demo::Counter, &tokens.collect::<Vec<_>>(), _env))),
-                "serialpdm" => return Ok(Some(stimulus(Demo::SerialPdm, &tokens.collect::<Vec<_>>(), _env))),
+                "counter" => return Ok(Some(stimulus(Demo::Counter, &tokens.collect::<Vec<_>>()))),
+                "serialpdm" => return Ok(Some(stimulus(Demo::SerialPdm, &tokens.collect::<Vec<_>>()))),
                 "timer" => {
                     let start = _env.ticktimer.elapsed_ms();
                     log::info!("Timer test - runs forever");

@@ -13,7 +13,7 @@ Type `test` for both command lists. Each command uses the same process-owned res
 
 ## Transfer and recovery
 
-1. Upload the matching binary with the documented pads and 50 kHz Quantum. Wait for **Reload complete**. After reconnecting power, run `bio reload` with the test pins released and wait for `BIO load successful`. At `init` the test reads the saved valid flag, the CRC-32 over the padded machine image, the BIO pads and Quantum setting. A mismatch or read error prevents the new GPIO claim.
+1. To use Dabao as a signal source for an FPGA or discrete circuit, open `bio-loader --port COM7 --console` (substitute your port), then run `test counter init` or `test serialpdm init`. Both commands work with an empty BIO store. To compare the BIO output as well, upload its program with the documented pads and 50 kHz Quantum. Wait for **Reload complete**. After reconnecting power, run `bio reload` with the test pins released and wait for `BIO load successful`.
 2. A saved image can differ from the running core after a failed reload. The standard BIO command operates independently of the test commands. Close the active demo before changing the image, pins or clock, reloading the core, or clearing its settings. Closing the PC terminal alone leaves the console process running. If disconnected, reconnect to the same console and close the active demo.
 3. If host pad release fails, the console keeps its grant. Retry the same demo's `close` and wait for the release acknowledgement before rewiring or switching. With power off, remove the old jumpers and LEDs before loading the other program.
 4. If transfer completion is uncertain or a storage write failed, send the whole image again. For a BIO routing error, resolve the conflict and retry `bio reload` with the test pins released. [Protocol and recovery tests](../../docs/practical/upstream-tools.md)
@@ -32,12 +32,12 @@ A fresh Windows clone matched the Xous PR head before the copy. The Windows Shel
 |---|---:|---:|---:|---:|
 | loader.uf2 | 242,176 | 473 | 121,088 | 121,088 |
 | xous.uf2 | 2,385,408 | 4,659 | 1,192,704 | 1,192,704 |
-| apps.uf2 | 738,816 | 1,443 | 369,408 | 303,872 |
+| apps.uf2 | 730,624 | 1,427 | 365,312 | 303,872 |
 
-**[Demo SHA-256](SHA256SUMS.demo) · [Generic SHA-256](SHA256SUMS)**. Every block passed the address, sequence, magic, family and size checks. The application partition has 893,696 bytes. The demo leaves 524,288 bytes free and the generic firmware leaves 589,824 bytes free. Select the matching variant when checking a build. Reversing the two variants failed for both sets of images.
+**[Demo SHA-256](SHA256SUMS.demo) · [Generic SHA-256](SHA256SUMS)**. Every block passed the address, sequence, magic, family and size checks. The application partition has 893,696 bytes. The demo leaves 528,384 bytes free and the generic firmware leaves 589,824 bytes free. Select the matching variant when checking a build. Reversing the two variants failed for both sets of images.
 
 ```powershell
 py tests/practical/check_console_uf2.py --variant demo ../xous-core/target/riscv32imac-unknown-xous-elf/release
 ```
 
-For a build without the folder copy use `--variant generic`. The [host tests](../../tests/practical/console_demo.rs) execute the distributed files, dispatch a fresh command for each line and record the GPIO operations. They cover invalid settings and arguments, the counter display sequence, the serial bit order and latching, TICK, switching, failed release and worker failure. Physical USB, power-up, electrical fan-out, TICK frequency and LED observations are **NOT_TESTED**.
+For a build without the folder copy use `--variant generic`. The [host tests](../../tests/practical/console_demo.rs) execute the distributed files, dispatch a fresh command for each line and record the GPIO operations. They generate signals without a BIO image and cover invalid arguments, the counter display sequence, the serial bit order and latching, TICK, switching, failed release and worker failure. Physical USB, power-up, electrical fan-out, TICK frequency and LED observations are **NOT_TESTED**.
