@@ -179,8 +179,10 @@ fn serialized(t: &sampled::SampledTransfer) -> serde_json::Value {
 fn function_transfer(
     dis: &Disassembly,
     single_tick: bool,
+    bounded_loops: bool,
 ) -> Result<sampled::SampledTransfer, String> {
-    let mut t = sampled::transfer_at_reads(dis, single_tick).map_err(|e| e.to_string())?;
+    let mut t =
+        sampled::transfer_at_reads(dis, single_tick, bounded_loops).map_err(|e| e.to_string())?;
     let mut timer = super::profile::Profile::start();
     let (graph, ids) = t.step.graph.normalized();
     t.step.graph = graph;
@@ -244,7 +246,7 @@ pub(crate) fn deployment_cuts(
     dis: &Disassembly,
     full_live_words: bool,
 ) -> Result<(super::cuts::Circuits, u32, u32), String> {
-    let t = function_transfer(dis, true)?;
+    let t = function_transfer(dis, true, !full_live_words)?;
     if !t.boot_wait_sites.is_empty() {
         return Err("UNSUPPORTED: initial implicit Quantum wait; sample entry is unproved".into());
     }
@@ -267,7 +269,7 @@ pub(crate) fn inspect_or_words<T>(
     full: impl FnOnce(Sample, super::cuts::Circuits) -> T,
     partial: impl FnOnce(String, serde_json::Value, super::cuts::Circuits) -> T,
 ) -> Result<T, String> {
-    let t = function_transfer(dis, single_tick)?;
+    let t = function_transfer(dis, single_tick, true)?;
     let mut timer = super::profile::Profile::start();
     let cone = Cone::new(&t);
     let cuts = super::cuts::Circuits::extract(&t);
@@ -291,7 +293,7 @@ pub(crate) fn inspect_or_words<T>(
 
 #[cfg(test)]
 pub(crate) fn inspect(dis: &Disassembly) -> Result<Sample, String> {
-    let t = function_transfer(dis, true)?;
+    let t = function_transfer(dis, true, true)?;
     let cone = Cone::new(&t);
     bit_functions(&t, &cone, &super::cuts::Circuits::extract(&t))
 }

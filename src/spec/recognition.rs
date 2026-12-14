@@ -448,6 +448,12 @@ pub(super) fn sampled(
     }
     if let Some(datapath) = super::connected::recognize(&mut s, &cuts, &triggers) {
         datapath.record(&mut graph, &mut covered);
+        if let Some(aliases) = s.transfer.get("publication_aliases") {
+            graph.evidence["publication_aliases"] = json!({
+                "bits": aliases,
+                "proof": "Equal initialized bits; the original next-state functions agree for every input whenever the corresponding old bits agree."
+            });
+        }
     }
     super::shift_ports::annotate(&mut s, &mut cuts, &triggers);
     super::counter_ports::annotate(&mut s, &mut cuts, &triggers);

@@ -1,5 +1,6 @@
 //! One acyclic transfer from reset or a GPIO read up to (excluding) the
 //! next GPIO read. Merge incoming paths symbolically, including pad effects.
+mod bounded;
 pub(crate) mod build;
 mod circuit;
 mod cone;
@@ -330,11 +331,16 @@ fn segment(p: &Program, start: u64) -> Result<Segment> {
     let mut private_boot_stores = Vec::new();
     let mut retirement_cuts = Vec::new();
     let mut arithmetic_cuts = Vec::new();
-    for pc in p.sorted(start)? {
+    let has_virtual_blocks = p.code.last_key_value().is_some_and(|(&pc, _)| pc >= 4096);
+    let order = p.sorted(start)?;
+    let single_boot_path = start == 0 && order.iter().all(|pc| p.code[pc].successors.len() == 1);
+    let mut boot_slots = BTreeMap::new();
+    for pc in order {
         let mut s = frames.remove(&pc).ok_or("missing incoming path")?;
         // A reconverged live word is a possible cut for independently checking
         // long sequences of guarded instructions. Never assume the match.
-        if p.code.len() >= 256
+        if !has_virtual_blocks
+            && p.code.len() >= 256
             && frames.is_empty()
             && exits.is_empty()
             && let Some((r, id)) = s.words[1..16]
@@ -352,7 +358,8 @@ fn segment(p: &Program, start: u64) -> Result<Segment> {
         // A value at a visited retirement PC is only a correspondence proposal.
         // The composition checker compares the two uncut values for arbitrary
         // preceding cuts, including paths where this instruction is bypassed.
-        if p.code.len() >= 64
+        if !has_virtual_blocks
+            && p.code.len() >= 64
             && let Some((r, &node)) = s.words[1..16]
                 .iter()
                 .enumerate()
@@ -372,27 +379,48 @@ fn segment(p: &Program, start: u64) -> Result<Segment> {
         let b = &p.code[&pc];
         let action = if p.barriers.contains(&pc) {
             Action::Continue
-        } else if let ("sw", [Operand::Reg(0..=15), Operand::Mem(offset, base @ 0..=15)]) =
-            (b.code.0, b.code.1.as_slice())
+        } else if let (
+            op @ ("sw" | "lw"),
+            [
+                Operand::Reg(reg @ 0..=15),
+                Operand::Mem(offset, base @ 0..=15),
+            ],
+        ) = (b.code.0, b.code.1.as_slice())
         {
             // The pinned core seeds SP=4095. A full-word store affects one
-            // aligned word in local SRAM. Loads and external-memory accesses
-            // have no summary in this profile and are rejected separately.
+            // aligned word in local SRAM. Forward a boot reload only from a
+            // preceding full-word store on a unique, unconditional boot path.
             let mut inputs = [super::invariant::ANY; 20];
             inputs[2] = super::invariant::Bits::exact(4095);
             let base = super::invariant::evaluate(&g, &inputs)[s.words[*base as usize]];
-            let word = base.ones.wrapping_add(*offset as u32) & !3;
+            let addr = base.ones.wrapping_add(*offset as u32);
+            let word = addr & !3;
             if start != 0
                 || base.ones != base.possible
                 || word >= 4096
                 || word < p.code_end.next_multiple_of(4)
             {
                 return Err(format!(
-                    "UNSUPPORTED: store at {pc:#x} lacks an isolated private boot address"
+                    "UNSUPPORTED: {op} at {pc:#x} lacks an isolated private boot address"
                 ));
             }
-            private_boot_stores.push((pc, word));
-            Action::Continue
+            if op == "sw" {
+                private_boot_stores.push((pc, word));
+                if addr == word {
+                    boot_slots.insert(word, s.words[*reg as usize]);
+                } else {
+                    boot_slots.remove(&word);
+                }
+                Action::Continue
+            } else {
+                let saved = boot_slots
+                    .get(&word)
+                    .filter(|_| single_boot_path && addr == word)
+                    .ok_or_else(|| {
+                        format!("UNSUPPORTED: load at {pc:#x} lacks a definite private boot store")
+                    })?;
+                Action::Write(*reg, *saved)
+            }
         } else {
             evaluate(&mut g, &b.code, |r| match r {
                 0..=15 => Ok(s.words[r as usize]),

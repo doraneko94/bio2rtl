@@ -110,100 +110,167 @@ fn pads(s: &Sample, values: &[usize]) -> Option<Vec<usize>> {
     Some(pins)
 }
 
+/// The compiler may hold a separately packed copy of the result for GPIO.
+/// Prove the bit correspondence at reset and after every update.
+fn result_pads(s: &mut Sample, word: usize, width: usize) -> Option<Vec<usize>> {
+    if let Some(pins) = pads(s, &s.next[word][..width]) {
+        return Some(pins);
+    }
+    if s.initial_oe.count_ones() as usize != width || s.initial_data & s.initial_oe != 0 {
+        return None;
+    }
+    let mut pins = Vec::new();
+    let mut relations = Vec::new();
+    for bit in 0..width {
+        let actual = s.next[word][bit];
+        let mut alias = None;
+        let p = (0..32).find(|&p| {
+            if s.oe[p] != 1 || pins.contains(&p) {
+                return false;
+            }
+            let mismatch = s.bdd.xor(actual, s.data[p]);
+            if mismatch == 0 {
+                return true;
+            }
+            // Induct separately on each duplicate bit. Both old bits start
+            // equal and their next functions agree under this single premise.
+            s.live.iter().any(|&r| {
+                (0..32).any(|b| {
+                    if s.next[r][b] != s.data[p]
+                        || s.current[r][b] <= 1
+                        || (s.initial[r] >> b ^ s.initial[word] >> bit) & 1 != 0
+                    {
+                        return false;
+                    }
+                    let unequal = s.bdd.xor(s.current[r][b], s.current[word][bit]);
+                    let equal = s.bdd.not(unequal);
+                    if s.bdd.and(equal, mismatch) == 0 {
+                        alias = Some((r, b));
+                        return true;
+                    }
+                    false
+                })
+            })
+        })?;
+        if let Some((copy, index)) = alias {
+            relations.push(json!({"state":[word,bit],"copy":[copy,index],"gpio":p}));
+        }
+        pins.push(p);
+    }
+    s.transfer["publication_aliases"] = json!(relations);
+    Some(pins)
+}
+
 fn arithmetic(s: &mut Sample, c: &Circuits, triggers: &[Trigger<'_>]) -> Option<Transfer> {
     let states: Vec<_> = c.low_state_words().collect();
-    for (&id, add) in c.nets.iter().filter(|(_, n)| n.op == "add") {
-        for &(r, w) in &states {
-            if w >= 32 || add.variable_mask.trailing_ones() < w as u32 {
+    let outputs = s.initial_oe.count_ones() as usize;
+    for &(r, w) in &states {
+        if w >= 32 || (outputs != 1 && outputs != w) {
+            continue;
+        }
+        let controls = super::capture::input_support(s, s.next[r][0]);
+        for (edge, tick) in rising(triggers).filter(|(_, p)| controls.contains(&(*p as u8))) {
+            // An input edge is a cube of current and previous sampled levels.
+            // Evaluate one active update from zero only to propose an operand.
+            let mut levels = BTreeMap::new();
+            let mut guard = edge;
+            while let Some((var, low, high)) = s.bdd.decision(guard) {
+                if low != 0 && high != 0 {
+                    break;
+                }
+                levels.insert(var, low == 0);
+                guard = if low == 0 { high } else { low };
+            }
+            if guard != 1 {
                 continue;
             }
-            // Zero the accumulator only to discover the other operand. LLVM may
-            // add disjoint fields of a sampled GPIO bus in separate operations.
-            let Some((var, _, _)) = s.bdd.decision(s.current[r][0]) else {
-                continue;
-            };
-            if !s.bdd.support(s.net_bits[id][0]).contains(&var) {
-                continue;
-            }
-            let bus = s.bdd.restrict_word(s.net_bits[id], &|v| {
-                (crate::word_updates::gpio::functions::sample_variable(v).0 == r).then_some(false)
-            });
-            let Some(operand) = terminals::operand(s, triggers, &states, &bus, w) else {
-                continue;
-            };
-            let pins = operand.input_pins();
-            // Verify a zero-extended physical addition for arbitrary original
-            // states and inputs. The cofactor above only proposed its operand.
-            let mut old = s.current[r];
-            old[w..].fill(0);
-            let sum = crate::word_updates::gpio::functions::binary(
-                &mut s.bdd,
-                "add",
-                old,
-                bus,
-                u32::MAX >> (31 - w),
-            )
-            .ok()?;
-            let carry = sum[w];
-            let controls = super::capture::input_support(s, s.next[r][0]);
-            for (edge, tick) in rising(triggers).filter(|(_, p)| controls.contains(&(*p as u8))) {
-                for &reset in &controls {
-                    let clear_n = usize::from(reset);
-                    if [tick, clear_n]
-                        .into_iter()
-                        .chain(pins.iter().copied())
-                        .any(|p| s.initial_oe >> p & 1 != 0)
-                        || clear_n == tick
-                        || pins.contains(&clear_n)
-                    {
-                        continue;
+            for &reset in &controls {
+                let clear_n = usize::from(reset);
+                if clear_n == tick {
+                    continue;
+                }
+                let run = s.input[clear_n];
+                // Active-low clear has to force the low sum bit low for all states.
+                let clear = s.bdd.not(run);
+                if s.bdd.and(clear, s.next[r][0]) != 0 {
+                    continue;
+                }
+                let mut next = s.next[r];
+                next[w..].fill(0);
+                let bus = s.bdd.restrict_word(next, &|v| {
+                    let (word, bit, input) =
+                        crate::word_updates::gpio::functions::sample_variable(v);
+                    if word == r {
+                        Some(false)
+                    } else if input && bit == clear_n {
+                        Some(true)
+                    } else {
+                        levels.get(&v).copied()
                     }
-                    if pins.contains(&tick)
-                        || pins.iter().collect::<BTreeSet<_>>().len() != pins.len()
-                    {
-                        continue;
+                });
+                let Some(operand) = terminals::operand(s, triggers, &states, &bus, w) else {
+                    continue;
+                };
+                let pins = operand.input_pins();
+                let used: BTreeSet<_> = [tick, clear_n]
+                    .into_iter()
+                    .chain(pins.iter().copied())
+                    .collect();
+                if used.len() != pins.len() + 2 || used.iter().any(|p| s.initial_oe >> p & 1 != 0) {
+                    continue;
+                }
+                // Validate the proposed physical adder against the unrestricted
+                // next-state functions, including the carry, hold and publication.
+                let mut old = s.current[r];
+                old[w..].fill(0);
+                let sum = crate::word_updates::gpio::functions::binary(
+                    &mut s.bdd,
+                    "add",
+                    old,
+                    bus,
+                    u32::MAX >> (31 - w),
+                )
+                .ok()?;
+                let carry = sum[w];
+                let mut matches = |clamp| {
+                    (0..w).all(|i| {
+                        let value = if clamp {
+                            s.bdd.or(sum[i], carry)
+                        } else {
+                            sum[i]
+                        };
+                        let update = s.bdd.mux(edge, value, old[i]);
+                        s.bdd.and(run, update) == s.next[r][i]
+                    })
+                };
+                if matches(true) {
+                    if let Some(outputs) = result_pads(s, r, w) {
+                        return Some(Transfer::Clamp {
+                            operand,
+                            tick,
+                            clear_n,
+                            outputs,
+                        });
                     }
-                    let run = s.input[clear_n];
-                    let mut matches = |clamp| {
-                        (0..w).all(|i| {
-                            let value = if clamp {
-                                s.bdd.or(sum[i], carry)
-                            } else {
-                                sum[i]
-                            };
-                            let update = s.bdd.mux(edge, value, old[i]);
-                            s.bdd.and(run, update) == s.next[r][i]
-                        })
-                    };
-                    if matches(true) {
-                        if let Some(outputs) = pads(s, &s.next[r][..w]) {
-                            return Some(Transfer::Clamp {
+                } else if matches(false) {
+                    for flag in &c.storage {
+                        if flag.word >= crate::word_updates::gpio::DATA
+                            || flag.initial != 0
+                            || flag.variable_mask.count_ones() != 1
+                        {
+                            continue;
+                        }
+                        let bit = flag.variable_mask.trailing_zeros() as usize;
+                        let update = s.bdd.mux(edge, carry, s.current[flag.word][bit]);
+                        if s.bdd.and(run, update) == s.next[flag.word][bit]
+                            && let Some(p) = pads(s, &[s.next[flag.word][bit]])
+                        {
+                            return Some(Transfer::Carry {
                                 operand,
                                 tick,
                                 clear_n,
-                                outputs,
+                                output: p[0],
                             });
-                        }
-                    } else if matches(false) {
-                        for flag in &c.storage {
-                            if flag.word >= crate::word_updates::gpio::DATA
-                                || flag.initial != 0
-                                || flag.variable_mask.count_ones() != 1
-                            {
-                                continue;
-                            }
-                            let bit = flag.variable_mask.trailing_zeros() as usize;
-                            let update = s.bdd.mux(edge, carry, s.current[flag.word][bit]);
-                            if s.bdd.and(run, update) == s.next[flag.word][bit]
-                                && let Some(p) = pads(s, &[s.next[flag.word][bit]])
-                            {
-                                return Some(Transfer::Carry {
-                                    operand,
-                                    tick,
-                                    clear_n,
-                                    output: p[0],
-                                });
-                            }
                         }
                     }
                 }

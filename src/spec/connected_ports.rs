@@ -17,7 +17,11 @@ fn receive(
     shift: usize,
     store: usize,
 ) -> Option<Vec<String>> {
-    if rx["resource"]["width"].as_u64() != Some(width as u64) || rx["resource"]["edge"] != "rising"
+    let capacity = rx["resource"]["pins"]["Q"].as_array()?.len();
+    if width == 0
+        || width > capacity
+        || rx["resource"]["width"].as_u64() != Some(capacity as u64)
+        || rx["resource"]["edge"] != "rising"
     {
         return None;
     }
@@ -91,10 +95,11 @@ pub(super) fn configuration(
         } => {
             let rx = part("shift_with_storage")?;
             let tx = part("parallel_load_serial_out")?;
-            if [rx, tx].iter().any(|p| {
-                p["resource"]["width"].as_u64() != Some(*width as u64)
-                    || p["resource"]["edge"] != "rising"
-            }) || tx["resource"]["load"] != "low"
+            let capacity = tx["resource"]["pins"]["D"].as_array()?.len();
+            if *width > capacity
+                || tx["resource"]["width"].as_u64() != Some(capacity as u64)
+                || tx["resource"]["edge"] != "rising"
+                || tx["resource"]["load"] != "low"
             {
                 return None;
             }
@@ -112,7 +117,10 @@ pub(super) fn configuration(
                     ("Q_n", "NC"),
                 ],
             )?;
-            lanes(tx, &mut w, "D", &bus, "GND")?;
+            // Q exposes the highest physical stage. Align the logical MSB there.
+            let mut parallel = vec!["GND".to_owned(); capacity - width];
+            parallel.extend(bus);
+            lanes(tx, &mut w, "D", &parallel, "GND")?;
             place(
                 &mut design,
                 tx,
@@ -162,11 +170,14 @@ pub(super) fn configuration(
             if bank["resource"]["edge"] != "rising"
                 || digit == 0
                 || bank_width == 0
-                || !width.is_multiple_of(digit)
+                || width == 0
+                || ["A", "B", "sum"].iter().any(|role| {
+                    adder["resource"]["pins"][role].as_array().map(Vec::len) != Some(digit)
+                })
             {
                 return None;
             }
-            let chunks = width / digit;
+            let chunks = width.div_ceil(digit);
             if chunks + width.div_ceil(bank_width) + if select { chunks } else { 1 } > 9 {
                 return None;
             }
@@ -187,9 +198,14 @@ pub(super) fn configuration(
                         ("carry_out", &carry(k + 1)),
                     ],
                 )?;
-                let range = k * digit..(k + 1) * digit;
-                for (role, bus) in [("A", &feedback), ("B", &inputs), ("sum", &sum)] {
-                    lanes(adder, &mut w, role, &bus[range.clone()], "NC")?;
+                let range = k * digit..width.min((k + 1) * digit);
+                // In unused high lanes 1 + 0 + C propagates the last logical carry.
+                for (role, bus, unused) in [
+                    ("A", &feedback, "3V3"),
+                    ("B", &inputs, "GND"),
+                    ("sum", &sum, "NC"),
+                ] {
+                    lanes(adder, &mut w, role, &bus[range.clone()], unused)?;
                 }
                 place(&mut design, adder, "unsigned sum with carry", w);
             }

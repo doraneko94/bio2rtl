@@ -269,13 +269,14 @@ pub(crate) fn wait_profile(dis: &crate::disassembly::Disassembly) -> Option<Valu
 }
 
 pub(super) fn transfer(dis: &crate::disassembly::Disassembly) -> Result<SampledTransfer> {
-    transfer_at_reads(dis, true)
+    transfer_at_reads(dis, true, false)
 }
 /// A retired-read summary preserves value semantics when a second wait occurs.
 /// Only the strict path supplies the one-Quantum clock contract to synthesis.
 pub(super) fn transfer_at_reads(
     dis: &crate::disassembly::Disassembly,
     single_tick: bool,
+    bounded_loops: bool,
 ) -> Result<SampledTransfer> {
     let mut timer = super::profile::Profile::start();
     let mut p = Program::sampled(dis)?;
@@ -290,6 +291,9 @@ pub(super) fn transfer_at_reads(
     super::epochs::boundaries(&mut p)?;
     if !single_tick && !p.reads.is_subset(&read_pcs) {
         return Err("UNSUPPORTED: expected a GPIO operand at the sampled entry".into());
+    }
+    if bounded_loops && !multi && p.reads.iter().any(|&pc| p.sorted(pc).is_err()) {
+        super::bounded::expand(&mut p);
     }
     let boot_order = p.sorted(0)?;
     if boot_order.iter().any(|pc| read_pcs.contains(pc)) {

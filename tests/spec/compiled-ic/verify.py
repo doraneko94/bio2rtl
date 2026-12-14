@@ -34,6 +34,22 @@ def formal(case, cli, listing, work, tools):
     prove_cores(work,*tools)
 
 
+def sweep(case):
+    (data, shift, store, run, tick), inputs, outputs = case.pins()
+    if case.serial:
+        set_operand = (f"for (b={case.width-1}; b>=0; b=b-1) begin "
+                       f"drive[{data}]=(word_value >> b) & 1; pulse({shift}); end pulse({store});")
+    else:
+        set_operand = ' '.join(f'drive[{p}]=word_value[{i}];' for i, p in enumerate(inputs))
+    replacements = dict(SET_OPERAND=set_operand, RUN=run, TICK=tick, MASK=case.mask,
+                        MAILBOX=int(case.family=='mailbox'), WIDTH=case.width, CLAMP=int(case.clamp),
+                        SENSED='{'+','.join(f'sensed[{p}]' for p in reversed(outputs))+'}')
+    bench=(HERE/'exhaustive.sv').read_text()
+    for key, value in replacements.items():
+        bench=bench.replace('@'+key+'@', str(value))
+    return bench
+
+
 def package_trace(case, design, out, inputs, expected, oe, trained):
     catalog = json.loads((ROOT/'technology/deployment/devices.json').read_bytes())
     package_table(design, {p['part']:p for p in catalog})   # power, unused pins and drivers
@@ -44,6 +60,7 @@ wire [31:0] sensed;
 {instances(design, oe)}
 reg [63:0] words[0:{len(inputs)-1}];
 integer i;
+{sweep(case)}
 initial begin
     $readmemh("trace.hex", words);
     for(i=0;i<{len(inputs)};i=i+1) begin
@@ -51,6 +68,7 @@ initial begin
         if (i>={trained} && (sensed & 32'h{oe:x}) !== words[i][31:0])
             $fatal(1,"sample %d got %h expected %h",i,sensed,words[i][31:0]);
     end
+    sweep;
     $finish;
 end
 endmodule

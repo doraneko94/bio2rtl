@@ -9,7 +9,7 @@ pub(crate) enum Operand {
     Address(u32),
     Mem(i32, u32),
 }
-#[derive(Debug, PartialEq, Eq)]
+#[derive(Clone, Debug, PartialEq, Eq)]
 pub(crate) struct Code(pub &'static str, pub Vec<Operand>);
 
 fn signed(n: u32, bits: u32) -> i32 {
