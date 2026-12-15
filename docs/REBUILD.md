@@ -191,13 +191,14 @@ python3 examples/simulate_demo.py "$INPUT/program.bin" "$D/$VECTORS" \
 python3 examples/performance/wiring.py "$OUT/spec/report.json" "$D/wiring.md" --check
 ```
 
-Install [Yosys with SAT and ABC, Verilator, Make and a C++ compiler](SETUP_en.md#tools). The `bio2rtl build` command maps the design to TR-1um. The proof tools produce evidence of instruction execution and GPIO behavior from the official BIO RTL. The `deploy` command checks input sampling and output timing against that evidence and the [demo’s timing settings](#project-settings).
+Install [Yosys with SAT and ABC, Verilator, Make and a C++ compiler](SETUP_en.md#tools). For the TR-1um mapping step, use Ubuntu 24.04’s Yosys 0.33 (`/usr/bin/yosys`) with `bio2rtl build`. The proof tools produce evidence of instruction execution and GPIO behavior from the official BIO RTL. The `deploy` command checks input sampling and output timing against that evidence and the [demo’s timing settings](#project-settings).
 
 ```bash
 cargo build --locked --release --bin bio2rtl --example prove-counter-projection \
   --example check-retirement-control --example check-gpio-composition
+BIO2RTL_PROOF_YOSYS=/usr/bin/yosys \
+  "$BIO2RTL" build "$INPUT/$LISTING" -c "$D/project.toml" --build-dir "$OUT/mapped"
 export BIO2RTL_PROOF_YOSYS="$(realpath "$(command -v yosys)")"
-"$BIO2RTL" build "$INPUT/$LISTING" -c "$D/project.toml" --build-dir "$OUT/mapped"
 "$(dirname "$BIO2RTL")/examples/prove-counter-projection" "$BIO_SIM" "$OUT/projection" --yosys "$BIO2RTL_PROOF_YOSYS"
 bash tests/timing/prepare_snapped.sh "$INPUT/$LISTING" "$OUT/mapped" "$Q" \
   "$BIO_SIM" "$OUT/projection" "$BIO2RTL" "$OUT/evidence"

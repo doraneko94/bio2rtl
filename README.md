@@ -458,9 +458,16 @@ Both displays should show **`00 → 00 → 06 → 06 → 09 → 00`**. After `Re
 
 ## 5. Optional — Generate a TR-1um schematic and open it in Xschem
 
-Open **Bash** in the same WSL distribution and user account as in step 3. Generate a standard-cell circuit from `counter.dis`. Divide 25 MHz by 500 for a 50 kHz sample rate, matching the setting on Dabao. The `sample-equivalent` mode compares behavior for the same sequence of input samples.
+Open **WSL Bash** in the distribution where you installed `bio2rtl` in step 1. Generate a standard-cell circuit from `counter.dis`. Divide 25 MHz by 500 for a 50 kHz sample rate, matching the setting on Dabao. The `sample-equivalent` mode compares behavior for the same sequence of input samples.
 
-Use the copy of Yosys from step 3. The `-V` command checks its version. The next command sets the Yosys path for this build only.
+**Use Ubuntu 24.04’s Yosys 0.33 for TR-1um.** The OSS CAD Suite version from step 3 triggers `unmapped cell $scopeinfo` in this build. Install the Ubuntu package once.
+
+```bash
+sudo apt update
+sudo apt install -y yosys
+```
+
+Check the version and generate the schematic using `/usr/bin/yosys`.
 
 ```bash
 cd ~/bio-sim/sw/counter
@@ -470,8 +477,8 @@ clock_hz = 25000000
 divider = 500
 EOF
 
-"$HOME/oss-cad-suite/bin/yosys" -V &&
-BIO2RTL_PROOF_YOSYS="$HOME/oss-cad-suite/bin/yosys" \
+/usr/bin/yosys -V &&
+BIO2RTL_PROOF_YOSYS=/usr/bin/yosys \
   bio2rtl build counter.dis -c sample.toml --build-dir build/counter/tr1um
 ```
 
@@ -532,11 +539,11 @@ bio2rtl deploy my_bio.dis
 
 **To use your design on the ULX3S**, follow the approach in step 3. Map BIO GPIO numbers to input and output signals in `top.sv`, then assign those signals to physical FPGA pins in `pins.lpf`. The TOML `[pins]` section gives names to BIO GPIOs.
 
-**To build a TR-1um circuit**, use step 5 as a template for setting the clock and divider in `project.toml`. Run these commands to check the settings and generate the circuit.
+**To build a TR-1um circuit**, install Yosys as in step 5 and set the clock and divider in `project.toml`. Run these commands to check the settings and generate the circuit.
 
 ```bash
 bio2rtl check my_bio.dis -c project.toml
-BIO2RTL_PROOF_YOSYS="$HOME/oss-cad-suite/bin/yosys" \
+BIO2RTL_PROOF_YOSYS=/usr/bin/yosys \
   bio2rtl build my_bio.dis -c project.toml --build-dir build/my_bio/tr1um
 ```
 

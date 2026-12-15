@@ -458,9 +458,16 @@ test close
 
 ## 5. TR-1umの回路図を生成してXschemで開く（任意）
 
-手順3と同じWSL・ユーザーで **Bash** を開き、`counter.dis` から標準セル回路を作ります。25 MHzを500分周し、Dabaoと同じ50 kHzで入力を読む条件を指定します。`sample-equivalent` は、同じ入力列を与えたときの動作を比較するモードです。
+手順1で `bio2rtl` を導入した **WSLのBash** で、`counter.dis` から標準セル回路を作ります。25 MHzを500分周し、Dabaoと同じ50 kHzで入力を読む条件を指定します。`sample-equivalent` は、同じ入力列を与えたときの動作を比較するモードです。
 
-`bio2rtl build` でも手順3のYosysを使います。`-V` でバージョンを確認し、このビルドにだけYosysの場所を指定します。
+**TR-1um用にはUbuntu 24.04のYosys 0.33を使います。** 手順3のOSS CAD Suite版では `unmapped cell $scopeinfo` で止まるため、ここでは `/usr/bin/yosys` を指定します。初回だけ次の2行を実行してください。
+
+```bash
+sudo apt update
+sudo apt install -y yosys
+```
+
+バージョンを確認し、回路図を生成します。
 
 ```bash
 cd ~/bio-sim/sw/counter
@@ -470,8 +477,8 @@ clock_hz = 25000000
 divider = 500
 EOF
 
-"$HOME/oss-cad-suite/bin/yosys" -V &&
-BIO2RTL_PROOF_YOSYS="$HOME/oss-cad-suite/bin/yosys" \
+/usr/bin/yosys -V &&
+BIO2RTL_PROOF_YOSYS=/usr/bin/yosys \
   bio2rtl build counter.dis -c sample.toml --build-dir build/counter/tr1um
 ```
 
@@ -532,11 +539,11 @@ bio2rtl deploy my_bio.dis
 
 **自分の回路をULX3Sで使う場合**は、手順3を参考に `top.sv` でBIOのGPIO番号と入出力信号を対応させ、`pins.lpf` で各信号にFPGAの物理端子を割り当てます。TOMLの `[pins]` は、BIOのGPIOに信号名を付けるための項目です。
 
-**TR-1umの回路を作る場合**は、手順5の例を基にクロックと分周数を `project.toml` に記入し、次のコマンドで設定を検査して回路を生成します。
+**TR-1umの回路を作る場合**は、手順5と同じYosysを用意し、クロックと分周数を `project.toml` に記入します。次のコマンドで設定を検査して回路を生成します。
 
 ```bash
 bio2rtl check my_bio.dis -c project.toml
-BIO2RTL_PROOF_YOSYS="$HOME/oss-cad-suite/bin/yosys" \
+BIO2RTL_PROOF_YOSYS=/usr/bin/yosys \
   bio2rtl build my_bio.dis -c project.toml --build-dir build/my_bio/tr1um
 ```
 
