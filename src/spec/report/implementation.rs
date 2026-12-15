@@ -23,8 +23,10 @@ pub(super) fn guide(h: &mut String, input: Option<&Path>, sampled: bool) -> Resu
     let dir = input.and_then(Path::parent);
     let config = |file: &str| matching_config(dir?, Path::new(file), input?);
     let main = config("project.toml");
-    let snapped = main
+    let separate = config("timing.toml");
+    let snapped = separate
         .as_ref()
+        .or(main.as_ref())
         .filter(|p| p.mode == Mode::TimingEquivalent && p.timing.quantum_sampled);
     let q = snapped
         .and_then(|p| p.timing.quantum_divider_raw)
@@ -67,6 +69,14 @@ pub(super) fn guide(h: &mut String, input: Option<&Path>, sampled: bool) -> Resu
             r#""$BIO2RTL" deploy "$LISTING" -o "$OUT/sample""#,
         )?;
     }
+    if main.as_ref().is_some_and(|p| p.ports.is_some()) {
+        h.push_str("<h3>FPGA circuit with named ports</h3><p>Use the generated core.sv as the only HDL source. The project sets the sampling clock and external ports. Supply the board pin constraints for place and route.</p>");
+        code(
+            h,
+            "fpga",
+            r#""$BIO2RTL" deploy "$LISTING" -c "$D/project.toml" -o "$OUT/fpga""#,
+        )?;
+    }
     h.push_str("<h3>TR-1um mapping</h3><p>Install the mapping toolchain described in <code>docs/SETUP_en.md</code>. The mapped build emits structural Verilog, SPICE and evidence for subsequent checks.</p>");
     let project = if main.is_some() {
         "PROJECT=\"$D/project.toml\""
@@ -89,18 +99,24 @@ pub(super) fn guide(h: &mut String, input: Option<&Path>, sampled: bool) -> Resu
         || ": \"${Q:?Set Q to the matching integer Quantum period in reference clocks}\"".into(),
         |q| format!("Q={q}"),
     );
+    let timed_project = if separate.is_some() {
+        "PROJECT=\"$D/timing.toml\"\n\"$BIO2RTL\" build \"$LISTING\" -c \"$PROJECT\" --build-dir \"$OUT/timing-mapped\"\nTIMING_MAPPED=\"$OUT/timing-mapped\""
+    } else {
+        "TIMING_MAPPED=\"$OUT/mapped\""
+    };
     code(
         h,
         "timed",
         &format!(
             r#"{period}
+{timed_project}
 : "${{BIO_SIM:?Set BIO_SIM to the official bio-sim checkout}}"
 export BIO2RTL_PROOF_YOSYS=$(realpath "$(command -v yosys)")
 cargo build --locked --release --example prove-counter-projection \
   --example check-retirement-control --example check-gpio-composition
 "$(dirname "$BIO2RTL")/examples/prove-counter-projection" "$BIO_SIM" "$OUT/projection" \
   --yosys "$BIO2RTL_PROOF_YOSYS"
-bash tests/timing/prepare_snapped.sh "$LISTING" "$OUT/mapped" "$Q" \
+bash tests/timing/prepare_snapped.sh "$LISTING" "$TIMING_MAPPED" "$Q" \
   "$BIO_SIM" "$OUT/projection" "$BIO2RTL" "$OUT/evidence"
 "$BIO2RTL" deploy "$LISTING" -c "$PROJECT" \
   --timing-evidence "$OUT/evidence" --formal-yosys "$BIO2RTL_PROOF_YOSYS" -o "$OUT/timed""#

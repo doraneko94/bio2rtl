@@ -402,8 +402,8 @@ fn associated(a: &Args) -> Result<Associated> {
         return Ok(None);
     }
     let (project, _) = crate::project::resolve(&a.dis, &raw, || {
-        let (cuts, drive, _) = crate::word_updates::gpio::functions::listing_cuts(&a.dis)?;
-        Ok(cuts.sample_mask() | drive)
+        let (cuts, drive, fixed) = crate::word_updates::gpio::functions::listing_cuts(&a.dis)?;
+        Ok((cuts.sample_mask(), drive, fixed))
     })?;
     Ok(Some(ReportProject::Contract(Box::new(project), raw)))
 }

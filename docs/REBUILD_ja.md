@@ -70,12 +70,7 @@ WSLのBashで `(cd build && explorer.exe .)` を実行し、カウンタなら `
 
 どちらのコマンドも、外部から入力の読み取り時刻を指定する回路（`sample-equivalent`）を生成します。リセット解除後、`sample_enable` がHighのとき、`clk` の立ち上がりで同期済みの `sampled_gpio` を読み込み、前回の処理結果を `pad_data`（出力値）と `pad_oe`（出力許可）に反映します。読み取り間隔は固定されていません。
 
-### ULX3Sに組み込むコアの違い
-
-- **カウンタ**　上のアセンブリ版の `counter.dis` から生成する `build/counter/deploy/core.sv` は[同梱のコア](../examples/counter_capture_8bit/fpga/core.sv)と一致します。READMEのC版とは [top.sv](../examples/counter_capture_8bit/fpga/top.sv) と [pins.lpf](../examples/counter_capture_8bit/fpga/pins.lpf) を共用します。入力を読み取る周期は50 µsで、出力先はJ1-11～18の外付けLEDです。
-- **PDM**　[top.sv](../examples/serial_pdm_8bit/fpga/top.sv) は同期と分周を内蔵したコアを使います。[同梱のコア](../examples/serial_pdm_8bit/fpga/core.sv)か、[再現手順2で時間条件を検証したコア](#timed)を指定します。上の汎用RTLをそのまま接続することはできません。
-
-`deploy` の出力を[合成・配置配線](#bitstream)して、ULX3Sに書き込む `top.bit` を作ります。
+両デモの `project.toml` を指定すると、同期2段と500分周を含むFPGA回路を生成します。[FPGAの合成手順](#bitstream) · [BIO → FPGA → 専用ICの配線表](practical/replacement-demo.md)
 
 <a id="project-settings"></a>
 
@@ -89,7 +84,7 @@ WSLのBashで `(cd build && explorer.exe .)` を実行し、カウンタなら `
 - **時間条件を指定する**　基準クロックと分周数はホスト側で決まります。`check` で設定を確認し、`build` でTR-1umに変換します。時間等価性を検証する `deploy` には、設定に加えて [`--timing-evidence` で渡す検証データ](#timed)が必要です。
 - **外部信号をクロックに使う、特殊な入出力セルを選ぶ**　[詳細形式のTOML](TOML.md)で実際の接続と動作条件を指定します。
 
-[カウンタの設定ファイル](../examples/counter_capture_8bit/project.toml)には、次の3項目だけを指定しています。
+[カウンタの設定ファイル](../examples/counter_capture_8bit/timing.toml)には、次の3項目だけを指定しています。
 
 ```toml
 mode = "timing-equivalent"
@@ -97,9 +92,9 @@ clock_hz = 25000000
 divider = 1250
 ```
 
-`timing-equivalent` を選ぶと、入力を読み取る時刻と出力を更新する時刻まで検証します。基準クロック `clock_hz` を `divider` で割ると、入力を読み取る周波数になります。カウンタは25 MHz ÷ 1,250で20 kHz（50 µsごと）、[直列PDM](../examples/serial_pdm_8bit/project.toml) は25 MHz ÷ 512で約48.83 kHz（20.48 µsごと）です。
+`timing-equivalent` を選ぶと、入力を読み取る時刻と出力を更新する時刻まで検証します。基準クロック `clock_hz` を `divider` で割ると、入力を読み取る周波数になります。カウンタは25 MHz ÷ 1,250で20 kHz（50 µsごと）、[直列PDM](../examples/serial_pdm_8bit/timing.toml) は25 MHz ÷ 512で約48.83 kHz（20.48 µsごと）です。
 
-`project.toml` を使うときは `-c project.toml` を付けます。省略すると、最初に `.dis` を置いたディレクトリ、次にコマンドを実行したディレクトリで `bio2rtl.toml` を探します。デモに同梱した `project.toml` は自動適用されません。
+時間証明では `-c timing.toml`、今回のFPGA・ASIC実演では `-c project.toml` を付けます。省略すると、最初に `.dis` を置いたディレクトリ、次にコマンドを実行したディレクトリで `bio2rtl.toml` を探します。デモに同梱した `project.toml` は自動適用されません。
 
 <a id="rebuild"></a>
 
@@ -154,7 +149,7 @@ mkdir -p build
 OUT="$(mktemp -d "$PWD/build/$NAME.XXXXXX")"
 echo "$OUT"
 INPUT="$D"
-"$BIO2RTL" check "$INPUT/$LISTING" -c "$D/project.toml"
+"$BIO2RTL" check "$INPUT/$LISTING" -c "$D/timing.toml"
 python3 examples/simulate_demo.py "$INPUT/program.bin" "$D/$VECTORS" \
   "$BIO_SIM/build/bio_sim" "$OUT/apb" --divider 500 --quantum-hz 50000
 ```
@@ -165,15 +160,15 @@ python3 examples/simulate_demo.py "$INPUT/program.bin" "$D/$VECTORS" \
 
 ```bash
 INPUT="$OUT/assembly"
-LISTING=program.dis
 python3 examples/assemble_bio.py "$D/program.S" "$BIO_SIM" "$INPUT"
+cp "$INPUT/program.dis" "$INPUT/$LISTING"
 cmp "$D/program.bin" "$INPUT/program.bin"
 ```
 
 未変更のデモなら `linked_errors` は空で、`cmp` は何も表示せずに終了します。続いて次のコマンドを実行すると、新しい `program.dis` と `program.bin` を検査できます。手順2以降も新しいファイルを使います。プログラムを変更した場合は、期待値と端子割り当ても再確認します。
 
 ```bash
-"$BIO2RTL" check "$INPUT/$LISTING" -c "$D/project.toml"
+"$BIO2RTL" check "$INPUT/$LISTING" -c "$D/timing.toml"
 python3 examples/simulate_demo.py "$INPUT/program.bin" "$D/$VECTORS" \
   "$BIO_SIM/build/bio_sim" "$OUT/apb-reassembled" --divider 500 --quantum-hz 50000
 ```
@@ -197,11 +192,11 @@ python3 examples/performance/wiring.py "$OUT/spec/report.json" "$D/wiring.md" --
 cargo build --locked --release --bin bio2rtl --example prove-counter-projection \
   --example check-retirement-control --example check-gpio-composition
 export BIO2RTL_PROOF_YOSYS="$(realpath "$(command -v yosys)")"
-"$BIO2RTL" build "$INPUT/$LISTING" -c "$D/project.toml" --build-dir "$OUT/mapped"
+"$BIO2RTL" build "$INPUT/$LISTING" -c "$D/timing.toml" --build-dir "$OUT/mapped"
 "$(dirname "$BIO2RTL")/examples/prove-counter-projection" "$BIO_SIM" "$OUT/projection" --yosys "$BIO2RTL_PROOF_YOSYS"
 bash tests/timing/prepare_snapped.sh "$INPUT/$LISTING" "$OUT/mapped" "$Q" \
   "$BIO_SIM" "$OUT/projection" "$BIO2RTL" "$OUT/evidence"
-"$BIO2RTL" deploy "$INPUT/$LISTING" -c "$D/project.toml" \
+"$BIO2RTL" deploy "$INPUT/$LISTING" -c "$D/timing.toml" \
   --timing-evidence "$OUT/evidence" --formal-yosys "$BIO2RTL_PROOF_YOSYS" -o "$OUT/timed"
 ```
 
@@ -211,29 +206,17 @@ bash tests/timing/prepare_snapped.sh "$INPUT/$LISTING" "$OUT/mapped" "$Q" \
 
 ### 3．WSLでULX3S用のビットストリームを作る
 
-**手順2と同じWSLのBash**　手順2に加え、[nextpnr-ecp5とProject Trellisのecppack](SETUP.md#tools)を使います。カウンタのボード用回路は入力の同期と分周を担当します。**カウンタの場合だけ**次の2行を実行し、この回路に接続するコアを作ります。
+手順1の変数を使います。C版とアセンブリ版を同じ手順で合成できます。
 
 ```bash
-"$BIO2RTL" deploy "$INPUT/$LISTING" -o "$OUT/sample"
-CORE="$OUT/sample/core.sv"
-```
-
-**PDMの場合**は手順2で同期と分周を含むコアを生成済みです。
-
-```bash
-CORE="$OUT/timed/core.sv"
-```
-
-以下のコマンドは両デモで共通です。`$D/fpga/top.sv` がコアと基板の信号を接続し、`$D/fpga/pins.lpf` が各信号の物理端子を指定します。直列PDMの出力先は基板上のLED0（B2）です。
-
-```bash
-mkdir -p "$OUT/fpga"
-cp "$CORE" "$D/fpga/top.sv" "$D/fpga/pins.lpf" "$OUT/fpga/"
-(cd "$OUT/fpga" && yosys -p 'read_verilog -sv core.sv top.sv; synth_ecp5 -top top -json synth.json' > synthesis.log)
+"$BIO2RTL" deploy "$INPUT/$LISTING" -c "$D/project.toml" -o "$OUT/fpga"
+TOP="${LISTING%.dis}"
+(cd "$OUT/fpga" && yosys -p "read_verilog -sv core.sv; synth_ecp5 -top $TOP -json synth.json")
+cp "$D/fpga/pins.lpf" "$OUT/fpga/"
 (cd "$OUT/fpga" && nextpnr-ecp5 --85k --package CABGA381 --speed 6 --seed 1 --json synth.json \
-  --lpf pins.lpf --freq 25 --textcfg top.config --report route.json --write routed.json > route.log 2>&1)
+  --lpf pins.lpf --freq 25 --textcfg top.config --report route.json --write routed.json)
 (cd "$OUT/fpga" && ecppack --compress top.config top.bit)
-sha256sum "$OUT/fpga/top.bit" "$D/fpga/top.bit"
+sha256sum "$OUT/fpga/top.bit"
 ```
 
 使用資源と配置配線後の推定最高周波数は `route.json` に、実際の配置配線は `routed.json` に記録されます。カウンタでは後者を[12端子の照合](../examples/counter_capture_8bit/README.md#check-pins)に使います。使用したツールの版とハッシュを記録してください。
@@ -249,6 +232,8 @@ C:\Tools\oss-cad-suite\start.bat
 ```bat
 openFPGALoader -b ulx3s -m C:\bio-demo\demo-top.bit
 ```
+
+BIOでの動作確認後、PDMはまずLEVELを0にして1 TICK以上待ちます。両デモとも `test close` の `Released`、次に `bio clear` の `CLEAR` を確認します。電源を切ってBIO入力へのジャンパを外し、同じ外付けLEDと各2.2 kΩ抵抗をFPGA、次に専用ICへ移します。共通GNDを接続し、正電源は個別に給電します。試験信号は両基板への給電後にメインCPUから試験対象へ直接つなぎます。BIOは停止したまま、同じUF2で操作します。[信号別の配線表と操作順](practical/replacement-demo.md)
 
 <a id="schematic"></a>
 
@@ -266,4 +251,4 @@ python3 tests/practical/xschem.py "$OUT/mapped/spice/$CORE_NAME.spice" "$OUT/map
 (cd "$OUT/mapped/xschem" && xschem --rcfile xschemrc.bio2rtl "$CORE_NAME.sch")
 ```
 
-`status` が `PASS` で、`checked_terminals` はカウンタが1,901、PDMが1,961です。これはセルの端子と配線の照合結果です。
+`status` が `PASS` になることを確認します。保存済みの時間証明用回路では `checked_terminals` はカウンタ1,901、PDM 1,961です。端子数はマッピングされたセルと合成ツールの版で変わります。

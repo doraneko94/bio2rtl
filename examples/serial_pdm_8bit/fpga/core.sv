@@ -1,198 +1,231 @@
-module sampled_loop(input reset,time_ref,input [31:0] gpio_sample,output [31:0] data,oe);
-reg [8:0] phase; wire wrap=(phase==9'd511);
-reg [31:0] sync1,sync2,published;
-reg elapsed; always @(posedge time_ref or posedge reset) begin if(reset) elapsed<=0; else if(wrap) elapsed<=1; end
-wire tick=elapsed && phase==2;
-reg [31:0] stored_x6; wire [31:0] x6=stored_x6;
-reg [31:0] stored_x8; wire [31:0] x8=((stored_x8 & 32'h000000ff) | 32'h00000000);
-reg [31:0] stored_x9; wire [31:0] x9=((stored_x9 & 32'h000000ff) | 32'h00000000);
-reg [31:0] stored_x10; wire [31:0] x10=((stored_x10 & 32'h000000ff) | 32'h00000000);
-reg [31:0] stored_x11; wire [31:0] x11=((stored_x11 & 32'h00ffffff) | 32'h00000000);
-reg [31:0] stored_pad_data; wire [31:0] pad_data=((stored_pad_data & 32'h00010000) | 32'h00000000);
-reg [31:0] stored_pad_oe; wire [31:0] pad_oe=((stored_pad_oe & 32'h00010000) | 32'h00010000);
-reg [31:0] stored_gpio_mask; wire [31:0] gpio_mask=((stored_gpio_mask & 32'h00010000) | 32'h00010000);
-wire [31:0] sampled_next_x1;
-wire [31:0] sampled_next_x2;
-wire [31:0] sampled_next_x3;
-wire [31:0] sampled_next_x4;
-wire [31:0] sampled_next_x5;
-wire [31:0] sampled_next_x6;
-wire [31:0] sampled_next_x7;
-wire [31:0] sampled_next_x8;
-wire [31:0] sampled_next_x9;
-wire [31:0] sampled_next_x10;
-wire [31:0] sampled_next_x11;
-wire [31:0] sampled_next_x12;
-wire [31:0] sampled_next_x13;
-wire [31:0] sampled_next_x14;
-wire [31:0] sampled_next_x15;
-wire [31:0] sampled_next_pad_data;
-wire [31:0] sampled_next_pad_oe;
-wire [31:0] sampled_next_gpio_mask;
-wire [31:0] sampled_next_pc;
-wire [31:0] sampled_changes;
-wire [31:0] sampled_covered;
-sample_38 sampled(.x1(32'b0),.x2(32'b0),.x3(32'b0),.x4(32'b0),.x5(32'b0),.x6(x6),.x7(32'b0),.x8(x8),.x9(x9),.x10(x10),.x11(x11),.x12(32'b0),.x13(32'b0),.x14(32'b0),.x15(32'b0),.pad_data(pad_data),.pad_oe(pad_oe),.gpio_mask(gpio_mask),.gpio_sample(sync2),.next_x1(sampled_next_x1),.next_x2(sampled_next_x2),.next_x3(sampled_next_x3),.next_x4(sampled_next_x4),.next_x5(sampled_next_x5),.next_x6(sampled_next_x6),.next_x7(sampled_next_x7),.next_x8(sampled_next_x8),.next_x9(sampled_next_x9),.next_x10(sampled_next_x10),.next_x11(sampled_next_x11),.next_x12(sampled_next_x12),.next_x13(sampled_next_x13),.next_x14(sampled_next_x14),.next_x15(sampled_next_x15),.next_pad_data(sampled_next_pad_data),.next_pad_oe(sampled_next_pad_oe),.next_gpio_mask(sampled_next_gpio_mask),.next_pc(sampled_next_pc),.changes(sampled_changes),.covered(sampled_covered));
-reg [31:0] published_oe; always @(posedge time_ref or posedge reset) begin if(reset) published_oe<=32'h00000000; else if(tick) published_oe<=pad_oe; end
-assign data=published & 32'h00010000; assign oe=reset ? 32'b0 : published_oe;
-always @(posedge time_ref or posedge reset) begin if(reset) begin phase<=0; sync1<=0; sync2<=0; published<=32'h00000000;
-stored_x6<=32'h00000000;
-stored_x8<=32'h00000000;
-stored_x9<=32'h00000000;
-stored_x10<=32'h00000000;
-stored_x11<=32'h00000000;
-stored_pad_data<=32'h00000000;
-stored_pad_oe<=32'h00010000;
-stored_gpio_mask<=32'h00010000;
-end else begin phase<=wrap ? 0 : phase+1'b1; sync1<=gpio_sample; sync2<=sync1; if(tick) begin published<=pad_data & 32'h00010000;
-stored_x6<=sampled_next_x6;
-stored_x8<=sampled_next_x8;
-stored_x9<=sampled_next_x9;
-stored_x10<=sampled_next_x10;
-stored_x11<=sampled_next_x11;
-stored_pad_data<=sampled_next_pad_data;
-stored_pad_oe<=sampled_next_pad_oe;
-stored_gpio_mask<=sampled_next_gpio_mask;
-end end end
-endmodule
-module sample_38(input [31:0] x1,
-input [31:0] x2,
-input [31:0] x3,
-input [31:0] x4,
-input [31:0] x5,
-input [31:0] x6,
-input [31:0] x7,
-input [31:0] x8,
-input [31:0] x9,
-input [31:0] x10,
-input [31:0] x11,
-input [31:0] x12,
-input [31:0] x13,
-input [31:0] x14,
-input [31:0] x15,
-input [31:0] pad_data,
-input [31:0] pad_oe,
-input [31:0] gpio_mask,
-input [31:0] gpio_sample,
-output [31:0] next_x1,
-output [31:0] next_x2,
-output [31:0] next_x3,
-output [31:0] next_x4,
-output [31:0] next_x5,
-output [31:0] next_x6,
-output [31:0] next_x7,
-output [31:0] next_x8,
-output [31:0] next_x9,
-output [31:0] next_x10,
-output [31:0] next_x11,
-output [31:0] next_x12,
-output [31:0] next_x13,
-output [31:0] next_x14,
-output [31:0] next_x15,
-output [31:0] next_pad_data,
-output [31:0] next_pad_oe,
-output [31:0] next_gpio_mask,
-output [31:0] next_pc, changes, covered);
+module bio_cut_step(input [639:0] old_and_input, output [607:0] next_state);
 wire [31:0] n0 = 32'h00000000;
 wire [31:0] n1 = 32'h00000001;
-wire [31:0] n2 = gpio_sample;
-wire [31:0] n3 = x1;
-wire [31:0] n4 = x2;
-wire [31:0] n5 = x3;
-wire [31:0] n6 = x4;
-wire [31:0] n7 = x5;
-wire [31:0] n8 = x6;
-wire [31:0] n9 = x7;
-wire [31:0] n10 = x8;
-wire [31:0] n11 = x9;
-wire [31:0] n12 = x10;
-wire [31:0] n13 = x11;
-wire [31:0] n14 = x12;
-wire [31:0] n15 = x13;
-wire [31:0] n16 = x14;
-wire [31:0] n17 = x15;
-wire [31:0] n18 = pad_data;
-wire [31:0] n19 = pad_oe;
-wire [31:0] n20 = gpio_mask;
-wire [31:0] n21 = 32'hffffffff;
-wire [31:0] n22 = n8 ^ n21;
-wire [31:0] n23 = n22 & n2;
-wire [31:0] n24 = 32'h0000000b;
-wire [31:0] n25 = n2 >> n24[4:0];
+wire [31:0] n2 = old_and_input[608 +: 32];
+wire [31:0] n3 = 32'h0000180e;
+wire [31:0] n4 = n2 & n3;
+wire [31:0] n5 = old_and_input[192 +: 32];
+wire [31:0] n6 = 32'h0000100c;
+wire [31:0] n7 = n5 & n6;
+wire [31:0] n8 = old_and_input[256 +: 32];
+wire [31:0] n9 = 32'h000000ff;
+wire [31:0] n10 = n8 & n9;
+wire [31:0] n11 = old_and_input[288 +: 32];
+wire [31:0] n12 = n11 & n9;
+wire [31:0] n13 = old_and_input[320 +: 32];
+wire [31:0] n14 = n13 & n9;
+wire [31:0] n15 = old_and_input[352 +: 32];
+wire [31:0] n16 = n15 & n1;
+wire [31:0] n17 = 32'h00010000;
+wire [31:0] n18 = n7 ^ n6;
+wire [31:0] n19 = n18 & n6;
+wire [31:0] n20 = n19 & n4;
+wire [31:0] n21 = n20 & n6;
+wire [31:0] n22 = 32'h0000000b;
+wire [31:0] n23 = n4 >> n22[4:0];
+wire [31:0] n24 = n23 & n1;
+wire [31:0] n25 = n24 & n1;
 wire [31:0] n26 = n25 & n1;
 wire [31:0] n27 = n26 == n0;
-wire [31:0] n28 = n27 == n0;
-wire [31:0] n29 = 32'h0000000c;
-wire [31:0] n30 = n23 >> n29[4:0];
-wire [31:0] n31 = n30 & n1;
-wire [31:0] n32 = n31 == n0;
-wire [31:0] n33 = n28 && n32;
-wire [31:0] n34 = n33 ? n12 : n0;
-wire [31:0] n35 = n33 ? n13 : n0;
-wire [31:0] n36 = n33 ? n31 : n26;
-wire [31:0] n37 = n27 || n33;
-wire [31:0] n38 = n32 == n0;
-wire [31:0] n39 = n28 && n38;
-wire [31:0] n40 = n12 + n11;
-wire [31:0] n41 = 32'h000000ff;
-wire [31:0] n42 = n40 & n41;
-wire [31:0] n43 = 32'h00000008;
-wire [31:0] n44 = n40 >> n43[4:0];
-wire [31:0] n45 = n39 ? n42 : n34;
-wire [31:0] n46 = n39 ? n44 : n35;
-wire [31:0] n47 = n39 ? n40 : n36;
-wire [31:0] n48 = n37 || n39;
-wire [31:0] n49 = n23 & n43;
-wire [31:0] n50 = n49 == n0;
-wire [31:0] n51 = n48 && n50;
-wire [31:0] n52 = n50 == n0;
-wire [31:0] n53 = n48 && n52;
-wire [31:0] n54 = n53 ? n10 : n11;
-wire [31:0] n55 = n51 || n53;
-wire [31:0] n56 = 32'h00000004;
-wire [31:0] n57 = n23 & n56;
-wire [31:0] n58 = n57 == n0;
-wire [31:0] n59 = n55 && n58;
-wire [31:0] n60 = n58 == n0;
-wire [31:0] n61 = n55 && n60;
-wire [31:0] n62 = n10 << n1[4:0];
-wire [31:0] n63 = n2 >> n1[4:0];
-wire [31:0] n64 = n63 & n1;
-wire [31:0] n65 = n62 | n64;
-wire [31:0] n66 = n65 & n41;
-wire [31:0] n67 = n61 ? n66 : n10;
-wire [31:0] n68 = n61 ? n64 : n57;
-wire [31:0] n69 = n59 || n61;
-wire [31:0] n70 = 32'h00000010;
-wire [31:0] n71 = n46 << n70[4:0];
-wire [31:0] n72 = n71 & n20;
-wire [31:0] n73 = n20 ^ n21;
-wire [31:0] n74 = n18 & n73;
-wire [31:0] n75 = n74 | n72;
-wire [31:0] n76 = n18 ^ n75;
-wire [31:0] n77 = n76 & n19;
-wire [31:0] n78 = n19 ^ n19;
-wire [31:0] n79 = n78 || n77;
-wire [31:0] n80 = 32'h00000038;
-assign next_x1=n3;
-assign next_x2=n4;
-assign next_x3=n5;
-assign next_x4=n6;
-assign next_x5=n2;
-assign next_x6=n2;
-assign next_x7=n23;
-assign next_x8=n67;
-assign next_x9=n54;
-assign next_x10=n45;
-assign next_x11=n46;
-assign next_x12=n71;
-assign next_x13=n15;
-assign next_x14=n16;
-assign next_x15=n17;
-assign next_pad_data=n75;
-assign next_pad_oe=n19;
-assign next_gpio_mask=n20;
-assign next_pc=n80;
-assign changes=n79;
-assign covered=n69;
+wire [31:0] n28 = n27 & n1;
+wire [31:0] n29 = n28 == n0;
+wire [31:0] n30 = n29 & n1;
+wire [31:0] n31 = 32'h0000000c;
+wire [31:0] n32 = n21 >> n31[4:0];
+wire [31:0] n33 = n32 & n1;
+wire [31:0] n34 = n33 & n1;
+wire [31:0] n35 = n34 & n1;
+wire [31:0] n36 = n35 == n0;
+wire [31:0] n37 = n36 & n1;
+wire [31:0] n38 = n30 && n37;
+wire [31:0] n39 = n38 & n1;
+wire [31:0] n40 = n39 ? n14 : n0;
+wire [31:0] n41 = n40 & n9;
+wire [31:0] n42 = n39 ? n16 : n0;
+wire [31:0] n43 = n42 & n1;
+wire [31:0] n44 = n28 || n39;
+wire [31:0] n45 = n44 & n1;
+wire [31:0] n46 = n37 == n0;
+wire [31:0] n47 = n46 & n1;
+wire [31:0] n48 = n30 && n47;
+wire [31:0] n49 = n48 & n1;
+wire [31:0] n50 = n14 + n12;
+wire [31:0] n51 = 32'h000001ff;
+wire [31:0] n52 = n50 & n51;
+wire [31:0] n53 = n52 & n9;
+wire [31:0] n54 = n53 & n9;
+wire [31:0] n55 = 32'h00000008;
+wire [31:0] n56 = n52 >> n55[4:0];
+wire [31:0] n57 = n56 & n1;
+wire [31:0] n58 = n49 ? n54 : n41;
+wire [31:0] n59 = n58 & n9;
+wire [31:0] n60 = n49 ? n57 : n43;
+wire [31:0] n61 = n60 & n1;
+wire [31:0] n62 = n45 || n49;
+wire [31:0] n63 = n62 & n1;
+wire [31:0] n64 = n21 & n55;
+wire [31:0] n65 = n64 & n55;
+wire [31:0] n66 = n65 == n0;
+wire [31:0] n67 = n66 & n1;
+wire [31:0] n68 = n63 && n67;
+wire [31:0] n69 = n68 & n1;
+wire [31:0] n70 = n67 == n0;
+wire [31:0] n71 = n70 & n1;
+wire [31:0] n72 = n63 && n71;
+wire [31:0] n73 = n72 & n1;
+wire [31:0] n74 = n73 ? n10 : n12;
+wire [31:0] n75 = n74 & n9;
+wire [31:0] n76 = n69 || n73;
+wire [31:0] n77 = n76 & n1;
+wire [31:0] n78 = 32'h00000004;
+wire [31:0] n79 = n21 & n78;
+wire [31:0] n80 = n79 & n78;
+wire [31:0] n81 = n80 == n0;
+wire [31:0] n82 = n81 & n1;
+wire [31:0] n83 = n82 == n0;
+wire [31:0] n84 = n83 & n1;
+wire [31:0] n85 = n77 && n84;
+wire [31:0] n86 = n85 & n1;
+wire [31:0] n87 = n10 << n1[4:0];
+wire [31:0] n88 = 32'h000000fe;
+wire [31:0] n89 = n87 & n88;
+wire [31:0] n90 = n4 >> n1[4:0];
+wire [31:0] n91 = n90 & n1;
+wire [31:0] n92 = n91 & n1;
+wire [31:0] n93 = n92 & n1;
+wire [31:0] n94 = n89 | n93;
+wire [31:0] n95 = n94 & n9;
+wire [31:0] n96 = n95 & n9;
+wire [31:0] n97 = n96 & n9;
+wire [31:0] n98 = n86 ? n97 : n10;
+wire [31:0] n99 = n98 & n9;
+wire [31:0] n100 = 32'h00000010;
+wire [31:0] n101 = n61 << n100[4:0];
+wire [31:0] n102 = n101 & n17;
+wire [31:0] n103 = n102 & n17;
+wire [31:0] n104 = n103 & n17;
+wire [31:0] n105 = n104 & n17;
+wire [31:0] n106 = n86 ? n97 : n8;
+wire [31:0] n107 = n73 ? n10 : n11;
+wire [31:0] n108 = old_and_input[512 +: 32];
+wire [31:0] n109 = old_and_input[544 +: 32];
+// word-cut 0 n0
+// word-cut 1 n1
+// word-cut 2 n4
+// word-cut 8 n7
+// word-cut 10 n10
+// word-cut 11 n12
+// word-cut 12 n14
+// word-cut 13 n16
+// word-cut 19 n17
+// word-cut 20 n17
+// word-cut 21 n6
+// word-cut 22 n19
+// word-cut 23 n21
+// word-cut 24 n22
+// word-cut 25 n24
+// word-cut 26 n26
+// word-cut 27 n28
+// word-cut 28 n30
+// word-cut 29 n31
+// word-cut 30 n33
+// word-cut 31 n35
+// word-cut 32 n37
+// word-cut 33 n39
+// word-cut 34 n41
+// word-cut 35 n43
+// word-cut 37 n45
+// word-cut 38 n47
+// word-cut 39 n49
+// word-cut 40 n52
+// word-cut 41 n9
+// word-cut 42 n54
+// word-cut 43 n55
+// word-cut 44 n57
+// word-cut 45 n59
+// word-cut 46 n61
+// word-cut 48 n63
+// word-cut 49 n65
+// word-cut 50 n67
+// word-cut 51 n69
+// word-cut 52 n71
+// word-cut 53 n73
+// word-cut 54 n75
+// word-cut 55 n77
+// word-cut 56 n78
+// word-cut 57 n80
+// word-cut 58 n82
+// word-cut 60 n84
+// word-cut 61 n86
+// word-cut 62 n89
+// word-cut 63 n91
+// word-cut 64 n93
+// word-cut 65 n95
+// word-cut 66 n97
+// word-cut 67 n99
+// word-cut 70 n100
+// word-cut 71 n102
+// word-cut 72 n104
+// word-cut 74 n0
+// word-cut 75 n105
+assign next_state[0 +: 32] = 32'b0;
+assign next_state[32 +: 32] = 32'b0;
+assign next_state[64 +: 32] = 32'b0;
+assign next_state[96 +: 32] = 32'b0;
+assign next_state[128 +: 32] = 32'b0;
+assign next_state[160 +: 32] = 32'b0;
+assign next_state[192 +: 32] = n4;
+assign next_state[224 +: 32] = 32'b0;
+assign next_state[256 +: 32] = n106;
+assign next_state[288 +: 32] = n107;
+assign next_state[320 +: 32] = n59;
+assign next_state[352 +: 32] = n61;
+assign next_state[384 +: 32] = 32'b0;
+assign next_state[416 +: 32] = 32'b0;
+assign next_state[448 +: 32] = 32'b0;
+assign next_state[480 +: 32] = 32'b0;
+assign next_state[512 +: 32] = n105;
+assign next_state[544 +: 32] = n17;
+assign next_state[576 +: 32] = 32'b0;
+endmodule
+module bio_sampled(input clk, restart, sample_enable, input [31:0] sampled_gpio, output reg [31:0] pad_data, pad_oe);
+reg [607:0] state; wire [607:0] next_state;
+bio_cut_step evaluate({sampled_gpio,state},next_state);
+always @(posedge clk) begin
+  if (restart) begin
+    state[192 +: 32] <= 32'h00000000;
+    state[256 +: 32] <= 32'h00000000;
+    state[288 +: 32] <= 32'h00000000;
+    state[320 +: 32] <= 32'h00000000;
+    state[352 +: 32] <= 32'h00000000;
+    state[512 +: 32] <= 32'h00000000;
+    state[544 +: 32] <= 32'h00010000;
+    pad_data <= 32'h00000000;
+    pad_oe <= 32'h00010000;
+  end else if (sample_enable) begin
+    pad_data <= state[512 +: 32];
+    pad_oe <= state[544 +: 32];
+    state <= next_state;
+  end
+end
+endmodule
+module serial_pdm(
+    input wire clk,
+    input wire DATA,
+    input wire LATCH,
+    input wire RESET_n,
+    input wire SHIFT_CLK,
+    input wire TICK,
+    output wire led
+);
+wire [31:0] bio$raw = {1'b0, 1'b0, 1'b0, 1'b0, 1'b0, 1'b0, 1'b0, 1'b0, 1'b0, 1'b0, 1'b0, 1'b0, 1'b0, 1'b0, 1'b0, 1'b0, 1'b0, 1'b0, 1'b0, TICK, RESET_n, 1'b0, 1'b0, 1'b0, 1'b0, 1'b0, 1'b0, 1'b0, LATCH, SHIFT_CLK, DATA, 1'b0};
+reg bio$start = 1'b1;
+always @(posedge clk) bio$start <= 1'b0;
+(* ASYNC_REG="TRUE" *) reg [31:0] bio$meta, bio$samples;
+always @(posedge clk) begin bio$meta <= bio$raw; bio$samples <= bio$meta; end
+reg [8:0] bio$phase; wire bio$tick = bio$phase == 9'd499;
+always @(posedge clk) if (bio$start || bio$tick) bio$phase <= 0; else bio$phase <= bio$phase + 1'b1;
+wire [31:0] bio$data, bio$oe;
+bio_sampled bio$core(.clk(clk), .restart(bio$start), .sample_enable(bio$tick), .sampled_gpio(bio$samples), .pad_data(bio$data), .pad_oe(bio$oe));
+assign led = !bio$start & bio$data[16] & bio$oe[16];
 endmodule

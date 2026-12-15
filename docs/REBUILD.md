@@ -70,12 +70,7 @@ Preview the [PDM functions and pins](report-design/corrections/after/pdm-1366-fu
 
 Both commands generate a `sample-equivalent` core with an external sample enable. After reset, on each rising edge of `clk` with `sample_enable` high, the core reads the synchronized `sampled_gpio` inputs and publishes the previous result on `pad_data` (output levels) and `pad_oe` (output enables). The surrounding circuit sets the sample interval.
 
-### Which core fits each ULX3S design
-
-- **Counter.** The assembly listing above produces `build/counter/deploy/core.sv` matching the [included core](../examples/counter_capture_8bit/fpga/core.sv). The C and assembly builds share [top.sv](../examples/counter_capture_8bit/fpga/top.sv) and [pins.lpf](../examples/counter_capture_8bit/fpga/pins.lpf). Both sample every 50 µs and drive external LEDs on J1 pads 11 through 18.
-- **PDM.** [top.sv](../examples/serial_pdm_8bit/fpga/top.sv) expects a core with internal synchronization and clock division. Use the [included core](../examples/serial_pdm_8bit/fpga/core.sv) or the [timing-checked core from stage 2](#timed). The portable RTL above does not match this interface.
-
-After `deploy`, [synthesize, place and route](#bitstream) the design to produce `top.bit` for the ULX3S.
+Select the demo’s `project.toml` to emit a complete FPGA circuit with two input synchronizer stages and divide-by-500 sampling. [FPGA](#bitstream) · [BIO → FPGA → IC](practical/replacement-demo.md)
 
 <a id="project-settings"></a>
 
@@ -89,7 +84,7 @@ After `deploy`, [synthesize, place and route](#bitstream) the design to produce 
 - **Specify timing.** The host sets the reference clock and divider. Use `check` to validate the configuration and `build` to map the circuit to TR-1um. A timing-equivalent `deploy` also requires [independent evidence supplied with `--timing-evidence`](#timed).
 - **Use an external signal as a clock or select special I/O cells.** Describe the wiring and operating conditions in the [detailed TOML format](TOML.md).
 
-The [counter’s project.toml](../examples/counter_capture_8bit/project.toml) has three settings.
+The [counter’s timing.toml](../examples/counter_capture_8bit/timing.toml) has three settings.
 
 ```toml
 mode = "timing-equivalent"
@@ -97,9 +92,9 @@ clock_hz = 25000000
 divider = 1250
 ```
 
-This `mode` requests verification of input and output timing. Divide the reference frequency (`clock_hz`) by `divider` to get the sampling rate. The counter uses 25 MHz ÷ 1,250 for 20 kHz (every 50 µs). [Serial PDM](../examples/serial_pdm_8bit/project.toml) uses 25 MHz ÷ 512 for about 48.83 kHz (every 20.48 µs).
+This `mode` requests verification of input and output timing. Divide the reference frequency (`clock_hz`) by `divider` to get the sampling rate. The counter uses 25 MHz ÷ 1,250 for 20 kHz (every 50 µs). [Serial PDM](../examples/serial_pdm_8bit/timing.toml) uses 25 MHz ÷ 512 for about 48.83 kHz (every 20.48 µs).
 
-Select `project.toml` with `-c project.toml`. Without `-c`, the CLI looks for `bio2rtl.toml` beside the listing and then in the working directory. The bundled `project.toml` files apply only when selected explicitly.
+For the timing proof, select `-c timing.toml`. For the clocked FPGA or ASIC demo, select `-c project.toml`. Without `-c`, the CLI looks for `bio2rtl.toml` beside the listing and then in the working directory. The bundled `project.toml` files apply only when selected explicitly.
 
 <a id="rebuild"></a>
 
@@ -154,7 +149,7 @@ mkdir -p build
 OUT="$(mktemp -d "$PWD/build/$NAME.XXXXXX")"
 echo "$OUT"
 INPUT="$D"
-"$BIO2RTL" check "$INPUT/$LISTING" -c "$D/project.toml"
+"$BIO2RTL" check "$INPUT/$LISTING" -c "$D/timing.toml"
 python3 examples/simulate_demo.py "$INPUT/program.bin" "$D/$VECTORS" \
   "$BIO_SIM/build/bio_sim" "$OUT/apb" --divider 500 --quantum-hz 50000
 ```
@@ -165,15 +160,15 @@ Look for `CONFIG PASS` followed by `574 settled DATA/OE observations matched` fo
 
 ```bash
 INPUT="$OUT/assembly"
-LISTING=program.dis
 python3 examples/assemble_bio.py "$D/program.S" "$BIO_SIM" "$INPUT"
+cp "$INPUT/program.dis" "$INPUT/$LISTING"
 cmp "$D/program.bin" "$INPUT/program.bin"
 ```
 
 For an unchanged program, `linked_errors` should be empty and `cmp` should exit silently. Run the following checks on the new `program.dis` and `program.bin`. Subsequent stages will use the new files as well. If you change the program, review the expected outputs and pin assignments.
 
 ```bash
-"$BIO2RTL" check "$INPUT/$LISTING" -c "$D/project.toml"
+"$BIO2RTL" check "$INPUT/$LISTING" -c "$D/timing.toml"
 python3 examples/simulate_demo.py "$INPUT/program.bin" "$D/$VECTORS" \
   "$BIO_SIM/build/bio_sim" "$OUT/apb-reassembled" --divider 500 --quantum-hz 50000
 ```
@@ -197,11 +192,11 @@ Install [Yosys with SAT and ABC, Verilator, Make and a C++ compiler](SETUP_en.md
 cargo build --locked --release --bin bio2rtl --example prove-counter-projection \
   --example check-retirement-control --example check-gpio-composition
 export BIO2RTL_PROOF_YOSYS="$(realpath "$(command -v yosys)")"
-"$BIO2RTL" build "$INPUT/$LISTING" -c "$D/project.toml" --build-dir "$OUT/mapped"
+"$BIO2RTL" build "$INPUT/$LISTING" -c "$D/timing.toml" --build-dir "$OUT/mapped"
 "$(dirname "$BIO2RTL")/examples/prove-counter-projection" "$BIO_SIM" "$OUT/projection" --yosys "$BIO2RTL_PROOF_YOSYS"
 bash tests/timing/prepare_snapped.sh "$INPUT/$LISTING" "$OUT/mapped" "$Q" \
   "$BIO_SIM" "$OUT/projection" "$BIO2RTL" "$OUT/evidence"
-"$BIO2RTL" deploy "$INPUT/$LISTING" -c "$D/project.toml" \
+"$BIO2RTL" deploy "$INPUT/$LISTING" -c "$D/timing.toml" \
   --timing-evidence "$OUT/evidence" --formal-yosys "$BIO2RTL_PROOF_YOSYS" -o "$OUT/timed"
 ```
 
@@ -209,31 +204,18 @@ Inspect `$OUT/timed/core.sv` and the `levels` field in `$OUT/timed/report.json`.
 
 <a id="bitstream"></a>
 
-### 3. Build a ULX3S bitstream on WSL
+### 3. Generate the ULX3S bitstream
 
-**WSL Bash (same session as stage 2).** Continue from stage 2 with [nextpnr-ecp5 and Project Trellis ecppack](SETUP_en.md#tools). The counter board wrapper handles input synchronization and clock division. **For the counter only**, generate the matching core.
-
+Use the same listing as the earlier steps, with the variables from stage 1. The C and assembly inputs use the same port map.
 ```bash
-"$BIO2RTL" deploy "$INPUT/$LISTING" -o "$OUT/sample"
-CORE="$OUT/sample/core.sv"
-```
-
-**For PDM**, the core from stage 2 already includes synchronization and clock division.
-
-```bash
-CORE="$OUT/timed/core.sv"
-```
-
-Run the following commands for either demo. `$D/fpga/top.sv` connects the core to the board signals and `$D/fpga/pins.lpf` assigns the physical FPGA pins. Serial PDM drives onboard LED0 (B2).
-
-```bash
-mkdir -p "$OUT/fpga"
-cp "$CORE" "$D/fpga/top.sv" "$D/fpga/pins.lpf" "$OUT/fpga/"
-(cd "$OUT/fpga" && yosys -p 'read_verilog -sv core.sv top.sv; synth_ecp5 -top top -json synth.json' > synthesis.log)
+"$BIO2RTL" deploy "$INPUT/$LISTING" -c "$D/project.toml" -o "$OUT/fpga"
+TOP="${LISTING%.dis}"
+(cd "$OUT/fpga" && yosys -p "read_verilog -sv core.sv; synth_ecp5 -top $TOP -json synth.json")
+cp "$D/fpga/pins.lpf" "$OUT/fpga/"
 (cd "$OUT/fpga" && nextpnr-ecp5 --85k --package CABGA381 --speed 6 --seed 1 --json synth.json \
-  --lpf pins.lpf --freq 25 --textcfg top.config --report route.json --write routed.json > route.log 2>&1)
+  --lpf pins.lpf --freq 25 --textcfg top.config --report route.json --write routed.json)
 (cd "$OUT/fpga" && ecppack --compress top.config top.bit)
-sha256sum "$OUT/fpga/top.bit" "$D/fpga/top.bit"
+sha256sum "$OUT/fpga/top.bit"
 ```
 
 Read resource use and the post-route clock estimate in `route.json`. The `routed.json` file contains the placed and routed design for the [counter’s 12-pin check](../examples/counter_capture_8bit/README.md#check-pins). Record the tool versions and hashes.
@@ -249,6 +231,8 @@ Program the board in the Command Prompt that opens.
 ```bat
 openFPGALoader -b ulx3s -m C:\bio-demo\demo-top.bit
 ```
+
+After the BIO demonstration, run `test close` and `bio clear` and confirm `Released` and `CLEAR`. For PDM, first send level 0 and wait at least one TICK. Disconnect the BIO jumpers with power off and move the same external LED(s) and 2.2 kΩ resistors from BIO to FPGA, then to the IC circuit. The CPU drives each target directly with the same firmware. [Wiring and console sequence](practical/replacement-demo.md)
 
 <a id="schematic"></a>
 
@@ -266,4 +250,4 @@ python3 tests/practical/xschem.py "$OUT/mapped/spice/$CORE_NAME.spice" "$OUT/map
 (cd "$OUT/mapped/xschem" && xschem --rcfile xschemrc.bio2rtl "$CORE_NAME.sch")
 ```
 
-Expect `status` to be `PASS` and `checked_terminals` to be 1,901 for the counter or 1,961 for PDM. This check covers cell pins and their connections.
+Expect `status` to be `PASS`. The archived timing builds had 1,901 checked terminals for the counter and 1,961 for PDM. The count depends on the mapped cells and tool version. This check covers cell pins and their connections.

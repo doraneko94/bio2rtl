@@ -8,6 +8,7 @@ mod proof;
 mod report;
 mod requirements;
 mod rtl;
+mod sample_clock;
 mod sampled;
 pub(crate) mod selection;
 mod timed;
@@ -106,7 +107,7 @@ fn deploy(a: Args) -> Result<String> {
     let (cfg, _) = crate::project::resolve(&dis, &raw, || {
         let facts = crate::word_updates::gpio::functions::listing_cuts(&dis)
             .map_err(|e| format!("UNSUPPORTED: cannot derive a sampled GPIO core: {e}. For a supported event circuit, declare the externally wired clock and pins with -c. Example for a clock on GPIO0 and an output on GPIO1 (replace with the actual connections):\nschema = \"bio2rtl-project-v1.1\"\nname = \"event_core\"\nio = [{{name=\"CK\",gpio=0}}, {{name=\"OUT\",gpio=1}}]\n[clock]\nmode = \"io_edges\"\nsource = \"CK\""))?;
-        let mask = facts.0.sample_mask() | facts.1;
+        let mask = (facts.0.sample_mask(), facts.1, facts.2);
         inferred = Some(facts);
         Ok(mask)
     })?;

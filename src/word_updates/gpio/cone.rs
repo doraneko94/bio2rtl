@@ -71,6 +71,9 @@ impl Cone {
                     let fixed_shift = shift == values[b].possible & 31;
                     let (x, y) = match op {
                         "and" | "or" | "xor" => (m, m),
+                        // A signed comparison against zero reads only the sign bit.
+                        // Compilers use this after a left shift to test a GPIO lane.
+                        "lts" if values[b].possible == 0 => (1 << 31, 0),
                         "add" | "sub" => {
                             let low = u32::MAX >> m.leading_zeros();
                             (low, low)

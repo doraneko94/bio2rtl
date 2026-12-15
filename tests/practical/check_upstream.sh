@@ -42,6 +42,7 @@ git -C "$work/xous" archive HEAD "$app/src/cmds/bio.rs" "$app/tests/bio-loader" 
 harness="$work/clear-boot/$app/tests/bio-loader"
 cat tests/practical/counter_clear.rs >> "$harness/console_upload.rs"
 COUNTER_BIN="${COUNTER_BIN:-$root/examples/counter_capture_8bit/program.bin}" \
+SERIAL_PDM_BIN="${SERIAL_PDM_BIN:-$root/examples/serial_pdm_8bit/program.bin}" \
     cargo test --locked --manifest-path "$harness/Cargo.toml"
 python3 -m unittest discover -s "$work/loader/tests" -v
 python3 tests/practical/upstream_matrix.py "$work/xous-base" "$work/xous" \

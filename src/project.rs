@@ -7,6 +7,7 @@ use std::path::{Path, PathBuf};
 use std::sync::LazyLock;
 use toml::{Table, Value};
 
+pub(crate) mod ports;
 mod sampled;
 pub(crate) use sampled::Labels;
 
@@ -26,6 +27,7 @@ pub struct Io {
 }
 
 pub struct Project {
+    pub(crate) ports: Option<ports::PortMap>,
     pub name: String,
     pub program: Option<String>,
     pub io: Vec<Io>,
@@ -204,6 +206,7 @@ impl Project {
             }
         }
         Ok(Self {
+            ports: None,
             name: name.into(),
             program: program.map(str::to_owned),
             io,
@@ -293,12 +296,16 @@ pub(crate) fn compact(raw: &Table) -> bool {
 pub(crate) fn resolve(
     dis: &Path,
     raw: &Table,
-    infer_mask: impl FnOnce() -> Result<u32, String>,
+    infer_gpio: impl FnOnce() -> Result<(u32, u32, u32), String>,
 ) -> Result<(Project, Option<Table>), String> {
-    let expanded = compact(raw)
-        .then(|| sampled::expand(raw, dis, infer_mask))
-        .transpose()?;
-    let cfg = Project::parse(expanded.as_ref().unwrap_or(raw))?;
+    let (expanded, ports) = if compact(raw) {
+        let (table, ports) = sampled::expand(raw, dis, infer_gpio)?;
+        (Some(table), ports)
+    } else {
+        (None, None)
+    };
+    let mut cfg = Project::parse(expanded.as_ref().unwrap_or(raw))?;
+    cfg.ports = ports;
     if let Some(program) = &cfg.program
         && Path::new(program).file_name() != dis.file_name()
     {
@@ -323,7 +330,7 @@ pub(crate) fn setting_sources(cfg: &Project, raw: &Table) -> serde_json::Value {
     let pins = cfg.io.iter().map(|p| {
         let key = format!("GPIO{}",p.gpio);
         json!({"gpio":p.gpio,"gpio_source":if short {"machine"} else {"user"},
-               "name":setting(json!(p.name),!short || raw.get("pins").is_some_and(|v| v.get(&key).is_some()))})
+               "name":setting(json!(p.name),!short || cfg.ports.is_some() || raw.get("pins").is_some_and(|v| v.get(&key).is_some()))})
     }).collect::<Vec<_>>();
     json!({
         "project_name":setting(json!(cfg.name),raw.contains_key("name")),
@@ -346,8 +353,8 @@ pub(crate) fn setting_sources(cfg: &Project, raw: &Table) -> serde_json::Value {
 pub(crate) fn resolve_file(dis: &Path, path: &Path) -> Result<(Project, Option<Table>), String> {
     let raw = read_table(path)?;
     resolve(dis, &raw, || {
-        let (cuts, drive, _) = crate::word_updates::gpio::functions::listing_cuts(dis)?;
-        Ok(cuts.sample_mask() | drive)
+        let (cuts, drive, fixed) = crate::word_updates::gpio::functions::listing_cuts(dis)?;
+        Ok((cuts.sample_mask(), drive, fixed))
     })
     .map_err(|e| format!("{}: {e}", path.display()))
 }

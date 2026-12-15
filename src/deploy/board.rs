@@ -156,17 +156,18 @@ pub(super) fn project(
         wires.join(", ")
     );
     if sampled {
-        top.push_str("(* ASYNC_REG=\"TRUE\" *) reg [31:0] meta, samples;\n(* ASYNC_REG=\"TRUE\" *) reg [1:0] reset_pipe;\nalways @(posedge clk or posedge reset) if(reset) reset_pipe <= 2'b11; else reset_pipe <= {reset_pipe[0],1'b0};\nalways @(posedge clk) begin meta <= raw; samples <= meta; end\n");
+        top.push_str(&super::sample_clock::synchronizers(
+            "raw", "meta", "samples",
+        ));
+        top.push_str("(* ASYNC_REG=\"TRUE\" *) reg [1:0] reset_pipe;\nalways @(posedge clk or posedge reset) if(reset) reset_pipe <= 2'b11; else reset_pipe <= {reset_pipe[0],1'b0};\n");
         if let Some(period) = sample_period {
-            let width = u32::BITS - (period - 1).leading_zeros();
-            writeln!(
-                top,
-                "reg [{}:0] phase; wire tick = phase == {}'d{};",
-                width - 1,
-                width,
-                period - 1
-            )?;
-            top.push_str("always @(posedge clk) if (reset_pipe[1] || tick) phase <= 0; else phase <= phase + 1'b1;\nbio_sampled core(clk,reset_pipe[1],tick,samples,d,oe);\n");
+            top.push_str(&super::sample_clock::divider(
+                period,
+                "reset_pipe[1]",
+                "phase",
+                "tick",
+            ));
+            top.push_str("bio_sampled core(clk,reset_pipe[1],tick,samples,d,oe);\n");
         } else {
             top.push_str("bio2rtl_generated core(.clk(clk),.reset(reset_pipe[1]),.gpio_in(samples),.gpio_out(d),.gpio_oe(oe));\n");
         }

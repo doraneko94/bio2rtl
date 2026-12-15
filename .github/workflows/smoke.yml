@@ -91,11 +91,22 @@ jobs:
         run: python tests/practical/project_cli.py "$RUNNER_TEMP/bio2rtl-install/bin/bio2rtl"
       - name: Check portable RTL, independent event contracts and rejected inputs
         run: |
-          sudo apt-get update && sudo apt-get install -y yosys
+          sudo apt-get update && sudo apt-get install -y yosys verilator
           python tests/timing/area/scopeinfo.py target/release/bio2rtl
           bash tests/deploy/regression.sh target/release/bio2rtl "$RUNNER_TEMP"
           bash tests/deploy/qualification.sh target/release/bio2rtl "$RUNNER_TEMP/deploy-qualification"
           python tests/deploy/hardware/check.py target/release/bio2rtl
+      - name: Simulate the complete FPGA ports before and after ECP5 synthesis
+        run: |
+          for pair in counter_capture_8bit/counter serial_pdm_8bit/serial_pdm; do
+            demo="examples/${pair%/*}"
+            top=${pair##*/}
+            dest="$RUNNER_TEMP/fpga-$top"
+            target/release/bio2rtl deploy "$demo/$top.dis" -c "$demo/project.toml" -o "$dest"
+            (cd "$dest" && yosys -Q -q -p "read_verilog -sv core.sv; synth_ecp5 -top $top; write_verilog -noattr gates.v")
+            python tests/practical/clocked_fpga.py "$dest" "$dest/rtl-sim"
+            python tests/practical/clocked_fpga.py "$dest" "$dest/gate-sim" --cells /usr/share/yosys/ecp5/cells_sim.v
+          done
       - name: Verify the installed Rust CLI on full-chip and core-only builds
         timeout-minutes: 15
         run: BIO2RTL_RUST_FRONTEND="$RUNNER_TEMP/bio2rtl-install/bin/bio2rtl" make release-regression

@@ -18,7 +18,7 @@ def read(path):
 
 def check_demo(cli, yosys, demo, listing, out):
     src = ROOT / "examples" / demo
-    subprocess.run([cli, "build", src / listing, "-c", src / "project.toml", "--build-dir", out],
+    subprocess.run([cli, "build", src / listing, "-c", src / "timing.toml", "--build-dir", out],
                    env={**os.environ, "BIO2RTL_PROOF_YOSYS": yosys}, check=True)
     mapping = out / "sampled_logic/map"
     cells = read(mapping / "technology.json")["modules"]["sampled_loop"]["cells"]

@@ -55,7 +55,7 @@ target/release/bio2rtl deploy "$BIO_SIM/sw/$NAME/$NAME.dis" -o "build/from-c/$NA
 
 For all six inputs the regression compares the complete selected IC configuration with the published assembly result, including numbered wiring, external components and operating conditions. It also reassembles the Rust macro, checks the listing against the binary, runs the official BIO simulator on both images and proves equal sampled DATA and OE after restart for arbitrary sequences of sampled inputs. The physical IC match depends on the initialization and signal spacing in each report. The instruction-cycle timing proofs cover the assembly builds.
 
-The [counter walkthrough](../README.md#demo-fpga) uses the C build. Its [bitstream](counter_capture_8bit/fpga/from-c/counter.bit) and [placement and routing report](counter_capture_8bit/fpga/from-c/route.json) are separate from the assembly build in `fpga/top.bit`. Both builds use the same [board connections](counter_capture_8bit/fpga/top.sv) and [pin assignments](counter_capture_8bit/fpga/pins.lpf) for the eight external LEDs. Hardware validation of the C builds is NOT_TESTED.
+The [counter walkthrough](../README.md#demo-fpga) uses the C build. Its [bitstream](counter_capture_8bit/fpga/from-c/counter.bit) and [placement and routing report](counter_capture_8bit/fpga/from-c/route.json) are separate from the assembly build in `fpga/top.bit`. Both builds use the same [board connections](counter_capture_8bit/project.toml) and [pin assignments](counter_capture_8bit/fpga/pins.lpf) for the eight external LEDs. Hardware validation of the C builds is NOT_TESTED.
 
 To repeat the comparison with `yosys` and `berkeley-abc` installed:
 

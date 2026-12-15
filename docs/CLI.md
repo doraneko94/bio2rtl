@@ -15,7 +15,7 @@ Run the CLI examples in **Bash in WSL** or on native Linux. [Install the CLI](SE
 
 ## Counter from C on the ULX3S
 
-Run `bio2rtl deploy counter.dis --firmware counter.bin` in `~/bio-sim/sw/counter` after building the C program. This checks the binary against the listing and generates `build/counter/deploy/core.sv` without a project file. The [FPGA build](../README.md#demo-fpga) combines that core with `top.sv` and `pins.lpf` from `examples/counter_capture_8bit/fpga/`. `top.sv` determines when to sample and which bits drive the LEDs. `nextpnr-ecp5 --lpf pins.lpf` assigns the physical pins.
+From the directory containing the bio-sim output, run `bio2rtl deploy counter.dis --firmware counter.bin` for an externally enabled sample core. Add `-c /path/to/examples/counter_capture_8bit/project.toml` to generate the complete FPGA circuit. Use the corresponding serial PDM project with `serial_pdm.dis`. Only `core.sv` goes to Yosys; the board LPF supplies the physical constraints to nextpnr. The same config can be passed to `bio2rtl build` for TR-1um. [Build commands](REBUILD.md#bitstream) · [Target wiring](practical/replacement-demo.md)
 
 ## Commands for the bundled assembly listings
 
@@ -24,11 +24,11 @@ Run these examples from the root of the bio2rtl checkout in WSL Bash. The listin
 | Goal | Command or procedure | What to inspect |
 |---|---|---|
 | Compare ICs and MCUs | `bio2rtl spec examples/counter_capture_8bit/counter.dis` | Open `build/counter/spec/report.html`. The same directory contains `architecture.svg` and `report.json`. |
-| Generate the counter core for ULX3S | `bio2rtl deploy examples/counter_capture_8bit/counter.dis` | `build/counter/deploy/core.sv` consumes input samples. The board wrapper synchronizes inputs and supplies the sample enable. |
+| Generate the complete counter for ULX3S | `bio2rtl deploy examples/counter_capture_8bit/counter.dis -c examples/counter_capture_8bit/project.toml` | `build/counter/deploy/core.sv` includes the input synchronizers, sample strobe and external ports. |
 | Generate a TR-1um design or prove timing | [Rebuild steps 1 and 2](REBUILD.md#rebuild) | `bio2rtl build` produces the mapped design. Snapped timing uses `--timing-evidence`. The [clocked GPIO profiles](#portable-fpga-cores-with-an-explicit-official-gpio-timing-contract) build their official reference during deployment. |
-| Build the ULX3S bitstream | [Rebuild step 3](REBUILD.md#bitstream) | Use the sample core for the counter and the timed core for serial PDM. |
+| Build the ULX3S bitstream | [Rebuild step 3](REBUILD.md#bitstream) | Both designs use the generated sample-equivalent top and their own LPF. |
 
-Choose a new or empty deployment directory. Both demos use a **timing-equivalent** `project.toml` at the top of the example directory. Pass `-c project.toml` to select that contract. Without an explicit project, both commands discover `bio2rtl.toml` beside the listing, then in the working directory. With neither file, supported Quantum transfers use an externally enabled sample core. Outputs default to `build/<listing-stem>/spec` and `build/<listing-stem>/deploy`. Use `-o NEW_DIRECTORY` to keep another run. For PDM, follow the timed procedure before synthesizing the board design.
+Choose a new or empty deployment directory. Both demos select 50 kHz sample-equivalent operation with `-c project.toml`. Select `-c timing.toml` and supply the independent proof evidence to reproduce the original timing contracts. Without an explicit project, both commands discover `bio2rtl.toml` beside the listing, then in the working directory. With neither file, supported Quantum transfers use an externally enabled sample core. Outputs default to `build/<listing-stem>/spec` and `build/<listing-stem>/deploy`. Use `-o NEW_DIRECTORY` to keep another run.
 
 ### Event-driven projects
 

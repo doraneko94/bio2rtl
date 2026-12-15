@@ -397,6 +397,24 @@ pub(crate) fn compile(root: &Path, cfg: &Project) -> Result<()> {
     let dis = crate::disassembly::parse(&fs::read_to_string(&path)?)?;
     // Sample equivalence admits the same bounded ALU loops as portable RTL.
     // Timing evidence is indexed by physical retirement PCs, not unrolled nodes.
+    let transfer = transfer_at_reads(&dis, true, cfg.mode == Mode::SampleEquivalent)?;
+    // A mapper may retain scratch registers containing irrelevant GPIO bits.
+    // Tie physically absent inputs low only after checking the transitive
+    // DATA/OE cone, including feedback across future enabled samples.
+    let sampled_input = if cfg.mode == Mode::SampleEquivalent {
+        let declared = cfg.io.iter().fold(0, |m, pin| m | (1u32 << pin.gpio));
+        let needed = super::cuts::Circuits::extract(&transfer).sample_mask();
+        if needed & !declared != 0 {
+            return Err(format!(
+                "missing sampled input GPIO mask {:#010x}",
+                needed & !declared
+            )
+            .into());
+        }
+        format!("gpio_sample & 32'h{declared:08x}")
+    } else {
+        "gpio_sample".to_owned()
+    };
     let SampledTransfer {
         boot_wait_sites,
         boot,
@@ -410,7 +428,7 @@ pub(crate) fn compile(root: &Path, cfg: &Project) -> Result<()> {
         epochs,
         waits,
         ..
-    } = transfer_at_reads(&dis, true, cfg.mode == Mode::SampleEquivalent)?;
+    } = transfer;
     if !boot_wait_sites.is_empty() {
         return Err("UNSUPPORTED: initial Quantum stalls require a startup timing proof".into());
     }
@@ -541,7 +559,7 @@ pub(crate) fn compile(root: &Path, cfg: &Project) -> Result<()> {
         }
         writeln!(
             v,
-            "end else begin phase<={wrap} ? 0 : phase+1'b1; sync1<=gpio_sample; sync2<=sync1; if(tick) begin published<=pad_data & 32'h{:08x};",
+            "end else begin phase<={wrap} ? 0 : phase+1'b1; sync1<={sampled_input}; sync2<=sync1; if(tick) begin published<=pad_data & 32'h{:08x};",
             output_mask
         )?;
         for &i in &live {

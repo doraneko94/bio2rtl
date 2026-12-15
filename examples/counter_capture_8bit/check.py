@@ -128,7 +128,7 @@ def circuit_test(out, rows, config, iverilog, vvp):
 module tb;
 reg clk=0,c=1,h=0,r=0; always #20 clk=!clk;
 wire [7:0] led,physical;
-top fpga(clk,c,h,r,led);
+counter fpga(.clk(clk),.COUNT(c),.CAPTURE(h),.RESET(r),.led(led));
 
 initial begin
     repeat(5000) @(negedge clk);
@@ -143,7 +143,7 @@ initial begin
     if os.environ.get('IVERILOG_BASE'):
         cmd+=['-B',os.environ['IVERILOG_BASE']]
     subprocess.run([*cmd,'-g2012','-s','tb','-o','test.vvp','tb.sv',HERE/'ic_models.sv',
-                    HERE/'fpga/top.sv',out/'core.sv'],cwd=out,check=True)
+                    out/'core.sv'],cwd=out,check=True)
     result=subprocess.check_output([vvp,'test.vvp'],cwd=out,text=True,timeout=90)
     assert 'PASS' in result
 

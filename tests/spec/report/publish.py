@@ -14,6 +14,13 @@ sys.path[:0]=[str(SPEC/'circuits'),str(SPEC/'selection'),str(SPEC/'production')]
 from publish_mapping import diagrams, package_drawings
 
 
+def demo_listing(directory):
+    assembly = directory / "program.dis"
+    matches = [p for p in sorted(directory.glob("*.dis"))
+               if p != assembly and p.read_bytes() == assembly.read_bytes()]
+    return matches[0] if len(matches) == 1 else assembly
+
+
 def render(cli, listing, out):
     subprocess.run([cli,'spec',listing,'-o',out],check=True,stdout=subprocess.DEVNULL)
 
@@ -68,7 +75,7 @@ def main():
         out=page.parent
         if out.parts[0]=='examples':
             with TemporaryDirectory() as tmp:
-                render(cli, out.parent/'program.dis', tmp)
+                render(cli, demo_listing(out.parent), tmp)
                 for f in ("architecture.svg", "report.html", "report.json"):
                     copyfile(Path(tmp)/f, out/f)
         else:
@@ -81,7 +88,7 @@ def main():
             inventory[str(page)] = {"local_links_checked": verify_publication(page)}
             if out.parts[0] == "examples":
                 with TemporaryDirectory() as tmp:
-                    render(cli, out.parent / "program.dis", tmp)
+                    render(cli, demo_listing(out.parent), tmp)
                     for f in ("report.html", "report.json", "architecture.svg"):
                         assert (Path(tmp) / f).read_bytes() == (out / f).read_bytes(), (out, f)
                 inventory[str(page)]["independent_cli_replay"] = "IDENTICAL"

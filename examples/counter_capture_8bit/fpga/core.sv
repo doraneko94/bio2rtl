@@ -192,3 +192,28 @@ always @(posedge clk) begin
   end
 end
 endmodule
+module counter(
+    input wire clk,
+    input wire CAPTURE,
+    input wire COUNT,
+    input wire RESET,
+    output wire [7:0] led
+);
+wire [31:0] bio$raw = {1'b0, 1'b0, 1'b0, 1'b0, 1'b0, 1'b0, 1'b0, 1'b0, 1'b0, 1'b0, 1'b0, 1'b0, 1'b0, 1'b0, 1'b0, 1'b0, 1'b0, 1'b0, 1'b0, 1'b0, 1'b0, 1'b0, 1'b0, 1'b0, 1'b0, 1'b0, 1'b0, 1'b0, RESET, CAPTURE, COUNT, 1'b0};
+reg bio$start = 1'b1;
+always @(posedge clk) bio$start <= 1'b0;
+(* ASYNC_REG="TRUE" *) reg [31:0] bio$meta, bio$samples;
+always @(posedge clk) begin bio$meta <= bio$raw; bio$samples <= bio$meta; end
+reg [8:0] bio$phase; wire bio$tick = bio$phase == 9'd499;
+always @(posedge clk) if (bio$start || bio$tick) bio$phase <= 0; else bio$phase <= bio$phase + 1'b1;
+wire [31:0] bio$data, bio$oe;
+bio_sampled bio$core(.clk(clk), .restart(bio$start), .sample_enable(bio$tick), .sampled_gpio(bio$samples), .pad_data(bio$data), .pad_oe(bio$oe));
+assign led[0] = !bio$start & bio$data[16] & bio$oe[16];
+assign led[1] = !bio$start & bio$data[17] & bio$oe[17];
+assign led[2] = !bio$start & bio$data[18] & bio$oe[18];
+assign led[3] = !bio$start & bio$data[19] & bio$oe[19];
+assign led[4] = !bio$start & bio$data[23] & bio$oe[23];
+assign led[5] = !bio$start & bio$data[24] & bio$oe[24];
+assign led[6] = !bio$start & bio$data[26] & bio$oe[26];
+assign led[7] = !bio$start & bio$data[27] & bio$oe[27];
+endmodule

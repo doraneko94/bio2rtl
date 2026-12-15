@@ -38,11 +38,11 @@ def main():
     cli = Path(os.environ["BIO2RTL"]).resolve()
     args.output.mkdir(parents=True, exist_ok=True)
     tmp_report = args.output / args.demo / "report"
-    subprocess.run([cli, "spec", demo / "program.dis", "-o", tmp_report], check=True)
+    subprocess.run([cli, "spec", demo / ("counter.dis" if args.demo == "counter_capture_8bit" else "serial_pdm.dis"), "-o", tmp_report], check=True)
     cmd = Commands()
     cmd.feed((tmp_report / "report.html").read_text())
     sample = args.demo == "counter_capture_8bit"
-    assert list(cmd.blocks) == ["setup", "sample", "mapped", "timed"]
+    assert list(cmd.blocks) == ["setup", "sample", "fpga", "mapped", "timed"]
     assert " -c " not in cmd.blocks["sample"]
     shell = "\n".join(cmd.blocks.values())
     shell += '\nprintf "%s\\n" "$OUT" > "$RUN_PATH"\n'
@@ -51,13 +51,13 @@ def main():
                    check=True, env={**os.environ, "RUN_PATH":str(run_path)})
     out = Path(run_path.read_text().strip())
     assert (out / "mapped/bio_program.bin").read_bytes() == (demo / "program.bin").read_bytes()
-    if sample:
-        assert (out / "sample/core.sv").read_bytes() == (demo / "fpga/core.sv").read_bytes()
+    generated = (out / "fpga/core.sv").read_bytes()
+    assert generated == (demo / "fpga/core.sv").read_bytes()
+    assert generated.startswith((out / "sample/core.sv").read_bytes())
     timed = json.loads((out / "timed/report.json").read_bytes())
     rtl = out / "timed/core.sv"
     assert rtl.is_file()
-    if not sample:
-        assert rtl.read_bytes() == (demo / "fpga/core.sv").read_bytes()
+    assert rtl.read_bytes() != generated
     recorded = json.loads((demo / "asic/time-proof.json").read_bytes())
     for key in ["levels", "cells", "area_um2", "program_sha256", "portable_rtl_sha256"]:
         assert timed[key] == recorded[key], key

@@ -19,9 +19,28 @@ divider = 1250
 | `name` | Optional project identifier for output paths and mapped modules. Machine instructions do not name the design. | Sanitized input filename stem, independent of its directory |
 | `[pins]` | Optional names for recovered GPIOs, for example `GPIO1 = "COUNT"`. These labels appear in reports and mapped interfaces. Instructions contain pin numbers. | Each used pin is named `GPIO<n>`. Other pins may keep their defaults. |
 
-**ULX3S pin assignments.** In the [counter walkthrough](../README.md#demo-fpga), `[pins]` names BIO signals only. The supplied [top.sv](../examples/counter_capture_8bit/fpga/top.sv) connects the core to board signals and sets the sample interval. [pins.lpf](../examples/counter_capture_8bit/fpga/pins.lpf) assigns the physical FPGA pins during placement and routing. This build uses the default sample core without a TOML file.
+### FPGA ports and clock
 
-The compact timed profile assumes core-zero input and output snap, divider restart aligned with reset, two input synchronizer stages (bypass mask zero), a common `time_ref` and zero allowed timing error. The host must establish those conditions. The deployed report records settings and their sources. Electrical conditions, power-on behavior and board pin connections require separate evidence. The [counter](../examples/counter_capture_8bit/project.toml) uses 1,250 edges at 25 MHz (50 µs), the [serial PDM](../examples/serial_pdm_8bit/project.toml) uses 512 (20.48 µs). Both require the [independent timing proof](REBUILD.md#timed). Their 50 kHz Dabao loader setting describes a separate trial.
+```toml
+mode = "sample-equivalent"
+clock_hz = 25000000
+divider = 500
+
+[inputs]
+COUNT = 1
+CAPTURE = 2
+RESET = 3
+[outputs]
+led = [16, 17, 18, 19, 23, 24, 26, 27]
+```
+
+Either port table requests a complete FPGA top named for the project. Describe every observed input and every driven output exactly once. An integer selects one BIO GPIO (0–31); arrays describe vector lanes in least-significant-bit-first order. Use distinct SystemVerilog identifiers. The compiler checks direction and rejects dynamic OE and readback on driven pads. Use the portable core to access those pads' separate DATA and OE. Optional `[pins]` aliases must agree with the named ports.
+
+Supply the actual oscillator frequency and integer divider. On FPGA the first rising edge initializes the functional core; a two-stage synchronizer feeds an integer sample strobe. Functional RESET inputs follow the same sampled path as other data. Pass just `core.sv` to synthesis and assign the top's ports in the LPF. Without these tables the externally enabled sample interface remains available. The built-in `--board` profile supplies its own pin assignment; use it separately.
+
+TR-1um accepts the same file and uses an explicit active-high chip reset. Inspect `core_interface_inferred.json`: buses are scalarized with a lane suffix and outputs export both `_O` and `_OE`. The reset is `RESET`, or `chip_reset` when a functional input is already named RESET. [Port assignments and switching between targets](practical/replacement-demo.md)
+
+The compact timed profile assumes core-zero input and output snap, divider restart aligned with reset, two input synchronizer stages (bypass mask zero), a common `time_ref` and zero allowed timing error. The host must establish those conditions. The deployed report records settings and their sources. Electrical conditions, power-on behavior and board pin connections require separate evidence. The [counter](../examples/counter_capture_8bit/timing.toml) uses 1,250 edges at 25 MHz (50 µs), the [serial PDM](../examples/serial_pdm_8bit/timing.toml) uses 512 (20.48 µs). Both require the [independent timing proof](REBUILD.md#timed). Their 50 kHz Dabao loader setting describes a separate trial.
 
 Use `-c FILE` to select a project. Otherwise, discovery checks for `bio2rtl.toml` beside the listing and then in the working directory. For `spec`, a discovered detailed project naming a different listing supplies no host clock. An explicit mismatched project produces an error. A file containing only names and pin aliases labels the analysis without specifying a clock contract. The demo's `project.toml` is opt-in. Both examples retain `program.dis` for earlier replay commands. Each quick-start listing is byte-identical to its own demo's `program.dis`.
 

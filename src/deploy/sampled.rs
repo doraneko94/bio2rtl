@@ -20,7 +20,11 @@ pub(super) fn deploy(
     if !cfg.timing.quantum_sampled {
         return Err("sample-equivalent projects require [timing].quantum_sampled = true".into());
     }
-    if !a.board.is_empty()
+    if cfg.ports.is_some() && !a.board.is_empty() {
+        return Err("named ports use your pin constraint file; omit --board or omit the external port map to use the board profile".into());
+    }
+    if cfg.ports.is_some()
+        || !a.board.is_empty()
         || cfg.timing.word_implementation == crate::timing::WordImplementation::Shared
     {
         sampled::profile(cfg)?;
@@ -62,13 +66,17 @@ pub(super) fn deploy(
         })
         .collect();
     let mut timer = crate::word_updates::gpio::profile::Profile::start();
-    let schedule = if cfg.timing.word_implementation == crate::timing::WordImplementation::Shared {
+    let (mut rtl, schedule) = if cfg.timing.word_implementation
+        == crate::timing::WordImplementation::Shared
+    {
         let (rtl, schedule) =
             cuts.scheduled_rtl(period.expect("validated shared clock"), false, false)?;
-        fs::write(out.join("core.sv"), rtl)?;
         write_json(&out.join("schedule.json"), &schedule)?;
-        Some(
-            json!({"path":"schedule.json","minimum_strobe_spacing":schedule["minimum_strobe_spacing"],"temporary_words":schedule["temporary_words"],"operators":schedule["operators"]}),
+        (
+            rtl,
+            Some(
+                json!({"path":"schedule.json","minimum_strobe_spacing":schedule["minimum_strobe_spacing"],"temporary_words":schedule["temporary_words"],"operators":schedule["operators"]}),
+            ),
         )
     } else {
         let rtl = if cfg.timing.word_implementation == crate::timing::WordImplementation::Simplified
@@ -77,9 +85,16 @@ pub(super) fn deploy(
         } else {
             cuts.rtl()
         };
-        fs::write(out.join("core.sv"), rtl)?;
-        None
+        (rtl, None)
     };
+    if let Some(ports) = &cfg.ports {
+        rtl.push_str(&super::sample_clock::named_top(
+            &cfg.name,
+            ports,
+            period.expect("validated named clock"),
+        ));
+    }
+    fs::write(out.join("core.sv"), rtl)?;
     timer.mark("emit_sampled_rtl", cuts.nets.len());
     fs::write(out.join("program.bin"), image)?;
     let mut boards = Vec::new();
@@ -106,8 +121,8 @@ pub(super) fn deploy(
     let report = json!({
         "schema":"bio2rtl-sample-deployment-v1","mode":cfg.mode.name(),"project":cfg.name,
         "firmware_sha256":crate::file_hash::sha256(&out.join("program.bin"))?,
-        "portable_rtl":{"path":"core.sv","module":"bio_sampled","sha256":crate::file_hash::sha256(&out.join("core.sv"))?},
-        "sample_clock":"clk; sampled_gpio is provided by the caller and consumed on sample_enable. Host snap and synchronization settings describe the source contract.",
+        "portable_rtl":{"path":"core.sv","module":if cfg.ports.is_some(){&cfg.name}else{"bio_sampled"},"sha256":crate::file_hash::sha256(&out.join("core.sv"))?},
+        "external_ports":cfg.ports,"sample_clock":if cfg.ports.is_some(){"Named FPGA ports; two input synchronizer stages, integer clock divider, first rising edge initializes the sampled core. Functional reset inputs pass through the synchronizers."}else{"clk; sampled_gpio is provided by the caller and consumed on sample_enable. Host snap and synchronization settings describe the source contract."},
         "word_implementation":cfg.timing.word_implementation, "word_schedule":schedule,
         "contract":if schedule.is_some() {"Restart cancels pending work and restores the initialized boundary. A strobe samples the input and publishes the preceding pad state. The next transfer commits before the next strobe. Strobes must respect minimum_strobe_spacing; pad values hold between strobes."}else{"At restart the core restores the initialized boundary. Each enabled rising clock samples one GPIO word, advances all live state and publishes the preceding pad data and direction. Disabled edges hold all three."},
         "settings": provenance, "machine_analysis":{"read_mask":reads,"possible_oe_mask":may_drive,"constant_driven_mask":always_drive,"bidirectional_mask":may_drive & (reads | !always_drive),"registered_transfer":cuts,"sample_sequence": "Decoded transfer between parked Quantum waits"}, "input_mask":reads,"may_drive_mask":may_drive,"io":io,"boards":boards,

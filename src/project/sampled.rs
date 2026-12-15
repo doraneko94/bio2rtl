@@ -7,6 +7,8 @@ use std::collections::BTreeMap;
 #[derive(Deserialize)]
 #[serde(deny_unknown_fields)]
 struct Settings {
+    inputs: Option<ports::Ports>,
+    outputs: Option<ports::Ports>,
     name: Option<String>,
     mode: Option<String>,
     clock_hz: Option<std::num::NonZeroU64>,
@@ -61,8 +63,8 @@ impl Labels {
 pub(super) fn expand(
     raw: &Table,
     listing: &Path,
-    mask: impl FnOnce() -> Result<u32, String>,
-) -> Result<Table, String> {
+    infer_gpio: impl FnOnce() -> Result<(u32, u32, u32), String>,
+) -> Result<(Table, Option<ports::PortMap>), String> {
     let settings: Settings = Value::Table(raw.clone())
         .try_into()
         .map_err(|e| format!("sampled project: {e}"))?;
@@ -82,13 +84,37 @@ pub(super) fn expand(
     if timed && (settings.clock_hz.is_none() || settings.divider.is_none()) {
         return Err("timing-equivalent needs the host reference frequency and integer Quantum period; for example:\nmode = \"timing-equivalent\"\nclock_hz = 25000000\ndivider = 1250".into());
     }
-    let labels = Labels {
+    let mut labels = Labels {
         name: settings.name,
         pins: settings.pins,
     };
     let name = labels.project_name(listing)?;
+    let (reads, drives, fixed) = infer_gpio()?;
+    let mut ports = None;
+    if settings.inputs.is_some() || settings.outputs.is_some() {
+        if timed || settings.clock_hz.is_none() || settings.divider.is_none() {
+            return Err(
+                "named FPGA ports require sample-equivalent mode, clock_hz and divider".into(),
+            );
+        }
+        let map = ports::PortMap {
+            inputs: settings.inputs.unwrap_or_default(),
+            outputs: settings.outputs.unwrap_or_default(),
+        };
+        let names = map.validate(&name, reads, drives, fixed)?;
+        for (gpio, alias) in names {
+            if labels
+                .pins
+                .insert(gpio.clone(), alias.clone())
+                .is_some_and(|old| old != alias)
+            {
+                return Err(format!("[pins] contradicts external port name for {gpio}"));
+            }
+        }
+        ports = Some(map);
+    }
     let io = labels
-        .io(mask()?)?
+        .io(reads | drives)?
         .into_iter()
         .map(|(bit, alias)| {
             Value::Table(Table::from_iter([
@@ -124,6 +150,9 @@ pub(super) fn expand(
         [clock]
         source = "time_ref"
     };
+    if ports.is_some() {
+        table["clock"]["source"] = Value::String("clk".into());
+    }
     table["clock"]
         .as_table_mut()
         .unwrap()
@@ -141,5 +170,5 @@ pub(super) fn expand(
     table.insert("name".into(), Value::String(name));
     table.insert("timing".into(), Value::Table(timing));
     table.insert("io".into(), Value::Array(io));
-    Ok(table)
+    Ok((table, ports))
 }

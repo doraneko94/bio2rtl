@@ -252,7 +252,15 @@ pub(super) fn publish(
         });
         Ok(())
     };
-    pin("RESET".into(), "input", &ports["reset"]["bits"][0])?;
+    let mut reset = "RESET".to_owned();
+    while cfg.io.iter().any(|p| p.name == reset) || reset == cfg.clock_source {
+        reset = if reset == "RESET" {
+            "chip_reset".into()
+        } else {
+            format!("{reset}_")
+        };
+    }
+    pin(reset, "input", &ports["reset"]["bits"][0])?;
     if let Some(reference) = ports.get("time_ref") {
         pin(cfg.clock_source.clone(), "input", &reference["bits"][0])?;
     }

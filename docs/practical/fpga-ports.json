@@ -1,0 +1,202 @@
+{
+  "scope": "Digital host mocks, stock APB simulation, numbered IC models, RTL/gate simulation, routed ECP5 and mapped TR-1um logic. Hardware NOT_TESTED.",
+  "bio_sim": "7e9c9615e1c900c7ddae1c4645a87078b217abc3",
+  "zig": "0.16.0",
+  "implementation": {
+    "contract": "sample-equivalent",
+    "clock_hz": 25000000,
+    "divider": 500,
+    "input_synchronizer_stages": 2,
+    "source_timing_equivalence": "NOT_PROVED",
+    "FPGA": "ULX3S LFE5U-85F CABGA381 -6",
+    "Yosys": "0.71+245 db1aa28dd",
+    "nextpnr": "0.11.1-174-gf686b455",
+    "seed": 1
+  },
+  "board_revisions": {
+    "v3.0.8": "9908a1f80f4e0daf7cadac7b73228ce745a13d85",
+    "v3.1.8": "5cfa41fa7fa51ea2de396dafb3b81ff3fe69b0d5"
+  },
+  "demos": {
+    "counter_capture_8bit": {
+      "asm": {
+        "BIO_bytes": 160,
+        "BIO_sha256": "5b3f1ea8e5a3a16dde24c469ff836a9ff39e68930cbd452670e7ad3cc6d66e4b",
+        "core_sv_sha256": "3b7eb2e61fc2e3b06788414720154c37b193d40a4fb280a29fdbd1efd864e74f",
+        "bitstream_sha256": "cbeb40eae15a502e58b9ee5720a605d8a71c628aef59f640ea65913627f0af47",
+        "bitstream_bytes": 281658,
+        "postroute_MHz": {
+          "achieved": 211.77467346191406,
+          "constraint": 25
+        },
+        "resources": {
+          "TRELLIS_COMB": 65,
+          "TRELLIS_FF": 42,
+          "DP16KD": 0,
+          "MULT18X18D": 0,
+          "TRELLIS_IO": 12
+        },
+        "independent_build_identical": true
+      },
+      "c": {
+        "BIO_bytes": 98,
+        "BIO_sha256": "13f4d27beacea99ecf90fb3638a865b6cb077c03bc5d409fb49fedbdb8225a7e",
+        "core_sv_sha256": "40aaae436a43588a7e9e70ce1bf2451d0b28119642a312b3c0bf0b763e892c76",
+        "bitstream_sha256": "d4b0b6d366cccf6b61ef9beb918858684ca1932fc698e341f620c8adcb730503",
+        "bitstream_bytes": 281406,
+        "postroute_MHz": {
+          "achieved": 217.5804901123047,
+          "constraint": 25
+        },
+        "resources": {
+          "TRELLIS_COMB": 57,
+          "TRELLIS_FF": 42,
+          "DP16KD": 0,
+          "MULT18X18D": 0,
+          "TRELLIS_IO": 12
+        },
+        "independent_build_identical": true
+      },
+      "C_TR1um": {
+        "status": "PASS",
+        "total_cells": 165,
+        "by_type": {
+          "AND2_X1": 25,
+          "DFFR": 41,
+          "INV_X1": 15,
+          "MUX2": 59,
+          "OR2": 9,
+          "XOR2": 16
+        },
+        "area_um2": 634200.6,
+        "reset_interface": "Active-high external reset. On release divider phase, input synchronizers, pending output and live register values start at the specified initialized boundary.",
+        "mapped_induction": "two-edge SAT",
+        "firmware_sha256": "13f4d27beacea99ecf90fb3638a865b6cb077c03bc5d409fb49fedbdb8225a7e",
+        "physical_verilog_sha256": "076747400eacb4ad772300b77c299294affdcc1c36d0bcfd10ace44288d882c9",
+        "yosys033": {
+          "total_cells": 165,
+          "area_um2": 634200.6,
+          "mapped_induction": "two-edge SAT"
+        }
+      },
+      "low_speed_digital_comparison": {
+        "official_APB_Q500_25MHz_DATA_OE": 574,
+        "FPGA_RTL_and_gate_test_rows_per_image": 574,
+        "physical_pads_checked_per_image": 12,
+        "numbered_IC_packages": 3,
+        "Dabao_ULX3S_and_breadboard": "NOT_TESTED"
+      },
+      "timing_regression_assembly": {
+        "divider": 1250,
+        "levels": {
+          "L1": "PASS",
+          "L2": "PASS",
+          "L3": "PASS",
+          "L4": "UNKNOWN"
+        },
+        "unchanged_timed_RTL_sha256": "b29f755500e5ec0da1609040643d480732474d96943bcb3fe4a959c259f3e6cd"
+      }
+    },
+    "serial_pdm_8bit": {
+      "asm": {
+        "BIO_bytes": 172,
+        "BIO_sha256": "56527c0f02a3db7d88603be4516fe7af176fa8c98a7f16ccc51a07e567ea6010",
+        "core_sv_sha256": "db9ccf1be4e050197298d620e4328be9442efeb24aef8de015dc7da65c9cd24a",
+        "bitstream_sha256": "ca0ff3d910b05f41aead5d391d6c63c14b5ca1d330d9a825feab9582297cf578",
+        "bitstream_bytes": 281154,
+        "postroute_MHz": {
+          "achieved": 234.35667419433594,
+          "constraint": 25
+        },
+        "resources": {
+          "TRELLIS_COMB": 46,
+          "TRELLIS_FF": 49,
+          "DP16KD": 0,
+          "MULT18X18D": 0,
+          "TRELLIS_IO": 7
+        },
+        "independent_build_identical": true
+      },
+      "c": {
+        "BIO_bytes": 116,
+        "BIO_sha256": "082063c19e66e2a3136109f90bfc37d8fc44224fd1050600f5b1961a40a24d58",
+        "core_sv_sha256": "bcaa1f2132778f1deddf6e1cd00f7cfd4e5ba34248f788ad8229aa05ee1c3af9",
+        "bitstream_sha256": "e5e6b198b87219f1d02741998f1da270dd8b24bbb7690a51e5cbc4949ef14e3d",
+        "bitstream_bytes": 281196,
+        "postroute_MHz": {
+          "achieved": 217.5804901123047,
+          "constraint": 25
+        },
+        "resources": {
+          "TRELLIS_COMB": 46,
+          "TRELLIS_FF": 49,
+          "DP16KD": 0,
+          "MULT18X18D": 0,
+          "TRELLIS_IO": 7
+        },
+        "independent_build_identical": true
+      },
+      "C_TR1um": {
+        "status": "PASS",
+        "total_cells": 202,
+        "by_type": {
+          "AND2_X1": 46,
+          "DFFR": 48,
+          "INV_X1": 15,
+          "MUX2": 47,
+          "OR2": 23,
+          "XOR2": 23
+        },
+        "area_um2": 727424.52,
+        "reset_interface": "Active-high external reset. On release divider phase, input synchronizers, pending output and live register values start at the specified initialized boundary.",
+        "mapped_induction": "two-edge SAT",
+        "firmware_sha256": "082063c19e66e2a3136109f90bfc37d8fc44224fd1050600f5b1961a40a24d58",
+        "physical_verilog_sha256": "738316f5b12a6af73d3ff63ca51b8225335f30b15e06dbf5dc3853016ed39b4d",
+        "yosys033": {
+          "total_cells": 233,
+          "area_um2": 805242.58,
+          "mapped_induction": "two-edge SAT"
+        }
+      },
+      "low_speed_digital_comparison": {
+        "official_APB_Q500_25MHz_DATA_OE": 286,
+        "FPGA_RTL_and_gate_test_rows_per_image": 138270,
+        "physical_pads_checked_per_image": 7,
+        "numbered_IC_packages": 5,
+        "Dabao_ULX3S_and_breadboard": "NOT_TESTED"
+      },
+      "timing_regression_assembly": {
+        "divider": 512,
+        "levels": {
+          "L1": "PASS",
+          "L2": "PASS",
+          "L3": "PASS",
+          "L4": "UNKNOWN"
+        },
+        "unchanged_timed_RTL_sha256": "a25d5c6622af791a62f204ece05ce5b20669aa5e1aa85991731d505aa00baec8"
+      }
+    }
+  },
+  "regressions": {
+    "rust_tests": 191,
+    "rustfmt": "PASS",
+    "clippy_warnings_denied": "PASS",
+    "fixed_reports_JSON_SVG_IC_and_MCU_unchanged": 44,
+    "fixed_units": 29,
+    "initialized_proofs": {
+      "monolithic_pass": 37,
+      "partitioned_filter_pass": 1,
+      "no_sampled_miter": 6
+    },
+    "compiled_ic_listings": 54,
+    "legacy_TR1um_area": {
+      "circuits": 5,
+      "comparisons": 10,
+      "cell_delta": 0,
+      "area_delta_um2": 0
+    },
+    "host_console_tests": 4,
+    "pinned_Xous_tests_including_clear_reboot_both_images": 20,
+    "generic_bus_test": "Alternate six-bit reload timer, reversed output lanes and divider 37; 64 count/reload transactions."
+  }
+}
