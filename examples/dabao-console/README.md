@@ -18,9 +18,13 @@ Use `test close` when finished or before switching demos. It finishes the curren
 
 ## Transfer and recovery
 
-**Counter on the ULX3S.** At the end of the BIO test, run `test close` and wait for `Released`. Then run `bio clear` and wait for `CLEAR` before disconnecting power. This prevents automatic startup of the saved BIO program. With the LEDs moved to the FPGA, start with `test counter reset` and leave the BIO stopped. Upload `counter.bin` again only after disconnecting the FPGA for the IC comparison.
+**Switching from the BIO to the FPGA and then to the ICs.** Finish PDM at level 0 and wait at least one full TICK. For either demo, run `test close` and wait for `Released`, then run `bio clear` and wait for `CLEAR`. This stops the BIO and disables automatic startup.
 
-1. Use bio-loader in PowerShell for uploads and Tera Term for interactive commands. Disconnect Tera Term before uploading. To compare the BIO output, upload the program with the documented pads and 50 kHz Quantum. Wait for **Reload complete** and let bio-loader exit. After reconnecting power, select Dabao's serial port in Tera Term. With the test pins released, enter `bio reload` and wait for `BIO load successful`. Both `test counter reset` and `test serialpdm level 128` work with an empty BIO store.
+Power down, remove the CPU-to-BIO jumpers and move the same LEDs and resistors to the FPGA. Use the [wiring table](../../docs/practical/replacement-demo.md) for both stages. Connect the CPU signal leads after both boards have power. Start with `test counter reset` or `test serialpdm level 0`. Close the test and remove the signal leads before powering down. Move the LEDs to the ICs and repeat the test. Keep the BIO stopped throughout. The same firmware drives all three stages.
+
+### Uploading or recovering a BIO program
+
+1. Use bio-loader in PowerShell for uploads and Tera Term for interactive commands. Disconnect Tera Term before uploading. For the initial BIO test, upload the program with the documented pads and 50 kHz Quantum. Wait for **Reload complete** and let bio-loader exit. After reconnecting power, select Dabao's serial port in Tera Term. With the test pins released, enter `bio reload` and wait for `BIO load successful`.
 2. A saved image can differ from the running core after a failed reload. The standard BIO command operates independently of the test commands. Close the active demo before changing the image, pins or clock, reloading the core, or clearing its settings. Closing the PC terminal alone leaves the console process running. If disconnected, reconnect to the same console and close the active demo.
 3. If host pad release fails, the console keeps its grant. Retry `test close` and wait for the release acknowledgement before rewiring or switching. With power off, remove the old jumpers and LEDs before loading the other program.
 4. If transfer completion is uncertain or a storage write failed, send the whole image again. For a BIO routing error, resolve the conflict and retry `bio reload` with the test pins released. [Protocol and recovery tests](../../docs/practical/upstream-tools.md)

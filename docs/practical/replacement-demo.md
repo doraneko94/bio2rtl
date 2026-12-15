@@ -25,7 +25,7 @@ Use the three columns in order. Each stage uses the same Dabao console firmware,
 | TICK | PC11 | PB12 | 9 (B10) | HC273 11 and HC175 9 |
 | PDM_OUT | | PC0 | 11 (C10) | HC175 2 |
 
-1. Load the appropriate BIO with the existing 50 kHz bio-loader procedure and wire the stage 1 column. Run the signal sequence below.
+1. Upload the selected program at 50 kHz. After `Reload complete`, disconnect power and wire the stage 1 column. Reconnect power, open Tera Term, run `bio reload` and wait for `BIO load successful`. Run the signal sequence below, entering one command at a time.
 2. For PDM finish at level 0 and allow at least one full TICK before closing. Run `test close`, wait for `Released`, then `bio clear` and wait for `CLEAR`. This stops the BIO and invalidates its saved program.
 3. Power down and remove all CPU-to-BIO jumpers. Move the existing LED connections to the stage 2 column. Keep the separate boards' positive supplies isolated and establish a common ground. Program the ULX3S with the appropriate bitstream. After both boards are powered, connect the CPU signal outputs directly to the FPGA inputs. Run the same commands using the main CPU alone.
 4. Close the test, disconnect signal leads before removing power and disconnect the FPGA. Build the numbered IC circuit and move the LEDs to stage 3. Power both systems before reconnecting the signal leads. Run the same commands. The BIO stays cleared throughout stages 2 and 3. Both stages use the firmware already on Dabao. Connect just one driver to each LED. [Counter DIP connections](../../examples/counter_capture_8bit/wiring.md) · [PDM DIP connections](../../examples/serial_pdm_8bit/wiring.md)
@@ -42,7 +42,7 @@ test counter reset
 test close
 ```
 
-**Serial PDM** · With the level held, 0, 64, 128, 192 and 255 give that many high intervals per 256 ticks. The CPU sends the setting MSB first, latches it and runs TICK independently. Allow one or more ticks at zero before closing.
+**Serial PDM** · With the level held, 0, 64, 128, 192 and 255 give that many high intervals per 256 ticks. The CPU sends the setting MSB first, latches it and runs TICK independently. Pause for a few seconds at each level to see how the LED changes.
 
 ```text
 test serialpdm level 0
@@ -51,6 +51,11 @@ test serialpdm level 128
 test serialpdm level 192
 test serialpdm level 255
 test serialpdm level 0
+```
+
+After the last `level 0`, wait at least one full TICK for the LED to turn off. Then release the pins.
+
+```text
 test close
 ```
 

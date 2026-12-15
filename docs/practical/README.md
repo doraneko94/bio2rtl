@@ -4,7 +4,9 @@
 
 [Xousのビルドと初回書き込み](../../README_ja.md#xous-build)では、同じビルドの `loader.uf2`、`xous.uf2`、`apps.uf2` を使います。[共通コンソールと容量確認](../../examples/dabao-console/README.md) · [3点のSHA-256](../../examples/dabao-console/SHA256SUMS.demo) · [統合前のハッシュ](preflight.md)。通常起動後に[修正版bio-loader](../../README_ja.md#bio-loader)でBIOを転送します。
 
-現行の汎用ツールは、[両PRの固定SHA・疑似端末での4通りの転送試験](upstream-tools.md)を参照してください。以下は開発時の試験記録です。[当時の版とハッシュ](verification.json)には、コンソール修正前のUF2と旧版のbio-loaderが含まれます。
+現行デモは、[配線と実行順](replacement-demo.md)と[検証結果](fpga-ports.json)を参照してください。どちらもCから生成した機械語を使い、FPGAは25 MHzを500分周します。汎用ツールの版は[両PRの固定SHA・疑似端末での転送試験](upstream-tools.md)に記録しています。
+
+以下の表は開発時の試験記録です。[当時の版とハッシュ](verification.json)には、コンソール修正前のUF2と旧版のbio-loaderが含まれます。
 
 ## 修正と反例
 
@@ -19,7 +21,7 @@
 
 最初の選定結果と2つの機械語は選定器の改修前に固定しました。正規化した旧状態を入力とするシフト・確定・算術を合成入力から抽出します。有限試験の刺激列と独立参照は検証にだけ使用します。[基準時の出力](../../examples/serial_pdm_8bit/before.json) · [値域解析](../../src/word_updates/interval.rs) · [機能照合](../../src/spec/connected.rs) · [端子配置](../../src/spec/connected_ports.rs)
 
-## 照合した範囲
+## 旧構成で照合した範囲
 
 | 対象 | カウンタ＋保持 | 直列入力PDM |
 |---|---|---|
@@ -92,7 +94,7 @@ python3 tests/practical/serial_apb.py examples/serial_pdm_8bit/program.bin "$BIO
 
 ## 実機で記録する項目
 
-使用したBIO機械語、UF2、ビットストリームのハッシュと各操作後の表示を記録します。
+使用したBIO機械語、UF2、ビットストリームのハッシュを記録します。BIOでの確認後、PDMは `test serialpdm level 0` を送って1 TICK以上待ちます。両デモとも `test close` で `Released`、続いて `bio clear` で `CLEAR` を確認します。再起動後にBIOが停止していることを確認し、同じ外付けLEDをFPGA、専用ICの順に移して各段階の結果を記録します。
 
-- **カウンタ**　BIOの表示を確認したら、`test close` で `Released`、`bio clear` で `CLEAR` を確認します。電源を切り、8個のLEDをULX3Sへ移します。再起動後はBIOを停止したまま、FPGAで同じ操作後の表示を確認します。市販ICと比較するときは、FPGAを切り離して `counter.bin` を再転送します。[C版とアセンブリ版の記録](../../examples/counter_capture_8bit/verification.json)
-- **直列PDM**　TICK動作中に設定値を変え、各回路の出力を確認します。`test close` はTICKを止めますが、出力は最後の値を保持します。消灯して終了する場合は、先に `test serialpdm level 0` を送り、少なくとも1 TICK待ちます。オシロスコープがある場合は共通GNDを基準にTICKと各回路のPDM_OUTを別チャネルで観測し、半周期、ジッタ、応答を記録します。
+- **カウンタ**　各操作の後で表示が `00 → 00 → 06 → 06 → 09 → 00` と変わるかを記録します。
+- **直列PDM**　設定値ごとの明るさを記録します。オシロスコープがある場合は共通GNDを基準にTICKとPDM_OUTを別チャネルで観測し、半周期、ジッタ、256 TICK中のHigh回数を測ります。

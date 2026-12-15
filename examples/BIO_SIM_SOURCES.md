@@ -55,7 +55,14 @@ target/release/bio2rtl deploy "$BIO_SIM/sw/$NAME/$NAME.dis" -o "build/from-c/$NA
 
 For all six inputs the regression compares the complete selected IC configuration with the published assembly result, including numbered wiring, external components and operating conditions. It also reassembles the Rust macro, checks the listing against the binary, runs the official BIO simulator on both images and proves equal sampled DATA and OE after restart for arbitrary sequences of sampled inputs. The physical IC match depends on the initialization and signal spacing in each report. The instruction-cycle timing proofs cover the assembly builds.
 
-The [counter walkthrough](../README.md#demo-fpga) uses the C build. Its [bitstream](counter_capture_8bit/fpga/from-c/counter.bit) and [placement and routing report](counter_capture_8bit/fpga/from-c/route.json) are separate from the assembly build in `fpga/top.bit`. Both builds use the same [board connections](counter_capture_8bit/project.toml) and [pin assignments](counter_capture_8bit/fpga/pins.lpf) for the eight external LEDs. Hardware validation of the C builds is NOT_TESTED.
+The [counter](../README.md#demo-fpga) and [serial PDM](serial_pdm_8bit/README.md) demos use the C builds. In both demos, `deploy -c project.toml` includes the divider, input synchronizers and GPIO connections in `core.sv`. Use `fpga/pins.lpf` for the physical pins. The commands above omit `-c` to generate a generic core with an external `sample_enable`.
+
+| Demo | C listing and top module | C bitstream | Placement and routing |
+|---|---|---|---|
+| Counter | `counter.dis` → `counter` | [counter.bit](counter_capture_8bit/fpga/from-c/counter.bit) | [route.json](counter_capture_8bit/fpga/from-c/route.json) |
+| Serial PDM | `serial_pdm.dis` → `serial_pdm` | [serial_pdm.bit](serial_pdm_8bit/fpga/from-c/serial_pdm.bit) | [route.json](serial_pdm_8bit/fpga/from-c/route.json) |
+
+The demo directories in the walkthroughs are named `counter` and `serial_pdm`. The `NAME=$(basename "$EXAMPLE")` command above uses the longer example directory name, which also changes the default top module name. Each demo’s `fpga/top.bit` comes from its assembly listing. [Digital checks](../docs/practical/fpga-ports.json) cover both builds. Hardware validation is pending.
 
 To repeat the comparison with `yosys` and `berkeley-abc` installed:
 

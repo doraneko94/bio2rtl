@@ -10,7 +10,7 @@
 
 8個のLEDにカウンタの値を表示します。COUNTパルスを6回受信した後にCAPTUREを受信すると、LEDの表示は6になります。さらにCOUNTパルスを3回受信してもLEDの表示は6のままで、次のCAPTUREで9に変わります。
 
-まずDabaoのBIOで動作を確かめます。次にBIOを止め、**同じLEDをFPGAにつなぎ替えて**同じ操作を試します。最後に、bio2specが提案した市販ICで回路を組み、BIOと表示を比べます。
+DabaoのBIOで動作を確かめたら、BIOを停止します。**同じ8個のLEDを、まずFPGAに、次にbio2specが提案した市販ICの回路につなぎ替えます。** DabaoのメインCPUから各回路に同じ信号を送り、表示が同じ順に変わるか確かめます。
 
 <a id="environment"></a>
 
@@ -218,24 +218,45 @@ ULX3S（ECP5-85K、v3.0.8またはv3.1.8）で、パルスの計数、値の保�
 ```bash
 export PATH="${CARGO_HOME:-$HOME/.cargo}/bin:$PATH"
 cd ~/bio-sim/sw/counter
-bio2rtl deploy counter.dis --firmware counter.bin
+cp ~/bio2rtl/examples/counter_capture_8bit/project.toml .
+cp ~/bio2rtl/examples/counter_capture_8bit/fpga/pins.lpf .
+bio2rtl deploy counter.dis -c project.toml --firmware counter.bin
 ```
 
 `deploy` は `build/counter/deploy/core.sv` にカウンタ回路を生成します。`--firmware counter.bin` を付けると、生成前に `counter.dis` の機械語とDabaoに転送したファイルを照合します。
 
-### ULX3Sのクロックとピン配置を確認する
+### クロックとピン配置を確認する
 
-生成した `core.sv` に、`~/bio2rtl/examples/counter_capture_8bit/fpga/` の2ファイルを組み合わせます。**このデモの配線なら編集は不要です。**
+コピーした2つのファイルは、このデモの配線ならそのまま使えます。
 
-| ファイル | 役割 |
+| ファイル | 指定する内容 |
 |---|---|
-| `core.sv`（生成） | COUNTの立ち下がりを数え、CAPTUREの立ち上がりでその値を記憶します。 |
-| [top.sv](examples/counter_capture_8bit/fpga/top.sv) | 3入力を2段で同期し、25 MHzのクロック1,250周期ごとに読み取ります。表示用の8ビットを `led[0]`～`led[7]` に接続します。 |
-| [pins.lpf](examples/counter_capture_8bit/fpga/pins.lpf) | クロック、入力3本、LED出力8本の物理端子と入出力規格（`LVCMOS33`）を指定します。 |
+| [project.toml](examples/counter_capture_8bit/project.toml) | 入力を読む周期と、BIOのGPIO番号に対応する信号名 |
+| [pins.lpf](examples/counter_capture_8bit/fpga/pins.lpf) | 信号ごとのFPGAの物理端子と入出力規格（`LVCMOS33`） |
 
-例えば `LOCATE COMP "led[0]" SITE "C10";` は、最下位ビットの出力をFPGAの **C10** に割り当てます。基板上でC10につながる **J1-11（GN3）** が、D0の抵抗の接続先です。
+`project.toml` の内容は次のとおりです。
 
-ピン配置だけを変える場合は、コピー元の `pins.lpf` で `SITE` を変更し、合成・配置配線からやり直します。`core.sv` は再利用できます。
+```toml
+mode = "sample-equivalent"
+clock_hz = 25000000
+divider = 500
+
+[inputs]
+COUNT = 1
+CAPTURE = 2
+RESET = 3
+
+[outputs]
+led = [16, 17, 18, 19, 23, 24, 26, 27]
+```
+
+`COUNT = 1` でGPIO1に対応する入力を `COUNT` と名付けます。`led` の配列は最下位ビットから順に並べます。先頭のGPIO16が `led[0]`（D0）、末尾のGPIO27が `led[7]`（D7）です。
+
+`deploy` が生成する `core.sv` には、起動時の初期化、入力の2段同期、分周器、カウンタ、表示用レジスタが入っています。トップモジュールは `counter` です。`clk` の25 MHzを500分周し、20 µsごとに入力を読みます。
+
+`pins.lpf` の `LOCATE COMP "led[0]" SITE "C10";` は、最下位ビットの出力をFPGAの **C10** に割り当てます。基板上でC10につながる **J1-11（GN3）** が、D0の抵抗の接続先です。
+
+ピン配置だけを変える場合は、`~/bio-sim/sw/counter/pins.lpf` の `SITE` を変更し、次の合成・配置配線からやり直します。`core.sv` は再利用できます。
 
 ### OSS CAD SuiteのLinux版をダウンロードして展開する
 
@@ -249,7 +270,7 @@ tar -xzf oss-cad-suite-linux-x64-20261214.tgz
 
 ### ULX3S用に合成・配置配線する
 
-**同じWSLのBashで、最初の `(` から最後の `)` までまとめて実行します。** Yosysで2つの `.sv` を合成し、nextpnrで `--lpf pins.lpf` の指定に従って配置配線します。`)` で検索パスは元に戻ります。
+**同じWSLのBashで、最初の `(` から最後の `)` までまとめて実行します。** 合成するのは `core.sv` だけです。Yosysで `-top counter` を指定し、nextpnrで `pins.lpf` に従って配置配線します。`)` で検索パスは元に戻ります。
 
 ```bash
 (
@@ -259,18 +280,17 @@ tar -xzf oss-cad-suite-linux-x64-20261214.tgz
 
   cd ~/bio-sim/sw/counter
   mkdir -p build/counter/ulx3s
-  cp build/counter/deploy/core.sv build/counter/ulx3s/
-  cp ~/bio2rtl/examples/counter_capture_8bit/fpga/{top.sv,pins.lpf} build/counter/ulx3s/
+  cp build/counter/deploy/core.sv pins.lpf build/counter/ulx3s/
   cd build/counter/ulx3s
-  yosys -p 'read_verilog -sv core.sv top.sv; synth_ecp5 -top top -json synth.json'
+  yosys -p 'read_verilog -sv core.sv; synth_ecp5 -top counter -json synth.json'
   nextpnr-ecp5 --85k --package CABGA381 --speed 6 --seed 1 --freq 25 \
-    --json synth.json --lpf pins.lpf --textcfg top.config --report route.json --write routed.json
-  ecppack --compress top.config top.bit
-  cp top.bit /mnt/c/bio-demo/counter.bit
+    --json synth.json --lpf pins.lpf --textcfg counter.config --report route.json --write routed.json
+  ecppack --compress counter.config counter.bit
+  cp counter.bit /mnt/c/bio-demo/
 )
 ```
 
-`ecppack` が作った `top.bit` を、最後の `cp` でWindowsの **`C:\bio-demo\counter.bit`** にコピーします。このファイルをULX3Sに書き込みます。
+最後の `cp` で、ULX3Sに書き込む **`counter.bit`** をWindowsの `C:\bio-demo` にコピーします。
 
 ### Windowsで書き込みツールを準備する
 
@@ -350,7 +370,7 @@ test close
 
 外付けLEDの期待値は手順2と同じ **`00 → 00 → 06 → 06 → 09 → 00`** です。`count 3` の直後もD1とD2が点灯し、次の `capture` でD0とD3に切り替わることを確認します。
 
-BIOは20 µsごと（50 kHz）、FPGAは50 µsごと（20 kHz）に入力を読みます。表示が落ち着いた時点で比較してください。切り替わる時刻まで一致するとは限りません。
+BIOとFPGAのサンプリング周波数はどちらも50 kHzです。入力を読み取る瞬間は異なるため、各操作後に落ち着いた表示を比較します。
 
 `Released` を確認してTera Termを切断します。両基板に給電したまま試験信号3本を外し、両方の電源を切ってからLEDの8本と共通GNDをULX3Sから外します。
 
@@ -369,20 +389,11 @@ bio2rtl spec counter.dis
 
 ブラウザで `report.html` を開き、**Discrete IC solutions** で3個のICを使う構成を選びます。**Physical wiring diagram** に表示される `GPIO1`、`GPIO2`、`GPIO3` は、順に **COUNT、CAPTURE、RESET** です。`clear_n` はIC回路内でRESETを反転した信号です。
 
-### Dabaoにカウンタを戻す
-
-手順2の `bio clear` で自動起動を解除したので、ICと比較するために `counter.bin` を再転送します。UF2の再書き込みは不要です。ULX3Sを切り離したままDabaoだけをUSBに接続し、Tera Termを閉じて **PowerShell** で次を実行します。
-
-```powershell
-cd C:\bio-demo
-bio-loader --port COM7 --code .\counter.bin --quantum 50KHz --pads PB1,PB2,PB3,PC0,PC1,PC2,PC3,PC7,PC8,PC10,PC11
-```
-
-`Reload complete` が表示されたらDabaoのUSBを抜きます。LEDの抵抗につながる8本を、D0からD7の順に **PC0、PC1、PC2、PC3、PC7、PC8、PC10、PC11** に戻します。
+**BIOは停止したまま、ULX3Sから外した8個のLEDと抵抗を市販ICの回路に移します。** Dabaoは引き続き試験信号だけを送ります。
 
 ### 3個のICに電源をつなぐ
 
-電源を切り、ブレッドボードに次のDIP品を置きます。ICには3.3 Vを供給し、GNDをDabaoと共通にします。**各ICの電源ピンとGNDピンの間に、100 nFのセラミックコンデンサを1個ずつ**、ICのすぐ近くに置きます。
+電源を切ったままブレッドボードに次のDIP品を置き、表に従って電源とGNDを配線します。GNDはDabaoと共通にします。**各ICの電源ピンとGNDピンの間に、100 nFのセラミックコンデンサを1個ずつ**、ICのすぐ近くに置きます。
 
 | 部品 | 役割 | 3.3 V | GND |
 |---|---|---:|---:|
@@ -392,17 +403,17 @@ bio-loader --port COM7 --code .\counter.bin --quantum 50KHz --pads PB1,PB2,PB3,P
 
 <a id="ic-control"></a>
 
-### Dabaoから3本の信号をBIOとICに分けて送る
+### COUNT、CAPTURE、RESETの配線を準備する
 
-手順2のジャンパ線3本を戻し、各信号をICにも分岐します。**同じ行のCPU出力、BIO入力、IC入力をすべてつなぎます。** 例えば、レポートの `SN74HC393N#1.1` はU1の1番ピンです。表では `U1.1` と書きます。
+先にIC側を配線します。**DabaoのCPU出力は、DabaoとIC回路の両方に給電してからつなぎます。** レポートの `SN74HC393N#1.1` は、表の `U1.1`（U1の1番ピン）です。
 
-| レポート | 信号 | CPU出力 | BIO入力 | IC入力 | 10 kΩ抵抗の接続先 |
-|---|---|---|---|---|---|
-| GPIO1 | COUNT | PB5 | PB1 | U1.1 | 3.3 V |
-| GPIO2 | CAPTURE | PC12 | PB2 | U2.11 | GND |
-| GPIO3 | RESET | PB11 | PB3 | U1.2、U1.12、U3.1 | GND |
+| レポート | 信号 | DabaoのCPU出力 | IC入力 | 10 kΩ抵抗の接続先 |
+|---|---|---|---|---|
+| GPIO1 | COUNT | PB5 | U1.1 | 3.3 V |
+| GPIO2 | CAPTURE | PC12 | U2.11 | GND |
+| GPIO3 | RESET | PB11 | U1.2、U1.12、U3.1 | GND |
 
-各信号線と右端の接続先との間に10 kΩの抵抗を1本ずつ入れます。例えばRESETでは、PB11、PB3、U1の2番と12番、U3の1番を同じ線につなぎ、その線からGNDへ抵抗を1本つなぎます。
+各信号線と右端の接続先との間に10 kΩの抵抗を1本ずつ入れます。RESETはU1の2番と12番、U3の1番を同じ線につなぎ、そこからGNDへ抵抗を1本つなぎます。
 
 ### U3でRESETを反転し、U2に送る
 
@@ -427,11 +438,11 @@ U3の未使用入力（3、5、9、11、13番）はGNDにつなぎ、未使用�
 | count6 | 9 | 17 | 16 | GPIO26 | D6 |
 | count7 | 8 | 18 | 19 | GPIO27 | D7 |
 
-U2には**比較用の低電流LEDを別に8個**用意します。各出力から2.2 kΩの抵抗を1本ずつ経由してLEDのアノードにつなぎ、カソードをGNDにつなぎます。レポートでU2の出力に付いた `GPIO16` などの名前は、対応するBIO出力を示します。**U2の出力とDabaoの出力は直結しません。**
+ULX3SのJ1-11～18から外したD0～D7の抵抗側の線を、表の **U2出力** につなぎます。各LEDの2.2 kΩ抵抗はそのまま使い、カソードは共通GNDにつなぎます。`GPIO16` などは元のBIOでの出力名です。DabaoでLEDをつないでいた端子は空けておきます。
 
-### BIOと市販ICの表示を比べる
+### 市販ICでLEDの表示を確かめる
 
-3.3 V電源とDabaoの両方に給電し、**Tera Term** でDabaoのCOMポートに再接続します。`bio reload` を実行し、`BIO load successful` が表示されたら、最初のRESETで両回路を初期化し、各操作の間を空けて表示を比べます。
+IC回路に3.3 Vを供給し、DabaoをUSBで起動します。**PB5をCOUNT、PC12をCAPTURE、PB11をRESET** につなぎます。Tera TermでDabaoのCOMポートに再接続し、次のコマンドを1行ずつ実行します。
 
 ```text
 test counter reset
@@ -443,27 +454,21 @@ test counter reset
 test close
 ```
 
-両方の表示が **`00 → 00 → 06 → 06 → 09 → 00`** になれば、計数・保持・リセットの動作が一致しています。`Released` を確認してTera Termで接続を切り、電源を切ります。
+LEDの表示が **`00 → 00 → 06 → 06 → 09 → 00`** と変われば、手順2、3と同じ動作です。`Released` を確認してTera Termを切断し、試験信号3本を外してから電源を切ります。
 
 <a id="demo-asic"></a>
 
 ## 5. TR-1umの回路図を生成してXschemで開く（任意）
 
-手順3と同じWSL・ユーザーで **Bash** を開き、`counter.dis` から標準セル回路を作ります。25 MHzを500分周し、Dabaoと同じ50 kHzで入力を読む条件を指定します。`sample-equivalent` は、同じ入力列を与えたときの動作を比較するモードです。
+手順3と同じWSL・ユーザーで **Bash** を開き、`counter.dis` と `project.toml` をそのまま使います。TR-1umの回路にはカウンタの `RESET` とは別に、回路全体を初期化する `chip_reset` 端子が付きます。FPGAのピン配置を指定した `pins.lpf` は使いません。
 
-TR-1umへのマッピングと等価性検証にも、手順3で展開したOSS CAD SuiteのYosysを使います。
+標準セルへの変換と等価性検証には、手順3で展開したOSS CAD SuiteのYosysを使います。
 
 ```bash
 cd ~/bio-sim/sw/counter
-cat > sample.toml <<'EOF'
-mode = "sample-equivalent"
-clock_hz = 25000000
-divider = 500
-EOF
-
 "$HOME/oss-cad-suite/bin/yosys" -V &&
 BIO2RTL_PROOF_YOSYS="$HOME/oss-cad-suite/bin/yosys" \
-  bio2rtl build counter.dis -c sample.toml --build-dir build/counter/tr1um
+  bio2rtl build counter.dis -c project.toml --build-dir build/counter/tr1um
 ```
 
 `READY:` に `counter_core.sch` のパスが表示されたら、回路図の生成は完了です。
@@ -490,15 +495,14 @@ xschem --rcfile xschemrc.bio2rtl counter_core.sch
 
 ## 直列入力型8ビットPDMのデモ
 
-設定値に応じてパルスの密度を変え、LEDを調光します。PDM版のULX3Sでは基板上のLEDを1個使います。ファイルは [examples/serial_pdm_8bit/](examples/serial_pdm_8bit/) にあります。
+設定値に応じてパルスの密度を変え、LEDを調光します。カウンタと同様に、外付けLED 1個と2.2 kΩ抵抗を **DabaoのPC0 → ULX3SのJ1-11（GN3、C10）→ HC175の2番ピン** の順に移します。ファイルは [examples/serial_pdm_8bit/](examples/serial_pdm_8bit/) にあります。
 
 | 用途 | ファイル |
 |---|---|
 | bio-sim用のCソース | `bio_sim/main.c` |
-| Dabaoの配線と操作 | `README.md` |
-| ULX3S用の接続と端子指定（時間等価版） | `fpga/top.sv`、`fpga/pins.lpf` |
+| 3段階の配線と操作 | [README.md](examples/serial_pdm_8bit/README.md) |
+| FPGA・TR-1umの共通設定とULX3Sのピン配置 | `project.toml`、`fpga/pins.lpf` |
 | 市販ICの配線と試験データ | `wiring.md`、`vectors.json` |
-| 同梱の `serial_pdm.dis` 用の時間設定 | `project.toml` |
 
 <a id="rebuild"></a>
 <a id="demo-bio2spec"></a>
@@ -518,20 +522,28 @@ bio2rtl deploy my_bio.dis
 ```
 
 - `spec` は `build/my_bio/spec/` にHTML、JSON、SVGを出力します。
-- `deploy` は `build/my_bio/deploy/core.sv` を生成します。`--firmware my_bio.bin` を加えると、逆アセンブル結果と転送用の機械語が一致するかも確認します。データが省略された逆アセンブルでは、同名の `.bin` も隣に置きます。
+- 設定なしの `deploy` は、外部から `sample_enable` で入力の取得時刻を指定する汎用コアを `build/my_bio/deploy/core.sv` に生成します。`--firmware my_bio.bin` で機械語を照合できます。データが省略された逆アセンブルでは、同名の `.bin` も隣に置きます。
 - 出力先に以前の結果が残っている場合は、`spec` または `deploy` に `-o NEW_DIRECTORY` を付けます。
 
-**自分の回路をULX3Sで使う場合**は、手順3を参考に `top.sv` でBIOのGPIO番号と入出力信号を対応させ、`pins.lpf` で各信号にFPGAの物理端子を割り当てます。TOMLの `[pins]` は、BIOのGPIOに信号名を付けるための項目です。
+**FPGAの入出力まで生成する場合**は、手順3の `project.toml` でクロックと分周数を変更します。`[inputs]` と `[outputs]` に使用するGPIOを1回ずつ指定し、配列は最下位ビットから並べます。双方向端子や出力の有効・無効を切り替える端子には、データと出力許可を別々に取り出せる汎用コアを使います。
 
-**TR-1umの回路を作る場合**は、手順5の例を基にクロックと分周数を `project.toml` に記入し、次のコマンドで設定を検査して回路を生成します。
+設定を検査し、トップモジュール `my_bio` を含む `build/my_bio/fpga/core.sv` を生成します。ULX3Sでは、信号名に合わせて `pins.lpf` を用意し、手順3と同様に合成・配置配線します。
 
 ```bash
 bio2rtl check my_bio.dis -c project.toml
+bio2rtl deploy my_bio.dis -c project.toml -o build/my_bio/fpga
+```
+
+TR-1umの回路図も作る場合は、同じ設定で次を実行します。
+
+```bash
 BIO2RTL_PROOF_YOSYS="$HOME/oss-cad-suite/bin/yosys" \
   bio2rtl build my_bio.dis -c project.toml --build-dir build/my_bio/tr1um
 ```
 
-`-c` を省いたときに自動で探す設定ファイル名は `bio2rtl.toml` です。
+`project.toml` は `-c` で指定します。省略時に自動で探すファイルは `bio2rtl.toml` です。
+
+両デモの `project.toml` は500分周で、同じ入力列に対する出力を比較します（`sample-equivalent`）。同梱のアセンブリ版の時間等価性を検証する設定は、各デモの `timing.toml` に分けています（カウンタは1,250分周、PDMは512分周）。
 
 <a id="results"></a>
 

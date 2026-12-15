@@ -1,4 +1,11 @@
 # bio2rtl 開発記録
+
+## 2026-12-15　日英READMEと両デモの実機手順を更新
+
+CounterとSerial PDMのC版では、`project.toml` を指定して生成した `core.sv` だけを合成し、`pins.lpf` で物理端子を割り当てる。TR-1umにも同じ設定を使う。500分周のサンプル等価と、同梱アセンブリ版の `timing.toml` による時間検証を区別した。BIOを停止した後は、同じLEDと抵抗をULX3Sから専用ICまで順に移し、DabaoのメインCPUから試験信号を送る。
+
+文書だけの変更。日英READMEのコードブロック30組、手順書の相対リンク、両デモのGPIO・信号名・物理端子を静的に照合した。実装と生成物は変更せず、ビルド・回帰試験は手元で再実行していない。実機はNOT_TESTED。次に、電源再投入時のBIO停止、配線変更後のLED表示、PDMのTICK周期・ジッタと明るさを実測する。
+
 ## 2026-12-15　BIOの外部端子からULX3Sトップを生成
 
 `project.toml` の入力・出力を機械語の読み取り、駆動、常時有効なOEと照合する。FPGA向け `core.sv` に同期2段、500分周、起動時初期化を含めた。ASICは同じ設定を使い、チップリセットで初期化する。CounterとSerial PDMの実演ではBIOをクリアし、メインCPUの信号と同じ外付けLEDを順にFPGA、専用ICへつなぎ替える。[配線・実行手順](practical/replacement-demo.md)

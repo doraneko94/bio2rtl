@@ -8,7 +8,7 @@
 
 Display an eight-bit count on eight LEDs. Count six pulses and send CAPTURE to display six. Count three more and the LEDs still show six. The next CAPTURE updates the display to nine.
 
-Start with the BIO on Dabao. Then stop the BIO, **move the same eight LEDs to the FPGA** and repeat the test. Finally, build the circuit suggested by bio2spec on a breadboard and compare its display with the BIO.
+Start with the BIO on Dabao, then stop it. **Move the same eight LEDs first to the FPGA and then to the circuit suggested by bio2spec.** Use the main CPU on Dabao to send the same test signals at each step and check the sequence on the LEDs.
 
 > Hardware testing is still pending. The LED patterns below are expected results.
 
@@ -20,16 +20,7 @@ Use **Bash in WSL** to compile the program and generate circuits, **Windows Powe
 
 **Standard Ubuntu is sufficient through step 4.** Run `wsl --install -d Ubuntu` in an administrator PowerShell window and restart if prompted. Launch Ubuntu, create your Linux username and password, and go to step 1. If Ubuntu is already installed, run `wsl -d Ubuntu`.
 
-**For the TR-1um schematic in step 5, start with the ISHI-kai WSL image, which includes Xschem.**
-
-1. If you need to install WSL, run `wsl --install --no-distribution` in an administrator PowerShell window and restart if prompted.
-2. Download the **OpenSUSI-TR10 (Tokai Rika)** WSL image from [ISHI-kai](https://github.com/ishi-kai/OpenEDA-PDK_SetupScript#wsl-image). Extract it to a permanent location.
-3. In the directory containing `ext4.vhdx`, open a regular PowerShell window and run both lines below. Keep the disk file in place. Use only the second line for subsequent launches.
-
-```powershell
-wsl --import-in-place ISHI-TR10 .\ext4.vhdx
-wsl -d ISHI-TR10 -u ishi-kai
-```
+**For the TR-1um schematic in step 5, we recommend the [ISHI-kai](https://ishi-kai.org/) WSL image, which includes Xschem.** Follow the [installation instructions](https://github.com/ishi-kai/OpenEDA-PDK_SetupScript#wsl-image) for **OpenSUSI-TR10 (Tokai Rika)**.
 
 <a id="get-files"></a>
 
@@ -222,29 +213,50 @@ The ULX3S (ECP5-85K, v3.0.8 or v3.1.8) takes over counting, capturing the value 
 
 ### Generate the counter in SystemVerilog on WSL
 
-Open **WSL Bash** in the distribution where you installed `bio2rtl` in step 1. If the prompt shows `(OSS CAD Suite)`, open a fresh tab for the same distribution.
+Open **WSL Bash** in the distribution where you installed `bio2rtl` in step 1.
 
 ```bash
 export PATH="${CARGO_HOME:-$HOME/.cargo}/bin:$PATH"
 cd ~/bio-sim/sw/counter
-bio2rtl deploy counter.dis --firmware counter.bin
+cp ~/bio2rtl/examples/counter_capture_8bit/project.toml .
+cp ~/bio2rtl/examples/counter_capture_8bit/fpga/pins.lpf .
+bio2rtl deploy counter.dis -c project.toml --firmware counter.bin
 ```
 
-`--firmware counter.bin` checks that the machine code in `counter.dis` matches the file you uploaded to Dabao. The command writes `build/counter/deploy/core.sv`. This counter build needs no `project.toml`.
+`deploy` writes the counter circuit to `build/counter/deploy/core.sv`. The `--firmware counter.bin` option checks that the machine code in `counter.dis` matches the file you uploaded to Dabao before generating the circuit.
 
-### Identify the ULX3S clock and pin assignments
+### Check the clock and pin assignments
 
-Combine the generated `core.sv` with two files from `~/bio2rtl/examples/counter_capture_8bit/fpga/`. **You can use these files unchanged for the wiring below.**
+The two files you copied match the wiring in this demo.
 
-| File | Role |
+| File | What it sets |
 |---|---|
-| `core.sv` (just generated) | Counts falling edges on COUNT and captures the display value on rising edges of CAPTURE. |
-| [top.sv](examples/counter_capture_8bit/fpga/top.sv) | Passes the three inputs through a two-stage synchronizer and samples them every 1,250 cycles of the 25 MHz clock. Maps the captured bits to `led[0]` through `led[7]`. |
-| [pins.lpf](examples/counter_capture_8bit/fpga/pins.lpf) | Assigns physical FPGA pins and the `LVCMOS33` I/O standard to the clock, three inputs and eight LED outputs. |
+| [project.toml](examples/counter_capture_8bit/project.toml) | Sampling interval and the signal names corresponding to BIO GPIO numbers |
+| [pins.lpf](examples/counter_capture_8bit/fpga/pins.lpf) | Physical FPGA pin and I/O standard (`LVCMOS33`) for each signal |
+
+The counter’s `project.toml` contains these settings.
+
+```toml
+mode = "sample-equivalent"
+clock_hz = 25000000
+divider = 500
+
+[inputs]
+COUNT = 1
+CAPTURE = 2
+RESET = 3
+
+[outputs]
+led = [16, 17, 18, 19, 23, 24, 26, 27]
+```
+
+`COUNT = 1` assigns GPIO1 to the COUNT input. The `led` array lists GPIOs in order from the least significant bit. GPIO16 drives `led[0]` (D0) and GPIO27 drives `led[7]` (D7).
+
+The top module `counter` in `core.sv` includes startup initialization, two-stage input synchronizers, the divider, the counter and the display register. It divides the 25 MHz clock by 500 to sample every 20 µs. This is the only SystemVerilog file you need for synthesis.
 
 For example, `LOCATE COMP "led[0]" SITE "C10";` in `pins.lpf` assigns the least significant bit to FPGA ball **C10**. The board routes C10 to **J1-11 (GN3)**, where you will connect the resistor for D0.
 
-For a different pin layout, edit the `SITE` values in the original `pins.lpf` above, then repeat synthesis, placement and routing. Reuse the generated `core.sv`.
+To change only the physical pins, edit the `SITE` values in `~/bio-sim/sw/counter/pins.lpf`, then repeat synthesis, placement and routing. You can reuse `core.sv`.
 
 ### Download and extract OSS CAD Suite for Linux
 
@@ -258,7 +270,7 @@ tar -xzf oss-cad-suite-linux-x64-20261214.tgz
 
 ### Synthesize, place and route for the ULX3S
 
-**In the same WSL Bash session, run the entire block, including the opening `(` and closing `)`.** Yosys synthesizes both `.sv` files. The `--lpf pins.lpf` option tells nextpnr which pin assignments to use during placement and routing. The closing `)` restores the original search path.
+**In the same WSL Bash session, run the entire block, including the opening `(` and closing `)`.** Yosys synthesizes `counter` from `core.sv`. Nextpnr uses `pins.lpf` for placement and routing. The closing `)` restores the previous search path.
 
 ```bash
 (
@@ -268,18 +280,17 @@ tar -xzf oss-cad-suite-linux-x64-20261214.tgz
 
   cd ~/bio-sim/sw/counter
   mkdir -p build/counter/ulx3s
-  cp build/counter/deploy/core.sv build/counter/ulx3s/
-  cp ~/bio2rtl/examples/counter_capture_8bit/fpga/{top.sv,pins.lpf} build/counter/ulx3s/
+  cp build/counter/deploy/core.sv pins.lpf build/counter/ulx3s/
   cd build/counter/ulx3s
-  yosys -p 'read_verilog -sv core.sv top.sv; synth_ecp5 -top top -json synth.json'
+  yosys -p 'read_verilog -sv core.sv; synth_ecp5 -top counter -json synth.json'
   nextpnr-ecp5 --85k --package CABGA381 --speed 6 --seed 1 --freq 25 \
-    --json synth.json --lpf pins.lpf --textcfg top.config --report route.json --write routed.json
-  ecppack --compress top.config top.bit
-  cp top.bit /mnt/c/bio-demo/counter.bit
+    --json synth.json --lpf pins.lpf --textcfg counter.config --report route.json --write routed.json
+  ecppack --compress counter.config counter.bit
+  cp counter.bit /mnt/c/bio-demo/
 )
 ```
 
-`ecppack` creates `top.bit`. The final `cp` copies it to **`C:\bio-demo\counter.bit`** on Windows. Use that file to program the ULX3S.
+The last `cp` copies **`counter.bit`** to `C:\bio-demo` on Windows. Use this file to program the ULX3S.
 
 ### Set up the programming tools on Windows
 
@@ -359,7 +370,7 @@ test close
 
 The external LEDs should show **`00 → 00 → 06 → 06 → 09 → 00`**, just as in step 2. D1 and D2 should stay lit after `count 3`. The next `capture` should switch the display to D0 and D3.
 
-The BIO samples every 20 µs (50 kHz) and the FPGA every 50 µs (20 kHz). This test compares the settled display after each command. The exact switching times may differ.
+The BIO and the FPGA both sample at 50 kHz. The sampling instants can differ, so compare the settled display after each command.
 
 After `Released`, disconnect Tera Term. Remove the three test signal wires while both boards still have power. Turn off both boards and disconnect the eight display wires and common ground from the ULX3S.
 
@@ -378,20 +389,11 @@ bio2rtl spec counter.dis
 
 Open `report.html` in a browser and select the three-chip configuration under **Discrete IC solutions**. In the **Physical wiring diagram**, `GPIO1`, `GPIO2` and `GPIO3` correspond to **COUNT, CAPTURE and RESET**, respectively. The IC circuit generates `clear_n` by inverting RESET.
 
-### Restore the BIO counter
-
-The `bio clear` command in step 2 disabled automatic startup. Upload `counter.bin` again to compare the BIO with the ICs. You can keep the existing UF2 firmware. Leave the ULX3S disconnected, power only Dabao over USB, close Tera Term and run these commands in **PowerShell**.
-
-```powershell
-cd C:\bio-demo
-bio-loader --port COM7 --code .\counter.bin --quantum 50KHz --pads PB1,PB2,PB3,PC0,PC1,PC2,PC3,PC7,PC8,PC10,PC11
-```
-
-After `Reload complete`, unplug Dabao. Connect the resistor leads for D0 through D7 to **PC0, PC1, PC2, PC3, PC7, PC8, PC10 and PC11**, in that order.
+**Leave the BIO stopped and move the eight LEDs and their resistors from the ULX3S to the breadboard.** Dabao continues to supply only the test signals.
 
 ### Wire power to the three ICs
 
-With power off, insert these DIP parts into the breadboard. Supply 3.3 V and share GND with Dabao. Place **one 100 nF ceramic capacitor between each IC's supply and ground pins**, close to the package.
+With power off, insert these DIP parts into the breadboard. Wire the 3.3 V and ground rails as shown. Share GND with Dabao. Place **one 100 nF ceramic capacitor between each IC's supply and ground pins**, close to the package.
 
 | Part | Function | 3.3 V | GND |
 |---|---|---:|---:|
@@ -401,17 +403,17 @@ With power off, insert these DIP parts into the breadboard. Supply 3.3 V and sha
 
 <a id="ic-control"></a>
 
-### Send the same three signals to the BIO and the ICs
+### Prepare the COUNT, CAPTURE and RESET connections
 
-Restore the three jumpers from step 2 and branch each signal to the ICs. **Connect the CPU output, BIO input and all IC inputs in each row together.** For example, `SN74HC393N#1.1` in the report means pin 1 of U1, shown as `U1.1` below.
+Wire the IC inputs first. **Connect the CPU outputs only after both Dabao and the breadboard have power.** The report’s `SN74HC393N#1.1` means pin 1 of U1, written as `U1.1` below.
 
-| Report | Signal | CPU output | BIO input | IC inputs | Other end of 10 kΩ resistor |
-|---|---|---|---|---|---|
-| GPIO1 | COUNT | PB5 | PB1 | U1.1 | 3.3 V |
-| GPIO2 | CAPTURE | PC12 | PB2 | U2.11 | GND |
-| GPIO3 | RESET | PB11 | PB3 | U1.2, U1.12, U3.1 | GND |
+| Report | Signal | Dabao CPU output | IC inputs | Connect a 10 kΩ resistor to |
+|---|---|---|---|---|
+| GPIO1 | COUNT | PB5 | U1.1 | 3.3 V |
+| GPIO2 | CAPTURE | PC12 | U2.11 | GND |
+| GPIO3 | RESET | PB11 | U1.2, U1.12, U3.1 | GND |
 
-Connect one 10 kΩ resistor from each signal to the rail in the last column. For RESET, join PB11, PB3, pins 2 and 12 of U1 and pin 1 of U3. Connect one resistor from that common line to GND.
+Use one resistor per signal. For RESET, join pins 2 and 12 of U1 and pin 1 of U3, then connect one 10 kΩ resistor from that junction to GND.
 
 ### Wire the inverted reset between the ICs
 
@@ -436,11 +438,11 @@ The report labels the eight wires carrying the count from U1 to U2 as `count0` t
 | count6 | 9 | 17 | 16 | GPIO26 | D6 |
 | count7 | 8 | 18 | 19 | GPIO27 | D7 |
 
-Use **a separate set of eight low-current LEDs** for U2. Connect each output through its own 2.2 kΩ resistor to the LED anode. Connect the cathodes to GND. The GPIO labels on U2 outputs, such as `GPIO16`, identify the corresponding BIO outputs for comparison. **Never connect a U2 output directly to a Dabao output.**
+Move the D0–D7 leads from J1-11 through J1-18 to the **U2 output** pins listed above. Keep each 2.2 kΩ resistor in series with its LED and connect the cathodes to common GND. Labels such as `GPIO16` identify the original BIO outputs. Leave those pins on Dabao disconnected.
 
-### Compare the BIO and the breadboard
+### Check the LEDs on the breadboard
 
-Power the 3.3 V circuit and Dabao. Reconnect to Dabao's COM port in **Tera Term**, enter `bio reload` and wait for `BIO load successful`. The first RESET initializes both circuits. Pause after each command to compare the displays.
+Supply 3.3 V to the ICs and power Dabao over USB. Connect **PB5 to COUNT, PC12 to CAPTURE and PB11 to RESET**. Reconnect to Dabao’s COM port in Tera Term and enter one command at a time.
 
 ```text
 test counter reset
@@ -452,27 +454,21 @@ test counter reset
 test close
 ```
 
-Both displays should show **`00 → 00 → 06 → 06 → 09 → 00`**. After `Released`, disconnect in Tera Term and turn off the power.
+Check for **`00 → 00 → 06 → 06 → 09 → 00`**, the same sequence as in steps 2 and 3. Once you see `Released`, disconnect Tera Term, remove the three signal leads and turn off both supplies.
 
 <a id="demo-asic"></a>
 
 ## 5. Optional — Generate a TR-1um schematic and open it in Xschem
 
-Open **Bash** in the same WSL distribution and user account as in step 3. Generate a standard-cell circuit from `counter.dis`. Divide 25 MHz by 500 for a 50 kHz sample rate, matching the setting on Dabao. The `sample-equivalent` mode compares behavior for the same sequence of input samples.
+Open **Bash** with the same WSL distribution and user as in step 3. Reuse `counter.dis` and `project.toml`. The TR-1um circuit has a `chip_reset` input for initialization, separate from the counter’s `RESET` input. The FPGA pin assignments in `pins.lpf` do not apply here.
 
-Use the same OSS CAD Suite installation as in step 3 for TR-1um mapping and its equivalence check.
+Use Yosys from the OSS CAD Suite installation in step 3 for standard-cell mapping and equivalence checking.
 
 ```bash
 cd ~/bio-sim/sw/counter
-cat > sample.toml <<'EOF'
-mode = "sample-equivalent"
-clock_hz = 25000000
-divider = 500
-EOF
-
 "$HOME/oss-cad-suite/bin/yosys" -V &&
 BIO2RTL_PROOF_YOSYS="$HOME/oss-cad-suite/bin/yosys" \
-  bio2rtl build counter.dis -c sample.toml --build-dir build/counter/tr1um
+  bio2rtl build counter.dis -c project.toml --build-dir build/counter/tr1um
 ```
 
 When the `READY:` line shows the path to `counter_core.sch`, the schematic is ready.
@@ -499,15 +495,14 @@ xschem --rcfile xschemrc.bio2rtl counter_core.sch
 
 ## Serial-input 8-bit PDM demo
 
-This example dims an LED by varying the density of output pulses. The ULX3S version uses one onboard LED. Its files are in [examples/serial_pdm_8bit/](examples/serial_pdm_8bit/).
+This demo dims an LED by varying the density of output pulses. Move the same external LED and its 2.2 kΩ resistor from **PC0 on Dabao to J1-11 (GN3, C10) on the ULX3S, then to pin 2 of the HC175**. The files are in [examples/serial_pdm_8bit/](examples/serial_pdm_8bit/).
 
 | Purpose | Files |
 |---|---|
 | C source for bio-sim | `bio_sim/main.c` |
-| Dabao wiring and commands | `README.md` |
-| ULX3S wrapper and pins for the timing-equivalent core | `fpga/top.sv`, `fpga/pins.lpf` |
+| Wiring and commands for all three stages | [README.md](examples/serial_pdm_8bit/README.md) · [English wiring table](docs/practical/replacement-demo.md) |
+| Shared FPGA and TR-1um settings, and ULX3S pin assignments | `project.toml`, `fpga/pins.lpf` |
 | IC wiring and test vectors | `wiring.md`, `vectors.json` |
-| Timing configuration for the supplied `serial_pdm.dis` | `project.toml` |
 
 <a id="rebuild"></a>
 <a id="demo-bio2spec"></a>
@@ -527,20 +522,28 @@ bio2rtl deploy my_bio.dis
 ```
 
 - `spec` writes HTML, JSON and SVG to `build/my_bio/spec/`.
-- `deploy` generates `build/my_bio/deploy/core.sv`. Add `--firmware my_bio.bin` to compare the binary against the listing. Keep the matching `.bin` beside a listing that omits linked data.
+- With no configuration, `deploy` writes a generic core to `build/my_bio/deploy/core.sv`. Supply `sample_enable` externally to select when the core reads its inputs. Add `--firmware my_bio.bin` to check the machine code. Keep the matching `.bin` beside a listing that omits data.
 - If an earlier result occupies the output directory, add `-o NEW_DIRECTORY` to `spec` or `deploy`.
 
-**To use your design on the ULX3S**, follow the approach in step 3. Map BIO GPIO numbers to input and output signals in `top.sv`, then assign those signals to physical FPGA pins in `pins.lpf`. The TOML `[pins]` section gives names to BIO GPIOs.
+**To generate an FPGA top module**, adapt the clock and divider in the `project.toml` from step 3. List each GPIO once in `[inputs]` or `[outputs]`, with the least significant bit first in arrays. For bidirectional pins or pins with a changing output enable, use the generic core to access data and output enable separately.
 
-**To build a TR-1um circuit**, use step 5 as a template for setting the clock and divider in `project.toml`. Run these commands to check the settings and generate the circuit.
+Check the settings and generate the top module `my_bio` in `build/my_bio/fpga/core.sv`. For the ULX3S, prepare a `pins.lpf` with matching signal names and follow the synthesis and routing steps in step 3.
 
 ```bash
 bio2rtl check my_bio.dis -c project.toml
+bio2rtl deploy my_bio.dis -c project.toml -o build/my_bio/fpga
+```
+
+To generate a TR-1um schematic, reuse the same settings.
+
+```bash
 BIO2RTL_PROOF_YOSYS="$HOME/oss-cad-suite/bin/yosys" \
   bio2rtl build my_bio.dis -c project.toml --build-dir build/my_bio/tr1um
 ```
 
-Without `-c`, the CLI searches for a file named `bio2rtl.toml`.
+Pass `project.toml` explicitly with `-c`. Without it, the CLI looks for `bio2rtl.toml`.
+
+Both demos use a divider of 500 and compare outputs for the same input samples (`sample-equivalent`). Timing verification for the supplied assembly listings uses each demo’s separate `timing.toml` with a divider of 1,250 for the counter and 512 for PDM.
 
 <a id="results"></a>
 
