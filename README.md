@@ -376,7 +376,7 @@ bio2rtl spec counter.dis
 (cd build/counter/spec && explorer.exe .)
 ```
 
-Open `report.html` in a browser. On the functional diagram, **F1** counts falling edges on COUNT and **F2** captures the eight-bit count on a rising edge of CAPTURE. Under **Discrete IC solutions**, select the three-chip solution for the whole circuit. Expand **Physical wiring diagram** for the pin numbers.
+Open `report.html` in a browser and select the three-chip configuration under **Discrete IC solutions**. In the **Physical wiring diagram**, `GPIO1`, `GPIO2` and `GPIO3` correspond to **COUNT, CAPTURE and RESET**, respectively. The IC circuit generates `clear_n` by inverting RESET.
 
 ### Restore the BIO counter
 
@@ -387,43 +387,56 @@ cd C:\bio-demo
 bio-loader --port COM7 --code .\counter.bin --quantum 50KHz --pads PB1,PB2,PB3,PC0,PC1,PC2,PC3,PC7,PC8,PC10,PC11
 ```
 
-After `Reload complete`, unplug Dabao. Reconnect the PB5–PB1, PC12–PB2 and PB11–PB3 jumpers. Connect the resistor leads for D0 through D7 to **PC0, PC1, PC2, PC3, PC7, PC8, PC10 and PC11**, in that order.
+After `Reload complete`, unplug Dabao. Connect the resistor leads for D0 through D7 to **PC0, PC1, PC2, PC3, PC7, PC8, PC10 and PC11**, in that order.
 
-### Connect power and control signals
+### Wire power to the three ICs
 
 With power off, insert these DIP parts into the breadboard. Supply 3.3 V and share GND with Dabao. Place **one 100 nF ceramic capacitor between each IC's supply and ground pins**, close to the package.
 
 | Part | Function | 3.3 V | GND |
 |---|---|---:|---:|
-| U1 SN74HC393N | Two cascaded four-bit counters | 14 | 7 |
-| U2 SN74HC273N | Holds the displayed count | 20 | 10 |
+| U1 SN74HC393N | F1. Increments on each falling edge of COUNT | 14 | 7 |
+| U2 SN74HC273N | F2. Captures the count on the rising edge of CAPTURE and holds it for display | 20 | 10 |
 | U3 SN74HC04N | Inverts RESET | 14 | 7 |
 
-Keep Dabao's jumpers connected. Branch each CPU output to the inputs listed below. `U1.1` means pin 1 of U1. Connect one 10 kΩ resistor from each signal to the rail in the last column.
+<a id="ic-control"></a>
 
-| Signal | CPU output | IC inputs | Other end of 10 kΩ resistor |
-|---|---|---|---|
-| COUNT | PB5 | U1.1 | 3.3 V |
-| CAPTURE | PC12 | U2.11 | GND |
-| RESET | PB11 | U1.2, U1.12, U3.1 | GND |
+### Send the same three signals to the BIO and the ICs
 
-- Also connect U1.6 to U1.13 to clock the upper four bits from the lower counter.
-- Connect U3.2 to U2.1. Tie unused U3 inputs (3, 5, 9, 11, 13) to GND. Leave unused outputs (4, 6, 8, 10, 12) open.
+Restore the three jumpers from step 2 and branch each signal to the ICs. **Connect the CPU output, BIO input and all IC inputs in each row together.** For example, `SN74HC393N#1.1` in the report means pin 1 of U1, shown as `U1.1` below.
+
+| Report | Signal | CPU output | BIO input | IC inputs | Other end of 10 kΩ resistor |
+|---|---|---|---|---|---|
+| GPIO1 | COUNT | PB5 | PB1 | U1.1 | 3.3 V |
+| GPIO2 | CAPTURE | PC12 | PB2 | U2.11 | GND |
+| GPIO3 | RESET | PB11 | PB3 | U1.2, U1.12, U3.1 | GND |
+
+Connect one 10 kΩ resistor from each signal to the rail in the last column. For RESET, join PB11, PB3, pins 2 and 12 of U1 and pin 1 of U3. Connect one resistor from that common line to GND.
+
+### Wire the inverted reset between the ICs
+
+**For `clear_n`, run one wire from pin 2 of U3 to pin 1 of U2.** Keep this wire separate from Dabao.
+
+U1 clears on High and U2 clears on Low. Running `test counter reset` drives RESET High, clearing the count in U1. U3 inverts RESET, driving `clear_n` Low so U2 clears the display. During normal operation, RESET is Low and `clear_n` is High.
+
+Tie unused U3 inputs (3, 5, 9, 11, 13) to GND. Leave unused outputs (4, 6, 8, 10, 12) open.
 
 ### Connect the counter to the display register
 
-Wire each U1 output directly to the U2 input on the same row. Use a separate set of eight low-current LEDs for U2. Each U2 output drives an LED anode through its own 2.2 kΩ resistor. Connect each cathode to GND.
+The report labels the eight wires carrying the count from U1 to U2 as `count0` through `count7`. Connect the U1 output to the U2 input in each row. **For `count3`, connect pin 6 of U1 to both pin 8 of U2 and pin 13 of U1.** This clocks the upper four bits from the lower counter.
 
-| LED | U1 output | U2 input | U2 output to LED |
-|---|---:|---:|---:|
-| D0 | 3 | 3 | 2 |
-| D1 | 4 | 4 | 5 |
-| D2 | 5 | 7 | 6 |
-| D3 | 6 | 8 | 9 |
-| D4 | 11 | 13 | 12 |
-| D5 | 10 | 14 | 15 |
-| D6 | 9 | 17 | 16 |
-| D7 | 8 | 18 | 19 |
+| U1 to U2 | U1 output | U2 input | U2 output | Output label in report | LED |
+|---|---:|---:|---:|---|---|
+| count0 | 3 | 3 | 2 | GPIO16 | D0 |
+| count1 | 4 | 4 | 5 | GPIO17 | D1 |
+| count2 | 5 | 7 | 6 | GPIO18 | D2 |
+| count3 | 6 | 8 | 9 | GPIO19 | D3 |
+| count4 | 11 | 13 | 12 | GPIO23 | D4 |
+| count5 | 10 | 14 | 15 | GPIO24 | D5 |
+| count6 | 9 | 17 | 16 | GPIO26 | D6 |
+| count7 | 8 | 18 | 19 | GPIO27 | D7 |
+
+Use **a separate set of eight low-current LEDs** for U2. Connect each output through its own 2.2 kΩ resistor to the LED anode. Connect the cathodes to GND. The GPIO labels on U2 outputs, such as `GPIO16`, identify the corresponding BIO outputs for comparison. **Never connect a U2 output directly to a Dabao output.**
 
 ### Compare the BIO and the breadboard
 
