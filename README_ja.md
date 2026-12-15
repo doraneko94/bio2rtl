@@ -2,34 +2,27 @@
 
 [English](README.md)
 
-**bio2rtlは、BaochipのBIOで動かしたプログラムを、FPGA用のSystemVerilogやTR-1umの標準セル回路に変換します。** BIOはメインCPUとは独立して端子を読み書きするプログラマブルな入出力回路です。部品選定機能の **bio2spec**（`bio2rtl spec`）は、同じ機械語から回路の機能と必要な端子を調べ、市販ICの組み合わせやマイコンの候補を示します。
+**bio2rtlは、BaochipのBIOで動かしたプログラムを、FPGA用のSystemVerilogやTR-1umの標準セル回路に変換します。** BIOはメインCPUとは独立して端子を読み書きするプログラマブルな入出力回路です。部品選定機能の **bio2spec**（`bio2rtl spec`）は、同じ機械語から回路の機能と必要な端子を調べ、**市販ICの組み合わせやマイコンの候補**を示します。
+
+以下、このツールの基本的な使い方と活用方法について、デモを通して解説します。
 
 ## デモ　8ビットカウンタの値をLEDに表示する
 
-8個のLEDにカウンタの値を表示します。6回数えてCAPTUREを送ると、表示は6になります。さらに3回数えても表示は6のままで、次のCAPTUREで9に変わります。
+8個のLEDにカウンタの値を表示します。COUNTパルスを6回受信した後にCAPTUREを受信すると、LEDの表示は6になります。さらにCOUNTパルスを3回受信してもLEDの表示は6のままで、次のCAPTUREで9に変わります。
 
 まずDabaoのBIOで動作を確かめます。次にBIOを止め、**同じLEDをFPGAにつなぎ替えて**同じ操作を試します。最後に、bio2specが提案した市販ICで回路を組み、BIOと表示を比べます。
-
-> 実機での比較は未検証です。以下のLED表示は期待値です。
 
 <a id="environment"></a>
 
 ### WindowsでWSL 2を準備する
 
-コンパイルと回路生成には **WSLのBash**、Dabaoへの書き込みには **WindowsのPowerShell**、Dabaoの操作には **Tera Term**、FPGAへの書き込みには **OSS CAD Suiteのコマンドプロンプト** を使います。Linuxでの作業は同じWSLで進めてください。
+BIOのコンパイルと回路生成には **WSLのBash**、Dabaoへの書き込みには **WindowsのPowerShell**、Dabaoの操作には **Tera Term**、FPGAへの書き込みには **OSS CAD Suiteのコマンドプロンプト** を使います。Linuxでの作業は同じWSLで進めてください。
 
-**手順4の市販ICまでなら、通常のUbuntuで進められます。** 管理者のPowerShellで `wsl --install -d Ubuntu` を実行し、必要に応じて再起動します。Ubuntuを開いてユーザー名とパスワードを設定したら、手順1に進みます。導入済みなら `wsl -d Ubuntu` で起動します。
+**手順4の市販IC回路生成までなら、通常のUbuntu WSLで進められます。** 管理者のPowerShellで `wsl --install -d Ubuntu` を実行し、必要に応じて再起動します。Ubuntuを開いてユーザー名とパスワードを設定したら、手順1に進みます。導入済みなら `wsl -d Ubuntu` で起動します。
 
-**手順5でTR-1umの回路図も作る場合は、Xschemが入ったISHI会のWSLイメージを推奨します。**
+**手順5でTR-1umの回路図も作る場合は、Xschemが入った[ISHI会](https://ishi-kai.org/)のWSLイメージを推奨します。**
 
-1. WSLが未導入なら、管理者のPowerShellで `wsl --install --no-distribution` を実行し、必要に応じて再起動します。
-2. [ISHI会の配布ページ](https://github.com/ishi-kai/OpenEDA-PDK_SetupScript#wsl-image)で **OpenSUSI-TR10 (Tokai Rika)** のWSL版を選び、保存先に展開します。
-3. `ext4.vhdx` のあるフォルダで通常のPowerShellを開き、次の2行を実行します。登録後もこのファイルは移動せず、次回からは2行目だけで起動します。
-
-```powershell
-wsl --import-in-place ISHI-TR10 .\ext4.vhdx
-wsl -d ISHI-TR10 -u ishi-kai
-```
+インストールの詳細は、[ISHI会の配布ページ](https://github.com/ishi-kai/OpenEDA-PDK_SetupScript#wsl-image)を参照してください。必ず **OpenSUSI-TR10 (Tokai Rika)** のWSL版を選択してください。
 
 <a id="get-files"></a>
 
