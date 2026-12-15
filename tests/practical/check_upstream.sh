@@ -34,7 +34,15 @@ diff -u <(printf '%s\n' "$cmds/counter.rs" "$cmds/serialpdm.rs" "$cmds/test.rs")
     <(git -C "$work/xous" ls-files --modified --others --exclude-standard | LC_ALL=C sort)
 cmp "$work/xous/$cmds/bio.rs" <(git -C "$work/xous" show "HEAD:$cmds/bio.rs")
 
-cargo test --locked --manifest-path "$work/xous/apps-dabao/dabao-console/tests/bio-loader/Cargo.toml"
+# Exercise the pinned command with its upstream mocks and the FPGA handoff on a
+# disposable copy. Keep the Xous source used by the compatibility matrix intact.
+app=apps-dabao/dabao-console
+mkdir "$work/clear-boot"
+git -C "$work/xous" archive HEAD "$app/src/cmds/bio.rs" "$app/tests/bio-loader" | tar -x -C "$work/clear-boot"
+harness="$work/clear-boot/$app/tests/bio-loader"
+cat tests/practical/counter_clear.rs >> "$harness/console_upload.rs"
+COUNTER_BIN="${COUNTER_BIN:-$root/examples/counter_capture_8bit/program.bin}" \
+    cargo test --locked --manifest-path "$harness/Cargo.toml"
 python3 -m unittest discover -s "$work/loader/tests" -v
 python3 tests/practical/upstream_matrix.py "$work/xous-base" "$work/xous" \
     "$work/loader-base" "$work/loader" "$work/matrix.json"

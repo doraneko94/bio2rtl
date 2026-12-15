@@ -2344,3 +2344,11 @@ PDMの操作をデモ別資料に移し、同期・分周を内蔵するULX3S用
 ### 2026-12-15　WindowsでのULX3S書き込み手順
 
 PowerShellの実行ポリシーにより `environment.ps1` の読み込み時に `PSSecurityException` が発生したとの実機報告を受けた。日英README、環境構築ガイド、再現手順とCLIの説明を更新した。PowerShellから配布版の `start.bat` でコマンドプロンプトを起動し、その中で `openFPGALoader` を実行する。実行ポリシーの変更は不要。2026-12-14版の `start.bat` と `environment.bat` の内容、日英のコマンド、生成ファイルの参照先を静的に照合した。今回の編集では起動、USB検出、実機への書き込みは行っていない。
+
+### 2026-12-15　カウンタの外付けLEDをBIOからULX3Sへ移す
+
+日英READMEの手順2で `test close` と `bio clear` を確認し、手順3では停止したBIOからLEDの8本を切り離してFPGAが駆動する。手順4はFPGAを切り離してから `counter.bin` を再転送し、BIOと専用ICを比較する。公式v3.0.8/v3.1.8のコネクタ回路図、電源回路図、LPF、PCBの部品端子を照合した。基板J1の11～18はGN3/GP3～GN6/GP6で、入力3本を含めJ1とU1以外に接続されていない。Bank 0のVCCIOはRV3接続・RV2開放で3.3 V。ヘッダーの種類による番号の読み替えを配線手順に明記した。
+
+READMEのCソースを固定bio-simとZig 0.16.0で再コンパイルし、98バイトの機械語からsample-equivalentコアを生成した。Linux版OSS CAD Suite 20261214で51 COMB・44 FF、25 MHz制約に対し209.82 MHz。既存160バイトのアセンブリ版は従来のコアとバイト一致し、61 COMB・44 FF、225.07 MHz。各ビットストリームは別ディレクトリで再生成してバイト一致した。両方の配置配線済みI/Oセル12個の方向、ポートビット、電気規格、実配置BELを検査した。旧基板内LED版の過去の研究記録は当時のハッシュを保持する。[両版の現行ハッシュと検証記録](../examples/counter_capture_8bit/verification.json)
+
+両版のボードRTL・合成後論理と番号付きICの574点が一致。8ビット個別点灯とFF→00の保持・公開を含む。C版の公式APBは25 MHz/Q=500で574点のDATA/OE一致。アセンブリ版のQ=256、17500も各574点一致。固定Xousのホスト試験で動作中のC版を消去後、保存キーを引き継いで起動してもBIO起動0回・予約端子0本。BIOなしのコンソールホスト試験4件、固定Xousのホスト試験19件、Rust全feature・全targetの190件、TR-1umの5回路10比較が合格した。BIO、コア、ラッパー、専用IC、ASIC、PDMは未変更。Dabaoの電源再投入、FPGAへの書き込み、現物のLEDとタイミングはNOT_TESTED。実機では手順3のRESETから開始して整定表示を確認する。

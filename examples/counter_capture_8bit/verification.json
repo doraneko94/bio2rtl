@@ -12,7 +12,7 @@
     "sample_hz": 20000,
     "input_synchronizer_stages": 2,
     "timing_mhz": {
-      "achieved": 216.91973876953125,
+      "achieved": 225.07315063476562,
       "constraint": 25
     },
     "resources": {
@@ -21,11 +21,13 @@
       "TRELLIS_FF": 44,
       "TRELLIS_IO": 12
     },
-    "bitstream_bytes": 281182,
-    "bitstream_sha256": "169a11f5cc36810b8c2105e58d167e12123de585e2a718a4c7581e1dabce8df9",
+    "bitstream_bytes": 281414,
+    "bitstream_sha256": "f5506bd4c0072c33553e72cc4eaa1ff1cd194a5ccabd713694d9c50c310a9210",
     "yosys": "0.71 b4c586fd3",
     "nextpnr_seed": 1,
-    "second_build_core_and_bitstream_byte_identical": true
+    "second_build_core_and_bitstream_byte_identical": true,
+    "display": "Eight active-high external LEDs on PCB pads J1-11 through J1-18; 2.2 kΩ per LED to ground.",
+    "routed_pads_checked": 12
   },
   "numbered_package_configuration": {
     "parts": {
@@ -146,5 +148,74 @@
     "Dabao": "NOT_TESTED",
     "ULX3S": "NOT_TESTED",
     "three_IC_carrier": "NOT_TESTED"
+  },
+  "readme_c_fpga": {
+    "source": "bio_sim/main.c",
+    "bio_sim_commit": "7e9c9615e1c900c7ddae1c4645a87078b217abc3",
+    "zig": "0.16.0",
+    "linked_errata": "PASS",
+    "executable_bytes": 98,
+    "binary_sha256": "13f4d27beacea99ecf90fb3638a865b6cb077c03bc5d409fb49fedbdb8225a7e",
+    "portable_core_sha256": "c8299d09578628b5c1c0a9e0ef9b92a99e1f80cdbce5afd483c1c475a0816f5a",
+    "contract": "sample-equivalent",
+    "clock_hz": 25000000,
+    "sample_divider": 1250,
+    "sample_hz": 20000,
+    "input_synchronizer_stages": 2,
+    "oss_cad_suite_linux_x64": "20261214",
+    "yosys": "0.71+245 db1aa28dd",
+    "nextpnr": "0.11.1-174-gf686b455",
+    "seed": 1,
+    "timing_mhz": {
+      "achieved": 209.81956481933594,
+      "constraint": 25
+    },
+    "utilization": {
+      "TRELLIS_COMB": 51,
+      "TRELLIS_FF": 44,
+      "DP16KD": 0,
+      "MULT18X18D": 0,
+      "TRELLIS_IO": 12
+    },
+    "route": "fpga/from-c/route.json",
+    "bitstream": "fpga/from-c/counter.bit",
+    "bitstream_bytes": 281186,
+    "bitstream_sha256": "af2d6f48fcf1366aaef1c813ae0e4cea0dbda45993af0ed0f34ed7f09e6eb967",
+    "second_synthesis_route_pack_byte_identical": true,
+    "routed_pads_checked": 12,
+    "hardware": "NOT_TESTED"
+  },
+  "external_led_handoff": {
+    "pcb_revisions": {
+      "v3.0.8": "9908a1f80f4e0daf7cadac7b73228ce745a13d85",
+      "v3.1.8": "5cfa41fa7fa51ea2de396dafb3b81ff3fe69b0d5"
+    },
+    "xous_commit": "13140b2150d0ebbfe246316aa3c80c115b2e9425",
+    "scope": "Host mocks, stock BIO simulator, board-level RTL and synthesized digital logic. Physical replugging, programming, boot and LED observations NOT_TESTED.",
+    "clear_and_power_cycle": "Running C image -> CLEAR -> owned pin set empty -> simulated boot retaining keys -> zero core starts",
+    "host_commands": "No loaded BIO in console mock; main CPU reset, count 6, capture, count 3, capture, reset, close: 00 00 06 06 09 00, Released",
+    "assembly_and_c_board_rtl_and_synthesized_netlists": {
+      "observations_per_run": 574,
+      "walking_one_hex": [
+        "01",
+        "02",
+        "04",
+        "08",
+        "10",
+        "20",
+        "40",
+        "80"
+      ],
+      "capture_wrap_rows_zero_based": [
+        554,
+        558
+      ]
+    },
+    "official_c_bio": {
+      "fclk_hz": 25000000,
+      "quantum_divider": 500,
+      "settled_DATA_OE_observations": 574
+    },
+    "board_lookup": "FPGA and J1 pads, regulator selection, net fanout and LVCMOS33 cross-checked against both schematic/LPF and PCB revisions; implemented I/O direction, port bit, LOC and placed BEL checked with Trellis CABGA381 database for each image."
   }
 }

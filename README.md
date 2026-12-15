@@ -204,7 +204,13 @@ Wait for **`BIO load successful`**. Enter one command at a time in Tera Term. Th
 
 <a id="recovery"></a>
 
-**Wait for `Released`** before disconnecting in Tera Term and unplugging USB. If the release fails, retry `test close`. Release the pins before each new upload, wiring change or disconnect.
+Wait for **`Released`** after `test close`. In the same Tera Term session, enter:
+
+```text
+bio clear
+```
+
+Wait for **`CLEAR`**. This stops the BIO and clears the settings that start the saved program on power-up. If either command reports an error, retry that command before continuing. Disconnect Tera Term and unplug Dabao.
 
 <a id="demo-fpga"></a>
 
@@ -251,13 +257,13 @@ Combine the generated `core.sv` with `top.sv`, which connects the clock and LEDs
   cd build/counter/ulx3s
   yosys -p 'read_verilog -sv core.sv top.sv; synth_ecp5 -top top -json synth.json'
   nextpnr-ecp5 --85k --package CABGA381 --speed 6 --seed 1 --freq 25 \
-    --json synth.json --lpf pins.lpf --textcfg top.config --report route.json
+    --json synth.json --lpf pins.lpf --textcfg top.config --report route.json --write routed.json
   ecppack --compress top.config top.bit
   cp top.bit /mnt/c/bio-demo/counter.bit
 )
 ```
 
-A successful build produces `C:\bio-demo\counter.bit` on Windows. The original WSL environment is ready for `bio2rtl spec` in step 4.
+A successful build produces `C:\bio-demo\counter.bit` on Windows. The original WSL environment is ready for `bio2rtl spec` in step 4. [C build and verification record](examples/counter_capture_8bit/verification.json) · [Prebuilt C bitstream for the external LEDs](examples/counter_capture_8bit/fpga/from-c/counter.bit)
 
 ### Program the ULX3S
 
@@ -270,7 +276,20 @@ New-Item -ItemType Directory -Path C:\Tools -Force
 tar.exe -xzf .\oss-cad-suite-windows-x64-20261214.tgz -C C:\Tools
 ```
 
-Leave Dabao's jumpers and LEDs in place. With both boards off, connect Dabao GND to J1-4 on the ULX3S. The square pad marks pin 1 on J1. Leave the signal wires disconnected for now.
+**Power off both boards.** Remove the PB5–PB1, PC12–PB2 and PB11–PB3 jumpers. Keep the eight LEDs and their individual 2.2 kΩ resistors. Move just the eight wires at the driving end of the resistors as shown. Keep the cathodes on GND.
+
+| LED | Step 2 · Dabao output | Step 3 · ULX3S output | FPGA ball |
+|---|---|---|---|
+| D0 | PC0 | J1-11 GN3 | C10 |
+| D1 | PC1 | J1-12 GP3 | B9 |
+| D2 | PC2 | J1-13 GN4 | A8 |
+| D3 | PC3 | J1-14 GP4 | A7 |
+| D4 | PC7 | J1-15 GN5 | B8 |
+| D5 | PC8 | J1-16 GP5 | C8 |
+| D6 | PC10 | J1-17 GN6 | C7 |
+| D7 | PC11 | J1-18 GP6 | C6 |
+
+The square pad marks J1 pin 1. Use the PCB pad numbers and GN/GP net names. The schematic swaps odd/even numbering when counting using the vertical male header convention. Use the 3.3 V Bank 0 setting (RV3 fitted, RV2 open). Join LED ground, ULX3S J1-4 (GND) and Dabao GND. Keep positive supply rails separate. Never connect two outputs. Leave all three test signals disconnected until both boards have power.
 
 Connect the FTDI USB port of the ULX3S to your PC. Run this line in **PowerShell** to start the OSS CAD Suite Command Prompt.
 
@@ -292,19 +311,19 @@ openFPGALoader -b ulx3s -m C:\bio-demo\counter.bit
 
 After programming finishes, type `exit` to return to PowerShell.
 
-**Keep the ULX3S powered.** Its SRAM loses the design when power is removed. Boot Dabao over USB, then branch the three signals as shown. Keep the positive supply rails separate. Never join outputs or drive an unpowered board.
+Keep the ULX3S powered to retain the SRAM bitstream. Boot Dabao over USB. Once both boards have power, connect the three test signals only to the destinations in the last column.
 
-| Signal | CPU output | Existing BIO input | Additional ULX3S input |
-|---|---|---|---|
-| COUNT | PB5 | PB1 | J1-6 |
-| CAPTURE | PC12 | PB2 | J1-8 |
-| RESET | PB11 | PB3 | J1-7 |
+| Signal / Dabao CPU output | Step 2 destination (removed) | Step 3 destination |
+|---|---|---|
+| COUNT · PB5 | PB1 | J1-6 GP0 / B11 |
+| CAPTURE · PC12 | PB2 | J1-8 GP1 / A10 |
+| RESET · PB11 | PB3 | J1-7 GN1 / A11 |
 
 <a id="compare"></a>
 
-### Compare the two displays
+### Drive the same external display from the FPGA
 
-Reconnect to Dabao's COM port in **Tera Term**, enter `bio reload` and wait for `BIO load successful`. Run these commands one at a time.
+Reconnect Tera Term to Dabao and enter each command below. Leave the BIO stopped throughout this step. Skip both the upload and `bio reload`. The main CPU supplies the test signals. The FPGA counts, captures and drives the LEDs.
 
 ```text
 test counter reset
@@ -316,9 +335,9 @@ test counter reset
 test close
 ```
 
-Both the Dabao LEDs and the onboard ULX3S LEDs should show **`00 → 00 → 06 → 06 → 09 → 00`**. The BIO samples at 50 kHz. The FPGA divides 25 MHz by 1,250 to sample at 20 kHz. Compare the settled displays after each command.
+The external LEDs should show **`00 → 00 → 06 → 06 → 09 → 00`**. Compare the settled value after each slow command with step 2. The BIO sampled at 50 kHz and the FPGA samples at 20 kHz (25 MHz divided by 1,250). This checks event behavior at different sample periods.
 
-Wait for `Released` and disconnect in Tera Term. Disconnect the inter-board signal wires, power down both boards, then remove the ground wire. Keep the local jumpers and LEDs on Dabao.
+After `Released`, disconnect Tera Term. Remove the three test signal wires while both boards still have power. Turn off both boards and disconnect the eight display wires and common ground from the ULX3S.
 
 <a id="demo-ic"></a>
 <a id="reports"></a>
@@ -334,6 +353,17 @@ bio2rtl spec counter.dis
 ```
 
 Open `report.html` in a browser. On the functional diagram, **F1** counts falling edges on COUNT and **F2** captures the eight-bit count on a rising edge of CAPTURE. Under **Discrete IC solutions**, select the three-chip solution for the whole circuit. Expand **Physical wiring diagram** for the pin numbers.
+
+### Restore the BIO counter
+
+Leave the FPGA disconnected. Power only Dabao by USB, keep Tera Term disconnected and upload the binary from step 1 again in PowerShell. The existing UF2 firmware already contains the test commands.
+
+```powershell
+cd C:\bio-demo
+bio-loader --port COM7 --code .\counter.bin --quantum 50KHz --pads PB1,PB2,PB3,PC0,PC1,PC2,PC3,PC7,PC8,PC10,PC11
+```
+
+After `Reload complete`, unplug Dabao. Restore the three local jumpers (PB5–PB1, PC12–PB2, PB11–PB3) and return D0–D7 to the Dabao outputs in the step 3 wiring table.
 
 ### Connect power and control signals
 

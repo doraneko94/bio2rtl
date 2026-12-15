@@ -204,7 +204,13 @@ bio reload
 
 <a id="recovery"></a>
 
-**`Released` を確認してから** Tera Termで接続を切り、USBを抜きます。端子の解放に失敗したら `test close` を再実行します。以降も再転送、配線変更、切断の前に端子を解放してください。
+`test close` の応答 **`Released`** を確認してから、同じTera Termで次を実行します。
+
+```text
+bio clear
+```
+
+**`CLEAR`** を確認します。これでBIOは停止し、保存済みプログラムの起動設定も消去されます。エラーなら先に失敗したコマンドを再実行してください。Tera Termを切断し、DabaoのUSBを抜きます。
 
 <a id="demo-fpga"></a>
 
@@ -251,13 +257,13 @@ tar -xzf oss-cad-suite-linux-x64-20261214.tgz
   cd build/counter/ulx3s
   yosys -p 'read_verilog -sv core.sv top.sv; synth_ecp5 -top top -json synth.json'
   nextpnr-ecp5 --85k --package CABGA381 --speed 6 --seed 1 --freq 25 \
-    --json synth.json --lpf pins.lpf --textcfg top.config --report route.json
+    --json synth.json --lpf pins.lpf --textcfg top.config --report route.json --write routed.json
   ecppack --compress top.config top.bit
   cp top.bit /mnt/c/bio-demo/counter.bit
 )
 ```
 
-成功すると、Windows側に `C:\bio-demo\counter.bit` ができます。WSLは元の環境に戻り、手順4の `bio2rtl spec` もそのまま実行できます。
+成功すると、Windows側に `C:\bio-demo\counter.bit` ができます。WSLは元の環境に戻り、手順4の `bio2rtl spec` もそのまま実行できます。 [C版の生成・検証結果](examples/counter_capture_8bit/verification.json) · [外付けLED用のC版ビットストリーム](examples/counter_capture_8bit/fpga/from-c/counter.bit)
 
 ### ULX3Sに書き込む
 
@@ -270,7 +276,20 @@ New-Item -ItemType Directory -Path C:\Tools -Force
 tar.exe -xzf .\oss-cad-suite-windows-x64-20261214.tgz -C C:\Tools
 ```
 
-Dabaoのジャンパ線とLEDは残します。両基板の電源を切った状態でDabaoのGNDをULX3SのJ1-4に接続します。J1の角形パッドが1番です。信号線はまだつなぎません。
+**DabaoとULX3Sの電源を両方切ります。** PB5–PB1、PC12–PB2、PB11–PB3のジャンパ線を外します。8個のLEDと各2.2 kΩ抵抗はそのまま使い、抵抗の入力側の8本だけを表のとおり移します。カソードはGNDのままです。
+
+| LED | 手順2のDabao出力 | 手順3のULX3S出力 | FPGA端子 |
+|---|---|---|---|
+| D0 | PC0 | J1-11 GN3 | C10 |
+| D1 | PC1 | J1-12 GP3 | B9 |
+| D2 | PC2 | J1-13 GN4 | A8 |
+| D3 | PC3 | J1-14 GP4 | A7 |
+| D4 | PC7 | J1-15 GN5 | B8 |
+| D5 | PC8 | J1-16 GP5 | C8 |
+| D6 | PC10 | J1-17 GN6 | C7 |
+| D7 | PC11 | J1-18 GP6 | C6 |
+
+角パッドがJ1の1番です。基板上のJ1パッド番号とGN/GP信号名を基準にしてください。公式回路図では直立オスヘッダーの番号で数えると奇数と偶数が入れ替わります。Bank 0が3.3 V設定（RV3接続、RV2開放）であることを確認します。LEDのGND、ULX3SのJ1-4（GND）、DabaoのGNDを共通にします。両基板の電源プラス側や出力同士をつながず、試験信号3本は両基板への給電が済むまで外しておきます。
 
 ULX3SのFTDI側USBをPCにつなぎ、**PowerShell** で次の1行を実行します。OSS CAD Suiteのコマンドプロンプトが起動します。
 
@@ -292,19 +311,19 @@ openFPGALoader -b ulx3s -m C:\bio-demo\counter.bit
 
 書き込みが完了したら `exit` でPowerShellに戻ります。
 
-**ULX3Sの電源を切ると書き込み内容が消えます。** 給電したままDabaoもUSBで起動し、次の3本を分岐します。基板間では電源のプラス側や出力同士をつながず、未給電の基板には信号を送らないでください。
+ULX3SはSRAMに書き込んだ状態で給電を続けます。DabaoをUSBで起動し、両基板に給電してから試験信号を表の右列だけにつなぎます。
 
-| 信号 | CPU出力 | 接続済みのBIO入力 | 追加するULX3S入力 |
-|---|---|---|---|
-| COUNT | PB5 | PB1 | J1-6 |
-| CAPTURE | PC12 | PB2 | J1-8 |
-| RESET | PB11 | PB3 | J1-7 |
+| 信号・Dabao CPU出力 | 手順2の接続先（外す） | 手順3の接続先 |
+|---|---|---|
+| COUNT · PB5 | PB1 | J1-6 GP0 / B11 |
+| CAPTURE · PC12 | PB2 | J1-8 GP1 / A10 |
+| RESET · PB11 | PB3 | J1-7 GN1 / A11 |
 
 <a id="compare"></a>
 
-### 2組のLEDを見比べる
+### FPGAで同じ外付けLEDを動かす
 
-**Tera Term** でDabaoのCOMポートに再接続し、`bio reload` を実行します。`BIO load successful` を確認してから、次を1行ずつ実行します。
+Tera TermでDabaoのCOMポートに再接続し、以下を1行ずつ実行します。BIOは停止したままです。この手順では機械語の再転送や `bio reload` は行いません。メインCPUが試験信号を出し、FPGAが計数・保持・LED駆動を担当します。
 
 ```text
 test counter reset
@@ -316,9 +335,9 @@ test counter reset
 test close
 ```
 
-DabaoのLEDとULX3Sの内蔵LEDがどちらも **`00 → 00 → 06 → 06 → 09 → 00`** と変化すれば、各操作後の表示は一致しています。BIOは50 kHz、FPGAは25 MHzを1,250分周した20 kHzで入力を読むため、ここでは表示が落ち着いた時点で比べます。
+外付けLEDの期待値は **`00 → 00 → 06 → 06 → 09 → 00`** です。手順2のBIOは50 kHz、FPGAは25 MHzを1,250分周した20 kHzで入力を取得します。低速操作後に整定した表示の比較であり、両者の実時間での一致は保証しません。
 
-`Released` を確認し、Tera Termで接続を切ります。基板間の信号線を外して両基板の電源を切り、GND線を外します。Dabao上のジャンパ線とLEDは残します。
+`Released` を確認してTera Termを切断します。両基板に給電したまま試験信号3本を外し、両方の電源を切ってからLEDの8本と共通GNDをULX3Sから外します。
 
 <a id="demo-ic"></a>
 <a id="reports"></a>
@@ -334,6 +353,17 @@ bio2rtl spec counter.dis
 ```
 
 `report.html` をブラウザで開きます。機能図の **F1** はCOUNTの立ち下がりを数える8ビットカウンタ、**F2** はCAPTUREの立ち上がりで値を取り込む8ビットレジスタです。**Discrete IC solutions** で回路全体を実現する3個の構成を選び、**Physical wiring diagram** を開くと接続先をピン番号で確認できます。
+
+### Dabaoにカウンタを戻す
+
+ULX3Sを切り離したまま、DabaoだけをUSBに接続します。Tera Termを切断した状態で、PowerShellから手順1で生成した機械語を再転送します。UF2の再書き込みは不要です。
+
+```powershell
+cd C:\bio-demo
+bio-loader --port COM7 --code .\counter.bin --quantum 50KHz --pads PB1,PB2,PB3,PC0,PC1,PC2,PC3,PC7,PC8,PC10,PC11
+```
+
+`Reload complete` を確認してDabaoの電源を切ります。手順2のジャンパ線3本（PB5–PB1、PC12–PB2、PB11–PB3）と、表のD0～D7の配線をDabaoに戻します。
 
 ### 電源と制御信号を配線する
 
