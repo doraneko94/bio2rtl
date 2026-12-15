@@ -2340,3 +2340,7 @@ PDMの操作をデモ別資料に移し、同期・分周を内蔵するULX3S用
 日英READMEでは、通常のWSLで `bio2rtl deploy` を実行し、生成した `core.sv` をOSS CAD Suiteで合成する順に変更した。Linux版は `curl`、Windows版は `curl.exe` で取得する。合成ツールの検索パスはBashのサブシェル内だけで変更し、後続の `spec` と `build` には通常の環境を引き継ぐ。環境構築ガイドにも取得手順とCLIの確認方法を記載した。
 
 配布URLとファイル名、日英のコマンドと実行順、合成前後のパスを静的に照合した。実際の環境でCLIが見つからなかった原因は未確定。文書のみの変更で、ツールの導入、回路生成、実機試験は実施していない。
+
+### 2026-12-15　WindowsでのULX3S書き込み手順
+
+PowerShellの実行ポリシーにより `environment.ps1` の読み込み時に `PSSecurityException` が発生したとの実機報告を受けた。日英README、環境構築ガイド、再現手順とCLIの説明を更新した。PowerShellから配布版の `start.bat` でコマンドプロンプトを起動し、その中で `openFPGALoader` を実行する。実行ポリシーの変更は不要。2026-12-14版の `start.bat` と `environment.bat` の内容、日英のコマンド、生成ファイルの参照先を静的に照合した。今回の編集では起動、USB検出、実機への書き込みは行っていない。

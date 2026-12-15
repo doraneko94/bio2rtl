@@ -10,7 +10,7 @@ The [README](../README.md) walks through the counter from C to hardware. Use thi
 | Analyze functions and generate SystemVerilog | WSL | Rust, Cargo, bio2rtl |
 | Synthesize, place and route for the FPGA | WSL | Yosys, nextpnr-ecp5, ecppack |
 | Build, program and control Dabao | Windows | Git, Rust, Python, pipx, bio-loader, Tera Term |
-| Program the ULX3S | Windows | openFPGALoader |
+| Program the ULX3S | Windows Command Prompt | openFPGALoader from OSS CAD Suite |
 | Generate and view TR-1um circuits | ISHI-kai WSL recommended | bio2rtl, Xschem, TR-1um PDK |
 
 Keep the bio2rtl checkout in WSL. The paths `/mnt/c/bio-demo` and `C:\bio-demo` refer to the same folder. Copy only the files needed by Windows into it.
@@ -58,12 +58,19 @@ New-Item -ItemType Directory -Path C:\Tools -Force
 tar.exe -xzf .\oss-cad-suite-windows-x64-20261214.tgz -C C:\Tools
 ```
 
-Activate the tools in the PowerShell session you will use for programming and check the version.
+Run the following line in PowerShell to start the OSS CAD Suite Command Prompt. If a previous attempt to load `environment.ps1` raised `PSSecurityException`, resume here. You can keep your current PowerShell execution policy.
 
 ```powershell
-. C:\Tools\oss-cad-suite\environment.ps1
+C:\Tools\oss-cad-suite\start.bat
+```
+
+Check the tool version in the Command Prompt that opens.
+
+```bat
 openFPGALoader --version
 ```
+
+Use that Command Prompt to program the ULX3S. Type `exit` to return to PowerShell when finished.
 
 <a id="wsl"></a>
 

@@ -14,7 +14,7 @@
 
 ### WindowsでWSL 2を準備する
 
-コンパイルと回路生成には **WSLのBash**、基板への書き込みには **WindowsのPowerShell**、Dabaoの操作には **Tera Term** を使います。Linuxでの作業は同じWSLで進めてください。
+コンパイルと回路生成には **WSLのBash**、Dabaoへの書き込みには **WindowsのPowerShell**、Dabaoの操作には **Tera Term**、FPGAへの書き込みには **OSS CAD Suiteのコマンドプロンプト** を使います。Linuxでの作業は同じWSLで進めてください。
 
 **手順4の市販ICまでなら、通常のUbuntuで進められます。** 管理者のPowerShellで `wsl --install -d Ubuntu` を実行し、必要に応じて再起動します。Ubuntuを開いてユーザー名とパスワードを設定したら、手順1に進みます。導入済みなら `wsl -d Ubuntu` で起動します。
 
@@ -272,19 +272,25 @@ tar.exe -xzf .\oss-cad-suite-windows-x64-20261214.tgz -C C:\Tools
 
 Dabaoのジャンパ線とLEDは残します。両基板の電源を切った状態でDabaoのGNDをULX3SのJ1-4に接続します。J1の角形パッドが1番です。信号線はまだつなぎません。
 
-ULX3SのFTDI側USBをPCにつなぎ、**WindowsのPowerShell** でFPGAを検出します。
+ULX3SのFTDI側USBをPCにつなぎ、**PowerShell** で次の1行を実行します。OSS CAD Suiteのコマンドプロンプトが起動します。
 
 ```powershell
-cd C:\bio-demo
-. C:\Tools\oss-cad-suite\environment.ps1
+C:\Tools\oss-cad-suite\start.bat
+```
+
+**起動したコマンドプロンプト** でFPGAを検出します。
+
+```bat
 openFPGALoader -b ulx3s --detect
 ```
 
-ECP5-85Kを確認したら、今作ったファイルをSRAMに書き込みます。
+ECP5-85Kが表示されたら、同じコマンドプロンプトで `counter.bit` をSRAMに書き込みます。
 
-```powershell
-openFPGALoader -b ulx3s -m .\counter.bit
+```bat
+openFPGALoader -b ulx3s -m C:\bio-demo\counter.bit
 ```
+
+書き込みが完了したら `exit` でPowerShellに戻ります。
 
 **ULX3Sの電源を切ると書き込み内容が消えます。** 給電したままDabaoもUSBで起動し、次の3本を分岐します。基板間では電源のプラス側や出力同士をつながず、未給電の基板には信号を送らないでください。
 

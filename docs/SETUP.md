@@ -10,7 +10,7 @@
 | 機能解析とSystemVerilog生成 | WSL | Rust、Cargo、bio2rtl |
 | FPGAの合成と配置配線 | WSL | Yosys、nextpnr-ecp5、ecppack |
 | Dabaoへの書き込みと操作 | Windows | Git、Rust、Python、pipx、bio-loader、Tera Term |
-| ULX3Sへの書き込み | Windows | openFPGALoader |
+| ULX3Sへの書き込み | Windowsのコマンドプロンプト | OSS CAD Suite付属のopenFPGALoader |
 | TR-1um回路生成と図面の表示 | ISHI会のWSLを推奨 | bio2rtl、Xschem、TR-1umのPDK |
 
 bio2rtlはWSL側だけに取得します。`/mnt/c/bio-demo` と `C:\bio-demo` は同じフォルダです。Windows側で使うファイルだけをここにコピーします。
@@ -58,12 +58,19 @@ New-Item -ItemType Directory -Path C:\Tools -Force
 tar.exe -xzf .\oss-cad-suite-windows-x64-20261214.tgz -C C:\Tools
 ```
 
-書き込みに使うPowerShellで環境を読み込み、バージョンを確認します。
+PowerShellで次の1行を実行し、OSS CAD Suiteのコマンドプロンプトを起動します。以前の手順で `environment.ps1` の読み込み時に `PSSecurityException` が出た場合も、ここから再開できます。PowerShellの実行ポリシーを変更する必要はありません。
 
 ```powershell
-. C:\Tools\oss-cad-suite\environment.ps1
+C:\Tools\oss-cad-suite\start.bat
+```
+
+起動したコマンドプロンプトでバージョンを確認します。
+
+```bat
 openFPGALoader --version
 ```
+
+同じコマンドプロンプトでULX3Sを操作します。終了時は `exit` でPowerShellに戻ります。
 
 <a id="wsl"></a>
 

@@ -14,7 +14,7 @@ Build a circuit that counts pulses and updates its display **only on CAPTURE**. 
 
 ### Set up WSL 2 on Windows
 
-Use **Bash in WSL** to compile the program and generate circuits, **Windows PowerShell** to program the boards and **Tera Term** to control Dabao. Keep all Linux work in the same WSL distribution.
+Use **Bash in WSL** to compile the program and generate circuits, **Windows PowerShell** to program Dabao, **Tera Term** to control it and the **OSS CAD Suite Command Prompt** to program the FPGA. Keep all Linux work in the same WSL distribution.
 
 **Standard Ubuntu is sufficient through step 4.** Run `wsl --install -d Ubuntu` in an administrator PowerShell window and restart if prompted. Launch Ubuntu, create your Linux username and password, and go to step 1. If Ubuntu is already installed, run `wsl -d Ubuntu`.
 
@@ -272,19 +272,25 @@ tar.exe -xzf .\oss-cad-suite-windows-x64-20261214.tgz -C C:\Tools
 
 Leave Dabao's jumpers and LEDs in place. With both boards off, connect Dabao GND to J1-4 on the ULX3S. The square pad marks pin 1 on J1. Leave the signal wires disconnected for now.
 
-Connect the FTDI USB port of the ULX3S to your PC. Detect the FPGA from **Windows PowerShell**.
+Connect the FTDI USB port of the ULX3S to your PC. Run this line in **PowerShell** to start the OSS CAD Suite Command Prompt.
 
 ```powershell
-cd C:\bio-demo
-. C:\Tools\oss-cad-suite\environment.ps1
+C:\Tools\oss-cad-suite\start.bat
+```
+
+In the **Command Prompt** that opens, detect the FPGA.
+
+```bat
 openFPGALoader -b ulx3s --detect
 ```
 
-Once you see the ECP5-85K, load the new bitstream into SRAM.
+Once you see the ECP5-85K, use the same Command Prompt to load `counter.bit` into SRAM.
 
-```powershell
-openFPGALoader -b ulx3s -m .\counter.bit
+```bat
+openFPGALoader -b ulx3s -m C:\bio-demo\counter.bit
 ```
+
+After programming finishes, type `exit` to return to PowerShell.
 
 **Keep the ULX3S powered.** Its SRAM loses the design when power is removed. Boot Dabao over USB, then branch the three signals as shown. Keep the positive supply rails separate. Never join outputs or drive an unpowered board.
 

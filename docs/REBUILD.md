@@ -238,10 +238,16 @@ sha256sum "$OUT/fpga/top.bit" "$D/fpga/top.bit"
 
 Read resource use and the post-route clock estimate in `route.json`. Record the tool versions and hashes.
 
-**To test the new bitstream**, run `cp "$OUT/fpga/top.bit" /mnt/c/bio-demo/demo-top.bit` in WSL. Connect the FTDI USB port on the ULX3S. In Windows PowerShell, switch to `C:\bio-demo` and program the board.
+**To test the new bitstream**, run `cp "$OUT/fpga/top.bit" /mnt/c/bio-demo/demo-top.bit` in WSL. Connect the FTDI USB port on the ULX3S. Start the OSS CAD Suite Command Prompt from Windows PowerShell.
 
 ```powershell
-openFPGALoader -b ulx3s -m .\demo-top.bit
+C:\Tools\oss-cad-suite\start.bat
+```
+
+Program the board in the Command Prompt that opens.
+
+```bat
+openFPGALoader -b ulx3s -m C:\bio-demo\demo-top.bit
 ```
 
 <a id="schematic"></a>

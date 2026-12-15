@@ -238,10 +238,16 @@ sha256sum "$OUT/fpga/top.bit" "$D/fpga/top.bit"
 
 `route.json` に使用資源と配置配線後の推定最高周波数が記録されます。使用したツールの版とハッシュを記録してください。
 
-**生成したビットストリームを試す場合**　WSLで `cp "$OUT/fpga/top.bit" /mnt/c/bio-demo/demo-top.bit` を実行します。ULX3SをFTDI側USBで接続し、WindowsのPowerShellで `C:\bio-demo` に移動して書き込みます。
+**生成したビットストリームを試す場合**　WSLで `cp "$OUT/fpga/top.bit" /mnt/c/bio-demo/demo-top.bit` を実行します。ULX3SをFTDI側USBで接続し、WindowsのPowerShellでOSS CAD Suiteを起動します。
 
 ```powershell
-openFPGALoader -b ulx3s -m .\demo-top.bit
+C:\Tools\oss-cad-suite\start.bat
+```
+
+起動したコマンドプロンプトで書き込みます。
+
+```bat
+openFPGALoader -b ulx3s -m C:\bio-demo\demo-top.bit
 ```
 
 <a id="schematic"></a>

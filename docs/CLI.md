@@ -9,7 +9,8 @@ Run the CLI examples in **Bash in WSL** or on native Linux. [Install the CLI](SE
 | Compile the tool with `cargo build`, run `init`, `check`, `spec` or generate RTL with `deploy` | [Standard Ubuntu on WSL](SETUP_en.md#ubuntu) |
 | Run `bio2rtl build`, generate a benchmark or open the resulting `.sch` in Xschem | [ISHI-kai OpenSUSI-TR10 on WSL](SETUP_en.md#ishi) |
 | Synthesize or route an FPGA design | [WSL with the FPGA tools](SETUP_en.md#tools) |
-| Program a board | [Windows PowerShell](SETUP_en.md#windows) with `bio-loader` for Dabao or `openFPGALoader` for ULX3S |
+| Program Dabao | [Windows PowerShell](SETUP_en.md#windows) with `bio-loader` |
+| Program the ULX3S | [OSS CAD Suite Command Prompt](SETUP_en.md#programmer) with `openFPGALoader` |
 | Run `bio reload` and `test` commands | Tera Term on Windows, connected to Dabao’s COM port after bio-loader exits |
 
 ## Commands for the bundled assembly listings
