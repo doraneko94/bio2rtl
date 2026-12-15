@@ -11,7 +11,7 @@
 | FPGAの合成と配置配線 | WSL | Yosys、nextpnr-ecp5、ecppack |
 | Dabaoへの書き込みと操作 | Windows | Git、Rust、Python、pipx、bio-loader、Tera Term |
 | ULX3Sへの書き込み | Windowsのコマンドプロンプト | OSS CAD Suite付属のopenFPGALoader |
-| TR-1um回路生成と図面の表示 | ISHI会のWSLを推奨 | bio2rtl、Ubuntu 24.04のYosys 0.33、Xschem、TR-1umのPDK |
+| TR-1um回路生成と図面の表示 | ISHI会のWSLを推奨 | bio2rtl、Yosys、Xschem、TR-1umのPDK |
 
 bio2rtlはWSL側だけに取得します。`/mnt/c/bio-demo` と `C:\bio-demo` は同じフォルダです。Windows側で使うファイルだけをここにコピーします。
 
@@ -196,26 +196,16 @@ curl -fL --retry 3 -O https://github.com/YosysHQ/oss-cad-suite-build/releases/do
 tar -xzf oss-cad-suite-linux-x64-20261214.tgz
 ```
 
-FPGAの合成・配置配線にはOSS CAD Suiteを使います。次の設定は現在のBashにだけ適用されます。
+READMEの手順3で変更した `PATH` は、括弧を抜けると元に戻ります。手順5の `bio2rtl build` では `BIO2RTL_PROOF_YOSYS` にYosysの絶対パスを指定します。
+
+`compile-workspace` で `No such file or directory (os error 2)` が出たら、まず `"$HOME/oss-cad-suite/bin/yosys" -V` を実行します。ファイルが見つからない場合は、展開時と同じWSL・ユーザーで作業しているか確認してください。別の場所に展開した場合は、その場所に合わせて `bin/yosys` までのパスを変更します。Yosysが起動してもビルドが失敗する場合は、`--keep-work -v` を追加し、`WORK:` に表示されるディレクトリのログを確認してください。
+
+アセンブリ版の再現試験などでYosysを直接呼び出す場合は、現在のBashで次の2行を実行します。
 
 ```bash
 export PATH="$HOME/oss-cad-suite/bin:$PATH"
 command -v bio2rtl yosys nextpnr-ecp5 ecppack
 ```
-
-### TR-1umの回路生成に使うYosysを準備する
-
-ISHI会のOpenSUSI-TR10イメージ（Ubuntu 24.04）では、次のコマンドでYosys 0.33を導入します。
-
-```bash
-sudo apt update
-sudo apt install -y yosys
-/usr/bin/yosys -V
-```
-
-Yosys 0.49から、JSONに階層情報 `$scopeinfo` が標準で含まれます。現行のbio2rtlはこの情報もTR-1umのセルとして数えようとするため、`unmapped cell $scopeinfo` で停止します。`BIO2RTL_PROOF_YOSYS=/usr/bin/yosys` を `bio2rtl build` の前に付けると、このビルドだけUbuntu版を使えます。
-
-`compile-workspace` で `No such file or directory (os error 2)` が出たら、まず `/usr/bin/yosys -V` で実行ファイルを確認します。起動できても同じエラーが続く場合は、ビルドコマンドに `--keep-work -v` を付けて再実行します。`WORK:` に表示されるディレクトリに中間ファイルが残ります。
 
 <a id="pdk"></a>
 
@@ -248,13 +238,13 @@ export PDK_ROOT="$PWD/build/practical-pdk"
 
 ### 同梱のアセンブリ版から回路図を作る場合
 
-**ISHI会のWSLのBash** で、[CLIのインストール](#install-cli)、Yosys 0.33の導入、PDKの確認を済ませ、リポジトリ直下で実行します。回路図を見るだけならシミュレーションやFPGA合成は省略できます。
+**ISHI会のWSLのBash** で、[CLIのインストール](#install-cli)、OSS CAD Suiteの展開、PDKの確認を済ませ、リポジトリ直下で実行します。回路図を見るだけならシミュレーションやFPGA合成は省略できます。
 
 ```bash
 D=examples/counter_capture_8bit
 mkdir -p build
 OUT="$(mktemp -d "$PWD/build/counter-view.XXXXXX")"
-BIO2RTL_PROOF_YOSYS=/usr/bin/yosys \
+BIO2RTL_PROOF_YOSYS="$HOME/oss-cad-suite/bin/yosys" \
   bio2rtl build "$D/counter.dis" -c "$D/project.toml" --build-dir "$OUT/mapped"
 bash examples/prepare_demo_xschem.sh "$OUT/mapped/xschem"
 (cd "$OUT/mapped/xschem" && xschem --rcfile xschemrc.bio2rtl counter_core.sch)

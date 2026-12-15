@@ -191,14 +191,13 @@ python3 examples/simulate_demo.py "$INPUT/program.bin" "$D/$VECTORS" \
 python3 examples/performance/wiring.py "$OUT/spec/report.json" "$D/wiring.md" --check
 ```
 
-[SATとABCが使えるYosys、Verilator、Make、C++コンパイラ](SETUP.md#tools)を用意します。TR-1umの回路を生成する `bio2rtl build` には、Ubuntu 24.04のYosys 0.33（`/usr/bin/yosys`）を指定します。次に、公式BIOのRTLを使って、命令の実行とGPIOの動作に関する検証データを作ります。`deploy` は[デモごとの時間設定](#project-settings)と検証データを照合し、入力を読み取る時刻と出力を更新する時刻を検証します。
+[SATとABCが使えるYosys、Verilator、Make、C++コンパイラ](SETUP.md#tools)を用意します。`bio2rtl build` がTR-1umの回路を生成します。次に、公式BIOのRTLを使って、命令の実行とGPIOの動作に関する検証データを作ります。`deploy` は[デモごとの時間設定](#project-settings)と検証データを照合し、入力を読み取る時刻と出力を更新する時刻を検証します。
 
 ```bash
 cargo build --locked --release --bin bio2rtl --example prove-counter-projection \
   --example check-retirement-control --example check-gpio-composition
-BIO2RTL_PROOF_YOSYS=/usr/bin/yosys \
-  "$BIO2RTL" build "$INPUT/$LISTING" -c "$D/project.toml" --build-dir "$OUT/mapped"
 export BIO2RTL_PROOF_YOSYS="$(realpath "$(command -v yosys)")"
+"$BIO2RTL" build "$INPUT/$LISTING" -c "$D/project.toml" --build-dir "$OUT/mapped"
 "$(dirname "$BIO2RTL")/examples/prove-counter-projection" "$BIO_SIM" "$OUT/projection" --yosys "$BIO2RTL_PROOF_YOSYS"
 bash tests/timing/prepare_snapped.sh "$INPUT/$LISTING" "$OUT/mapped" "$Q" \
   "$BIO_SIM" "$OUT/projection" "$BIO2RTL" "$OUT/evidence"

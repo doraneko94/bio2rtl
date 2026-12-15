@@ -630,11 +630,13 @@ pub(crate) fn compile(root: &Path, cfg: &Project) -> Result<()> {
     }
     top["ports"]["proof_state"] = json!({"bits":q,"direction":"output"});
     fs::write(map.join("observed.json"), serde_json::to_vec(&pre)?)?;
+    // Enable extraction can leave a don't-care on an inactive mux arm.
+    // Simplify it only on the physical side; the proof keeps the golden choice free.
     let mapped = mapping::yosys(
         &exe,
         &map,
         "map",
-        "read_json observed.json\nrename sampled_loop golden\nwrite_verilog -noattr golden.v\ndesign -reset\nread_json observed.json\nread_verilog -lib cells.v\ntechmap -map map.v\nclean\ncheck -assert\nwrite_verilog -noattr observed.v\nwrite_json technology.json\n",
+        "read_json observed.json\nrename sampled_loop golden\nwrite_verilog -noattr golden.v\ndesign -reset\nread_json observed.json\nopt_expr -mux_undef t:$_MUX_\nread_verilog -lib cells.v\ntechmap -map map.v\nclean\ncheck -assert\nwrite_verilog -noattr observed.v\nwrite_json technology.json\n",
     )?;
     let mut net: Value = serde_json::from_slice(&fs::read(map.join("technology.json"))?)?;
     let top = &mut net["modules"]["sampled_loop"];
@@ -683,7 +685,7 @@ pub(crate) fn compile(root: &Path, cfg: &Project) -> Result<()> {
             &exe,
             &map,
             "induction",
-            "read_verilog golden.v cells.v observed.v relation.v\nhierarchy -check -top relation\nproc\nflatten\nasync2sync\nopt\ncheck -assert\nsat -seq 2 -set-at 1 reset 1 -prove-skip 1 -prove ok 1 -verify\nsat -seq 2 -set-at 1 ok 1 -prove-skip 1 -prove ok 1 -verify\n",
+            "read_verilog golden.v\nsetundef -anyseq golden\nread_verilog cells.v observed.v relation.v\nhierarchy -check -top relation\nproc\nflatten\nasync2sync\nopt\ncheck -assert\nsat -seq 2 -set-at 1 reset 1 -prove-skip 1 -prove ok 1 -verify\nsat -seq 2 -set-at 1 ok 1 -prove-skip 1 -prove ok 1 -verify\n",
         )?
     };
     let net: Value = serde_json::from_slice(&fs::read(map.join("mapped.json"))?)?;

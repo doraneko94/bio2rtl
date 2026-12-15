@@ -115,3 +115,25 @@ pub(super) fn inductive(
     };
     proof().map_err(|e| e.to_string())
 }
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn physical_inventory_requires_a_mapped_type_regardless_of_name_or_ports() {
+        let cells = json!({"$scopeinfo": {"type": "INV_X1"}});
+        let (counts, _) = inventory(cells.as_object().unwrap()).unwrap();
+        assert_eq!(counts["INV_X1"], 1);
+
+        for kind in ["$scopeinfo", "$scopeinfo_extra", "$mystery"] {
+            let cells = json!({"sampled": {"type": kind, "connections": {}}});
+            let error = inventory(cells.as_object().unwrap()).unwrap_err();
+            assert_eq!(error.to_string(), format!("unmapped cell {kind}"));
+        }
+        let cells =
+            json!({"$scopeinfo": {"type": "UNMAPPED_LOGIC", "connections": {"A": [2], "Y": [3]}}});
+        let error = inventory(cells.as_object().unwrap()).unwrap_err();
+        assert_eq!(error.to_string(), "unmapped cell UNMAPPED_LOGIC");
+    }
+}

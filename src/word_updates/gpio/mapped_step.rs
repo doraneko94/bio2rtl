@@ -116,7 +116,7 @@ assign ok=(x==y) && (((d & e) | (prior & ~e)) == (m ^ {}'b{polarity})); endmodul
         solver,
         dir,
         "induction",
-        "read_json gold_step.json\nrename sampled_loop gold\nread_json mapped_step.json\nrename sampled_loop gate\nread_verilog cells.v step_relation.v\nhierarchy -check -top relation\nproc\nflatten\nopt\ncheck -assert\nsat -prove ok 1 -verify\n",
+        "read_json gold_step.json\nrename sampled_loop gold\nsetundef -anyseq gold\nread_json mapped_step.json\nrename sampled_loop gate\nread_verilog cells.v step_relation.v\nhierarchy -check -top relation\nproc\nflatten\nopt\ncheck -assert\nsat -prove ok 1 -verify\n",
     ).map(Some)
 }
 

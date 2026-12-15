@@ -2378,3 +2378,28 @@ OSS CAD SuiteでYosysを起動できた環境から `unmapped cell $scopeinfo` �
 直前の手順5の案内を訂正し、日英のREADME、セットアップ、再生成手順でTR-1umのビルドにはUbuntu 24.04の `/usr/bin/yosys`（0.33）を指定した。FPGA用のOSS CAD Suiteは従来どおり使用する。Yosysの変更履歴とJSON出力処理、Ubuntuのパッケージ、bio2rtlの読み込み経路を照合した。日英のコードブロックは31組、20組、18組でそれぞれ一致。文書のみの変更で、回避手順の実行と回路の再生成は未実施。
 
 次は実装側で階層情報だけを物理セルの集計・回路出力から除外する。未知の論理セルを拒否する検査は維持し、0.33とOSS CAD Suite版の両方で回路生成、等価性、セル数と面積を検査する。
+
+### 2026-12-15　同じYosysでFPGAとTR-1umを生成
+
+修正前の `590646c` では、OSS CAD Suiteの `flatten` が残す端子のない `$scopeinfo` により、下表の4入力すべてで物理セルの集計が失敗した。共通のTR-1umマップでこの型を空の実装に置き換える。平坦化直後のJSONには階層の出所を残し、技術マッピング後のJSON、構造Verilog、SPICE、Xschemには物理セルだけを渡す。面積表に存在しないセルを拒否する検査は継続する。[Yosysの階層情報セルの仕様](https://yosyshq.readthedocs.io/projects/yosys/en/latest/cell/word_debug.html)
+
+実際の両バージョンで、これに続く二つの問題も再現した。Ubuntu版0.33が生成する負論理イネーブル付きFFは、MUXの入力を入れ替えてDFFRへ接続する。リセット値1のときは既存の反転レールを使う。Suite版がアセンブリ版カウンタのMUXに残す未定義のデータ入力は、実装側で `opt_expr -mux_undef` により解決する。参照側の未定義ビットはSATで自由に選べるため、選択が外部端子や保持状態に影響すれば証明に失敗する。
+
+| 入力 | 機械語 | 25 MHzでの分周数 | Yosys 0.33 セル数 / 面積（µm²） | OSS CAD Suite セル数 / 面積（µm²） |
+|---|---:|---:|---:|---:|
+| 同梱カウンタ | 160 B | 1,250 | 199 / 749,503.54 | 200 / 751,325.20 |
+| 同梱直列PDM | 172 B | 512 | 217 / 770,931.52 | 218 / 772,753.18 |
+| C版カウンタ | 98 B | 500 | 165 / 634,200.60 | 165 / 634,200.60 |
+| C版直列PDM | 116 B | 500 | 316 / 1,089,684.46 | 202 / 727,424.52 |
+
+Ubuntu 24.04の0.33（`2584903a060`）と[OSS CAD Suite 2026-12-14](https://github.com/YosysHQ/oss-cad-suite-build/releases/tag/2026-12-14)の0.71+245（`db1aa28dd`）で `bio2rtl build` を実行した。面積はコアの標準セル面積の合計。C版はbio-sim `7e9c961` とZig 0.16.0によるリスティングとREADMEのsample-equivalent設定を使用。8ビルドすべてでリセット基底と任意の次クロックの帰納ステップについて、全保持ビット・DATA・OEのSAT証明が通った。同梱2入力は固定済みの独立した公式CPU・周辺回路の証跡を使用し、両Yosysで再生成した物理回路と再照合した。4条件すべてでL1～L3 PASS、L4 UNKNOWN。実機はNOT_TESTED。
+
+リポジトリ直下から同梱2入力の回帰試験を再実行できる。
+
+```bash
+cargo build --locked --release --bin bio2rtl
+python3 tests/timing/area/scopeinfo.py target/release/bio2rtl --yosys /usr/bin/yosys
+python3 tests/timing/area/scopeinfo.py target/release/bio2rtl --yosys "$HOME/oss-cad-suite/bin/yosys"
+```
+
+試験は標準セル面積表と物理インスタンスを独立に集計し、SPICEとXschemの型別個数を照合する。古いYosysにも階層マーカーを注入して検査する。インスタンス名だけが `$scopeinfo` の未対応ゲートはマッピング後も残り、物理セル集計はその型を拒否する。既知のLowのOEを不定に変えた負例は両バージョンともSATで拒否した。従来のYosys 0.9でも4入力の構造Verilog・SPICE・Xschem回路図は修正前後でバイト一致し、同梱版の318セル・333セルを維持した。既存5回路のコアと物理サポート付きの10比較もセル数・面積の差分ゼロ。Rust全ターゲット・全featureの191件、fmt、Clippyが合格。日英README・セットアップ・再生成手順の暫定的なバージョン切り替えを解消した。
