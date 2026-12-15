@@ -258,7 +258,7 @@ tar -xzf oss-cad-suite-linux-x64-20261214.tgz
 
 ### Synthesize, place and route for the ULX3S
 
-**In the same WSL Bash session, run the entire block, including the opening `(` and closing `)`.** Yosys synthesizes both `.sv` files. The `--lpf pins.lpf` option tells nextpnr which pin assignments to use during placement and routing. Only the commands in parentheses use the OSS CAD Suite tools.
+**In the same WSL Bash session, run the entire block, including the opening `(` and closing `)`.** Yosys synthesizes both `.sv` files. The `--lpf pins.lpf` option tells nextpnr which pin assignments to use during placement and routing. The closing `)` restores the original search path.
 
 ```bash
 (
@@ -458,7 +458,9 @@ Both displays should show **`00 → 00 → 06 → 06 → 09 → 00`**. After `Re
 
 ## 5. Optional — Generate a TR-1um schematic and open it in Xschem
 
-In **ISHI-kai WSL Bash**, use the same `counter.dis` to generate a standard-cell circuit. Divide 25 MHz by 500 for a 50 kHz sample rate, matching the setting on Dabao. The `sample-equivalent` mode compares behavior for the same sequence of input samples.
+Open **Bash** in the same WSL distribution and user account as in step 3. Generate a standard-cell circuit from `counter.dis`. Divide 25 MHz by 500 for a 50 kHz sample rate, matching the setting on Dabao. The `sample-equivalent` mode compares behavior for the same sequence of input samples.
+
+Use the copy of Yosys from step 3. The `-V` command checks its version. The next command sets the Yosys path for this build only.
 
 ```bash
 cd ~/bio-sim/sw/counter
@@ -467,8 +469,13 @@ mode = "sample-equivalent"
 clock_hz = 25000000
 divider = 500
 EOF
-bio2rtl build counter.dis -c sample.toml --build-dir build/counter/tr1um
+
+"$HOME/oss-cad-suite/bin/yosys" -V &&
+BIO2RTL_PROOF_YOSYS="$HOME/oss-cad-suite/bin/yosys" \
+  bio2rtl build counter.dis -c sample.toml --build-dir build/counter/tr1um
 ```
+
+When the `READY:` line shows the path to `counter_core.sch`, the schematic is ready.
 
 The TR-1um cell libraries for Xschem should be under `$PDK_ROOT/libs.tech/xschem` or `$PDK_ROOT/$PDK/libs.tech/xschem`. Run the following three lines **only if you need to install the PDK**.
 
@@ -529,7 +536,8 @@ bio2rtl deploy my_bio.dis
 
 ```bash
 bio2rtl check my_bio.dis -c project.toml
-bio2rtl build my_bio.dis -c project.toml --build-dir build/my_bio/tr1um
+BIO2RTL_PROOF_YOSYS="$HOME/oss-cad-suite/bin/yosys" \
+  bio2rtl build my_bio.dis -c project.toml --build-dir build/my_bio/tr1um
 ```
 
 Without `-c`, the CLI searches for a file named `bio2rtl.toml`.

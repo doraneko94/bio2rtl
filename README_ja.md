@@ -258,7 +258,7 @@ tar -xzf oss-cad-suite-linux-x64-20261214.tgz
 
 ### ULX3S用に合成・配置配線する
 
-**同じWSLのBashで、最初の `(` から最後の `)` までまとめて実行します。** Yosysで2つの `.sv` を合成し、nextpnrで `--lpf pins.lpf` の指定に従って配置配線します。OSS CAD Suiteのツールは括弧の中だけで使います。
+**同じWSLのBashで、最初の `(` から最後の `)` までまとめて実行します。** Yosysで2つの `.sv` を合成し、nextpnrで `--lpf pins.lpf` の指定に従って配置配線します。`)` で検索パスは元に戻ります。
 
 ```bash
 (
@@ -458,7 +458,9 @@ test close
 
 ## 5. TR-1umの回路図を生成してXschemで開く（任意）
 
-**ISHI会のWSLのBash** で、同じ `counter.dis` から標準セル回路を作ります。25 MHzを500分周し、Dabaoと同じ50 kHzで入力を読む条件を指定します。`sample-equivalent` は、同じ入力列を与えたときの動作を比較するモードです。
+手順3と同じWSL・ユーザーで **Bash** を開き、`counter.dis` から標準セル回路を作ります。25 MHzを500分周し、Dabaoと同じ50 kHzで入力を読む条件を指定します。`sample-equivalent` は、同じ入力列を与えたときの動作を比較するモードです。
+
+`bio2rtl build` でも手順3のYosysを使います。`-V` でバージョンを確認し、このビルドにだけYosysの場所を指定します。
 
 ```bash
 cd ~/bio-sim/sw/counter
@@ -467,8 +469,13 @@ mode = "sample-equivalent"
 clock_hz = 25000000
 divider = 500
 EOF
-bio2rtl build counter.dis -c sample.toml --build-dir build/counter/tr1um
+
+"$HOME/oss-cad-suite/bin/yosys" -V &&
+BIO2RTL_PROOF_YOSYS="$HOME/oss-cad-suite/bin/yosys" \
+  bio2rtl build counter.dis -c sample.toml --build-dir build/counter/tr1um
 ```
+
+`READY:` に `counter_core.sch` のパスが表示されたら、回路図の生成は完了です。
 
 XschemでTR-1umのセルを参照するには、`$PDK_ROOT/libs.tech/xschem` または `$PDK_ROOT/$PDK/libs.tech/xschem` が必要です。**PDKが未導入の場合だけ**、次の3行を実行します。
 
@@ -529,7 +536,8 @@ bio2rtl deploy my_bio.dis
 
 ```bash
 bio2rtl check my_bio.dis -c project.toml
-bio2rtl build my_bio.dis -c project.toml --build-dir build/my_bio/tr1um
+BIO2RTL_PROOF_YOSYS="$HOME/oss-cad-suite/bin/yosys" \
+  bio2rtl build my_bio.dis -c project.toml --build-dir build/my_bio/tr1um
 ```
 
 `-c` を省いたときに自動で探す設定ファイル名は `bio2rtl.toml` です。

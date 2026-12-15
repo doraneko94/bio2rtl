@@ -11,7 +11,7 @@
 | FPGAの合成と配置配線 | WSL | Yosys、nextpnr-ecp5、ecppack |
 | Dabaoへの書き込みと操作 | Windows | Git、Rust、Python、pipx、bio-loader、Tera Term |
 | ULX3Sへの書き込み | Windowsのコマンドプロンプト | OSS CAD Suite付属のopenFPGALoader |
-| TR-1um回路生成と図面の表示 | ISHI会のWSLを推奨 | bio2rtl、Xschem、TR-1umのPDK |
+| TR-1um回路生成と図面の表示 | ISHI会のWSLを推奨 | bio2rtl、Yosys、Xschem、TR-1umのPDK |
 
 bio2rtlはWSL側だけに取得します。`/mnt/c/bio-demo` と `C:\bio-demo` は同じフォルダです。Windows側で使うファイルだけをここにコピーします。
 
@@ -196,7 +196,11 @@ curl -fL --retry 3 -O https://github.com/YosysHQ/oss-cad-suite-build/releases/do
 tar -xzf oss-cad-suite-linux-x64-20261214.tgz
 ```
 
-READMEでは合成・配置配線のコマンド内でだけ検索パスを変更します。アセンブリ版の再現試験などでYosysを個別に使う場合は、次の2行を実行します。既存の検索パスを残したまま、現在のBashから両方のツールを呼び出せます。
+READMEの手順3で変更した `PATH` は、括弧を抜けると元に戻ります。手順5の `bio2rtl build` では `BIO2RTL_PROOF_YOSYS` にYosysの絶対パスを指定します。
+
+`compile-workspace` で `No such file or directory (os error 2)` が出たら、まず `"$HOME/oss-cad-suite/bin/yosys" -V` を実行します。ファイルが見つからない場合は、展開時と同じWSL・ユーザーで作業しているか確認してください。別の場所に展開した場合は、その場所に合わせて `bin/yosys` までのパスを変更します。
+
+アセンブリ版の再現試験などでYosysを直接呼び出す場合は、現在のBashで次の2行を実行します。
 
 ```bash
 export PATH="$HOME/oss-cad-suite/bin:$PATH"
@@ -234,13 +238,14 @@ export PDK_ROOT="$PWD/build/practical-pdk"
 
 ### 同梱のアセンブリ版から回路図を作る場合
 
-**ISHI会のWSLのBash** で、[CLIのインストール](#install-cli)と上記のPDKの確認を済ませ、リポジトリ直下で実行します。回路図を見るだけならシミュレーションやFPGA合成は省略できます。
+**ISHI会のWSLのBash** で、[CLIのインストール](#install-cli)、OSS CAD Suiteの展開、PDKの確認を済ませ、リポジトリ直下で実行します。回路図を見るだけならシミュレーションやFPGA合成は省略できます。
 
 ```bash
 D=examples/counter_capture_8bit
 mkdir -p build
 OUT="$(mktemp -d "$PWD/build/counter-view.XXXXXX")"
-bio2rtl build "$D/counter.dis" -c "$D/project.toml" --build-dir "$OUT/mapped"
+BIO2RTL_PROOF_YOSYS="$HOME/oss-cad-suite/bin/yosys" \
+  bio2rtl build "$D/counter.dis" -c "$D/project.toml" --build-dir "$OUT/mapped"
 bash examples/prepare_demo_xschem.sh "$OUT/mapped/xschem"
 (cd "$OUT/mapped/xschem" && xschem --rcfile xschemrc.bio2rtl counter_core.sch)
 ```

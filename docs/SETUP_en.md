@@ -11,7 +11,7 @@ The [README](../README.md) walks through the counter from C to hardware. Use thi
 | Synthesize, place and route for the FPGA | WSL | Yosys, nextpnr-ecp5, ecppack |
 | Build, program and control Dabao | Windows | Git, Rust, Python, pipx, bio-loader, Tera Term |
 | Program the ULX3S | Windows Command Prompt | openFPGALoader from OSS CAD Suite |
-| Generate and view TR-1um circuits | ISHI-kai WSL recommended | bio2rtl, Xschem, TR-1um PDK |
+| Generate and view TR-1um circuits | ISHI-kai WSL recommended | bio2rtl, Yosys, Xschem, TR-1um PDK |
 
 Keep the bio2rtl checkout in WSL. The paths `/mnt/c/bio-demo` and `C:\bio-demo` refer to the same folder. Copy only the files needed by Windows into it.
 
@@ -196,7 +196,11 @@ curl -fL --retry 3 -O https://github.com/YosysHQ/oss-cad-suite-build/releases/do
 tar -xzf oss-cad-suite-linux-x64-20261214.tgz
 ```
 
-The README changes the search path only during synthesis, placement and routing. To run Yosys separately, for example during the assembly regression tests, use these commands. They keep the existing search path so you can run both toolchains in this Bash session.
+The `PATH` change in README step 3 ends at the closing parenthesis. In step 5, `BIO2RTL_PROOF_YOSYS` gives `bio2rtl build` the absolute path to Yosys.
+
+If `compile-workspace` reports `No such file or directory (os error 2)`, first run `"$HOME/oss-cad-suite/bin/yosys" -V`. If the executable is missing, check that you are using the WSL distribution and account where you extracted the suite. If you extracted it elsewhere, update the path to `bin/yosys` in both commands.
+
+To invoke Yosys directly, for example during the assembly regression tests, run these commands in the current Bash session.
 
 ```bash
 export PATH="$HOME/oss-cad-suite/bin:$PATH"
@@ -234,13 +238,14 @@ If cells are missing, check the PDK paths and messages from `prepare_demo_xschem
 
 ### Generate a schematic from the bundled assembly version
 
-In **Bash in the ISHI-kai distribution**, [install the CLI](#install-cli) and check the PDK above. Run the following commands at the repository root. You can skip simulation and FPGA synthesis to view the schematic.
+In **Bash in the ISHI-kai distribution**, [install the CLI](#install-cli), extract OSS CAD Suite and check the PDK as described above. Run the following commands at the repository root. You can skip simulation and FPGA synthesis to view the schematic.
 
 ```bash
 D=examples/counter_capture_8bit
 mkdir -p build
 OUT="$(mktemp -d "$PWD/build/counter-view.XXXXXX")"
-bio2rtl build "$D/counter.dis" -c "$D/project.toml" --build-dir "$OUT/mapped"
+BIO2RTL_PROOF_YOSYS="$HOME/oss-cad-suite/bin/yosys" \
+  bio2rtl build "$D/counter.dis" -c "$D/project.toml" --build-dir "$OUT/mapped"
 bash examples/prepare_demo_xschem.sh "$OUT/mapped/xschem"
 (cd "$OUT/mapped/xschem" && xschem --rcfile xschemrc.bio2rtl counter_core.sch)
 ```
