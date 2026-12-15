@@ -54,6 +54,7 @@ cd ~
 git clone --single-branch --branch submission/hackathon-2026 https://github.com/doraneko94/bio2rtl.git
 cd ~/bio2rtl
 cargo install --locked --path . --bin bio2rtl
+bio2rtl --version
 ```
 
 公式のbio-simと、Cのビルドに使うZigを用意します。
@@ -211,9 +212,21 @@ bio reload
 
 ULX3S（ECP5-85K、v3.0.8またはv3.1.8）を使います。合成と配置配線はWSLで行い、FPGAへの書き込みはWindowsで行います。
 
-### WSLで合成ツールを準備する
+### 通常のWSLでSystemVerilogを生成する
 
-初回は **WSLのBash** で、OSS CAD SuiteのLinux x64版をホームディレクトリにダウンロードし、`~/oss-cad-suite` に展開します。
+手順1で `bio2rtl` をインストールしたWSLのBashを使います。すでにプロンプトに `(OSS CAD Suite)` と表示されている場合は、同じWSLを新しいタブで開いてください。
+
+```bash
+export PATH="${CARGO_HOME:-$HOME/.cargo}/bin:$PATH"
+cd ~/bio-sim/sw/counter
+bio2rtl deploy counter.dis --firmware counter.bin
+```
+
+`deploy` はDabaoに転送した `counter.bin` と `counter.dis` を照合し、`build/counter/deploy/core.sv` を生成します。
+
+### OSS CAD SuiteのLinux版をダウンロードして展開する
+
+初回だけ、**WSLのBash** で次を実行します。Linux x64版をホームディレクトリに保存し、`~/oss-cad-suite` に展開します。
 
 ```bash
 cd "$HOME"
@@ -221,45 +234,38 @@ curl -fL --retry 3 -O https://github.com/YosysHQ/oss-cad-suite-build/releases/do
 tar -xzf oss-cad-suite-linux-x64-20261214.tgz
 ```
 
-合成ツールを有効にします。Bashを開き直した場合も、次の2行を実行します。
+### ULX3S用に合成・配置配線する
+
+生成した `core.sv` に、基板のクロックやLEDを接続する `top.sv` と端子を指定する `pins.lpf` を加えます。**同じBashで、最初の `(` から最後の `)` までまとめて実行します。** この括弧の中だけでOSS CAD Suiteのツールを使います。
 
 ```bash
-source "$HOME/oss-cad-suite/environment"
-command -v yosys nextpnr-ecp5 ecppack
+(
+  set -e
+  export PATH="$HOME/oss-cad-suite/bin:$PATH"
+  command -v yosys nextpnr-ecp5 ecppack
+
+  cd ~/bio-sim/sw/counter
+  mkdir -p build/counter/ulx3s
+  cp build/counter/deploy/core.sv build/counter/ulx3s/
+  cp ~/bio2rtl/examples/counter_capture_8bit/fpga/{top.sv,pins.lpf} build/counter/ulx3s/
+  cd build/counter/ulx3s
+  yosys -p 'read_verilog -sv core.sv top.sv; synth_ecp5 -top top -json synth.json'
+  nextpnr-ecp5 --85k --package CABGA381 --speed 6 --seed 1 --freq 25 \
+    --json synth.json --lpf pins.lpf --textcfg top.config --report route.json
+  ecppack --compress top.config top.bit
+  cp top.bit /mnt/c/bio-demo/counter.bit
+)
 ```
 
-`yosys`、`nextpnr-ecp5`、`ecppack` の3つのパスが表示されたら、同じBashで続けます。
-
-### カウンタの回路を生成して合成する
-
-**WSLのBash** で、Dabaoに転送した機械語と `counter.dis` を照合し、`build/counter/deploy/core.sv` を生成します。
-
-```bash
-cd ~/bio-sim/sw/counter
-bio2rtl deploy counter.dis --firmware counter.bin
-```
-
-生成した `core.sv` に、ULX3SのクロックやLEDを接続する `top.sv` と、端子を指定する `pins.lpf` を加えます。合成と配置配線を行い、書き込み用の `counter.bit` をWindowsに渡します。
-
-```bash
-cd ~/bio-sim/sw/counter
-mkdir -p build/counter/ulx3s
-cp build/counter/deploy/core.sv build/counter/ulx3s/
-cp ~/bio2rtl/examples/counter_capture_8bit/fpga/{top.sv,pins.lpf} build/counter/ulx3s/
-cd build/counter/ulx3s
-yosys -p 'read_verilog -sv core.sv top.sv; synth_ecp5 -top top -json synth.json' &&
-nextpnr-ecp5 --85k --package CABGA381 --speed 6 --seed 1 --freq 25 \
-  --json synth.json --lpf pins.lpf --textcfg top.config --report route.json &&
-ecppack --compress top.config top.bit &&
-cp top.bit /mnt/c/bio-demo/counter.bit
-```
+成功すると、Windows側に `C:\bio-demo\counter.bit` ができます。WSLは元の環境に戻り、手順4の `bio2rtl spec` もそのまま実行できます。
 
 ### ULX3Sに書き込む
 
-初回はOSS CAD Suiteの [Windows x64版](https://github.com/YosysHQ/oss-cad-suite-build/releases/download/2026-12-14/oss-cad-suite-windows-x64-20261214.tgz) を `C:\bio-demo` に保存し、**WindowsのPowerShell** で `C:\Tools` に展開します。
+初回だけ、**WindowsのPowerShell** でOSS CAD SuiteのWindows x64版を `C:\bio-demo` にダウンロードし、`C:\Tools` に展開します。
 
 ```powershell
 cd C:\bio-demo
+curl.exe -fL --retry 3 -O https://github.com/YosysHQ/oss-cad-suite-build/releases/download/2026-12-14/oss-cad-suite-windows-x64-20261214.tgz
 New-Item -ItemType Directory -Path C:\Tools -Force
 tar.exe -xzf .\oss-cad-suite-windows-x64-20261214.tgz -C C:\Tools
 ```

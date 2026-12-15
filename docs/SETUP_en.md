@@ -49,10 +49,11 @@ Follow any prompts to install the Xous tools during the build. For manual instal
 
 ### Only for programming ULX3S
 
-If you need `openFPGALoader` on Windows, save the [Windows x64 archive](https://github.com/YosysHQ/oss-cad-suite-build/releases/download/2026-12-14/oss-cad-suite-windows-x64-20261214.tgz) of OSS CAD Suite in `C:\bio-demo` and extract it in PowerShell.
+If you need `openFPGALoader` on Windows, use PowerShell to download the Windows x64 build of OSS CAD Suite into the README workspace at `C:\bio-demo` and extract it to `C:\Tools`.
 
 ```powershell
 cd C:\bio-demo
+curl.exe -fL --retry 3 -O https://github.com/YosysHQ/oss-cad-suite-build/releases/download/2026-12-14/oss-cad-suite-windows-x64-20261214.tgz
 New-Item -ItemType Directory -Path C:\Tools -Force
 tar.exe -xzf .\oss-cad-suite-windows-x64-20261214.tgz -C C:\Tools
 ```
@@ -176,7 +177,11 @@ sudo apt install -y python3 verilator zlib1g-dev
 
 To generate a `.dis` file from C, install objdump with `sudo apt install -y binutils-riscv64-linux-gnu`.
 
-OSS CAD Suite includes the tools for stages 2 and 3. In WSL Bash, download the Linux x64 archive to your home directory and extract it once.
+### Use OSS CAD Suite in WSL
+
+Run `bio2rtl deploy` for the counter in the regular WSL shell where you installed the CLI in step 1. If the prompt shows `(OSS CAD Suite)`, open a fresh tab for the same distribution. If Bash cannot find `bio2rtl`, try `"$HOME/.cargo/bin/bio2rtl" --version` at the default installation path. If it prints a version, run `export PATH="$HOME/.cargo/bin:$PATH"` to put the CLI on your search path.
+
+Run these commands once in WSL Bash to download the Linux x64 archive to your home directory and extract it.
 
 ```bash
 cd "$HOME"
@@ -184,11 +189,11 @@ curl -fL --retry 3 -O https://github.com/YosysHQ/oss-cad-suite-build/releases/do
 tar -xzf oss-cad-suite-linux-x64-20261214.tgz
 ```
 
-In each Bash session, activate the tools and check their paths.
+The README changes the search path only during synthesis, placement and routing. To run Yosys separately, for example during the assembly regression tests, use these commands. They keep the existing search path so you can run both toolchains in this Bash session.
 
 ```bash
-source "$HOME/oss-cad-suite/environment"
-command -v yosys nextpnr-ecp5 ecppack
+export PATH="$HOME/oss-cad-suite/bin:$PATH"
+command -v bio2rtl yosys nextpnr-ecp5 ecppack
 ```
 
 <a id="pdk"></a>

@@ -49,10 +49,11 @@ Xousのビルド中にツールのインストールを求められたら、画�
 
 ### ULX3Sに書き込む場合だけ
 
-Windowsで `openFPGALoader` が使えない場合は、OSS CAD Suiteの [Windows x64版](https://github.com/YosysHQ/oss-cad-suite-build/releases/download/2026-12-14/oss-cad-suite-windows-x64-20261214.tgz) を `C:\bio-demo` に保存し、PowerShellで展開します。
+Windowsで `openFPGALoader` が使えない場合は、PowerShellでOSS CAD SuiteのWindows x64版を取得します。READMEの作業フォルダ `C:\bio-demo` でダウンロードし、`C:\Tools` に展開します。
 
 ```powershell
 cd C:\bio-demo
+curl.exe -fL --retry 3 -O https://github.com/YosysHQ/oss-cad-suite-build/releases/download/2026-12-14/oss-cad-suite-windows-x64-20261214.tgz
 New-Item -ItemType Directory -Path C:\Tools -Force
 tar.exe -xzf .\oss-cad-suite-windows-x64-20261214.tgz -C C:\Tools
 ```
@@ -176,7 +177,11 @@ sudo apt install -y python3 verilator zlib1g-dev
 
 Cから `.dis` を生成するには `sudo apt install -y binutils-riscv64-linux-gnu` でobjdumpを導入します。
 
-手順2・3のツールはOSS CAD Suiteに含まれます。初回はWSLのBashでLinux x64版をホームディレクトリにダウンロードして展開します。
+### WSLでOSS CAD Suiteを使う
+
+カウンタの `bio2rtl deploy` は手順1でCLIをインストールした通常のWSLで実行します。プロンプトに `(OSS CAD Suite)` と表示されている場合は、同じWSLの新しいタブを開きます。`bio2rtl` が見つからない場合は、標準のインストール先にある `"$HOME/.cargo/bin/bio2rtl" --version` を試します。バージョンが表示されたら、`export PATH="$HOME/.cargo/bin:$PATH"` で検索パスに追加します。
+
+初回はWSLのBashでLinux x64版をホームディレクトリにダウンロードして展開します。
 
 ```bash
 cd "$HOME"
@@ -184,11 +189,11 @@ curl -fL --retry 3 -O https://github.com/YosysHQ/oss-cad-suite-build/releases/do
 tar -xzf oss-cad-suite-linux-x64-20261214.tgz
 ```
 
-次の2行で合成ツールを有効にし、パスを確認します。Bashを開き直した場合も実行します。
+READMEでは合成・配置配線のコマンド内でだけ検索パスを変更します。アセンブリ版の再現試験などでYosysを個別に使う場合は、次の2行を実行します。既存の検索パスを残したまま、現在のBashから両方のツールを呼び出せます。
 
 ```bash
-source "$HOME/oss-cad-suite/environment"
-command -v yosys nextpnr-ecp5 ecppack
+export PATH="$HOME/oss-cad-suite/bin:$PATH"
+command -v bio2rtl yosys nextpnr-ecp5 ecppack
 ```
 
 <a id="pdk"></a>

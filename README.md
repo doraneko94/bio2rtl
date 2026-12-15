@@ -54,6 +54,7 @@ cd ~
 git clone --single-branch --branch submission/hackathon-2026 https://github.com/doraneko94/bio2rtl.git
 cd ~/bio2rtl
 cargo install --locked --path . --bin bio2rtl
+bio2rtl --version
 ```
 
 Get the official bio-sim sources and the version of Zig used for the C build.
@@ -211,9 +212,21 @@ Wait for **`BIO load successful`**. Enter one command at a time in Tera Term. Th
 
 Use a ULX3S with an ECP5-85K (v3.0.8 or v3.1.8). Synthesize, place and route the design in WSL, then program the FPGA from Windows.
 
-### Set up the synthesis tools in WSL
+### Generate SystemVerilog in a regular WSL shell
 
-For the first run, use **WSL Bash** to download the Linux x64 build of OSS CAD Suite to your home directory and extract it into `~/oss-cad-suite`.
+Use the WSL distribution where you installed `bio2rtl` in step 1. If the prompt already shows `(OSS CAD Suite)`, open a fresh tab for the same distribution.
+
+```bash
+export PATH="${CARGO_HOME:-$HOME/.cargo}/bin:$PATH"
+cd ~/bio-sim/sw/counter
+bio2rtl deploy counter.dis --firmware counter.bin
+```
+
+`deploy` checks `counter.dis` against the `counter.bin` you uploaded to Dabao and generates `build/counter/deploy/core.sv`.
+
+### Download and extract OSS CAD Suite for Linux
+
+Run these commands once in **WSL Bash**. They save the Linux x64 archive in your home directory and extract it to `~/oss-cad-suite`.
 
 ```bash
 cd "$HOME"
@@ -221,45 +234,38 @@ curl -fL --retry 3 -O https://github.com/YosysHQ/oss-cad-suite-build/releases/do
 tar -xzf oss-cad-suite-linux-x64-20261214.tgz
 ```
 
-Activate the tools and check their paths. Repeat these two lines in each new Bash session.
+### Synthesize, place and route for the ULX3S
+
+Combine the generated `core.sv` with `top.sv`, which connects the clock and LEDs, and `pins.lpf`, which assigns the board pins. **In the same Bash session, run the entire block, including the opening `(` and closing `)`.** Only the commands inside the parentheses use the OSS CAD Suite tools.
 
 ```bash
-source "$HOME/oss-cad-suite/environment"
-command -v yosys nextpnr-ecp5 ecppack
+(
+  set -e
+  export PATH="$HOME/oss-cad-suite/bin:$PATH"
+  command -v yosys nextpnr-ecp5 ecppack
+
+  cd ~/bio-sim/sw/counter
+  mkdir -p build/counter/ulx3s
+  cp build/counter/deploy/core.sv build/counter/ulx3s/
+  cp ~/bio2rtl/examples/counter_capture_8bit/fpga/{top.sv,pins.lpf} build/counter/ulx3s/
+  cd build/counter/ulx3s
+  yosys -p 'read_verilog -sv core.sv top.sv; synth_ecp5 -top top -json synth.json'
+  nextpnr-ecp5 --85k --package CABGA381 --speed 6 --seed 1 --freq 25 \
+    --json synth.json --lpf pins.lpf --textcfg top.config --report route.json
+  ecppack --compress top.config top.bit
+  cp top.bit /mnt/c/bio-demo/counter.bit
+)
 ```
 
-Once you see paths for `yosys`, `nextpnr-ecp5` and `ecppack`, continue in the same shell.
-
-### Generate and synthesize the counter
-
-In **WSL Bash**, check `counter.dis` against the binary you uploaded to Dabao and generate `build/counter/deploy/core.sv`.
-
-```bash
-cd ~/bio-sim/sw/counter
-bio2rtl deploy counter.dis --firmware counter.bin
-```
-
-Combine the new `core.sv` with `top.sv`, which connects the clock and LEDs, and `pins.lpf`, which assigns board pins. Synthesize, place and route the design, then copy the resulting `counter.bit` to Windows.
-
-```bash
-cd ~/bio-sim/sw/counter
-mkdir -p build/counter/ulx3s
-cp build/counter/deploy/core.sv build/counter/ulx3s/
-cp ~/bio2rtl/examples/counter_capture_8bit/fpga/{top.sv,pins.lpf} build/counter/ulx3s/
-cd build/counter/ulx3s
-yosys -p 'read_verilog -sv core.sv top.sv; synth_ecp5 -top top -json synth.json' &&
-nextpnr-ecp5 --85k --package CABGA381 --speed 6 --seed 1 --freq 25 \
-  --json synth.json --lpf pins.lpf --textcfg top.config --report route.json &&
-ecppack --compress top.config top.bit &&
-cp top.bit /mnt/c/bio-demo/counter.bit
-```
+A successful build produces `C:\bio-demo\counter.bit` on Windows. The original WSL environment is ready for `bio2rtl spec` in step 4.
 
 ### Program the ULX3S
 
-The first time, save the [Windows x64 archive](https://github.com/YosysHQ/oss-cad-suite-build/releases/download/2026-12-14/oss-cad-suite-windows-x64-20261214.tgz) of OSS CAD Suite in `C:\bio-demo`. Extract it to `C:\Tools` in **Windows PowerShell**.
+Run these commands once in **Windows PowerShell** to download OSS CAD Suite for Windows x64 to `C:\bio-demo` and extract it to `C:\Tools`.
 
 ```powershell
 cd C:\bio-demo
+curl.exe -fL --retry 3 -O https://github.com/YosysHQ/oss-cad-suite-build/releases/download/2026-12-14/oss-cad-suite-windows-x64-20261214.tgz
 New-Item -ItemType Directory -Path C:\Tools -Force
 tar.exe -xzf .\oss-cad-suite-windows-x64-20261214.tgz -C C:\Tools
 ```
