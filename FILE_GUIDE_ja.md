@@ -8,13 +8,16 @@
 
 | 目的 | ファイル |
 |---|---|
-| BIOの処理と機械語を確認する | `program.S`（ソース）、`program.dis`（解析用）、`program.bin`（実行用） |
+| READMEでビルドするCソースを確認する | `bio_sim/main.c` |
+| アセンブリ版の処理と機械語を確認する | `program.S`（ソース）、`program.dis`（解析用）、`program.bin`（実行用） |
 | 市販ICとマイコンの候補を調べる | `report/report.html`、`report/architecture.svg`、`report/report.json`、`wiring.md` |
 | [検証済みのDabaoコンソールをビルドする](README_ja.md#xous-console) | [ビルド記録と必要な試験信号](examples/dabao-console/README.md)、[UF2 3点のハッシュ](examples/dabao-console/SHA256SUMS.demo) |
-| ULX3S用の回路と配線を確認する | `fpga/core.sv`、`fpga/top.sv`、`fpga/pins.lpf`、`fpga/top.bit` |
+| ULX3S用の信号接続とピン配置を確認する | `fpga/top.sv`（信号接続）、`fpga/pins.lpf`（物理端子） |
+| アセンブリ版の回路とビットストリームを確認する | `fpga/core.sv`、`fpga/top.bit`、`fpga/route.json` |
+| カウンタのC版のビットストリームと配置配線結果を確認する | `fpga/from-c/counter.bit`、`fpga/from-c/route.json` |
 | TR-1umの回路図と時間等価の証明を確認する | `asic/xschem/`、`asic/time-proof.json` |
 
-回路の生成には[目的に合ったTOMLファイル](docs/TOML.md)を指定します。[レポートとRTLの検証](docs/report-design/corrections/README.md)と[Dabaoの実機試験前の確認](docs/practical/preflight.md)は別々に記録しています。
+[カウンタのFPGAデモ](README_ja.md#demo-fpga)では、C版の `counter.dis` から設定ファイルなしで `core.sv` を生成します。クロックや時間等価の条件を指定する場合は[設定ガイド](docs/TOML.md)を参照してください。[レポートとRTLの検証](docs/report-design/corrections/README.md)と[Dabaoの実機試験前の確認](docs/practical/preflight.md)は別々に記録しています。
 
 両デモではRust版のCLIを使います。部品選定は [src/spec](src/spec/)、RTL生成は [src/deploy](src/deploy/) に実装されています。下の一覧には、以前のプロジェクト用のPythonファイルも含みます。
 

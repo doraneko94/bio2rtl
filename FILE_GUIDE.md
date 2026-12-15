@@ -8,13 +8,16 @@ Start with [the counter](examples/counter_capture_8bit/) or [serial PDM](example
 
 | Task | Files |
 |---|---|
-| Inspect the code and the exact BIO image | `program.S`, `program.dis`, `program.bin` |
+| Find the C source used for the walkthrough | `bio_sim/main.c` |
+| Inspect the assembly source and BIO image | `program.S`, `program.dis`, `program.bin` |
 | Compare discrete IC and MCU options | `report/report.html`, `report/architecture.svg`, `report/report.json`, `wiring.md` |
 | [Build the verified Dabao console](README.md#xous-console) | [Build record and input requirements](examples/dabao-console/README.md), [three UF2 hashes](examples/dabao-console/SHA256SUMS.demo) |
-| Inspect the ULX3S design | `fpga/core.sv`, `fpga/top.sv`, `fpga/pins.lpf`, `fpga/top.bit` |
+| Find the ULX3S signal connections and pin assignments | `fpga/top.sv` (signals), `fpga/pins.lpf` (physical pins) |
+| Inspect the assembly build | `fpga/core.sv`, `fpga/top.bit`, `fpga/route.json` |
+| Inspect the counter built from C | `fpga/from-c/counter.bit`, `fpga/from-c/route.json` |
 | Inspect the TR-1um circuit and timing proof | `asic/xschem/`, `asic/time-proof.json` |
 
-Use the [project configuration guide](docs/TOML.md) to select the matching TOML file. [Report tests](docs/report-design/corrections/README.md) and [preflight checks](docs/practical/preflight.md) document separate stages.
+The [FPGA walkthrough](README.md#demo-fpga) generates `core.sv` from the C build of `counter.dis` without a TOML file. See the [project configuration guide](docs/TOML.md) for explicit clock and timing requirements. [Report tests](docs/report-design/corrections/README.md) and [preflight checks](docs/practical/preflight.md) document separate stages.
 
 The Rust CLI uses [src/spec](src/spec/) for component selection and [src/deploy](src/deploy/) for RTL deployment. The tables below also list legacy Python files for older projects. The two demos use the Rust CLI.
 

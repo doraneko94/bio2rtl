@@ -6,7 +6,9 @@
 
 ## Demo — An 8-bit counter with a captured LED display
 
-Build a circuit that counts pulses and updates its display **only on CAPTURE**. Count six pulses and capture the result. Count three more and the LEDs still show six. The next capture shows nine. Test this behavior on Dabao, an FPGA and a breadboard in that order. The serial-input PDM example follows the counter walkthrough.
+Display an eight-bit count on eight LEDs. Count six pulses and send CAPTURE to display six. Count three more and the LEDs still show six. The next CAPTURE updates the display to nine.
+
+Start with the BIO on Dabao. Then stop the BIO, **move the same eight LEDs to the FPGA** and repeat the test. Finally, build the circuit suggested by bio2spec on a breadboard and compare its display with the BIO.
 
 > Hardware testing is still pending. The LED patterns below are expected results.
 
@@ -204,23 +206,23 @@ Wait for **`BIO load successful`**. Enter one command at a time in Tera Term. Th
 
 <a id="recovery"></a>
 
-Wait for **`Released`** after `test close`. In the same Tera Term session, enter:
+**Prepare to switch to the FPGA.** `test close` releases the test pins on the main CPU. Wait for `Released`, then enter this command in the same Tera Term session.
 
 ```text
 bio clear
 ```
 
-Wait for **`CLEAR`**. This stops the BIO and clears the settings that start the saved program on power-up. If either command reports an error, retry that command before continuing. Disconnect Tera Term and unplug Dabao.
+Wait for **`CLEAR`**. This stops the BIO and prevents the saved counter program from starting on the next power-up. If either command reports an error, retry that command and check its reply. Disconnect Tera Term and unplug Dabao.
 
 <a id="demo-fpga"></a>
 
 ## 3. Generate SystemVerilog and test it on an FPGA
 
-Use a ULX3S with an ECP5-85K (v3.0.8 or v3.1.8). Synthesize, place and route the design in WSL, then program the FPGA from Windows.
+The ULX3S (ECP5-85K, v3.0.8 or v3.1.8) takes over counting, capturing the value and driving the eight LEDs. Dabao’s main CPU supplies the COUNT, CAPTURE and RESET signals.
 
-### Generate SystemVerilog in a regular WSL shell
+### Generate the counter in SystemVerilog on WSL
 
-Use the WSL distribution where you installed `bio2rtl` in step 1. If the prompt already shows `(OSS CAD Suite)`, open a fresh tab for the same distribution.
+Open **WSL Bash** in the distribution where you installed `bio2rtl` in step 1. If the prompt shows `(OSS CAD Suite)`, open a fresh tab for the same distribution.
 
 ```bash
 export PATH="${CARGO_HOME:-$HOME/.cargo}/bin:$PATH"
@@ -228,7 +230,21 @@ cd ~/bio-sim/sw/counter
 bio2rtl deploy counter.dis --firmware counter.bin
 ```
 
-`deploy` checks `counter.dis` against the `counter.bin` you uploaded to Dabao and generates `build/counter/deploy/core.sv`.
+`--firmware counter.bin` checks that the machine code in `counter.dis` matches the file you uploaded to Dabao. The command writes `build/counter/deploy/core.sv`. This counter build needs no `project.toml`.
+
+### Identify the ULX3S clock and pin assignments
+
+Combine the generated `core.sv` with two files from `~/bio2rtl/examples/counter_capture_8bit/fpga/`. **You can use these files unchanged for the wiring below.**
+
+| File | Role |
+|---|---|
+| `core.sv` (just generated) | Counts falling edges on COUNT and captures the display value on rising edges of CAPTURE. |
+| [top.sv](examples/counter_capture_8bit/fpga/top.sv) | Passes the three inputs through a two-stage synchronizer and samples them every 1,250 cycles of the 25 MHz clock. Maps the captured bits to `led[0]` through `led[7]`. |
+| [pins.lpf](examples/counter_capture_8bit/fpga/pins.lpf) | Assigns physical FPGA pins and the `LVCMOS33` I/O standard to the clock, three inputs and eight LED outputs. |
+
+For example, `LOCATE COMP "led[0]" SITE "C10";` in `pins.lpf` assigns the least significant bit to FPGA ball **C10**. The board routes C10 to **J1-11 (GN3)**, where you will connect the resistor for D0.
+
+For a different pin layout, edit the `SITE` values in the original `pins.lpf` above, then repeat synthesis, placement and routing. Reuse the generated `core.sv`.
 
 ### Download and extract OSS CAD Suite for Linux
 
@@ -242,7 +258,7 @@ tar -xzf oss-cad-suite-linux-x64-20261214.tgz
 
 ### Synthesize, place and route for the ULX3S
 
-Combine the generated `core.sv` with `top.sv`, which connects the clock and LEDs, and `pins.lpf`, which assigns the board pins. **In the same Bash session, run the entire block, including the opening `(` and closing `)`.** Only the commands inside the parentheses use the OSS CAD Suite tools.
+**In the same WSL Bash session, run the entire block, including the opening `(` and closing `)`.** Yosys synthesizes both `.sv` files. The `--lpf pins.lpf` option tells nextpnr which pin assignments to use during placement and routing. Only the commands in parentheses use the OSS CAD Suite tools.
 
 ```bash
 (
@@ -263,9 +279,9 @@ Combine the generated `core.sv` with `top.sv`, which connects the clock and LEDs
 )
 ```
 
-A successful build produces `C:\bio-demo\counter.bit` on Windows. The original WSL environment is ready for `bio2rtl spec` in step 4. [C build and verification record](examples/counter_capture_8bit/verification.json) · [Prebuilt C bitstream for the external LEDs](examples/counter_capture_8bit/fpga/from-c/counter.bit)
+`ecppack` creates `top.bit`. The final `cp` copies it to **`C:\bio-demo\counter.bit`** on Windows. Use that file to program the ULX3S.
 
-### Program the ULX3S
+### Set up the programming tools on Windows
 
 Run these commands once in **Windows PowerShell** to download OSS CAD Suite for Windows x64 to `C:\bio-demo` and extract it to `C:\Tools`.
 
@@ -276,9 +292,13 @@ New-Item -ItemType Directory -Path C:\Tools -Force
 tar.exe -xzf .\oss-cad-suite-windows-x64-20261214.tgz -C C:\Tools
 ```
 
-**Power off both boards.** Remove the PB5–PB1, PC12–PB2 and PB11–PB3 jumpers. Keep the eight LEDs and their individual 2.2 kΩ resistors. Move just the eight wires at the driving end of the resistors as shown. Keep the cathodes on GND.
+### Move the eight LEDs from Dabao to the ULX3S
 
-| LED | Step 2 · Dabao output | Step 3 · ULX3S output | FPGA ball |
+**Power off both boards.** Remove the PB5–PB1, PC12–PB2 and PB11–PB3 jumpers from Dabao. Keep the eight LEDs and their individual 2.2 kΩ resistors in place. Move the eight wires from the Dabao outputs to J1 on the ULX3S as shown below.
+
+The table uses PCB pad numbers. The square pad marks J1 pin 1. Vertical male headers swap odd and even numbers within each pair, so check the **GN/GP signal names** as well. Use the 3.3 V setting for Bank 0 (RV3 closed, RV2 open).
+
+| LED | Disconnect from Dabao | Connect to ULX3S | `SITE` in `pins.lpf` |
 |---|---|---|---|
 | D0 | PC0 | J1-11 GN3 | C10 |
 | D1 | PC1 | J1-12 GP3 | B9 |
@@ -289,7 +309,9 @@ tar.exe -xzf .\oss-cad-suite-windows-x64-20261214.tgz -C C:\Tools
 | D6 | PC10 | J1-17 GN6 | C7 |
 | D7 | PC11 | J1-18 GP6 | C6 |
 
-The square pad marks J1 pin 1. Use the PCB pad numbers and GN/GP net names. The schematic swaps odd/even numbering when counting using the vertical male header convention. Use the 3.3 V Bank 0 setting (RV3 fitted, RV2 open). Join LED ground, ULX3S J1-4 (GND) and Dabao GND. Keep positive supply rails separate. Never connect two outputs. Leave all three test signals disconnected until both boards have power.
+Connect the LED cathodes, ULX3S J1-4 (GND) and Dabao GND together. Keep positive supply rails separate. Never connect two outputs. Leave the three test signals disconnected until both boards have power.
+
+### Program the ULX3S from Windows
 
 Connect the FTDI USB port of the ULX3S to your PC. Run this line in **PowerShell** to start the OSS CAD Suite Command Prompt.
 
@@ -309,21 +331,21 @@ Once you see the ECP5-85K, use the same Command Prompt to load `counter.bit` int
 openFPGALoader -b ulx3s -m C:\bio-demo\counter.bit
 ```
 
-After programming finishes, type `exit` to return to PowerShell.
+After programming finishes, type `exit` to return to PowerShell. **Keep the ULX3S connected to USB. Powering it off erases the SRAM configuration.**
 
-Keep the ULX3S powered to retain the SRAM bitstream. Boot Dabao over USB. Once both boards have power, connect the three test signals only to the destinations in the last column.
+### Send test signals from Dabao to the FPGA
 
-| Signal / Dabao CPU output | Step 2 destination (removed) | Step 3 destination |
-|---|---|---|
-| COUNT · PB5 | PB1 | J1-6 GP0 / B11 |
-| CAPTURE · PC12 | PB2 | J1-8 GP1 / A10 |
-| RESET · PB11 | PB3 | J1-7 GN1 / A11 |
+Boot Dabao over USB. With both boards powered, connect the main CPU outputs directly to J1 on the ULX3S.
+
+| Signal | Dabao CPU output | ULX3S input | `SITE` in `pins.lpf` |
+|---|---|---|---|
+| COUNT | PB5 | J1-6 GP0 | B11 |
+| CAPTURE | PC12 | J1-8 GP1 | A10 |
+| RESET | PB11 | J1-7 GN1 | A11 |
 
 <a id="compare"></a>
 
-### Drive the same external display from the FPGA
-
-Reconnect Tera Term to Dabao and enter each command below. Leave the BIO stopped throughout this step. Skip both the upload and `bio reload`. The main CPU supplies the test signals. The FPGA counts, captures and drives the LEDs.
+**Leave the BIO stopped.** Skip both the upload and `bio reload`. Reconnect Tera Term to Dabao’s COM port and enter these commands one at a time.
 
 ```text
 test counter reset
@@ -335,7 +357,9 @@ test counter reset
 test close
 ```
 
-The external LEDs should show **`00 → 00 → 06 → 06 → 09 → 00`**. Compare the settled value after each slow command with step 2. The BIO sampled at 50 kHz and the FPGA samples at 20 kHz (25 MHz divided by 1,250). This checks event behavior at different sample periods.
+The external LEDs should show **`00 → 00 → 06 → 06 → 09 → 00`**, just as in step 2. D1 and D2 should stay lit after `count 3`. The next `capture` should switch the display to D0 and D3.
+
+The BIO samples every 20 µs (50 kHz) and the FPGA every 50 µs (20 kHz). This test compares the settled display after each command. The exact switching times may differ.
 
 After `Released`, disconnect Tera Term. Remove the three test signal wires while both boards still have power. Turn off both boards and disconnect the eight display wires and common ground from the ULX3S.
 
@@ -356,14 +380,14 @@ Open `report.html` in a browser. On the functional diagram, **F1** counts fallin
 
 ### Restore the BIO counter
 
-Leave the FPGA disconnected. Power only Dabao by USB, keep Tera Term disconnected and upload the binary from step 1 again in PowerShell. The existing UF2 firmware already contains the test commands.
+The `bio clear` command in step 2 disabled automatic startup. Upload `counter.bin` again to compare the BIO with the ICs. You can keep the existing UF2 firmware. Leave the ULX3S disconnected, power only Dabao over USB, close Tera Term and run these commands in **PowerShell**.
 
 ```powershell
 cd C:\bio-demo
 bio-loader --port COM7 --code .\counter.bin --quantum 50KHz --pads PB1,PB2,PB3,PC0,PC1,PC2,PC3,PC7,PC8,PC10,PC11
 ```
 
-After `Reload complete`, unplug Dabao. Restore the three local jumpers (PB5–PB1, PC12–PB2, PB11–PB3) and return D0–D7 to the Dabao outputs in the step 3 wiring table.
+After `Reload complete`, unplug Dabao. Reconnect the PB5–PB1, PC12–PB2 and PB11–PB3 jumpers. Connect the resistor leads for D0 through D7 to **PC0, PC1, PC2, PC3, PC7, PC8, PC10 and PC11**, in that order.
 
 ### Connect power and control signals
 
@@ -455,7 +479,7 @@ xschem --rcfile xschemrc.bio2rtl counter_core.sch
 
 ## Serial-input 8-bit PDM demo
 
-The same workflow applies to a circuit that dims an LED by varying the density of output pulses. Its files are in [examples/serial_pdm_8bit/](examples/serial_pdm_8bit/).
+This example dims an LED by varying the density of output pulses. The ULX3S version uses one onboard LED. Its files are in [examples/serial_pdm_8bit/](examples/serial_pdm_8bit/).
 
 | Purpose | Files |
 |---|---|
@@ -486,7 +510,9 @@ bio2rtl deploy my_bio.dis
 - `deploy` generates `build/my_bio/deploy/core.sv`. Add `--firmware my_bio.bin` to compare the binary against the listing. Keep the matching `.bin` beside a listing that omits linked data.
 - If an earlier result occupies the output directory, add `-o NEW_DIRECTORY` to `spec` or `deploy`.
 
-To specify a clock and divider, make a `project.toml` using step 5 as a template. Validate the configuration and generate a TR-1um circuit with these commands.
+**To use your design on the ULX3S**, follow the approach in step 3. Map BIO GPIO numbers to input and output signals in `top.sv`, then assign those signals to physical FPGA pins in `pins.lpf`. The TOML `[pins]` section gives names to BIO GPIOs.
+
+**To build a TR-1um circuit**, use step 5 as a template for setting the clock and divider in `project.toml`. Run these commands to check the settings and generate the circuit.
 
 ```bash
 bio2rtl check my_bio.dis -c project.toml

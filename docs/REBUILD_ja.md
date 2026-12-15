@@ -18,13 +18,13 @@
 | `deploy` が入力から取り出したBIO機械語 | `build/counter/deploy/program.bin` | `build/serial_pdm/deploy/program.bin` |
 | `deploy` のGPIO割り当て・設定の出所・検証結果 | `build/counter/deploy/report.json` | `build/serial_pdm/deploy/report.json` |
 | Dabaoに転送する同梱版 | `examples/counter_capture_8bit/program.bin`（160バイト） | `examples/serial_pdm_8bit/program.bin`（172バイト） |
-| ULX3Sに書き込む同梱版 | `examples/counter_capture_8bit/fpga/top.bit` | `examples/serial_pdm_8bit/fpga/top.bit` |
+| アセンブリ版のULX3S用ビットストリーム | `examples/counter_capture_8bit/fpga/top.bit` | `examples/serial_pdm_8bit/fpga/top.bit` |
 
 `counter.dis` と `serial_pdm.dis` は、各デモの `program.dis` とバイト単位で一致します。入力名で出力先が決まるため、デモごとに名前を分けています。アセンブリを変更した場合は、[再アセンブル](#sim)した直後の `program.dis` と `program.bin` を使います。
 
 > **再実行するとき**　`spec` と `deploy` は既存のファイルを上書きしません。出力先にファイルがある場合は、コマンドの末尾に `-o build/counter/spec-2` などを付け、新規または空のフォルダを指定します。
 
-`main.c` から始める場合は、bio-simでビルドし、生成した `.dis` を `bio2rtl spec` に渡します。カウンタは3 IC、直列PDMは5 ICとなり、端子番号ごとの配線まで公開済みの構成と一致します。以下の実機デモの再現には、公開したアセンブリ版の機械語を使います。[Cソース一覧と実行コマンド](../examples/BIO_SIM_SOURCES.md)
+`main.c` から始める場合は、bio-simでビルドし、生成した `.dis` を `bio2rtl spec` に渡します。カウンタは3 IC、直列PDMは5 ICとなり、端子番号ごとの配線まで公開済みの構成と一致します。以下の再現試験には、公開したアセンブリ版の機械語を使います。[Cソース一覧と実行コマンド](../examples/BIO_SIM_SOURCES.md)
 
 <a id="build-cli"></a>
 
@@ -72,7 +72,7 @@ WSLのBashで `(cd build && explorer.exe .)` を実行し、カウンタなら `
 
 ### ULX3Sに組み込むコアの違い
 
-- **カウンタ**　生成した `build/counter/deploy/core.sv` は[同梱のコア](../examples/counter_capture_8bit/fpga/core.sv)と同じです。[top.sv](../examples/counter_capture_8bit/fpga/top.sv) が入力を同期し、25 MHzを1,250分周します。
+- **カウンタ**　上のアセンブリ版の `counter.dis` から生成する `build/counter/deploy/core.sv` は[同梱のコア](../examples/counter_capture_8bit/fpga/core.sv)と一致します。READMEのC版とは [top.sv](../examples/counter_capture_8bit/fpga/top.sv) と [pins.lpf](../examples/counter_capture_8bit/fpga/pins.lpf) を共用します。入力を読み取る周期は50 µsで、出力先はJ1-11～18の外付けLEDです。
 - **PDM**　[top.sv](../examples/serial_pdm_8bit/fpga/top.sv) は同期と分周を内蔵したコアを使います。[同梱のコア](../examples/serial_pdm_8bit/fpga/core.sv)か、[再現手順2で時間条件を検証したコア](#timed)を指定します。上の汎用RTLをそのまま接続することはできません。
 
 `deploy` の出力を[合成・配置配線](#bitstream)して、ULX3Sに書き込む `top.bit` を作ります。
@@ -224,19 +224,19 @@ CORE="$OUT/sample/core.sv"
 CORE="$OUT/timed/core.sv"
 ```
 
-以降は共通です。
+以下のコマンドは両デモで共通です。`$D/fpga/top.sv` がコアと基板の信号を接続し、`$D/fpga/pins.lpf` が各信号の物理端子を指定します。直列PDMの出力先は基板上のLED0（B2）です。
 
 ```bash
 mkdir -p "$OUT/fpga"
 cp "$CORE" "$D/fpga/top.sv" "$D/fpga/pins.lpf" "$OUT/fpga/"
 (cd "$OUT/fpga" && yosys -p 'read_verilog -sv core.sv top.sv; synth_ecp5 -top top -json synth.json' > synthesis.log)
 (cd "$OUT/fpga" && nextpnr-ecp5 --85k --package CABGA381 --speed 6 --seed 1 --json synth.json \
-  --lpf pins.lpf --freq 25 --textcfg top.config --report route.json > route.log 2>&1)
+  --lpf pins.lpf --freq 25 --textcfg top.config --report route.json --write routed.json > route.log 2>&1)
 (cd "$OUT/fpga" && ecppack --compress top.config top.bit)
 sha256sum "$OUT/fpga/top.bit" "$D/fpga/top.bit"
 ```
 
-`route.json` に使用資源と配置配線後の推定最高周波数が記録されます。使用したツールの版とハッシュを記録してください。
+使用資源と配置配線後の推定最高周波数は `route.json` に、実際の配置配線は `routed.json` に記録されます。カウンタでは後者を[12端子の照合](../examples/counter_capture_8bit/README.md#check-pins)に使います。使用したツールの版とハッシュを記録してください。
 
 **生成したビットストリームを試す場合**　WSLで `cp "$OUT/fpga/top.bit" /mnt/c/bio-demo/demo-top.bit` を実行します。ULX3SをFTDI側USBで接続し、WindowsのPowerShellでOSS CAD Suiteを起動します。
 

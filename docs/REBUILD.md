@@ -18,13 +18,13 @@ Run the commands at the root of the WSL checkout. Files under `examples/` ship w
 | BIO machine code extracted by `deploy` | `build/counter/deploy/program.bin` | `build/serial_pdm/deploy/program.bin` |
 | `deploy` GPIO assignments, settings and verification results | `build/counter/deploy/report.json` | `build/serial_pdm/deploy/report.json` |
 | Included binary to send to Dabao | `examples/counter_capture_8bit/program.bin` (160 bytes) | `examples/serial_pdm_8bit/program.bin` (172 bytes) |
-| Included bitstream to load onto ULX3S | `examples/counter_capture_8bit/fpga/top.bit` | `examples/serial_pdm_8bit/fpga/top.bit` |
+| ULX3S bitstream built from assembly | `examples/counter_capture_8bit/fpga/top.bit` | `examples/serial_pdm_8bit/fpga/top.bit` |
 
 Each named listing is byte-identical to its demo’s `program.dis`. The different names keep default output paths separate. If you change the assembly, use the fresh `program.dis` and `program.bin` from [reassembly](#sim).
 
 > **Repeat runs** Both `spec` and `deploy` protect existing files. If the destination contains files, append `-o build/counter/spec-2` or another new or empty directory to the command.
 
-To start from C, build your `main.c` with bio-sim and pass its generated `.dis` to `bio2rtl spec`. The counter reproduces the 3-IC design and the serial PDM reproduces the 5-IC design, including their numbered pin connections. The hardware reproduction steps below use the published assembly images. [C sources and commands](../examples/BIO_SIM_SOURCES.md)
+To start from C, build your `main.c` with bio-sim and pass its generated `.dis` to `bio2rtl spec`. The counter reproduces the 3-IC design and the serial PDM reproduces the 5-IC design, including their numbered pin connections. The reproduction tests below use the published assembly images. [C sources and commands](../examples/BIO_SIM_SOURCES.md)
 
 <a id="build-cli"></a>
 
@@ -72,7 +72,7 @@ Both commands generate a `sample-equivalent` core with an external sample enable
 
 ### Which core fits each ULX3S design
 
-- **Counter.** The generated `build/counter/deploy/core.sv` matches the [included core](../examples/counter_capture_8bit/fpga/core.sv). [top.sv](../examples/counter_capture_8bit/fpga/top.sv) synchronizes the inputs and divides 25 MHz by 1,250.
+- **Counter.** The assembly listing above produces `build/counter/deploy/core.sv` matching the [included core](../examples/counter_capture_8bit/fpga/core.sv). The C and assembly builds share [top.sv](../examples/counter_capture_8bit/fpga/top.sv) and [pins.lpf](../examples/counter_capture_8bit/fpga/pins.lpf). Both sample every 50 µs and drive external LEDs on J1 pads 11 through 18.
 - **PDM.** [top.sv](../examples/serial_pdm_8bit/fpga/top.sv) expects a core with internal synchronization and clock division. Use the [included core](../examples/serial_pdm_8bit/fpga/core.sv) or the [timing-checked core from stage 2](#timed). The portable RTL above does not match this interface.
 
 After `deploy`, [synthesize, place and route](#bitstream) the design to produce `top.bit` for the ULX3S.
@@ -224,19 +224,19 @@ CORE="$OUT/sample/core.sv"
 CORE="$OUT/timed/core.sv"
 ```
 
-Run the following commands for either demo.
+Run the following commands for either demo. `$D/fpga/top.sv` connects the core to the board signals and `$D/fpga/pins.lpf` assigns the physical FPGA pins. Serial PDM drives onboard LED0 (B2).
 
 ```bash
 mkdir -p "$OUT/fpga"
 cp "$CORE" "$D/fpga/top.sv" "$D/fpga/pins.lpf" "$OUT/fpga/"
 (cd "$OUT/fpga" && yosys -p 'read_verilog -sv core.sv top.sv; synth_ecp5 -top top -json synth.json' > synthesis.log)
 (cd "$OUT/fpga" && nextpnr-ecp5 --85k --package CABGA381 --speed 6 --seed 1 --json synth.json \
-  --lpf pins.lpf --freq 25 --textcfg top.config --report route.json > route.log 2>&1)
+  --lpf pins.lpf --freq 25 --textcfg top.config --report route.json --write routed.json > route.log 2>&1)
 (cd "$OUT/fpga" && ecppack --compress top.config top.bit)
 sha256sum "$OUT/fpga/top.bit" "$D/fpga/top.bit"
 ```
 
-Read resource use and the post-route clock estimate in `route.json`. Record the tool versions and hashes.
+Read resource use and the post-route clock estimate in `route.json`. The `routed.json` file contains the placed and routed design for the [counter’s 12-pin check](../examples/counter_capture_8bit/README.md#check-pins). Record the tool versions and hashes.
 
 **To test the new bitstream**, run `cp "$OUT/fpga/top.bit" /mnt/c/bio-demo/demo-top.bit` in WSL. Connect the FTDI USB port on the ULX3S. Start the OSS CAD Suite Command Prompt from Windows PowerShell.
 

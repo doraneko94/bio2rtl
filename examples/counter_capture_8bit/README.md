@@ -37,7 +37,28 @@ D0が最下位ビットです。[専用ICの配線表](wiring.md)と解析レポ
 
 各出力から既存の2.2 kΩ抵抗、LEDのアノード、カソード、GNDの順につなぎます。Highで点灯します。両版のPCBで対象の11信号はそれぞれJ1とU1の2端子にだけ接続されています。公式LPFのGP/GNのコメントはペアを示し、個々の物理パッド番号はコネクタ回路図とPCBで確認できます。[v3.0.8回路図](https://github.com/emard/ulx3s/blob/9908a1f80f4e0daf7cadac7b73228ce745a13d85/gpio.sch) · [LPF](https://github.com/emard/ulx3s/blob/9908a1f80f4e0daf7cadac7b73228ce745a13d85/doc/constraints/ulx3s_v20.lpf) · [PCB](https://github.com/emard/ulx3s/blob/9908a1f80f4e0daf7cadac7b73228ce745a13d85/ulx3s.kicad_pcb) · [v3.1.8回路図](https://github.com/emard/ulx3s/blob/5cfa41fa7fa51ea2de396dafb3b81ff3fe69b0d5/gpio.sch) · [LPF](https://github.com/emard/ulx3s/blob/5cfa41fa7fa51ea2de396dafb3b81ff3fe69b0d5/doc/constraints/ulx3s_v20.lpf) · [PCB](https://github.com/emard/ulx3s/blob/5cfa41fa7fa51ea2de396dafb3b81ff3fe69b0d5/ulx3s.kicad_pcb) · [電源設定](https://github.com/emard/ulx3s/blob/5cfa41fa7fa51ea2de396dafb3b81ff3fe69b0d5/power.sch)
 
-同梱の[機能RTL](fpga/core.sv)とビットストリームはアセンブリ版から生成したものです。[ボードラッパー](fpga/top.sv)は25 MHz入力、2段同期、1,250分周のサンプルイネーブル、起動時の初期化とLED端子を接続します。機能RTLは既存の公開段を持ち、前回サンプルの結果を次のイネーブルで端子に出します。[アセンブリ版の再現手順](../../docs/REBUILD_ja.md#bitstream)で生成する合成ログ、配置配線ログ、詳細タイミングは出力先の `synthesis.log`、`route.log`、`route.json` に残ります。[公開した配置配線結果](fpga/route.json)
+#### ピン配置と入力を読み取る周期
+
+カウンタのC版とアセンブリ版で、次の2ファイルを共用します。
+
+- [top.sv](fpga/top.sv) は、COUNT、CAPTURE、RESETを2段で同期し、コアのGPIO1、GPIO2、GPIO3に接続します。25 MHzのクロック1,250周期ごとに `sample_enable` が有効になり、コアが入力を読み取ります。前回の処理結果はこのとき出力に反映されます。
+- [pins.lpf](fpga/pins.lpf) の `LOCATE COMP` で、信号名とFPGAの物理端子（`SITE`）を対応させます。`IOBUF` は入出力規格とプル抵抗、LED出力の駆動強度を指定します。`FREQUENCY` はクロックの制約です。入力を読み取る周期は `top.sv` で決まります。
+
+例えばD0の出力はGPIO16です。`top.sv` はGPIO16の出力値と出力許可がともにHighのときに `led[0]` をHighにします。`pins.lpf` では次の2行で、基板のJ1-11（GN3）につながるC10を指定しています。
+
+```text
+LOCATE COMP "led[0]" SITE "C10";
+IOBUF PORT "led[0]" IO_TYPE=LVCMOS33 PULLMODE=NONE DRIVE=4;
+```
+
+#### C版とアセンブリ版のファイル
+
+| 生成元 | 合成に使うカウンタ回路 | 保存済みのビットストリームと配置配線結果 |
+|---|---|---|
+| [READMEのC版](../../README_ja.md#demo-fpga) | `~/bio-sim/sw/counter/build/counter/deploy/core.sv` | [counter.bit](fpga/from-c/counter.bit) ・ [route.json](fpga/from-c/route.json) |
+| [同梱のアセンブリ版](../../docs/REBUILD_ja.md#bitstream) | [fpga/core.sv](fpga/core.sv) | [top.bit](fpga/top.bit) ・ [route.json](fpga/route.json) |
+
+READMEの手順では、C版からその場で生成した `C:\bio-demo\counter.bit` を書き込みます。
 
 ### 専用IC
 
@@ -91,7 +112,11 @@ yosys -p "read_verilog -sv $D/fpga/core.sv $D/proof.sv; prep -top counter_step_p
 python3 tests/spec/circuits/prove_architecture.py "$(command -v yosys)" build/counter-demo/ulx3s/spec --functional --mutations
 ```
 
-READMEから生成したC版では、次のコマンドで配置配線後のトップ端子とTrellisのCABGA381データベースを照合できます。アセンブリ版では `routed.json` の場所を `fpga/build.sh` の出力先に変えてください。
+<a id="check-pins"></a>
+
+#### 配置配線後の12端子を確認する
+
+READMEのC版では、次のコマンドでクロック、3入力、8出力の配置と方向を確認できます。アセンブリ版では `routed.json` のパスを `fpga/build.sh` の出力先か、再生成ガイドの `$OUT/fpga/routed.json` に変更します。`check_pins.py` は標準のピン配置を検査するため、独自の割り当ては不一致となります。
 
 ```bash
 cd ~/bio-sim/sw/counter
@@ -109,4 +134,4 @@ cargo test --locked --manifest-path tests/practical/Cargo.toml --test console_de
 COUNTER_BIN="$HOME/bio-sim/sw/counter/counter.bin" bash tests/practical/check_upstream.sh "$(mktemp -d)/check"
 ```
 
-[機能回路図](report/architecture.svg) · [選定レポート HTML](report/report.html) · [JSON・番号付き配線](report/report.json) · [アセンブリ版ビットストリーム](fpga/top.bit) · [READMEのC版ビットストリーム](fpga/from-c/counter.bit) · [試験結果](verification.json)
+[機能回路図](report/architecture.svg) · [選定レポート HTML](report/report.html) · [JSON・番号付き配線](report/report.json) · [試験結果](verification.json)

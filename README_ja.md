@@ -6,7 +6,9 @@
 
 ## デモ　8ビットカウンタの値をLEDに表示する
 
-パルスを数え、**CAPTUREを受けたときだけ**表示を更新する回路を作ります。6回数えて表示し、さらに3回数えても表示は6のままです。次のCAPTUREで9に変わります。DabaoのBIO、FPGA、市販ICの順に、この動作を確かめます。後半に直列入力型PDMのファイルも示します。
+8個のLEDにカウンタの値を表示します。6回数えてCAPTUREを送ると、表示は6になります。さらに3回数えても表示は6のままで、次のCAPTUREで9に変わります。
+
+まずDabaoのBIOで動作を確かめます。次にBIOを止め、**同じLEDをFPGAにつなぎ替えて**同じ操作を試します。最後に、bio2specが提案した市販ICで回路を組み、BIOと表示を比べます。
 
 > 実機での比較は未検証です。以下のLED表示は期待値です。
 
@@ -204,23 +206,23 @@ bio reload
 
 <a id="recovery"></a>
 
-`test close` の応答 **`Released`** を確認してから、同じTera Termで次を実行します。
+**FPGAに切り替える準備をします。** `test close` はメインCPUの試験用端子を解放します。`Released` が返ったら、同じTera Termで次を実行します。
 
 ```text
 bio clear
 ```
 
-**`CLEAR`** を確認します。これでBIOは停止し、保存済みプログラムの起動設定も消去されます。エラーなら先に失敗したコマンドを再実行してください。Tera Termを切断し、DabaoのUSBを抜きます。
+**`CLEAR`** が返ると、BIOが停止し、次に電源を入れてもカウンタは自動起動しません。エラーが出たら、失敗したコマンドを再実行して応答を確認します。Tera Termを切断し、DabaoのUSBを抜きます。
 
 <a id="demo-fpga"></a>
 
 ## 3. SystemVerilogを生成し、FPGAで動作を確かめる
 
-ULX3S（ECP5-85K、v3.0.8またはv3.1.8）を使います。合成と配置配線はWSLで行い、FPGAへの書き込みはWindowsで行います。
+ULX3S（ECP5-85K、v3.0.8またはv3.1.8）で、パルスの計数、値の保持、8個のLEDの制御を行います。DabaoはメインCPUからCOUNT、CAPTURE、RESETの3信号だけを送ります。
 
-### 通常のWSLでSystemVerilogを生成する
+### WSLでカウンタのSystemVerilogを生成する
 
-手順1で `bio2rtl` をインストールしたWSLのBashを使います。すでにプロンプトに `(OSS CAD Suite)` と表示されている場合は、同じWSLを新しいタブで開いてください。
+手順1で `bio2rtl` をインストールした **WSLのBash** を開きます。プロンプトに `(OSS CAD Suite)` と表示されている場合は、同じWSLを新しいタブで開いてください。
 
 ```bash
 export PATH="${CARGO_HOME:-$HOME/.cargo}/bin:$PATH"
@@ -228,7 +230,21 @@ cd ~/bio-sim/sw/counter
 bio2rtl deploy counter.dis --firmware counter.bin
 ```
 
-`deploy` はDabaoに転送した `counter.bin` と `counter.dis` を照合し、`build/counter/deploy/core.sv` を生成します。
+`deploy` は `build/counter/deploy/core.sv` にカウンタ回路を生成します。`--firmware counter.bin` を付けると、生成前に `counter.dis` の機械語とDabaoに転送したファイルを照合します。今回は `project.toml` は不要です。
+
+### ULX3Sのクロックとピン配置を確認する
+
+生成した `core.sv` に、`~/bio2rtl/examples/counter_capture_8bit/fpga/` の2ファイルを組み合わせます。**このデモの配線なら編集は不要です。**
+
+| ファイル | 役割 |
+|---|---|
+| `core.sv`（生成） | COUNTの立ち下がりを数え、CAPTUREの立ち上がりでその値を記憶します。 |
+| [top.sv](examples/counter_capture_8bit/fpga/top.sv) | 3入力を2段で同期し、25 MHzのクロック1,250周期ごとに読み取ります。表示用の8ビットを `led[0]`～`led[7]` に接続します。 |
+| [pins.lpf](examples/counter_capture_8bit/fpga/pins.lpf) | クロック、入力3本、LED出力8本の物理端子と入出力規格（`LVCMOS33`）を指定します。 |
+
+例えば `LOCATE COMP "led[0]" SITE "C10";` は、最下位ビットの出力をFPGAの **C10** に割り当てます。基板上でC10につながる **J1-11（GN3）** が、D0の抵抗の接続先です。
+
+ピン配置だけを変える場合は、コピー元の `pins.lpf` で `SITE` を変更し、合成・配置配線からやり直します。`core.sv` は再利用できます。
 
 ### OSS CAD SuiteのLinux版をダウンロードして展開する
 
@@ -242,7 +258,7 @@ tar -xzf oss-cad-suite-linux-x64-20261214.tgz
 
 ### ULX3S用に合成・配置配線する
 
-生成した `core.sv` に、基板のクロックやLEDを接続する `top.sv` と端子を指定する `pins.lpf` を加えます。**同じBashで、最初の `(` から最後の `)` までまとめて実行します。** この括弧の中だけでOSS CAD Suiteのツールを使います。
+**同じWSLのBashで、最初の `(` から最後の `)` までまとめて実行します。** Yosysで2つの `.sv` を合成し、nextpnrで `--lpf pins.lpf` の指定に従って配置配線します。OSS CAD Suiteのツールは括弧の中だけで使います。
 
 ```bash
 (
@@ -263,9 +279,9 @@ tar -xzf oss-cad-suite-linux-x64-20261214.tgz
 )
 ```
 
-成功すると、Windows側に `C:\bio-demo\counter.bit` ができます。WSLは元の環境に戻り、手順4の `bio2rtl spec` もそのまま実行できます。 [C版の生成・検証結果](examples/counter_capture_8bit/verification.json) · [外付けLED用のC版ビットストリーム](examples/counter_capture_8bit/fpga/from-c/counter.bit)
+`ecppack` が作った `top.bit` を、最後の `cp` でWindowsの **`C:\bio-demo\counter.bit`** にコピーします。このファイルをULX3Sに書き込みます。
 
-### ULX3Sに書き込む
+### Windowsで書き込みツールを準備する
 
 初回だけ、**WindowsのPowerShell** でOSS CAD SuiteのWindows x64版を `C:\bio-demo` にダウンロードし、`C:\Tools` に展開します。
 
@@ -276,9 +292,13 @@ New-Item -ItemType Directory -Path C:\Tools -Force
 tar.exe -xzf .\oss-cad-suite-windows-x64-20261214.tgz -C C:\Tools
 ```
 
-**DabaoとULX3Sの電源を両方切ります。** PB5–PB1、PC12–PB2、PB11–PB3のジャンパ線を外します。8個のLEDと各2.2 kΩ抵抗はそのまま使い、抵抗の入力側の8本だけを表のとおり移します。カソードはGNDのままです。
+### 8個のLEDをDabaoからULX3Sに移す
 
-| LED | 手順2のDabao出力 | 手順3のULX3S出力 | FPGA端子 |
+**両基板の電源を切ります。** Dabaoのジャンパ線3本（PB5–PB1、PC12–PB2、PB11–PB3）を外します。LEDと各2.2 kΩの抵抗はそのまま使います。抵抗からDabaoに伸びる8本の線を、表のとおりULX3SのJ1に差し替えます。
+
+J1の番号は基板上のパッド番号で、四角いパッドが1番です。直立型のオスヘッダーの番号とは奇数と偶数が入れ替わるので、**GN/GPの信号名**も照合してください。Bank 0は3.3 V設定（RV3接続、RV2開放）で使います。
+
+| LED | 外す端子（Dabao） | つなぐ端子（ULX3S） | `pins.lpf` の `SITE` |
 |---|---|---|---|
 | D0 | PC0 | J1-11 GN3 | C10 |
 | D1 | PC1 | J1-12 GP3 | B9 |
@@ -289,7 +309,9 @@ tar.exe -xzf .\oss-cad-suite-windows-x64-20261214.tgz -C C:\Tools
 | D6 | PC10 | J1-17 GN6 | C7 |
 | D7 | PC11 | J1-18 GP6 | C6 |
 
-角パッドがJ1の1番です。基板上のJ1パッド番号とGN/GP信号名を基準にしてください。公式回路図では直立オスヘッダーの番号で数えると奇数と偶数が入れ替わります。Bank 0が3.3 V設定（RV3接続、RV2開放）であることを確認します。LEDのGND、ULX3SのJ1-4（GND）、DabaoのGNDを共通にします。両基板の電源プラス側や出力同士をつながず、試験信号3本は両基板への給電が済むまで外しておきます。
+LEDのカソード、ULX3SのJ1-4（GND）、DabaoのGNDを共通にします。電源のプラス側同士や出力同士はつなぎません。試験信号3本は、両基板に給電するまで外しておきます。
+
+### WindowsからULX3Sに書き込む
 
 ULX3SのFTDI側USBをPCにつなぎ、**PowerShell** で次の1行を実行します。OSS CAD Suiteのコマンドプロンプトが起動します。
 
@@ -309,21 +331,21 @@ ECP5-85Kが表示されたら、同じコマンドプロンプトで `counter.bi
 openFPGALoader -b ulx3s -m C:\bio-demo\counter.bit
 ```
 
-書き込みが完了したら `exit` でPowerShellに戻ります。
+書き込みが完了したら `exit` でPowerShellに戻ります。**ULX3Sの電源を切るとSRAMの内容が消えるため、USBはつないだままにします。**
 
-ULX3SはSRAMに書き込んだ状態で給電を続けます。DabaoをUSBで起動し、両基板に給電してから試験信号を表の右列だけにつなぎます。
+### DabaoからFPGAに試験信号を送る
 
-| 信号・Dabao CPU出力 | 手順2の接続先（外す） | 手順3の接続先 |
-|---|---|---|
-| COUNT · PB5 | PB1 | J1-6 GP0 / B11 |
-| CAPTURE · PC12 | PB2 | J1-8 GP1 / A10 |
-| RESET · PB11 | PB3 | J1-7 GN1 / A11 |
+DabaoをUSBで起動します。両基板に給電した状態で、DabaoのメインCPUの出力をULX3SのJ1に直接つなぎます。
+
+| 信号 | DabaoのCPU出力 | ULX3Sの入力 | `pins.lpf` の `SITE` |
+|---|---|---|---|
+| COUNT | PB5 | J1-6 GP0 | B11 |
+| CAPTURE | PC12 | J1-8 GP1 | A10 |
+| RESET | PB11 | J1-7 GN1 | A11 |
 
 <a id="compare"></a>
 
-### FPGAで同じ外付けLEDを動かす
-
-Tera TermでDabaoのCOMポートに再接続し、以下を1行ずつ実行します。BIOは停止したままです。この手順では機械語の再転送や `bio reload` は行いません。メインCPUが試験信号を出し、FPGAが計数・保持・LED駆動を担当します。
+**BIOは停止したままにします。** 機械語の再転送や `bio reload` は行いません。Tera TermでDabaoのCOMポートに再接続し、次のコマンドを1行ずつ実行します。
 
 ```text
 test counter reset
@@ -335,7 +357,9 @@ test counter reset
 test close
 ```
 
-外付けLEDの期待値は **`00 → 00 → 06 → 06 → 09 → 00`** です。手順2のBIOは50 kHz、FPGAは25 MHzを1,250分周した20 kHzで入力を取得します。低速操作後に整定した表示の比較であり、両者の実時間での一致は保証しません。
+外付けLEDの期待値は手順2と同じ **`00 → 00 → 06 → 06 → 09 → 00`** です。`count 3` の直後もD1とD2が点灯し、次の `capture` でD0とD3に切り替わることを確認します。
+
+BIOは20 µsごと（50 kHz）、FPGAは50 µsごと（20 kHz）に入力を読みます。表示が落ち着いた時点で比較してください。切り替わる時刻まで一致するとは限りません。
 
 `Released` を確認してTera Termを切断します。両基板に給電したまま試験信号3本を外し、両方の電源を切ってからLEDの8本と共通GNDをULX3Sから外します。
 
@@ -356,14 +380,14 @@ bio2rtl spec counter.dis
 
 ### Dabaoにカウンタを戻す
 
-ULX3Sを切り離したまま、DabaoだけをUSBに接続します。Tera Termを切断した状態で、PowerShellから手順1で生成した機械語を再転送します。UF2の再書き込みは不要です。
+手順2の `bio clear` で自動起動を解除したので、ICと比較するために `counter.bin` を再転送します。UF2の再書き込みは不要です。ULX3Sを切り離したままDabaoだけをUSBに接続し、Tera Termを閉じて **PowerShell** で次を実行します。
 
 ```powershell
 cd C:\bio-demo
 bio-loader --port COM7 --code .\counter.bin --quantum 50KHz --pads PB1,PB2,PB3,PC0,PC1,PC2,PC3,PC7,PC8,PC10,PC11
 ```
 
-`Reload complete` を確認してDabaoの電源を切ります。手順2のジャンパ線3本（PB5–PB1、PC12–PB2、PB11–PB3）と、表のD0～D7の配線をDabaoに戻します。
+`Reload complete` が表示されたらDabaoのUSBを抜きます。PB5–PB1、PC12–PB2、PB11–PB3を再びジャンパ線でつなぎます。LEDの抵抗につながる8本を、D0からD7の順に **PC0、PC1、PC2、PC3、PC7、PC8、PC10、PC11** に戻します。
 
 ### 電源と制御信号を配線する
 
@@ -455,7 +479,7 @@ xschem --rcfile xschemrc.bio2rtl counter_core.sch
 
 ## 直列入力型8ビットPDMのデモ
 
-設定値に応じてパルスの密度を変え、LEDを調光する回路も同様に試せます。ファイルは [examples/serial_pdm_8bit/](examples/serial_pdm_8bit/) にあります。
+設定値に応じてパルスの密度を変え、LEDを調光します。PDM版のULX3Sでは基板上のLEDを1個使います。ファイルは [examples/serial_pdm_8bit/](examples/serial_pdm_8bit/) にあります。
 
 | 用途 | ファイル |
 |---|---|
@@ -486,7 +510,9 @@ bio2rtl deploy my_bio.dis
 - `deploy` は `build/my_bio/deploy/core.sv` を生成します。`--firmware my_bio.bin` を加えると、逆アセンブル結果と転送用の機械語が一致するかも確認します。データが省略された逆アセンブルでは、同名の `.bin` も隣に置きます。
 - 出力先に以前の結果が残っている場合は、`spec` または `deploy` に `-o NEW_DIRECTORY` を付けます。
 
-クロックや分周数を指定する場合は、手順5の例を基に `project.toml` を作ります。設定の検査とTR-1um回路の生成は次のとおりです。
+**自分の回路をULX3Sで使う場合**は、手順3を参考に `top.sv` でBIOのGPIO番号と入出力信号を対応させ、`pins.lpf` で各信号にFPGAの物理端子を割り当てます。TOMLの `[pins]` は、BIOのGPIOに信号名を付けるための項目です。
+
+**TR-1umの回路を作る場合**は、手順5の例を基にクロックと分周数を `project.toml` に記入し、次のコマンドで設定を検査して回路を生成します。
 
 ```bash
 bio2rtl check my_bio.dis -c project.toml

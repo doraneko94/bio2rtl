@@ -92,4 +92,7 @@ python3 tests/practical/serial_apb.py examples/serial_pdm_8bit/program.bin "$BIO
 
 ## 実機で記録する項目
 
-提出版の共通コンソールで両デモを試験します。Dabao・ULX3S・ICの出力を独立に目視し、使用したBIO、UF2、bitstreamのハッシュを記録します。PDMではTICK動作中にLEVELを変更し、stop後の消灯状態は「最後のPDM出力を保持」という仕様と区別します。消灯を確定するにはLEVEL=0で更新するかRESETを印加します。オシロスコープがある場合は共通GNDを基準にTICKと各ターゲットのPDM_OUTを別チャネルで観測し、半周期・ジッタと応答を記録します。実測値を取得してから主力デモを選定します。
+使用したBIO機械語、UF2、ビットストリームのハッシュと各操作後の表示を記録します。
+
+- **カウンタ**　BIOの表示を確認したら、`test close` で `Released`、`bio clear` で `CLEAR` を確認します。電源を切り、8個のLEDをULX3Sへ移します。再起動後はBIOを停止したまま、FPGAで同じ操作後の表示を確認します。市販ICと比較するときは、FPGAを切り離して `counter.bin` を再転送します。[C版とアセンブリ版の記録](../../examples/counter_capture_8bit/verification.json)
+- **直列PDM**　TICK動作中に設定値を変え、各回路の出力を確認します。`test close` はTICKを止めますが、出力は最後の値を保持します。消灯して終了する場合は、先に `test serialpdm level 0` を送り、少なくとも1 TICK待ちます。オシロスコープがある場合は共通GNDを基準にTICKと各回路のPDM_OUTを別チャネルで観測し、半周期、ジッタ、応答を記録します。

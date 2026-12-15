@@ -11,7 +11,11 @@ Run the CLI examples in **Bash in WSL** or on native Linux. [Install the CLI](SE
 | Synthesize or route an FPGA design | [WSL with the FPGA tools](SETUP_en.md#tools) |
 | Program Dabao | [Windows PowerShell](SETUP_en.md#windows) with `bio-loader` |
 | Program the ULX3S | [OSS CAD Suite Command Prompt](SETUP_en.md#programmer) with `openFPGALoader` |
-| Run `bio reload` and `test` commands | Tera Term on Windows, connected to Dabao’s COM port after bio-loader exits |
+| Run `bio reload`, `bio clear` and `test` commands | Tera Term on Windows, connected to Dabao’s COM port after bio-loader exits |
+
+## Counter from C on the ULX3S
+
+Run `bio2rtl deploy counter.dis --firmware counter.bin` in `~/bio-sim/sw/counter` after building the C program. This checks the binary against the listing and generates `build/counter/deploy/core.sv` without a project file. The [FPGA build](../README.md#demo-fpga) combines that core with `top.sv` and `pins.lpf` from `examples/counter_capture_8bit/fpga/`. `top.sv` determines when to sample and which bits drive the LEDs. `nextpnr-ecp5 --lpf pins.lpf` assigns the physical pins.
 
 ## Commands for the bundled assembly listings
 
