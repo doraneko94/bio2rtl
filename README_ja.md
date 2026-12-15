@@ -93,8 +93,6 @@ cp -R ~/bio2rtl/examples/dabao-console/replacement/apps-dabao /mnt/c/bio-demo/
 
 DabaoのメインCPUで動く `dabao-console` から試験信号を出し、ジャンパ線でBIOに入力します。メインCPU用のファームウェアと、BIOで動くカウンタを順に書き込みます。
 
-> **開発用のDabaoを使ってください。** 開発者鍵で署名したファームウェアを初めて起動すると、工場出荷時の秘密情報が消去されます。元のファームウェアを書き戻しても復元できません。
-
 <a id="xous-console"></a>
 
 ### 試験コマンドを追加したXousをDabaoに書き込む
@@ -116,7 +114,7 @@ git fetch --tags https://github.com/betrusted-io/xous-core.git dev
 git checkout --detach 13140b2150d0ebbfe246316aa3c80c115b2e9425
 ```
 
-**エクスプローラー**で `C:\bio-demo\apps-dabao` フォルダを `C:\bio-demo\xous-core` 直下にコピーします。既存の `apps-dabao` に統合し、同名の `test.rs` を上書きします。ここで追加される `counter.rs` と `serialpdm.rs` はメインCPUの試験用です。手順1で生成した `counter.rs` はコピーしません。
+**エクスプローラー**で `C:\bio-demo\apps-dabao` フォルダを `C:\bio-demo\xous-core` 直下にコピーします。既存の `apps-dabao` に統合し、同名の `test.rs` を上書きします。ここで追加される `counter.rs` と `serialpdm.rs` はメインCPUの試験用です。手順1で生成した同名の `counter.rs` はコピーしません。
 
 <a id="xous-build"></a>
 
@@ -215,7 +213,7 @@ ULX3S（ECP5-85K、v3.0.8またはv3.1.8）で、パルスの計数、値の保�
 
 ### WSLでカウンタのSystemVerilogを生成する
 
-手順1で `bio2rtl` をインストールした **WSLのBash** を開きます。プロンプトに `(OSS CAD Suite)` と表示されている場合は、同じWSLを新しいタブで開いてください。
+手順1で `bio2rtl` をインストールした **WSLのBash** を開きます。
 
 ```bash
 export PATH="${CARGO_HOME:-$HOME/.cargo}/bin:$PATH"
@@ -223,7 +221,7 @@ cd ~/bio-sim/sw/counter
 bio2rtl deploy counter.dis --firmware counter.bin
 ```
 
-`deploy` は `build/counter/deploy/core.sv` にカウンタ回路を生成します。`--firmware counter.bin` を付けると、生成前に `counter.dis` の機械語とDabaoに転送したファイルを照合します。今回は `project.toml` は不要です。
+`deploy` は `build/counter/deploy/core.sv` にカウンタ回路を生成します。`--firmware counter.bin` を付けると、生成前に `counter.dis` の機械語とDabaoに転送したファイルを照合します。
 
 ### ULX3Sのクロックとピン配置を確認する
 
