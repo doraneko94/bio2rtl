@@ -1,6 +1,6 @@
 # Dabao test signals for the counter and serial PDM
 
-Build one firmware for both demos. Follow the [English instructions](../../README.md#xous-console) or [日本語手順](../../README_ja.md#xous-console) to copy the [apps-dabao folder](replacement/apps-dabao/) with File Explorer, build Xous and load the three UF2 files. The host CPU drives the BIO, FPGA and IC inputs through the jumpers shown in the [counter](../counter_capture_8bit/README.md#pins) and [PDM](../serial_pdm_8bit/README.md#pins) tables.
+Build one firmware for both demos. Follow the [English instructions](../../README.md#xous-console) or [日本語手順](../../README_ja.md#xous-console) to copy the [apps-dabao folder](replacement/apps-dabao/) with File Explorer, build Xous and load the three UF2 files. The host CPU drives the BIO, FPGA and IC inputs through the jumpers shown in the [counter](../counter_capture_8bit/README_en.md#pins) and [PDM](../serial_pdm_8bit/README_en.md#pins) tables.
 
 | Command | Host output | Signal |
 |---|---|---|

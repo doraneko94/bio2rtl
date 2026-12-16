@@ -7,7 +7,7 @@ Both demos ran on all three hardware configurations. After testing the BIO, we s
 | Demo | Dabao BIO | ULX3S | Discrete ICs | What we checked |
 |---|---|---|---|---|
 | [Counter with capture](../README.md#demo-fpga) | Verified | Verified | Verified, 3 ICs | COUNT changes the internal count. CAPTURE updates the LEDs. RESET clears the count and display. |
-| [Serial PDM](../examples/serial_pdm_8bit/README.md) | Verified | Verified | Verified, 5 ICs | Changing the serial input changes LED brightness. Setting the level to zero switches the LED off. |
+| [Serial PDM](../examples/serial_pdm_8bit/README_en.md) | Verified | Verified | Verified, 5 ICs | Changing the serial input changes LED brightness. Setting the level to zero switches the LED off. |
 
 [Counter demo video](https://www.youtube.com/watch?v=G8dgRv0rvxQ) · [Wiring and test sequences](practical/replacement-demo.md) · [Digital checks](practical/fpga-ports.json)
 

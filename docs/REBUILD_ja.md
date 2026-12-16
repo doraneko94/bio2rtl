@@ -55,7 +55,9 @@ WSLのBashで `(cd build && explorer.exe .)` を実行し、カウンタなら `
 1. **Functional architecture** でF1などの機能番号を選び、表と図を照らし合わせます。カウンタではF1からF2へ値を渡す経路、PDMでは加算結果が次の加算に戻る経路を追います。
 2. **Discrete IC solutions** の先頭にある全体構成を確認します。カウンタは3個、PDMは5個です。**Physical wiring diagram** を開くと端子番号を確認できます。部分構成は別の一覧にあります。
 3. **Microcontroller solutions** の **Required sampling rate** は、両デモとも初期状態では空欄です。例としてPDMで `50` を入力し、単位に `kHz` を選ぶと、処理速度の推定上限を満たす候補はRP2040とRP2350Aです。型番を開き、**GPIO assignment** で入出力の割り当てを確認します。PicoのGP番号とICの物理端子番号は別の列です。
-4. **Verification and limitations → Unresolved behavior** で、解析できなかった処理を確認します。`spec` は入力した機械語を解析します。実機の結果は[検証記録](practical/README.md)と両デモの同梱HTMLに追記しています。手元で再生成したHTMLにはこの追記は入りません。
+4. **Verification and limitations → Unresolved behavior** で、解析できなかった処理を確認します。
+
+`bio2rtl spec` は機械語と回路構成を[実機の検証記録](practical/README.md)と照合します。READMEで使ったC版と一致すると、再生成したレポートにもDabaoのBIO、ULX3S、市販ICで確認した動作が表示されます。このページのアセンブリ版では、C版の実機結果とアセンブリ版のデジタル比較結果を分けて表示します。
 
 ブラウザでの表示例は、[PDMの機能と入出力](report-design/corrections/after/pdm-1366-functions.webp)、[MCUの比較](report-design/corrections/after/pdm-1280-mcu.webp)、[カウンタのGPIO割り当て](report-design/corrections/after/counter-1366-pins.webp)で確認できます。
 
@@ -84,7 +86,7 @@ WSLのBashで `(cd build && explorer.exe .)` を実行し、カウンタなら `
 - **時間条件を指定する**　基準クロックと分周数はホスト側で決まります。`check` で設定を確認し、`build` でTR-1umに変換します。時間等価性を検証する `deploy` には、設定に加えて [`--timing-evidence` で渡す検証データ](#timed)が必要です。
 - **外部信号をクロックに使う、特殊な入出力セルを選ぶ**　[詳細形式のTOML](TOML.md)で実際の接続と動作条件を指定します。
 
-[カウンタの設定ファイル](../examples/counter_capture_8bit/timing.toml)には、次の3項目だけを指定しています。
+カウンタの[時間等価性を検証する設定ファイル](../examples/counter_capture_8bit/timing.toml)には、次の3項目を指定します。
 
 ```toml
 mode = "timing-equivalent"

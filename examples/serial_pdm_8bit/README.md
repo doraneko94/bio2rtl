@@ -1,5 +1,7 @@
 # 直列入力型8ビットPDM
 
+[English](README_en.md)
+
 [カウンタと共通の環境構築・Dabaoへの書き込み](../../README_ja.md#environment)は初回だけ行います。両デモに同じファームウェアを使います。
 
 DabaoのメインCPUから8ビットの設定値とTICKを送り、LEDの明るさを変えます。外付けLED 1個と2.2 kΩ抵抗を、BIO、ULX3S、専用ICの順につなぎ替えます。

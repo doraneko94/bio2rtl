@@ -1,5 +1,7 @@
 # 8ビットカウンタと表示の保持
 
+[English](README_en.md)
+
 [解説動画](https://www.youtube.com/watch?v=G8dgRv0rvxQ)で、8ビットカウンタの実演をご覧いただけます。[Cソース](bio_sim/main.c)からビルドする手順は[日本語README](../../README_ja.md)にあります。
 
 DabaoのメインCPUでCOUNT、CAPTURE、RESETを生成します。BIOの動作確認後は `test close` で `Released`、続いて `bio clear` で `CLEAR` を確認します。以降はBIOを停止したまま、同じ8個のLEDをULX3S、専用ICの順に移します。

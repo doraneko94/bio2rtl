@@ -6,7 +6,7 @@
 
 [カウンタの解説動画](https://www.youtube.com/watch?v=G8dgRv0rvxQ) · [両デモの実機検証結果](docs/practical/README.md)
 
-[カウンタ](examples/counter_capture_8bit/)と[直列入力型PDM](examples/serial_pdm_8bit/)のどちらも、各フォルダを起点に次のファイルを参照できます。
+[カウンタ](examples/counter_capture_8bit/)または[直列入力型PDM](examples/serial_pdm_8bit/)のフォルダを開きます。下表のファイルは各フォルダからの相対パスで示し、共通の資料にはリンクを付けています。
 
 | 目的 | ファイル |
 |---|---|
@@ -16,19 +16,19 @@
 | [検証済みのDabaoコンソールをビルドする](README_ja.md#xous-console) | [ビルド記録と必要な試験信号](examples/dabao-console/README.md)、[UF2 3点のハッシュ](examples/dabao-console/SHA256SUMS.demo) |
 | ULX3S用の信号接続とピン配置を確認する | `project.toml`（信号接続）、`fpga/pins.lpf`（物理端子） |
 | アセンブリ版の回路とビットストリームを確認する | `fpga/core.sv`、`fpga/top.bit`、`fpga/route.json` |
-| カウンタのC版のビットストリームと配置配線結果を確認する | `fpga/from-c/counter.bit`、`fpga/from-c/route.json` |
+| C版のビットストリームと配置配線結果を確認する | カウンタは `fpga/from-c/counter.bit`、PDMは `fpga/from-c/serial_pdm.bit`。配置配線結果は各デモの `fpga/from-c/route.json` |
 | TR-1umの回路図と時間等価の証明を確認する | `asic/xschem/`、`asic/time-proof.json` |
 
 [カウンタのFPGAデモ](README_ja.md#demo-fpga)では、C版の `counter.dis` からデモの `project.toml` を指定して `core.sv` を生成します。クロックや時間等価の条件を指定する場合は[設定ガイド](docs/TOML.md)を参照してください。[レポートとRTLの検証](docs/report-design/corrections/README.md)と[Dabao用コンソールと転送ツールの検証](docs/practical/preflight.md)は別々に記録しています。
 
-両デモではRust版のCLIを使います。部品選定は [src/spec](src/spec/)、RTL生成は [src/deploy](src/deploy/) に実装されています。下の一覧には、以前のプロジェクト用のPythonファイルも含みます。
+両デモではRust版のCLIを使います。部品選定は [src/spec](src/spec/)、RTL生成は [src/deploy](src/deploy/)、コンパイルの入口は `src/compiler.rs` です。下の表では、旧版のPythonスクリプトやAPIから呼び出せる処理も説明します。回路生成と検証はRustで実行します。
 
 ## GitHub / CI
 | File | Role |
 |---|---|
 | `.github/workflows/smoke.yml` | Rust版CLI、互換用のランチャー、サンプル回路を検査するGitHub Actionsの設定。 |
 
-## Repository root / production entry points
+## リポジトリ直下のファイルと旧版との互換用コマンド
 | File | Role |
 |---|---|
 | `.gitignore` | Gitへ入れないbuild生成物、仮想環境、cacheなどを指定する。 |
@@ -44,15 +44,15 @@
 | `generate_stage6_core_certificates.py` | control/shiftなどcore architecture候補の証明certificateを生成する。 |
 | `generate_stage7_dynamic_certificates.py` | shared counter、observation snapshot、output-enable recurrenceなど動的に発見するcertificateを生成する。 |
 | `generate_storage_relations_certificate.py` | 複数storage間の関係、history/mirror共有などを解析してcertificate化する。 |
-| `pyproject.toml` | Python package metadata、依存関係、`bio2rtl` CLI entry pointを定義する。 |
+| `pyproject.toml` | Python互換パッケージの情報、依存関係、`bio2rtl` コマンドの呼び出し先を定義する。 |
 | `recover_seedless_architecture.py` | golden回路を入力にせず、semantic modelとcertificateからDedicated Hardware IRを復元する。 |
-| `requirements.txt` | Python依存関係を簡易一覧として示す。通常は`pip install -e .`でpyprojectから入る。 |
-| `run_compiler.py` | production compilerの主オーケストレータ。semantic解析→証明付きarchitecture recovery→TR-1um mapping→schematic生成を順に実行する。 |
+| `requirements.txt` | Pythonの依存関係の一覧。互換パッケージを `pip install -e .` で導入すると、pyproject.tomlに従ってインストールされる。 |
+| `run_compiler.py` | 意味解析、証明付きの回路構成の復元、TR-1umへのマッピング、回路図生成を順に実行するRustコンパイラを呼び出す。 |
 | `run_semantic_frontend.py` | 隔離されたsemantic frontendを複数stageに分けて実行し、後段が使うcanonical semantic artifactsを作る。 |
 | `verify_generic_core.py` | core-only buildで、生成cell数・接続・Xschem成果物がPhysical DHIRと一致するか最終確認する。 |
 | `verify_generic_fullchip.py` | full-chip buildで、coreに加えてPOR/I/O supportの選択・接続・成果物を最終確認する。 |
 
-## Public compiler package (`bio2rtl/`)
+## Python互換パッケージ（`bio2rtl/`）
 | File | Role |
 |---|---|
 | `bio2rtl/__init__.py` | root側`bio2rtl` Python packageの初期化ファイル。 |
@@ -88,7 +88,7 @@
 | `bio2rtl/semantic_contracts.py` | componentごとのtruth table/recurrence contractを生成し、logic minimization候補を比較する。 |
 | `bio2rtl/semantic_projection.py` | 元semantic stateから縮約後state/componentへのprojectionを扱う。 |
 | `bio2rtl/stage6_generic_certificates.py` | generic architecture certificateを生成する共通実装。 |
-| `bio2rtl/tr1um_declarative_mapper.py` | Dedicated Hardware IRをTR-1um standard cellへ宣言的にmappingする現行production mapper。 |
+| `bio2rtl/tr1um_declarative_mapper.py` | 専用回路の中間表現を、マッピング規則に従ってTR-1umの標準セルに変換する。 |
 | `bio2rtl/truth_minimize.py` | care/don’t-careを含むtruth tableから最小Boolean cover候補を列挙する。 |
 | `bio2rtl/xschem_export.py` | Physical IRからcore SPICEと中間Xschem情報を生成する。中間cell symbolは後段のrouting-aware exporterで不要になり、最終出力には残さない。 |
 
@@ -97,7 +97,7 @@
 |---|---|
 | `docs/CLI.md` | CLIコマンドとoptionの詳細。 |
 | `docs/I2C_ELECTRICAL_TEST.md` | 生成したI²C full-chipを電気的に確認するtestbench/波形条件の説明。 |
-| `docs/SETUP.md` · `docs/SETUP_en.md` | WindowsとWSLの準備手順（日本語・英語）。 |
+| `docs/SETUP.md` · `docs/SETUP_en.md` | WindowsとWSLの準備手順。英語版は `docs/SETUP_en.md`。 |
 | `docs/TOML.md` | `bio2rtl.toml`の項目、記法、設定例。 |
 | `docs/VERIFICATION.md` | bio2rtlがどこで何を検証し、PASSが何を意味するかの説明。 |
 | `docs/XSCHEM_OUTPUTS.md` | 生成されるcore/full-chip Xschemファイルの役割と使い分け。 |
@@ -105,7 +105,7 @@
 ## Examples and references (`examples/`)
 | File | Role |
 |---|---|
-| `examples/BIO_SIM_SOURCES.md` | 5つのexampleのC sourceをbio-simへ渡す方法とsource配置を説明する。 |
+| `examples/BIO_SIM_SOURCES.md` | 一定周期で入力を読む6例と、従来のCからXschemまでの5例について、Cソースの場所とbio-simでのビルド方法を説明する。 |
 | `examples/set_after_3_rises/README.md` | `set_after_3_rises` exampleの目的・I/O・実行方法を説明する。 |
 | `examples/set_after_3_rises/bio2rtl.toml` | `set_after_3_rises`をbio2rtlで変換するためのpin/clock/TR-1um設定。 |
 | `examples/set_after_3_rises/bio_sim/main.c` | `set_after_3_rises`のBaochip BIO用C source。bio-simで`.dis`へcompileする。 |
@@ -135,9 +135,9 @@
 
 ## 低レベルの意味解析
 
-命令列と状態の解析は `src/cli.rs`、単独フロントエンドと診断は `src/edge_model/frontend.rs`、段階別ビルドの実行は `src/production/` から追えます。`semantic_frontend/bio2rtl/` には従来のPython起動コマンドと、解析結果を受け取るためのデータ型があります。比較試験用の旧Python実装はコミット `dfd4404` に保存しています。
+命令列と状態の解析は `src/cli.rs`、単独フロントエンドと診断は `src/edge_model/frontend.rs`、段階別ビルドの実行は `src/production/` から追えます。`semantic_frontend/bio2rtl/` には従来のPython起動コマンドと、解析結果を受け取るためのデータ型があります。比較試験にはコミット `dfd4404` の[旧Python実装のアーカイブ](docs/baseline/python-dfd4404.tar.xz)を使います。
 
-## Production semantic pipeline tools (`semantic_frontend/tools/`)
+## 意味解析と検証のコマンド（`semantic_frontend/tools/`）
 | File | Role |
 |---|---|
 | `semantic_frontend/tools/analyze_behavioral_control_quotient.py` | production pipeline内で`behavioral control quotient`を解析し、次の変換候補/証明入力を作る。 |

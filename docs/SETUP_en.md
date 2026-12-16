@@ -23,7 +23,7 @@ Use bio-loader from **Windows PowerShell** to upload machine code and [Tera Term
 
 1. Install [Git for Windows](https://git-scm.com/downloads/win).
 2. Install stable [Rust](https://rustup.rs/) for Windows, including the Visual Studio C++ build tools if prompted. Rust and Cargo build the Xous loader, kernel and demo console for the main CPU on Dabao.
-3. Install [Python](https://www.python.org/downloads/windows/) and [pipx](https://pipx.pypa.io/stable/how-to/install-pipx.html). The patched bio-loader [passed packaging tests](https://github.com/doraneko94/bio-loader/actions/runs/49170080176) with Python 3.11 and 3.13. If you need pipx, run the commands below. If your Python command is `python`, substitute it for `py` on both lines.
+3. Install [Python](https://www.python.org/downloads/windows/) and [pipx](https://pipx.pypa.io/stable/how-to/install-pipx.html). The patched bio-loader [passed packaging tests](https://github.com/doraneko94/bio-loader/actions/runs/49170080176) with Python 3.11 and 3.13. If you need pipx, run the commands below. If `py` is unavailable but `python` works, replace `py` with `python` on both lines.
 
 ```powershell
 py -m pip install --user pipx
@@ -119,14 +119,14 @@ sudo apt update
 sudo apt install -y git curl build-essential
 ```
 
-If this distribution does not have Rust, follow the [official WSL installation instructions](https://rust-lang.org/tools/install/) in Bash. With the default installation directory, use the following commands.
+If this distribution does not have Rust, follow the [official WSL installation instructions](https://rust-lang.org/tools/install/) in Bash. With the default installation directory, these two commands set up Rust and Cargo.
 
 ```bash
 curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs | sh
 source "$HOME/.cargo/env"
 ```
 
-If you already use rustup, `rustup update stable` updates the stable toolchain. Check the versions in the same shell.
+If you already use rustup, `rustup update stable` updates the stable toolchain. Run the next four commands in the same shell to check the tool versions.
 
 ```bash
 git --version

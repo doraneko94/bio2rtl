@@ -2,13 +2,13 @@
 
 [Hardware walkthrough](../README.md) · [日本語](REBUILD_ja.md) · [Files](#files) · [Portable RTL](#portable-rtl) · [Timing settings](#project-settings) · [Reproduction tests](#rebuild)
 
-This guide reproduces the checks for the bundled assembly programs. Their machine code differs from the C builds in the README. Keep the inputs, validation data and output directories for each build separate.
+This guide reproduces the checks for the bundled assembly programs. Their machine code differs from the machine code built from `main.c` in the README. Keep the inputs, validation data and output directories for each build separate.
 
 <a id="files"></a>
 
 ## Inputs and outputs
 
-Run the commands at the root of the WSL checkout. Files under `examples/` ship with the demos. Commands write new files under `build/`. The table shows default paths when you omit `-o`.
+Run the commands in WSL, from the root of the `bio2rtl` repository. Files under `examples/` ship with the demos. Commands write new files under `build/`. The table shows default paths when you omit `-o`.
 
 | Purpose | Counter | Serial PDM |
 |---|---|---|
@@ -20,7 +20,7 @@ Run the commands at the root of the WSL checkout. Files under `examples/` ship w
 | Included binary to send to Dabao | `examples/counter_capture_8bit/program.bin` (160 bytes) | `examples/serial_pdm_8bit/program.bin` (172 bytes) |
 | ULX3S bitstream built from assembly | `examples/counter_capture_8bit/fpga/top.bit` | `examples/serial_pdm_8bit/fpga/top.bit` |
 
-Each named listing is byte-identical to its demo’s `program.dis`. The different names keep default output paths separate. If you change the assembly, use the fresh `program.dis` and `program.bin` from [reassembly](#sim).
+The files `counter.dis` and `serial_pdm.dis` are each byte-for-byte copies of `program.dis` in their respective demo directories. The different names keep default output paths separate. If you change the assembly, use the fresh `program.dis` and `program.bin` from [reassembly](#sim).
 
 > **Repeat runs** Both `spec` and `deploy` protect existing files. If the destination contains files, append `-o build/counter/spec-2` or another new or empty directory to the command.
 
@@ -55,7 +55,9 @@ Start with **Summary**. Check the functions and GPIO counts. The counter has thr
 1. In **Functional architecture**, select a function ID such as F1 to locate it in the diagram and table. Trace the count from F1 to F2 or follow the feedback path from the PDM adder to its input.
 2. Open **Discrete IC solutions** and inspect the first whole-circuit candidate. The counter uses three packages and the PDM uses five. Expand **Physical wiring diagram** for the numbered terminals. Partial implementations have their own list.
 3. In **Microcontroller solutions**, **Required sampling rate** starts blank for both demos. For the PDM example, enter `50` and select `kHz`. The RP2040 and RP2350A meet this rate in the throughput model. Expand a device and check **GPIO assignment**. The Pico GP number and physical package pin appear in separate columns.
-4. Under **Verification and limitations → Unresolved behavior**, check which operations the analysis could not account for. The CLI analyzes the input listing. The [hardware results](VERIFICATION.md) also appear as annotations in the two published demo reports. The CLI does not include these annotations when you regenerate the HTML.
+4. Under **Verification and limitations → Unresolved behavior**, check which operations the analysis could not account for.
+
+`bio2rtl spec` checks the machine code and circuit configuration against the [hardware test records](VERIFICATION.md). If they match the C build used in the README, the regenerated report shows the behavior verified on Dabao’s BIO, the ULX3S and the discrete IC circuit. For the assembly listings used here, the report distinguishes the C build’s hardware results from the assembly build’s digital comparisons.
 
 Preview the [PDM functions and pins](report-design/corrections/after/pdm-1366-functions.webp), [MCU comparison](report-design/corrections/after/pdm-1280-mcu.webp) or [counter GPIO assignments](report-design/corrections/after/counter-1366-pins.webp) directly on GitHub.
 
@@ -68,7 +70,7 @@ Preview the [PDM functions and pins](report-design/corrections/after/pdm-1366-fu
 "$BIO2RTL" deploy examples/serial_pdm_8bit/serial_pdm.dis
 ```
 
-Both commands generate a `sample-equivalent` core with an external sample enable. After reset, on each rising edge of `clk` with `sample_enable` high, the core reads the synchronized `sampled_gpio` inputs and publishes the previous result on `pad_data` (output levels) and `pad_oe` (output enables). The surrounding circuit sets the sample interval.
+Both commands generate a `sample-equivalent` core. The surrounding circuit sets the sampling interval. After reset, when `sample_enable` is high, the core reads the synchronized `sampled_gpio` inputs on the rising edge of `clk` and publishes the previous result on `pad_data` (output levels) and `pad_oe` (output enables).
 
 Select the demo’s `project.toml` to emit a complete FPGA circuit with two input synchronizer stages and divide-by-500 sampling. [FPGA](#bitstream) · [BIO → FPGA → IC](practical/replacement-demo.md)
 
@@ -76,7 +78,7 @@ Select the demo’s `project.toml` to emit a complete FPGA circuit with two inpu
 
 ## Use your own BIO program
 
-**WSL Bash.** [Install the CLI](SETUP_en.md#install-cli) and disassemble the linked program, keeping the machine bytes alongside the instructions. For example, run `bio2rtl spec sensor.dis` and open `build/sensor/spec/report.html`. Check **Verification and limitations → Unresolved behavior** for operations the analysis could not resolve.
+**WSL Bash.** [Install the CLI](SETUP_en.md#install-cli) and prepare a `.dis` listing that includes the linked program’s machine code and instructions. For `sensor.dis`, run `bio2rtl spec sensor.dis` and open `build/sensor/spec/report.html`. Check **Verification and limitations → Unresolved behavior** for operations the analysis could not resolve.
 
 ### When to supply a project file
 
@@ -84,7 +86,7 @@ Select the demo’s `project.toml` to emit a complete FPGA circuit with two inpu
 - **Specify timing.** The host sets the reference clock and divider. Use `check` to validate the configuration and `build` to map the circuit to TR-1um. A timing-equivalent `deploy` also requires [independent evidence supplied with `--timing-evidence`](#timed).
 - **Use an external signal as a clock or select special I/O cells.** Describe the wiring and operating conditions in the [detailed TOML format](TOML.md).
 
-The [counter’s timing.toml](../examples/counter_capture_8bit/timing.toml) has three settings.
+The [counter’s timing configuration](../examples/counter_capture_8bit/timing.toml) has three settings.
 
 ```toml
 mode = "timing-equivalent"
@@ -92,9 +94,9 @@ clock_hz = 25000000
 divider = 1250
 ```
 
-This `mode` requests verification of input and output timing. Divide the reference frequency (`clock_hz`) by `divider` to get the sampling rate. The counter uses 25 MHz ÷ 1,250 for 20 kHz (every 50 µs). [Serial PDM](../examples/serial_pdm_8bit/timing.toml) uses 25 MHz ÷ 512 for about 48.83 kHz (every 20.48 µs).
+Select `timing-equivalent` to verify when the circuit reads inputs and updates outputs. Divide the reference frequency (`clock_hz`) by `divider` to get the sampling rate. The counter uses 25 MHz ÷ 1,250 for 20 kHz (every 50 µs). [Serial PDM](../examples/serial_pdm_8bit/timing.toml) uses 25 MHz ÷ 512 for about 48.83 kHz (every 20.48 µs).
 
-For the timing proof, select `-c timing.toml`. For the clocked FPGA or ASIC demo, select `-c project.toml`. Without `-c`, the CLI looks for `bio2rtl.toml` beside the listing and then in the working directory. The bundled `project.toml` files apply only when selected explicitly.
+For the timing proof, select `-c timing.toml`. For the clocked FPGA or ASIC demo, select `-c project.toml`. If you omit the option, the CLI searches for `bio2rtl.toml` beside the `.dis` file first, then in the working directory. The bundled `project.toml` files apply only when selected explicitly.
 
 <a id="rebuild"></a>
 
@@ -173,7 +175,7 @@ python3 examples/simulate_demo.py "$INPUT/program.bin" "$D/$VECTORS" \
   "$BIO_SIM/build/bio_sim" "$OUT/apb-reassembled" --divider 500 --quantum-hz 50000
 ```
 
-**To test the reassembled program on Dabao**, first confirm that `cmp` found no differences. In WSL, run `cp "$INPUT/program.bin" /mnt/c/bio-demo/demo-program.bin`. In Windows PowerShell, switch to `C:\bio-demo`. In the upload command for [the counter](../README.md#bio-upload) or [PDM](../examples/serial_pdm_8bit/README.md#pdm-test), change only the `--code` argument to `.\demo-program.bin`.
+**To test the reassembled program on Dabao**, first confirm that `cmp` found no differences. In WSL, run `cp "$INPUT/program.bin" /mnt/c/bio-demo/demo-program.bin`. In Windows PowerShell, switch to `C:\bio-demo`. In the upload command for [the counter](../README.md#bio-upload) or [PDM](../examples/serial_pdm_8bit/README_en.md#pdm-test), change only the `--code` argument to `.\demo-program.bin`.
 
 <a id="timed"></a>
 
@@ -200,13 +202,14 @@ bash tests/timing/prepare_snapped.sh "$INPUT/$LISTING" "$OUT/mapped" "$Q" \
   --timing-evidence "$OUT/evidence" --formal-yosys "$BIO2RTL_PROOF_YOSYS" -o "$OUT/timed"
 ```
 
-Inspect `$OUT/timed/core.sv` and the `levels` field in `$OUT/timed/report.json`. Both assembly demos should report PASS for L1–L3 and UNKNOWN for L4. Structural Verilog, SPICE and Xschem files are under `$OUT/mapped`.
+Inspect `$OUT/timed/core.sv` and `$OUT/timed/report.json`. For both assembly demos, the `levels` field should report PASS for L1–L3 and UNKNOWN for L4. Structural Verilog, SPICE and Xschem files are under `$OUT/mapped`.
 
 <a id="bitstream"></a>
 
 ### 3. Generate the ULX3S bitstream
 
-Use the same listing as the earlier steps, with the variables from stage 1. The C and assembly inputs use the same port map.
+Use the variables from stage 1. The same synthesis steps work for the C and assembly builds.
+
 ```bash
 "$BIO2RTL" deploy "$INPUT/$LISTING" -c "$D/project.toml" -o "$OUT/fpga"
 TOP="${LISTING%.dis}"
@@ -218,7 +221,7 @@ cp "$D/fpga/pins.lpf" "$OUT/fpga/"
 sha256sum "$OUT/fpga/top.bit"
 ```
 
-Read resource use and the post-route clock estimate in `route.json`. The `routed.json` file contains the placed and routed design for the [counter’s 12-pin check](../examples/counter_capture_8bit/README.md#check-pins). Record the tool versions and hashes.
+Read resource use and the post-route clock estimate in `route.json`. The `routed.json` file contains the placed and routed design for the [counter’s 12-pin check](../examples/counter_capture_8bit/README_en.md#check-pins). Record the tool versions and hashes.
 
 **To test the new bitstream**, run `cp "$OUT/fpga/top.bit" /mnt/c/bio-demo/demo-top.bit` in WSL. Connect the FTDI USB port on the ULX3S. Start the OSS CAD Suite Command Prompt from Windows PowerShell.
 
@@ -232,13 +235,15 @@ Program the board in the Command Prompt that opens.
 openFPGALoader -b ulx3s -m C:\bio-demo\demo-top.bit
 ```
 
-After the BIO demonstration, run `test close` and `bio clear` and confirm `Released` and `CLEAR`. For PDM, first send level 0 and wait at least one TICK. Disconnect the BIO jumpers with power off and move the same external LED(s) and 2.2 kΩ resistors from BIO to FPGA, then to the IC circuit. The CPU drives each target directly with the same firmware. [Wiring and console sequence](practical/replacement-demo.md)
+For PDM, finish the BIO test by setting the level to 0 and waiting at least one TICK. For both demos, run `test close` and wait for `Released`. Then run `bio clear` and wait for `CLEAR`.
+
+Turn off power and remove the jumpers to the BIO inputs. Move the same external LEDs and their individual 2.2 kΩ resistors to the FPGA, then to the discrete IC circuit. Connect the grounds and keep the positive supplies separate. Power both boards before connecting the main CPU’s signal wires directly to the circuit under test. Keep the BIO stopped and use the same UF2 firmware throughout. [Wiring and console sequence](practical/replacement-demo.md)
 
 <a id="schematic"></a>
 
 ### 4. Open the TR-1um schematic in Xschem on ISHI-kai WSL and check its connections
 
-**Use the WSL Bash session from stage 2.** [Check Xschem and the TR-1um PDK](SETUP_en.md#pdk). The generated circuit name comes from the input listing’s filename.
+**Use the WSL Bash session from stage 2.** [Check Xschem and the TR-1um PDK](SETUP_en.md#pdk). The generated circuit name comes from the name of the original `.dis` file.
 
 **Continue in WSL Bash.** Compare the SPICE netlist exported by Xschem with the one produced by bio2rtl, then open the schematic.
 
@@ -250,4 +255,4 @@ python3 tests/practical/xschem.py "$OUT/mapped/spice/$CORE_NAME.spice" "$OUT/map
 (cd "$OUT/mapped/xschem" && xschem --rcfile xschemrc.bio2rtl "$CORE_NAME.sch")
 ```
 
-Expect `status` to be `PASS`. The archived timing builds had 1,901 checked terminals for the counter and 1,961 for PDM. The count depends on the mapped cells and tool version. This check covers cell pins and their connections.
+Check that `status` is `PASS`. In the archived timing builds, `checked_terminals` was 1,901 for the counter and 1,961 for PDM. The count depends on the mapped cells and synthesis tool version.

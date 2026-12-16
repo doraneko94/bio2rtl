@@ -2,7 +2,9 @@
 
 [日本語](README_ja.md)
 
-**bio2rtl turns a program you run on Baochip’s BIO into SystemVerilog for an FPGA or a TR-1um standard-cell circuit.** The BIO is a programmable I/O engine that runs independently of the main CPU. **bio2spec** (`bio2rtl spec`) analyzes the same machine code to identify functions and pins, then suggests combinations of commercial ICs and possible microcontrollers.
+**bio2rtl turns a program you run on Baochip’s BIO into SystemVerilog for an FPGA or a TR-1um standard-cell circuit.** The BIO is a programmable I/O engine that reads and drives pins independently of the main CPU. **bio2spec** (`bio2rtl spec`) analyzes the same machine code to identify functions and pins, then suggests **combinations of off-the-shelf ICs or suitable microcontrollers**.
+
+The demo below shows how to use bio2rtl to move a working BIO program to other hardware.
 
 ## Demo video
 
@@ -10,11 +12,11 @@
 
 Our Dabao Hackathon submission walks through the 8-bit counter demo on real hardware.
 
-## Demo — An 8-bit counter with a captured LED display
+## Demo — Display an 8-bit counter value on eight LEDs
 
-Display an eight-bit count on eight LEDs. Count six pulses and send CAPTURE to display six. Count three more and the LEDs still show six. The next CAPTURE updates the display to nine.
+Send six COUNT pulses, then a CAPTURE pulse. The LEDs show 6. Send three more COUNT pulses and the display stays at 6 until the next CAPTURE pulse updates it to 9.
 
-Start with the BIO on Dabao, then stop it. **Move the same eight LEDs first to the FPGA and then to the circuit suggested by bio2spec.** Use the main CPU on Dabao to send the same test signals at each step and check the sequence on the LEDs.
+Check the counter on Dabao’s BIO, then stop the BIO. **Move the same eight LEDs first to the FPGA and then to the discrete IC circuit suggested by bio2spec.** Use Dabao’s main CPU to send the same signals to each circuit and check that the LEDs change in the same sequence.
 
 <a id="environment"></a>
 
@@ -22,9 +24,11 @@ Start with the BIO on Dabao, then stop it. **Move the same eight LEDs first to t
 
 Use **Bash in WSL** to compile the program and generate circuits, **Windows PowerShell** to program Dabao, **Tera Term** to control it and the **OSS CAD Suite Command Prompt** to program the FPGA. Keep all Linux work in the same WSL distribution.
 
-**Standard Ubuntu is sufficient through step 4.** Run `wsl --install -d Ubuntu` in an administrator PowerShell window and restart if prompted. Launch Ubuntu, create your Linux username and password, and go to step 1. If Ubuntu is already installed, run `wsl -d Ubuntu`.
+**Standard Ubuntu on WSL is sufficient through the discrete IC test in step 4.** Run `wsl --install -d Ubuntu` in an administrator PowerShell window and restart if prompted. Launch Ubuntu, create your Linux username and password, and go to step 1. If Ubuntu is already installed, run `wsl -d Ubuntu`.
 
-**For the TR-1um schematic in step 5, we recommend the [ISHI-kai](https://ishi-kai.org/) WSL image, which includes Xschem.** Follow the [installation instructions](https://github.com/ishi-kai/OpenEDA-PDK_SetupScript#wsl-image) for **OpenSUSI-TR10 (Tokai Rika)**.
+**For the TR-1um schematic in step 5, we recommend the [ISHI-kai](https://ishi-kai.org/) WSL image, which includes Xschem.**
+
+Follow [ISHI-kai’s installation instructions](https://github.com/ishi-kai/OpenEDA-PDK_SetupScript#wsl-image). Be sure to select the **OpenSUSI-TR10 (Tokai Rika)** WSL image.
 
 <a id="get-files"></a>
 
@@ -254,9 +258,9 @@ RESET = 3
 led = [16, 17, 18, 19, 23, 24, 26, 27]
 ```
 
-`COUNT = 1` assigns GPIO1 to the COUNT input. The `led` array lists GPIOs in order from the least significant bit. GPIO16 drives `led[0]` (D0) and GPIO27 drives `led[7]` (D7).
+`COUNT = 1` gives the input corresponding to BIO GPIO1 the name `COUNT`. The `led` array lists GPIOs in order from the least significant bit. GPIO16 drives `led[0]` (D0) and GPIO27 drives `led[7]` (D7).
 
-The top module `counter` in `core.sv` includes startup initialization, two-stage input synchronizers, the divider, the counter and the display register. It divides the 25 MHz clock by 500 to sample every 20 µs. This is the only SystemVerilog file you need for synthesis.
+`deploy` puts the entire FPGA circuit in one SystemVerilog file, `core.sv`. Its top module, `counter`, includes startup initialization, two-stage input synchronizers, a clock divider, the counter and the display register. The divider counts 500 cycles of the 25 MHz `clk` input between samples, so the circuit reads its inputs every 20 µs.
 
 For example, `LOCATE COMP "led[0]" SITE "C10";` in `pins.lpf` assigns the least significant bit to FPGA ball **C10**. The board routes C10 to **J1-11 (GN3)**, where you will connect the resistor for D0.
 
@@ -274,7 +278,7 @@ tar -xzf oss-cad-suite-linux-x64-20261214.tgz
 
 ### Synthesize, place and route for the ULX3S
 
-**In the same WSL Bash session, run the entire block, including the opening `(` and closing `)`.** Yosys synthesizes `counter` from `core.sv`. Nextpnr uses `pins.lpf` for placement and routing. The closing `)` restores the previous search path.
+**In the same WSL Bash session, run the entire block, including the opening `(` and closing `)`.** Synthesize only `core.sv`. In Yosys, `-top counter` selects the top module. For placement and routing, nextpnr uses the pin assignments in `pins.lpf`. The closing `)` restores the previous search path.
 
 ```bash
 (
@@ -417,13 +421,13 @@ Wire the IC inputs first. **Connect the CPU outputs only after both Dabao and th
 | GPIO2 | CAPTURE | PC12 | U2.11 | GND |
 | GPIO3 | RESET | PB11 | U1.2, U1.12, U3.1 | GND |
 
-Use one resistor per signal. For RESET, join pins 2 and 12 of U1 and pin 1 of U3, then connect one 10 kΩ resistor from that junction to GND.
+Connect a separate 10 kΩ resistor from each signal to the rail in the last column. For RESET, join pins 2 and 12 of U1 and pin 1 of U3, then connect a single resistor from that junction to GND.
 
-### Wire the inverted reset between the ICs
+### Invert RESET with U3 and send it to U2
 
-**For `clear_n`, run one wire from pin 2 of U3 to pin 1 of U2.** Keep this wire separate from Dabao.
+**Connect pin 2 of U3 (output) directly to pin 1 of U2 (input).** This wire carries `clear_n`. Keep it separate from Dabao.
 
-U1 clears on High and U2 clears on Low. Running `test counter reset` drives RESET High, clearing the count in U1. U3 inverts RESET, driving `clear_n` Low so U2 clears the display. During normal operation, RESET is Low and `clear_n` is High.
+U1 resets on High and U2 on Low. Running `test counter reset` drives RESET High and sets the count in U1 to 0. U3 inverts RESET, driving `clear_n` Low so U2 also displays 0. During normal operation, RESET is Low and `clear_n` is High.
 
 Tie unused U3 inputs (3, 5, 9, 11, 13) to GND. Leave unused outputs (4, 6, 8, 10, 12) open.
 
@@ -504,7 +508,7 @@ This demo dims an LED by varying the density of output pulses. Move the same ext
 | Purpose | Files |
 |---|---|
 | C source for bio-sim | `bio_sim/main.c` |
-| Wiring and commands for all three stages | [README.md](examples/serial_pdm_8bit/README.md) · [English wiring table](docs/practical/replacement-demo.md) |
+| Wiring and commands for all three stages | [README_en.md](examples/serial_pdm_8bit/README_en.md) |
 | Shared FPGA and TR-1um settings, and ULX3S pin assignments | `project.toml`, `fpga/pins.lpf` |
 | IC wiring and test vectors | `wiring.md`, `vectors.json` |
 
@@ -547,7 +551,7 @@ BIO2RTL_PROOF_YOSYS="$HOME/oss-cad-suite/bin/yosys" \
 
 Pass `project.toml` explicitly with `-c`. Without it, the CLI looks for `bio2rtl.toml`.
 
-Both demos use a divider of 500 and compare outputs for the same input samples (`sample-equivalent`). Timing verification for the supplied assembly listings uses each demo’s separate `timing.toml` with a divider of 1,250 for the counter and 512 for PDM.
+Both demos set the divider to 500 in `project.toml` and compare outputs for the same input samples (`sample-equivalent`). Timing verification for the supplied assembly listings uses each demo’s separate `timing.toml` with a divider of 1,250 for the counter and 512 for PDM.
 
 <a id="results"></a>
 
@@ -558,7 +562,7 @@ Both demos use a divider of 500 and compare outputs for the same input samples (
 | bio2rtl | Generates SystemVerilog and TR-1um circuits for supported GPIO sampling loops, including counters, PDM, PWM and shift registers. | Some programs depend on FIFO waits or external memory that the converter cannot model. Further work includes supporting more instruction patterns and I/O behavior. |
 | bio2spec | Identifies functions, pins and internal state. Suggests ICs and their wiring, or candidate MCUs with estimated processing rates. | A whole-circuit replacement may be unavailable. Further work includes expanding the parts catalog and checking speed estimates against measurements. |
 
-We verified both demos on Dabao, the ULX3S and the discrete IC circuits. The counter holds its display until CAPTURE. The serial PDM changes LED brightness as the input value changes.
+We verified both demos on Dabao’s BIO, the ULX3S and the discrete IC circuits. The counter holds its display until the next CAPTURE pulse. The serial PDM changes LED brightness as the input value changes.
 
 The hardware observations apply to the C images built in the walkthroughs. Reports for the bundled assembly listings identify their separate digital comparisons. [Verification records](docs/VERIFICATION.md#baochip-hackathon-2026)
 
