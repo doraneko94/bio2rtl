@@ -6,6 +6,12 @@
 
 以下、このツールの基本的な使い方と活用方法について、デモを通して解説します。
 
+## 解説動画
+
+[https://www.youtube.com/watch?v=G8dgRv0rvxQ](https://www.youtube.com/watch?v=G8dgRv0rvxQ)
+
+Dabao Hackathon提出用の動画で、8ビットカウンタのデモを実際に動かす手順を紹介しています。
+
 ## デモ　8ビットカウンタの値をLEDに表示する
 
 8個のLEDにカウンタの値を表示します。COUNTパルスを6回受信した後にCAPTUREを受信すると、LEDの表示は6になります。さらにCOUNTパルスを3回受信してもLEDの表示は6のままで、次のCAPTUREで9に変わります。
