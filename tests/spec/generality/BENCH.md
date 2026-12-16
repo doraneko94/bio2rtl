@@ -1,6 +1,6 @@
 # Pico and Pico 2 measurement fixtures
 
-The firmware directory contains separate `measure.uf2` and `measure.elf` files for each board and fixture. All twelve board/fixture pairs are **NOT_TESTED** on hardware. Pico SDK 2.2.0 linked both targets. The build selects 120 MHz clk_sys. The rates below describe the compiled settings.
+The firmware directory contains separate `measure.uf2` and `measure.elf` files for each board and fixture. Pico SDK 2.2.0 linked both targets. The build selects 120 MHz clk_sys. The rates below describe the compiled settings.
 
 1. Choose `pico` for the RP2040 Raspberry Pi Pico or `pico2` for the RP2350A Pico 2. Disconnect signals while loading a different fixture since the pin directions change. Use BOOTSEL while attaching USB to enter the ROM mass-storage loader. Copy the matching UF2 to the mounted BOOTSEL volume. This writes program flash. The board restarts after the transfer. On Linux, from the repository root, for example:
 

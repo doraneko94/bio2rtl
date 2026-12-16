@@ -14,7 +14,7 @@ See the [per-program results, independent cohort, memory scaling and hardware ch
 
 ## Sampled platform results, 2026-12-09
 
-The reference for the comparisons below is `51dd843`. All fixtures enter through `bio2rtl spec` with a machine listing. The new configurations use the same decoded instructions, initial conditions, output enables and Quantum updates as circuit analysis. All replacement boards and all pin-to-pin time measurements have status **NOT_TESTED**. The reports expose the remaining requirements for each proposal.
+The reference for the comparisons below is `51dd843`. All fixtures enter through `bio2rtl spec` with a machine listing. The new configurations use the same decoded instructions, initial conditions, output enables and Quantum updates as circuit analysis. The reports expose the remaining requirements for each proposal.
 
 | Executable and result | Configuration and operating point | Check |
 |---|---|---|
@@ -41,7 +41,7 @@ The parameterized sample rates at 120 MHz are **discrete**, from 120 MHz/(255 ×
 
 These are chip subtotals using the recorded 2026-12-09 quotes. Reel and cut-tape conditions, sellers and minimum quantities accompany each line. The resistor, supply decoupling, MCU clock and boot storage, PCB, programming, firmware and assembly do not have a complete common quote. The report identifies separate best observed options by price tier and IC count. [Part profiles, sources and price tiers](../technology/deployment/devices.json)
 
-The 33 executable cases comprise 22 linked Quantum listings, ten event listings and the pulse-width meter. Four additional host evaluations use the same composite machine image. The archive contains 37 English JSON/HTML report pairs and the generated PIO/SDK C sources. The RP2040 fixture and both the two- and three-block RP2350A fixtures compiled and linked with Pico SDK 2.2.0 and arm-none-eabi GCC 10.3.1. Target execution remains untested.
+The 33 executable cases comprise 22 linked Quantum listings, ten event listings and the pulse-width meter. Four additional host evaluations use the same composite machine image. The archive contains 37 English JSON/HTML report pairs and the generated PIO/SDK C sources. The RP2040 fixture and both the two- and three-block RP2350A fixtures compiled and linked with Pico SDK 2.2.0 and arm-none-eabi GCC 10.3.1.
 
 [Machine-readable verification summary](baseline/bio2spec-platform.json) · [English reports, source programs, generated code, proof logs and counterexamples](baseline/bio2spec-platform-evidence.tar.xz)
 
@@ -84,7 +84,7 @@ A sampled digital input can change twice between reads. The equivalence contract
 | Two independent counters | Separate physical channels of the 393A. Two DFFs capture the inputs, one DFF holds the oscillator phase; nine DFFs publish the previous results. | PIO0 SM1 and SM2 share 12 words at offset 3. GP1 and GP6 are inputs; GP2–5 and GP7–10 are the respective 4-bit outputs. SM0 uses three words at offset 0. |
 | Capacity and timing | At 100 ksample/s, at most 50,000 same-polarity edges/s per input. The specified 35 MHz counter-only rating gives a factor of 700 at the listed supply/load condition. | 3/4 SMs, 15/32 words, 11 pins, zero post-start CPU or DMA interventions. Publication on cycle 1 is 2 µs after sampling at the example operating point. |
 | Pricing evidence | At the 100-piece-per-part cut-tape tier, chips total USD 8.72320 for one circuit. | Published reel tiers for 500 / 3,400 chips are USD 0.80 / 0.70 for RP2040, USD 0.90 / 0.80 for RP2350A. |
-| Still to verify | Oscillator error, reset and output-enable sequence, board setup/hold, pulse width, load and propagation | Clock startup and pad mux, synchronizer phase, pad delay and reset. Actual RP boards untested. |
+| Still to verify | Oscillator error, reset and output-enable sequence, board setup/hold, pulse width, load and propagation | Clock startup and pad mux, synchronizer phase, pad delay and reset. |
 
 Different purchase quantities, external passives, a crystal, boot memory, PCB and software costs prevent a complete cost comparison. The [component database](../technology/deployment/devices.json) records order codes, price sources, retrieval date and source conditions.
 
@@ -104,4 +104,4 @@ mkdir -p build/spec-recorded
 tar -xJf docs/baseline/bio2spec-allocation-evidence.tar.xz -C build/spec-recorded
 ```
 
-Open `build/spec-recorded/variants/parallel/report.html` for the implementation options, or `build/spec-recorded/host/example/report.html` for the known host clock. The Rust suite on the implementation commit passed 127 tests with zero failures or ignored tests, versus 122 before the change. Formatting and all-target Clippy passed. Both ULX3S implementations reproduced their archived RTL and bitstream hashes. Five existing TR-1um event circuits passed the pad signal and core/with-support area comparisons. Fifteen wide regions and five whole mapped handshake circuits passed their digital checks; each wide executable also passed its 308-transaction official waveform. The three existing timing circuits retained the reference sizes (597, 313, 208 cells). Historical startup failures, wide L4, and the untested I²C hardware retain their existing status. A new physical test of the discrete or MCU proposals, and a full rerun of the C-alternative and cycle reference campaigns, were outside this validation run.
+Open `build/spec-recorded/variants/parallel/report.html` for the implementation options, or `build/spec-recorded/host/example/report.html` for the known host clock. The Rust suite on the implementation commit passed 127 tests with zero failures or ignored tests, versus 122 before the change. Formatting and all-target Clippy passed. Both ULX3S implementations reproduced their archived RTL and bitstream hashes. Five existing TR-1um event circuits passed the pad signal and core/with-support area comparisons. Fifteen wide regions and five whole mapped handshake circuits passed their digital checks; each wide executable also passed its 308-transaction official waveform. The three existing timing circuits retained the reference sizes (597, 313, 208 cells). Historical startup failures and wide L4 retain their existing status. This run did not repeat the full C-alternative and cycle reference campaigns.

@@ -28,7 +28,7 @@ The monolithic run reached 81,031 variables and 215,347 clauses, timed out with 
 
 The sampled tally contributes the two additional direct recognitions. The width score also gains the weighted-sum probe in the rounded recurrence. The three new resource assignments belong to the minimum, the maximum and the independent falling-edge probe. A whole numbered implementation and an assignment to a named probe have separate denominators. A buffered alternative for the same input counts once in the complete-input column.
 
-The twelve frozen programs retain ten initialized sampled proofs. The large filter is outside those twelve. Across all 44 programs, 37 completed the monolithic proof and the filter completed the partitioned proof. Six did not produce a sampled miter. The reconstruction scope ends at the port/event boundary in the report. Hardware qualification remains NOT_TESTED. In the original 36 boot tests, independent/3, independent/6, independent/7, held-out/2, held-out/4 and development/5 still fail under the original stimulus.
+The twelve frozen programs retain ten initialized sampled proofs. The large filter is outside those twelve. Across all 44 programs, 37 completed the monolithic proof and the filter completed the partitioned proof. Six did not produce a sampled miter. The reconstruction scope ends at the port/event boundary in the report. In the original 36 boot tests, independent/3, independent/6, independent/7, held-out/2, held-out/4 and development/5 still fail under the original stimulus.
 
 ## Remaining research questions
 

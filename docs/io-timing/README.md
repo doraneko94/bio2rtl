@@ -100,7 +100,7 @@ python3 tests/spec/io-time/prove_serial.py build/offline-selection/serial_panel/
 
 SAMPLEで前周期の結果を出力用レジスタへ移す。HC193ではSTROBE_nをサンプル間で一度だけLowにし、選択した計数入力の立上りを1回作る。非選択側はHighを保つ。HC595ではSAVE_nとSHIFT_nを分離する。SAMPLEが取り込むレベルとBIOがT−2で取得したレベルの一致、初期化、各相の非重複と整定が必要である。外部からこれらの位相信号を供給できるシステムを想定した部品数である。自励動作には位相源を含めて再評価する。
 
-端子チェックでは同時増減、桁上がり・借り、ロード優先、事前状態の保存、固定OEを調べる。実配線にはレジスタのCLK→Q、デコーダ遅延、計数器のカスケード、パルス幅とロード・クリア解除、次段のセットアップ・ホールドが加わる。例えばTIのHC139のG→Yは4.5 V・50 pFで最大44 ns、HC595のSRCLK/RCLKの最小High/Lowは4.5 Vで20 ns。これらの表に3.3 V直接指定の値がないため、ここでの3.3 V基板の最大周波数はUNKNOWN、実機はNOT_TESTEDとした。[HC193](https://www.ti.com/lit/ds/symlink/sn74hc193.pdf)・[HC139](https://www.ti.com/lit/ds/symlink/sn74hc139.pdf)・[HC595](https://www.ti.com/lit/ds/symlink/sn74hc595.pdf)・[HC273](https://www.ti.com/lit/ds/symlink/sn74hc273.pdf)・[HC688](https://www.ti.com/lit/ds/symlink/cd74hc688.pdf)
+端子チェックでは同時増減、桁上がり・借り、ロード優先、事前状態の保存、固定OEを調べる。実配線にはレジスタのCLK→Q、デコーダ遅延、計数器のカスケード、パルス幅とロード・クリア解除、次段のセットアップ・ホールドが加わる。例えばTIのHC139のG→Yは4.5 V・50 pFで最大44 ns、HC595のSRCLK/RCLKの最小High/Lowは4.5 Vで20 ns。これらの表に3.3 V直接指定の値がないため、ここでの3.3 V基板の最大周波数はUNKNOWNとした。[HC193](https://www.ti.com/lit/ds/symlink/sn74hc193.pdf)・[HC139](https://www.ti.com/lit/ds/symlink/sn74hc139.pdf)・[HC595](https://www.ti.com/lit/ds/symlink/sn74hc595.pdf)・[HC273](https://www.ti.com/lit/ds/symlink/sn74hc273.pdf)・[HC688](https://www.ti.com/lit/ds/symlink/cd74hc688.pdf)
 
 回帰、端子配線の負例、実機の状態は[検証記録](verification.json)に、未解決の配置と起動の再現手順は[技術課題](../research-questions/io-timing/README.md)にまとめた。
 

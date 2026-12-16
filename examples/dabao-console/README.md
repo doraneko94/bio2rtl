@@ -55,4 +55,6 @@ A fresh Windows clone matched the Xous PR head before the copy. The Windows Shel
 py tests/practical/check_console_uf2.py --variant demo ../xous-core/target/riscv32imac-unknown-xous-elf/release
 ```
 
-For a build without the folder copy use `--variant generic`. The [host tests](../../tests/practical/console_demo.rs) execute the distributed files, dispatch a fresh command for each line and record the GPIO operations. They generate signals without a BIO image and cover invalid arguments, the counter display sequence, the serial bit order and latching, TICK, switching, failed release and worker failure. Physical USB, power-up, electrical fan-out, TICK frequency and LED observations are **NOT_TESTED**.
+For a build without the folder copy use `--variant generic`. The [host tests](../../tests/practical/console_demo.rs) execute the distributed files, dispatch a fresh command for each line and record the GPIO operations. They generate signals without a BIO image and cover invalid arguments, the counter display sequence, the serial bit order and latching, TICK, switching, failed release and worker failure.
+
+Both demos used the same console firmware on Dabao. With the BIO stopped, the main CPU drove the test inputs for the ULX3S and the discrete IC circuits.

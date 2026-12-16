@@ -4,6 +4,8 @@
 
 ## Baochip Hackathon 2026
 
+[Counter demo video](https://www.youtube.com/watch?v=G8dgRv0rvxQ) · [Hardware results for both demos](docs/VERIFICATION.md)
+
 Start with [the counter](examples/counter_capture_8bit/) or [serial PDM](examples/serial_pdm_8bit/). The paths in this table are relative to either example directory.
 
 | Task | Files |
@@ -17,7 +19,7 @@ Start with [the counter](examples/counter_capture_8bit/) or [serial PDM](example
 | Inspect the counter built from C | `fpga/from-c/counter.bit`, `fpga/from-c/route.json` |
 | Inspect the TR-1um circuit and timing proof | `asic/xschem/`, `asic/time-proof.json` |
 
-The [FPGA walkthrough](README.md#demo-fpga) generates `core.sv` from the C build of `counter.dis` with the demo project.toml. See the [project configuration guide](docs/TOML.md) for explicit clock and timing requirements. [Report tests](docs/report-design/corrections/README.md) and [preflight checks](docs/practical/preflight.md) document separate stages.
+The [FPGA walkthrough](README.md#demo-fpga) generates `core.sv` from the C build of `counter.dis` with the demo’s `project.toml`. See the [project configuration guide](docs/TOML.md) for explicit clock and timing requirements. [Report tests](docs/report-design/corrections/README.md) and [preflight checks](docs/practical/preflight.md) document separate stages.
 
 The Rust CLI uses [src/spec](src/spec/) for component selection and [src/deploy](src/deploy/) for RTL deployment. The tables below also list legacy Python files for older projects. The two demos use the Rust CLI.
 

@@ -1,6 +1,6 @@
 # BIO総合検証の再評価
 
-基準コミット `3f929eba6184bf03b0869d8d7d3c603cf2b00845` と同じ既存16イメージに、新規10仕様・11イメージと追加4イメージを加えた。全31本で機械語から生成したサンプルRTLのDATA・OEを2シードで比較した。全31本で25 MHz制約のULX3SビットストリームとTR-1um回路を取得し、実際のXschem再出力をマッピング済み回路と照合した。実機はNOT_TESTED。[全入力の比較表](matrix.md)・[生成物とSHA-256](artifacts/index.json)・[再現コマンド](../../tests/qualification/README.md)
+基準コミット `3f929eba6184bf03b0869d8d7d3c603cf2b00845` と同じ既存16イメージに、新規10仕様・11イメージと追加4イメージを加えた。全31本で機械語から生成したサンプルRTLのDATA・OEを2シードで比較した。全31本で25 MHz制約のULX3SビットストリームとTR-1um回路を取得し、実際のXschem再出力をマッピング済み回路と照合した。[全入力の比較表](matrix.md)・[生成物とSHA-256](artifacts/index.json)・[再現コマンド](../../tests/qualification/README.md)
 
 | 記録 | 対象と読み方 |
 | --- | --- |

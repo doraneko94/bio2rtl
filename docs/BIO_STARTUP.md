@@ -14,7 +14,7 @@
 | 固定bio-sim | `Sim::reset` は16 PCLKのリセットと16 PCLKの解除待ち。`load` は指定バンクにファイル長分の完全語を書き、端数はゼロ埋め。`start` は指定集合を制御レジスタへ一括書込みする。 | 他のコアが運転中のシステムで使う資源調停は再現しない。従来の有限試験は1 MHz、FCLK対PCLKが8対1。 |
 | bio2rtlの全4コア準備試験 | 24バイトの同じ準備コードを各コアへ入れる。全コアを再起動し、256 FCLK後に全停止、64 FCLK後にコア0へ本体をロードする。 | 各コアのGPIOマスクを設定し、共有GPIOの方向と出力値をクリアする。コア再起動は当該FIFOにもリセットを掛ける。待ち時間はホストの操作条件。以前の起動からの無副作用や外部メモリの初期化は保証していない。 |
 
-Xousの調査版は `96ea02190b47568068e36793f96078f8274b035a`。Dabaoが使う `set_core_run_state` は資源割当に基づく。HALの単数・複数形のメソッドを取り違えないこと。実機のファームウェア版は未確認。[HAL](https://github.com/betrusted-io/xous-core/blob/96ea02190b47568068e36793f96078f8274b035a/libs/bao1x-hal/src/bio_hw.rs)・[Dabaoコンソール](https://github.com/betrusted-io/xous-core/blob/96ea02190b47568068e36793f96078f8274b035a/apps-dabao/dabao-console/src/cmds/bio.rs)・[ホスト側bio-loader](https://github.com/baochip/bio-loader/blob/a827a3c944c44c1b507e4eab55c76fc67871a8ca/bio-loader/bio_loader.py)・[公式シミュレータ](https://github.com/baochip/bio-sim/blob/7e9c9615e1c900c7ddae1c4645a87078b217abc3/sim/sim_main.cpp)
+Xousの調査版は `96ea02190b47568068e36793f96078f8274b035a`。Dabaoが使う `set_core_run_state` は資源割当に基づく。HALの単数・複数形のメソッドを取り違えないこと。[HAL](https://github.com/betrusted-io/xous-core/blob/96ea02190b47568068e36793f96078f8274b035a/libs/bao1x-hal/src/bio_hw.rs)・[Dabaoコンソール](https://github.com/betrusted-io/xous-core/blob/96ea02190b47568068e36793f96078f8274b035a/apps-dabao/dabao-console/src/cmds/bio.rs)・[ホスト側bio-loader](https://github.com/baochip/bio-loader/blob/a827a3c944c44c1b507e4eab55c76fc67871a8ca/bio-loader/bio_loader.py)・[公式シミュレータ](https://github.com/baochip/bio-sim/blob/7e9c9615e1c900c7ddae1c4645a87078b217abc3/sim/sim_main.cpp)
 
 ## ロードイメージの作成
 
@@ -60,7 +60,7 @@ bash tools/bio_reference/start_clock/apb.sh "$BIO" build/prepared/core-proof/par
 
 上の `scalar.json` は従来の全4コア準備試験の `core-proof/park` で生成する。元プログラムのビルド後、`tools/bio_reference/retirement/control.sh` の方式に `registered-bus-imem` と `registered-bus-dabao` を指定して2回実行すると、各例に `imem.bin`、`load.json` と独立したCPU証明を得る。`check-wide-firmware` の `--imem` にそのイメージを渡すと同じ308取引を再生する。強い初期条件の調査は `check-retirement-control scalar.json rules/retirement_words.json result.json "$YOSYS" 21 --free-reset-bus` で再開できる。[既存の準備手順](WIDE_EQUIVALENCE.md#既存apbを使う起動準備の追加試験)
 
-Dabao用にはFIFO0に一度だけ `0x25a` を書き、以後静止する12バイトの検査プログラムを同梱した。通常のホスト起動と観測を確認するための追加例である。Dabaoコンソールと専用の空きコア、空のFIFO0がある検証用ボードで、上の `marker.sh` が生成した `marker.bin` を `bio-loader --port PORT --code build/check-marker/marker.bin` でロードする。コンソールの割当コアを記録し、`bio rx 1 2` でタイムアウトなしにログへ `25a` が出ることを確認する。コマンド末尾の `OK` だけでは受信値を判断できない。固定RTLでは、開始256 FCLK後のFIFOレベル1、読出し値0x25a、その256 FCLK後のレベル0を確認した。実際のボードと物理端子は未測定。[機械語のソース](../tests/wide/startup_marker.S)・[公式シミュレータの波形と証明ログ](baseline/bio-host-startup-evidence.tar.xz)
+Dabao用にはFIFO0に一度だけ `0x25a` を書き、以後静止する12バイトの検査プログラムを同梱した。通常のホスト起動と観測を確認するための追加例である。Dabaoコンソールと専用の空きコア、空のFIFO0がある検証用ボードで、上の `marker.sh` が生成した `marker.bin` を `bio-loader --port PORT --code build/check-marker/marker.bin` でロードする。コンソールの割当コアを記録し、`bio rx 1 2` でタイムアウトなしにログへ `25a` が出ることを確認する。コマンド末尾の `OK` だけでは受信値を判断できない。固定RTLでは、開始256 FCLK後のFIFOレベル1、読出し値0x25a、その256 FCLK後のレベル0を確認した。[機械語のソース](../tests/wide/startup_marker.S)・[公式シミュレータの波形と証明ログ](baseline/bio-host-startup-evidence.tar.xz)
 
 ## 起動後のGPIO読取りと進行
 
@@ -119,7 +119,7 @@ Xous HALの `BioSharedState::init` が全コアを最初に起動するとき、
 | 実行中の停止と再ロード | 初期化済みの今回の5本について、任意の命令途中での停止から最初の再開エッジまで古いストアは到達不能 | 任意の他の旧プログラムや再開後に進む旧命令への一般化はUNKNOWN |
 | 実行中リセット | 実際にリセットが掛かった立上がり後はmem_validが0 | そのエッジ以前のRAM、共有GPIO、最初の応答の保証は別途必要 |
 | 全コア初期化 | HALの全バンクを自己ジャンプで満たす起動は、成立済みの条件から最大5有効クロックで副作用のないループへ到達 | ホスト読戻しから有効リセットへの全初期状態での接続はUNKNOWN |
-| 任意の内部値 | CPUポートを任意としたRAM単体ではホスト無通信だけによる保持はFAIL。停止コアのGPIO非干渉にも従来の反例がある | 実機あるいは各ホスト操作からの到達は未確認 |
+| 任意の内部値 | CPUポートを任意としたRAM単体ではホスト無通信だけによる保持はFAIL。停止コアのGPIO非干渉にも従来の反例がある | 実際の起動手順からの到達可能性は別の証明課題 |
 
 完全に安全な新しいホスト手順は未確立。実機一般での再現、物理的な初期値、新RTLに変更した場合の保証は未検証。[各ロードのCPU・RAM検査と有限到達例](baseline/wide-initialized-levels-evidence.tar.xz)
 

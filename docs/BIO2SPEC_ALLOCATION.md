@@ -22,7 +22,7 @@ Open `report.html` locally. Select an ID under **Functional architecture** to lo
 | `evidence`, `residual` | Checked relationships, initialization and remaining pad behavior. Unresolved functions preclude a complete match. |
 | `allocation.configurations` | Physical devices, independent channels, program offsets, target pins, initialization and timing conditions. |
 | `allocation.direct_comparisons` | Direct logical waveform or address mismatches. A positive address observation covers the transactions used in the probe. |
-| `product_qualification`, `physical_test` | Independent of resource availability. This command has no physical test record for a replacement design. |
+| `product_qualification`, `physical_test` | Track qualification and bench evidence separately from resource availability. |
 
 The integration firmware samples GPIO0 and GPIO1, increments a separate 4-bit counter on each sampled falling edge, and toggles a third output every quantum. GPIO8–11 and GPIO12–15 expose all count bits. GPIO16 exposes the periodic output. The input histories and count words start at zero. With snapped BIO I/O the next Quantum publishes the preceding computation. A pulse entirely between sample instants can be missed. The program requires enough time to retire its iteration before the next Quantum.
 
@@ -105,7 +105,7 @@ bash tests/spec/pico/build.sh build/platform-record/variants/four pico2 build/pi
 
 For an optional board measurement use an exclusively owned Pico/Pico 2 with its normal 12 MHz crystal. Connect a logic analyzer and signal generator to a common GND. In the three-function RP design GP0 is a driven sample strobe. Drive only the two 3.3 V inputs GP1 and GP6. Observe GP2–5 and GP7–10 for the two counts (least significant bit first), GP11 for the periodic output. The four-counter fixture has a different pin map in its JSON. The sample strobe must have no external driver. If programming is intended, enter BOOTSEL and run `picotool load -x build/pico-fixture/measure.elf` for the first fixture. This writes the selected board's flash. [SDK and build tools](https://github.com/raspberrypi/pico-sdk/tree/2.2.0) · [picotool](https://github.com/raspberrypi/picotool)
 
-For the 256 µs setup, apply known low/high sequences held well across each strobe. Count sampled falling edges modulo 16, observe simultaneous edges on the two channels and force a wrap. The output retains the previous sample's count and GP11 completes a period every 512 µs. Hold both inputs steady, restart input transitions and reset the board. Verify zero initial counts after initialization. Save the measured sample period, sample-to-pin delays, all nine output levels and relative skew with the signal source and instrument. Sweep input phase separately if measuring the capture aperture. Actual pad timing and replacement hardware results remain NOT_TESTED.
+For the 256 µs setup, apply known low/high sequences held well across each strobe. Count sampled falling edges modulo 16, observe simultaneous edges on the two channels and force a wrap. The output retains the previous sample's count and GP11 completes a period every 512 µs. Hold both inputs steady, restart input transitions and reset the board. Verify zero initial counts after initialization. Save the measured sample period, sample-to-pin delays, all nine output levels and relative skew with the signal source and instrument. Sweep input phase separately if measuring the capture aperture.
 
 
 ## Extend the sampled analysis

@@ -4,6 +4,8 @@
 
 ## Baochip Hackathon 2026 の提出ファイル
 
+[カウンタの解説動画](https://www.youtube.com/watch?v=G8dgRv0rvxQ) · [両デモの実機検証結果](docs/practical/README.md)
+
 [カウンタ](examples/counter_capture_8bit/)と[直列入力型PDM](examples/serial_pdm_8bit/)のどちらも、各フォルダを起点に次のファイルを参照できます。
 
 | 目的 | ファイル |
@@ -17,7 +19,7 @@
 | カウンタのC版のビットストリームと配置配線結果を確認する | `fpga/from-c/counter.bit`、`fpga/from-c/route.json` |
 | TR-1umの回路図と時間等価の証明を確認する | `asic/xschem/`、`asic/time-proof.json` |
 
-[カウンタのFPGAデモ](README_ja.md#demo-fpga)では、C版の `counter.dis` からデモのproject.tomlを指定して `core.sv` を生成します。クロックや時間等価の条件を指定する場合は[設定ガイド](docs/TOML.md)を参照してください。[レポートとRTLの検証](docs/report-design/corrections/README.md)と[Dabaoの実機試験前の確認](docs/practical/preflight.md)は別々に記録しています。
+[カウンタのFPGAデモ](README_ja.md#demo-fpga)では、C版の `counter.dis` からデモの `project.toml` を指定して `core.sv` を生成します。クロックや時間等価の条件を指定する場合は[設定ガイド](docs/TOML.md)を参照してください。[レポートとRTLの検証](docs/report-design/corrections/README.md)と[Dabao用コンソールと転送ツールの検証](docs/practical/preflight.md)は別々に記録しています。
 
 両デモではRust版のCLIを使います。部品選定は [src/spec](src/spec/)、RTL生成は [src/deploy](src/deploy/) に実装されています。下の一覧には、以前のプロジェクト用のPythonファイルも含みます。
 

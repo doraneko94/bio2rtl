@@ -28,7 +28,7 @@
 | [two_epochs](two_epochs/report.json) | 60 | 初回のビットを保存し、次回の別のビットと比較 | 40 | 188 | 307.69 |
 | [open_reply](open_reply/report.json) | 56 | 要求でLowを駆動し、別のスナップで解放。どちらの待ちも継続可能 | 32 | 203 | 277.24 |
 
-FPGAの制約は25 MHz。Fmaxは配置配線ツールが見積もった内部クロック上限である。入力受付は構成したQとACLKで定まり、基板の短パルス応答、非同期入力のアパーチャ、実機動作は未評価。共有演算器との組合せ、初期化、配置資源、ピン誤差の負例は [評価結果](results.json) と [反例](negatives.json) にある。公式BIOによる既存I²C取引の試験結果は [ライブポーリングの記録](../../research-questions/io-timing/live-polling/README.md) にまとめた。
+FPGAの制約は25 MHz。Fmaxは配置配線ツールが見積もった内部クロック上限である。入力受付は構成したQとACLKで決まる。短パルスの検出は非同期入力のタイミングにも依存する。共有演算器との組合せ、初期化、配置資源、ピン誤差の負例は [評価結果](results.json) と [反例](negatives.json) にある。公式BIOによる既存I²C取引の試験結果は [ライブポーリングの記録](../../research-questions/io-timing/live-polling/README.md) にまとめた。
 
 ## 取得時刻、端子の読み返し、期限の検査
 

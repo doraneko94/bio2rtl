@@ -62,7 +62,7 @@ The [counter](../README.md#demo-fpga) and [serial PDM](serial_pdm_8bit/README.md
 | Counter | `counter.dis` → `counter` | [counter.bit](counter_capture_8bit/fpga/from-c/counter.bit) | [route.json](counter_capture_8bit/fpga/from-c/route.json) |
 | Serial PDM | `serial_pdm.dis` → `serial_pdm` | [serial_pdm.bit](serial_pdm_8bit/fpga/from-c/serial_pdm.bit) | [route.json](serial_pdm_8bit/fpga/from-c/route.json) |
 
-The demo directories in the walkthroughs are named `counter` and `serial_pdm`. The `NAME=$(basename "$EXAMPLE")` command above uses the longer example directory name, which also changes the default top module name. Each demo’s `fpga/top.bit` comes from its assembly listing. [Digital checks](../docs/practical/fpga-ports.json) cover both builds. Hardware validation is pending.
+The demo directories in the walkthroughs are named `counter` and `serial_pdm`. The `NAME=$(basename "$EXAMPLE")` command above uses the longer example directory name, which also changes the default top module name. Each demo’s `fpga/top.bit` comes from its assembly listing. [Digital checks](../docs/practical/fpga-ports.json) cover both builds. We verified both demos on Dabao, the ULX3S and the discrete IC circuits.
 
 To repeat the comparison with `yosys` and `berkeley-abc` installed:
 

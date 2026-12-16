@@ -1,6 +1,6 @@
 # 8ビットカウンタと表示の保持
 
-[Cソース](bio_sim/main.c) からビルドして実機で試す手順は[日本語README](../../README_ja.md)にあります。このページは端子と部品の参照用です。
+[解説動画](https://www.youtube.com/watch?v=G8dgRv0rvxQ)で、8ビットカウンタの実演をご覧いただけます。[Cソース](bio_sim/main.c)からビルドする手順は[日本語README](../../README_ja.md)にあります。
 
 DabaoのメインCPUでCOUNT、CAPTURE、RESETを生成します。BIOの動作確認後は `test close` で `Released`、続いて `bio clear` で `CLEAR` を確認します。以降はBIOを停止したまま、同じ8個のLEDをULX3S、専用ICの順に移します。
 
@@ -102,7 +102,7 @@ F1はU1の8ビットカウンタ、F2はU2の表示用レジスタです。U3は
 
 各ICのVCC–GND直近に100 nFを1個ずつ置きます。入力の既定レベル用に10 kΩを3本用い、COUNTは3.3 V、CAPTUREとRESETはGNDに接続します。電源安定後にCPU出力を接続し、`test counter reset` を実行します。[U1 データシート](https://www.ti.com/lit/ds/symlink/sn74hc393.pdf) · [U2 データシート](https://www.ti.com/lit/ds/symlink/sn74hc273.pdf) · [U3 データシート](https://www.ti.com/lit/ds/symlink/sn74hc04.pdf)
 
-[カウンタの操作](../../README_ja.md#counter-test)で、最初のRESETから最後のRESETまでの期待値は `00 → 00 → 06 → 06 → 09 → 00` です。2.2 kΩでは3.3 V/2.2 kΩから1灯最大1.5 mA、8灯の合計上限は12 mAです。実際の電流はLEDの順方向電圧に依存します。I/Oの駆動設定とボード全体の同時出力許容電流は区別し、後者は未確認です。[Baochip電気仕様](https://github.com/baochip/baochip-1x/blob/main/docs/src/ch01-00-electrical-specifications.md) · [全端子照合済み配線表](wiring.md)
+[カウンタの操作](../../README_ja.md#counter-test)で、最初のRESETから最後のRESETまでの期待値は `00 → 00 → 06 → 06 → 09 → 00` です。2.2 kΩでは3.3 V/2.2 kΩから1灯最大1.5 mA、8灯の合計上限は12 mAです。実際の電流はLEDの順方向電圧に依存します。抵抗値やLEDの個数を変える場合は、端子ごとの駆動電流とボード全体の許容電流を確認してください。[Baochip電気仕様](https://github.com/baochip/baochip-1x/blob/main/docs/src/ch01-00-electrical-specifications.md) · [全端子照合済み配線表](wiring.md)
 
 ## BIOの動作
 
@@ -118,7 +118,9 @@ COUNTのHigh・Lowは各10 msです。BIOとFPGAはいずれも50 kHz（周期20
 
 専用ICのCOUNTは非同期リップルカウンタを駆動します。COUNTからCAPTUREまでに下位桁と上位桁の伝搬、273のセットアップ、配線と負荷の余裕が必要です。このHC構成の3.3 Vでの最大動作周波数は未確定です。保持時間、クリアの解除条件、入力パルス幅も適用されます。非常に短いパルスはBIO/FPGAではサンプルされないことがあります。COUNTとCAPTUREを重ねると、BIOの「加算後を保存」と専用ICの動作は一致しない場合があります。RESETも専用ICでは非同期です。[U1のスイッチング特性](https://www.ti.com/lit/ds/symlink/sn74hc393.pdf) · [U2のタイミング要件](https://www.ti.com/lit/ds/symlink/sn74hc273.pdf)
 
-[共通試験列](sequence.csv)の574点で、公式BIOシミュレータ、生成RTL、[ICの論理モデル](ic_models.sv)の出力を照合しました。各ビットの単独点灯と、FFから周回しても次のCAPTUREまでFFを保持する動作を含みます。[C版とアセンブリ版の検証記録](../../docs/practical/fpga-ports.json)には両版の合成結果とビットストリームのハッシュがあります。Dabao、ULX3S、専用ICの実機試験は **NOT_TESTED** です。
+[共通試験列](sequence.csv)の574点で、公式BIOシミュレータ、生成RTL、[ICの論理モデル](ic_models.sv)の出力を照合しました。各ビットの単独点灯と、FFから周回しても次のCAPTUREまでFFを保持する動作を含みます。[C版とアセンブリ版の検証記録](../../docs/practical/fpga-ports.json)には両版の合成結果とビットストリームのハッシュがあります。
+
+DabaoのBIO、ULX3S、3個の専用ICを使った回路のいずれでも、計数、CAPTUREによる表示の更新と保持、RESETによる消灯を実機で確認しました。
 
 ### カウンタ固有の比較試験を再現する
 

@@ -14,9 +14,8 @@ The comparison baseline is [3a13889](https://github.com/doraneko94/bio2rtl/commi
 | Timed core area (µm²) | 1,309,548.18 | 1,318,280.88 |
 | Official APB, 50 kHz loader profile, settled DATA and OE | 574 / 574 | 286 / 286 |
 | Numbered IC model vs. generated RTL | 3 packages, 574 observations including the board wrapper | 5 packages, 65,536 TICKs for each of two implementations |
-| Hardware | NOT_TESTED | NOT_TESTED |
 
-Each of the following RTL files matched its baseline byte for byte, including its DATA and OE logic. The counter board uses the sample core. The serial PDM board uses the timed core. The baseline for the PDM sample comparison used the original project with `mode = "sample-equivalent"` and the timed-only `sampled_divider_restart` field removed.
+Each of the following RTL files matched its baseline byte for byte, including its DATA and OE logic. In that earlier comparison, the counter board used the sample core and the serial PDM board used the timed core. The [current hardware demos](replacement-demo.md) both use the 50 kHz sample-equivalent configuration. The baseline for the PDM sample comparison used the original project with `mode = "sample-equivalent"` and the timed-only `sampled_divider_restart` field removed.
 
 | RTL | SHA-256 |
 |---|---|

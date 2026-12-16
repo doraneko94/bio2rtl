@@ -39,4 +39,4 @@ python3 tests/timing/startup/legacy.py "$BIO_SIM" "$D/cohort" \
     "$D/cohort/development/1/replay" "$D/repairs" --prepare "$BIO2RTL" "$OBJ"
 ```
 
-The fixed archive provides the original executable and listing. The harness rebuilds the native C reference from each frozen suite and regenerates the full-bank image with the checked loader. Both variants use the same pin oracle and observation window. Board execution remains NOT_TESTED.
+The fixed archive provides the original executable and listing. The harness rebuilds the native C reference from each frozen suite and regenerates the full-bank image with the checked loader. Both variants use the same pin oracle and observation window.

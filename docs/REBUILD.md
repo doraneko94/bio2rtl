@@ -55,7 +55,7 @@ Start with **Summary**. Check the functions and GPIO counts. The counter has thr
 1. In **Functional architecture**, select a function ID such as F1 to locate it in the diagram and table. Trace the count from F1 to F2 or follow the feedback path from the PDM adder to its input.
 2. Open **Discrete IC solutions** and inspect the first whole-circuit candidate. The counter uses three packages and the PDM uses five. Expand **Physical wiring diagram** for the numbered terminals. Partial implementations have their own list.
 3. In **Microcontroller solutions**, **Required sampling rate** starts blank for both demos. For the PDM example, enter `50` and select `kHz`. The RP2040 and RP2350A meet this rate in the throughput model. Expand a device and check **GPIO assignment**. The Pico GP number and physical package pin appear in separate columns.
-4. Under **Verification and limitations → Unresolved behavior**, check which operations the analysis could not account for. Even when the list is empty, board timing and electrical limits still require testing.
+4. Under **Verification and limitations → Unresolved behavior**, check which operations the analysis could not account for. The CLI analyzes the input listing. The [hardware results](VERIFICATION.md) also appear as annotations in the two published demo reports. The CLI does not include these annotations when you regenerate the HTML.
 
 Preview the [PDM functions and pins](report-design/corrections/after/pdm-1366-functions.webp), [MCU comparison](report-design/corrections/after/pdm-1280-mcu.webp) or [counter GPIO assignments](report-design/corrections/after/counter-1366-pins.webp) directly on GitHub.
 

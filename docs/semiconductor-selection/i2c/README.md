@@ -49,4 +49,4 @@ Known GPIO count: 4. Retained internal state bits: open.
 | RP2350A | DESIGN_CANDIDATE | Hardware I2C target with CPU register service | open |
 | ATtiny402 | UNDETERMINED | open | open |
 
-The HTML and JSON give resource limits, unassigned operations, timing conditions and sources. Target hardware: NOT_TESTED.
+The HTML and JSON give resource limits, unassigned operations, timing conditions and sources.

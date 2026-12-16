@@ -1,4 +1,11 @@
-# 実機試験前の検証記録
+# カウンタと直列PDMの検証記録
+
+DabaoのBIO、ULX3S、市販ICの3通りで両デモを実行しました。BIOで動作を確かめた後はBIOを停止し、DabaoのメインCPUから試験信号を送りました。
+
+| デモ | DabaoのBIO | ULX3S | 市販IC | 実機で確認した動作 |
+|---|---|---|---|---|
+| [8ビットカウンタの解説動画](https://www.youtube.com/watch?v=G8dgRv0rvxQ) | 確認済み | 確認済み | 3個で確認済み | COUNTで数え、CAPTUREで表示を更新し、RESETで消灯する |
+| [直列入力型8ビットPDM](../../examples/serial_pdm_8bit/README.md) | 確認済み | 確認済み | 5個で確認済み | 設定値に応じてLEDの明るさが変わり、0で消灯する |
 
 **デモを実行する方へ**　[日本語README](../../README_ja.md#environment) · [English README](../../README.md#environment) · [WindowsとWSLの環境構築](../SETUP.md)
 
@@ -31,7 +38,6 @@
 | FPGA | 従来のサンプル等価コアを再生成、bit一致 | 同じ機械語を時間等価でdeploy、25 MHzで配置配線・bit生成 |
 | 時間等価ASIC | Q=1,250、入力から公開まで1,252 ACLK | Q=512、入力から公開まで514 ACLK |
 | 公式CPU・周辺回路との証明 | L1～L3 PASS、L4 UNKNOWN | 両実装でL1～L3 PASS、L4 UNKNOWN。標準起動の公式端子を各147,488 ACLKで比較 |
-| 実機 | NOT_TESTED | NOT_TESTED |
 
 絶対タイミングの証明は同一基準クロック、同期付き入力、GPIOスナップ有効、指定のホスト設定・分周器再起動が前提です。通常のbio-loaderによるライブGPIOは別の有限試験で確認しました。DIPの物理動作ではクロック間の分離・入力の安定・整定が必要です。1サンプル中の同時イベントについては元のBIOと生成論理の順序を検査し、DIPの配線には非重複条件を付けています。
 
@@ -69,7 +75,7 @@ done
 
 **実機ではWindowsのPowerShellで[修正版bio-loader](../../README_ja.md#bio-loader)を使います。** 以下は周波数指定の検証記録です。旧版には[対話時に応答の一部が表示されない問題](preflight.md)があります。
 
-この試験に使用した公式bio-loader 0.1.0（`a827a3c9`）の指定範囲は25,000～700,000,000 Hzです。両デモの機械語とパッド指定でCLIを実行し、20 kHzでの終了コード2と、50 kHzでの `bio clk 50000` の送信を確認しました。50 kHzでは疑似端末でパッド設定、両機械語の転送内容、対話モードへの移行まで検査しました。Dabaoでの実測はNOT_TESTEDです。[公式CLIの検査](https://github.com/baochip/bio-loader/blob/a827a3c944c44c1b507e4eab55c76fc67871a8ca/bio-loader/bio_loader.py#L617-L626)
+この試験に使用した公式bio-loader 0.1.0（`a827a3c9`）の指定範囲は25,000～700,000,000 Hzです。両デモの機械語とパッド指定でCLIを実行し、20 kHzでの終了コード2と、50 kHzでの `bio clk 50000` の送信を確認しました。50 kHzでは疑似端末でパッド設定、両機械語の転送内容、対話モードへの移行まで検査しました。[公式CLIの検査](https://github.com/baochip/bio-loader/blob/a827a3c944c44c1b507e4eab55c76fc67871a8ca/bio-loader/bio_loader.py#L617-L626)
 
 **WSLのBash（通常のUbuntuで可）**　公式bio-sim（`7e9c9615`）のAPBモデルでライブGPIOを使用します。下記はリポジトリのルートで実行します。`BIO_SIM`はルートREADMEでビルドした公式シミュレータのディレクトリです。カウンタのCSVから最後のCAPTUREとRESETの間にある追加のCOUNTだけを除くと、コンソールの操作列をそのまま再生できます。
 
@@ -92,7 +98,7 @@ python3 tests/practical/serial_apb.py examples/serial_pdm_8bit/program.bin "$BIO
 
 既存のスナップ有効時の両証跡ではQuantum解除から次の待機まで最大116 ACLKです。上表はライブGPIOで実際に機械語を実行した有限試験です。FPGA・ASICの時間証明は各プロジェクトのクロック、分周、スナップ設定に適用されます。専門ICとの比較では入力イベントを離して整定後の出力を観測します。[カウンタの時間証跡](../../examples/counter_capture_8bit/asic/time-proof.json) · [PDMの時間証跡](../../examples/serial_pdm_8bit/asic/time-proof.json)
 
-## 実機で記録する項目
+## 同じ手順で再現するときの記録項目
 
 使用したBIO機械語、UF2、ビットストリームのハッシュを記録します。BIOでの確認後、PDMは `test serialpdm level 0` を送って1 TICK以上待ちます。両デモとも `test close` で `Released`、続いて `bio clear` で `CLEAR` を確認します。再起動後にBIOが停止していることを確認し、同じ外付けLEDをFPGA、専用ICの順に移して各段階の結果を記録します。
 

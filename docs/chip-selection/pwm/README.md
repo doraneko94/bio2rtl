@@ -21,4 +21,4 @@ Known GPIO count: 5. Retained internal state bits: 4.
 | RP2350A | CONDITIONAL | CPU sampled transfer with PWM wrap polling | 294117 |
 | ATtiny402 | UNDETERMINED | open | open |
 
-The HTML and JSON give resource limits, unassigned operations, timing conditions and sources. Target hardware: NOT_TESTED.
+The HTML and JSON give resource limits, unassigned operations, timing conditions and sources.

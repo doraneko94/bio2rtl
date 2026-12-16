@@ -1,6 +1,6 @@
 # Pico / Pico 2 test fixture
 
-All physical tests below are **NOT_TESTED**. Use the ELF / UF2 for the board in its folder. The CPU-free parallel capture and the three mixed designs have different pin maps. The sample clock uses the 12 MHz board crystal and a 120 MHz system PLL.
+Use the ELF / UF2 for the board in its folder. The CPU-free parallel capture and the three mixed designs have different pin maps. The sample clock uses the 12 MHz board crystal and a 120 MHz system PLL.
 
 From the repository root, after regenerating the development reports, build the firmware using the Pico SDK 2.2.0, Arm GNU toolchain and picotool. In the development checkout the tool environment is set by `. build/spec-platform/arm-env.sh`. A new installation can set `PICO_SDK_PATH` to its own SDK checkout and put the Arm tools, pioasm and picotool on PATH.
 

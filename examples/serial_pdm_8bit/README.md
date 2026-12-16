@@ -86,7 +86,7 @@ bio clear
 
 ### 波形を確認する場合
 
-最初の `test serialpdm level` では、電源が安定してからRESET_nをLowに保ち、上位ビットから順に8ビットを送ります。LATCHで値を確定し、リセットを解除してからTICKを開始します。HC595の確定段の電源投入値は未定です。設定変更・リセット時の要求はTICKがLowに戻ったところで処理し、動作中であれば次の周期から再開します。1 kHzを目標に半周期500 µsの待ちを校正します。スケジューリングやIOXアクセスが待ち時間を延ばすため、実際の周波数は要測定です。DabaoのBIOは50 kHz（周期20 µs）で入力を取得し、TICKのHigh・Low各500 µsはそれぞれ25周期に相当します。セットアップ・ホールド、クロック許容差を含む余裕が必要です。TICKの途中で受信することはできますが、DIPの保証範囲はLATCHとTICKの分離、およびTICK前の加算結果の整定を含みます。
+最初の `test serialpdm level` では、電源が安定してからRESET_nをLowに保ち、上位ビットから順に8ビットを送ります。LATCHで値を確定し、リセットを解除してからTICKを開始します。HC595の確定段の電源投入値は未定です。設定変更・リセット時の要求はTICKがLowに戻ったところで処理し、動作中であれば次の周期から再開します。1 kHzを目標に半周期500 µsの待ちを校正します。スケジューリングやIOXアクセスにより、実際の周期は変動します。DabaoのBIOは50 kHz（周期20 µs）で入力を取得し、TICKのHigh・Low各500 µsはそれぞれ25周期に相当します。セットアップ・ホールド、クロック許容差を含む余裕が必要です。TICKの途中で受信することはできますが、DIPの保証範囲はLATCHとTICKの分離、およびTICK前の加算結果の整定を含みます。
 
 LEVELが0、64、128、192、255のとき、256 TICK中のHigh数はそれぞれ0、64、128、192、255です。実時間の平均点灯率は周期が均一な場合に0、25、50、75、99.61%になります。LEVEL=1、TICK=1 kHzでは1パルスの間隔は256 msです。知覚される明るさと周期のジッタは実機で確認してください。
 
@@ -181,6 +181,8 @@ xschem --rcfile xschemrc.bio2rtl serial_pdm_core.sch
 
 C版では公式BIOシミュレータ、生成RTL、合成後の回路、ICモデルで、256設定×256 TICKの出力を独立した参照モデルと照合しました。実演の500分周はサンプル等価です。[検証記録](../../docs/practical/fpga-ports.json)
 
-同梱のアセンブリ版の時間等価性は、[timing.toml](timing.toml) の25 MHz・512分周、スナップ有効でL1～L3がPASS、L4がUNKNOWNです。Dabao、ULX3S、専用ICでの動作、TICK周波数、ジッタ、LEDの明るさは実機未確認です。
+同梱のアセンブリ版の時間等価性は、[timing.toml](timing.toml) の25 MHz・512分周、スナップ有効でL1～L3がPASS、L4がUNKNOWNです。
 
-Dabaoの出力負荷は2.2 kΩあたり3.3 Vで最大1.5 mAです。LEDの順方向電圧分だけ実際には減少します。GPIOの駆動強度は設定可能ですが、使用基板の同時出力時の許容総電流・実測電流は未確認です。[Baochip電気仕様・I/Oバンク](https://github.com/baochip/baochip-1x/blob/main/docs/src/ch01-00-electrical-specifications.md)
+DabaoのBIO、ULX3S、5個の専用ICを使った回路のいずれでも、設定値に応じて同じ外付けLEDの明るさが変わることを実機で確認しました。
+
+Dabaoの出力負荷は2.2 kΩあたり3.3 Vで最大1.5 mAです。LEDの順方向電圧分だけ実際には減少します。[Baochip電気仕様・I/Oバンク](https://github.com/baochip/baochip-1x/blob/main/docs/src/ch01-00-electrical-specifications.md)

@@ -4,13 +4,17 @@
 
 **bio2rtl turns a program you run on Baochip’s BIO into SystemVerilog for an FPGA or a TR-1um standard-cell circuit.** The BIO is a programmable I/O engine that runs independently of the main CPU. **bio2spec** (`bio2rtl spec`) analyzes the same machine code to identify functions and pins, then suggests combinations of commercial ICs and possible microcontrollers.
 
+## Demo video
+
+[Watch the 8-bit counter demo on YouTube](https://www.youtube.com/watch?v=G8dgRv0rvxQ)
+
+Our Dabao Hackathon submission walks through the 8-bit counter demo on real hardware.
+
 ## Demo — An 8-bit counter with a captured LED display
 
 Display an eight-bit count on eight LEDs. Count six pulses and send CAPTURE to display six. Count three more and the LEDs still show six. The next CAPTURE updates the display to nine.
 
 Start with the BIO on Dabao, then stop it. **Move the same eight LEDs first to the FPGA and then to the circuit suggested by bio2spec.** Use the main CPU on Dabao to send the same test signals at each step and check the sequence on the LEDs.
-
-> Hardware testing is still pending. The LED patterns below are expected results.
 
 <a id="environment"></a>
 
@@ -554,4 +558,6 @@ Both demos use a divider of 500 and compare outputs for the same input samples (
 | bio2rtl | Generates SystemVerilog and TR-1um circuits for supported GPIO sampling loops, including counters, PDM, PWM and shift registers. | Some programs depend on FIFO waits or external memory that the converter cannot model. Further work includes supporting more instruction patterns and I/O behavior. |
 | bio2spec | Identifies functions, pins and internal state. Suggests ICs and their wiring, or candidate MCUs with estimated processing rates. | A whole-circuit replacement may be unavailable. Further work includes expanding the parts catalog and checking speed estimates against measurements. |
 
-All six published C demos passed ECP5 synthesis and TR-1um mapping. Circuit generation alone cannot establish power-up behavior or physical timing. The next hardware checks are pin waveforms and delays on Dabao, the FPGA and the ICs.
+We verified both demos on Dabao, the ULX3S and the discrete IC circuits. The counter holds its display until CAPTURE. The serial PDM changes LED brightness as the input value changes.
+
+All six published C examples passed ECP5 synthesis and TR-1um mapping.

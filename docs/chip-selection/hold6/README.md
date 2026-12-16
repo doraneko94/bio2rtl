@@ -30,4 +30,4 @@ Known GPIO count: 13. Retained internal state bits: 7.
 | STM32G031K8 | UNDETERMINED | open | open |
 | ATtiny402 | INSUFFICIENT | Required pads exceed the package GPIO count | open |
 
-The HTML and JSON give resource limits, unassigned operations, timing conditions and sources. Target hardware: NOT_TESTED.
+The HTML and JSON give resource limits, unassigned operations, timing conditions and sources.

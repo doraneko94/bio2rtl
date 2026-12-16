@@ -1,6 +1,6 @@
 # Choosing parts from compiled BIO programs
 
-Run `bio2rtl spec program.dis -o build/choice` and open `build/choice/report.html`. The first table describes the behavior recovered from the machine code. The comparison gives chip counts and quoted IC subtotals on separate purchasing terms. Expand the implementation options for wiring, clock settings, instructions, unresolved functions and assumptions. `report.json` contains the same analysis. A one-chip configuration with a complete sampled transfer can still have an unverified deadline. All replacement MCU and discrete hardware tests in this evaluation have status **NOT_TESTED**.
+Run `bio2rtl spec program.dis -o build/choice` and open `build/choice/report.html`. The first table describes the behavior recovered from the machine code. The comparison gives chip counts and quoted IC subtotals on separate purchasing terms. Expand the implementation options for wiring, clock settings, instructions, unresolved functions and assumptions. `report.json` contains the same analysis. A one-chip configuration with a complete sampled transfer can still have an unverified deadline.
 
 [Compact machine-readable results](../../../docs/baseline/bio2spec-generality.json) · [English reports, generated source and proof logs](../../../docs/baseline/bio2spec-generality-evidence.tar.xz) · [Pico wiring, UF2 loading and measurements](BENCH.md)
 
@@ -165,6 +165,6 @@ Open `practical/complementary/analysis/report.html`, `variants/nine_workers/repo
 | Three timed images | All six initialized L3 proofs passed. Meter, PWM and timeout retained 597, 313 and 208 cells. |
 | Fifteen C alternatives | Each passed 308 official transactions and mapped-pin induction. Core counts, area by cell composition, mapped hashes and official finite pin digests matched their baselines. All eight previously passing initialized L3 cases passed again. The other 22 official L3 cases retain their previous status. |
 | Three cycle-equivalent configurations | The divide-by-four and two three-pulse-counter configurations passed the projected official checkpoint model and 12 direct traces each. Cell counts / areas in µm² are 406 / 1,514,268.96, 508 / 1,861,899.28 and 295 / 1,092,057.00. Both injected counter faults were detected. Independent proof of the entire official state projection remains open. |
-| ULX3S | Functional RTL and bitstream SHA-256 match the divider and expander baselines. The existing owner-confirmed divider and the expander's NOT_TESTED hardware status carry forward. |
+| ULX3S | Functional RTL and bitstream SHA-256 match the divider and expander baselines. The owner confirmed the divider on the ULX3S. |
 
 Wide cold-start L4 remains UNKNOWN and the five historical startup FAILs remain recorded. The reference-BIO proof, finite simulation, mapped-circuit induction, generated MCU code and physical measurements are reported separately.

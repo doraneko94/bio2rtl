@@ -12,7 +12,7 @@ gpio_sync_bypass_mask = 0
 tolerance_ps = 0
 ```
 
-Use this with `[clock].mode="timing-equivalent"`. Let R denote the last ACLK rising edge with the official divider reset asserted. The generated circuit must also be held in reset through R and released before R+1. The configured integer Q must be stable. Core zero owns the selected snapped banks. No other core, override or host writer may change the pads. Physical clock distribution, power-on pin bias, synchronizer metastability and board timing have not been measured.
+Use this with `[clock].mode="timing-equivalent"`. Let R denote the last ACLK rising edge with the official divider reset asserted. The generated circuit must also be held in reset through R and released before R+1. The configured integer Q must be stable. Core zero owns the selected snapped banks. No other core, override or host writer may change the pads. This proof models digital clock edges. Clock distribution, power-on bias and metastability affect the physical pins.
 
 | ACLK edge | Registered official divider and I/O | Dedicated RTL |
 |---|---|---|

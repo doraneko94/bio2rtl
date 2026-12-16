@@ -1,5 +1,7 @@
 # Replacing the BIO with the FPGA or dedicated ICs
 
+We verified both demos on Dabao, the ULX3S and the discrete IC circuits. The [Dabao Hackathon video](https://www.youtube.com/watch?v=G8dgRv0rvxQ) shows the counter demo.
+
 Use the three columns in order. Each stage uses the same Dabao console firmware, the same CPU signal generator and one set of active-high LEDs. Each LED has its own 2.2 kΩ series resistor to the LED anode. The cathode returns to common ground. Pin numbers for the DIP packages are top-view. ULX3S J1 numbers below identify **PCB pads**. The official schematic numbers the female right-angle header. The board notes specify swapping odd/even positions for a vertical male header. Identify the GN/GP net and pin 1 before wiring. Confirm bank 0 is supplied at 3.3 V for LVCMOS33. Both board revisions connect GN3 solely to U1.C10 and PCB pad J1-11. The LPF configures a 4 mA output with internal pulls disabled.
 
 | Counter signal | Main CPU | Stage 1 · BIO | Stage 2 · ULX3S J1 (ball) | Stage 3 · DIP pin |
@@ -59,7 +61,7 @@ After the last `level 0`, wait at least one full TICK for the LED to turn off. T
 test close
 ```
 
-The FPGA samples asynchronously presented CPU signals through two registers at 25 MHz. It accepts a synchronized sample every 500 clocks and publishes the preceding update. Hold each input level across a sample. Allow two sample periods plus synchronizer latency before observing the result. The ICs respond directly to edges. Observe setup/hold, ripple settling and reset recovery and separate dependent edges. The shared 50 kHz nominal rate describes sample-level operation. Physical timing, programming and LED observations remain **NOT_TESTED**. [Board v3.0.8 schematic](https://github.com/emard/ulx3s/blob/9908a1f80f4e0daf7cadac7b73228ce745a13d85/gpio.sch) · [Board v3.1.8 schematic](https://github.com/emard/ulx3s/blob/5cfa41fa7fa51ea2de396dafb3b81ff3fe69b0d5/gpio.sch)
+The FPGA samples asynchronously presented CPU signals through two registers at 25 MHz. It accepts a synchronized sample every 500 clocks and publishes the preceding update. Hold each input level across a sample. Allow two sample periods plus synchronizer latency before observing the result. The ICs respond directly to edges. Observe setup/hold, ripple settling and reset recovery and separate dependent edges. The shared 50 kHz nominal rate describes sample-level operation. [Board v3.0.8 schematic](https://github.com/emard/ulx3s/blob/9908a1f80f4e0daf7cadac7b73228ce745a13d85/gpio.sch) · [Board v3.1.8 schematic](https://github.com/emard/ulx3s/blob/5cfa41fa7fa51ea2de396dafb3b81ff3fe69b0d5/gpio.sch)
 
 ## Reproducing the digital checks
 

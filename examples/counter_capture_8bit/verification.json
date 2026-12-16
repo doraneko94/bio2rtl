@@ -36,7 +36,7 @@
       "SN74HC393N": 1
     },
     "status": "CONDITIONAL MATCH",
-    "conditions": "Apply reset before use. Establish the initial input levels during reset; keep them stable through release. Separate count, capture and reset edges. Hold each level across a BIO sample and observe after publication. Capture only after counter ripple and register setup; meet hold and reset recovery. Board timing and hardware NOT_TESTED."
+    "conditions": "Apply reset before use. Establish the initial input levels during reset; keep them stable through release. Separate count, capture and reset edges. Hold each level across a BIO sample and observe after publication. Capture only after counter ripple and register setup; meet hold and reset recovery."
   },
   "offline_checks": {
     "common_external_sequence": {
@@ -144,10 +144,9 @@
     "embedded_bio": "program.bin",
     "stimulus_min_level_ms": 10
   },
-  "hardware": {
-    "Dabao": "NOT_TESTED",
-    "ULX3S": "NOT_TESTED",
-    "three_IC_carrier": "NOT_TESTED"
+  "hardware_demo": {
+    "scope": "The project owner confirmed counting, capture, display hold and reset on Dabao BIO, ULX3S and the three-IC circuit.",
+    "video": "https://www.youtube.com/watch?v=G8dgRv0rvxQ"
   },
   "readme_c_fpga": {
     "source": "bio_sim/main.c",
@@ -182,7 +181,6 @@
     "bitstream_sha256": "d4b0b6d366cccf6b61ef9beb918858684ca1932fc698e341f620c8adcb730503",
     "second_synthesis_route_pack_byte_identical": true,
     "routed_pads_checked": 12,
-    "hardware": "NOT_TESTED",
     "complete_core_sv_sha256": "40aaae436a43588a7e9e70ce1bf2451d0b28119642a312b3c0bf0b763e892c76"
   },
   "external_led_handoff": {
@@ -191,7 +189,7 @@
       "v3.1.8": "5cfa41fa7fa51ea2de396dafb3b81ff3fe69b0d5"
     },
     "xous_commit": "13140b2150d0ebbfe246316aa3c80c115b2e9425",
-    "scope": "Host mocks, stock BIO simulator, board-level RTL and synthesized digital logic. Physical replugging, programming, boot and LED observations NOT_TESTED.",
+    "scope": "Host mocks, stock BIO simulator, board-level RTL and synthesized digital logic.",
     "clear_and_power_cycle": "Running C image -> CLEAR -> owned pin set empty -> simulated boot retaining keys -> zero core starts",
     "host_commands": "No loaded BIO in console mock; main CPU reset, count 6, capture, count 3, capture, reset, close: 00 00 06 06 09 00, Released",
     "assembly_and_c_board_rtl_and_synthesized_netlists": {

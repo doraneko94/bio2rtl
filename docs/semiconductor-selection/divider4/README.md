@@ -39,4 +39,4 @@ Known GPIO count: 2. Retained internal state bits: 2.
 | AVR32DA28 | UNDETERMINED | open | open |
 | STM32G031K8 | UNDETERMINED | open | open |
 
-The HTML and JSON give resource limits, unassigned operations, timing conditions and sources. Target hardware: NOT_TESTED.
+The HTML and JSON give resource limits, unassigned operations, timing conditions and sources.

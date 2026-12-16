@@ -20,7 +20,7 @@
 
 ## Dabaoとの対応
 
-Dabao実機用のXousセルフテストは主バスを400 kHzとして扱い、 `CoreConfig::TargetFreqInt(350_000_000)` を指定する。PC0/PC1はSCL/SDA、PC2/PC3はP0/P1。HALはクロックマネージャからFCLKを取得して整数分周を設定する。ボード設定の既定FCLK 700 MHzならQ=2になる。350 MHzは要求したQuantum周波数。実機でのFCLK計測値、クロック設定の起動ログ、実バスの立上り時間、ホストHALの開始位相・デューティ比は今回取得できていない。公式モデルの700 MHzはこの条件を置いたシナリオ。実機試験は **NOT_TESTED**。基板比較時はFCLKと `init_core` の戻り値、SCL/SDAを同じ取引で記録する。
+Dabao実機用のXousセルフテストは主バスを400 kHzとして扱い、 `CoreConfig::TargetFreqInt(350_000_000)` を指定する。PC0/PC1はSCL/SDA、PC2/PC3はP0/P1。HALはクロックマネージャからFCLKを取得して整数分周を設定する。ボード設定の既定FCLK 700 MHzならQ=2になる。350 MHzは要求したQuantum周波数。公式モデルはFCLKを700 MHzと仮定した。基板比較時はFCLKと `init_core` の戻り値、SCL/SDAを同じ取引で記録する。
 
 調査したXous checkoutは `3fb952f0f81d83ed8dd44f57a6a68ec42f298578`。ローカルセルフテストの `src/bio_program.rs` のSHA-256は `a69b7e870df2ef8217e3abc307489ec42ff12e6e06de81bca662a8ced85fed9a`、`src/main.rs` は `57902a7757e4b24019a4a1805a69290aae904b1e5b5de6edb034a9ae4e0034ad`。[ボード既定値](https://github.com/doraneko94/xous-core/blob/3fb952f0f81d83ed8dd44f57a6a68ec42f298578/libs/bao1x-api/src/offsets/dabao.rs)・[BIOサービス](https://github.com/doraneko94/xous-core/blob/3fb952f0f81d83ed8dd44f57a6a68ec42f298578/services/bao1x-hal-service/src/servers/bio.rs)
 

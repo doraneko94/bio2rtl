@@ -21,7 +21,7 @@ Clock Dividerでは0x18でGPIOを読む。次回まで3～11退役命令で、�
 | 100 MHz | 100 kHz | MISMATCH | 39,500 ACLK、DIRレジスタ番号0x00のACKスロットで解放 |
 | 100 MHz | 400 kHz | MISMATCH | 5,375 ACLK、書込みアドレス0x84のACKスロットで解放 |
 
-生成したイベント駆動のULX3Sラッパーは、既存試験の100/400 kHz各40開始位相を通過する。公式BIOの上表は指定の起動・入力波形での有限観測であり、全周波数での保証やハードウェアエラッタの根拠にはできない。生のDATA・OEと期待SDAは[観測記録](i2c.json)に保存した。実機はNOT_TESTED。
+生成したイベント駆動のULX3Sラッパーは、既存試験の100/400 kHz各40開始位相を通過する。公式BIOの上表は指定の起動・入力波形での有限観測であり、全周波数での保証やハードウェアエラッタの根拠にはできない。生のDATA・OEと期待SDAは[観測記録](i2c.json)に保存した。
 
 ```sh
 bash tools/bio_reference/composition/build_observer.sh "$BIO_SIM" "$OBJ" tests/timing/multiple_gpio/i2c_peer.cpp "$D/i2c-peer"

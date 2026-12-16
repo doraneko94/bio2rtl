@@ -1,6 +1,19 @@
 # Verification status
 
-For **Baochip Hackathon 2026**, see the [counter and serial PDM results](../README.md#results), [report and RTL checks](report-design/corrections/README.md) and [Dabao preflight tests](practical/preflight.md). The board tests for these two demos remain `NOT_TESTED`.
+## Baochip Hackathon 2026
+
+Both demos ran on all three hardware configurations. After testing the BIO, we stopped it and moved the same external LEDs to the ULX3S and then to the discrete ICs. Dabao’s main CPU supplied the test signals throughout.
+
+| Demo | Dabao BIO | ULX3S | Discrete ICs | What we checked |
+|---|---|---|---|---|
+| [Counter with capture](../README.md#demo-fpga) | Verified | Verified | Verified, 3 ICs | COUNT changes the internal count. CAPTURE updates the LEDs. RESET clears the count and display. |
+| [Serial PDM](../examples/serial_pdm_8bit/README.md) | Verified | Verified | Verified, 5 ICs | Changing the serial input changes LED brightness. Setting the level to zero switches the LED off. |
+
+[Counter demo video](https://www.youtube.com/watch?v=G8dgRv0rvxQ) · [Wiring and test sequences](practical/replacement-demo.md) · [Digital checks](practical/fpga-ports.json)
+
+The hardware checks cover the behavior above. The [report and RTL checks](report-design/corrections/README.md) and [Dabao transfer tests](practical/preflight.md) document separate software tests.
+
+## Earlier releases
 
 The regression tables below refer to the v1.2.1 release and its original examples.
 
@@ -276,4 +289,4 @@ bash tools/bio_reference/check_dwell.sh build/bio-state-oracle/bio-state-bridge 
 
 ² 従来の記録には抽象イベントモデルとの回路照合、公式参照の状態の一部を省略した任意長照合、公式RTLの有限波形検査がある。個別の証明を新しい段階に接続する際は、対象プログラムの省略状態と起動条件を検査する。既存イベント5本の起動込みFAIL、分周器・3パルスの128 µsと60・55 µsの検証値、サイクル方式のセル数は以前の契約のまま保存される。[起動時の端子比較](baseline/corrected-startup-pins.json)・[イベント入力条件](baseline/bio-event-dwell.json)・[サイクル方式](baseline/bio-cycle-gpio-order.json)・[固定PWM](baseline/quantum-pwm.json)・[フィルタ](baseline/quantum-noise-filter.json)
 
-広幅5本は各端点で観測したREQ・ACK・全結果の順序、パルス幅計測器・可変PWM・タイムアウト回路は1 MHz基準に対する各サンプルと全出力の公開時刻を照合する。物理タイミングは未検証。[パルス幅計測器](baseline/quantum-pulse-width.json)・[可変PWM](baseline/quantum-variable-pwm.json)・[期限付き通信](baseline/quantum-timeout.json)
+広幅5本は各端点で観測したREQ・ACK・全結果の順序、パルス幅計測器・可変PWM・タイムアウト回路は1 MHz基準に対する各サンプルと全出力の公開時刻を照合する。[パルス幅計測器](baseline/quantum-pulse-width.json)・[可変PWM](baseline/quantum-variable-pwm.json)・[期限付き通信](baseline/quantum-timeout.json)
