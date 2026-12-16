@@ -839,8 +839,17 @@ pub(crate) fn redraw(path: &Path, name: &str) -> Result<()> {
     }
     hardware::omit_placeholders(&mut r);
     hardware::prepare(&mut r)?;
-    fs::write(path, serde_json::to_string_pretty(&r)?)?;
-    render(path.parent().unwrap_or(Path::new(".")), name, &r, None)
+    render(path.parent().unwrap_or(Path::new(".")), name, &r, None)?;
+    // Keep the compact, trailing MCU appendix used by the archive refresh tool.
+    let appendix = r
+        .as_object_mut()
+        .and_then(|fields| fields.remove("mcu_reassessment"));
+    let mut archive = serde_json::to_string_pretty(&r)?;
+    if let Some(assessment) = appendix {
+        archive.truncate(archive.len() - "\n}".len());
+        write!(archive, ",\n  \"mcu_reassessment\": {assessment}\n}}\n")?;
+    }
+    Ok(fs::write(path, archive)?)
 }
 
 pub(super) fn write(

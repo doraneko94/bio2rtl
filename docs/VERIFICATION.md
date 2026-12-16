@@ -11,7 +11,7 @@ Both demos ran on all three hardware configurations. After testing the BIO, we s
 
 [Counter demo video](https://www.youtube.com/watch?v=G8dgRv0rvxQ) · [Wiring and test sequences](practical/replacement-demo.md) · [Digital checks](practical/fpga-ports.json)
 
-The hardware checks cover the behavior above. The [report and RTL checks](report-design/corrections/README.md) and [Dabao transfer tests](practical/preflight.md) document separate software tests.
+The owner used the README C builds (98 bytes for Counter and 116 bytes for Serial PDM). The bundled assembly images (160 and 172 bytes) passed the recorded digital comparisons. The offline CLI associates an observation with the decoded image SHA-256, the parts and numbered IC wiring and any supplied FPGA port and clock contract. The recorded hashes identify reference builds. The hardware checks cover the behavior above. The [report and RTL checks](report-design/corrections/README.md) and [Dabao transfer tests](practical/preflight.md) document separate software tests.
 
 ## Earlier releases
 

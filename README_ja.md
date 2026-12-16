@@ -562,4 +562,6 @@ BIO2RTL_PROOF_YOSYS="$HOME/oss-cad-suite/bin/yosys" \
 
 カウンタと直列PDMは、DabaoのBIO、ULX3S、市販ICの3通りで実機動作を確認しました。カウンタは次のCAPTUREまで表示を保持し、直列PDMは設定値に応じてLEDの明るさが変わります。
 
+実機で使用したのは手順どおりにCから生成した機械語です。同梱のアセンブリ版については、レポートにデジタル比較の結果を区別して示します。[検証記録](docs/VERIFICATION.md#baochip-hackathon-2026)
+
 公開したCの例6件では、ECP5向けの合成とTR-1umへの変換を確認済みです。

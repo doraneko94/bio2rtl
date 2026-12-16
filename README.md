@@ -560,4 +560,6 @@ Both demos use a divider of 500 and compare outputs for the same input samples (
 
 We verified both demos on Dabao, the ULX3S and the discrete IC circuits. The counter holds its display until CAPTURE. The serial PDM changes LED brightness as the input value changes.
 
+The hardware observations apply to the C images built in the walkthroughs. Reports for the bundled assembly listings identify their separate digital comparisons. [Verification records](docs/VERIFICATION.md#baochip-hackathon-2026)
+
 All six published C examples passed ECP5 synthesis and TR-1um mapping.

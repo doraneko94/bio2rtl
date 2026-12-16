@@ -97,3 +97,5 @@ To replay the Windows check from WSL with Edge installed, run the following from
 ```sh
 powershell.exe -NoProfile -ExecutionPolicy Bypass -File "$(wslpath -w "$PWD/tests/spec/report/windows.ps1")" -Root "$(wslpath -w "$PWD")"
 ```
+
+The owner’s functional observations are distributed with the CLI. To replay the README C images, renamed listings, assembly variants and configuration mismatches from outside the checkout, run `python3 tests/practical/hardware_reports.py /absolute/path/to/bio2rtl`. The publication inventory also checks HTML/JSON agreement and independently renders each archived analysis. The two older deployment reports replay their board records against the archived build bytes.
