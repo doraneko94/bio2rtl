@@ -358,13 +358,19 @@ pub(super) fn html(out: &Path, r: &Value) -> Result<()> {
             ("bitstream", "Bitstream"),
             ("hardware", "Exact bitstream board test"),
         ] {
+            if key == "hardware" && !matches!(b[key].as_str(), Some("PASS" | "FAIL")) {
+                continue;
+            }
             write!(
                 page,
                 "<div><dt>{label}</dt><dd>{}</dd></div>",
                 value(&b[key])
             )?;
         }
-        if let Some(o) = b.get("hardware_observation") {
+        if let Some(o) = b
+            .get("hardware_observation")
+            .filter(|o| matches!(o["record"]["result"].as_str(), Some("PASS" | "FAIL")))
+        {
             write!(
                 page,
                 "<div><dt>Board observation</dt><dd>{} · {}</dd></div>",

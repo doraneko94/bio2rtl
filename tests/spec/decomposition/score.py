@@ -56,7 +56,7 @@ def main():
                 'dedicated_function_placements':dedicated,
                 'emitted':[f['kind'] for f in features],'complete_hardware':len([cfg for cfg in report['allocation']['configurations']
                     if cfg['status'] in ('MATCH','CONDITIONAL MATCH','MATCH WITH ADAPTER') and not cfg.get('unassigned')]),
-                'qualified':report['product_qualification'],'seconds':r['seconds'] if version=='analysis' else None})
+                'qualified':report.get('product_qualification'),'seconds':r['seconds'] if version=='analysis' else None})
         scores.append({'version':version,'primitive_recall':[recovered,sum(len(c['units']) for c in cases)],
             'feature_precision':[correct,emitted],'whole_circuit_count_width_trigger':[sum(bool(c['correct_units']) for c in cases_scored),len(rows)],
             'complete_external_connections':[connected,len(rows)],'specified_relative_period':[periodic,sum('period' in c for c in cases)],

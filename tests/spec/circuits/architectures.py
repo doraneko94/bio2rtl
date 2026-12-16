@@ -72,7 +72,7 @@ def run(key, path, cohort=False):
                 hierarchical_groups=[v["kind"] for v in (a["groups"] or [])],
                 complete_initialized_configs=sum(c.get("assessment",{}).get("initialized_output_coverage") is True
                     for c in r["allocation"]["configurations"]), source_model=g["model"],
-                boot_fixture_fail=bool(r.get("historical_source_startup")), hardware=r["physical_test"])
+                boot_fixture_fail=bool(r.get("historical_source_startup")))
     net=a["functional_netlist"] or {"nodes":{},"connections":[]}
     candidates=[t for t in a["groups"] or [] if t["parameters"].get("cell")]
     record.update(profile=profile,baseline_profile=baseline_profile,executable_nodes=len(net["nodes"]),

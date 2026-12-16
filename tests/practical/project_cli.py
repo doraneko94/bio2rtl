@@ -41,7 +41,7 @@ def exercise(cli, root):
         assert r["input_mask"] == sum(1 << pin for pin in inputs)
         assert r["may_drive_mask"] == sum(1 << pin for pin in outputs)
         assert [p["name"] for p in r["io"]] == [f"GPIO{i}" for i in sorted(inputs + outputs)]
-        assert r["source_timing_equivalence"] == "NOT_PROVED" and r["hardware"] == "NOT_TESTED"
+        assert r["source_timing_equivalence"] == "NOT_PROVED" and "hardware" not in r
         for command in ("spec", "deploy"):
             artifact = base / command / "report.json"
             before = artifact.read_bytes()
@@ -55,7 +55,7 @@ def exercise(cli, root):
         out = root / (stem+"-clocked")
         report = json.loads((out / "report.json").read_bytes())
         assert report["portable_rtl"]["module"] == stem
-        assert report["settings"]["divider"]["value"] == 500 and report["hardware"] == "NOT_TESTED"
+        assert report["settings"]["divider"]["value"] == 500 and "hardware" not in report
         assert (out / "core.sv").read_bytes() == (demo / "fpga/core.sv").read_bytes()
         assert not (out / "top.sv").exists()
 

@@ -572,7 +572,7 @@ pub(super) fn search(g: &FunctionGraph, clock: &Value, dir: &Path) -> Result<Val
         };
         setups.push(json!({
             "status":status,"devices":design.devices,"assignments":design.assignments,
-            "unassigned":design.missing,"qualification":"NOT_TESTED",
+            "unassigned":design.missing,
             "conditions":if design.assignments.iter().any(|a|a.get("bio_gpio_to_Q_bit").is_some()){
                 "Compare initialized, settled outputs. Assert counter clear through sampler initialization. Verify recovery, clock error, input setup/hold, pulse width, output load and ripple settling."
             }else{
@@ -672,7 +672,7 @@ pub(super) fn search(g: &FunctionGraph, clock: &Value, dir: &Path) -> Result<Val
             .iter()
             .filter(|d| d["class"] == "FPGA" && d["profile_io_mv"] == 3300)
         {
-            setups.push(json!({"devices":{device["part"].as_str().unwrap():1},"status":"PARTIAL MATCH","implementation":"Sampled RTL on programmable fabric","assignments":[{"scope":"All storage and nets in functions.circuits","rtl":"sampled-circuits.sv","module":"bio_sampled"}],"unassigned":["Sample source, board pins, pad synchronizers, route timing and electrical qualification"],"qualification":"NOT_TESTED"}));
+            setups.push(json!({"devices":{device["part"].as_str().unwrap():1},"status":"PARTIAL MATCH","implementation":"Sampled RTL on programmable fabric","assignments":[{"scope":"All storage and nets in functions.circuits","rtl":"sampled-circuits.sv","module":"bio_sampled"}],"unassigned":["Sample source, board pins, pad synchronizers, route timing and electrical qualification"]}));
         }
     }
     if let Some(c) = &g.circuits {

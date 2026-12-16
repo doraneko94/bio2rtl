@@ -266,7 +266,7 @@ pub(super) fn configurations(c: &Circuits, db: &[Value], clock: &Value) -> Vec<V
             .filter(|i| !cuts.contains_key(i) && c.nets[i].kind != "wire")
             .collect();
         configs.push(json!({"implementation":"Catalog subgraph cover","devices":devices,"assignments":rows,
-            "status":"PARTIAL MATCH","qualification":"NOT_TESTED","residual_operation_nets":residual,
+            "status":"PARTIAL MATCH","residual_operation_nets":residual,
             "unassigned":["Implement residual net logic, clock/guard routes, initialization, inter-block transfers and snapped pad publication."],
             "conditions":"Each package binding implements its stated cut at the clock boundary. Chip subtotal covers only assigned packages. Input aperture, board timing and startup require qualification."}));
         false

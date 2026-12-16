@@ -167,7 +167,7 @@ pub(super) fn summary(h: &mut String, r: &Value, name: &str) -> Result<()> {
     }
     write!(
         h,
-        "</dl><p><b>Conditional MCU candidates</b> &nbsp; {} &nbsp;·&nbsp; <a href='#mcu'>Compare devices</a></p><div class='scope'><span>{}</span><span>{}</span><span>Hardware validation: {}</span></div></header>",
+        "</dl><p><b>Conditional MCU candidates</b> &nbsp; {} &nbsp;·&nbsp; <a href='#mcu'>Compare devices</a></p><div class='scope'><span>{}</span><span>{}</span>{}</div></header>",
         if mcus.is_empty() {
             "None".into()
         } else {
@@ -183,11 +183,13 @@ pub(super) fn summary(h: &mut String, r: &Value, name: &str) -> Result<()> {
         source_rate(req).map_or("Required sample rate: unknown".into(), |f| format!(
             "Source sample rate: {f} Hz"
         )),
-        if r["physical_test"] == "NOT_TESTED" {
-            "not performed (NOT_TESTED)".into()
-        } else {
-            esc(&label(&r["physical_test"]))
-        }
+        r.get("hardware_verification")
+            .map_or_else(String::new, |hw| {
+                format!(
+                    "<span><a href='#hardware-verification'>{}</a></span>",
+                    esc(&hardware_summary(hw))
+                )
+            })
     )?;
     Ok(())
 }

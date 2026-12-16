@@ -305,7 +305,7 @@ pub(super) fn mcus(h: &mut String, r: &Value) -> Result<()> {
             "Source sampling rate unknown. Enter a design assumption to screen candidates."
         }
     )?;
-    h.push_str("<p>Cycle counts and ceiling describe the preferred implementation. CPU service is the fraction of the requested period spent servicing a sample; a busy-polling implementation reserves its core. These are model estimates. Hardware measurement: NOT_TESTED. The rate check considers all conditional implementations for that device. Rates are samples per second. Timer settings, phase, service latency and pin timing require separate checks.</p>");
+    h.push_str("<p>Cycle counts and ceiling describe the preferred implementation. CPU service is the fraction of the requested period spent servicing a sample; a busy-polling implementation reserves its core. These are model estimates. The rate check considers all conditional implementations for that device. Rates are samples per second. Timer settings, phase, service latency and pin timing require separate checks.</p>");
     table(
         h,
         &[

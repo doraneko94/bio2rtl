@@ -213,7 +213,7 @@ fn bind(
         "initialization":"Power supervisor clears phase, publication and data registers. First acquisition at Q2.",
         "settling_windows":seq.timing_windows(),
         "hold_checks":"Check minimum source CLK-to-Q and minimum data-path delay against clock skew and receiving hold; dead slots do not correct a same-edge hold violation.",
-        "reference_period_s":null,"maximum_frequency_hz":null,"physical_timing":"UNKNOWN","board":"NOT_TESTED"});
+        "reference_period_s":null,"maximum_frequency_hz":null,"physical_timing":"UNKNOWN"});
     cfg["required_external_clock_signals"] = json!(required);
     Some(cfg)
 }

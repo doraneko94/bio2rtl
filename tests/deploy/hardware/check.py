@@ -66,7 +66,12 @@ with tempfile.TemporaryDirectory() as tmp:
     for design, rec in records.items():
         r = run(f"{design}-updated", design, rec)
         board = next(b for b in r["boards"] if b["board"] == "ulx3s-85")
-        assert board["hardware"] == "NOT_TESTED" and board["hardware_observation"]["record"]["result"] == rec["result"]
+        assert "hardware" not in board
+        if rec["result"] == "NOT_TESTED":
+            assert "hardware_observation" not in board and "physical_board_test" not in r
+        else:
+            assert board["hardware_observation"]["record"]["result"] == rec["result"]
+            assert r["physical_board_test"] == "REPORTED_FUNCTION_ONLY"
         original = json.loads((tmp / design / "report.json").read_text())
         for k in ["portable_event_equivalence", "archived_official", "tr1um_equivalence", "specification"]:
             assert r[k] == original[k]

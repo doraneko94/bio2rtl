@@ -17,6 +17,7 @@ mod flash;
 mod fsmd;
 mod functional;
 mod groups;
+mod hardware;
 mod hierarchical;
 mod host_clock;
 mod logic_sites;
@@ -676,8 +677,7 @@ fn analyze(a: Args, out: &Path, cfg: Associated) -> Result<(String, FunctionGrap
     );
     let mut report = json!({"schema":"bio2spec-allocation-v2","bio_image_bytes":bytes.len(),"sampled_gpio":graph.kernel.as_ref().map(|k|json!({"inputs":k.inputs,"outputs":k.outputs})),"machine_sha256":machine,"instrumented_bench":bench,
         "historical_source_startup":startup,"source_assessment":source_assessment,
-        "io_supply_mv":3300,"clock":clock,"functions":graph,"allocation":solutions,"instruction_timing":timing,
-        "product_qualification":"NOT_TESTED","physical_test":"NOT_TESTED"});
+        "io_supply_mv":3300,"clock":clock,"functions":graph,"allocation":solutions,"instruction_timing":timing});
     if let Some(layout) = image_layout {
         report["linked_image"] = layout;
     }
@@ -685,6 +685,10 @@ fn analyze(a: Args, out: &Path, cfg: Associated) -> Result<(String, FunctionGrap
         && (a.config.is_some() || crate::project::compact(raw))
     {
         report["settings"] = crate::project::setting_sources(p, raw);
+        if let Some(ports) = &p.ports {
+            report["fpga_ports"] = json!(ports);
+            report["fpga_word_implementation"] = json!(p.timing.word_implementation);
+        }
     }
     let summary = report::write(
         out,

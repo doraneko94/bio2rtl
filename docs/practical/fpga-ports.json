@@ -4,9 +4,8 @@
     "source": "Project owner confirmation",
     "reported_on": "2026-12-16",
     "platforms": ["Dabao BIO", "ULX3S", "Discrete IC circuit"],
-    "counter_capture_8bit": "Counting, capture, display hold and reset verified",
-    "serial_pdm_8bit": "LED dimming in response to serial level changes verified",
-    "counter_video": "https://www.youtube.com/watch?v=G8dgRv0rvxQ"
+    "result": "PASS",
+    "scope": "Observed LED functions. The Dabao main CPU supplied the stimuli. With the BIO stopped, the FPGA and then the discrete circuit drove the same external LEDs."
   },
   "bio_sim": "7e9c9615e1c900c7ddae1c4645a87078b217abc3",
   "zig": "0.16.0",
@@ -27,6 +26,44 @@
   },
   "demos": {
     "counter_capture_8bit": {
+      "owner_observation": {
+        "tested_image": "c",
+        "compared_images": [
+          "asm"
+        ],
+        "function": "Counting, capture, display hold and reset verified",
+        "ports": {
+          "inputs": {
+            "COUNT": 1,
+            "CAPTURE": 2,
+            "RESET": 3
+          },
+          "outputs": {
+            "led": [
+              16,
+              17,
+              18,
+              19,
+              23,
+              24,
+              26,
+              27
+            ]
+          }
+        },
+        "reference_package_nets_sha256": "cfb366454daf9154c71810117371486a7710576b210046bed5ac55df3d1c5f51",
+        "selected_devices": {
+          "SN74HC04N": 1,
+          "SN74HC273N": 1,
+          "SN74HC393N": 1
+        },
+        "assembled_devices": {
+          "SN74HC393N": 1,
+          "SN74HC273N": 1,
+          "SN74HC04N": 1
+        },
+        "video": "https://www.youtube.com/watch?v=G8dgRv0rvxQ"
+      },
       "asm": {
         "BIO_bytes": 160,
         "BIO_sha256": "5b3f1ea8e5a3a16dde24c469ff836a9ff39e68930cbd452670e7ad3cc6d66e4b",
@@ -105,6 +142,38 @@
       }
     },
     "serial_pdm_8bit": {
+      "owner_observation": {
+        "tested_image": "c",
+        "compared_images": [
+          "asm"
+        ],
+        "function": "Serial level changes, LED dimming and turn-off at level zero verified",
+        "ports": {
+          "inputs": {
+            "DATA": 1,
+            "SHIFT_CLK": 2,
+            "LATCH": 3,
+            "RESET_n": 11,
+            "TICK": 12
+          },
+          "outputs": {
+            "led": 16
+          }
+        },
+        "reference_package_nets_sha256": "116b648bd664d715cc8e6d8f3c8bfb2c6ff238a160759ab304a31c05cbf4f8f6",
+        "selected_devices": {
+          "CD74HC283E": 2,
+          "SN74HC175N": 1,
+          "SN74HC273N": 1,
+          "SN74HC595N": 1
+        },
+        "assembled_devices": {
+          "TC74HC595AP(F)": 1,
+          "CD74HC283E": 2,
+          "SN74HC273N": 1,
+          "TC74HC175AP(F)": 1
+        }
+      },
       "asm": {
         "BIO_bytes": 172,
         "BIO_sha256": "56527c0f02a3db7d88603be4516fe7af176fa8c98a7f16ccc51a07e567ea6010",

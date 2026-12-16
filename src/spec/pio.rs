@@ -276,8 +276,7 @@ pub(super) fn assign(g: &FunctionGraph, clock: &Value, d: &Value) -> Value {
             "publication_delay_sample_periods":{"numerator":1,"denominator":FRAME},
             "scope":"Discrete clock settings of the proposed PIO schedule. External pin timing and BIO loop retirement are separate obligations."})),
         "conditions":if sampled {"Sample rate = proposed clk_sys / (5 * CLKDIV) Hz; CLKDIV in [1, 65536] on the hardware 16.8 grid. Integer CLKDIV gives uniform intervals. Align all SMs with pio_enable_sm_mask_in_sync after initialization. Inputs must agree at synchronized sample instants. Cycle 1 publishes the preceding sample. Verify pad setup/hold, synchronized input phase and BIO retirement before the next tick."}
-            else {"CLKDIV=1 at 12 MHz; hold each synchronized level for at least 3 SM clocks (250 ns); reset at input Low. WAIT reads synchronized GPIO; exclude transitions in the synchronizer aperture. Check the independent BIO polling envelope."},
-        "qualification":"NOT_TESTED"})
+            else {"CLKDIV=1 at 12 MHz; hold each synchronized level for at least 3 SM clocks (250 ns); reset at input Low. WAIT reads synchronized GPIO; exclude transitions in the synchronizer aperture. Check the independent BIO polling envelope."}})
 }
 
 #[cfg(test)]

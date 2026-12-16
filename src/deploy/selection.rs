@@ -155,6 +155,9 @@ pub(super) fn select(
             continue;
         }
         let mut d = device.clone();
+        d.as_object_mut()
+            .ok_or("Invalid catalog entry")?
+            .remove("hardware_observation");
         let board = boards.iter().find(|b| b["target"] == d["part"]);
         let stage = match board {
             Some(b) if b["hardware"] == "PASS" => "HARDWARE_TESTED",
@@ -451,7 +454,9 @@ pub(super) fn select(
                     ));
                 }
             }
-            reasons.push(format!("Evidence for this board: {stage}"));
+            if stage != "NOT_TESTED" {
+                reasons.push(format!("Evidence for this board: {stage}"));
+            }
         }
         // A measured qualification is specific to executable, project configuration,
         // required pins and product conditions. It never supplies a compiler proof.
@@ -535,7 +540,8 @@ pub(super) fn select(
         } else if unknown_class
             || matches!(class, "MCU" | "MCU-PIO")
             || (fixed && (family.is_none() || d["behavior_family"].is_null()))
-            || (stage == "NOT_TESTED" && reasons.is_empty())
+            // An unrouted FPGA is screened below against its device data.
+            || (stage == "NOT_TESTED" && class != "FPGA" && reasons.is_empty())
             || (matches!(class, "MCU" | "MCU-PIO" | "FPGA")
                 && stage == "NOT_TESTED"
                 && ["max_gpio", "io_mv", "profile_io_mv", "max_bus_hz"]

@@ -155,8 +155,7 @@ fn budget_screen(model: &Value, period: &Value) -> Value {
         .map(|((c, hz), (rate, duration))| c as f64 * rate as f64 / (hz as f64 * duration as f64));
     json!({"status":status,"service_fraction":fraction,"spare_fraction":fraction.map(|v|1.-v),
         "memory_reservation_fits":model["worker_memory_fits"],"conservative_cycles":model["conservative"]["estimated_period_cycles"],
-        "conservative_sample_hz":model["conservative"]["maximum_estimated_sampling_hz"],
-        "electrical_timing":"UNVERIFIED","hardware":"NOT_TESTED"})
+        "conservative_sample_hz":model["conservative"]["maximum_estimated_sampling_hz"]})
 }
 
 fn product(r: &Value, req: &Value, d: &Value) -> Value {
@@ -430,7 +429,7 @@ fn product(r: &Value, req: &Value, d: &Value) -> Value {
     };
     json!({"part":part,"specifications":d["silicon"],"gpio_capacity":d["max_gpio"],"gpio_capacity_source":d.get("max_gpio_source").filter(|v|!v.is_null()).unwrap_or(&d["source"]),"input_only_gpio":d["input_only_gpio"],"modeled_port_pins":d["modeled_gpio_port_pins"],
         "peripheral_specifications":d["peripheral_profile"],"io_mv":limits,"source":d["source"],"ram_bytes":ram,"status":status,"reason":fail,
-        "compiled_services":rows(&a["linked_services"]).filter(|v|v["devices"].get(part).is_some()).map(|v|json!({"clock_hz":v["settings"]["clock_hz"],"elf":v["elf"],"board":v["board"],"analysis":v["path_analysis"],"hardware":v["hardware"]})).collect::<Vec<_>>(),
+        "compiled_services":rows(&a["linked_services"]).filter(|v|v["devices"].get(part).is_some()).map(|v|json!({"clock_hz":v["settings"]["clock_hz"],"elf":v["elf"],"board":v["board"],"analysis":v["path_analysis"]})).collect::<Vec<_>>(),
         "preferred":if fail.is_none(){best.or(design)}else{None},"attempts":attempts,
         "qualification":"Physical service timing, reset-to-first-operation behavior and electrical performance require separate checks."})
 }
@@ -506,7 +505,7 @@ pub(super) fn evaluate(r: &Value) -> Value {
             .expect("validated target observations");
     json!({"requirements":req,"specialist_ics":discrete,"functional_substitutions":r["allocation"]["specialist_checks"],"direct_product_checks":r["allocation"]["direct_comparisons"],"microcontrollers":products,"fpga_asic":{
         "command":"bio2rtl deploy program.dis -o build/deployment","scope":"Generate portable RTL and evaluate FPGA or TR-1um mappings using a matching hardware contract.",
-        "recorded_result":rows(&measures).find(|row|row["machine_sha256"]==r["machine_sha256"])},"startup":r["source_assessment"]["startup"],"hardware":r["physical_test"]})
+        "recorded_result":rows(&measures).find(|row|row["machine_sha256"]==r["machine_sha256"])},"startup":r["source_assessment"]["startup"]})
 }
 
 #[cfg(test)]
@@ -526,9 +525,10 @@ mod tests {
             budget_screen(&Value::Null, &json!({"numerator":1,"denominator":1}))["status"],
             "UNDETERMINED"
         );
-        assert_eq!(
-            budget_screen(&model, &Value::Null)["hardware"],
-            "NOT_TESTED"
+        assert!(
+            budget_screen(&model, &Value::Null)
+                .get("hardware")
+                .is_none()
         );
     }
     #[test]

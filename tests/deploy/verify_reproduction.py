@@ -122,7 +122,7 @@ def verify(deployment, name, baseline):
     design = deployment / name
     report = read_report(deployment / (name + "-report"))
     raw = read_report(design)
-    assert raw["physical_board_test"] == "NOT_TESTED"
+    assert "physical_board_test" not in raw
     board, = report["boards"]
     assert board["board"] == "ulx3s-85"
     for stage in ("simulation", "synthesis", "place_route", "timing", "bitstream"):
@@ -135,8 +135,11 @@ def verify(deployment, name, baseline):
     assert report["specification"]["tr1um"]["value"] == baseline["tr1um"]
     assert board["synthesis_cells_by_type"] == baseline["resources_ecp5"]
     assert board["routed_timing"] == baseline["routes"]
-    assert board["hardware"] == "NOT_TESTED"
-    assert board["hardware_observation"]["record"]["result"] == ("PASS" if name == "divider" else "NOT_TESTED")
+    assert "hardware" not in board
+    if name == "divider":
+        assert board["hardware_observation"]["record"]["result"] == "PASS"
+    else:
+        assert "hardware_observation" not in board
     assert len(report["candidates"]) == 11
     by_part = {c["part"]: c for c in report["candidates"]}
     def metrics(part):

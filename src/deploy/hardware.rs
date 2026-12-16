@@ -193,26 +193,58 @@ pub(super) fn attach(r: &mut Value, directory: &Path, records: &[PathBuf]) -> Re
             &obs.reference.bitstream_sha256,
             &b["bitstream_sha256"],
         )?;
+        let fields = b.as_object_mut().ok_or("Invalid board report")?;
+        fields.remove("hardware");
+        fields.remove("hardware_observation");
+        if obs.result == Verdict::NotTested {
+            continue;
+        }
         let identified = obs.flashed_bitstream_sha256.is_some();
-        let context = match (&obs.result, identified) {
-            (Verdict::NotTested, _) => "NOT_TESTED",
-            (_, true) => "FLASHED_HASH_MATCH",
-            (_, false) => "REPORTED_FUNCTION_ONLY",
-        };
-        b["hardware"] = if identified {
-            json!(obs.result)
+        if identified {
+            b["hardware"] = json!(obs.result);
+        }
+        let scope = if identified {
+            "FLASHED_HASH_MATCH"
         } else {
-            json!("NOT_TESTED")
+            "REPORTED_FUNCTION_ONLY"
         };
-        b["hardware_observation"] = json!({"scope":context,"reference_bitstream_file":format!("{id}/top.bit"),"record_sha256":record_sha,"record":obs});
+        let mut record = json!(obs);
+        if let Some(checks) = record["checks"].as_object_mut() {
+            checks.retain(|_, v| v != "NOT_TESTED");
+        }
+        b["hardware_observation"] = json!({"scope":scope,"reference_bitstream_file":format!("{id}/top.bit"),"record_sha256":record_sha,"record":record});
+    }
+    // A historical deployment may contain unobserved boards alongside the
+    // supplied records. Keep their digital build results and any real tests.
+    for board in r["boards"].as_array_mut().ok_or("Missing boards")? {
+        let fields = board.as_object_mut().ok_or("Invalid board report")?;
+        if fields.get("hardware").is_some_and(|v| v == "NOT_TESTED") {
+            fields.remove("hardware");
+        }
+        if fields
+            .get("hardware_observation")
+            .is_some_and(|v| v["record"]["result"] == "NOT_TESTED")
+        {
+            fields.remove("hardware_observation");
+        }
     }
     let boards = list(&r["boards"])?;
     // Summarize only the supplied records, per board. Never turn an observation
     // on one board into a measurement or an approval on all targets.
-    let summaries = Value::Object(boards.iter().filter_map(|b| {
-        let event=b.get("hardware_observation")?;
-        Some((b["board"].as_str()?.into(),json!({"functional_result":event["record"]["result"],"scope":event["scope"],"exact_bitstream_result":b["hardware"]})))
-    }).collect());
+    let summaries = Value::Object(
+        boards
+            .iter()
+            .filter_map(|b| {
+                let event = b.get("hardware_observation")?;
+                let mut summary =
+                    json!({"functional_result":event["record"]["result"],"scope":event["scope"]});
+                if let Some(result) = b.get("hardware").filter(|v| *v != "NOT_TESTED") {
+                    summary["exact_bitstream_result"] = result.clone();
+                }
+                Some((b["board"].as_str()?.into(), summary))
+            })
+            .collect(),
+    );
     let aggregate = if boards
         .iter()
         .any(|b| b["hardware_observation"]["record"]["result"] == "FAIL")
@@ -224,7 +256,7 @@ pub(super) fn attach(r: &mut Value, directory: &Path, records: &[PathBuf]) -> Re
         .iter()
         .any(|b| b["hardware_observation"]["record"]["result"] == "PASS")
     {
-        "FUNCTION_CONFIRMED_IMAGE_UNVERIFIED"
+        "REPORTED_FUNCTION_ONLY"
     } else {
         "NOT_TESTED"
     };
@@ -247,8 +279,13 @@ pub(super) fn attach(r: &mut Value, directory: &Path, records: &[PathBuf]) -> Re
     } else {
         json!(measured)
     };
-    r["physical_board_test"] = json!(aggregate);
-    r["physical_board_observations"] = summaries;
+    let fields = r.as_object_mut().ok_or("Invalid deployment")?;
+    fields.remove("physical_board_test");
+    fields.remove("physical_board_observations");
+    if aggregate != "NOT_TESTED" {
+        r["physical_board_test"] = json!(aggregate);
+        r["physical_board_observations"] = summaries;
+    }
     // Historical reports can be annotated without accepting their retired use-case hints.
     let values = r["product_requirements"]["value"]
         .as_object_mut()

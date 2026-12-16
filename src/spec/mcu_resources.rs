@@ -42,7 +42,7 @@ fn clock_setting(contract: &Value, hz: u64) -> Option<(u64, &'static str)> {
 
 fn plan(method: &str, resources: Value, remaining: &str) -> Value {
     json!({"method":method,"execution":"PERIPHERAL_AND_CPU","conditional":false,"design_candidate":true,
-           "resources":resources,"cpu_role":remaining,"guaranteed_sample_hz":null,"hardware":"NOT_TESTED"})
+           "resources":resources,"cpu_role":remaining,"guaranteed_sample_hz":null})
 }
 
 fn sampled_dma(g: &FunctionGraph, d: &Value, base: &Value) -> Option<Value> {

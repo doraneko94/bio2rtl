@@ -228,7 +228,7 @@ fn deploy(a: Args) -> Result<String> {
             "external_signal_pins":evidence("BIO pads plus external reset for a selected board; onboard oscillator excluded",&json!(external_signals)),
             "max_connector_pins":evidence("user_requirement",&json!(a.max_pins)),
             "minimum_resources":{"origin":"unconfirmed","value":null},"minimum_product_speed_hz":{"origin":"unconfirmed","value":null}},
-        "archived_official":requirements::prior_official(&build,&firmware_hash)?,"portable_event_equivalence":formal,"tr1um_equivalence":spec["equivalence"],"physical_board_test":"NOT_TESTED","boards":reports});
+        "archived_official":requirements::prior_official(&build,&firmware_hash)?,"portable_event_equivalence":formal,"tr1um_equivalence":spec["equivalence"],"boards":reports});
     report["product_requirements"] = json!({"origin":"external_requirement","file":a.requirements,"sha256":requirements_sha256,"value":product,"minimum_signal_pins_including_requested_reserve":required_pins});
     report["device_catalog"] = json!({"origin":a.device_db.as_deref().unwrap_or(Path::new("technology/deployment/devices.json")),"source_type":if a.device_db.is_some() {"external file"} else {"distributed catalog snapshot"},"sha256":catalog_sha256});
     report["candidates"] = selection::select(

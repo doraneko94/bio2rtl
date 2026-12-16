@@ -33,7 +33,7 @@ for name in names:
         if t.get("zero_skew_hold_closed") is False: assert rate is None
         if t.get("setup_ceiling_hz"):
             counts["timed_mixed_paths" if t.get("pwm_pio_ceiling_hz") else "timed_dedicated_paths"]+=1
-        if r["hardware"]!="NOT_TESTED": raise AssertionError("Unexpected hardware qualification")
+        if "hardware" in r: raise AssertionError("Unexpected hardware qualification")
         row=dict(devices=devices,implementation=r["method"],variant=r["variant"],samples_per_s=rate,
                  selection=r["selection_basis"])
         if r.get("throughput_margin_ratio"): row["source_margin"]=r["throughput_margin_ratio"]

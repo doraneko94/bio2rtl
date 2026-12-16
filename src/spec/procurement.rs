@@ -35,8 +35,7 @@ pub(super) fn assess(solutions: &mut Value, graph: &FunctionGraph, source: &Valu
                 && c["package_paths"]["zero_skew_hold_closed"] != false;
             c["assessment"] = json!({"semantic_scope":source["semantic_scope"],"sampled_semantics":source["sampled_semantics_available"],
                 "startup":source["startup"],"initialized_output_coverage":covered && assigned,"resources_assigned":assigned,
-                "throughput_screen_eligible":screen,"period_setting":"See frequency_selection.configured_source for the exact divider test",
-                "electrical":"NOT_TESTED"});
+                "throughput_screen_eligible":screen,"period_setting":"See frequency_selection.configured_source for the exact divider test"});
         }
     }
     solutions["best_observed"] =
@@ -215,7 +214,7 @@ pub(super) fn choices(solutions: &Value, contract: &Value, graph: &FunctionGraph
             },"cpu_payload_bytes_per_update":bytes,
             "cpu_service_per_sample":cpu,"logic_scope":"Initialized sampled recurrence or declared hardware template",
             "resource_scope":c["resources"].as_str().unwrap_or("See assignments and pin map"),
-            "absolute_pad_equivalence":"UNKNOWN","electrical_qualification":"NOT_TESTED","hardware":"NOT_TESTED",
+            "absolute_pad_equivalence":"UNKNOWN",
             "firmware":c["uf2"].get("path").or(c.pointer("/linked_port/elf")).or(c.get("program")).or(c.get("pico_sdk_startup_c")),
             "configured_period_meets_conditional_budget":path["under_budget_at_configured_period"]})));
         let row = &mut rows.last_mut().unwrap().1;

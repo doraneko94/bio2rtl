@@ -1,0 +1,48 @@
+
+zig-out/counter_bio.o:     file format elf32-littleriscv
+
+
+Disassembly of section .text:
+
+00000000 <BM_COUNTER_BIO_START>:
+   0:	00001137          	lui	x2,0x1
+   4:	a009                	j	6 <BM_COUNTER_BIO_START+0x6>
+   6:	4501                	li	x10,0
+   8:	45b9                	li	x11,14
+   a:	8d2e                	mv	gpmask,x11
+   c:	8cae                	mv	dirin,x11
+   e:	0d8f05b7          	lui	x11,0xd8f0
+  12:	8d2e                	mv	gpmask,x11
+  14:	8aaa                	mv	gpio,x10
+  16:	8c2e                	mv	dirout,x11
+  18:	4689                	li	x13,2
+  1a:	4581                	li	x11,0
+  1c:	4a01                	li	quant,0
+  1e:	8656                	mv	x12,gpio
+  20:	00867713          	andi	x14,x12,8
+  24:	ef11                	bnez	x14,40 <BM_COUNTER_BIO_START+0x40>
+  26:	fff64713          	not	x14,x12
+  2a:	8f75                	and	x14,x14,x13
+  2c:	fff6c693          	not	x13,x13
+  30:	8ef1                	and	x13,x13,x12
+  32:	077a                	slli	x14,x14,0x1e
+  34:	837d                	srli	x14,x14,0x1f
+  36:	8a91                	andi	x13,x13,4
+  38:	95ba                	add	x11,x11,x14
+  3a:	c689                	beqz	x13,44 <BM_COUNTER_BIO_START+0x44>
+  3c:	852e                	mv	x10,x11
+  3e:	a019                	j	44 <BM_COUNTER_BIO_START+0x44>
+  40:	4501                	li	x10,0
+  42:	4581                	li	x11,0
+  44:	01c51693          	slli	x13,x10,0x1c
+  48:	03057713          	andi	x14,x10,48
+  4c:	82b1                	srli	x13,x13,0xc
+  4e:	074e                	slli	x14,x14,0x13
+  50:	8ed9                	or	x13,x13,x14
+  52:	0c057713          	andi	x14,x10,192
+  56:	074e                	slli	x14,x14,0x13
+  58:	0706                	slli	x14,x14,0x1
+  5a:	8ed9                	or	x13,x13,x14
+  5c:	8ab6                	mv	gpio,x13
+  5e:	86b2                	mv	x13,x12
+  60:	bf75                	j	1c <BM_COUNTER_BIO_START+0x1c>

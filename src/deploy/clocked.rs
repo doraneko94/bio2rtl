@@ -144,7 +144,6 @@ pub(super) fn deploy(
         "proof":"All retained storage observed; serialized portable RTL replayed against the independently derived official half-clock relation."});
     report["config_sha256"] = json!(sha256(config)?);
     report["settings"] = provenance.clone();
-    report["hardware"] = json!("NOT_TESTED");
     write_json(&out.join("report.json"), &report)?;
     Ok(format!("{}\n", out.join("report.json").display()))
 }

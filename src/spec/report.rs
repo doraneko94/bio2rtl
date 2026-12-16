@@ -493,11 +493,6 @@ const STATUS: &[(&str, &str)] = &[
     ),
     ("FAIL", "A check found a discrepancy."),
     ("UNKNOWN", "Evidence is insufficient for a decision."),
-    ("UNVERIFIED", "This property has no completed verification."),
-    (
-        "NOT_TESTED",
-        "No physical test was performed for this report.",
-    ),
 ];
 fn badge(v: &Value) -> String {
     let s = label(v);
@@ -523,6 +518,21 @@ fn source_name(input: &Path) -> String {
     input.parent().and_then(Path::file_name).map_or_else(
         || file.to_string(),
         |dir| format!("{}/{file}", dir.to_string_lossy()),
+    )
+}
+
+fn hardware_summary(hw: &Value) -> String {
+    let scope = if hw["image_relationship"] == "observed_image" {
+        String::new()
+    } else {
+        format!(
+            " for the {} implementation of this demo",
+            label(&hw["tested_variant"]).to_uppercase()
+        )
+    };
+    format!(
+        "Hardware verified{scope} · {}",
+        list(&hw["platforms"]).join(" · ")
     )
 }
 
@@ -575,11 +585,17 @@ fn render(dir: &Path, name: &str, r: &Value, input: Option<&Path>) -> Result<()>
         input,
         r["source_assessment"]["sampled_semantics_available"] == true,
     )?;
-    if !sel["fpga_asic"]["recorded_result"].is_null() {
+    if let Some(mut result) = sel["fpga_asic"]["recorded_result"].as_object().cloned() {
+        if result
+            .get("portable_proof")
+            .is_some_and(|p| p == "NOT_TESTED")
+        {
+            result.remove("portable_proof");
+        }
         write!(
             h,
             "<details><summary>Previously recorded implementation evidence</summary><p>{}</p></details>",
-            esc(&display(&sel["fpga_asic"]["recorded_result"]))
+            esc(&display(&Value::Object(result)))
         )?;
     }
     h.push_str("</section>");
@@ -618,7 +634,6 @@ fn render(dir: &Path, name: &str, r: &Value, input: Option<&Path>) -> Result<()>
             source_rate(&sel["requirements"])
                 .map_or("Unknown".into(), |v| format!("{v} samples/s")),
         ),
-        ("Physical pin timing", label(&source["strict_pin_timing"])),
         (
             "Electrical conditions",
             format!(
@@ -626,11 +641,54 @@ fn render(dir: &Path, name: &str, r: &Value, input: Option<&Path>) -> Result<()>
                 unit(&r["io_supply_mv"], "mV")
             ),
         ),
-        ("Hardware validation", label(&r["physical_test"])),
     ] {
-        row(&mut h, &[k.into(), v]);
+        if !matches!(v.as_str(), "NOT_TESTED" | "UNVERIFIED") {
+            row(&mut h, &[k.into(), v]);
+        }
+    }
+    if source["strict_pin_timing"]
+        .as_str()
+        .is_some_and(|v| v != "UNVERIFIED")
+    {
+        row(
+            &mut h,
+            &[
+                "Physical pin timing".into(),
+                label(&source["strict_pin_timing"]),
+            ],
+        );
     }
     end_table(&mut h);
+    if let Some(hw) = r.get("hardware_verification") {
+        write!(
+            h,
+            "<h3 id='hardware-verification'>Hardware functional verification</h3><p>{}. {} {}</p><p>{} · {}.</p>",
+            esc(&list(&hw["platforms"]).join(" · ")),
+            esc(&label(&hw["function"])),
+            esc(&label(&hw["scope"])),
+            esc(&label(&hw["source"])),
+            esc(&label(&hw["reported_on"]))
+        )?;
+        write!(
+            h,
+            "<p>Tested {} image: {} bytes · SHA-256 <code>{}</code>. FPGA setup: {} Hz, divider {}. Assembled parts: {}.</p>",
+            esc(&label(&hw["tested_variant"]).to_uppercase()),
+            esc(&label(&hw["tested_image_bytes"])),
+            esc(&label(&hw["tested_machine_sha256"])),
+            esc(&label(&hw["configuration"]["clock_hz"])),
+            esc(&label(&hw["configuration"]["divider"])),
+            esc(&display(&hw["configuration"]["assembled_devices"]))
+        )?;
+        if hw["image_relationship"] == "digitally_compared_image" {
+            write!(
+                h,
+                "<p>This assembly image was compared digitally using the same demo stimuli ({} settled DATA/OE observations in the official BIO simulation). The physical observation applies to the tested image identified above.</p>",
+                esc(&label(
+                    &hw["digital_comparison"]["official_APB_Q500_25MHz_DATA_OE"]
+                ))
+            )?;
+        }
+    }
     h.push_str("<h3 id='unresolved-behavior'>Unresolved behavior</h3>");
     let residual = list(&f["residual"]);
     if residual.is_empty() {
@@ -775,10 +833,13 @@ fn render(dir: &Path, name: &str, r: &Value, input: Option<&Path>) -> Result<()>
 
 // Publication helper for an archived analysis. Never re-run selection on snapshots.
 pub(crate) fn redraw(path: &Path, name: &str) -> Result<()> {
-    let r: Value = serde_json::from_slice(&fs::read(path)?)?;
+    let mut r: Value = serde_json::from_slice(&fs::read(path)?)?;
     if r["schema"] != "bio2spec-allocation-v2" || !r["architecture"].is_object() {
         return Err("Expected an analyzed bio2spec report".into());
     }
+    hardware::omit_placeholders(&mut r);
+    hardware::prepare(&mut r)?;
+    fs::write(path, serde_json::to_string_pretty(&r)?)?;
     render(path.parent().unwrap_or(Path::new(".")), name, &r, None)
 }
 
@@ -855,6 +916,7 @@ pub(super) fn write(
         }
         r["implementation_models"] = json!({"output":"sidecars"});
     }
+    hardware::prepare(&mut r)?;
     fs::write(dir.join("report.json"), serde_json::to_string_pretty(&r)?)?;
     render(dir, &source_name(input), &r, Some(input))?;
     let selection = &r["semiconductor_selection"];
@@ -875,8 +937,12 @@ pub(super) fn write(
             )
         })
         .count();
+    let hardware = r
+        .get("hardware_verification")
+        .map(|record| format!(" {}", hardware_summary(record)))
+        .unwrap_or_default();
     Ok(format!(
-        "Function-level IC matches and alternatives: {substitutions}. Small IC options (conditional whole / partial): {whole}/{}. MCU products (conditional / design candidates): {conditional}/{designs}.",
+        "Function-level IC matches and alternatives: {substitutions}. Small IC options (conditional whole / partial): {whole}/{}. MCU products (conditional / design candidates): {conditional}/{designs}.{hardware}",
         rows(ic).count() - whole
     ))
 }

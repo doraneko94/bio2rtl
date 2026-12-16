@@ -126,7 +126,7 @@ pub(super) fn deploy(
         "word_implementation":cfg.timing.word_implementation, "word_schedule":schedule,
         "contract":if schedule.is_some() {"Restart cancels pending work and restores the initialized boundary. A strobe samples the input and publishes the preceding pad state. The next transfer commits before the next strobe. Strobes must respect minimum_strobe_spacing; pad values hold between strobes."}else{"At restart the core restores the initialized boundary. Each enabled rising clock samples one GPIO word, advances all live state and publishes the preceding pad data and direction. Disabled edges hold all three."},
         "settings": provenance, "machine_analysis":{"read_mask":reads,"possible_oe_mask":may_drive,"constant_driven_mask":always_drive,"bidirectional_mask":may_drive & (reads | !always_drive),"registered_transfer":cuts,"sample_sequence": "Decoded transfer between parked Quantum waits"}, "input_mask":reads,"may_drive_mask":may_drive,"io":io,"boards":boards,
-        "source_timing_equivalence":"NOT_PROVED","startup_equivalence":"NOT_PROVED","hardware":"NOT_TESTED",
+        "source_timing_equivalence":"NOT_PROVED","startup_equivalence":"NOT_PROVED",
         "sample_induction":"NOT_RUN","tr1um":"Run bio2rtl build with the same listing and project; sampled_proof.json records the mapped proof scope."
     });
     write_json(&out.join("report.json"), &report)?;

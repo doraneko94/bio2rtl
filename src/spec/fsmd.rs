@@ -180,7 +180,7 @@ pub(super) fn extract(rel: &Value) -> Result<Value> {
         "clock":"qualified scheduler step","activation":"source startup_run_predicates","scheduler_circuit":rel["scheduler_circuit"],
         "classes":classes,"predicates":predicates,"decisions":decisions,"false":0,"true":1,"words":words.nodes,
         "registers":registers,"publication":{"sense":"GPIO_INPUT","data":"G_DATA.Q","enable":"G_DIR.Q","drive":"enable ? data : Z","order":"settled after the parallel commit"},
-        "source_checks":rel["relation_verification"],"cycle_equivalence":"UNKNOWN","hardware":"NOT_TESTED"}),
+        "source_checks":rel["relation_verification"],"cycle_equivalence":"UNKNOWN"}),
     )
 }
 
@@ -275,6 +275,6 @@ pub(super) fn pads(rel: &Value, parts: &[Value]) -> Option<Value> {
         pins.push(json!({"bit":i,"sense":sense,"fixed_data":data,"fixed_enable":enable,"driver":if enable==Some(false){"input only"}else if data==Some(false){"open drain"}else{"three state"},"packages":packages}));
     }
     Some(
-        json!({"pads":pins,"scope":"Settled pad interface only. Source Q banks and scheduler control remain external to this placement.","pullup":"Open-drain buses require an external pull-up for a passive high. Size it for the bus load and sink current.","timing":"UNKNOWN","hardware":"NOT_TESTED"}),
+        json!({"pads":pins,"scope":"Settled pad interface only. Source Q banks and scheduler control remain external to this placement.","pullup":"Open-drain buses require an external pull-up for a passive high. Size it for the bus load and sink current.","timing":"UNKNOWN"}),
     )
 }

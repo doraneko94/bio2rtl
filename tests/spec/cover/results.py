@@ -114,8 +114,7 @@ def build_index(r, refs):
                 "considered_configurations":len(configs),
                 "report":f"{cohort}/{image}/analysis/report.html",
                 "binding_proof":(folder/"binding-proof.log").exists(),
-                "reconnected_step_proof":(folder/"cut-proof.log").exists(),
-                "physical_test":report["physical_test"]}
+                "reconnected_step_proof":(folder/"cut-proof.log").exists()}
         result.setdefault("local_proofs", {})[cohort]=checks
     return result
 

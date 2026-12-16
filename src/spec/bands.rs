@@ -240,7 +240,7 @@ pub(super) fn selection(choices: &Value, contract: &Value, startup_discrepancy: 
         bands.push(json!({"resistor_retuning":retuning,"sample_hz_min":lo,"sample_hz_max":hi,"bio_clock_hz_at_integer_sample_rates":q.map(|q|json!({"min":lo.checked_mul(q),"max":hi.and_then(|v|v.checked_mul(q)),"step":q})), "objectives":axes(rows,&ids)}));
     }
     json!({"configured_settings":exact_settings,"configured_source":host.map(|_|axes(rows,&configured)),"configured_sample_period_seconds":source,"quantum_clocks":q,"timebase_in_scope":in_scope,"source_startup_discrepancy":startup_discrepancy,"settings":settings,"resistor_tuning_families":retuned,"bands":bands,
-    "scope":"Integer requested samples/s. Each band lists candidates subject to their exact setting formula. At a known source period the timer divisor is checked exactly. Check initial phase, source retirement, input aperture, output skew and tolerance separately. All rates are models; board qualification is NOT_TESTED.",
+    "scope":"Integer requested samples/s. Each band lists candidates subject to their exact setting formula. At a known source period the timer divisor is checked exactly. Check initial phase, source retirement, input aperture, output skew and tolerance separately. All rates are model estimates.",
     "source_clock_rule":"For a single sample per integer Quantum, BIO clock = Q times sample rate. With unknown Q this relation is symbolic."})
 }
 

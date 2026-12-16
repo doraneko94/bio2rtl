@@ -273,7 +273,7 @@ fn bind_states(c: &Circuits, parts: &[Value], only: Option<u64>) -> Option<Value
         "assignments":rows,"cell_bindings":bindings,"status":"PARTIAL MATCH",
         "timing":{"guaranteed_sample_hz":null,"requirements":"Rising sample edge, common active-low clear to zero; close the clock-to-Q, cascade, select and setup path, hold and reset recovery on the carrier."},
         "unassigned":["Supply the listed boundary nets, reset/sample generation, residual word operations and previous-value GPIO data/OE publication."],
-        "external_components":[{"part":"bypass capacitor","capacitance_nf":100,"quantity":quantities.values().sum::<usize>()}],"qualification":"NOT_TESTED"}),
+        "external_components":[{"part":"bypass capacitor","capacitance_nf":100,"quantity":quantities.values().sum::<usize>()}]}),
     )
 }
 
@@ -330,8 +330,7 @@ pub(super) fn event_predicates(rel: &Value, cmp: &Value) -> Option<Value> {
         json!({"implementation":"Qualified event guard comparators","status":"PARTIAL MATCH",
         "devices":{part:count},"assignments":rows,"event_predicate_ports":outputs,
         "external_components":[{"part":"bypass capacitor","capacitance_nf":100,"quantity":count}],
-        "unassigned":["Old-state bus drivers, other guard expressions, event control, storage and pad data/OE publication."],
-        "qualification":"NOT_TESTED"}),
+        "unassigned":["Old-state bus drivers, other guard expressions, event control, storage and pad data/OE publication."]}),
     )
 }
 

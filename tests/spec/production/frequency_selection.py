@@ -81,7 +81,7 @@ with tempfile.TemporaryDirectory() as td:
         alloc = report["allocation"]
         assert not alloc.get("linked_services")
         assert all(c.get("linked_port") is None for c in alloc["configurations"])
-        assert alloc["frequency_selection"]["bands"] and report["product_qualification"] == "NOT_TESTED"
+        assert alloc["frequency_selection"]["bands"] and "product_qualification" not in report
         offline.append(dict(cohort=dis.parent.parent.name, case=dis.parent.name, image=report["machine_sha256"], settings=len(alloc["frequency_selection"]["settings"]),
                             discrepancy=report["historical_source_startup"] is not None))
 assert len(offline) >= 12

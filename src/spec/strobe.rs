@@ -493,7 +493,7 @@ pub(super) fn subset(
     Some(
         json!({"implementation":"PWM sample strobe and full-speed PIO","status":status,"devices":{d["part"].as_str()?:1},"assignments":rows,"unassigned":missing,
         "blocks":blocks.iter().map(|b|json!({"words":b.words,"sms":b.sms})).collect::<Vec<_>>(),"placement_nodes":search.visited,"placement_truncated":search.truncated,
-        "remaining_gpio":pads.saturating_sub(next),"timebase":pwm,"timing":t,"sys_clock_setup":r["pll_setup"],"cpu_interventions_after_start":0,"qualification":"NOT_TESTED",
+        "remaining_gpio":pads.saturating_sub(next),"timebase":pwm,"timing":t,"sys_clock_setup":r["pll_setup"],"cpu_interventions_after_start":0,
         "conditions":"Drive PWM slice 0 channel A on GP0, input receiver enabled. Keep output Low until workers are waiting. Compare initialized sampled inputs, align observation instants and leave setup/hold margin. Publication has one instruction of latency from logical sample. No pin-to-pin delay or product tolerance is assumed."}),
     )
 }

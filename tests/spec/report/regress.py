@@ -30,6 +30,21 @@ def check_result(before,after):
     assert old==after, [k for k in old if old[k]!=after.get(k)]
 
 
+def before_hardware_publication(value):
+    """Reconstruct the expected 44 reports independently of the Rust renderer."""
+    placeholders = {"physical_test", "physical_board_validation", "product_qualification", "hardware", "qualification",
+                    "electrical", "electrical_qualification", "electrical_timing", "board"}
+    if isinstance(value, list):
+        return [before_hardware_publication(v) for v in value]
+    if isinstance(value, dict):
+        return {k: before_hardware_publication(v) for k, v in value.items()
+                if not (k in placeholders and v in ("NOT_TESTED", "UNVERIFIED"))}
+    if isinstance(value, str):
+        return value.removesuffix(" Board timing and hardware NOT_TESTED.").replace(
+            "All rates are models; board qualification is NOT_TESTED.", "All rates are model estimates.")
+    return value
+
+
 def check_non_mcu(before, after):
     for key in before.keys() | after.keys():
         if key not in ('allocation', 'implementation_models', 'placements', 'semiconductor_selection'):
@@ -67,6 +82,8 @@ def main():
                     help="Require byte-identical report.json and architecture.svg across a presentation-only change")
     ap.add_argument("--mcu-revision", action="store_true",
                     help="Check circuit semantics, all discrete placements and every non-MCU selection field across a speed-model revision")
+    ap.add_argument("--hardware-records", action="store_true",
+                    help="Require identical digital data, allowing only removal of obsolete hardware notes in the fixed corpus")
     args=ap.parse_args()
     listings=fixed_listings(args.fixed)
     results={}
@@ -81,7 +98,10 @@ def main():
             if args.identical:
                 for artifact in ("report.json", "architecture.svg"):
                     assert (old/artifact).read_bytes() == (new/artifact).read_bytes(), (case,artifact)
-            if args.mcu_revision:
+            if args.hardware_records:
+                assert before_hardware_publication(before) == after, case
+                assert (old/'architecture.svg').read_bytes() == (new/'architecture.svg').read_bytes(), case
+            elif args.mcu_revision:
                 check_non_mcu(before,after)
                 assert (old/'architecture.svg').read_bytes() == (new/'architecture.svg').read_bytes()
             else:

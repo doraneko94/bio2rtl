@@ -33,7 +33,7 @@ def main():
         r,c,row=analyze(cli, folder)
         assert r['machine_sha256']==image['machine_sha256']
         row.update(id=case['id'], purpose=case['purpose'],graph=r['functions']['features'],
-                   connections=r['functions']['connections'],physical=r['physical_test'],
+                   connections=r['functions']['connections'],
                    native_sample_checks=None)
         if c:
             row['native_sample_checks']=differential(suite/'applications.c',folder,[f'-DAPP={case["id"]}',case['opt']],c)

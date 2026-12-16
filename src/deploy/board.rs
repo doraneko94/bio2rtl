@@ -223,7 +223,7 @@ pub(super) fn project(
         include_str!("vivado.tcl").replace("@PART@", part)
     };
     fs::write(dir.join(if ecp { "build.sh" } else { "build.tcl" }), script)?;
-    let mut report = json!({"board":id,"target":part,"physical_part_verified":false,"package_pins":layout,"clock_constraint_mhz":freq,"simulation":"NOT_TESTED","formal":"NOT_TESTED","synthesis":"NOT_TESTED","place_route":"NOT_TESTED","timing":"NOT_TESTED","bitstream":"NOT_TESTED","hardware":"NOT_TESTED","directory":id});
+    let mut report = json!({"board":id,"target":part,"physical_part_verified":false,"package_pins":layout,"clock_constraint_mhz":freq,"simulation":"NOT_TESTED","formal":"NOT_TESTED","synthesis":"NOT_TESTED","place_route":"NOT_TESTED","timing":"NOT_TESTED","bitstream":"NOT_TESTED","directory":id});
     report["functional_rtl"] =
         json!({"input":"../core.sv","sha256":crate::file_hash::sha256(&root.join("core.sv"))?});
     report["pad_timing"] = json!({"origin":"unconfirmed","pad_to_pad_delay_ns":null,"minimum_high_ns":null,"minimum_low_ns":null,"maximum_communication_hz":null,"measured_frequency_hz":null});

@@ -256,7 +256,7 @@ pub(super) fn bind(
         "logic_family_exception":"This rated sample-clock path needs characterized minimum and maximum propagation, setup and hold arcs at 3.3 V. These HC package arcs are not qualified in the catalog.","logical_scope":"Observable state closure, registered previous-value publication and startup output enable. Compare after reset at settled sample boundaries.",
         "timing":osc_row,"external_components":[{"part":"bypass capacitor","capacitance_nf":100,"quantity":cap_count,"from":"3V3","to":"GND","location":"one at each IC"},{"part":"RSET","quantity":1,"ohms":osc_row["settings"]["SET_to_Vplus_ohm"],"from":"3V3","to":"rset"}],
         "conditions":["Regulated 3.3 V. Reset release must meet recovery/removal or be synchronized on the carrier.","Input aperture includes combinational edge and mux propagation, plus D setup/hold. Check fanout, clock skew, output-enable skew and pad load.","The resistor sets a nominal frequency; independent clocks have no guaranteed phase relationship."],
-        "guaranteed_pad_rate_hz":null,"cpu_interventions_after_start":0,"qualification":"NOT_TESTED"}),
+        "guaranteed_pad_rate_hz":null,"cpu_interventions_after_start":0}),
     )
 }
 
@@ -405,7 +405,7 @@ pub(super) fn edge_clocked(g: &FunctionGraph, parts: &[Value], clock: &Value) ->
     let mut setup = json!({"status":status,"implementation":"Edge-clocked counter with parallel capture",
         "devices":design.devices,"assignments":design.assignments,"unassigned":unassigned,"cpu_interventions_after_start":0,
         "external_components":[{"part":"bypass capacitor","quantity":3,"capacitance_nf":100}],
-        "conditions":"Apply reset before use. Establish the initial input levels during reset; keep them stable through release. Separate count, capture and reset edges. Hold each level across a BIO sample and observe after publication. Capture only after counter ripple and register setup; meet hold and reset recovery. Board timing and hardware NOT_TESTED."});
+        "conditions":"Apply reset before use. Establish the initial input levels during reset; keep them stable through release. Separate count, capture and reset edges. Hold each level across a BIO sample and observe after publication. Capture only after counter ripple and register setup; meet hold and reset recovery."});
     setup["package_nets"] = super::architecture::package_nets(&setup);
     Some(setup)
 }
@@ -461,7 +461,7 @@ pub(super) fn settled(
     ) || clock["quantum_sampled"] == false;
     let mut config = json!({"implementation":method,"logical_scope":scope,"status":if timed{"PARTIAL MATCH"}else{"CONDITIONAL MATCH"},
         "unassigned":if timed{vec!["Requested timing exceeds the settled-event contract"]}else{vec![]},
-        "devices":design.devices,"assignments":design.assignments,"qualification":"NOT_TESTED","guaranteed_pad_rate_hz":null,
+        "devices":design.devices,"assignments":design.assignments,"guaranteed_pad_rate_hz":null,
         "external_components":[{"part":"bypass capacitor","capacitance_nf":100,"quantity":design.assignments.len()}],
         "conditions":conditions,"cpu_interventions_after_start":0});
     config["package_nets"] = architecture::package_nets(&config);

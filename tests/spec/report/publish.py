@@ -8,6 +8,7 @@ from tempfile import TemporaryDirectory
 from urllib.parse import urlsplit, unquote
 import subprocess
 import sys
+import tarfile
 
 SPEC = Path(__file__).resolve().parents[1]
 sys.path[:0]=[str(SPEC/'circuits'),str(SPEC/'selection'),str(SPEC/'production')]
@@ -42,6 +43,19 @@ class DocumentLinks(HTMLParser):
 def verify_publication(page):
     html = page.read_text()
     assert (page.parent / "architecture.svg").read_text().strip() in html, page
+    report = json.loads(page.with_suffix('.json').read_bytes())
+    observation = report.get("hardware_verification")
+    assert bool(observation) == ("id='hardware-verification'" in html), page
+    assert "physical_test" not in report and "product_qualification" not in report, page
+    if observation:
+        assert observation["tested_machine_sha256"] in html, page
+        assert all(device in html for device in observation["platforms"]), page
+        assert (observation["tested_machine_sha256"] == report["machine_sha256"]) == (
+            observation["image_relationship"] == "observed_image"), page
+    for obsolete in ("Hardware validation:", "Hardware measurement: NOT_TESTED",
+                     "Board timing and hardware NOT_TESTED", "No physical test was performed",
+                     "NOT_TESTED", "UNVERIFIED"):
+        assert obsolete not in html, (page, obsolete)
     doc = DocumentLinks()
     doc.feed(html)
     local = [link for link in doc.links if not link.scheme and not link.netloc]
@@ -51,6 +65,28 @@ def verify_publication(page):
         elif link.fragment:
             assert unquote(link.fragment) in doc.ids, (page, link)
     return len(local)
+
+
+def publish_board_observations(cli):
+    # The two older deployment pages retain their own proofs and candidate
+    # catalogs. Bind their board records to the original build bytes again.
+    with TemporaryDirectory() as directory, tarfile.open(
+            "docs/baseline/hackathon-qualification-evidence.tar.xz") as archive:
+        root = Path(directory)
+        for design in ("divider", "i2c"):
+            published = Path("docs/release-candidate") / design
+            build = root / design
+            for name in ("program.bin", "core.sv", "ulx3s-85/top.bit"):
+                dest = build / name
+                dest.parent.mkdir(parents=True, exist_ok=True)
+                dest.write_bytes(archive.extractfile(f"final/{design}/{name}").read())
+            copyfile(published / "report.json", build / "report.json")
+            updated = root / (design + "-report")
+            subprocess.run([cli, "report-hardware", build, "--record",
+                            f"tests/deploy/hardware/{design}.json", "-o", updated],
+                           check=True, stdout=subprocess.DEVNULL)
+            for name in ("report.html", "report.json"):
+                copyfile(updated / name, published / name)
 
 
 def main():
@@ -83,9 +119,23 @@ def main():
                 reassess.attach(cli,archive,r,sources)
             listing=sorted(out.glob('*.dis'))
             name=str(out.name+'/'+listing[0].name) if listing else out.name+' (archived image)'
+            snapshot = archive.read_bytes()
             subprocess.run([args.redraw,archive,name],check=True)
+            if args.inventory:
+                with TemporaryDirectory() as tmp:
+                    replay = Path(tmp)
+                    (replay / "report.json").write_bytes(snapshot)
+                    for asset in out.iterdir():
+                        if asset.is_file() and asset.suffix in (".c", ".h", ".pio", ".sv"):
+                            copyfile(asset, replay / asset.name)
+                    subprocess.run([args.redraw, replay / "report.json", name], check=True)
+                    for f in ("report.html", "report.json", "architecture.svg"):
+                        assert (replay / f).read_bytes() == (out / f).read_bytes(), (out, f)
+
         if args.inventory:
             inventory[str(page)] = {"local_links_checked": verify_publication(page)}
+            if out.parts[0] != "examples":
+                inventory[str(page)]["independent_snapshot_replay"] = "IDENTICAL"
             if out.parts[0] == "examples":
                 with TemporaryDirectory() as tmp:
                     render(cli, demo_listing(out.parent), tmp)
@@ -114,6 +164,8 @@ def main():
     with TemporaryDirectory() as tmp:
         render(cli,'tests/timing/multiple_gpio/listings/open_reply.dis',tmp)
         copyfile(Path(tmp)/'architecture.svg','docs/io-timing/multiple-gpio/open_reply/architecture.svg')
+
+    publish_board_observations(cli)
 
     if args.inventory:
         args.inventory.write_text(json.dumps(inventory, indent=2, sort_keys=True) + "\n")

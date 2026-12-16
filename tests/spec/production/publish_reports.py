@@ -73,8 +73,7 @@ def export(folder, destination, listing):
         lines.append(f'| {product["part"]} | {product["status"]} | '
                      f'{attempt.get("method") or product["reason"] or "open"} | '
                      f'{attempt.get("sample_ceiling_hz") or "open"} |')
-    lines += ["", "The HTML and JSON give resource limits, unassigned operations, timing conditions and sources. "
-              "Target hardware: "+data["physical_test"]+"."]
+    lines += ["", "The HTML and JSON give resource limits, unassigned operations, timing conditions and sources."]
     (destination / "README.md").write_text("\n".join(lines) + "\n")
 
 

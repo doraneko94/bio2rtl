@@ -133,7 +133,7 @@ pub(super) fn model(
     };
     json!({"devices":{d["part"].as_str().unwrap():1},"status":status,"assignments":rows,"unassigned":missing,
         "timer_tick_hz_proposed":rate,"timer_ticks_per_sample":counts,"clock_setup":t["clock_setup"],
-        "remaining_modeled_channels":pins.len()-rows.len(),"source":t["source"],"qualification":"NOT_TESTED",
+        "remaining_modeled_channels":pins.len()-rows.len(),"source":t["source"],
         "conditions":"Align counter phase to the initialized sample boundary. Proposed clock and mux must be configured before enabling outputs. Pad timing and board clock tolerance require verification."})
 }
 
@@ -183,7 +183,7 @@ fn allocate_counters<'a>(
             .map(|id| format!("{id}: no remaining routable compare channel")),
     );
     Some(
-        json!({"implementation":"Separate hardware timer counters","devices":{d["part"].as_str()?:1},"assignments":rows,"timers":timers,"status":"PARTIAL MATCH","unassigned":missing,"qualification":"NOT_TESTED","conditions":"Each timer realizes the reported waveform from its stated CNT. Synchronous cross-timer launch and pad phase have not been qualified."}),
+        json!({"implementation":"Separate hardware timer counters","devices":{d["part"].as_str()?:1},"assignments":rows,"timers":timers,"status":"PARTIAL MATCH","unassigned":missing,"conditions":"Each timer realizes the reported waveform from its stated CNT. Synchronous cross-timer launch and pad phase have not been qualified."}),
     )
 }
 
@@ -283,7 +283,7 @@ pub(super) fn capture(g: &FunctionGraph, clock: &Value, d: &Value) -> Vec<Value>
         let divisor = prescale.filter(|&n| n > 0);
         missing.extend(["Raw timer edges must correspond to the synchronized BIO samples; asynchronous phase and endpoint rounding are unqualified".into(),
             "Implement and bound GPIO publication, clear priority, overflow/saturation and servicing before capture overwrite".into()]);
-        results.push(json!({"implementation":"Timer input capture with pending GPIO service","status":"PARTIAL MATCH","devices":{d["part"].as_str().unwrap():1},"unassigned":missing,"qualification":"NOT_TESTED",
+        results.push(json!({"implementation":"Timer input capture with pending GPIO service","status":"PARTIAL MATCH","devices":{d["part"].as_str().unwrap():1},"unassigned":missing,
             "assignments":[{"function":id,"peripheral":profile["timer"],"pin":profile["pin"],"BIO_input":f.input,"BIO_output_taps":f.outputs,"capture":profile["mode"],"settings":{"PSC":divisor.map(|n|n-1),"ARR":u32::MAX},"kernel_hz":kernel,"tick_seconds":divisor.map(|n|json!({"numerator":n,"denominator":kernel})),
             "tick_rate_hz_discrete":{"numerator":kernel,"denominator_integer_range":[1,max_div]},"max_ticks_before_wrap":u32::MAX,"sample_origin":if clock.is_null(){"proposed setup; host rate unknown"}else{"checked against associated project"},"source":profile["source"]}]}));
     }

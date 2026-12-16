@@ -105,7 +105,8 @@ fn linked_data_is_included_in_the_image_but_not_decoded_as_code() {
             .is_some_and(|v| !v.is_empty())
     );
     assert_eq!(r["source_assessment"]["all_outputs_recognized"], false);
-    assert_eq!(r["physical_test"], "NOT_TESTED");
+    assert!(r.get("hardware_verification").is_none());
+    assert!(r.get("physical_test").is_none());
 }
 
 #[test]

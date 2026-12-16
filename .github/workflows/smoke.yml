@@ -76,7 +76,7 @@ jobs:
           mkdir -p "$RUNNER_TEMP/bio2rtl-src" "$RUNNER_TEMP/standalone"
           git archive HEAD Cargo.toml Cargo.lock build.rs src tools technology examples README.md \
             docs/baseline/bio-event-dwell.json docs/baseline/bio2spec-startup-observations.json \
-            docs/baseline/selection-targets.json | tar -x -C "$RUNNER_TEMP/bio2rtl-src"
+            docs/baseline/selection-targets.json docs/practical/fpga-ports.json | tar -x -C "$RUNNER_TEMP/bio2rtl-src"
           cargo install --locked --path "$RUNNER_TEMP/bio2rtl-src" --bin bio2rtl --root "$RUNNER_TEMP/bio2rtl-install" --target-dir "$PWD/target"
           mv "$RUNNER_TEMP/bio2rtl-src" "$RUNNER_TEMP/build-source-saved"
           cd "$RUNNER_TEMP/standalone"
@@ -88,7 +88,9 @@ jobs:
           test -s build/parallel/spec/report.html
           test -s build/parallel/spec/architecture.svg
       - name: Exercise listing-only projects with the installed CLI
-        run: python tests/practical/project_cli.py "$RUNNER_TEMP/bio2rtl-install/bin/bio2rtl"
+        run: |
+          python tests/practical/project_cli.py "$RUNNER_TEMP/bio2rtl-install/bin/bio2rtl"
+          python tests/practical/hardware_reports.py "$RUNNER_TEMP/bio2rtl-install/bin/bio2rtl"
       - name: Check portable RTL, independent event contracts and rejected inputs
         run: |
           sudo apt-get update && sudo apt-get install -y yosys verilator
